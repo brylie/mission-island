@@ -10,6 +10,10 @@ import { streamWater as look } from './assets/recipes/stream-water.ts'
 
 export const streamShade = { name: 'shade', size: look.shadeSize } as const
 
+const s = look.shader
+const f = (value: number) => (Number.isInteger(value) ? value.toFixed(1) : String(value))
+const pair = (values: readonly number[]) => values.map(f).join(', ')
+
 const vertexSource = `
 precision highp float;
 attribute vec3 position;
@@ -53,22 +57,22 @@ float noise(vec2 p) {
 }
 void main() {
   float silt = water.z;
-  float ragged = (noise(point.xz * 2.6) - 0.5) * 0.3;
+  float ragged = (noise(point.xz * ${f(s.raggedScale)}) - 0.5) * ${f(s.raggedAmount)};
   float side = abs(water.x) + ragged;
   // The middle is water; from there out it thins to wet ground and is gone at the edge.
-  float body = 1.0 - smoothstep(0.55, 0.8, side);
-  float wet = 1.0 - smoothstep(0.72, 1.0, side);
-  float run = water.y - time * mix(0.5, 1.6, silt);
-  float ripple = noise(vec2(run * 2.2, water.x * 2.4)) * 0.6 + noise(point.xz * 5.0 + time * 0.4) * 0.4;
+  float body = 1.0 - smoothstep(${pair(s.bodyEdge)}, side);
+  float wet = 1.0 - smoothstep(${pair(s.wetEdge)}, side);
+  float run = water.y - time * mix(${f(s.runSpeed.clear)}, ${f(s.runSpeed.flood)}, silt);
+  float ripple = noise(vec2(run * ${f(s.rippleAlong)}, water.x * ${f(s.rippleAcross)})) * ${f(s.rippleShare)} + noise(point.xz * ${f(s.broadScale)} + time * ${f(s.broadSpeed)}) * ${f(s.broadShare)};
   vec3 color = mix(clearColor, floodColor, silt);
-  color *= 0.86 + ripple * 0.3;
+  color *= ${f(s.rippleDark)} + ripple * ${f(s.rippleLight)};
   vec3 view = normalize(eye - point);
-  float sheen = pow(1.0 - clamp(view.y, 0.0, 1.0), 3.0);
-  color = mix(color, sheenColor, (0.12 + 0.5 * sheen) * smoothstep(0.35, 0.8, ripple));
-  color += sheenColor * 0.35 * smoothstep(0.74, 0.86, ripple) * (0.35 + silt * 0.65);
+  float sheen = pow(1.0 - clamp(view.y, 0.0, 1.0), ${f(s.sheenPower)});
+  color = mix(color, sheenColor, (${f(s.sheenBase)} + ${f(s.sheenGrazing)} * sheen) * smoothstep(${pair(s.sheenRipple)}, ripple));
+  color += sheenColor * ${f(s.glint)} * smoothstep(${pair(s.glintRipple)}, ripple) * (${f(s.glintClear)} + silt * ${f(s.glintSilt)});
   color = mix(wetColor, color, body);
-  color *= mix(vec3(0.22, 0.32, 0.49), vec3(1.0), daylight) * (1.0 - 0.28 * rain);
-  float alpha = max(body * mix(0.82, 0.96, silt), wet * 0.6) * water.w;
+  color *= mix(vec3(${s.night.map(f).join(', ')}), vec3(1.0), daylight) * (1.0 - ${f(s.rainDark)} * rain);
+  float alpha = max(body * mix(${f(s.opacity.clear)}, ${f(s.opacity.flood)}, silt), wet * ${f(s.opacity.wet)}) * water.w;
   float fog = smoothstep(fogStart, fogEnd, length(eye - point));
   gl_FragColor = vec4(mix(color, fogColor, fog), alpha);
 }

@@ -90,11 +90,14 @@ function logHeading(point: Point, roll: number, scale: number) {
   return along
 }
 
-// Whether a log laid from a point along a heading would run through a canopy tree already planted.
-function logHitsTrunk(point: Point, heading: number, scale: number, planted: readonly Planting[]) {
+// Whether a log would run through a canopy tree already planted, both as the bake stores them.
+function logHitsTrunk(log: Planting, planted: readonly Planting[]) {
+  const { scaleStep, turnSteps } = plantingEncoding
+  const scale = 1 + Math.round((log.scale - 1) / scaleStep) * scaleStep
+  const heading = Math.round(log.heading / fullTurn * turnSteps) / turnSteps * fullTurn
   const lengthM = highwoodLogLie.lengthM * scale
-  const end = { x: point.x + Math.cos(heading) * lengthM, z: point.z - Math.sin(heading) * lengthM }
-  return planted.some((plant) => plant.layer === 'canopy' && segmentDistance(plant, point, end) < highwoodLogLie.trunkClearM)
+  const end = { x: log.x + Math.cos(heading) * lengthM, z: log.z - Math.sin(heading) * lengthM }
+  return planted.some((plant) => plant.layer === 'canopy' && segmentDistance(plant, log, end) < highwoodLogLie.trunkClearM)
 }
 
 function segmentDistance(p: Point, a: Point, b: Point) {
@@ -121,7 +124,7 @@ function plantLayer(layer: PlantingLayer, out: Planting[]) {
       const exposed = highwoodExposure(point) > highwoodExposedAbove
       const scale = 1 + (rolls.scale - half) * (scaleSpread(layer) + scaleSpread(layer))
       const lying = choice.species === highwoodLogLie.species ? logHeading(point, rolls.heading, scale) : undefined
-      if (choice.species === highwoodLogLie.species && (lying === undefined || logHitsTrunk(point, lying, scale, out))) continue
+      if (choice.species === highwoodLogLie.species && lying === undefined) continue
       const plant: Planting = {
         ...point,
         layer,
@@ -135,7 +138,8 @@ function plantLayer(layer: PlantingLayer, out: Planting[]) {
       // A shrub on ground too broken to lie on is left out (plant-seat.ts). That and the road
       // clearances are judged where the bake stores the plant, in steps of `positionStepM`, which is where it is drawn.
       const stored = { ...plant, x: west + Math.round((plant.x - west) / positionStepM) * positionStepM, z: south + Math.round((plant.z - south) / positionStepM) * positionStepM }
-      if (plantRests(stored) && plantFits(stored, layer)) out.push(plant)
+      if (lying !== undefined && logHitsTrunk(stored, out)) continue
+      if (plantRests(stored) && plantFits(stored, layer)) out.push(stored)
     }
   }
 }

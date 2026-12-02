@@ -57,7 +57,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Phenology** | The timing of seasonal events in nature, such as flowering, fruiting, leaf fall and bird migration. |
 | **Pinnate** | A leaf made of many leaflets on either side of a central stalk, as in rowan and bracken. |
 | **Pioneer species** | A plant that colonises open or disturbed ground first, such as birch. |
-| **Rational method** | A rule for a small catchment's peak flow: runoff coefficient times rain intensity times area (*Q* = *C i A*). See [watersheds](processes/watersheds.md#why-a-bigger-catchment-means-a-bigger-stream). |
+| **Rational method** | A rule for a small catchment's peak flow: runoff coefficient times average rain intensity times area (*Q* = *C i A* / 360, in m³/s, mm/h and hectares). See [watersheds](processes/watersheds.md#why-a-bigger-catchment-means-a-bigger-stream). |
 | **Regeneration** | New trees growing up in a wood, usually from seed. Natural regeneration needs seed, light and freedom from heavy grazing. In the game, young pines and saplings are placed at edges and in gaps. |
 | **Rhizome** | An underground stem that spreads sideways and sends up new shoots, as in bracken. |
 | **Riprap** | Loose rock laid to protect ground from running water, as at a culvert's inlet and outlet. The FAO manual's rocks should typically weigh 20 kg or more (`fao-road-drainage-watersheds`). On the island, each culvert outlet has a packed riprap apron. See [forest roads](practices/forest-roads.md#water). |

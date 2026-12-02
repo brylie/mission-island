@@ -1,3 +1,4 @@
+import { landscapeControls } from './assets/recipes/workbench-landscape-views.ts'
 import { dryMarketRainAge } from './market-runoff.ts'
 import { maximumOrbitArm, maximumOrbitPitch, minimumOrbitArm, minimumOrbitPitch } from './second-island/view-settings.ts'
 
@@ -69,8 +70,8 @@ const angle: Limit = [-angleBound, angleBound]
 const flag: Limit = [0, 1]
 const clock: Limit = [0, maximumTime]
 
-const landscapeFocusBound = 1000
-const landscapeFocus: Limit = [-landscapeFocusBound, landscapeFocusBound]
+// Every focus the Workbench's controls can write to a link.
+const landscapeFocus: Limit = [landscapeControls.coordinateLimits.min, landscapeControls.coordinateLimits.max]
 const landscapeMinimumTilt = 0.034
 const landscapeTopClearance = 0.059
 const landscapeMinimumRadius = 0.55

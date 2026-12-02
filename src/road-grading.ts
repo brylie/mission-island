@@ -115,13 +115,16 @@ function trimmed(samples: readonly RoadSample[], hosts: readonly ({ end: 'start'
 
 const halves = 2
 
+const inFordReach = ({ x, z }: Point, { at, lengthM }: typeof starterFords[number]) => Math.hypot(x - at.x, z - at.z) <= lengthM / halves + roadKinds.track.width
+
 // A ford needs no culvert: the water runs over the road, and what stands in the ditch at its edge
 // spills on to it.
-export const onFord = ({ x, z }: Point) => starterFords.some(({ at, lengthM }) => Math.hypot(x - at.x, z - at.z) <= lengthM / halves + roadKinds.track.width)
+export const onFord = (point: Point) => starterFords.some((ford) => inFordReach(point, ford))
 
-// A ford's stretch of a road, centred on the sample nearest its point.
+// A ford's stretch of a road, centred on the sample nearest its point. A road moved off the ford
+// in the road designer has no sample there, so it isn't held.
 function fordHolds(roadId: string, samples: readonly RoadSample[]) {
-  return starterFords.filter((ford) => ford.road === roadId && samples.length).map((ford) => {
+  return starterFords.filter((ford) => ford.road === roadId && samples.some((sample) => inFordReach(sample, ford))).map((ford) => {
     const centre = samples.reduce((best, sample) => (Math.hypot(sample.x - ford.at.x, sample.z - ford.at.z) < Math.hypot(best.x - ford.at.x, best.z - ford.at.z) ? sample : best))
     return { from: centre.along - ford.lengthM / halves, to: centre.along + ford.lengthM / halves, liftM: ford.liftM }
   })

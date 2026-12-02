@@ -9,6 +9,37 @@ export const streamWater = {
   sheenTint: '#b9cdd0',
   turbidFlow: 1.5,
   wetMarginM: 0.25,
+  // The shader's tuning. Noise scales are per metre unless noted; smoothstep pairs run from start to full.
+  shader: {
+    // How ragged the water's edge is, and the shares of the half width over which water and wet ground end.
+    raggedScale: 2.6,
+    raggedAmount: 0.3,
+    bodyEdge: [0.55, 0.8],
+    wetEdge: [0.72, 1],
+    // Ripples run downstream from `clear` to `flood` metres a second, over a slower broad noise.
+    runSpeed: { clear: 0.5, flood: 1.6 },
+    rippleAlong: 2.2,
+    rippleAcross: 2.4,
+    rippleShare: 0.6,
+    broadScale: 5,
+    broadSpeed: 0.4,
+    broadShare: 0.4,
+    rippleDark: 0.86,
+    rippleLight: 0.3,
+    // Sky reflected at a glance, and the bright glints on ripple crests.
+    sheenPower: 3,
+    sheenBase: 0.12,
+    sheenGrazing: 0.5,
+    sheenRipple: [0.35, 0.8],
+    glint: 0.35,
+    glintRipple: [0.74, 0.86],
+    glintClear: 0.35,
+    glintSilt: 0.65,
+    // Light at night, and how much rain darkens the water.
+    night: [0.22, 0.32, 0.49],
+    rainDark: 0.28,
+    opacity: { clear: 0.82, flood: 0.96, wet: 0.6 },
+  },
   // Out to this share of its half width the surface lies flat; past it, it thins to its edge.
   bodyShare: 0.6,
   // Numbers stored with each vertex for the shader: side, metres downstream, silt and water left.

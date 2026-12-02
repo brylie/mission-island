@@ -296,3 +296,11 @@ test('the shipped roads drain: water that reaches the sea over the natural groun
   const cutOff = starts.filter((start) => reachesSea(naturalGroundHeight, start, false) && !reachesSea(groundHeight, start, true))
   assert.deepEqual(cutOff.map(({ x, z }) => `(${x.toFixed(0)}, ${z.toFixed(0)})`), [], 'water that reaches the sea over natural ground is cut off by the roads')
 })
+
+test('a road moved off its ford keeps its own grade', () => {
+  const bump = ({ x }) => Math.sin(x / 9)
+  const points = [{ x: 0, z: 0 }, { x: 120, z: 0 }]
+  const layout = (id) => [{ id, name: 'Moved track', kind: 'track', points, bends: [0] }]
+  const heights = (id) => grade(bump, layout(id)).grading.roads()[0].profile.map(({ y }) => y)
+  assert.deepEqual(heights('west-track'), heights('some-other-track'))
+})

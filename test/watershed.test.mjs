@@ -119,4 +119,22 @@ test('each watershed is labelled at its own stream mouth', () => {
     assert.ok(basin.areaM2 >= highwoodWatershed.basinMinAreaM2, `basin ${k + 1} is large enough to name`)
   })
   assert.equal(watershedAt({ x: -10000, z: 0 }), undefined)
+  // Every land cell the baked raster samples is labelled with the watershed its water leaves by, or 0 on a coastal slope.
+  const { columns, rows, cell, west, south, heights } = highwoodHeightGrid
+  const sea = (i) => heights[i] < highwoodGeneration.seaLevel
+  const outlet = outletOf(routeDrainage(highwoodHeightGrid, sea, spill), sea)
+  const step = highwoodWatershed.basinCellM / cell
+  const counts = new Array(watersheds.length + 1).fill(0)
+  for (let row = 0; row < rows; row += step) {
+    for (let column = 0; column < columns; column += step) {
+      const i = row * columns + column
+      if (sea(i)) continue
+      const label = watershedAt({ x: west + column * cell, z: south + row * cell })
+      const mouth = { x: west + (outlet[i] % columns) * cell, z: south + Math.floor(outlet[i] / columns) * cell }
+      const expected = outlet[i] < 0 ? 0 : watersheds.findIndex(({ outlet: at }) => at.x === mouth.x && at.z === mouth.z) + 1
+      assert.equal(label, expected, `cell ${column}, ${row}`)
+      counts[label]++
+    }
+  }
+  assert.ok(counts.every((count) => count > 0), 'every watershed and the coastal slopes hold some land')
 })

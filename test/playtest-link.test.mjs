@@ -1,6 +1,7 @@
 import { URL } from 'node:url'
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { landscapeControls } from '../src/assets/recipes/workbench-landscape-views.ts'
 import { landscapeLink, landscapeWindow, saltwindLink, readLandscapeView, readSaltwindView } from '../src/playtest-link.ts'
 
 const host = 'http://demo:example@192.168.1.10:5173/dev/index.html?save=family#private'
@@ -49,4 +50,10 @@ test('market runoff history can be shared in a fixed landscape camera', () => {
   assert.deepEqual(readLandscapeView(params), state)
   params.set('runoff', '-1')
   assert.equal(readLandscapeView(params), undefined)
+})
+
+test('a landscape link keeps every focus the Workbench controls reach', () => {
+  const { min, max } = landscapeControls.coordinateLimits
+  for (const focus of [[min, max], [max, min]]) assert.deepEqual(readLandscapeView(new URL(landscapeLink(host, { ...bench, focus })).searchParams)?.focus, focus)
+  assert.equal(readLandscapeView(new URL(landscapeLink(host, { ...bench, focus: [min - 1, 0] })).searchParams), undefined)
 })

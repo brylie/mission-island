@@ -40,13 +40,13 @@ The share of the rain that runs off is called the **[runoff coefficient](../glos
 
 Engineers who size a culvert or a ditch often start with the **[rational method](../glossary.md)**. It "estimates the peak rate of runoff at a specific location in a watershed" (`txdot-hdm-rational-method`). In words:
 
-> The most water a stream carries in a storm is the share of rain that runs off, times how hard it is raining, times the area of its catchment.
+> The most water a stream carries in a storm is the share of rain that runs off, times the rain's average intensity, times the area of its catchment.
 
-As a formula, *Q* = *C* × *i* × *A*:
-- *Q* is the stream's **[discharge](../glossary.md)**, the volume of water flowing past each second;
-- *C* is the runoff coefficient;
-- *i* is the rain's intensity, such as millimetres an hour;
-- *A* is the catchment's area.
+As a formula in metric units, *Q* = *C* × *i* × *A* / 360:
+- *Q* is the stream's **[discharge](../glossary.md)**, the volume of water flowing past, in cubic metres a second;
+- *C* is the runoff coefficient, which has no unit;
+- *i* is the rain's average intensity over the [time of concentration](#time-of-concentration), in millimetres an hour. A short burst's intensity would give too high a peak when the rain around it is lighter;
+- *A* is the catchment's area, in hectares. One millimetre an hour on one hectare is 10 m³ an hour, or 1/360 m³ a second, which is where the 360 comes from.
 
 Double the catchment, and the peak flow doubles. That's why a stream grows as it goes downhill: every side stream and every slope adds area. It is also why the method is only used for small catchments. Texas's highway drainage manual limits it to "watersheds 200 acres or smaller", about 80 hectares (`txdot-hdm-rational-method`). In bigger basins, rain is uneven and water is stored along the way, so a simple product no longer fits.
 

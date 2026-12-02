@@ -91,11 +91,11 @@ const settleToleranceM = 0.25
 const bedRiseToleranceM = 0.1
 
 // Ground that has risen since the save lifts a loose crate back on to it, so the physics never
-// starts it underground.
+// starts any of it underground.
 function liftCrate(item: Snapshot['items'][number]) {
   if (item.kind !== 'crate' || item.holder !== null || item.delivered || item.onBed) return
   const ground = walkingHeight(item)
-  if (item.y < ground) item.y = ground + crateHalfSize
+  if (item.y - crateHalfSize < ground) item.y = ground + crateHalfSize
 }
 
 // The truck is parked again on ground that has risen since the save, so its load rises with it. Only
