@@ -194,3 +194,16 @@ test('a load carries every crate stacked on it, but not a stack beside it', () =
   const load = crate(0, 0), corner = crate(0.8, 1, 0.8), top = crate(1.5, 2, 1.5), beside = crate(1.05, 1), high = crate(0, 2.5)
   assert.deepEqual([...stackedOn([load], [load, corner, top, beside, high])], [load, corner, top])
 })
+
+test('a buried stack of loose crates restarts above ground and still stacked', () => {
+  const at = { x: -250, z: 300 }
+  for (const base of [-8, -0.3]) {
+    const save = createGame().snapshotForSave()
+    for (const [layer, crate] of save.world.items.filter(({ kind }) => kind === 'crate').slice(0, 2).entries()) {
+      Object.assign(crate, { ...at, y: groundHeight(at) + base + crateHalfSize * 2 * layer, holder: null, onBed: false, rotation: null })
+    }
+    const [lower, upper] = createGame({ save }).snapshotForSave().world.items.filter(({ kind }) => kind === 'crate')
+    assert.ok(lower.y - crateHalfSize >= groundHeight(at) - 0.001, `${base} m: clear of the ground`)
+    assert.ok(Math.abs(upper.y - lower.y - crateHalfSize * 2) < 0.001, `${base} m: still one crate apart`)
+  }
+})

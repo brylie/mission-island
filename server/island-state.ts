@@ -95,15 +95,26 @@ const cornerToleranceM = 0.1
 // How far the truck's bed must have risen through its load before the load is lifted.
 const bedRiseToleranceM = 0.1
 
-// Ground that has risen since the save lifts a loose crate back on to it, so the physics never
+// How far a crate must rise to clear ground that has risen since the save, so the physics never
 // starts any of it underground.
-function liftCrate(item: Snapshot['items'][number]) {
-  if (item.kind !== 'crate' || item.holder !== null || item.delivered || item.onBed) return
-  const ground = walkingHeight(item)
-  if (item.y - crateHalfSize < ground) item.y = ground + crateHalfSize
+function liftOf(crate: Snapshot['items'][number]) {
+  const ground = walkingHeight(crate)
+  const lift = crate.y - crateHalfSize < ground ? ground + crateHalfSize - crate.y : 0
   // A tilted crate's corners reach lower than its centre shows.
-  const depth = cornerDepth(item)
-  if (depth > cornerToleranceM) item.y += depth
+  const depth = cornerDepth({ ...crate, y: crate.y + lift })
+  return depth > cornerToleranceM ? lift + depth : lift
+}
+
+// Lifts loose crates on to the ground. Every crate stacked on a lifted one rises at least as far,
+// so a buried stack keeps its shape.
+function liftCrates(state: Snapshot) {
+  const loose = state.items.filter((item) => item.kind === 'crate' && item.holder === null && !item.delivered && !item.onBed)
+  const rises = new Map(loose.map((item) => [item, 0]))
+  for (const crate of loose) {
+    const lift = liftOf(crate)
+    if (lift > 0) for (const item of stackedOn([crate], loose)) rises.set(item, Math.max(lift, rises.get(item) ?? 0))
+  }
+  for (const [item, rise] of rises) item.y += rise
 }
 
 // The truck is parked again on ground that has risen since the save, so its load rises with it. Only
@@ -117,13 +128,13 @@ function liftBedLoad(state: Snapshot) {
 }
 
 function restoreItems(state: Snapshot, physics: Pick<ReturnType<typeof createCargoPhysics>, 'restore' | 'relocate'>, saved: boolean) {
-  if (saved) liftBedLoad(state)
+  if (saved) {
+    liftBedLoad(state)
+    liftCrates(state)
+  }
   for (const item of state.items) {
     item.spraying = false
-    if (saved) {
-      liftCrate(item)
-      physics.restore(item)
-    }
+    if (saved) physics.restore(item)
     else physics.relocate(item, item)
     if (!saved || item.kind === 'crate' || item.holder !== null || item.stowed || item.onBed) continue
     // Ground that has risen since the save (Highwood) lifts loose gear back onto it. Highwood's
