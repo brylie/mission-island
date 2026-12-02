@@ -7,7 +7,7 @@ import type { AviationProgress } from '../src/aviation.ts'
 import type { Snapshot } from '../src/protocol.ts'
 import { crateHalfSize, type createCargoPhysics } from '../src/simulation/cargo.ts'
 import { weatherAt } from '../src/weather.ts'
-import { distance, truckBed, truckStart } from '../src/world.ts'
+import { truckBed, truckStart } from '../src/world.ts'
 import { learnerVehicleIds, learnerVehicles, savedPracticeTour, type LearnerVehicleId } from '../src/learner-vehicles.ts'
 import { truckSurface } from '../src/truck-pose.ts'
 import { initialGateRepair } from '../src/gate-repair.ts'
@@ -18,6 +18,7 @@ import { makeItems, restingHeight, updateStowedItems } from './items.ts'
 import { originalCoastRadius, walkingHeight } from '../src/terrain.ts'
 import { authoredShare } from '../src/worlds/starter/generation/protection.ts'
 import { highwoodAuthoredLimit } from '../src/worlds/starter/layout/highwood-planting.ts'
+import { cornerDepth, stackedOn } from './crate-seat.ts'
 import { initialEvents } from './wildfire.ts'
 import { restoreJournal } from './journal.ts'
 import type { IslandSave } from './save.ts'
@@ -87,6 +88,10 @@ export function restoreIsland(
 // How far above its resting height a restored Highwood item may sit before it settles.
 const settleToleranceM = 0.25
 
+// How deep a corner of a restored crate may sit before the crate is lifted. A crate the physics has
+// settled on a slope can have a corner up to about 0.05 m in the ground.
+const cornerToleranceM = 0.1
+
 // How far the truck's bed must have risen through its load before the load is lifted.
 const bedRiseToleranceM = 0.1
 
@@ -96,6 +101,9 @@ function liftCrate(item: Snapshot['items'][number]) {
   if (item.kind !== 'crate' || item.holder !== null || item.delivered || item.onBed) return
   const ground = walkingHeight(item)
   if (item.y - crateHalfSize < ground) item.y = ground + crateHalfSize
+  // A tilted crate's corners reach lower than its centre shows.
+  const depth = cornerDepth(item)
+  if (depth > cornerToleranceM) item.y += depth
 }
 
 // The truck is parked again on ground that has risen since the save, so its load rises with it. Only
@@ -105,8 +113,7 @@ function liftBedLoad(state: Snapshot) {
   const load = loose.filter((item) => item.onBed)
   const rise = crateHalfSize - Math.min(...load.map((item) => item.y - truckSurface(state.truck, item, truckBed.top).y))
   if (rise <= bedRiseToleranceM) return
-  const riding = loose.filter((item) => load.some((under) => item === under || (item.y > under.y && distance(item, under) < crateHalfSize + crateHalfSize)))
-  for (const item of riding) item.y += rise
+  for (const item of stackedOn(load, loose)) item.y += rise
 }
 
 function restoreItems(state: Snapshot, physics: Pick<ReturnType<typeof createCargoPhysics>, 'restore' | 'relocate'>, saved: boolean) {

@@ -6,6 +6,7 @@ import { actionHint } from '../src/actions.ts'
 import { groundHeight, grove } from '../src/terrain.ts'
 import { crateHalfSize } from '../src/simulation/cargo.ts'
 import { offset, truckBed, truckStart } from '../src/world.ts'
+import { cornerDepth, stackedOn } from '../server/crate-seat.ts'
 import { tokens, GameClient, player, setup } from './support/game-harness.mjs'
 
 test('short throws use physical cargo and the truck keeps it when the crew boards', (t) => {
@@ -164,4 +165,32 @@ test('crates saved on the truck ride up with it when its ground has risen', (t) 
     assert.ok(lower.onBed, `${rise} m: still on the bed`)
     assert.ok(upper.y - lower.y > crateHalfSize && Math.hypot(upper.x - lower.x, upper.z - lower.z) < crateHalfSize, `${rise} m: still stacked`)
   }
+})
+
+test('a tilted crate whose corner is underground restarts clear of it, and one lying on a slope stays put', (t) => {
+  const restore = (pose) => {
+    const save = createGame().snapshotForSave()
+    const crate = save.world.items.find(({ kind }) => kind === 'crate')
+    Object.assign(crate, { holder: null, onBed: false, ...pose })
+    return createGame({ save }).snapshotForSave().world.items.find(({ kind }) => kind === 'crate')
+  }
+  const at = { x: -250, z: 300 }
+  const eighth = Math.PI / 8
+  const tilted = restore({ ...at, y: groundHeight(at) + crateHalfSize * 1.2, rotation: { x: Math.sin(eighth), y: 0, z: 0, w: Math.cos(eighth) } })
+  assert.ok(cornerDepth(tilted) <= 0.06, `${cornerDepth(tilted).toFixed(2)} m under`)
+  // One the physics has settled on a slope.
+  const slope = { x: -280, z: 200 }
+  const h = setup(t, { players: [player(0)], arrange: (save) => Object.assign(save.world.items.find(({ kind }) => kind === 'crate'), { ...slope, y: groundHeight(slope) + crateHalfSize + 0.2, holder: null, onBed: false, rotation: null }) })
+  const a = h.join(tokens[0])
+  h.advance(300)
+  const { x, y, z, rotation } = a.state.items.find(({ kind }) => kind === 'crate')
+  assert.ok(Math.abs(rotation.w) < 0.995, 'it lies tilted')
+  assert.equal(restore({ x, y, z, rotation: { ...rotation } }).y, y)
+})
+
+test('a load carries every crate stacked on it, but not a stack beside it', () => {
+  const width = crateHalfSize * 2
+  const crate = (x, layer, z = 0) => ({ x: x * width, y: layer * width, z: z * width, rotation: null })
+  const load = crate(0, 0), corner = crate(0.8, 1, 0.8), top = crate(1.5, 2, 1.5), beside = crate(1.05, 1), high = crate(0, 2.5)
+  assert.deepEqual([...stackedOn([load], [load, corner, top, beside, high])], [load, corner, top])
 })
