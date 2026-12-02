@@ -183,12 +183,23 @@ export const capturePresets = {
   'highwood-creek-ford': {
     label: 'Alder Creek after rain',
     kind: 'landscape',
-    // From the bank above the alders, down the creek's wet ribbon toward the cove.
-    eye: { x: -270, z: 300, height: 1.7 },
-    look: { x: -310, z: 280, height: 1.2 },
+    // From the west track on the east bank, across the ford where the track dips through the creek.
+    eye: { x: -420, z: 236.3, height: 1.7 },
+    look: { x: -431, z: 235, height: 0.2 },
     fov: 0.8,
     hour: 11,
     weather: 'overcast',
+  },
+  'alder-ford-above': {
+    label: 'Alder Creek ford from above',
+    kind: 'landscape',
+    // Looking down on the ford and the creek's mouth below it, for the stream
+    // ribbon and the watershed overlays.
+    eye: { x: -416, z: 206, height: 22 },
+    look: { x: -431, z: 240, height: 0 },
+    fov: 0.8,
+    hour: 11,
+    weather: 'rain',
   },
   'highwood-birch-flats': {
     label: 'Birch Flats in evening sun',

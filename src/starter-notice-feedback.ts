@@ -19,6 +19,7 @@ const tideFeedbackDurationMs = 3900
 const retryObservationDurationMs = 1900
 const materialsFeedbackDurationMs = 4800
 const seedPurchaseDurationMs = 3200
+const floodFeedbackDurationMs = 4200
 
 const feedbackText: Record<FishingResult, [string, string]> = {
   'caught': ['+1 fish', 'Caught a fish'],
@@ -45,6 +46,8 @@ export function starterNoticeFeedback(incoming: ServerMessage, localId: number, 
     }
     case 'tide-staff':
       return { key: '', label: `Shellglass Tide Pool · ${shellglassTideAt(incoming.time).phase}`, until: performance.now() + tideFeedbackDurationMs }
+    case 'stream-flood':
+      return { key: '', label: 'This stream is in flood, too deep and fast to wade. It should drop in a couple of hours.', until: performance.now() + floodFeedbackDurationMs }
     case 'field-unavailable':
       return { key: '', label: 'Find a clear view of the subject and try again', until: performance.now() + retryObservationDurationMs }
     case 'ferry-progress': case 'ferry-order': case 'ferry-stage': return ferryFeedback(incoming, snapshot)

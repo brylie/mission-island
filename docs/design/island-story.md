@@ -1,6 +1,6 @@
 # The island's deep history
 
-**Proposed. Last tended 2026-11-23.** Most of the real-world background on this page is still unsourced; the list at the end and the [open questions](../open-questions.md#sources-to-find) say what each claim needs. Source ids in the text point to the [sources register](../sources.yaml).
+**Proposed. Last tended 2026-12-02.** Most of the real-world background on this page is still unsourced; the list at the end and the [open questions](../open-questions.md#sources-to-find) say what each claim needs. Source ids in the text point to the [sources register](../sources.yaml).
 
 Starter Island is older than anyone who works on it. Its shape, soils, plants and jobs all come from a long story: hard rock was lifted, ground down by ice, half drowned by the sea, then settled by forest, fire and people. This page tells that story in order. Each era lists what players can still see today and the habitat it shaped in the [biome plan](starter-island-biomes.md). The [island generation note](island-generation.md) uses the same story to set the terrain generator's parameters, so the land players walk on matches the history told here.
 
@@ -18,18 +18,20 @@ Long before any ice, a body of granite cooled deep underground beneath layers of
 During the last cold stage, an ice cap covered the island. Glaciers flowed from the high granite toward the sea. A glacier flowing through an older V-shaped valley scours its sides and floor into a deep, broad trough (`os-mapzone-glaciation`). Where a small side glacier met a bigger one, its valley was left hanging above the main floor (that mechanism is still unsourced), and a waterfall into the main valley is a good sign of a hanging valley (`os-mapzone-glaciation`). When the ice melted, it dropped boulders it had carried far from their source, and left hollows that filled with water (still unsourced).
 
 - **Still visible.**
-  - Pine Draw and the Alder Creek valley, broad-floored with steep sides.
+  - Pine Draw and Alder Creek's short east fork, broad-floored with steep sides. (Alder Creek's main valley was cut by rivers.)
   - Fernfall, where the stream drops from a hanging valley onto the spring shelf.
   - Lone boulders on the meadows, sitting in the soil.
   - Mirror Pool in its ice-scoured basin.
   - Scree fans under the crags, where frost kept prising the rock apart.
 - **Habitats.** The Fernfall stream corridor and the Mirror Pool wetland, plus Highwood's draws and creek.
 
-**Divergence: scale.** Real glacial troughs and fjards are usually kilometres long (still unsourced). Starter Island is about 0.2 km², its highest point is Cairn Summit at about 80 m (see [pinned control points](island-generation.md)), and its two glacial valleys are carved 13–16 m deep (see [erosion](island-generation.md#erosion-turns-noise-into-land) and [the current bake](island-generation.md#the-current-bake)). The island compresses the landforms so a player can walk through all of them in one outing. Its model purpose is to **illustrate** what glaciers leave behind, not their size or how long they took. A player might wrongly learn that glacial valleys and fjords can be small; the [misconceptions](../misconceptions.md) page records that. The model also misses features real glaciated land has, such as moraines and the wide spread of erratics across a whole landscape.
+**Divergence: scale.** Real glacial troughs and fjards are usually kilometres long (still unsourced). Starter Island is about 0.56 km², its highest point is Cairn Summit at about 80 m (see [pinned control points](island-generation.md)), and its glacial valleys are carved about 13 m deep (see [erosion](island-generation.md#erosion-turns-noise-into-land) and [the current bake](island-generation.md#the-current-bake)). The island compresses the landforms so a player can walk through all of them in one outing. Its model purpose is to **illustrate** what glaciers leave behind, not their size or how long they took. A player might wrongly learn that glacial valleys and fjords can be small; the [misconceptions](../misconceptions.md) page records that. The model also misses features real glaciated land has, such as moraines and the wide spread of erratics across a whole landscape.
 
 ## 3. The sea rises and drowns the valley mouths
 
 As the ice sheets melted worldwide, the sea rose by around 120 metres. **Needs checking:** a search summary of `lambeck-2014-pnas` gives about 134 m at the glacial maximum, and the paper hasn't been opened yet (see [open questions](../open-questions.md#sources-to-find)). Close to a vanished ice sheet, the land itself springs back up once the ice is gone, and many glaciated coasts show raised beaches for that reason (still unsourced). This island lay near the ice's edge, where the crust rebounded less than the sea rose. So the sea flooded the lower ends of the glacial valleys and turned them into long, sheltered inlets, the kind called fjards where the land around them is low (still unsourced; `bird-2008` is recorded but unopened). The island's coastline became a pattern of drowned valleys between ridges of harder rock.
+
+Rivers kept cutting Highwood's western block while the waves cut back its shore, so many small streams there now plunge to the tide down cliffs about 10–20 m high, and Alder Creek, with the largest basin, reaches the tide at the west cove (see [rivers](island-generation.md#rivers)). Valleys left hanging by retreating sea cliffs are real (unsourced).
 
 - **Still visible.** Harbor Cove, a drowned valley mouth deep enough for the ferry and sheltered enough for the dock. The coves on Highwood's west coast, where Alder Creek reaches the sea.
 - **Habitats.** Harbor Cove and Depot, the nearshore shallows, and open coastal water.

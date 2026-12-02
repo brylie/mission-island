@@ -1,11 +1,11 @@
 # Iteration tooling
 
-**Status:** reference. Last tended 2026-11-26.
+**Status:** reference. Last tended 2026-12-02.
 
 Four tools let a designer or an agent see, measure and reproduce landscape, ecology, model and simulation work without driving a browser by hand:
 
 - **Captures** render named camera presets headlessly to PNG with a JSON sidecar, in colour, greyscale and silhouette. They also make turntable sheets for Workbench specimens and before/after sheets with a difference heatmap.
-- **Debug overlays** draw terrain slope, habitat, colliders, corridors, protected areas, wildfire state, Fire Watch sightlines and animal intents over the island, in the game, the Workbench and captures.
+- **Debug overlays** draw terrain slope, habitat, watersheds and streams, colliders, corridors, protected areas, wildfire state, Fire Watch sightlines and animal intents over the island, in the game, the Workbench and captures.
 - **Sim sweeps** fast-forward the host game across many seeds without rendering and write JSON Lines events, a summary of distributions and a replayable recording.
 - **Playtest marks** let a tester point at something in the running game, press **M** and add a note. A code agent then reads exactly what they saw: a screenshot, what the reticle was on, the layout entries around it and links back to the same view.
 
@@ -59,7 +59,8 @@ Presets are declarative data in [`src/assets/recipes/capture-presets.ts`](../src
 | `fire-watch-overview` | High view of the tower and fire sites with sightline, wildfire and protected-area overlays. |
 | `highwood-tower-north` | From Cairn Summit north over Highwood at dawn, in mist. |
 | `highwood-fire-road` | Along the fire road into the Highwood forest at midday. |
-| `highwood-creek-ford` | Alder Creek under an overcast sky after rain. |
+| `highwood-creek-ford` | From the west track on Alder Creek's east bank, across the ford where the track dips through the creek, under an overcast sky after rain. Before the west track it looked down the creek from the bank above the alders. |
+| `alder-ford-above` | Down on the Alder Creek ford from the cove, in rain, with the creek's mouth below it: a check of the stream ribbon and the `watersheds` and `streams` overlays, not a hero view. |
 | `highwood-birch-flats` | Birch Flats in low evening sun. |
 | `highwood-summit-home` | From Cairn Summit, beside the Fire Watch's site, south to the settled south in late afternoon. |
 | `highwood-cairn-southwest` | Cairn Summit from the south-west shore, a landmark check of the crag's outline rather than a hero view. |
@@ -71,7 +72,7 @@ Presets are declarative data in [`src/assets/recipes/capture-presets.ts`](../src
 | `ground-cairn-outcrop` | A few metres from a three-block granite outcrop on Cairn's western flank at walking height, a close check of the outcrop and clitter shapes. |
 | `specimen-tussock` | A grass tussock specimen. Use `--grid` for a four-seed turntable. |
 
-The `highwood-*` presets are the [Highwood hero views](backcountry.md#hero-views), plus the Cairn landmark check. Playtest events' **Go to** lists them too, so a tester can stand at each eye. The `ground-cairn-*` presets check Highwood's ground textures and granite rocks on Cairn Summit; they are not hero views, so **Go to** leaves them out. The older landscape presets were the current island's nearest equivalents before Highwood existed. Move a preset's eye and look points rather than adding near-duplicates.
+The `highwood-*` presets are the [Highwood hero views](backcountry.md#hero-views), plus the Cairn landmark check and the Alder Creek ford from above. Playtest events' **Go to** lists them too, so a tester can stand at each eye. The `ground-cairn-*` presets check Highwood's ground textures and granite rocks on Cairn Summit; they are not hero views, so **Go to** leaves them out. The older landscape presets were the current island's nearest equivalents before Highwood existed. Move a preset's eye and look points rather than adding near-duplicates.
 
 ### Compare two revisions
 
@@ -171,7 +172,7 @@ MISSION_ISLAND_CHECKPOINT=fire-watch MISSION_ISLAND_CREW_SIZE=1 npm run playtest
 
 Then open `http://localhost:5194/?dev=1&devcam=0,0,36,-1.2,0.7,70,0.9&overlay=wildfire,sightlines&perf=1`. A malformed request fails loudly. The page stops with the reason in `document.body.dataset.devViewError`, so a capture never renders the wrong view.
 
-In the Workbench, add the same parameters before the `#`, for example `workbench.html?dev=1&overlay=slope&perf=1#landscape`. The page exposes `window.missionDev` with the overlay controller and the Babylon scene for scripted checks.
+In the Workbench, add the same parameters before the `#`, for example `workbench.html?dev=1&overlay=slope&perf=1#landscape`. The page exposes `window.missionDev` with the overlay controller and the Babylon scene for scripted checks. The Landscape Workbench's focus point reaches ±1,000 m from the island's centre (it was ±500 m), so a setup link or a playtest mark's Workbench link can reach Westfell and Birch Flats. Its rain slider also swells Highwood's streams, as a steady storm at that share of the cloudburst's 110 mm/h.
 
 ## Debug overlays
 
@@ -182,6 +183,8 @@ With `dev=1`, a **Debug overlays** panel lists every layer. Hover a name for its
 | `slope` | Ground slope per 3 m cell, green (flat) to red (over 50°). |
 | `habitat` | Juniper Hollow patches coloured by kind, inside the habitat boundary. |
 | `highwood-habitat` | Highwood's dominant habitat per 4 m cell, from [the habitat classifier](backcountry.md#habitats): dark green pinewood, light green edges, purple heath, grey ridge, blue wet woodland, orange bracken, white birch, yellow shore. |
+| `watersheds` | Highwood's watersheds per 4 m cell, one colour per basin in turn (eight colours, repeating), from the [stream bake](architecture.md#baked-streams-and-storm-flow). The borders between colours are the divides. Small coastal slopes between basins are left clear. |
+| `streams` | The baked stream network as lines, pale blue rills to deep blue streams by the catchment draining to each reach's outlet (5,000, 20,000, 50,000 and 100,000 m² steps). See [watersheds](field-guide/processes/watersheds.md). |
 | `solids` | Walking solids (blue) and cargo-only ferry colliders (pink). |
 | `corridors` | Road shoulders, footpath edges and centrelines. |
 | `protected` | Windstone launch clearance, landing approach and circle, and the walk back. |

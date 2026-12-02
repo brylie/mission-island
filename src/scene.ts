@@ -12,6 +12,7 @@ import { market } from './farm'
 import { createExtinguisherSpray } from './extinguisher-spray'
 import { createLookoutIncident } from './lookout-recovery-art'
 import { createWildfireView } from './wildfire-view'
+import { createStreamView } from './stream-view'
 import { moveTo, waterActors } from './island-render-pose'
 import { createCrewPresentation } from './crew-presentation'
 import { createIslandCamera } from './island-camera'
@@ -127,6 +128,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const flashlights = createFlashlightBeams(scene, items, itemStarts.map(({ kind }) => kind))
   const showLookout = createLookoutIncident(meshes)
   const showWildfire = createWildfireView(meshes, scene)
+  const showStreams = createStreamView(scene)
   const placesFx = createStarterPlaces(meshes)
   const actionFx = createStarterActionEffects(scene, { boat, crew, farmTools, paddles: skiffGear.map(({ gear }) => gear), ferns })
 
@@ -265,6 +267,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     learnerFleet.setLights(strength, last)
     flashlights(last, strength)
     const light = atmosphere.update(field?.time ?? time, weather, camera.position, close, { fogScale: binocularView.fogScale() })
+    showStreams(climate.weatherAt ? { clock } : { rain: weather.rain }, time, light, weather.rain)
     audio.frame({ listener: camera.position, forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, truckAt: truck.isEnabled() ? truck.position : undefined })
     updateEnvironment(frame, light, close, runoff, {
       driftwood: last?.driftwood,

@@ -14,10 +14,13 @@ import { ferrySolids } from '../src/ferry-repair.ts'
 import { barrowWalk } from '../src/barrow-gait.ts'
 import { barrowTop } from '../src/barrow.ts'
 import { canPushBarrow } from './barrow-motion.ts'
-import { stepPlayer } from '../src/simulation/movement.ts'
+import { stepPlayer, type WalkLimit } from '../src/simulation/movement.ts'
+import { streamsInFlood, wadesIntoFlood } from '../src/stream-flow.ts'
 import { millisecondsPerSecond } from './host-time.ts'
 
 const fireExtinguishSeconds = 5
+// A crewmate turned back by a flooded stream hears why at most this often.
+const floodNoticeMs = 5000
 // A full extinguisher sprays for this long before it needs a refill at a fire station.
 const extinguisherSpraySeconds = 16
 
@@ -49,6 +52,24 @@ export function jump(member: CrewMember) {
   member.verticalSpeed = jumpSpeed
 }
 
+// How a crewmate's steps are limited: a barrow's pace and reach, and, while a stream is in flood,
+// no wading into it, though anyone caught in one may wade back to the nearer bank. `turnedBack` says whether the
+// flood stopped a step.
+function walkLimit(state: Snapshot, { player }: CrewMember, pushing: boolean) {
+  const flood = streamsInFlood(state.islandTime)
+  let stopped = false
+  const wading = (pose: Point) => {
+    const deep = flood && wadesIntoFlood(player, pose, state.islandTime)
+    stopped ||= deep
+    return !deep
+  }
+  const { progress } = state.farmWork
+  const limit: WalkLimit | undefined = pushing
+    ? { pace: progress.load ? barrowWalk.loadedSpeed : barrowWalk.emptySpeed, allows: (pose) => canPushBarrow(state, player, pose) && wading(pose) }
+    : flood ? { allows: wading } : undefined
+  return { limit, turnedBack: () => stopped }
+}
+
 export function walkCrew(
   state: Snapshot,
   member: CrewMember,
@@ -63,12 +84,17 @@ export function walkCrew(
   const { truck } = state
   const item = heldItem(state, player)
   const solids = [...gateBlockers(state), ...ferrySolids(state), ...learnerSolids(state.vehicles)]
-  const { barrow, progress } = state.farmWork
+  const { barrow } = state.farmWork
   const pushing = barrow?.handler === player.id
   const walkingInput = pushing ? { ...input, sprint: false } : input
   const extraSurface = (point: Point, margin: number) =>
     Math.max(looseCargoTop(state.items, point, margin), solidTop(solids, point, margin), barrow && !pushing ? barrowTop(barrow, point, margin) : -Infinity)
-  stepPlayer(member, before, truck, connected ? walkingInput : stopped, Boolean(item), tickSeconds, extraSurface, pushing ? { pace: progress.load ? barrowWalk.loadedSpeed : barrowWalk.emptySpeed, allows: (pose) => canPushBarrow(state, player, pose) } : undefined)
+  const { limit, turnedBack } = walkLimit(state, member, pushing)
+  stepPlayer(member, before, truck, connected ? walkingInput : stopped, Boolean(item), tickSeconds, extraSurface, limit)
+  if (turnedBack() && now >= (member.floodNoticeAt ?? 0)) {
+    member.floodNoticeAt = now + floodNoticeMs
+    member.notify?.({ type: 'stream-flood' })
+  }
   if (!connected) return
   explore(player)
   if (player.charge && input.aim !== undefined && !input.x && !input.z) player.heading = input.aim

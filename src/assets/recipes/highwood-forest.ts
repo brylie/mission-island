@@ -20,5 +20,5 @@ export const highwoodForestLook = {
   // stretch into a slab; on steeper ground its uphill side runs into the hill. A low mat (under
   // `matHeightM`, heather and bilberry) holds steep banks and barely shows being buried, so it
   // stays; a taller shrub whose base would be buried deeper than `shrubBuryM` is left out.
-  seat: { directions: 16, baseShare: { tree: 1, snag: 1, mound: 0.75, fronds: 0, log: 0 }, maxShear: 0.7, shrubBuryM: 0.35, matHeightM: 0.6 },
+  seat: { directions: 16, checkDensity: 4, baseShare: { tree: 1, snag: 1, mound: 0.75, fronds: 0, log: 0 }, maxShear: 0.7, shrubBuryM: 0.35, matHeightM: 0.6 },
 } as const

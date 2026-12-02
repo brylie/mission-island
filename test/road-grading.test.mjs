@@ -125,7 +125,7 @@ test('the shipped roads keep to their grades and bends, never stand in a wall, a
 const maxCentreCutM = 4.5
 const maxCentreFillM = 4
 // The shipped roads' culverts, and how many of them have an outlet.
-const shippedCulverts = { all: 18, withOutlet: 17 }
+const shippedCulverts = { all: 17, withOutlet: 16 }
 
 test('the shipped roads keep their centreline cuts and fills within limits', () => {
   const shipped = createRoadGrading(starterRoads, naturalGroundHeight)
@@ -163,6 +163,7 @@ test('the shipped roads join where they are meant to, so a moved dot or reordere
     'fire-road.start -> harbor-road',
     'pine-draw-road.start -> fire-road',
     'summit-spur.start -> fire-road',
+    'west-track.start -> fire-road',
   ])
 })
 
@@ -197,7 +198,8 @@ test('a road ending on a sharp peak keeps its grade to the end, rather than jump
 test('the shipped roads drain: water that reaches the sea over the natural ground still does, through the culverts', async () => {
   const { highwoodHeightmap } = await import('../src/assets/geometry/highwood-heightmap.ts')
   const { groundHeight, originalCoastRadius, waterLevel } = await import('../src/terrain.ts')
-  const { roadCulverts } = await import('../src/roads.ts')
+  const { onFord } = await import('../src/road-grading.ts')
+  const { roadCulverts, underGradedRoad } = await import('../src/roads.ts')
   const { authoredShare } = await import('../src/worlds/starter/generation/protection.ts')
   const { roadDrainage } = await import('../src/assets/geometry/road-kinds.ts')
   const { highwoodAuthoredLimit } = await import('../src/worlds/starter/layout/highwood-planting.ts')
@@ -227,6 +229,27 @@ test('the shipped roads drain: water that reaches the sea over the natural groun
     }
     return undefined
   }
+  // Fills a pond from a stuck point, lowest ground first, within `pondReachM`, and finds the culvert
+  // whose inlet it reaches before its level tops the road's carriageway. Water that would have to
+  // overtop the road, or that never meets an inlet, is cut off.
+  const fordCrossM = 12
+  const pondReachM = 20, maxPondM = 1.5
+  const fillPond = (ground, start, inletAt) => {
+    const seen = new Set([key(start)]), frontier = [start]
+    while (frontier.length) {
+      frontier.sort((a, b) => ground(a) - ground(b))
+      const at = frontier.shift()
+      const culvert = inletAt(at)
+      if (culvert) return { culvert }
+      if (underGradedRoad(at) || ground(at) - ground(start) > maxPondM) return undefined
+      for (const next of neighbours(at)) {
+        if (seen.has(key(next)) || Math.hypot(next.x - start.x, next.z - start.z) > pondReachM) continue
+        seen.add(key(next))
+        frontier.push(next)
+      }
+    }
+    return undefined
+  }
   // Steepest descent, so water follows a ditch along a road rather than stepping over it. Water
   // leaves Highwood at the sea or on the authored village plain, whose own drains take it on.
   const reachesSea = (ground, start, useCulverts) => {
@@ -244,11 +267,20 @@ test('the shipped roads drain: water that reaches the sea over the natural groun
         point = out
         continue
       }
-      // A culvert takes water only from its own basin: an inlet beside the stuck point, no higher.
-      const culvert = useCulverts && culverts.find((c) => c.outlet && !used.has(c) && Math.hypot(c.inlet.x - point.x, c.inlet.z - point.z) < 3 && groundHeight(c.inlet) <= ground(point) + roadDrainage.pondM)
-      if (!culvert) return false
-      used.add(culvert)
-      point = { x: Math.round(culvert.outlet.x), z: Math.round(culvert.outlet.z) }
+      // Water over a ford runs across the road, on to the lowest ground just past it.
+      if (useCulverts && onFord(point)) {
+        const past = Array.from({ length: 16 }, (_, k) => k * Math.PI / 8).map((angle) => ({ x: Math.round(point.x + Math.cos(angle) * fordCrossM), z: Math.round(point.z + Math.sin(angle) * fordCrossM) }))
+        const lower = past.reduce((low, at) => (ground(at) < ground(low) ? at : low), point)
+        if (lower === point) return false
+        point = lower
+        continue
+      }
+      // A culvert takes water only from its own basin: the pond that fills from the stuck point
+      // must reach the culvert's inlet before it spills over its rim.
+      const pond = useCulverts ? fillPond(ground, point, (at) => culverts.find((c) => c.outlet && !used.has(c) && Math.hypot(c.inlet.x - at.x, c.inlet.z - at.z) < 1.5)) : undefined
+      if (!pond) return false
+      used.add(pond.culvert)
+      point = { x: Math.round(pond.culvert.outlet.x), z: Math.round(pond.culvert.outlet.z) }
     }
     return false
   }

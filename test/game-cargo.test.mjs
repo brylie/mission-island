@@ -4,7 +4,8 @@ import { createGame } from '../server/game.ts'
 import { createSocketSessions } from '../server/socket-sessions.ts'
 import { actionHint } from '../src/actions.ts'
 import { groundHeight, grove } from '../src/terrain.ts'
-import { offset, truckStart } from '../src/world.ts'
+import { crateHalfSize } from '../src/simulation/cargo.ts'
+import { offset, truckBed, truckStart } from '../src/world.ts'
 import { tokens, GameClient, player, setup } from './support/game-harness.mjs'
 
 test('short throws use physical cargo and the truck keeps it when the crew boards', (t) => {
@@ -125,4 +126,33 @@ test('an extinguisher left by an expired crew member stays reachable on a hill',
   returning.request('interact')
   h.advance()
   assert.equal(returning.state.items[3].holder, 0)
+})
+
+test('a crate saved below ground that has since risen restarts on top of it', (t) => {
+  const at = { x: -250, z: 300 }
+  const h = setup(t, { players: [player(0)], arrange: (save) => Object.assign(save.world.items.find(({ kind }) => kind === 'crate'), { ...at, y: groundHeight(at) - 8, holder: null, rotation: null }) })
+  const a = h.join(tokens[0])
+  h.advance(30)
+  const crate = a.state.items.find(({ kind }) => kind === 'crate')
+  assert.ok(Math.hypot(crate.x - at.x, crate.z - at.z) < 3, `slid to ${crate.x.toFixed(1)}, ${crate.z.toFixed(1)}`)
+  assert.ok(crate.y > groundHeight(crate), 'stands on the ground')
+})
+
+test('crates saved on the truck ride up with it when its ground has risen', (t) => {
+  for (const rise of [0, 0.4, 0.7, 1, 1.4, 3]) {
+    const h = setup(t, { players: [player(0)], arrange: (save) => {
+      const { truck } = save.world
+      const crates = save.world.items.filter(({ kind }) => kind === 'crate').slice(0, 2)
+      crates.forEach((crate, i) => {
+        const { x, z } = offset(truck, 0, truckBed.center)
+        const at = { x, z }
+        Object.assign(crate, { ...at, y: groundHeight(truck) + truckBed.top + crateHalfSize * (1 + 2 * i) - rise, holder: null, onBed: i === 0, rotation: null })
+      })
+    } })
+    const a = h.join(tokens[0])
+    h.advance(30)
+    const [lower, upper] = a.state.items.filter(({ kind }) => kind === 'crate')
+    assert.ok(lower.onBed, `${rise} m: still on the bed`)
+    assert.ok(upper.y - lower.y > crateHalfSize && Math.hypot(upper.x - lower.x, upper.z - lower.z) < crateHalfSize, `${rise} m: still stacked`)
+  }
 })

@@ -3,7 +3,7 @@ import type { Point } from '../../world.ts'
 import { highwoodGeneration } from './layout/island-generation.ts'
 
 // Reads the baked Highwood terrain (scripts/generate-island.mjs). Heights are
-// bilinear over the stored grid (2 m cells); the shore, sand, rock and moisture
+// linear over two triangles per stored cell (2 m cells); the shore, sand, rock and moisture
 // layers are stored at a coarser step. Outside the grid lies open sea.
 
 const bytesPerHeight = 2
@@ -27,6 +27,9 @@ const heights = new Float32Array(map.columns * map.rows)
 for (let i = 0; i < heights.length; i++) {
   heights[i] = map.heightMin + (heightBytes[i * bytesPerHeight] + heightBytes[i * bytesPerHeight + 1] * byteRange) * map.heightStep
 }
+// The stored grid itself, for bakes that read the terrain as the game sees it (the streams).
+export const highwoodHeightGrid = { columns: map.columns, rows: map.rows, cell: map.cell, west: map.west, south: map.south, heights }
+
 const layers = {
   sand: bytes(map.layers.sand),
   rock: bytes(map.layers.rock),
@@ -48,8 +51,21 @@ function bilinear(values: ArrayLike<number>, columns: number, rows: number, gx: 
   return top + (bottom - top) * fz
 }
 
+// Heights run linearly across two triangles per cell, split from its lower corner to its upper
+// one, as the terrain mesh splits its cells (terrain-tiles.ts). The mesh's vertices fall on
+// this surface, so the ground drawn is the ground walked on, even across a steep, twisted cell
+// where a bilinear surface would bulge away from the drawn triangles.
+function triangulated(values: ArrayLike<number>, columns: number, rows: number, gx: number, gz: number, outside: number) {
+  if (gx < 0 || gz < 0 || gx > columns - 1 || gz > rows - 1) return outside
+  const ix = Math.min(columns - lastCell, Math.floor(gx)), iz = Math.min(rows - lastCell, Math.floor(gz))
+  const fx = gx - ix, fz = gz - iz
+  const i = iz * columns + ix
+  const a = values[i], b = values[i + 1], c = values[i + columns], d = values[i + columns + 1]
+  return fx >= fz ? a + (b - a) * fx + (d - b) * fz : a + (d - c) * fx + (c - a) * fz
+}
+
 export function bakedHeight({ x, z }: Point) {
-  return bilinear(heights, map.columns, map.rows, (x - map.west) / map.cell, (z - map.south) / map.cell, highwoodGeneration.seabed)
+  return triangulated(heights, map.columns, map.rows, (x - map.west) / map.cell, (z - map.south) / map.cell, highwoodGeneration.seabed)
 }
 
 function layer(values: Uint8Array, { x, z }: Point, outside: number) {

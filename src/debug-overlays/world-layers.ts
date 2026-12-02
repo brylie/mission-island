@@ -1,4 +1,5 @@
-import { corridorOverlay, habitatOverlay, highwoodHabitatOverlay, protectedOverlay, slopeOverlay, solidsOverlay } from '../assets/recipes/debug-overlays.ts'
+import { corridorOverlay, habitatOverlay, highwoodHabitatOverlay, protectedOverlay, slopeOverlay, solidsOverlay, streamOverlay, watershedOverlay } from '../assets/recipes/debug-overlays.ts'
+import { highwoodStreams } from '../assets/geometry/highwood-streams.ts'
 import { roadSurface } from '../assets/geometry/route-profiles.ts'
 import { barrierSolids, deckSolids } from '../ferry-repair.ts'
 import { juniperCenter, juniperLayout } from '../juniper-habitat.ts'
@@ -8,9 +9,10 @@ import type { Point } from '../world.ts'
 import { starterSolids } from '../worlds/starter/colliders.ts'
 import { authoredShare } from '../worlds/starter/generation/protection.ts'
 import { dominantHabitat, highwoodHabitatAt } from '../worlds/starter/highwood-habitat.ts'
+import { streamReaches, watershedAt } from '../worlds/starter/highwood-streams.ts'
 import { highwoodHabitatIds } from '../worlds/starter/layout/highwood-habitats.ts'
 import { ridgeCourseLayout } from '../worlds/starter/layout/sites.ts'
-import { fieldLayer, type OverlayLayer, type OverlayPrimitive } from './registry.ts'
+import { fieldLayer, rampColor, type OverlayLayer, type OverlayPrimitive } from './registry.ts'
 
 const half = 0.5
 const halfTurnDegrees = 180
@@ -143,3 +145,35 @@ export const highwoodHabitatLayer = fieldLayer({
     : undefined,
   ramp: highwoodHabitatOverlay.ramp,
 })
+
+const streamGrid = highwoodStreams
+const streamBounds = {
+  west: streamGrid.west,
+  south: streamGrid.south,
+  east: streamGrid.west + (streamGrid.basinColumns - 1) * streamGrid.basinCellM,
+  north: streamGrid.south + (streamGrid.basinRows - 1) * streamGrid.basinCellM,
+}
+
+export const watershedLayer = fieldLayer({
+  id: 'watersheds',
+  label: 'Watersheds',
+  description: 'Each colour is the ground that drains to one stream mouth; the borders between colours are the divides.',
+  bounds: streamBounds,
+  cellM: watershedOverlay.cellM,
+  sample: (point) => {
+    const basin = watershedAt(point)
+    return basin ? (basin - 1) % watershedOverlay.paletteSize + 1 : undefined
+  },
+  ramp: watershedOverlay.ramp,
+})
+
+export const streamLayer: OverlayLayer = {
+  id: 'streams',
+  label: 'Streams',
+  description: 'The baked stream network, darker blue where more ground drains to it.',
+  live: false,
+  create: () => () => streamReaches.map((reach): OverlayPrimitive => {
+    const end = streamReaches[reach.down]?.points[0]
+    return { kind: 'line', points: end ? [...reach.points, end] : reach.points, color: rampColor(streamOverlay.ramp, reach.outletAreaM2) }
+  }),
+}

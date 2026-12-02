@@ -1,6 +1,6 @@
 # Learner driving: practice tours
 
-**Playable. Last tended 2026-11-25.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
+**Playable. Last tended 2026-12-02.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
 
 ## Driving a stop
 
@@ -24,7 +24,7 @@ Every stop is read from the island's own data: a fire station's position on Harb
 | 4 | Fire road trailhead | The first dot of the Highwood fire road, where the village paving ends | The [fire road](../backcountry.md#fire-road) is packed earth, one lane, 4 m wide |
 | 5 | Fire road culvert | The fire road at the first culvert along it that has an outlet (`roadCulverts`), about 170 m up | How a culvert carries water under a road: a headwall at the inlet, packed stone below the outlet ([forest roads](../field-guide/practices/forest-roads.md#water)) |
 | 6 | Cairn turnoff | The first dot of the Cairn Summit spur, on the fire road | Where the spur leaves; the fire road climbs at up to 12%, and the tour comes back down the spur later |
-| 7 | Alder Creek | The point on the fire road nearest the Alder Creek ford viewpoint (`highwood-creek-ford`), just past where the road dips across the creek's bed | The crossing is plain ground until the stone ford is built; don't drive through water running over a road ([fords](../field-guide/practices/forest-roads.md#fords)) |
+| 7 | Alder Creek | The point on the fire road nearest the west track's first dot, where the track leaves for the Alder Creek ford | The west track fords Alder Creek below; in a cloudburst the creek runs deep and fast over the ford, so don't drive or wade through water running over a road ([fords](../field-guide/practices/forest-roads.md#fords), [watersheds](../field-guide/processes/watersheds.md#if-a-stream-or-road-is-flooded)) |
 | 8 | Pine Draw hairpin | The Pine Draw road's tightest bend, measured from its samples (about 11 m radius) | A switchback: why a road turns back on itself to climb ([grade](../field-guide/practices/forest-roads.md#grade)) |
 | 9 | Cairn ridge | The middle of the Cairn ridge road | Climbing at up to 15% onto the ridge; fire runs faster uphill ([wildfire](../field-guide/processes/wildfire.md)) |
 | 10 | Ridge junction | The last dot of the Cairn ridge road, where it joins the summit spur | A loop lets a crew drive round instead of turning back, and gives a second way out |
@@ -34,7 +34,7 @@ Every stop is read from the island's own data: a fire station's position on Harb
 ### The route
 
 1. **Village.** From the parking spot the pickup rolls 6 m east to the Fire Watch stop, so the first lesson is just stopping in the ring. It runs on east to Seabrook and down the beach trail to the farm, back up the trail and west along Harbor Depot road to the depot, then back east to the trailhead. The farm and the depot are both at the ends of spurs off the harbor road, so those two short stretches are driven both ways.
-2. **Up the fire road.** The fire road climbs past the culvert to the Cairn turnoff. The tour stays on the fire road, past Alder Creek, to its end, where the Pine Draw road begins.
+2. **Up the fire road.** The fire road climbs past the culvert to the Cairn turnoff. The tour stays on the fire road, past the west track's turn toward the Alder Creek ford, to its end, where the Pine Draw road begins. It doesn't drive the west track or the ford.
 3. **The loop.** The Pine Draw road climbs to its hairpin. The Cairn ridge road leaves the Pine Draw road just before the hairpin, so the pickup turns there and drives about 35 m back to take it. The ridge road climbs to the ridge junction on the summit spur. The spur's top 134 m to the summit pad is a dead end, so the pickup turns on the pad and comes back down.
 4. **Home.** Down the whole spur to the Cairn turnoff, which closes the loop, then down the fire road to the trailhead and Fire Supplies.
 
@@ -82,6 +82,6 @@ The key is the tour's stop names, in order. A save whose key differs, or a save 
 
 ## Where the island differs
 
-The lessons describe the island's own places. The ones that touch real practice link to their sourced home: forest road widths, grades, switchbacks and culverts on the [forest roads](../field-guide/practices/forest-roads.md) page, flood water at crossings in its [fords](../field-guide/practices/forest-roads.md#fords) section, whose safety box is still pending review, and uphill fire spread on the [wildfire](../field-guide/processes/wildfire.md) page. Whether real dead-end fire roads must end in a turning area, and whether a loop road counts as a second way out for a fire crew, is still unsourced and is not claimed as real practice on screen.
+The lessons describe the island's own places. The ones that touch real practice link to their sourced home: forest road widths, grades, switchbacks and culverts on the [forest roads](../field-guide/practices/forest-roads.md) page, flood water at crossings in its [fords](../field-guide/practices/forest-roads.md#fords) section and on the [watersheds](../field-guide/processes/watersheds.md#if-a-stream-or-road-is-flooded) page, whose safety boxes are still pending review, and uphill fire spread on the [wildfire](../field-guide/processes/wildfire.md) page. Whether real dead-end fire roads must end in a turning area, and whether a loop road counts as a second way out for a fire crew, is still unsourced and is not claimed as real practice on screen.
 
 The tour is checked in [`test/game-rescue-tour.test.mjs`](../../test/game-rescue-tour.test.mjs). Its legs set the pickup down at each stop through the save rather than steering between them, then hold the brake for two seconds to check it rests in the ring; the fire road climbs themselves are driven in [`test/game-fire-road.test.mjs`](../../test/game-fire-road.test.mjs).

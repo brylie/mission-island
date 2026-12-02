@@ -3,7 +3,8 @@ import { seededRandom } from '../../../seeded-random.ts'
 import type { Point } from '../../../world.ts'
 import { highwoodGeneration } from '../layout/island-generation.ts'
 import { accumulateFlow, erodeWithDroplets, fillDepressions, weatherSlopes, type HeightGrid } from './erosion.ts'
-import { authoredShare, originalBearing } from './protection.ts'
+import { carveRivers, nearestOnPolyline, openSea, riverReach } from './rivers.ts'
+import { authoredShare, originalBearing, sectorEnd } from './protection.ts'
 
 const noiseRange = 0.7
 const smoothstepQuadratic = 3
@@ -31,12 +32,6 @@ function segmentDistance(p: Point, a: Point, b: Point) {
   const dx = b.x - a.x, dz = b.z - a.z
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz)))
   return Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t)
-}
-
-function polylineDistance(p: Point, points: readonly Point[]) {
-  let best = Infinity
-  for (let i = 1; i < points.length; i++) best = Math.min(best, segmentDistance(p, points[i - 1], points[i]))
-  return best
 }
 
 type Pin = (typeof highwoodGeneration.pins)[number]
@@ -75,6 +70,24 @@ function ridgeShare(ridge: Ridge, p: Point) {
   return { share: even + (smooth(even) - even) * ridge.round, height }
 }
 
+type Valley = (typeof highwoodGeneration.valleys)[number]
+
+// Cuts a valley into the land. A valley with `floors` sets its own long profile: the floor
+// height at each point, running smoothly between them, so a stream's course falls toward its
+// mouth whatever the land around it does; the walls blend back to the land over `wallWidth`.
+// Its `thalweg` is the stream's own channel, cut that many metres into the middle of the floor,
+// so the water gathers into one course instead of wandering across a flat floor. A valley
+// without `floors` is cut `depth` metres below the land.
+function carveValley(valley: Valley, p: Point, land: number) {
+  const { points, floorWidth, wallWidth, depth, floors, thalweg = 0 } = valley
+  const { distance, segment, along } = nearestOnPolyline(p, points)
+  const share = 1 - smooth((distance - floorWidth * half) / wallWidth)
+  if (!floors) return land - depth * share
+  const channel = thalweg * Math.max(0, 1 - distance / (floorWidth * half))
+  const floor = floors[segment - 1] + (floors[segment] - floors[segment - 1]) * along - channel
+  return land - Math.max(0, land - floor) * share
+}
+
 // Metres above sea level before erosion, and how hard the rock is (0 to 1).
 function rawLand(p: Point) {
   const { seed, masses, continent, warp, detail, roughness, edgeMargin, edgeSink, grid, uplift, valleys, ridges, pins } = highwoodGeneration
@@ -88,18 +101,16 @@ function rawLand(p: Point) {
   const edge = Math.min(p.x - grid.west, grid.west + grid.columns * grid.cell - p.x, p.z - grid.south, grid.south + grid.rows * grid.cell - p.z)
   const open = 1 - smooth(edge / edgeMargin)
   // Land fades out well inside the join sector's edges, so its coast is the noise's.
-  const { fromBearing, toBearing, landFade } = highwoodGeneration.join
+  const { fromBearing, landFade } = highwoodGeneration.join
   const bearing = originalBearing(p)
-  influence *= smooth((bearing - fromBearing) / landFade) * smooth((toBearing - bearing) / landFade)
+  influence *= smooth((bearing - fromBearing) / landFade) * smooth((sectorEnd(p) - bearing) / landFade)
   let land = continent.relief * (influence - continent.threshold) + detail.amplitude * fbm(q.x, q.z, seed + detailSeed, detail) / noiseRange - edgeSink * open
   let hardness = 0
   for (const { from, to, radius, strength } of uplift.cores) hardness = Math.max(hardness, strength * smooth(1 - segmentDistance(p, from, to) / radius))
   land += hardness * uplift.height * ridgedMultifractal(q.x, q.z, seed + ridgeSeed, uplift.ridged) * smooth((land + upliftBase) / upliftRamp)
   const rough = Math.max(roughness.interior, 1 - smooth(Math.abs(land) / roughness.coastBand), hardness)
   land += rough * roughness.amplitude * fbm(q.x, q.z, seed + roughSeed, roughness) / noiseRange
-  for (const { points, floorWidth, wallWidth, depth } of valleys) {
-    land -= depth * (1 - smooth((polylineDistance(p, points) - floorWidth * half) / wallWidth))
-  }
+  for (const valley of valleys) land = carveValley(valley, p, land)
   // Ridges stand before the pinned crowns, so a summit crag rises from its ridge.
   for (const ridge of ridges) {
     const { share, height } = ridgeShare(ridge, p)
@@ -256,28 +267,18 @@ function shapeCoast(grid: HeightGrid, owned: Float32Array, shore: Float32Array, 
   return { sand, rock }
 }
 
-// Sea joined to the grid's edge. Hollows inland are lakes or pits, not sea.
-function openSea(columns: number, rows: number, heights: Float32Array, seaLevel: number) {
-  const open = new Uint8Array(heights.length)
-  const queue: number[] = []
-  for (let i = 0; i < heights.length; i++) {
-    const x = i % columns, z = Math.floor(i / columns)
-    if ((x === 0 || z === 0 || x === columns - 1 || z === rows - 1) && heights[i] < seaLevel) {
-      open[i] = 1
-      queue.push(i)
-    }
-  }
-  while (queue.length) {
-    const i = queue.pop()!
-    const x = i % columns, z = Math.floor(i / columns)
-    for (const j of [x > 0 ? i - 1 : -1, x < columns - 1 ? i + 1 : -1, z > 0 ? i - columns : -1, z < rows - 1 ? i + columns : -1]) {
-      if (j >= 0 && !open[j] && heights[j] < seaLevel) {
-        open[j] = 1
-        queue.push(j)
-      }
-    }
-  }
-  return open
+// The bake keeps every `storeStep`th node, and a 1 m drainage line can fall between them, leaving
+// the stored grid with pits on broad flats. The stored ground is triangles, each cell
+// split from its lower corner to its upper one, so water can follow only the cell edges and that
+// diagonal (`meshSteps`): a valley crossing the other diagonal would meet a small dam.
+const meshSteps = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]] as const
+function drainStoredGrid(grid: HeightGrid, owned: Float32Array, sea: Uint8Array, spill: number) {
+  const step = highwoodGeneration.storeStep
+  const columns = Math.floor((grid.columns - 1) / step) + 1, rows = Math.floor((grid.rows - 1) / step) + 1
+  const node = (i: number) => Math.floor(i / columns) * step * grid.columns + (i % columns) * step
+  const stored = { columns, rows, cell: grid.cell * step, heights: Float32Array.from({ length: columns * rows }, (_, i) => grid.heights[node(i)]) }
+  const filled = fillDepressions(stored, (i) => sea[node(i)] === 1, spill * step, meshSteps)
+  for (let i = 0; i < filled.length; i++) grid.heights[node(i)] += (filled[i] - stored.heights[i]) * owned[node(i)]
 }
 
 export function generateIsland(authored: AuthoredIsland): GeneratedIsland {
@@ -293,7 +294,11 @@ export function generateIsland(authored: AuthoredIsland): GeneratedIsland {
     return own * (1 - keep)
   })
   const strength = (i: number) => shield[i]
-  erodeWithDroplets(grid, erosion, seededRandom(seed + dropletSeed), (i) => owned[i] > 0 && heights[i] > seaLevel + landMarginM, strength, seaLevel)
+  carveRivers(grid, hardness, shield)
+  // Where the rivers have graded the land, the creeks carry the rain and the slopes keep their
+  // soil, so rain wears only shallow rills there instead of the gullies of bare ground.
+  const rills = Float32Array.from(shield, (keep, i) => keep * (1 - highwoodGeneration.fluvial.rillCut * riverReach(nodePoint(i))))
+  erodeWithDroplets(grid, erosion, seededRandom(seed + dropletSeed), (i) => owned[i] > 0 && heights[i] > seaLevel + landMarginM, (i) => rills[i], seaLevel)
   // Alternating hard and soft layers in the granite leave benches and steps.
   const strata = (height: number) => 1 - thermal.strataContrast * half * (1 + Math.sin(height / thermal.strataMetres * fullTurn))
   const talus = hardness.map((hard, i) => thermal.softTalus + (thermal.hardTalus - thermal.softTalus) * hard * strata(heights[i]))
@@ -304,6 +309,8 @@ export function generateIsland(authored: AuthoredIsland): GeneratedIsland {
   const sea = openSea(columns, rows, heights, seaLevel)
   const filled = fillDepressions(grid, (i) => sea[i] === 1, drainage.spill)
   for (let i = 0; i < heights.length; i++) heights[i] += (filled[i] - heights[i]) * owned[i]
+  // The stored nodes last, since they are the ground the game stands on.
+  drainStoredGrid(grid, owned, sea, drainage.spill)
   const flow = accumulateFlow(grid, heights)
   const moisture = flow.map((f) => Math.min(1, Math.log(f) / Math.log(drainage.wetFlow)))
   const shore = shoreDistance(columns, rows, cell, (i) => heights[i] >= seaLevel)

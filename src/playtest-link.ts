@@ -69,7 +69,7 @@ const angle: Limit = [-angleBound, angleBound]
 const flag: Limit = [0, 1]
 const clock: Limit = [0, maximumTime]
 
-const landscapeFocusBound = 500
+const landscapeFocusBound = 1000
 const landscapeFocus: Limit = [-landscapeFocusBound, landscapeFocusBound]
 const landscapeMinimumTilt = 0.034
 const landscapeTopClearance = 0.059

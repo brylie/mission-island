@@ -5,10 +5,11 @@ import { initialMaterialsWork } from '../src/materials-work.ts'
 import type { createJuniperHabitat } from '../src/juniper-habitat.ts'
 import type { AviationProgress } from '../src/aviation.ts'
 import type { Snapshot } from '../src/protocol.ts'
-import type { createCargoPhysics } from '../src/simulation/cargo.ts'
+import { crateHalfSize, type createCargoPhysics } from '../src/simulation/cargo.ts'
 import { weatherAt } from '../src/weather.ts'
-import { truckStart } from '../src/world.ts'
+import { distance, truckBed, truckStart } from '../src/world.ts'
 import { learnerVehicleIds, learnerVehicles, savedPracticeTour, type LearnerVehicleId } from '../src/learner-vehicles.ts'
+import { truckSurface } from '../src/truck-pose.ts'
 import { initialGateRepair } from '../src/gate-repair.ts'
 import { initialFerryRepair } from '../src/ferry-repair.ts'
 import { initialResidents } from '../src/residents/trust.ts'
@@ -86,10 +87,36 @@ export function restoreIsland(
 // How far above its resting height a restored Highwood item may sit before it settles.
 const settleToleranceM = 0.25
 
+// How far the truck's bed must have risen through its load before the load is lifted.
+const bedRiseToleranceM = 0.1
+
+// Ground that has risen since the save lifts a loose crate back on to it, so the physics never
+// starts it underground.
+function liftCrate(item: Snapshot['items'][number]) {
+  if (item.kind !== 'crate' || item.holder !== null || item.delivered || item.onBed) return
+  const ground = walkingHeight(item)
+  if (item.y < ground) item.y = ground + crateHalfSize
+}
+
+// The truck is parked again on ground that has risen since the save, so its load rises with it. Only
+// the crates touching the bed are marked as on it; crates stacked on those rise by the same amount.
+function liftBedLoad(state: Snapshot) {
+  const loose = state.items.filter((item) => item.kind === 'crate' && item.holder === null && !item.delivered)
+  const load = loose.filter((item) => item.onBed)
+  const rise = crateHalfSize - Math.min(...load.map((item) => item.y - truckSurface(state.truck, item, truckBed.top).y))
+  if (rise <= bedRiseToleranceM) return
+  const riding = loose.filter((item) => load.some((under) => item === under || (item.y > under.y && distance(item, under) < crateHalfSize + crateHalfSize)))
+  for (const item of riding) item.y += rise
+}
+
 function restoreItems(state: Snapshot, physics: Pick<ReturnType<typeof createCargoPhysics>, 'restore' | 'relocate'>, saved: boolean) {
+  if (saved) liftBedLoad(state)
   for (const item of state.items) {
     item.spraying = false
-    if (saved) physics.restore(item)
+    if (saved) {
+      liftCrate(item)
+      physics.restore(item)
+    }
     else physics.relocate(item, item)
     if (!saved || item.kind === 'crate' || item.holder !== null || item.stowed || item.onBed) continue
     // Ground that has risen since the save (Highwood) lifts loose gear back onto it. Highwood's

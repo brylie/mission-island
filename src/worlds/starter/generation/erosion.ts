@@ -179,7 +179,7 @@ export function weatherSlopes(grid: HeightGrid, { iterations, rate }: ThermalEro
   }
 }
 
-class MinHeap {
+export class MinHeap {
   private readonly items: number[] = []
   private readonly key: Float32Array
   constructor(key: Float32Array) {
@@ -225,8 +225,9 @@ class MinHeap {
 
 // Priority-flood depression filling (after Barnes, Lehman and Mulla): flood
 // inward from the sea, raising every closed hollow just enough to spill, so
-// every valley drains to the coast. Returns the filled heights.
-export function fillDepressions({ columns, rows, heights }: HeightGrid, sea: (index: number) => boolean, spill: number) {
+// every valley drains to the coast. Returns the filled heights. Water runs along `steps`, the
+// eight neighbours unless given.
+export function fillDepressions({ columns, rows, heights }: HeightGrid, sea: (index: number) => boolean, spill: number, steps: readonly (readonly [number, number])[] = neighbourOffsets) {
   const filled = Float32Array.from(heights)
   const done = new Uint8Array(columns * rows)
   const queue = new MinHeap(filled)
@@ -240,7 +241,7 @@ export function fillDepressions({ columns, rows, heights }: HeightGrid, sea: (in
   while (queue.size) {
     const i = queue.pop()
     const x = i % columns, z = Math.floor(i / columns)
-    for (const [dx, dz] of neighbourOffsets) {
+    for (const [dx, dz] of steps) {
       const nx = x + dx, nz = z + dz
       if (nx < 0 || nz < 0 || nx >= columns || nz >= rows) continue
       const j = nz * columns + nx

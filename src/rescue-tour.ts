@@ -2,7 +2,6 @@ import { harborRoad } from './paved-roads.ts'
 import { samplePolyline, sampleRoad, turnRadii, type RoadSample } from './road-shape.ts'
 import { roadCulverts } from './roads.ts'
 import { distance, extinguisherStations, type Point } from './world.ts'
-import { highwoodSightlines } from './worlds/starter/layout/highwood-planting.ts'
 import { harborJobSites, learnerVehicleLayout } from './worlds/starter/layout/places.ts'
 import { starterRoads } from './worlds/starter/layout/roads.ts'
 
@@ -34,7 +33,6 @@ function nearest(points: readonly Point[], place: Point | undefined) {
 }
 
 const station = (id: string) => extinguisherStations.find((entry) => entry.id === id)
-const sightline = (id: string) => highwoodSightlines.find((entry) => entry.id === id)
 const layout = (id: string) => starterRoads.find((entry) => entry.id === id)
 const samples = (id: string) => {
   const road = layout(id)
@@ -107,8 +105,8 @@ function draftStops(): Draft[] {
     },
     {
       name: 'Alder Creek',
-      ...nearest(fireRoad, sightline('highwood-creek-ford')?.eye),
-      lesson: 'On the way, the fire road dips across Alder Creek’s bed; a stone ford is still to be built. If water is running over a road after heavy rain, don’t drive through it.',
+      ...nearest(fireRoad, layout('west-track')?.points[0]),
+      lesson: 'The west track leaves here and fords Alder Creek below. In a cloudburst the creek floods the ford: never drive or wade through water running over a road.',
     },
     {
       name: 'Pine Draw hairpin',

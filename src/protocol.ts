@@ -171,6 +171,8 @@ export type ServerMessage =
   | { type: 'resident-chat', resident: string }
   | { type: 'tide-staff', time: number }
   | { type: 'field-unavailable' }
+  // A crewmate tried to wade into a stream in flood.
+  | { type: 'stream-flood' }
   | { type: 'favor-accepted', resident: string, favor: string, playerId: number }
   | { type: 'favor-pay', resident: string, favor: string, coins: number, trust: number, restored: boolean }
   | { type: 'favor-report', resident: string, favor: string, playerId: number, result: 'honest' | 'broken', trust: number }

@@ -1,6 +1,6 @@
 # Island generation: land first, coast emerges
 
-**Proposed. Last tended 2026-11-23.** This is the technical companion to [the island's deep history](island-story.md). That story is the rationale for every parameter here.
+**Proposed. Last tended 2026-12-02.** This is the technical companion to [the island's deep history](island-story.md). That story is the rationale for every parameter here.
 
 ## Why the old approach made strange shapes
 
@@ -23,9 +23,10 @@ Every layer is seeded and deterministic.
 
 Erosion is what makes the land read as shaped, rather than as bumps.
 
-- **Hydraulic.** Simulated raindrops (Beyer's droplet model, `beyer-2015`, unopened) carve the drainage. Each drop speeds up downhill, up to a cap, and picks up sediment where it can carry more. It sets the load down where it slows, as a fan when it dries out, and partly as a delta where it meets the sea. Sediment never builds on the seabed, and cutting stops above the waterline, so coves keep the shape the land gave them. The two glacial valleys are carved deep enough (13–16 m) to gather the drainage.
+- **Hydraulic.** Simulated raindrops (Beyer's droplet model, `beyer-2015`, unopened) carve the drainage. Each drop speeds up downhill, up to a cap, and picks up sediment where it can carry more. It sets the load down where it slows, as a fan when it dries out, and partly as a delta where it meets the sea. Sediment never builds on the seabed, and cutting stops above the waterline, so coves keep the shape the land gave them. The glacial valleys are carved to gather the drainage.
+- <a id="rivers"></a>**Rivers.** Before the rain, the western and northern ground is cut by rivers. Each place wears down at a rate set by how much land drains through it and how steep it is (the stream-power law, E = K A^0.5 S), while soil creeps slowly downhill and the land rises. The two compete: creep sets how far apart the valleys stand. Softer rock, in noisy patches, wears faster, so separate hills remain. Harder patches wear slowly, so Alder Creek keeps a steep lower valley above its cove. That a band of resistant rock can hold a river's steep reach is unsourced. The rivers start on a worn-down plain with low swells, and only Alder Creek's rough course across it is set; the branches are not drawn. They run on a 4 m grid for 230 steps (`fluvial.ts`, `rivers.ts`), and the change is laid back over the 1 m grid. The west coast meets the sea as uneven cliffs, so streams there plunge down to the tide and only three coves let a river down to the tide. Old ground keeps its earlier streams.
 - **Thermal.** Slopes steeper than the rock can hold shed material downhill. Soft ground rests near a 35° scree slope (`selby-1993`, unopened; unsourced). Granite holds far steeper, and it weathers in layers 6 m thick, so hard ground breaks into benches and rock bands.
-- **Coastal.** Each coastal cell measures the share of directions that run to open sea, starting past its own distance from the shore. Wave energy gathers on headlands and spreads in bays, so a cell that stands out from the shore around it, sits on granite or is steep keeps bare rock. Sand settles only at sheltered bay heads, above the water. This sorts the surface layer; it does not yet cut cliffs into the height field.
+- **Coastal.** Each coastal cell measures the share of directions that run to open sea, starting past its own distance from the shore. Wave energy gathers on headlands and spreads in bays, so a cell that stands out from the shore around it, sits on granite or is steep keeps bare rock. Sand settles only at sheltered bay heads, above the water. This sorts the surface layer. The west's cliffs come from the rivers' pass, above.
 
 ## Keeping the settled south
 
@@ -57,21 +58,21 @@ Tested automatically where possible:
 - **Shoreline development index**, the coast length relative to a circle of the same area: well above 1.
 - **Slope distribution:** most land is walkable, with deliberate steep bands.
 - **Drainage:** every valley reaches the sea or a lake, with no stray pits.
-- **Dry land:** about 0.2 km² within the agreed extent.
+- **Dry land:** about 0.56 km² within the agreed extent.
 - **Protected sites** unchanged within tolerance.
 - **Look test:** the overview reads like a real nautical chart, and the bare land holds up from the [hero views](../backcountry.md#hero-views).
 
 ## The current bake
 
-`npm run island:generate` runs the generator in about 3 seconds. It writes `src/assets/geometry/highwood-heightmap.ts`, 454 KB of base64 under the repository's 500 KB file limit, and the preview `docs/images/highwood-generated.png`. It then runs `npm run island:roads`, which bakes the road layer and the planting. Its parameters are in `src/worlds/starter/layout/island-generation.ts`, and the code is in `src/worlds/starter/generation/`. The asset stores heights every 2 m and layers every 4 m; the generator works at 1 m.
+`npm run island:generate` runs the generator in about 15 seconds. It writes `src/assets/geometry/highwood-heightmap.ts`, 1.4 MB and exempt from the repository's 500 KB file limit, and the preview `docs/images/highwood-generated.png`. It then bakes the streams, the road layer and the planting. Its parameters are in `src/worlds/starter/layout/island-generation.ts`, and the code is in `src/worlds/starter/generation/`. The asset stores heights every 2 m and layers every 4 m; the generator works at 1 m.
 
 - **Join.** The bake owns the join: across the old north-west shore, the higher of the authored and generated ground wins, so Highwood's land meets the old island and its sea never drowns old land. At runtime the baked height is the ground beyond protected land, and the exact authored ground takes over only in the last tenth of the join's fade, so the two meet without a step. The land's likelihood fades out well inside the join sector, so its coast is drawn by the noise rather than the sector's edge.
 - **Stale bakes.** The asset records a hash of every file it depends on (`bake-sources.ts`): the generator, its parameters and the authored terrain. A test fails until the island is baked again.
 - **Shoreline.** `coastPoint(angle)` stays a radius per bearing for bounds and the skiff buoys. On Highwood it gives the farthest shore along the ray, with bays and straits inside it. The real shoreline is traced once at load by marching squares over the ground (`src/shoreline.ts`, about 40 ms), and the surf and the map follow it.
 - **Measured.**
-  - About 0.16 km² of land in the generated grid, roughly 0.2 km² for the whole island.
-  - A shoreline development index of 2.2. A box-counting dimension of 1.09, fitted over the noise's scaling range of 8–64 m.
-  - About a third of the generated land is steeper than 0.6 since Cairn became an 80 m massif; the check allows under 0.37 (see [decisions](decisions.md)).
+  - About 0.56 km² of land in the grid, which now covers the whole island (it was about 0.2 km²).
+  - A shoreline development index of 2.1. A box-counting dimension of 1.06, fitted over the noise's scaling range of 8–64 m.
+  - About 31% of the land is steeper than 0.6 since Cairn became an 80 m massif; the check allows under 0.37 (see [decisions](decisions.md)).
   - Cairn Summit's crown, at about 80 m at (−92, 219), is the highest point; Fallow Ridge still hides Pine Draw's ground, but not its smoke, from the tower deck.
 - **Stone.** Upland stone renders as granite above about 7–15 m, blending from the coastal sandstone below. The crystal grain is projected from three sides, so steep faces aren't streaked; the joints and grus are drawn from above. The steepest granite is jointed bedrock, and gentler rock is grus gravel, because granite weathers to grit where the slope lets it stay (see [granite uplands](../field-guide/places/granite-uplands.md)). Bare rock breaks into the turf in patches, not along a smooth slope line.
 - **Plants on steep ground.** The generator keeps steep bands, so the planting meets slopes up to about 65°. Rather than smoothing the bake, which would move every road, rock and plant, each plant is seated on its slope: trunks stand on the lowest ground under them, and shrubs are sheared to lie on slopes up to about 35°. Past that a shrub's uphill side runs into the hill; heather and bilberry keep their steep banks, and only tall junipers on crags are left out ([standing on a slope](../craft/procedural-flora.md#standing-on-a-slope), [#263](https://github.com/brylie/mission-island/issues/263)).

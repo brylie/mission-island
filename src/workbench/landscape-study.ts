@@ -7,6 +7,7 @@ import { poseFloating } from '../assets/waterfront'
 import { createIslandWorld } from '../island-world'
 import { falls, tidePool } from '../terrain'
 import { dryMarketRainAge, marketRunoffPreview } from '../market-runoff'
+import { createStreamView } from '../stream-view'
 import { draftFeatures } from './site-drafts'
 import { range, type Entry } from './subject'
 
@@ -39,6 +40,8 @@ export const landscapeStudy: Entry = {
   create(meshes, _values, _reportError, observe) {
     const school = previewDriftwood()
     const world = createIslandWorld(meshes, { features: draftFeatures() })
+    // Highwood's streams as a steady storm at the rain slider's share of a cloudburst.
+    const showStreams = createStreamView(meshes.scene)
     let habitat = createJuniperHabitat()
     let previousSky = ''
     return ({ time, delta, rate, camera, light, rain, seek }, settings) => {
@@ -50,6 +53,7 @@ export const landscapeStudy: Entry = {
       if (previousSky !== sky) habitat = createJuniperHabitat()
       previousSky = sky
       world.juniper(habitat(time, weather, []), time)
+      showStreams({ rain }, time, light, rain)
       const runoff = marketRunoffPreview(rain, Number(settings.marketRainAge))
       const tide = world.updateEnvironment(frame, light, true, runoff, { driftwood: school(time) })
       observe(Math.hypot(camera.x - tidePool.x, camera.z - tidePool.z) < tideReadoutRadius

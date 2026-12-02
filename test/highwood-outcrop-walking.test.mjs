@@ -37,12 +37,22 @@ function walk(motion, goal, jumping) {
   }
 }
 
-// The drawn rock's nearest point to the walker, in plan, among the block's points above its base.
+// The drawn rock's nearest point to the walker, in plan, along the edges of the block's facets
+// that stand above its base: the side between two points can bulge closer than either point.
 function drawnGap(rock, index, point) {
   const slab = rock.slabs[index]
+  const above = ([, y]) => y >= rock.ground + slab.base
+  const toEdge = ([ax, , az], [bx, , bz]) => {
+    const dx = bx - ax, dz = bz - az
+    const t = Math.max(0, Math.min(1, ((point.x - ax) * dx + (point.z - az) * dz) / (dx * dx + dz * dz || 1)))
+    return Math.hypot(point.x - ax - dx * t, point.z - az - dz * t)
+  }
   let nearest = Infinity
   for (const { corners } of rockBlockFacets(rock, index)) {
-    for (const [x, y, z] of corners) if (y >= rock.ground + slab.base) nearest = Math.min(nearest, Math.hypot(x - point.x, z - point.z))
+    corners.forEach((corner, i) => {
+      const next = corners[(i + 1) % corners.length]
+      if (above(corner) && above(next)) nearest = Math.min(nearest, toEdge(corner, next))
+    })
   }
   return nearest
 }

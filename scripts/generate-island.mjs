@@ -75,13 +75,14 @@ function landColour(island, i) {
 }
 
 function previewImage(island) {
-  const { columns, rows, heights } = island
+  const { heights } = island
   const { channels } = pngFormat
-  const { palette, depthMetres } = islandPreview
+  const { palette, depthMetres, step } = islandPreview
+  const columns = Math.floor(island.columns / step), rows = Math.floor(island.rows / step)
   const rgb = Buffer.alloc(columns * rows * channels)
   for (let z = 0; z < rows; z++) {
     for (let x = 0; x < columns; x++) {
-      const i = z * columns + x
+      const i = z * step * island.columns + x * step
       const sea = heights[i] < highwoodGeneration.seaLevel
       const colour = sea ? mix(palette.shallow, palette.deep, Math.min(1, (highwoodGeneration.seaLevel - heights[i]) / depthMetres)) : landColour(island, i)
       // North is up, so the last row is drawn first.
@@ -103,7 +104,9 @@ function cropBounds({ columns, rows, heights }) {
     maxZ = Math.max(maxZ, z)
   }
   const margin = heightmapEncoding.seaMarginM
-  return { x0: Math.max(0, minX - margin), x1: Math.min(columns - 1, maxX + margin), z0: Math.max(0, minZ - margin), z1: Math.min(rows - 1, maxZ + margin) }
+  // The crop starts on a stored node, so the nodes the bake keeps are the ones the generator drained.
+  const onNode = (n) => n - n % highwoodGeneration.storeStep
+  return { x0: onNode(Math.max(0, minX - margin)), x1: Math.min(columns - 1, maxX + margin), z0: onNode(Math.max(0, minZ - margin)), z1: Math.min(rows - 1, maxZ + margin) }
 }
 
 function finalHeight(island, p) {

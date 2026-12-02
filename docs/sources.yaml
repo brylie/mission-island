@@ -1498,11 +1498,11 @@
     - claim: Do not drive through flood water.
       quote: "Do not drive through flood water."
       quote-match: exact (2026-11-23)
-      used-in: field-guide/practices/forest-roads.md#fords
+      used-in: field-guide/practices/forest-roads.md#fords, field-guide/processes/watersheds.md#if-a-stream-or-road-is-flooded
     - claim: Do not walk or cycle through standing or flowing flood water.
       quote: "Do not walk or cycle through standing or flowing flood water."
       quote-match: exact (2026-11-23)
-      used-in: field-guide/practices/forest-roads.md#fords
+      used-in: field-guide/practices/forest-roads.md#fords, field-guide/processes/watersheds.md#if-a-stream-or-road-is-flooded
 
 - id: sfrs-floodwater-2023
   title: Scottish Fire and Rescue Service urge the public not to enter floodwater or play in flooded areas
@@ -1518,11 +1518,11 @@
     - claim: Do not enter floodwater.
       quote: "Do not enter into floodwater."
       quote-match: exact (2026-11-23)
-      used-in: field-guide/practices/forest-roads.md#fords
+      used-in: field-guide/practices/forest-roads.md#fords, field-guide/processes/watersheds.md#if-a-stream-or-road-is-flooded
     - claim: Even shallow moving water can knock a person over.
       quote: "Even a few inches of moving water can knock you off your feet"
       quote-match: exact (2026-11-23)
-      used-in: field-guide/practices/forest-roads.md#fords
+      used-in: field-guide/practices/forest-roads.md#fords, field-guide/processes/watersheds.md#if-a-stream-or-road-is-flooded
     - claim: Floodwater can hide sharp debris, branches and rocks.
       quote: "Floodwaters can hide numerous dangers beneath the surface, including sharp debris, branches, rocks"
       quote-match: exact (2026-11-23)
@@ -1530,7 +1530,7 @@
     - claim: In an emergency, call 999.
       quote: "In an emergency always call 999."
       quote-match: exact (2026-11-23)
-      used-in: field-guide/practices/forest-roads.md#fords
+      used-in: field-guide/practices/forest-roads.md#fords, field-guide/processes/watersheds.md#if-a-stream-or-road-is-flooded
 
 # Granite uplands: joints, tors, grus, clitter and lichen. Added 2026-11-23. Read by an agent that copied the
 # quotes from page text; the Dartmoor pages refused automated reading, so they were read from the archived copies.
@@ -1717,3 +1717,381 @@
       quote: "Where conditions make such designs impractical, grades should not exceed 6 percent."
       quote-match: exact (2026-11-25)
       used-in: field-guide/practices/forest-roads.md#where-the-island-differs
+
+# Watersheds and storm flow. Added 2026-11-26. Quotes marked quote-via: fetcher came through a
+# summarising tool; quote-via: script means the text was pulled from the PDF by a script and has
+# split words, so a person should check them against the PDF. The rest were read directly.
+
+- id: usgs-watersheds-drainage-basins
+  title: Watersheds and Drainage Basins
+  publisher: US Geological Survey, Water Science School
+  url: https://www.usgs.gov/special-topics/water-science-school/science/watersheds-and-drainage-basins
+  archived: https://web.archive.org/web/20250714063043/https://www.usgs.gov/special-topics/water-science-school/science/watersheds-and-drainage-basins
+  accessed: 2026-11-26
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: General (United States agency)
+  supports:
+    - claim: A watershed is the area of land that drains its streams and rainfall to one outlet.
+      quote: "A watershed is an area of land that drains all the streams and rainfall"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#what-a-watershed-is
+    - claim: The ridges and hills between two watersheds are the drainage divide.
+      quote: "Ridges and hills that separate two watersheds are called the drainage divide."
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#what-a-watershed-is
+    - claim: Watershed, drainage basin and catchment are used for the same thing.
+      quote: "sometimes used interchangeably with drainage basin or catchment"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#what-a-watershed-is
+
+- id: usgs-infiltration-water-cycle
+  title: Infiltration and the Water Cycle
+  publisher: US Geological Survey, Water Science School
+  url: https://www.usgs.gov/special-topics/water-science-school/science/infiltration-and-water-cycle
+  archived: https://web.archive.org/web/20250715035852/https://www.usgs.gov/special-topics/water-science-school/science/infiltration-and-water-cycle
+  accessed: 2026-11-26
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: General (United States agency)
+  note: The fetcher returned short fragments, not whole sentences. A direct curl of the page returned no readable text, so the fragments are unchecked.
+  supports:
+    - claim: Once soil is saturated, further rain runs off over the surface.
+      quote: "more rainfall will become surface runoff"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#soaking-in-then-running-off
+    - claim: How much rain soaks in depends on the rain's intensity and duration.
+      quote: "the amount and characteristics (intensity, duration, etc.)"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#soaking-in-then-running-off
+
+- id: txdot-hdm-rational-method
+  title: Hydraulic Design Manual, Chapter 4, Section 12, Rational Method
+  publisher: Texas Department of Transportation
+  url: https://www.txdot.gov/manuals/des/hyd/chapter-4--hydrology/section-12--rational-method.html
+  archived: https://web.archive.org/web/20261014060258/https://www.txdot.gov/manuals/des/hyd/chapter-4--hydrology/section-12--rational-method.html
+  accessed: 2026-11-26
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: United States (Texas)
+  note: A state highway drainage manual, used for the standard rational method. FHWA HEC-22 covers the same method but was not opened.
+  supports:
+    - claim: The rational method estimates the peak runoff rate at one point in a watershed.
+      quote: "estimates the peak rate of runoff at a specific location in a watershed"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#why-a-bigger-catchment-means-a-bigger-stream
+    - claim: The method assumes the rain lasts as long as the time of concentration.
+      quote: "The duration is assumed to be equal to the time of concentration."
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#time-of-concentration
+    - claim: The method is limited to small watersheds, about 200 acres (80 ha) or less.
+      quote: "limited to watersheds 200 acres or smaller"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#where-the-island-differs
+
+- id: txdot-hdm-kirpich
+  title: Hydraulic Design Manual, Chapter 4, Section 11, The Kirpich Method
+  publisher: Texas Department of Transportation
+  url: https://www.txdot.gov/manuals/des/hyd/chapter-4--hydrology/section-11--time-of-concentration/the-kirpich-method.html
+  archived: https://web.archive.org/web/20261014015640/https://www.txdot.gov/manuals/des/hyd/chapter-4--hydrology/section-11--time-of-concentration/the-kirpich-method.html
+  accessed: 2026-11-26
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: United States (Texas)
+  note: The equation itself is an image on the page, so its exponents (0.77 and -0.385 in the game's data) are not sourced here. TxDOT uses Kirpich for the channel part of a Kerby-Kirpich time of concentration. Kirpich's own 1940 paper (kirpich-1940) was not opened.
+  supports:
+    - claim: Kirpich's equation gives a time of concentration in minutes.
+      quote: "the time of concentration, in minutes"
+      quote-match: exact (2026-12-02)
+      used-in: craft/watersheds-and-streams.md#technique
+    - claim: In SI units the Kirpich coefficient is 0.0195.
+      quote: "K = 0.0195 for SI units"
+      quote-match: exact (2026-12-02)
+      used-in: craft/watersheds-and-streams.md#technique
+
+- id: kirpich-1940
+  title: Time of concentration of small agricultural watersheds
+  publisher: Civil Engineering (American Society of Civil Engineers), vol. 10, no. 6, p. 362
+  url:
+  archived:
+  accessed:
+  opened: false
+  tier: 1
+  region: United States (Tennessee)
+  note: Kirpich's original note. Not opened. The game's data says it was fitted to small, steep farm basins of 0.4–45 ha; that is unsourced until someone reads it.
+  supports: []
+
+- id: nrcs-neh630-ch15-time-of-concentration
+  title: National Engineering Handbook, Part 630 Hydrology, Chapter 15, Time of Concentration
+  publisher: USDA Natural Resources Conservation Service
+  url: https://damtoolbox.org/images/2/20/NEH15.pdf
+  archived:
+  accessed: 2026-11-26
+  opened: false
+  tier: 1
+  region: United States
+  note: A copy of the May 2010 edition hosted by the ASDSO Dam Safety Toolbox. Downloaded, but its fonts use a custom encoding, so no text could be extracted. The NRCS directives site did not show the chapter. Needs a person with a PDF reader.
+  supports: []
+
+- id: nrcs-neh630-ch16-hydrographs
+  title: National Engineering Handbook, Part 630 Hydrology, Chapter 16, Hydrographs (210-VI-NEH, March 2007)
+  publisher: USDA Natural Resources Conservation Service
+  url: https://directives.nrcs.usda.gov/sites/default/files2/1720461096/Chapter%2016%20-%20Hydrographs.pdf
+  archived: https://web.archive.org/web/20250527115638/https://directives.nrcs.usda.gov/sites/default/files2/1720461096/Chapter%2016%20-%20Hydrographs.pdf
+  accessed: 2026-11-26
+  opened: true
+  quote-via: script
+  tier: 1
+  region: United States
+  note: Quotes from appendix 16A, pulled from the PDF by a script. The chapter's time to peak is half the rain's duration plus the lag, and the lag is 0.6 of the time of concentration.
+  supports:
+    - claim: In the SCS triangular unit hydrograph, the fall after the peak lasts 1.67 times the rise.
+      quote: "The relationship of the triangular unit hydrograph, Tr = 1.67, gives K = 0.75."
+      quote-match: unfetchable (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#time-of-concentration, craft/watersheds-and-streams.md#technique
+    - claim: The average lag is 0.6 of the time of concentration.
+      quote: "L = 0.6 Tc (NEH 630, chapter 15)"
+      quote-match: unfetchable (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#where-the-island-differs
+    - claim: Steep basins give sharper flood peaks than flat, swampy ones.
+      quote: "This constant has been known to vary from about 600 in steep terrain"
+      quote-match: unfetchable (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#time-of-concentration
+    - claim: The time of concentration is the time water takes from the hydraulically most distant point of a watershed to the point in question.
+      quote: "most distant point in the watershed to the point in question"
+      quote-match: unfetchable (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#time-of-concentration
+    - claim: A 6.73 square mile (about 17 km²) Florida watershed has a time of concentration of about 8 hours.
+      quote: "arriving at the value of 8 hours"
+      quote-match: unfetchable (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#time-of-concentration
+
+- id: usgs-pp252-hydraulic-geometry
+  title: The hydraulic geometry of stream channels and some physiographic implications (Professional Paper 252)
+  publisher: US Geological Survey (Leopold, L.B., and Maddock, T., 1953)
+  url: https://pubs.usgs.gov/publication/pp252
+  archived: https://web.archive.org/web/20260918080820/https://pubs.usgs.gov/publication/pp252
+  accessed: 2026-11-26
+  opened: true
+  tier: 1
+  region: United States
+  note: The abstract on the publication page was read directly. The report PDF (https://pubs.usgs.gov/pp/0252/report.pdf) was downloaded but no text could be extracted, so the exponents the game uses (at a station width 0.26, depth 0.40, velocity 0.34; downstream width 0.5, depth 0.4) are not yet sourced. The claim is partial.
+  supports:
+    - claim: A stream's depth, width and velocity each vary with discharge as a power function at one cross-section.
+      quote: "vary with discharge as simple power functions at a given river cross section"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#how-a-stream-rises
+    - claim: Similar power functions hold between cross-sections along a river.
+      quote: "Similar variations in relation to discharge exist among the cross sections"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#how-a-stream-rises
+
+- id: defra-fd2321-flood-risks-people-phase2
+  title: "Flood risks to people – phase 2: managing risks and dangers (FD2321)"
+  publisher: Defra and Environment Agency, Flood and Coastal Erosion Risk Management R&D Programme
+  url: https://www.gov.uk/flood-and-coastal-erosion-risk-management-research-reports/flood-risks-to-people-phase-2-managing-risks-and-dangers
+  archived: https://web.archive.org/web/20260305200842/https://www.gov.uk/flood-and-coastal-erosion-risk-management-research-reports/flood-risks-to-people-phase-2-managing-risks-and-dangers
+  accessed: 2026-11-26
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: England and Wales
+  note: The project page, completed 2005, published on gov.uk 2021. Its guidance document (FD2321/TR2) and methodology (FD2321/TR1) PDFs were downloaded but use font encodings no script could read, so the formula and thresholds are sourced from ea-hrw-flood-hazard-rating-note-2008 instead.
+  supports:
+    - claim: The project helps find places where floods could kill or seriously harm people.
+      quote: "significant chance of loss of life or serious harm to people from flooding"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#how-dangerous-is-moving-water
+
+- id: ea-hrw-flood-hazard-rating-note-2008
+  title: Supplementary note on flood hazard ratings and thresholds for development planning and control purpose
+  publisher: Environment Agency and HR Wallingford (Surendran, Gibbs, Wade and Udale-Clarke), May 2008, on gov.uk
+  url: https://assets.publishing.service.gov.uk/media/602bbdcfe90e070561b31432/Explanatory_note_for_FD2320_and_FD2321_project_record.pdf
+  archived: https://web.archive.org/web/20260311005050/https://assets.publishing.service.gov.uk/media/602bbdcfe90e070561b31432/Explanatory_note_for_FD2320_and_FD2321_project_record.pdf
+  accessed: 2026-11-26
+  opened: true
+  quote-via: script
+  tier: 1
+  region: England and Wales
+  note: Linked from the FD2321 project page as its explanatory note. It reconciles FD2321/TR1 with FD2320/TR2. The thresholds 0.75, 1.25 and 2.0 are FD2320/TR2's (Table 13.1); FD2321/TR1 put the step to "danger for all" at 2.5. The debris factor depends on depth, velocity and land use. Text pulled from the PDF by a script, with some words split; check against the PDF.
+  supports:
+    - claim: The flood hazard rating is HR = d (v + 0.5) + DF, where d is depth in metres, v velocity in m/s and DF a debris factor of 0, 0.5 or 1.
+      quote: "n = a constant of 0.5"
+      quote-match: unfetchable (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#how-dangerous-is-moving-water, craft/watersheds-and-streams.md#technique
+    - claim: In woodland the debris factor is 0 below 0.25 m deep and 0.5 from 0.25 to 0.75 m. (That it becomes 1 above 0.75 m or 2 m/s is not yet quoted; a person must check the PDF.)
+      quote: "Pasture/Arable Woodland Urban 0 to 0.25 m 0 0 0"
+      quote-match: unfetchable (2026-12-02)
+      used-in: craft/watersheds-and-streams.md#technique
+    - claim: A rating of 1.25 to 2.0 is danger for most people, including the general public.
+      quote: "Danger for most"
+      quote-match: unfetchable (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#how-dangerous-is-moving-water
+    - claim: A rating of 0.75 to 1.25 is danger for some, including children, the elderly and the infirm.
+      quote: "Danger for some"
+      quote-match: unfetchable (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#how-dangerous-is-moving-water
+    - claim: FD2320 lowered the threshold for danger for all from FD2321's 2.5 to 2.0, to be more precautionary.
+      quote: "a Flood Hazard Rating of 2.0 is selected as a key threshold"
+      quote-match: unfetchable (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#where-the-island-differs
+
+- id: nws-turn-around-dont-drown
+  title: Turn Around Don't Drown
+  publisher: US National Weather Service (NOAA)
+  url: https://www.weather.gov/safety/flood-turn-around-dont-drown
+  archived: https://web.archive.org/web/20261110210520/https://www.weather.gov/safety/flood-turn-around-dont-drown
+  accessed: 2026-11-26
+  opened: true
+  tier: 1
+  region: United States
+  note: Undated public guidance, read directly with curl. Figures in inches; 6 in is about 15 cm and 12 in about 30 cm. A safety-gate source; a person must check it before the box is verified.
+  supports:
+    - claim: About 15 cm (6 in) of fast-moving flood water can knock an adult over.
+      quote: "A mere 6 inches of fast-moving flood water can knock over an adult."
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#if-a-stream-or-road-is-flooded
+    - claim: About 30 cm (12 in) of rushing water can carry away most cars.
+      quote: "It takes just 12 inches of rushing water to carry away most cars"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#if-a-stream-or-road-is-flooded
+    - claim: It is never safe to drive or walk into flood water.
+      quote: "It is NEVER safe to drive or walk into flood waters."
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#if-a-stream-or-road-is-flooded
+
+- id: nws-glossary-flash-flood
+  title: Glossary, Flash Flood
+  publisher: US National Weather Service (NOAA)
+  url: https://forecast.weather.gov/glossary.php?word=Flash+Flood
+  archived: https://web.archive.org/web/20261103010116/https://forecast.weather.gov/glossary.php?word=flash+flood
+  accessed: 2026-11-26
+  opened: true
+  tier: 1
+  region: United States
+  note: Read directly from the archived copy.
+  supports:
+    - claim: A flash flood is a rapid rise of water in a stream, beginning within about six hours of its cause, such as intense rain.
+      quote: "beginning within six hours of the causative event"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#flash-floods-and-cloudbursts
+    - claim: A flash flood is a rapid water-level rise in a stream or creek.
+      quote: "a rapid water level rise in a stream or creek"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#flash-floods-and-cloudbursts
+
+- id: ams-glossary-rain
+  title: Glossary of Meteorology, Rain
+  publisher: American Meteorological Society
+  url: https://glossary.ametsoc.org/wiki/rain/
+  archived: https://web.archive.org/web/20261014212306/https://glossary.ametsoc.org/wiki/rain/
+  accessed: 2026-11-26
+  opened: true
+  tier: 1
+  region: General (United States observing practice)
+  note: The live page returns 403 to automated reading, so it was read directly from the archived copy. The Met Office uses its own, lower threshold for heavy rain (unopened).
+  supports:
+    - claim: Moderate rain falls at about 2.6–7.6 mm an hour.
+      quote: "from 0.26 to 0.76 cm (0.11 to 0.30 in.) per hour"
+      quote-match: unfetchable (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#flash-floods-and-cloudbursts
+    - claim: Heavy rain falls at more than 7.6 mm an hour.
+      quote: "over 0.76 cm (0.30 in.) per hour"
+      quote-match: unfetchable (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#flash-floods-and-cloudbursts
+
+- id: ams-glossary-cloudburst
+  title: Glossary of Meteorology, Cloudburst
+  publisher: American Meteorological Society
+  url: https://glossary.ametsoc.org/wiki/cloudburst/
+  archived: https://web.archive.org/web/20261022013315/https://glossary.ametsoc.org/wiki/cloudburst/
+  accessed: 2026-11-26
+  opened: true
+  tier: 1
+  region: General
+  note: Read directly from the archived copy; the live page returns 403. The glossary calls the 100 mm/h figure an unofficial criterion. India's meteorological department uses 100 mm in an hour over a small area, per search summaries; its own pages were not read.
+  supports:
+    - claim: A cloudburst is sometimes defined, unofficially, as rain at 100 mm an hour or more.
+      quote: "rate of fall equal to or greater than 100 mm (3.94 inches) per hour"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#flash-floods-and-cloudbursts
+    - claim: The 100 mm/h figure is an unofficial criterion.
+      quote: "An unofficial criterion sometimes used specifies"
+      quote-match: exact (2026-12-02)
+      used-in: field-guide/processes/watersheds.md#flash-floods-and-cloudbursts
+
+- id: barnes-2014-priority-flood
+  title: "Priority-Flood: An Optimal Depression-Filling and Watershed-Labeling Algorithm for Digital Elevation Models"
+  publisher: Computers & Geosciences 62, 117–127 (Barnes, Lehman and Mulla, 2014); preprint arXiv:1511.04463
+  url: https://arxiv.org/abs/1511.04463
+  archived: https://web.archive.org/web/20261016163826/https://arxiv.org/abs/1511.04463
+  accessed: 2026-11-26
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: General
+  supports:
+    - claim: Depressions in a digital elevation model are low areas with no outlet.
+      quote: "Depressions (or pits) are low areas within a digital elevation model"
+      quote-match: exact (2026-12-02)
+      used-in: craft/watersheds-and-streams.md#technique
+    - claim: Filling depressions level, as water would on impermeable ground, is a common step before routing.
+      quote: "as fluid would fill them if the terrain were impermeable"
+      quote-match: exact (2026-12-02)
+      used-in: craft/watersheds-and-streams.md#technique
+
+- id: ocallaghan-mark-1984-d8
+  title: The extraction of drainage networks from digital elevation data
+  publisher: Computer Vision, Graphics, and Image Processing 28, 323–344 (O'Callaghan and Mark, 1984)
+  url: https://doi.org/10.1016/S0734-189X(84)80011-0
+  archived:
+  accessed: 2026-11-26
+  opened: false
+  tier: 1
+  region: General
+  note: The publisher's page returns 403 to automated reading. Only Crossref's metadata (title, journal, pages) was read, with no abstract. Cited only as the usual origin of D8 routing; what the paper says is unread.
+  supports: []
+
+- id: braun-willett-2013-stream-power
+  title: A very efficient O(n), implicit and parallel method to solve the stream power equation governing fluvial incision and landscape evolution
+  publisher: Geomorphology 180–181, 170–179 (Braun and Willett, 2013)
+  url: https://doi.org/10.1016/j.geomorph.2012.10.008
+  archived:
+  accessed: 2026-11-26
+  opened: false
+  tier: 1
+  region: General
+  note: The publisher's page returns 403 to automated reading. Only Crossref's metadata was read, so the title is all that was checked. Cited as the method fluvial.ts follows.
+  supports: []
+
+- id: fairfield-leymarie-1991-rho8
+  title: Drainage networks from grid digital elevation models
+  publisher: Water Resources Research 27(5), 709–717 (Fairfield and Leymarie, 1991)
+  url: https://doi.org/10.1029/90WR02658
+  archived:
+  accessed: 2026-12-02
+  opened: false
+  tier: 1
+  region: General
+  note: Not opened. Crossref metadata (title, volume and pages) read 2026-12-02; what the paper says is unread.
+  supports: []
+
+- id: perron-2009-ridge-valley-spacing
+  title: Formation of evenly spaced ridges and valleys
+  publisher: Nature 460, 502–505 (Perron, Kirchner and Dietrich, 2009)
+  url: https://www.nature.com/articles/nature08174
+  archived: https://web.archive.org/web/20240204000350/https://www.nature.com/articles/nature08174
+  accessed: 2026-11-26
+  opened: true
+  tier: 1
+  region: United States (five field sites)
+  note: Only the article page's editorial summary was read directly (the abstract is behind a sign-in redirect). It supports the general claim, not any number.
+  supports:
+    - claim: In many landscapes ridges and valleys are evenly spaced, set by a balance of sediment transport processes.
+      quote: "Ridges and valleys in many landscapes are uniformly spaced"
+      quote-match: not-found (2026-12-02) (the quote is in the page's meta description, which the checker skips)
+      used-in: craft/watersheds-and-streams.md#why-it-works
