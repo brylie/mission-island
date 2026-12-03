@@ -21,12 +21,13 @@ export const roeDeerModel = {
       parent: 'body',
       pivot: [0, 0.08, 0.33],
       shapes: [
-        { kind: 'ellipsoid', paint: 'coat', at: [0, 0.14, 0.07], size: [0.095, 0.42, 0.12], tilt: [0.45, 0, 0] },
+        { kind: 'ellipsoid', paint: 'coat', at: [0, 0.03, 0.03], size: [0.16, 0.26, 0.21], tilt: [0.45, 0, 0] },
+        { kind: 'ellipsoid', paint: 'coat', at: [0, 0.13, 0.065], size: [0.13, 0.4, 0.18], tilt: [0.45, 0, 0] },
       ],
     },
     head: {
       parent: 'neck',
-      pivot: [0, 0.31, 0.15],
+      pivot: [0, 0.28, 0.14],
       shapes: [
         { kind: 'ellipsoid', paint: 'coat', at: [0, 0.02, 0.03], size: [0.13, 0.14, 0.18] },
         { kind: 'ellipsoid', paint: 'shade', at: [0, -0.015, 0.13], size: [0.085, 0.085, 0.16], tilt: [0.2, 0, 0] },
