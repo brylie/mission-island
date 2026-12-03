@@ -72,7 +72,7 @@ export const redFoxModel = {
       mirrored: true,
       shapes: [
         // A coat-coloured ball at the joint hides the gap when the leg bends, and the black stocking starts below it.
-        { kind: 'ellipsoid', paint: 'coat', at: [0, 0, 0], size: [0.06, 0.075, 0.075] },
+        { kind: 'ellipsoid', paint: 'coat', at: [0, 0, 0], size: [0.052, 0.062, 0.06] },
         { kind: 'cone', paint: 'coat', at: [0, -0.03, 0], top: 0.056, bottom: 0.046, height: 0.07, sides: 6 },
         { kind: 'cone', paint: 'stocking', at: [0, -0.105, 0], top: 0.046, bottom: 0.03, height: 0.1, sides: 6 },
         { kind: 'ellipsoid', paint: 'stocking', at: [0, -0.152, 0.014], size: [0.048, 0.036, 0.075] },
@@ -92,7 +92,7 @@ export const redFoxModel = {
       pivot: [0, -0.19, 0],
       mirrored: true,
       shapes: [
-        { kind: 'ellipsoid', paint: 'coat', at: [0, 0, -0.005], size: [0.06, 0.075, 0.08] },
+        { kind: 'ellipsoid', paint: 'coat', at: [0, 0, -0.004], size: [0.052, 0.062, 0.062] },
         { kind: 'cone', paint: 'coat', at: [0, -0.028, 0], top: 0.054, bottom: 0.045, height: 0.06, sides: 6 },
         { kind: 'cone', paint: 'stocking', at: [0, -0.092, 0], top: 0.045, bottom: 0.03, height: 0.085, sides: 6 },
         { kind: 'ellipsoid', paint: 'stocking', at: [0, -0.132, 0.014], size: [0.048, 0.036, 0.075] },

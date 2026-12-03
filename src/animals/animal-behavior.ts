@@ -35,8 +35,23 @@ const wanderTurnShare = 0.6
 const wanderTurnPeriodS = 2.5
 const homePull = 0.85
 // How far a simulation's speed may slow or hurry a travelling clip before the legs look wrong.
-const minPace = 0.5
-const maxPace = 1.6
+const maxPace = 2
+// Below this share of a clip's stride speed the animal counts as stopped and stands instead of stepping on the spot.
+const stoppedShare = 0.2
+const speedSmoothingS = 0.3
+
+// Measures how fast something travels from the distance it moved each frame. A simulation moves its
+// animals in steps several frames apart, so the raw per-frame speed is zero, zero, zero, then a jump.
+// This averages over about a third of a second, and gives the same answer at any frame rate.
+export function createSpeedMeter() {
+  let speed: number | undefined
+  return (movedM: number, elapsedS: number) => {
+    if (elapsedS <= 0) return speed
+    const sample = movedM / elapsedS
+    speed = speed === undefined ? sample : speed + (sample - speed) * (1 - Math.exp(-elapsedS / speedSmoothingS))
+    return speed
+  }
+}
 
 export const animalBehavior = (id: AnimalId): AnimalBehavior => animalBehaviors[id]
 // The island has one clock: an animal's day is the weather's day.
@@ -146,7 +161,7 @@ export function snapshotPose(id: AnimalId, snapshot: AnimalSnapshot, time: numbe
 // Poses an animal whose behaviour is decided elsewhere, such as by a habitat simulation. It remembers the
 // last state it was given and cross-fades from it, holds each state for at least the blend time so a
 // quick change of mind cannot snap, and plays a travelling clip at the pace of the animal's real speed
-// so its feet keep their grip. A state the animal does not have is an error, not a silent fallback.
+// (smoothed by createSpeedMeter) so its feet keep their grip. A state the animal does not have is an error, not a silent fallback.
 export function createPoseBlender(id: AnimalId) {
   const { states, start, blendS } = animalBehavior(id)
   let state: string | undefined
@@ -154,8 +169,12 @@ export function createPoseBlender(id: AnimalId) {
   let changedAt = 0
   let last = 0
   let phase = 0
-  return (wanted: string, time: number, speedMps?: number) => {
-    if (!(wanted in states)) throw new Error(`${id} has no "${wanted}" state to pose`)
+  const standing = Object.keys(states).find((name) => states[name].movement === 'still' || states[name].movement === 'face') ?? start
+  const strideSpeed = (name: string) => clipSpeed(animalClips(id)[states[name].clip])
+  return (asked: string, time: number, speedMps?: number) => {
+    if (!(asked in states)) throw new Error(`${id} has no "${asked}" state to pose`)
+    // An animal the simulation has stopped, whatever it calls the behaviour, stands rather than stepping on the spot.
+    const wanted = speedMps !== undefined && speedMps < strideSpeed(asked) * stoppedShare ? standing : asked
     if (state === undefined || time < last) {
       state = previous = wanted
       changedAt = -Infinity
@@ -166,8 +185,8 @@ export function createPoseBlender(id: AnimalId) {
       state = wanted
       changedAt = time
     }
-    const clipMps = clipSpeed(animalClips(id)[states[state].clip])
-    const pace = speedMps === undefined || clipMps === 0 ? 1 : Math.min(maxPace, Math.max(minPace, speedMps / clipMps))
+    const clipMps = strideSpeed(state)
+    const pace = speedMps === undefined || clipMps === 0 ? 1 : Math.min(maxPace, speedMps / clipMps)
     phase += (time - last) * pace
     last = time
     return snapshotPose(id, { state, previous, sinceS: time - changedAt, x: 0, z: 0, heading: 0 }, phase)

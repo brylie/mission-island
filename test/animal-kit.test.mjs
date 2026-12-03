@@ -7,7 +7,7 @@ import { biomeAnimalStates } from '../src/biome-animal-states.ts'
 import { animalKitReview } from '../src/assets/recipes/workbench-wildlife-studies.ts'
 import { highwoodPlaces } from '../src/worlds/starter/layout/island-generation.ts'
 import { highwoodHabitatIds } from '../src/worlds/starter/layout/highwood-habitats.ts'
-import { createAnimalRun, createPoseBlender, snapshotPose } from '../src/animals/animal-behavior.ts'
+import { createAnimalRun, createPoseBlender, createSpeedMeter, snapshotPose } from '../src/animals/animal-behavior.ts'
 import { animalSides, clipPose, clipSpeed, footPosition, sideKey } from '../src/animals/animal-pose.ts'
 
 const ids = Object.keys(animalModels)
@@ -258,4 +258,29 @@ test('no steady mix of walker, hour and rain makes an animal trade states back a
       }
     }
   }
+})
+
+test('speed read from a simulation that moves in tenth-second steps is right at any frame rate', () => {
+  const stepS = 0.1, speedMps = 2.7
+  for (const fps of [24, 60, 144]) {
+    const meter = createSpeedMeter()
+    let moved = 0, sum = 0, count = 0
+    for (let frame = 1; frame <= fps * 4; frame++) {
+      const time = frame / fps
+      const target = Math.floor(time / stepS) * stepS * speedMps
+      const read = meter(target - moved, 1 / fps)
+      moved = target
+      if (time <= 2) continue
+      sum += read
+      count++
+    }
+    assert.ok(Math.abs(sum / count - speedMps) < speedMps * 0.05, `${fps} fps read ${sum / count} m/s for ${speedMps}`)
+  }
+})
+
+test('a simulated animal that has stopped stands, whatever its behaviour is called', () => {
+  const pose = createPoseBlender('mountain-hare')
+  let last
+  for (let i = 0; i <= 120; i++) last = pose('wandering', i / 60, 0)
+  assert.deepEqual(last, createPoseBlender('mountain-hare')('grazing', 2))
 })

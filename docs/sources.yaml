@@ -2095,3 +2095,287 @@
       quote: "Ridges and valleys in many landscapes are uniformly spaced"
       quote-match: not-found (2026-12-02) (the quote is in the page's meta description, which the checker skips)
       used-in: craft/watersheds-and-streams.md#why-it-works
+
+- id: woodtrust-roe-deer
+  title: "Roe deer"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/mammals/roe-deer/
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Roe deer are red-brown in summer and duller brown in winter."
+      quote: "They have bright red-brown fur in summer, fading to a duller shade of brown in winter."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "Both sexes have a black nose, a white chin and a white rump."
+      quote: "Both sexes have black noses, a white chin and white rump."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "Bucks carry small antlers with up to three points, shed and regrown each year."
+      quote: "small antlers with up to three points which they shed and regrow each year"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "Roe deer are mainly a woodland animal that comes into fields to feed."
+      quote: "They are primarily a woodland species, but will venture out into fields and farmland to feed."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "A surprised roe deer bounds away flashing its white rump and may bark."
+      quote: "it will bound away with its white rump flashing. It may even make a barking alarm sound."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "A real roe deer runs far faster than the model's 4.4 m/s."
+      quote: "Roe deer have been recorded running at up to 37 miles per hour."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md
+    - claim: "Where deer are many, overgrazing prevents woodland regenerating."
+      quote: "overgrazing preventing the regeneration of woodland"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+
+- id: mammalsoc-roe-deer
+  title: "Roe deer"
+  publisher: Mammal Society
+  url: https://mammal.org.uk/british-mammals/roe-deer
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement (national charity with scientific staff); a person should confirm.
+  supports:
+    - claim: "A roe deer stands about 0.7 m at the shoulder."
+      quote: "usually 60-75cm tall at the shoulder"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "It seems to have no tail, and has a pale rump patch."
+      quote: "They appear tail-less, with a white/cream rump patch"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "Roe deer favour woodland edges."
+      quote: "particularly at edges between woodland and open habitats"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "The winter coat is grey."
+      quote: "a reddish-brown coat in summer, and a grey one in winter"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+
+- id: wikipedia-roe-deer
+  title: "Roe deer"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Roe_deer
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 4
+  region: Europe
+  note: The article cites its reference 50 for this passage; that primary source is not yet opened.
+  supports:
+    - claim: "Roe deer keep to cover by day."
+      quote: "roe deer remain within refuge habitats (such as forests) during the day"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "They are likelier to use open ground at night and twilight."
+      quote: "They are likelier to venture into more open habitats at night and during crepuscular periods"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+
+- id: woodtrust-capercaillie
+  title: "Capercaillie"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/birds/capercaillie/
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: Scotland
+  supports:
+    - claim: "The male is black with red over the eye and a green sheen on the breast."
+      quote: "Males are covered in glossy black feathers with red eye markings and a green tinge on their chests"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "The hen is much smaller than the male."
+      quote: "Males are around double the size of females"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "In Britain it lives only in the native pinewoods of northern Scotland."
+      quote: "Capercaillie are restricted to the native pinewoods of northern Scotland."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "Males display at a lek in spring with fanned tails."
+      quote: "Males fan their tails, puff their chests out"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "It eats pine and bilberry buds, shoots and berries."
+      quote: "This bird feeds predominantly on the buds, shoots and berries of pines, bilberry and grasses."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "The UK's birds were reintroduced from Sweden after extinction."
+      quote: "using birds from Sweden"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "It is declining and at risk of extinction."
+      quote: "It is now at risk of extinction"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "People should keep well back from capercaillie."
+      quote: "please stay a good distance away so as not to disturb them"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+
+- id: wikipedia-western-capercaillie
+  title: "Western capercaillie"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Western_capercaillie
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 4
+  region: Europe
+  note: These passages carry no inline citation in the article. A Scottish primary source is needed.
+  supports:
+    - claim: "A capercaillie cock holds a territory of 50 to 60 hectares."
+      quote: "occupy a range of 50 to 60 hectares"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#the-roster
+    - claim: "Capercaillie roost at night in old trees with level branches."
+      quote: "They spend the night in old trees with horizontal branches."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "It is active by day."
+      quote: "their activity is limited to the daylight hours"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#the-roster
+    - claim: "Even one observer at a lek can make hens fly off before mating."
+      quote: "Even single human observers may cause the hens to fly off and prevent copulation"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+
+- id: woodtrust-red-squirrel
+  title: "Red squirrel"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/mammals/red-squirrel/
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "The bushy tail is almost as long as the body."
+      quote: "Red squirrels have a large bushy tail that is almost as long as their body."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+    - claim: "Ear tufts grow large in winter."
+      quote: "large tufts develop above the ears"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+    - claim: "Red squirrels do not hibernate."
+      quote: "Red squirrels do not hibernate"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+    - claim: "In autumn they bury food for winter."
+      quote: "In autumn, squirrels will bury seeds and nuts, ready to be eaten in winter when food is scarce."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+    - claim: "A drey is a nest of twigs high in a tree. (The source says young are born there, not that adults sleep there.)"
+      quote: "Dreys are located high up in trees and made from twigs"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+    - claim: "Real red squirrels spend most of their time in trees."
+      quote: "red squirrels spend most of their time in trees"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+
+- id: mammalsoc-mountain-hare
+  title: "Mountain hare"
+  publisher: Mammal Society
+  url: https://mammal.org.uk/british-mammals/mountain-hare
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement; a person should confirm. The page also says mountain hares were introduced to several Scottish islands, which bears on the roster's island question.
+  supports:
+    - claim: "A mountain hare is about 0.5 m long."
+      quote: "Mountain hares can grow to around 45-55cm in Scotland"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "It has a white tail, and is brown in summer and white in winter."
+      quote: "Sporting a white tail, mountain hares have a coat which is brown in summer but turns white in winter."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "Its ears are shorter than a brown hare's, with black tips."
+      quote: "long ears that are shorter than those of the brown hare with slightly black tips"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "In Britain it lives on heather moorland."
+      quote: "in Britain, they prefer heather moorlands"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "It rests by day in a form."
+      quote: "They rest during the day in forms and scrapes which provide shelter"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "It is most active at night."
+      quote: "they are most active at night"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "It eats heather and grasses."
+      quote: "Mountain hares eat heather, grasses, rushes, and sedges."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "Eagles prey on adult hares."
+      quote: "eagles are also major predators of adults"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+
+- id: woodtrust-fox
+  title: "Fox"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/mammals/fox/
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "A fox stands about 0.4 m at the shoulder."
+      quote: "stand around 40cm at the shoulder"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-fox
+    - claim: "It has russet-red fur, pointed ears and a bushy tail."
+      quote: "Russet-red fur, pointed ears and a bushy tail"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-fox
+    - claim: "Foxes live in almost any habitat."
+      quote: "Foxes are found throughout the UK and can survive in most habitats."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-fox
+    - claim: "Foxes are most active around dawn and dusk."
+      quote: "most active around dawn and dusk"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-fox
+    - claim: "Rabbits and voles are common prey."
+      quote: "Rabbits and field voles are common prey"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-fox
+
+- id: wikipedia-gait
+  title: "Gait"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Gait
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 4
+  region: n/a
+  note: The article cites its reference 3 for this sentence; not yet opened. Supports only part of the craft page's claim, because it does not name deer or foxes or define the footfall order.
+  supports:
+    - claim: "Lateral-sequence walks are the most common among mammals."
+      quote: "Lateral sequence gaits during walking and running are most common in mammals"
+      quote-match: exact (2026-12-03)
+      used-in: craft/animal-kit.md#what-failed

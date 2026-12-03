@@ -14,7 +14,7 @@ export const roeDeerBehavior = {
       root: { lift: [-0.03], pitch: [0.07] },
       legs: { fore: { ...deerSquare.fore, restZM: 0.06 }, hind: deerSquare.hind },
       joints: {
-        neck: { x: [1.5, 0.05, 0, 2] },
+        neck: { x: [1.75, 0.05, 0, 2] },
         head: { x: [-0.2, 0.09, 0.1, 4] },
         ear: { z: [-0.25, 0.2, 0.3], y: [0.2, 0.3, 0.55] },
         tail: { x: [0, 0.25, 0, 3] },

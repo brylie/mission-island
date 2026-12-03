@@ -57,7 +57,7 @@ export const redSquirrelModel = {
       mirrored: true,
       shapes: [
         { kind: 'ellipsoid', paint: 'coat', at: [0, -0.014, 0.002], size: [0.016, 0.034, 0.018] },
-        { kind: 'ellipsoid', paint: 'dark', at: [0, -0.029, 0.008], size: [0.016, 0.008, 0.026] },
+        { kind: 'ellipsoid', paint: 'tail', at: [0, -0.029, 0.006], size: [0.013, 0.007, 0.019] },
       ],
     },
     hindUpper: {
