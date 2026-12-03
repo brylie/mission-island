@@ -16,6 +16,7 @@ Different readers use it in different ways:
 | Page | Covers |
 | --- | --- |
 | [Highwood plants](highwood-plants.md) | Trees, shrubs, groundcover and deadwood from the Highwood species generator |
+| [Highwood animals](highwood-animals.md) | A roster of twenty Highwood animals, with entries for the five built so far: roe deer, capercaillie, red squirrel, mountain hare and red fox |
 | [Highwood habitats](highwood-habitats.md) | Pinewood, edges and gaps, heath and juniper scrub, the exposed ridge, wet woodland and bracken slopes |
 | [Wildfire](processes/wildfire.md) | Process: how fire starts, spreads and is fought, why some land is burned on purpose, and how ground recovers |
 | [Watersheds and storm flow](processes/watersheds.md) | Process: where rain goes, why a bigger catchment makes a bigger stream, how streams rise in a storm, flash floods, and why moving water over a road is dangerous |

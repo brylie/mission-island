@@ -7,6 +7,7 @@ One list of everything we know we don't know: research to do, sources to find, a
 ## Sources to find
 
 - **Wildfire.** A fire-behaviour source for fuel, weather, topography and fighting tactics. UK spring fire timing and human ignition. Scots pine bark and fire, and recovery after burning. The New York State fire tower study behind the cross-bearing claim. See [wildfire](field-guide/processes/wildfire.md#sources).
+- **Highwood animals.** Every *Recognise it*, *Where it lives*, *How it changes* and *Life around it* line for the five built animals is unsourced beyond the habitat cards. See [Highwood animals](field-guide/highwood-animals.md).
 - **Bracken.** Rhizome spread, soil and frost preferences, toxicity, wildlife and ticks. See [bracken slopes](field-guide/places/bracken-slopes.md#sources).
 - **Wet woodland.** Waterlogging, alder's *Frankia* nodules, the hydrosere, wildlife, and flood and water roles. See [wet woodland](field-guide/places/wet-woodland.md#sources).
 - **Clitter.** The rest angle of loose granite boulders, as against scree. See [granite uplands](field-guide/places/granite-uplands.md#in-the-game).
@@ -49,7 +50,7 @@ One list of everything we know we don't know: research to do, sources to find, a
 - Downy birch for wet ground: [#212](https://github.com/brylie/mission-island/issues/212).
 - Graded wind exposure: [#213](https://github.com/brylie/mission-island/issues/213).
 - Old forms for shrubs and deadwood: [#214](https://github.com/brylie/mission-island/issues/214).
-- Craft pages for procedural audio, procedural landscape and wildlife behaviour. See [craft](craft/README.md#pages).
+- Craft pages for procedural audio, procedural landscape and group wildlife behaviour (flocking and schooling; single animals are covered by the [animal kit](craft/animal-kit.md)). See [craft](craft/README.md#pages).
 - An inland outcrop layer. The habitat classifier's rock term reads only the baked coastal rock, so inland heath and ridge come from wind exposure alone. The outcrop meshes don't feed the classifier either. See [Highwood backcountry](backcountry.md#habitats).
 - Real tors on Highwood. Its rocks are outcrops and crags; a granite hill like Cairn would carry one tor, maybe two, on its crest, several metres high, and Fallow Ridge's crest could carry another. Rocks keep 25 m from Cairn's crown for the Fire Watch, so a crown tor belongs in the tower site's design, as lookouts often stand on summit rock; it should break the outline from `highwood-cairn-southwest`. The steep face also still reads smooth from a distance. Also check the north-east face in morning light. A lone slab on the skyline still reads a little boxy. See [granite uplands](field-guide/places/granite-uplands.md#where-the-island-differs).
 - Steep crags seen along the contour. In `ground-cairn-midrange`, a few crags on Cairn's north-east face read as pillars: a crag is long along the contour, so seen end-on its height (taken from its mean breadth) plus the stepped foot down the falling ground is taller than its width. Taking the height from the width alone keeps them low, but then the face-height rule (`steep.faceRatio`) rejects most of them and the face goes bare. They need a different form, such as ledges cut into the face rather than blocks standing on it. See [granite uplands](field-guide/places/granite-uplands.md#where-the-island-differs).
