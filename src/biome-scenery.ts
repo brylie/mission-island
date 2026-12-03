@@ -82,7 +82,7 @@ export function createBiomeScenery(meshes: MeshFactory, initial: ReturnType<type
     }
   })
   // The simulation decides where each animal is and what it is doing; the animal kit poses the body.
-  const createBody = (id: AnimalId) => ({ animal: createAnimal(meshes, id), poseFor: createPoseBlender(id), speed: createSpeedMeter(), time: 0 })
+  const createBody = (id: AnimalId) => ({ animal: createAnimal(meshes, id), poseFor: createPoseBlender(id), speed: createSpeedMeter(), time: undefined as number | undefined })
   const hares = initial.hares.map(() => createBody('mountain-hare'))
   const foxes = initial.foxes.map(() => createBody('red-fox'))
   function place(body: ReturnType<typeof createBody>, animal: BiomeFrame['hares'][number], time: number, blend: number) {
@@ -91,7 +91,8 @@ export function createBiomeScenery(meshes: MeshFactory, initial: ReturnType<type
     const from = { x: position.x, z: position.z }
     position.x += (center.x + animal.x - position.x) * blend
     position.z += (center.z + animal.z - position.z) * blend
-    const speed = body.speed(Math.hypot(position.x - from.x, position.z - from.z), time - body.time)
+    // The first placement is a jump from the origin to the animal's spot, not travel, so it is not measured.
+    const speed = body.time === undefined ? undefined : body.speed(Math.hypot(position.x - from.x, position.z - from.z), time - body.time)
     body.time = time
     rig.pose(poseFor(biomeAnimalStates[animal.behavior], time, speed))
     position.y = heightAt(position) + navigation.lift({ x: position.x - center.x, z: position.z - center.z })

@@ -12,7 +12,7 @@ No animal is placed in the Highwood forest yet; the hares and foxes of Juniper H
 
 ## The roster
 
-Twenty animals, chosen so that every Highwood habitat has something to watch, the kit's body plans are each used more than once, and at least three are out at dusk or night. The *Life* lines of the [habitat cards](highwood-habitats.md) name most of them. *Body plan* says what the kit needs before the animal can be built.
+Twenty animals, chosen so that every Highwood habitat has something to watch, the kit's body plans are each used more than once, and at least three are out at dusk or night. The *Life* lines of the [habitat cards](highwood-habitats.md) name most of them. *Body plan* says what the kit needs before the animal can be built. The *When* and *Watch for* cells of the proposed animals are *unsourced*: they were written from general knowledge to plan the work, and each animal gets sourced when it is built.
 
 | # | Animal | Habitat | When | Watch for | Body plan | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **Recognise it.** A hare of high ground, about 0.5 m long, brown in summer with a white tail, and with ears shorter than a brown hare's, tipped black.
 - **Where it lives.** Heather moorland. It rests by day in a *form*, a shallow scrape that gives shelter. *Unsourced: that the form is often backed by a rock or bank.*
 - **How it changes.** Its coat turns white for winter. It is most active at night. *Unsourced: that the ear tips stay black in winter.*
-- **Life around it.** It eats heather, grasses, rushes and sedges. Eagles take adults, and foxes take the young.
+- **Life around it.** It eats heather, grasses, rushes and sedges. Eagles take adults. *Unsourced: foxes taking the young.*
 - **In the game.** It grazes, hops, sits up to look, and crouches flat in heavy rain. A walker within 20 m makes it sit up and face them; within 8 m it sprints away. The same body is used for Juniper Hollow's hares, where the [biome simulation](../../src/biome-model.ts) decides what they do and foxes hunt them.
 - **Divergence.** The model is always in summer coat. It is out by day in the Workbench so it can be watched; real mountain hares feed mostly from dusk to dawn and sit tight by day.
 - **Notice this.** When the hare sprints, which pair of feet lands first?
@@ -95,8 +95,8 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 
 - **Recognise it.** A slim, dog-like hunter about 0.4 m at the shoulder, with russet-red fur, pointed ears and a bushy tail. *Unsourced: the white throat, black lower legs and white tail tip.*
 - **Where it lives.** Almost any habitat.
-- **How it changes.** Most active around dawn and dusk, though often seen by day. *Unsourced: listening for voles and pouncing.*
-- **Life around it.** Rabbits and voles are common prey, and it also eats insects and fruit. *Unsourced: hares and carrion.*
+- **How it changes.** Most active around dawn and dusk. *Unsourced: often seen by day, and listening for voles and pouncing.*
+- **Life around it.** Rabbits and voles are common prey. *Unsourced: insects, fruit, hares and carrion.*
 - **In the game.** It trots a round, noses along the ground, and stops to watch. A walker within 30 m makes it stop and face them; within 12 m it slips away at a run. In Juniper Hollow it patrols, chases hares and gives a nearby player space.
 - **Divergence.** The model has no pounce, which is the fox's best-known hunting move. It behaves the same by day and by night, although real foxes are most active around dawn and dusk. Its *chasing* state is only used in Juniper Hollow, where the habitat simulation gives it hares to chase. Whether an island this size would hold foxes at all is an open design question: many small islands have none, and ground-nesting birds do better without them.
 - **Notice this.** At a trot, which feet touch the ground together?
