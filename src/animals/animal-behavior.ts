@@ -116,7 +116,8 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
     // back down without a step of travel in between.
     const next = pick(state.next, random())
     const onward = reactionFrom(next)
-    enter(onward?.to ?? next, onward?.cue)
+    if (onward && onward.to !== now.state) enter(onward.to, onward.cue)
+    else enter(next)
   }
   function steer({ movement }: BehaviorState, threat: Point | undefined) {
     const fromHome = Math.hypot(now.x - home.x, now.z - home.z)

@@ -61,7 +61,7 @@ function animalStudy(id: AnimalId): Entry {
   const { states, clips } = animalBehavior(id)
   const clipList: readonly AnimalClip[] = Object.values(clips)
   // Room above the standing animal for its highest clip, so a bird in flight stays in the frame.
-  const flightM = Math.max(0, ...clipList.map((clip) => clip.root?.lift?.[0] ?? 0))
+  const flightM = Math.max(0, ...clipList.map((clip) => (clip.root?.lift?.[0] ?? 0) + Math.abs(clip.root?.lift?.[1] ?? 0)))
   const stateNames: Record<string, string> = Object.fromEntries(Object.entries(states).map(([key, { label }]) => [key, label]))
   return {
     id: subjectIds[id] ?? id,
