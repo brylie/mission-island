@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { animalBehaviors, animalModels } from '../src/animals/animal-catalog.ts'
+import { animalReferences } from '../src/assets/geometry/animal-references.ts'
+import { readReference } from '../src/workbench/reference-link.ts'
+import { highwoodHabitatIds } from '../src/worlds/starter/layout/highwood-habitats.ts'
 import { createAnimalRun, snapshotPose } from '../src/animals/animal-behavior.ts'
 import { animalSides, clipPose, clipSpeed, footPosition, sideKey } from '../src/animals/animal-pose.ts'
 
@@ -30,6 +33,7 @@ test('every clip, state and reaction names parts that exist', () => {
       if (clip.gait) assert.ok(clip.legs, `${id} ${name} has a gait but no planted legs`)
     }
     assert.ok(states[start])
+    for (const habitat of animalBehaviors[id].habitats) assert.ok(highwoodHabitatIds.includes(habitat), `${id} lives in an unknown habitat ${habitat}`)
     for (const [name, state] of Object.entries(states)) {
       assert.ok(clips[state.clip], `${id} ${name} plays a missing clip`)
       for (const next of Object.keys(state.next)) assert.ok(states[next], `${id} ${name} leads to a missing state`)
@@ -167,4 +171,15 @@ test('mirrored joints get a left and a right pose', () => {
   const pose = clipPose('roe-deer', 'walk', 0.3)
   for (const [side] of animalSides) assert.ok(pose.joints[sideKey('foreUpper', side)])
   assert.equal(pose.joints['ear.left'].z, -pose.joints['ear.right'].z)
+})
+
+test('every animal has a side-profile and a behaviour photo the reference pane can open', () => {
+  for (const id of ids) {
+    for (const pose of ['profile', 'behaviour']) {
+      const photo = animalReferences[id].find((candidate) => candidate.pose === pose)
+      assert.ok(photo, `${id} has no ${pose} photo`)
+      assert.ok(readReference(photo.photo)?.commons, `${id} ${pose} photo is not a Commons file page`)
+      assert.ok(photo.licence && photo.author && photo.shows)
+    }
+  }
 })

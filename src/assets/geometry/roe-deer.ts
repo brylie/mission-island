@@ -5,23 +5,23 @@ export const roeDeerModel = {
   size: '0.7 m at the shoulder',
   lengthM: 1.15,
   segments: 8,
-  paint: { coat: '#94694c', shade: '#74533f', cream: '#e9dcc0', dark: '#3a302a', antler: '#b9a78a' },
+  paint: { coat: '#b07d53', shade: '#9a6c48', cream: '#e9dcc0', dark: '#3a302a', antler: '#b9a78a' },
   joints: {
     body: {
       pivot: [0, 0.7, 0],
       shapes: [
-        { kind: 'ellipsoid', paint: 'coat', at: [0, 0, -0.02], size: [0.28, 0.34, 0.86] },
-        { kind: 'ellipsoid', paint: 'coat', at: [0, -0.02, 0.2], size: [0.27, 0.37, 0.42] },
-        { kind: 'ellipsoid', paint: 'coat', at: [0, 0.01, -0.24], size: [0.3, 0.37, 0.44] },
-        { kind: 'ellipsoid', paint: 'cream', at: [0, -0.09, -0.02], size: [0.2, 0.2, 0.6] },
-        { kind: 'ellipsoid', paint: 'cream', at: [0, 0.02, -0.415], size: [0.2, 0.22, 0.1] },
+        { kind: 'ellipsoid', paint: 'coat', at: [0, 0.01, -0.02], size: [0.24, 0.29, 0.8] },
+        { kind: 'ellipsoid', paint: 'coat', at: [0, -0.015, 0.19], size: [0.23, 0.33, 0.38] },
+        { kind: 'ellipsoid', paint: 'coat', at: [0, 0.02, -0.23], size: [0.26, 0.33, 0.4] },
+        { kind: 'ellipsoid', paint: 'cream', at: [0, -0.07, -0.02], size: [0.17, 0.17, 0.56] },
+        { kind: 'ellipsoid', paint: 'cream', at: [0, 0.03, -0.39], size: [0.18, 0.2, 0.1] },
       ],
     },
     neck: {
       parent: 'body',
       pivot: [0, 0.08, 0.33],
       shapes: [
-        { kind: 'ellipsoid', paint: 'coat', at: [0, 0.14, 0.07], size: [0.12, 0.42, 0.15], tilt: [0.45, 0, 0] },
+        { kind: 'ellipsoid', paint: 'coat', at: [0, 0.14, 0.07], size: [0.095, 0.42, 0.12], tilt: [0.45, 0, 0] },
       ],
     },
     head: {
@@ -40,7 +40,7 @@ export const roeDeerModel = {
       pivot: [0.05, 0.07, -0.02],
       mirrored: true,
       shapes: [
-        { kind: 'ellipsoid', paint: 'coat', at: [0.035, 0.07, 0], size: [0.06, 0.16, 0.03], tilt: [0, 0.3, -0.5] },
+        { kind: 'ellipsoid', paint: 'coat', at: [0.035, 0.07, 0], size: [0.07, 0.18, 0.03], tilt: [0, 0.3, -0.5] },
         { kind: 'ellipsoid', paint: 'cream', at: [0.037, 0.07, 0.008], size: [0.035, 0.11, 0.02], tilt: [0, 0.3, -0.5] },
       ],
     },

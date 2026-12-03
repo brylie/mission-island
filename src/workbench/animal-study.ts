@@ -1,16 +1,21 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { animalModels, type AnimalId } from '../animals/animal-catalog'
+import { animalReferences } from '../assets/geometry/animal-references'
 import { animalKitReview } from '../assets/recipes/workbench-wildlife-studies'
 import { animalBehavior, createAnimalRun, isDaylight, snapshotPose, type AnimalSnapshot, type AnimalStimuli } from '../animals/animal-behavior'
 import { clipPose } from '../animals/animal-pose'
 import { createAnimal } from '../animals/animal-rig'
 import type { MeshFactory } from '../island-meshes'
+import { groundHeight } from '../terrain'
+import { highwoodPlaces } from '../worlds/starter/layout/island-generation'
+import { fitCrop } from './reference-crop'
+import { withReference } from './reference-link'
 import { control, range, type Entry, type Values } from './subject'
 
 // One Workbench subject per animal in the kit: scrub a single behaviour, or let the animal decide
 // while a walker, the hour and the rain change around it (docs/workbench.md#model-and-animate-animals).
 
-const { durationS, angle, cameraBodyLengths, subjectIds, walker, hours, rainPercent, maxSeed, marks, joint } = animalKitReview
+const { durationS, angle, cameraBodyLengths, subjectIds, habitatPlaces, placeNames, walker, hours, rainPercent, maxSeed, marks, joint } = animalKitReview
 const half = 0.5
 const percent = 100
 const live = 'live'
@@ -62,8 +67,22 @@ function animalStudy(id: AnimalId): Entry {
     description: `${model.size}. Most active: ${animalBehavior(id).active.toLowerCase()}. Scrub one behaviour to check the model and its footfalls, or choose Live and move the walker, the hour and the rain to watch it change its mind.`,
     readout: 'Behaviour',
     duration: durationS,
+    fieldSite: () => {
+      const place = habitatPlaces[animalBehavior(id).habitats[0]] as keyof typeof highwoodPlaces
+      const at = highwoodPlaces[place]
+      return { name: placeNames[place], offset: { ...at, y: groundHeight(at) } }
+    },
     angle,
     cameraRadius: model.lengthM * cameraBodyLengths,
+    actions: (['profile', 'behaviour'] as const).map((pose) => ({
+      label: pose === 'profile' ? 'Show side-profile photo' : 'Show behaviour photo',
+      enabled: () => animalReferences[id].some((photo) => photo.pose === pose),
+      // The reference pane reloads from the address, so adding the photo there opens it.
+      run: () => {
+        const photo = animalReferences[id].find((candidate) => candidate.pose === pose)
+        if (photo) location.hash = new URL(withReference(location.href, photo.photo, fitCrop, photo.shows)).hash
+      },
+    })),
     controls: [
       control('behavior', 'Behaviour', live, { [live]: 'Live: let it decide', ...stateNames }),
       range('walker', 'Walker distance (m, 60 is nobody)', walker.value, walker.min, walker.max, walker.step),
@@ -84,7 +103,10 @@ function animalStudy(id: AnimalId): Entry {
       let figure: ReturnType<MeshFactory['box']> | undefined
       const pivots = [...animal.nodes.values()].map((node) => {
         const size = bodyLength * joint.sizeBodyLengths
-        return meshes.sphere(0, 0, 0, size, size, size, meshes.paint(joint.color, true), node, false)
+        const marker = meshes.sphere(0, 0, 0, size, size, size, meshes.paint(joint.color, true), node, false)
+        // Drawn over the body, so a pivot buried in a thigh still shows.
+        marker.renderingGroupId = 1
+        return marker
       })
       let run = createAnimalRun(id, Number(initial.seed))
       let seed = Number(initial.seed)

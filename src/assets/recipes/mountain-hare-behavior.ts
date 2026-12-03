@@ -8,6 +8,7 @@ export const mountainHareBehavior = {
   turnRadPerS: 3.5,
   blendS: 0.25,
   active: 'Dusk to dawn',
+  habitats: ['heath', 'ridge', 'edge'],
   clips: {
     graze: {
       cycleS: 1.2,

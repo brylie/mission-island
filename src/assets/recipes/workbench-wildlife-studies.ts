@@ -22,6 +22,9 @@ export const animalKitReview = {
   hours: { dawn: 6.5, noon: 12, dusk: 19.5, night: 23 },
   rainPercent: { value: 0, min: 0, max: 100, step: 5 },
   maxSeed: 9999,
+  // Where on Highwood each habitat's animals are shown at player scale: a place name from the island layout.
+  habitatPlaces: { pinewood: 'pineDraw', edge: 'birchFlats', birch: 'birchFlats', heath: 'fallowRidge', ridge: 'fallowRidge', bracken: 'bracken' } as Readonly<Record<string, string>>,
+  placeNames: { pineDraw: 'Pine Draw', birchFlats: 'Birch Flats', fallowRidge: 'Fallow Ridge', bracken: 'the bracken slope' } as Readonly<Record<string, string>>,
   // Ground marks that slide under a travelling animal, so a sliding foot shows.
   marks: { perSide: 7, spacingBodyLengths: 0.45, sizeBodyLengths: 0.07, thicknessM: 0.004, color: '#55695f' },
   joint: { sizeBodyLengths: 0.035, color: '#f2c14e' },

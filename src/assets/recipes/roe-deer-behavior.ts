@@ -7,6 +7,7 @@ export const roeDeerBehavior = {
   turnRadPerS: 1.6,
   blendS: 0.45,
   active: 'Dawn and dusk',
+  habitats: ['edge', 'birch', 'pinewood', 'bracken'],
   clips: {
     graze: {
       cycleS: 2.4,

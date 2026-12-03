@@ -52,6 +52,8 @@ export interface AnimalBehavior {
   blendS: number
   // When the real animal is most active, for the readout.
   active: string
+  // Highwood habitats it lives in, most typical first (ids from the habitat layout).
+  habitats: readonly string[]
   clips: Readonly<Record<string, AnimalClip>>
   states: Readonly<Record<string, BehaviorState>>
   reactions: readonly Reaction[]

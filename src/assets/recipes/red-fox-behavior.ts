@@ -8,6 +8,7 @@ export const redFoxBehavior = {
   turnRadPerS: 2.2,
   blendS: 0.35,
   active: 'Dusk, night and dawn',
+  habitats: ['edge', 'bracken', 'heath', 'pinewood'],
   clips: {
     trot: {
       cycleS: 0.5,

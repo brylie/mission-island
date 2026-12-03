@@ -7,6 +7,7 @@ export const redSquirrelBehavior = {
   turnRadPerS: 5,
   blendS: 0.22,
   active: 'Morning and late afternoon',
+  habitats: ['pinewood'],
   clips: {
     // Sitting up on its haunches with food in its forepaws, tail curled up the back.
     nibble: {

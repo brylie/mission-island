@@ -14,6 +14,7 @@ export const capercaillieBehavior = {
   turnRadPerS: 2.2,
   blendS: 0.35,
   active: 'Daytime; males display at dawn in spring',
+  habitats: ['pinewood'],
   clips: {
     peck: {
       cycleS: 1.7,
