@@ -169,12 +169,15 @@ export function createPoseBlender(id: AnimalId) {
   let changedAt = 0
   let last = 0
   let phase = 0
-  const standing = Object.keys(states).find((name) => states[name].movement === 'still' || states[name].movement === 'face') ?? start
+  const first = (movement: string) => Object.keys(states).find((name) => states[name].movement === movement)
+  const standing = first('still') ?? first('face') ?? start
+  // An animal stopped while fleeing is cornered: it faces the threat rather than going back to feeding.
+  const cornered = first('face') ?? standing
   const strideSpeed = (name: string) => clipSpeed(animalClips(id)[states[name].clip])
   return (asked: string, time: number, speedMps?: number) => {
     if (!(asked in states)) throw new Error(`${id} has no "${asked}" state to pose`)
     // An animal the simulation has stopped, whatever it calls the behaviour, stands rather than stepping on the spot.
-    const wanted = speedMps !== undefined && speedMps < strideSpeed(asked) * stoppedShare ? standing : asked
+    const wanted = speedMps !== undefined && speedMps < strideSpeed(asked) * stoppedShare ? (states[asked].movement === 'away' ? cornered : standing) : asked
     if (state === undefined || time < last) {
       state = previous = wanted
       changedAt = -Infinity

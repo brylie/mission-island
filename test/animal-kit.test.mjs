@@ -283,4 +283,8 @@ test('a simulated animal that has stopped stands, whatever its behaviour is call
   let last
   for (let i = 0; i <= 120; i++) last = pose('wandering', i / 60, 0)
   assert.deepEqual(last, createPoseBlender('mountain-hare')('grazing', 2))
+  // Stopped while fleeing, it is cornered and sits up to watch, not back to feeding.
+  const cornered = createPoseBlender('mountain-hare')
+  for (let i = 0; i <= 120; i++) last = cornered('fleeing', i / 60, 0)
+  assert.deepEqual(last, createPoseBlender('mountain-hare')('watching', 2))
 })
