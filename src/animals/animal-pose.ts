@@ -1,5 +1,5 @@
-import { animalModels, type AnimalId, type AnimalLeg, type AnimalModel } from '../assets/geometry/highwood-animals.ts'
-import { animalBehaviors, type AnimalClip, type Channel, type GaitClip, type JointClip, type LegClip } from '../assets/recipes/highwood-animal-motion.ts'
+import { animalBehaviors, animalModels, type AnimalId, type AnimalLeg, type AnimalModel } from './animal-catalog.ts'
+import type { AnimalClip, Channel, GaitClip, JointClip, LegClip } from '../assets/recipes/animal-motion.ts'
 import { smoothstep } from '../math/smoothstep.ts'
 
 // Samples a clip into joint rotations (docs/craft/animal-kit.md). Pure: no scene, no clock of its own.
@@ -19,6 +19,8 @@ export const sideKey = (joint: string, side: string) => joint + '.' + side
 const half = 0.5
 const fullTurn = Math.PI + Math.PI
 const reachMargin = 0.999
+// A leg eases into full stretch over this share of its length, so the knee does not snap straight.
+const reachSoftness = 0.02
 const restingGait: GaitClip = { stepM: 0, duty: 1, liftM: 0 }
 const verticalAxis = 1
 const forwardAxis = 2
@@ -50,7 +52,9 @@ function footAt(gait: GaitClip, phase: number) {
 function solveLeg(leg: AnimalLeg, hip: { y: number, z: number }, foot: { y: number, z: number }, bodyPitch: number) {
   const { upperM, lowerM, bend } = leg
   const dy = hip.y - foot.y, dz = foot.z - hip.z
-  const reach = Math.min((upperM + lowerM) * reachMargin, Math.max(Math.abs(upperM - lowerM) / reachMargin, Math.hypot(dy, dz)))
+  const longest = (upperM + lowerM) * reachMargin, ease = (upperM + lowerM) * reachSoftness
+  const eased = longest - ease * Math.log1p(Math.exp((longest - Math.hypot(dy, dz)) / ease))
+  const reach = Math.max(Math.abs(upperM - lowerM) / reachMargin, eased)
   const toFoot = Math.atan2(dz, dy)
   const atHip = Math.acos((upperM * upperM + reach * reach - lowerM * lowerM) / (upperM * reach + upperM * reach))
   const atKnee = Math.acos((upperM * upperM + lowerM * lowerM - reach * reach) / (upperM * lowerM + upperM * lowerM))

@@ -1,5 +1,5 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
-import { animalModels, type AnimalId } from '../assets/geometry/highwood-animals'
+import { animalModels, type AnimalId } from '../animals/animal-catalog'
 import { animalKitReview } from '../assets/recipes/workbench-wildlife-studies'
 import { animalBehavior, createAnimalRun, isDaylight, snapshotPose, type AnimalSnapshot, type AnimalStimuli } from '../animals/animal-behavior'
 import { clipPose } from '../animals/animal-pose'
@@ -10,7 +10,7 @@ import { control, range, type Entry, type Values } from './subject'
 // One Workbench subject per animal in the kit: scrub a single behaviour, or let the animal decide
 // while a walker, the hour and the rain change around it (docs/workbench.md#model-and-animate-animals).
 
-const { durationS, angle, cameraBodyLengths, walker, hours, rainPercent, maxSeed, marks, joint } = animalKitReview
+const { durationS, angle, cameraBodyLengths, subjectIds, walker, hours, rainPercent, maxSeed, marks, joint } = animalKitReview
 const half = 0.5
 const percent = 100
 const live = 'live'
@@ -55,10 +55,10 @@ function animalStudy(id: AnimalId): Entry {
   const { states } = animalBehavior(id)
   const stateNames: Record<string, string> = Object.fromEntries(Object.entries(states).map(([key, { label }]) => [key, label]))
   return {
-    id: 'animal-' + id,
+    id: subjectIds[id] ?? id,
     name: model.name,
     group: 'Animals',
-    source: 'src/assets/geometry/highwood-animals.ts',
+    source: `src/assets/geometry/${id}.ts`,
     description: `${model.size}. Most active: ${animalBehavior(id).active.toLowerCase()}. Scrub one behaviour to check the model and its footfalls, or choose Live and move the walker, the hour and the rain to watch it change its mind.`,
     readout: 'Behaviour',
     duration: durationS,
@@ -80,9 +80,8 @@ function animalStudy(id: AnimalId): Entry {
       animal.pose(clipPose(id, states[animalBehavior(id).start].clip, 0))
       const bodyLength = model.lengthM
       const slide = createGroundMarks(meshes, stage, bodyLength)
-      const figure = meshes.box(0, walker.heightM * half, 0, walker.widthM, walker.heightM, walker.widthM, walker.color, stage, false)
-      // Hidden until a walker is near, so the camera frames the animal rather than the figure.
-      figure.setEnabled(false)
+      // Built when a walker first comes near, so the camera frames the animal rather than the figure.
+      let figure: ReturnType<MeshFactory['box']> | undefined
       const pivots = [...animal.nodes.values()].map((node) => {
         const size = bodyLength * joint.sizeBodyLengths
         return meshes.sphere(0, 0, 0, size, size, size, meshes.paint(joint.color, true), node, false)
@@ -105,8 +104,10 @@ function animalStudy(id: AnimalId): Entry {
         animal.root.rotation.y = at.heading
         animal.root.position.set(centred ? 0 : at.x, 0, centred ? 0 : at.z)
         slide(centred ? at.x : 0, centred ? at.z : 0)
-        figure.setEnabled(Boolean(snapshot && stimuli.threat))
-        if (stimuli.threat) figure.position.set(stimuli.threat.x - (centred ? at.x : 0), walker.heightM * half, stimuli.threat.z - (centred ? at.z : 0))
+        const near = snapshot ? stimuli.threat : undefined
+        if (near) figure ??= meshes.box(0, 0, 0, walker.widthM, walker.heightM, walker.widthM, walker.color, stage, false)
+        figure?.setEnabled(Boolean(near))
+        if (near) figure?.position.set(near.x - (centred ? at.x : 0), walker.heightM * half, near.z - (centred ? at.z : 0))
         for (const pivot of pivots) pivot.setEnabled(Boolean(values.joints))
         const daylight = isDaylight(stimuli.hour) ? 'day' : 'night'
         observe(describe(id, snapshot?.state ?? chosen, snapshot, pose.speed) + (snapshot ? ` · ${daylight}, rain ${values.rain}%` : ''))

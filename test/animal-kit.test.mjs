@@ -1,0 +1,170 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { animalBehaviors, animalModels } from '../src/animals/animal-catalog.ts'
+import { createAnimalRun, snapshotPose } from '../src/animals/animal-behavior.ts'
+import { animalSides, clipPose, clipSpeed, footPosition, sideKey } from '../src/animals/animal-pose.ts'
+
+const ids = Object.keys(animalModels)
+const noon = { hour: 12, rain: 0 }
+const wrap = (turns) => turns - Math.floor(turns)
+// How far a planted foot may miss its mark: a fiftieth of the leg, so a squirrel is held as tightly as a deer.
+const tolerance = (id, leg) => Math.max(0.003, (animalModels[id].legs[leg].upperM + animalModels[id].legs[leg].lowerM) / 50)
+
+test('every clip, state and reaction names parts that exist', () => {
+  for (const id of ids) {
+    const { joints, legs } = animalModels[id]
+    const { clips, states, reactions, start } = animalBehaviors[id]
+    assert.ok(joints.body && !joints.body.parent, `${id} needs a root body joint`)
+    for (const [name, joint] of Object.entries(joints)) {
+      if (joint.parent) assert.ok(joints[joint.parent], `${id} ${name} hangs from a missing joint`)
+      for (const shape of joint.shapes) assert.ok(animalModels[id].paint[shape.paint], `${id} ${name} uses an unknown paint`)
+    }
+    for (const [name, leg] of Object.entries(legs)) {
+      const hip = joints.body.pivot[1] + joints[leg.upper].pivot[1]
+      assert.ok(Math.abs(hip - leg.upperM - leg.lowerM) < 0.005, `${id} ${name} leg should reach the ground when standing`)
+      assert.ok(Math.abs(joints[leg.lower].pivot[1] + leg.upperM) < 1e-9, `${id} ${name} knee should sit at the end of the upper leg`)
+    }
+    for (const [name, clip] of Object.entries(clips)) {
+      for (const joint of Object.keys(clip.joints ?? {})) assert.ok(joints[joint], `${id} ${name} poses a missing joint ${joint}`)
+      for (const leg of Object.keys(clip.legs ?? {})) assert.ok(legs[leg], `${id} ${name} plants a missing leg ${leg}`)
+      if (clip.gait) assert.ok(clip.legs, `${id} ${name} has a gait but no planted legs`)
+    }
+    assert.ok(states[start])
+    for (const [name, state] of Object.entries(states)) {
+      assert.ok(clips[state.clip], `${id} ${name} plays a missing clip`)
+      for (const next of Object.keys(state.next)) assert.ok(states[next], `${id} ${name} leads to a missing state`)
+    }
+    for (const reaction of reactions) {
+      assert.ok(states[reaction.to])
+      for (const from of reaction.from ?? []) assert.ok(states[from])
+    }
+  }
+})
+
+test('a planted foot stays on the ground and does not slide while the body travels', () => {
+  for (const id of ids) {
+    for (const [name, clip] of Object.entries(animalBehaviors[id].clips)) {
+      if (!clip.gait) continue
+      const speed = clipSpeed(clip)
+      for (const [legName, timing] of Object.entries(clip.legs)) {
+        for (const [side, sign] of animalSides) {
+          const offset = timing.phaseTurns + (sign < 0 ? timing.sidePhaseTurns : 0)
+          let anchor
+          for (let i = 1; i < 40; i++) {
+            // Sample only this foot's stance, which is the first `duty` of its own cycle.
+            const phase = clip.gait.duty * i / 40
+            const time = wrap(phase - offset) * clip.cycleS
+            const pose = clipPose(id, name, time)
+            const foot = footPosition(id, legName, side, pose)
+            // The body moved speed × (time in stance) since touchdown, so add it back to get a ground position.
+            const ground = foot.z + speed * phase * clip.cycleS
+            anchor ??= ground
+            assert.ok(Math.abs(foot.y) < tolerance(id, legName), `${id} ${name} ${legName} ${side} foot leaves the ground by ${foot.y.toFixed(3)} m`)
+            assert.ok(Math.abs(ground - anchor) < tolerance(id, legName), `${id} ${name} ${legName} ${side} foot slides ${(ground - anchor).toFixed(3)} m`)
+          }
+        }
+      }
+    }
+  }
+})
+
+test('standing clips keep every planted foot on the ground', () => {
+  for (const id of ids) {
+    for (const [name, clip] of Object.entries(animalBehaviors[id].clips)) {
+      if (clip.gait || !clip.legs) continue
+      for (let time = 0; time < clip.cycleS; time += clip.cycleS / 12) {
+        const pose = clipPose(id, name, time)
+        for (const legName of Object.keys(clip.legs)) {
+          for (const [side] of animalSides) {
+            assert.ok(Math.abs(footPosition(id, legName, side, pose).y) < tolerance(id, legName), `${id} ${name} ${legName} floats or sinks`)
+          }
+        }
+      }
+    }
+  }
+})
+
+test('the same seed and stimuli give the same run, forward or after scrubbing back', () => {
+  for (const id of ids) {
+    const first = createAnimalRun(id, 7), second = createAnimalRun(id, 7), other = createAnimalRun(id, 8)
+    const direct = first.at(60, noon)
+    second.at(75, noon)
+    assert.deepEqual(second.at(60, noon), direct)
+    assert.notDeepEqual(other.at(60, noon), direct)
+  }
+})
+
+test('left alone, an animal visits each of its everyday states and stays in its range', () => {
+  for (const id of ids) {
+    const { states, reactions, rangeM } = animalBehaviors[id]
+    const reactive = new Set(reactions.map(({ to }) => to))
+    const seen = new Set()
+    for (const seed of [1, 2, 3]) {
+      const run = createAnimalRun(id, seed)
+      for (let time = 0; time < 600; time += 0.5) {
+        const snapshot = run.at(time, noon)
+        seen.add(snapshot.state)
+        assert.ok(Math.hypot(snapshot.x, snapshot.z) < rangeM * 1.5, `${id} strays ${Math.hypot(snapshot.x, snapshot.z).toFixed(1)} m`)
+      }
+    }
+    for (const name of Object.keys(states)) {
+      const reachable = Object.values(states).some((state) => name in state.next)
+      if (reachable && !reactive.has(name)) assert.ok(seen.has(name), `${id} never chose ${name}`)
+    }
+  }
+})
+
+test('a walker makes an animal alert, then flee, and it settles after the walker leaves', () => {
+  for (const id of ids) {
+    const { reactions, states } = animalBehaviors[id]
+    const [flee, alert] = reactions
+    const run = createAnimalRun(id, 3)
+    const far = { ...noon, threat: { x: alert.when.threatWithinM - 1, z: 0 } }
+    assert.equal(run.at(2, far).state, alert.to)
+    const near = run.at(3, { ...noon, threat: { x: flee.when.threatWithinM - 1, z: 0 } })
+    assert.equal(near.state, flee.to)
+    const fled = run.at(12, { ...noon, threat: { x: flee.when.threatWithinM - 1, z: 0 } })
+    assert.ok(Math.hypot(fled.x - flee.when.threatWithinM + 1, fled.z) > flee.when.threatWithinM, `${id} did not get away`)
+    const later = run.at(80, noon)
+    assert.ok(![flee.to, alert.to].includes(later.state), `${id} is still ${states[later.state].label} long after the walker left`)
+  }
+})
+
+test('darkness and heavy rain send an animal to rest', () => {
+  for (const id of ids) {
+    const { reactions } = animalBehaviors[id]
+    const dark = reactions.find(({ when }) => when.daylight === false)
+    const wet = reactions.find(({ when }) => when.rainAbove !== undefined)
+    // The hare and the fox are out at night, so they have no reaction to darkness.
+    if (dark) assert.equal(createAnimalRun(id, 1).at(1, { hour: 23, rain: 0 }).state, dark.to)
+    assert.equal(createAnimalRun(id, 1).at(1, { hour: 12, rain: 1 }).state, wet.to)
+  }
+})
+
+test('a change of state never snaps the pose', () => {
+  const step = 1 / 60
+  for (const id of ids) {
+    const run = createAnimalRun(id, 5)
+    let before
+    for (let time = 0; time < 120; time += step) {
+      const snapshot = run.at(time, time > 40 && time < 60 ? { ...noon, threat: { x: 6, z: 0 } } : noon)
+      if (before) {
+        // What the pose would be now had nothing been decided, against what it is: the clips' own motion cancels out.
+        const undecided = snapshotPose(id, { ...before, sinceS: before.sinceS + step }, time)
+        const pose = snapshotPose(id, snapshot, time)
+        for (const [key, joint] of Object.entries(pose.joints)) {
+          const jump = Math.max(Math.abs(joint.x - undecided.joints[key].x), Math.abs(joint.y - undecided.joints[key].y), Math.abs(joint.z - undecided.joints[key].z))
+          assert.ok(jump < 0.05, `${id} ${key} snaps ${jump.toFixed(2)} rad entering ${snapshot.state} at ${time.toFixed(2)} s`)
+        }
+        assert.ok(Math.abs(pose.lift - undecided.lift) < 0.005, `${id} jumps entering ${snapshot.state} at ${time.toFixed(2)} s`)
+      }
+      before = snapshot
+    }
+  }
+})
+
+test('mirrored joints get a left and a right pose', () => {
+  const pose = clipPose('roe-deer', 'walk', 0.3)
+  for (const [side] of animalSides) assert.ok(pose.joints[sideKey('foreUpper', side)])
+  assert.equal(pose.joints['ear.left'].z, -pose.joints['ear.right'].z)
+})

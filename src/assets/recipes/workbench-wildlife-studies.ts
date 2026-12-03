@@ -7,7 +7,6 @@ export const gullReview = {
 
 export const juniperNatureReview = {
   clearingOffset: { x: 5, z: -3 },
-  cycleSeconds: 4,
   maxGrowthSeed: 9999,
   scalePercent: { value: 100, min: 28, max: 120, step: 1 },
 } as const
@@ -16,6 +15,8 @@ export const animalKitReview = {
   durationS: 90,
   angle: 0.62,
   cameraBodyLengths: 3,
+  // The hare and fox keep the addresses of the studies they replace.
+  subjectIds: { 'mountain-hare': 'hare', 'red-fox': 'fox' } as Readonly<Record<string, string>>,
   // The walker slider's top value means nobody is near.
   walker: { value: 60, min: 2, max: 60, step: 1, heightM: 1.75, widthM: 0.42, color: '#d9713c' },
   hours: { dawn: 6.5, noon: 12, dusk: 19.5, night: 23 },

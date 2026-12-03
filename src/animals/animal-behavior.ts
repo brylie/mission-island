@@ -1,5 +1,5 @@
-import type { AnimalId } from '../assets/geometry/highwood-animals.ts'
-import { animalBehaviors, type AnimalBehavior, type BehaviorState, type Condition, type Reaction } from '../assets/recipes/highwood-animal-motion.ts'
+import { animalBehaviors, type AnimalId } from './animal-catalog.ts'
+import type { AnimalBehavior, BehaviorState, Condition, Reaction } from '../assets/recipes/animal-motion.ts'
 import { smoothstep } from '../math/smoothstep.ts'
 import { seededRandom } from '../seeded-random.ts'
 import type { Point } from '../world.ts'
@@ -85,6 +85,8 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
     drift = 0
   }
   function decide(stimuli: AnimalStimuli) {
+    // A state lasts at least one blend, which doubles as a reaction time and keeps poses from snapping.
+    if (now.sinceS < behavior.blendS) return
     const reaction = reactions.find(({ when, from }) => (!from || from.includes(now.state)) && holds(when, now, stimuli))
     if (reaction && reaction.to !== now.state) return enter(reaction.to, reaction.cue)
     const state = states[now.state]
@@ -124,7 +126,8 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
     at(time: number, stimuli: AnimalStimuli): AnimalSnapshot {
       if (time < clock) reset()
       while (clock + stepS <= time) step(stimuli)
-      return { ...now }
+      // Time since the last whole step is added back, so blends do not advance in steps.
+      return { ...now, sinceS: now.sinceS + time - clock }
     },
   }
 }
@@ -134,4 +137,26 @@ export function snapshotPose(id: AnimalId, snapshot: AnimalSnapshot, time: numbe
   const target = clipPose(id, states[snapshot.state].clip, time)
   if (snapshot.sinceS >= blendS || snapshot.previous === snapshot.state) return target
   return blendPose(clipPose(id, states[snapshot.previous].clip, time), target, smoothstep(snapshot.sinceS / blendS))
+}
+
+// Poses an animal whose behaviour is decided elsewhere, such as by a habitat simulation: it remembers
+// the last behaviour it was given and cross-fades from it. An unknown behaviour plays the starting state.
+export function createPoseBlender(id: AnimalId) {
+  const { states, start } = animalBehavior(id)
+  let state: string | undefined
+  let previous = start
+  let changedAt = 0
+  return (behavior: string, time: number) => {
+    const next = behavior in states ? behavior : start
+    if (state === undefined || time < changedAt) {
+      state = previous = next
+      changedAt = -Infinity
+    }
+    else if (next !== state) {
+      previous = state
+      state = next
+      changedAt = time
+    }
+    return snapshotPose(id, { state, previous, sinceS: time - changedAt, x: 0, z: 0, heading: 0 }, time)
+  }
 }

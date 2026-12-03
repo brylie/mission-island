@@ -1,5 +1,5 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
-import { animalModels, type AnimalId, type AnimalJoint, type AnimalModel, type AnimalShape } from '../assets/geometry/highwood-animals'
+import { animalModels, type AnimalId, type AnimalJoint, type AnimalModel, type AnimalShape } from './animal-catalog'
 import type { MeshFactory } from '../island-meshes'
 import { animalSides, sideKey, type AnimalPose } from './animal-pose'
 
