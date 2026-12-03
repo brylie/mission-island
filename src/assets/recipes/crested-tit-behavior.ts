@@ -56,7 +56,7 @@ export const crestedTitBehavior = {
         head: { x: [0.4], y: [0, 0.4, 0, 3] },
         wing: { y: [1.35, 0.06, 0, 4], z: [-0.05], x: [-1.2] },
         tail: { x: [-0.3, 0.2, 0, 4] },
-        crest: { x: [-0.8] },
+        crest: { x: [0.3] },
       },
     },
     flit: {

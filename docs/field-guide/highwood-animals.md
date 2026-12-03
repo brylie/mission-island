@@ -109,7 +109,7 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **Where it lives.** Native woodland and conifer plantations. In Britain most live in the Scottish Highlands and Grampians. It dens in hollow trees or under the upturned roots of fallen Scots pines, and its claws make it a great climber.
 - **How it changes.** Shy and mainly out at night. Its summer coat is thinner and darker. It does not hibernate.
 - **Life around it.** It mainly eats small mammals such as voles and mice, and a lot of fruit and berries in summer. Foxes and golden eagles prey on it.
-- **In the game.** It noses along a scent, lopes, and stands up on its hind legs to look. By day and in heavy rain it is curled up on the ground; night brings it out. A walker within 20 m makes it stand alert and face them; within 8 m it dashes away.
+- **In the game.** It noses along a scent, lopes, and stands up on its hind legs to look. By day and in heavy rain it is lying up on the ground; night brings it out. When it is up, a walker within 20 m makes it stand alert and face them; within 8 m it dashes away, awake or resting.
 - **Divergence.** The model cannot climb, and climbing is half of what a pine marten is: it stays on the ground and rests there instead of in a den. Its bound is flatter than the real arched lope. *Unsourced:* where pine martens return, red squirrels are thought to do better against grey squirrels, and a marten also takes squirrels, eggs and chicks. The island has no grey squirrels.
 - **Notice this.** When it stands up, what colour is its throat? No other animal in the wood has that.
 - **A resident might say.** "You'll not see it by day. Look for it crossing the track at last light."

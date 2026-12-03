@@ -58,8 +58,8 @@ export const pineMartenBehavior = {
         head: { x: [0.55], y: [0, 0.3, 0.1] },
         foreUpper: { x: [0.4] },
         foreLower: { x: [-1.2] },
-        tailBase: { x: [0.7] },
-        tailTip: { x: [0.2] },
+        tailBase: { x: [1.25] },
+        tailTip: { x: [-0.1] },
       },
     },
     // The body is one rigid piece, so it cannot curl: it lies flat with its head and tail tucked round.

@@ -59,9 +59,10 @@ Gaits differ only in timing:
 
 | Gait | Timing | Used by |
 | --- | --- | --- |
-| Walk | Four evenly spaced footfalls, each foot down for more than half the cycle. | Roe deer, fox nosing about, capercaillie (two legs) |
+| Walk | Four evenly spaced footfalls, each foot down for more than half the cycle. | Roe deer, fox nosing about, marten nosing along a scent, frog crawling, capercaillie (two legs) |
 | Trot | Diagonal pairs together, half a cycle apart. | Fox |
-| Bound | Hind pair, then fore pair, each down for a quarter of the cycle, with the body sinking onto each pair. | Deer fleeing, hare, squirrel |
+| Bound | Hind pair, then fore pair, each down for a quarter of the cycle, with the body sinking onto each pair. | Deer fleeing, hare, squirrel, marten loping, frog hopping |
+| Two-footed hop | Both feet land together, down for about a third of the cycle. | Crested tit |
 
 A clip with no planted legs poses the legs with waves instead. That is how an animal lies down, or tucks its feet to fly.
 
