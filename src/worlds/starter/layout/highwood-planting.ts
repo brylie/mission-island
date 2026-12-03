@@ -40,7 +40,7 @@ export const highwoodBankCoverSlope = 0.84
 export const highwoodSightlines = [
   { id: 'highwood-summit-home', eye: { x: -95, z: 210 }, look: { x: -35, z: -5 }, reachM: 235, halfWidthM: 8, spread: 0.1 },
   { id: 'highwood-cairn-southwest', eye: { x: -212, z: 129 }, look: { x: -92, z: 219 }, reachM: 110, halfWidthM: 7, spread: 0.12 },
-  { id: 'highwood-creek-ford', eye: { x: -270, z: 300 }, look: { x: -310, z: 280 }, reachM: 30, halfWidthM: 4, spread: 0.15 },
+  { id: 'highwood-creek-ford', eye: { x: -420, z: 236.3 }, look: { x: -431, z: 235 }, reachM: 30, halfWidthM: 4, spread: 0.15 },
 ] as const
 // Even a creek bank's trees keep this far back from a viewpoint, so the eye stands in the open.
 export const highwoodSightlineEyeClearM = 12
@@ -57,8 +57,8 @@ export const highwoodClumping = {
 // Fallen logs lie across a slope, along the contour, as windthrow comes to rest, and
 // tilt to follow the ground between their ends. A log is placed only where the ground
 // along `lengthM` stays within `reliefM` of that straight line, so it neither floats
-// nor buries its middle.
-export const highwoodLogLie = { species: 'deadfall-log', lengthM: 7, samples: 6, reliefM: 0.15 }
+// nor buries its middle. No canopy trunk may stand within `trunkClearM` of its line.
+export const highwoodLogLie = { species: 'deadfall-log', lengthM: 7, samples: 14, reliefM: 0.13, trunkClearM: 0.8 }
 // Cover never rises above this share of candidates, however dense a clump.
 export const highwoodMaximumCover = 0.92
 

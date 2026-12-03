@@ -4,7 +4,9 @@ import { createGame } from '../server/game.ts'
 import { createSocketSessions } from '../server/socket-sessions.ts'
 import { actionHint } from '../src/actions.ts'
 import { groundHeight, grove } from '../src/terrain.ts'
-import { offset, truckStart } from '../src/world.ts'
+import { crateHalfSize } from '../src/simulation/cargo.ts'
+import { offset, truckBed, truckStart } from '../src/world.ts'
+import { cornerDepth, stackedOn } from '../server/crate-seat.ts'
 import { tokens, GameClient, player, setup } from './support/game-harness.mjs'
 
 test('short throws use physical cargo and the truck keeps it when the crew boards', (t) => {
@@ -125,4 +127,83 @@ test('an extinguisher left by an expired crew member stays reachable on a hill',
   returning.request('interact')
   h.advance()
   assert.equal(returning.state.items[3].holder, 0)
+})
+
+test('a crate saved below ground that has since risen restarts on top of it', (t) => {
+  const at = { x: -250, z: 300 }
+  // Wholly under, and with only its lower half under.
+  for (const height of [-8, crateHalfSize / 2]) {
+    const arrange = (save) => Object.assign(save.world.items.find(({ kind }) => kind === 'crate'), { ...at, y: groundHeight(at) + height, holder: null, rotation: null })
+    // Before any physics step.
+    const save = createGame().snapshotForSave()
+    arrange(save)
+    const restored = createGame({ save }).snapshotForSave().world.items.find(({ kind }) => kind === 'crate')
+    assert.ok(restored.y - crateHalfSize >= groundHeight(at) - 0.001, `${height} m: starts clear of the ground`)
+    const h = setup(t, { players: [player(0)], arrange })
+    const a = h.join(tokens[0])
+    h.advance(30)
+    const crate = a.state.items.find(({ kind }) => kind === 'crate')
+    assert.ok(Math.hypot(crate.x - at.x, crate.z - at.z) < 3, `slid to ${crate.x.toFixed(1)}, ${crate.z.toFixed(1)}`)
+    assert.ok(crate.y > groundHeight(crate), 'stands on the ground')
+  }
+})
+
+test('crates saved on the truck ride up with it when its ground has risen', (t) => {
+  for (const rise of [0, 0.4, 0.7, 1, 1.4, 3]) {
+    const h = setup(t, { players: [player(0)], arrange: (save) => {
+      const { truck } = save.world
+      const crates = save.world.items.filter(({ kind }) => kind === 'crate').slice(0, 2)
+      crates.forEach((crate, i) => {
+        const { x, z } = offset(truck, 0, truckBed.center)
+        const at = { x, z }
+        Object.assign(crate, { ...at, y: groundHeight(truck) + truckBed.top + crateHalfSize * (1 + 2 * i) - rise, holder: null, onBed: i === 0, rotation: null })
+      })
+    } })
+    const a = h.join(tokens[0])
+    h.advance(30)
+    const [lower, upper] = a.state.items.filter(({ kind }) => kind === 'crate')
+    assert.ok(lower.onBed, `${rise} m: still on the bed`)
+    assert.ok(upper.y - lower.y > crateHalfSize && Math.hypot(upper.x - lower.x, upper.z - lower.z) < crateHalfSize, `${rise} m: still stacked`)
+  }
+})
+
+test('a tilted crate whose corner is underground restarts clear of it, and one lying on a slope stays put', (t) => {
+  const restore = (pose) => {
+    const save = createGame().snapshotForSave()
+    const crate = save.world.items.find(({ kind }) => kind === 'crate')
+    Object.assign(crate, { holder: null, onBed: false, ...pose })
+    return createGame({ save }).snapshotForSave().world.items.find(({ kind }) => kind === 'crate')
+  }
+  const at = { x: -250, z: 300 }
+  const eighth = Math.PI / 8
+  const tilted = restore({ ...at, y: groundHeight(at) + crateHalfSize * 1.2, rotation: { x: Math.sin(eighth), y: 0, z: 0, w: Math.cos(eighth) } })
+  assert.ok(cornerDepth(tilted) <= 0.06, `${cornerDepth(tilted).toFixed(2)} m under`)
+  // One the physics has settled on a slope.
+  const slope = { x: -280, z: 200 }
+  const h = setup(t, { players: [player(0)], arrange: (save) => Object.assign(save.world.items.find(({ kind }) => kind === 'crate'), { ...slope, y: groundHeight(slope) + crateHalfSize + 0.2, holder: null, onBed: false, rotation: null }) })
+  const a = h.join(tokens[0])
+  h.advance(300)
+  const { x, y, z, rotation } = a.state.items.find(({ kind }) => kind === 'crate')
+  assert.ok(Math.abs(rotation.w) < 0.995, 'it lies tilted')
+  assert.equal(restore({ x, y, z, rotation: { ...rotation } }).y, y)
+})
+
+test('a load carries every crate stacked on it, but not a stack beside it', () => {
+  const width = crateHalfSize * 2
+  const crate = (x, layer, z = 0) => ({ x: x * width, y: layer * width, z: z * width, rotation: null })
+  const load = crate(0, 0), corner = crate(0.8, 1, 0.8), top = crate(1.5, 2, 1.5), beside = crate(1.05, 1), high = crate(0, 2.5)
+  assert.deepEqual([...stackedOn([load], [load, corner, top, beside, high])], [load, corner, top])
+})
+
+test('a buried stack of loose crates restarts above ground and still stacked', () => {
+  const at = { x: -250, z: 300 }
+  for (const base of [-8, -0.3]) {
+    const save = createGame().snapshotForSave()
+    for (const [layer, crate] of save.world.items.filter(({ kind }) => kind === 'crate').slice(0, 2).entries()) {
+      Object.assign(crate, { ...at, y: groundHeight(at) + base + crateHalfSize * 2 * layer, holder: null, onBed: false, rotation: null })
+    }
+    const [lower, upper] = createGame({ save }).snapshotForSave().world.items.filter(({ kind }) => kind === 'crate')
+    assert.ok(lower.y - crateHalfSize >= groundHeight(at) - 0.001, `${base} m: clear of the ground`)
+    assert.ok(Math.abs(upper.y - lower.y - crateHalfSize * 2) < 0.001, `${base} m: still one crate apart`)
+  }
 })

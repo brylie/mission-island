@@ -6,6 +6,7 @@ import { buildRoadNetwork, halfFormationOf, halfWidthOf, pavedRoads, type Juncti
 import { solveRoadProfile, type RoadProfileSample } from './road-profile.ts'
 import type { RoadSample } from './road-shape.ts'
 import type { Point } from './world.ts'
+import { starterFords } from './worlds/starter/layout/fords.ts'
 import type { StarterRoadLayout } from './worlds/starter/layout/roads.ts'
 import { smoothstep } from './math/smoothstep.ts'
 
@@ -112,6 +113,23 @@ function trimmed(samples: readonly RoadSample[], hosts: readonly ({ end: 'start'
   return samples.slice(from, to)
 }
 
+const halves = 2
+
+const inFordReach = ({ x, z }: Point, { at, lengthM }: typeof starterFords[number]) => Math.hypot(x - at.x, z - at.z) <= lengthM / halves + roadKinds.track.width
+
+// A ford needs no culvert: the water runs over the road, and what stands in the ditch at its edge
+// spills on to it.
+export const onFord = (point: Point) => starterFords.some((ford) => inFordReach(point, ford))
+
+// A ford's stretch of a road, centred on the sample nearest its point. A road moved off the ford
+// in the road designer has no sample there, so it isn't held.
+function fordHolds(roadId: string, samples: readonly RoadSample[]) {
+  return starterFords.filter((ford) => ford.road === roadId && samples.some((sample) => inFordReach(sample, ford))).map((ford) => {
+    const centre = samples.reduce((best, sample) => (Math.hypot(sample.x - ford.at.x, sample.z - ford.at.z) < Math.hypot(best.x - ford.at.x, best.z - ford.at.z) ? sample : best))
+    return { from: centre.along - ford.lengthM / halves, to: centre.along + ford.lengthM / halves, liftM: ford.liftM }
+  })
+}
+
 function gradeNetwork(network: RoadNetwork, natural: GroundFunction): GradedRoad[] {
   const graded: GradedRoad[] = []
   network.roads.forEach((road, index) => {
@@ -142,6 +160,7 @@ function gradeNetwork(network: RoadNetwork, natural: GroundFunction): GradedRoad
           start: pin(samples[0], hosts[0]?.host),
           end: pin(samples[samples.length - 1], hosts[1]?.host),
           benchSideSlope: roadNetwork.benchSideSlope,
+          holds: fordHolds(road.id, samples),
         })
       : samples.map((sample) => ({ ...sample, y: natural(sample), ground: natural(sample), grade: 0, cut: 0 }))
     const banks = kind.graded ? roadBanks(road.kind, profile, halfFormation, kind.crown, natural) : []
@@ -267,7 +286,7 @@ export function createRoadGrading(layouts: readonly StarterRoadLayout[], natural
         const { owner } = built.evaluate(point)
         return { road: owner ? built.roads[owner.road].id : '', along: owner?.along ?? 0 }
       }
-      built.culverts ??= findCulverts(built.raster().changed(), natural, (point) => natural(point) + built.raster().at(point), nearestRoad)
+      built.culverts ??= findCulverts(built.raster().changed(), natural, (point) => natural(point) + built.raster().at(point), nearestRoad).filter(({ inlet }) => !onFord(inlet))
       return built.culverts
     },
     network: () => get().network,

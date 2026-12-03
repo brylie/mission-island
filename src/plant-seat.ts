@@ -14,7 +14,6 @@ import { plantTemplateOptions, type Planting } from './worlds/starter/highwood-p
 const fullTurn = Math.PI + Math.PI
 const quartersInTurn = 4
 const halvesInTurn = 2
-const half = 0.5
 
 const habitOf = (plant: Planting) => treeSpecies[(plantTemplateOptions(plant, 'near') as TreeTemplateOptions).species].habit
 
@@ -50,20 +49,23 @@ export function plantSeat(plant: Planting) {
   return { y: lowest - look.sinkM, slope }
 }
 
-// How deep the ground under a plant's base rises above where its base is drawn, at most, sampled
-// between the seat's own directions. A trunk is meant to stand into its hill; a shrub is not.
-function plantBuried(plant: Planting) {
+// How far the ground under a plant's base rises above where its base is drawn, at its highest,
+// and how far the base hangs above the ground, at its widest gap, sampled `checkDensity` times
+// as often as the seat's own directions. A trunk is meant to stand into its hill; a shrub is not, and no base may float.
+function baseFit(plant: Planting) {
   const radius = plantBaseRadius(plant)
-  if (radius <= 0) return 0
+  if (radius <= 0) return { buried: 0, gap: 0 }
   const { y, slope } = plantSeat(plant)
-  const probes = look.seat.directions + look.seat.directions
-  let deepest = 0
+  const probes = look.seat.directions * look.seat.checkDensity
+  let buried = 0, gap = -Infinity
   for (let k = 0; k < probes; k++) {
-    const angle = (k + half) * fullTurn / probes
+    const angle = k * fullTurn / probes
     const dx = Math.cos(angle) * radius, dz = Math.sin(angle) * radius
-    deepest = Math.max(deepest, groundHeight({ x: plant.x + dx, z: plant.z + dz }) - (y + dx * slope.x + dz * slope.z))
+    const rise = groundHeight({ x: plant.x + dx, z: plant.z + dz }) - (y + dx * slope.x + dz * slope.z)
+    buried = Math.max(buried, rise)
+    gap = Math.max(gap, -rise)
   }
-  return deepest
+  return { buried, gap }
 }
 
 // Whether a plant is a shrub tall enough to look wrong half buried in its hill.
@@ -73,5 +75,9 @@ export function tallShrub(plant: Planting) {
   return collision.shape === 'upright' && collision.height * plant.scale >= look.seat.matHeightM
 }
 
-// Whether a plant can stand where it is: a tall shrub needs ground even enough to lie on.
-export const plantRests = (plant: Planting) => !tallShrub(plant) || plantBuried(plant) <= look.seat.shrubBuryM
+// Whether a plant can stand where it is: no base hangs above the ground, and a tall shrub needs
+// ground even enough to lie on.
+export function plantRests(plant: Planting) {
+  const { buried, gap } = baseFit(plant)
+  return gap <= 0 && (!tallShrub(plant) || buried <= look.seat.shrubBuryM)
+}

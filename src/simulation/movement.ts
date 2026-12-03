@@ -71,7 +71,7 @@ const platforms = { roof: truckRoof, hood: truckHood, bed: truckBed } as const
 type Platform = keyof typeof platforms
 type Motor = { player: Pick<Player, 'x' | 'z' | 'y' | 'heading' | 'grounded' | 'onBed' | 'swimming' | 'truckSurface'>, verticalSpeed: number }
 type ExtraSurface = (point: Point, padding: number) => number
-interface WalkLimit { pace: number, allows(point: Pose): boolean }
+export interface WalkLimit { pace?: number, allows(point: Pose): boolean }
 
 function truckPlatform(truck: TruckPose, point: Point, clearance: number) {
   for (const surface of Object.keys(platforms) as Platform[]) {
@@ -133,7 +133,8 @@ function moveHorizontally(
   }
   if (walk.x !== player.x && canWalk({ x: walk.x, z: player.z })) player.x = walk.x
   if (walk.z !== player.z && canWalk({ x: player.x, z: walk.z })) player.z = walk.z
-  if (limit && player.x === x && player.z === z) player.heading = heading
+  // A barrow that can't move can't swing round either; anyone else may turn where they stand.
+  if (limit?.pace !== undefined && player.x === x && player.z === z) player.heading = heading
 }
 
 export function stepPlayer(

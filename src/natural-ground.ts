@@ -6,7 +6,7 @@ import { island } from './world.ts'
 import type { Point } from './world.ts'
 import { duneRelief } from './worlds/starter/beach-landforms.ts'
 import { createStarterCoast, starterCoastSeed } from './worlds/starter/coastline.ts'
-import { authoredShare, joinShare } from './worlds/starter/generation/protection.ts'
+import { authoredShare, coastShare } from './worlds/starter/generation/protection.ts'
 import { bakedHeight, bakedReach, bakedShoreMetres } from './worlds/starter/highwood-terrain.ts'
 import { falls, fernfallChannel, fernfallProfile, landRelief, shellglassBasin, shoreProfile, shoreStations, tidePool } from './worlds/starter/layout/terrain.ts'
 
@@ -42,7 +42,7 @@ export function originalCoastPoint(angle: number, radius = 1): Point {
 // from it.
 export function coastPoint(angle: number, radius = 1): Point {
   const original = originalCoastPoint(angle, radius)
-  const share = joinShare(((angle * halfTurnDegrees / Math.PI) % turnDegrees + turnDegrees) % turnDegrees)
+  const share = coastShare(((angle * halfTurnDegrees / Math.PI) % turnDegrees + turnDegrees) % turnDegrees)
   if (share <= 0) return original
   const unit = originalRayLength(angle)
   const reach = bakedReach(angle) + (radius - 1) * unit

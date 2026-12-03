@@ -90,6 +90,22 @@ function logHeading(point: Point, roll: number, scale: number) {
   return along
 }
 
+// Whether a log would run through a canopy tree already planted, both as the bake stores them.
+function logHitsTrunk(log: Planting, planted: readonly Planting[]) {
+  const { scaleStep, turnSteps } = plantingEncoding
+  const scale = 1 + Math.round((log.scale - 1) / scaleStep) * scaleStep
+  const heading = Math.round(log.heading / fullTurn * turnSteps) / turnSteps * fullTurn
+  const lengthM = highwoodLogLie.lengthM * scale
+  const end = { x: log.x + Math.cos(heading) * lengthM, z: log.z - Math.sin(heading) * lengthM }
+  return planted.some((plant) => plant.layer === 'canopy' && segmentDistance(plant, log, end) < highwoodLogLie.trunkClearM)
+}
+
+function segmentDistance(p: Point, a: Point, b: Point) {
+  const dx = b.x - a.x, dz = b.z - a.z
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz)))
+  return Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t)
+}
+
 function plantLayer(layer: PlantingLayer, out: Planting[]) {
   const { cellM, stands } = highwoodPlantingLayers[layer]
   const { west, south, cell, columns, rows } = highwoodGeneration.grid
@@ -119,10 +135,11 @@ function plantLayer(layer: PlantingLayer, out: Planting[]) {
         heading: lying ?? (exposed ? downwind + (rolls.heading - half) * (highwoodLeanJitter + highwoodLeanJitter) : rolls.heading * fullTurn),
         scale,
       }
-      // A shrub on ground too broken to lie on is left out (plant-seat.ts), judged where the bake
-      // stores it, in steps of `positionStepM`, which is where it is drawn.
+      // A shrub on ground too broken to lie on is left out (plant-seat.ts). That and the road
+      // clearances are judged where the bake stores the plant, in steps of `positionStepM`, which is where it is drawn.
       const stored = { ...plant, x: west + Math.round((plant.x - west) / positionStepM) * positionStepM, z: south + Math.round((plant.z - south) / positionStepM) * positionStepM }
-      if (plantRests(stored)) out.push(plant)
+      if (lying !== undefined && logHitsTrunk(stored, out)) continue
+      if (plantRests(stored) && plantFits(stored, layer)) out.push(stored)
     }
   }
 }

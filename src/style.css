@@ -319,6 +319,14 @@ kbd {
 .options-dialog::backdrop { background: #102929a0; }
 .options-dialog h2 { margin: 0 0 17px; font-size: 24px; letter-spacing: -0.04em; }
 .options-dialog fieldset { margin: 0; padding: 10px 12px; border: 1px solid #dbcfaf; border-radius: 6px; }
+/* Options lists its groups in as many columns as fit. Long menu entries shrink to the column instead of scrolling the window sideways. */
+#options-dialog { width: min(720px, calc(100% - 28px)); max-height: calc(100% - 28px); box-sizing: border-box; }
+.options-groups { columns: 280px 2; column-gap: 12px; }
+.options-groups fieldset { min-width: 0; margin: 0 0 12px; break-inside: avoid; }
+.options-groups input[type="range"] { flex: 1 1 0; width: auto; min-width: 0; }
+#live-checkpoint p { margin: 4px 0 0; font-size: 12px; line-height: 1.4; }
+#live-checkpoint button { margin-top: 8px; }
+.options-groups select { flex: 1 1 0; min-width: 0; }
 .options-dialog legend { padding: 0 4px; color: var(--muted); font-size: 12px; font-weight: 800; }
 .options-dialog label { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 13px; font-weight: 700; cursor: pointer; }
 .options-dialog input { margin: 0; width: 16px; height: 16px; accent-color: #31584c; }
@@ -345,13 +353,10 @@ kbd {
 .mark-dialog .join-name-actions button { margin: 0; }
 .mark-dialog .mark-discard { background: #e8d9b4; color: var(--ink); }
 .mark-toast { position: fixed; z-index: 30; bottom: 64px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); margin: 0; padding: 8px 14px; overflow: hidden; color: #fff8e6; background: #1b3635; border: 1px solid #f9e7c257; border-radius: 7px; font-size: 13px; font-weight: 750; white-space: nowrap; text-overflow: ellipsis; }
-.options-dialog .lan-invite { margin-top: 12px; }
 .lan-invite > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .lan-invite #lan-address, .lan-invite select { flex: 1 1 150px; min-width: 0; height: auto; padding: 5px; font: inherit; font-size: 12px; }
 .options-dialog .lan-invite button { margin: 0; }
 #lan-status:not(:empty) { display: block; margin-top: 5px; font-size: 12px; }
-.options-dialog .appearance { margin-top: 12px; }
-#playtest-events { margin-top: 12px; }
 #playtest-events label { justify-content: space-between; }
 #playtest-events select { flex: 0 1 190px; min-width: 0; padding: 4px; font: inherit; font-size: 12px; }
 #playtest-events label:has(input) { justify-content: flex-start; }

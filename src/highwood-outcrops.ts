@@ -4,6 +4,7 @@ import { highwoodHeightmap } from './assets/geometry/highwood-heightmap.ts'
 import type { TreeTemplateOptions } from './assets/trees/tree-catalog.ts'
 import { treeCollision } from './assets/trees/tree-collision.ts'
 import { fbm } from './math/gradient-noise.ts'
+import { rockBlockFacets } from './granite-blocks.ts'
 import { seededRandom } from './seeded-random.ts'
 import { groundHeight, originalCoastRadius, waterLevel } from './terrain.ts'
 import type { Point } from './world.ts'
@@ -248,6 +249,20 @@ function clitterAt(point: Point, random: () => number): GraniteRock {
   return { ...point, kind: 'clitter', ground, slabs, reach: reachOf(slabs), top: ground + height, tone: random() }
 }
 
+// Whether every block of a rock reads as weathered granite rather than walls (see `weathering`).
+function weathered(rock: GraniteRock) {
+  const { maxUprightShare, uprightNormalY } = shape.weathering
+  return rock.slabs.every((_, index) => {
+    let upright = 0, total = 0
+    for (const { normal } of rockBlockFacets(rock, index)) {
+      const area = Math.hypot(...normal)
+      total += area
+      if (Math.abs(normal[1]) < uprightNormalY * area) upright += area
+    }
+    return upright <= maxUprightShare * total
+  })
+}
+
 function placeRocks() {
   const random = seededRandom(placement.seed)
   const wood = woodGrid()
@@ -269,7 +284,7 @@ function placeRocks() {
       if (roll >= chance) continue
       const own = seededRandom(Math.floor(seed * placement.streamSeeds))
       const crag = outcropAt(point, own, crest ? placement.crest.slabs : shape.outcrop.slabs, crest)
-      if (!crag || !clearOf(crag, crag.reach, wood, placed, pad)) continue
+      if (!crag || !weathered(crag) || !clearOf(crag, crag.reach, wood, placed, pad)) continue
       placed.push(crag)
       // Clitter: blocks the frost prised off, fallen below the outcrop.
       const fall = gradient(crag), downhill = Math.atan2(-fall.z, -fall.x)
@@ -280,7 +295,7 @@ function placeRocks() {
         const spot = restingPlace({ x: crag.x + Math.cos(angle) * reach, z: crag.z + Math.sin(angle) * reach })
         const boulder = spot && { ...clitterAt(spot, own), source: crag }
         // A block that came to rest no lower than its outcrop would have had to roll uphill.
-        if (boulder && boulder.ground < crag.ground && onHighwood(boulder) && clearOf(boulder, boulder.reach, wood, placed, pad)) placed.push(boulder)
+        if (boulder && boulder.ground < crag.ground && onHighwood(boulder) && weathered(boulder) && clearOf(boulder, boulder.reach, wood, placed, pad)) placed.push(boulder)
       }
     }
   }

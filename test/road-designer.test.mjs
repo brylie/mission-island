@@ -139,7 +139,8 @@ test('the designer reads a road out in words', () => {
 })
 
 test('Suggest route finds a grade-limited way up toward Cairn Summit', () => {
-  const from = { x: 12, z: 20 }, to = { x: -60, z: 170 }
+  // A foot of Cairn's flank: the slope above it is too steep for 12% since the island's rebake.
+  const from = { x: 12, z: 20 }, to = { x: -70, z: 150 }
   const suggestion = suggestRoute(from, to, 0.12)
   assert.ok(suggestion && suggestion.dots.length > 2, 'a route exists within 12%')
   assert.equal(suggestion.bends.length, suggestion.dots.length + 1, 'a bend for every stretch')

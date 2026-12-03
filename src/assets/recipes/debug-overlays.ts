@@ -83,3 +83,17 @@ void main(void) {
   gl_FragColor = depth >= farDepth ? vec4(1.0) : vec4(0.0, 0.0, 0.0, 1.0);
 }`,
 } as const
+
+// Highwood's watersheds, one colour per basin in turn (the palette repeats past eight basins);
+// the small coastal slopes between them are left clear.
+export const watershedOverlay = {
+  cellM: 4,
+  paletteSize: 8,
+  ramp: [[1, '#4dabf7'], [2, '#f783ac'], [3, '#ffd43b'], [4, '#69db7c'], [5, '#b197fc'], [6, '#ff922b'], [7, '#3bc9db'], [8, '#e599f7']],
+} as const
+
+// Stream reaches coloured by the catchment draining to their outlet, in square metres: pale
+// rills to deep-blue streams.
+export const streamOverlay = {
+  ramp: [[0, '#a5d8ff'], [5000, '#4dabf7'], [20000, '#1c7ed6'], [50000, '#1864ab'], [100000, '#0b3d6b']],
+} as const

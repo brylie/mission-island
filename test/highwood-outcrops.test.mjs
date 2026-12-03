@@ -12,7 +12,8 @@ import { highwoodPlaces } from '../src/worlds/starter/layout/island-generation.t
 import { starterRoads } from '../src/worlds/starter/layout/roads.ts'
 
 // Placement is live, so a rebake moves rocks; these bands catch a rule that empties or floods the hills.
-const outcropBand = [20, 150]
+// Highwood's land roughly tripled when it grew west and north, and its outcrops with it.
+const outcropBand = [250, 450]
 const walkerPaddingM = 0.35
 // How far toward a slab's corner, from its centre, walking must already be blocked.
 const cornerShare = 0.85

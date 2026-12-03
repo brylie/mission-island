@@ -243,70 +243,72 @@
     <dialog id="options-dialog" class="options-dialog" aria-labelledby="options-title">
       <form method="dialog">
         <h2 id="options-title">Options</h2>
-        <fieldset>
-          <legend>Mouse look</legend>
-          <label><input id="invert-horizontal" type="checkbox" autofocus /> Invert horizontal look</label>
-          <label><input id="invert-vertical" type="checkbox" /> Invert vertical look</label>
-          <label class="look-speed">Look speed <input id="look-speed" type="range" min="0.4" max="2" step="0.1" value="1" /></label>
-        </fieldset>
-        <fieldset>
-          <legend>Graphics</legend>
-          <label>Detail
-            <select id="graphics-quality" aria-describedby="graphics-status">
-              <option value="auto">Automatic</option>
-              <option value="high">High</option>
-              <option value="low">Low (older computers)</option>
-            </select>
-          </label>
-          <p id="graphics-status" class="graphics-status" role="status"></p>
-        </fieldset>
-        <fieldset>
-          <legend>Sound</legend>
-          <label class="look-speed">Ambience <input id="sound-ambience" type="range" min="0" max="1" step="0.05" value="0.7" /></label>
-          <label class="look-speed">Effects <input id="sound-effects" type="range" min="0" max="1" step="0.05" value="0.8" /></label>
-          <label><input id="sound-muted" type="checkbox" /> Mute sound</label>
-        </fieldset>
-        <fieldset class="appearance">
-          <legend>Crew appearance</legend>
-          <label><span>Name</span><input id="crew-name" type="text" maxlength="24" autocomplete="nickname" placeholder="Crew name" /></label>
-          <button id="open-wardrobe" type="button">Open wardrobe</button>
-        </fieldset>
-        <fieldset class="lan-invite">
-          <legend>Invite a crewmate</legend>
-          <div>
-            <input id="lan-address" type="url" readonly aria-label="LAN game address" />
-            <select id="lan-networks" aria-label="LAN game address" hidden></select>
-            <button id="copy-lan" type="button" disabled>Copy LAN link</button>
-          </div>
-          <span id="lan-status" role="status"></span>
-        </fieldset>
-        <fieldset id="live-checkpoint" hidden>
-          <legend>Live playtest</legend>
-          <label>Checkpoint <select name="checkpoint"></select></label>
-          <label>Crew <select name="seats"><option value="1">Solo</option><option value="2">Two players over LAN</option></select></label>
-          <p>Starting a checkpoint resets this playtest for both players. Your island save stays separate.</p>
-          <button type="button">Restart checkpoint</button>
-          <span role="status"></span>
-        </fieldset>
-        <fieldset id="playtest-events" hidden>
-          <legend>Playtest events</legend>
-          <label>Wildfire <select name="size"><option value="">Random size</option></select></label>
-          <label>Site <select name="site"><option value="">Random site</option></select></label>
-          <label>Heat <select name="intensity"><option value="">Random heat</option></select></label>
-          <label><input type="checkbox" name="located" /> Start it already located</label>
-          <div class="playtest-event-actions">
-            <button type="button" data-event="wildfire">Start wildfire</button>
-            <button type="button" data-event="end-wildfire">End wildfire</button>
-          </div>
-          <label>Go to <select name="place"></select></label>
-          <div class="playtest-event-actions">
-            <button type="button" data-event="go-to">Go there</button>
-          </div>
-          <span role="status"></span>
-        </fieldset>
-        <fieldset id="playtest-tools" hidden><legend>Landscape Workbench</legend><button type="button" id="copy-playtest">Copy playtest link</button>
-          <span id="copy-status" role="status"></span>
-          <input id="playtest-url" type="url" readonly hidden aria-label="Playtest link" /></fieldset>
+        <div class="options-groups">
+          <fieldset>
+            <legend>Mouse look</legend>
+            <label><input id="invert-horizontal" type="checkbox" autofocus /> Invert horizontal look</label>
+            <label><input id="invert-vertical" type="checkbox" /> Invert vertical look</label>
+            <label class="look-speed">Look speed <input id="look-speed" type="range" min="0.4" max="2" step="0.1" value="1" /></label>
+          </fieldset>
+          <fieldset>
+            <legend>Graphics</legend>
+            <label>Detail
+              <select id="graphics-quality" aria-describedby="graphics-status">
+                <option value="auto">Automatic</option>
+                <option value="high">High</option>
+                <option value="low">Low (older computers)</option>
+              </select>
+            </label>
+            <p id="graphics-status" class="graphics-status" role="status"></p>
+          </fieldset>
+          <fieldset>
+            <legend>Sound</legend>
+            <label class="look-speed">Ambience <input id="sound-ambience" type="range" min="0" max="1" step="0.05" value="0.7" /></label>
+            <label class="look-speed">Effects <input id="sound-effects" type="range" min="0" max="1" step="0.05" value="0.8" /></label>
+            <label><input id="sound-muted" type="checkbox" /> Mute sound</label>
+          </fieldset>
+          <fieldset class="appearance">
+            <legend>Crew appearance</legend>
+            <label><span>Name</span><input id="crew-name" type="text" maxlength="24" autocomplete="nickname" placeholder="Crew name" /></label>
+            <button id="open-wardrobe" type="button">Open wardrobe</button>
+          </fieldset>
+          <fieldset class="lan-invite">
+            <legend>Invite a crewmate</legend>
+            <div>
+              <input id="lan-address" type="url" readonly aria-label="LAN game address" />
+              <select id="lan-networks" aria-label="LAN game address" hidden></select>
+              <button id="copy-lan" type="button" disabled>Copy LAN link</button>
+            </div>
+            <span id="lan-status" role="status"></span>
+          </fieldset>
+          <fieldset id="live-checkpoint" hidden>
+            <legend>Live playtest</legend>
+            <label>Checkpoint <select name="checkpoint"></select></label>
+            <label>Crew <select name="seats"><option value="1">Solo</option><option value="2">Two players over LAN</option></select></label>
+            <p>Starting a checkpoint resets this playtest for both players. Your island save stays separate.</p>
+            <button type="button">Restart checkpoint</button>
+            <span role="status"></span>
+          </fieldset>
+          <fieldset id="playtest-events" hidden>
+            <legend>Playtest events</legend>
+            <label>Wildfire <select name="size"><option value="">Random size</option></select></label>
+            <label>Site <select name="site"><option value="">Random site</option></select></label>
+            <label>Heat <select name="intensity"><option value="">Random heat</option></select></label>
+            <label><input type="checkbox" name="located" /> Start it already located</label>
+            <div class="playtest-event-actions">
+              <button type="button" data-event="wildfire">Start wildfire</button>
+              <button type="button" data-event="end-wildfire">End wildfire</button>
+            </div>
+            <label>Go to <select name="place"></select></label>
+            <div class="playtest-event-actions">
+              <button type="button" data-event="go-to">Go there</button>
+            </div>
+            <span role="status"></span>
+          </fieldset>
+          <fieldset id="playtest-tools" hidden><legend>Landscape Workbench</legend><button type="button" id="copy-playtest">Copy playtest link</button>
+            <span id="copy-status" role="status"></span>
+            <input id="playtest-url" type="url" readonly hidden aria-label="Playtest link" /></fieldset>
+        </div>
         <button id="respawn" class="respawn" type="button" disabled>Respawn at home</button>
         <button type="submit">Done</button>
       </form>

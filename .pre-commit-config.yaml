@@ -5,6 +5,8 @@ repos:
   - repo: builtin
     hooks:
       - id: check-added-large-files
+        # The baked terrain is about 1.4 MB: the island is stored at 2 m. Other bakes stay under 500 KB.
+        exclude: ^src/assets/geometry/highwood-heightmap\.ts$
       - id: check-merge-conflict
       - id: check-json
       - id: check-toml

@@ -28,6 +28,8 @@ export interface CrewMember {
   lastInput: number
   reachUntil: number
   throwUntil: number
+  // When a crewmate turned back by a flooded stream may be told why again.
+  floodNoticeAt?: number
   primary: { kind: ChargeKind | 'reach' | 'spray' | 'reel', since: number, itemId?: number } | null
   disconnectedAt: number
   verticalSpeed: number

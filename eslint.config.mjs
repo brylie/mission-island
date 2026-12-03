@@ -66,6 +66,7 @@ const authoredWorldLayouts = [
   'src/worlds/saltwind/layout/terrain.ts',
   'src/worlds/starter/layout/island-generation.ts',
   'src/worlds/starter/layout/fire-sites.ts',
+  'src/worlds/starter/layout/fords.ts',
   'src/worlds/starter/layout/highwood-habitats.ts',
   'src/worlds/starter/layout/highwood-outcrops.ts',
   'src/worlds/starter/layout/highwood-planting.ts',
@@ -74,7 +75,9 @@ const authoredWorldLayouts = [
   'src/worlds/starter/layout/routes.ts',
   'src/worlds/starter/layout/scenery.ts',
   'src/worlds/starter/layout/sites.ts',
+  'src/worlds/starter/layout/storm-flow.ts',
   'src/worlds/starter/layout/terrain.ts',
+  'src/worlds/starter/layout/watershed.ts',
   'src/worlds/starter/layout/wildlife.ts',
 ]
 

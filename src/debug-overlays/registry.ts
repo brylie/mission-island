@@ -38,7 +38,7 @@ interface ScalarField {
   ramp: readonly (readonly [number, string])[]
 }
 
-function rampColor(ramp: ScalarField['ramp'], value: number) {
+export function rampColor(ramp: ScalarField['ramp'], value: number) {
   let color = ramp[0][1]
   for (const [stop, stopColor] of ramp) if (value >= stop) color = stopColor
   return color

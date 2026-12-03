@@ -98,7 +98,7 @@ export const landscapeShotPresets = {
 } as const
 
 export const landscapeControls = {
-  coordinateLimits: { min: -500, max: 500, step: 0.1 },
+  coordinateLimits: { min: -1320, max: 1000, step: 0.1 },
   focusLimits: { min: -5, max: 80, step: 0.05 },
   hour: [16.5, 0, 24, 0.1],
   rain: [0, 0, 1, 0.01],

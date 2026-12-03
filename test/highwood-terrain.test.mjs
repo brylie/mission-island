@@ -40,7 +40,9 @@ test('the generated island reads like a real coast', () => {
   const grid = bakedGrid()
   const land = (i) => grid.heights[i] >= highwoodGeneration.seaLevel
   const { area, development } = shorelineStatistics(grid, land)
-  assert.ok(area > 0.15e6 && area < 0.25e6, `land ${area} m²`)
+  // Highwood grew west and north (Westfell, Birch Flats and the northern block) so Alder Creek
+  // could gather a basin of 10 to 20 ha.
+  assert.ok(area > 0.45e6 && area < 0.65e6, `land ${area} m²`)
   assert.ok(development > 1.8, `shoreline development ${development}`)
   assert.ok(coastlineDimension(grid, land) > 1.03, 'a coast rougher than a smooth curve')
   const { steep } = slopeShares(grid, land)
@@ -130,7 +132,8 @@ test('beyond the seam, the ground is the baked terrain', () => {
 
 test('the shipped terrain drains: no closed hollow holds water inland', () => {
   // Steepest descent from a grid of Highwood land points must reach the sea or a flat spill.
-  // This checks the baked land; graded roads have sags that real roads drain with culverts.
+  // Each step goes to a stored node, whose edges are the ground's own folds, so it never stops
+  // short in a crease. This checks the baked land; graded roads have sags that real roads drain with culverts.
   const { west, south, cell, columns, rows } = highwoodHeightmap
   let stuck = 0, traced = 0
   for (let z = 4; z < rows - 4; z += 9) {
@@ -142,7 +145,7 @@ test('the shipped terrain drains: no closed hollow holds water inland', () => {
         const here = naturalGroundHeight(point)
         let best = point, lowest = here
         for (let a = 0; a < 8; a++) {
-          const next = { x: point.x + Math.cos(a * Math.PI / 4) * cell, z: point.z + Math.sin(a * Math.PI / 4) * cell }
+          const next = { x: point.x + Math.round(Math.cos(a * Math.PI / 4)) * cell, z: point.z + Math.round(Math.sin(a * Math.PI / 4)) * cell }
           const h = naturalGroundHeight(next)
           if (h < lowest) [best, lowest] = [next, h]
         }
@@ -157,16 +160,16 @@ test('the shipped terrain drains: no closed hollow holds water inland', () => {
     }
   }
   assert.ok(traced > 100, `traced ${traced}`)
-  assert.ok(stuck / traced < 0.05, `${stuck} of ${traced} traces stopped in a hollow`)
+  assert.equal(stuck, 0, `${stuck} of ${traced} traces stopped in a hollow`)
 })
 
 test('Highwood\'s drawn ground follows the ground players stand on, so feet never sink into it', async () => {
   const { walkingHeight } = await import('../src/terrain.ts')
-  const { underGradedRoad } = await import('../src/roads.ts')
+  const { underGradedRoad, roadEarthworks } = await import('../src/roads.ts')
   const { terrainTile } = await import('../src/assets/geometry/starter-landscape.ts')
   // The terrain mesh's grid starts at the bake's origin and splits each cell along the diagonal
   // from its lower corner to its upper one, as `tileMesh` does.
-  const { cellM } = terrainTile, stepM = 3.7, aboveFeetM = 0.2
+  const { cellM } = terrainTile, stepM = 3.7, aboveFeetM = 0.2, bankAboveFeetM = 0.35
   const { west, south, cell, columns, rows } = highwoodHeightmap
   const east = west + (columns - 1) * cell, north = south + (rows - 1) * cell
   const found = []
@@ -174,12 +177,15 @@ test('Highwood\'s drawn ground follows the ground players stand on, so feet neve
     for (let x = west + 0.6; x < east - 1; x += stepM) {
       const point = { x, z }
       if (groundHeight(point) < waterLevel || underGradedRoad(point)) continue
+      // A road's cut and fill banks bend sharply where they meet the hillside, and a bend that
+      // falls between the mesh's 1 m vertices can't be drawn exactly, so a bank may stand prouder.
+      const limitM = roadEarthworks(point) > 0 ? bankAboveFeetM : aboveFeetM
       const x0 = west + Math.floor((x - west) / cellM) * cellM, z0 = south + Math.floor((z - south) / cellM) * cellM
       const fx = x - x0, fz = z - z0
       const a = groundHeight({ x: x0, z: z0 }), b = groundHeight({ x: x0 + cellM, z: z0 })
       const c = groundHeight({ x: x0, z: z0 + cellM }), d = groundHeight({ x: x0 + cellM, z: z0 + cellM })
       const drawn = fx >= fz ? a + (b - a) * fx + (d - b) * fz : a + (d - c) * fx + (c - a) * fz
-      if (drawn - walkingHeight(point) > aboveFeetM) found.push(`${(drawn - walkingHeight(point)).toFixed(2)} m at (${x.toFixed(1)}, ${z.toFixed(1)})`)
+      if (drawn - walkingHeight(point) > limitM) found.push(`${(drawn - walkingHeight(point)).toFixed(2)} m at (${x.toFixed(1)}, ${z.toFixed(1)})`)
     }
   }
   assert.deepEqual(found.slice(0, 5), [])

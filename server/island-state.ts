@@ -5,10 +5,11 @@ import { initialMaterialsWork } from '../src/materials-work.ts'
 import type { createJuniperHabitat } from '../src/juniper-habitat.ts'
 import type { AviationProgress } from '../src/aviation.ts'
 import type { Snapshot } from '../src/protocol.ts'
-import type { createCargoPhysics } from '../src/simulation/cargo.ts'
+import { crateHalfSize, type createCargoPhysics } from '../src/simulation/cargo.ts'
 import { weatherAt } from '../src/weather.ts'
-import { truckStart } from '../src/world.ts'
+import { truckBed, truckStart } from '../src/world.ts'
 import { learnerVehicleIds, learnerVehicles, savedPracticeTour, type LearnerVehicleId } from '../src/learner-vehicles.ts'
+import { truckSurface } from '../src/truck-pose.ts'
 import { initialGateRepair } from '../src/gate-repair.ts'
 import { initialFerryRepair } from '../src/ferry-repair.ts'
 import { initialResidents } from '../src/residents/trust.ts'
@@ -17,6 +18,7 @@ import { makeItems, restingHeight, updateStowedItems } from './items.ts'
 import { originalCoastRadius, walkingHeight } from '../src/terrain.ts'
 import { authoredShare } from '../src/worlds/starter/generation/protection.ts'
 import { highwoodAuthoredLimit } from '../src/worlds/starter/layout/highwood-planting.ts'
+import { cornerDepth, stackedOn } from './crate-seat.ts'
 import { initialEvents } from './wildfire.ts'
 import { restoreJournal } from './journal.ts'
 import type { IslandSave } from './save.ts'
@@ -86,7 +88,50 @@ export function restoreIsland(
 // How far above its resting height a restored Highwood item may sit before it settles.
 const settleToleranceM = 0.25
 
+// How deep a corner of a restored crate may sit before the crate is lifted. A crate the physics has
+// settled on a slope can have a corner up to about 0.05 m in the ground.
+const cornerToleranceM = 0.1
+
+// How far the truck's bed must have risen through its load before the load is lifted.
+const bedRiseToleranceM = 0.1
+
+// How far a crate must rise to clear ground that has risen since the save, so the physics never
+// starts any of it underground.
+function liftOf(crate: Snapshot['items'][number]) {
+  const ground = walkingHeight(crate)
+  const lift = crate.y - crateHalfSize < ground ? ground + crateHalfSize - crate.y : 0
+  // A tilted crate's corners reach lower than its centre shows.
+  const depth = cornerDepth({ ...crate, y: crate.y + lift })
+  return depth > cornerToleranceM ? lift + depth : lift
+}
+
+// Lifts loose crates on to the ground. Every crate stacked on a lifted one rises at least as far,
+// so a buried stack keeps its shape.
+function liftCrates(state: Snapshot) {
+  const loose = state.items.filter((item) => item.kind === 'crate' && item.holder === null && !item.delivered && !item.onBed)
+  const rises = new Map(loose.map((item) => [item, 0]))
+  for (const crate of loose) {
+    const lift = liftOf(crate)
+    if (lift > 0) for (const item of stackedOn([crate], loose)) rises.set(item, Math.max(lift, rises.get(item) ?? 0))
+  }
+  for (const [item, rise] of rises) item.y += rise
+}
+
+// The truck is parked again on ground that has risen since the save, so its load rises with it. Only
+// the crates touching the bed are marked as on it; crates stacked on those rise by the same amount.
+function liftBedLoad(state: Snapshot) {
+  const loose = state.items.filter((item) => item.kind === 'crate' && item.holder === null && !item.delivered)
+  const load = loose.filter((item) => item.onBed)
+  const rise = crateHalfSize - Math.min(...load.map((item) => item.y - truckSurface(state.truck, item, truckBed.top).y))
+  if (rise <= bedRiseToleranceM) return
+  for (const item of stackedOn(load, loose)) item.y += rise
+}
+
 function restoreItems(state: Snapshot, physics: Pick<ReturnType<typeof createCargoPhysics>, 'restore' | 'relocate'>, saved: boolean) {
+  if (saved) {
+    liftBedLoad(state)
+    liftCrates(state)
+  }
   for (const item of state.items) {
     item.spraying = false
     if (saved) physics.restore(item)

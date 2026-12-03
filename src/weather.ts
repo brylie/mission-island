@@ -38,6 +38,17 @@ export function weatherAt(seconds: number): Weather {
   return { hour: phase * hoursPerDay, rain }
 }
 
+// How far through the day's shower an island time is, from 0 as it starts to 1 as it ends, or
+// undefined on a dry day or outside the shower.
+export function showerProgress(seconds: number) {
+  const day = seconds / daySeconds + dawnHour / hoursPerDay
+  const index = Math.floor(day)
+  const cycleDay = index % showerCycleDays
+  if (cycleDay === dryDayIndex) return undefined
+  const progress = (day - index - (showerStartPhase + cycleDay * showerDailyOffset)) / showerDurationPhase
+  return progress >= 0 && progress <= 1 ? progress : undefined
+}
+
 export function solarAngle(hour: number) {
   return (hour - dawnHour) * Math.PI / hoursPerHalfDay
 }

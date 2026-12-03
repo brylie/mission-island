@@ -5,6 +5,10 @@
 // boulder. Sizes are metres; ranges are [least, most].
 
 export const graniteOutcropShape = {
+  // A weathered block is not a box: a rock is left out if more than `maxUprightShare` of a block's
+  // surface stands as upright wall (facets whose normal rises less than `uprightNormalY`), as
+  // when a boulder comes to rest on a lip and its foot hangs down the drop.
+  weathering: { maxUprightShare: 0.07, uprightNormalY: 0.005 },
   outcrop: {
     slabs: [1, 3],
     widthM: [1.2, 2.7],

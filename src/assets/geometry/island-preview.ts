@@ -1,6 +1,8 @@
 // The generated island's shaded-relief preview (docs/images/highwood-generated.png):
 // colours as RGB bytes, light direction and the PNG format's fixed numbers.
 export const islandPreview = {
+  // The preview draws every `step`th node.
+  step: 2,
   palette: {
     deep: [34, 78, 104],
     shallow: [86, 160, 170],
@@ -42,7 +44,7 @@ export const heightmapEncoding = {
   seaMarginM: 60,
   reachAngles: 720,
   reachStepM: 0.5,
-  reachLimitM: 950,
+  reachLimitM: 1600,
   reachUnitM: 0.1,
 } as const
 
@@ -74,4 +76,12 @@ export const plantingEncoding = {
 export const roadLayerEncoding = {
   formationStepM: 0.005,
   formationFar: 32767,
+} as const
+
+// How the baked Highwood streams are encoded: reach cells as u16 column and row pairs on the
+// stored heightmap grid, and the basin raster as one byte per cell (0 for the coastal slopes).
+export const streamEncoding = {
+  bytesPerCoordinate: 2,
+  coordinatesPerCell: 2,
+  maxBasins: 255,
 } as const

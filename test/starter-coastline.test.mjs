@@ -7,11 +7,11 @@ import { createStarterBeachWidth, createStarterCoast, starterCoastSeed } from '.
 import { beachWidthLayout } from '../src/worlds/starter/layout/terrain.ts'
 import { onBeachTowel } from '../src/worlds/starter/sites.ts'
 import { driftwoodSandpipers } from '../src/worlds/starter/layout/wildlife.ts'
-import { joinShare } from '../src/worlds/starter/generation/protection.ts'
+import { coastShare } from '../src/worlds/starter/generation/protection.ts'
 import { highwoodHeightmap } from '../src/assets/geometry/highwood-heightmap.ts'
 
 // Highwood's generated land replaces the original coast across the join sector.
-const authoredCoast = (angle) => joinShare((angle * 180 / Math.PI + 360) % 360) === 0
+const authoredCoast = (angle) => coastShare((angle * 180 / Math.PI + 360) % 360) === 0
 
 test('the seeded coast closes smoothly and preserves the silhouettes of its site shelves', () => {
   const coast = createStarterCoast(starterCoastSeed)

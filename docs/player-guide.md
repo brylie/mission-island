@@ -124,6 +124,8 @@ Use **Browse** at the counter to filter hats, tops and swimwear, bottoms, footwe
 
 The delivery and lookout fire missions unlock work outfits for both crewmates. Each player can wear one independently and return to their saved everyday clothes.
 
+In a cloudburst Alder Creek floods its ford. Wait for it to drop.
+
 The island clock runs one day every eight real minutes. At night, press **E** at your cottage door. Dawn begins when every connected player turns in. Press **E** again or walk away to cancel while waiting.
 
 Both of you share one field notebook, opened with **J**. It notes a fish when you land it and a place when you discover it. Aim at an animal, a plant, or a landmark and press **E** to jot a note. New subjects and behaviors earn shared observation XP. See [field journal](mechanics/field-journal.md).

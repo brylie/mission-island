@@ -18,10 +18,21 @@ export function originalBearing({ x, z }: Point) {
   return (degrees + degreesPerTurn) % degreesPerTurn
 }
 
+// The join sector's far bearing for a point: it opens out away from the old island.
+export function sectorEnd({ x, z }: Point) {
+  const { toBearing, spread, spreadFrom, spreadOver } = highwoodGeneration.join
+  return toBearing + spread * smooth((Math.hypot(x, z) - spreadFrom) / spreadOver)
+}
+
 // How much of the join sector a bearing is in, from 0 outside to 1 inside.
-export function joinShare(bearing: number) {
-  const { fromBearing, toBearing, fade } = highwoodGeneration.join
+function joinShare(bearing: number, toBearing: number = highwoodGeneration.join.toBearing) {
+  const { fromBearing, fade } = highwoodGeneration.join
   return smooth((bearing - fromBearing + fade) / fade) * smooth((toBearing - bearing + fade) / fade)
+}
+
+// How much of a coast bearing may have generated land somewhere along it: the sector at its widest.
+export function coastShare(bearing: number) {
+  return joinShare(bearing, highwoodGeneration.join.toBearing + highwoodGeneration.join.spread)
 }
 
 // How much a point keeps the authored island: 1 on protected ground, 0 where
@@ -29,5 +40,5 @@ export function joinShare(bearing: number) {
 // the original coast, as `coastRadius` measured it before Highwood.
 export function authoredShare(point: Point, originalRadius: number) {
   const { innerRadius, outerRadius } = highwoodGeneration.join
-  return 1 - joinShare(originalBearing(point)) * smooth((originalRadius - innerRadius) / (outerRadius - innerRadius))
+  return 1 - joinShare(originalBearing(point), sectorEnd(point)) * smooth((originalRadius - innerRadius) / (outerRadius - innerRadius))
 }

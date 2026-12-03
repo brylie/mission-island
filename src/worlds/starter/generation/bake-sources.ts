@@ -2,16 +2,22 @@
 // these files, and a test fails if any changed without `npm run island:generate`.
 export const bakeSources = [
   'scripts/generate-island.mjs',
+  'src/assets/geometry/island-preview.ts',
   'src/math/gradient-noise.ts',
   'src/math/noise.ts',
+  'src/math/smoothstep.ts',
   'src/natural-ground.ts',
   'src/seeded-random.ts',
+  'src/world.ts',
   'src/worlds/starter/beach-landforms.ts',
   'src/worlds/starter/coastline.ts',
   'src/worlds/starter/generation/erosion.ts',
+  'src/worlds/starter/generation/fluvial.ts',
   'src/worlds/starter/generation/island-generator.ts',
   'src/worlds/starter/generation/protection.ts',
+  'src/worlds/starter/generation/rivers.ts',
   'src/worlds/starter/layout/island-generation.ts',
+  'src/worlds/starter/layout/places.ts',
   'src/worlds/starter/layout/terrain.ts',
 ] as const
 
@@ -42,6 +48,7 @@ export const roadSources = [
   'src/worlds/starter/generation/protection.ts',
   'src/worlds/starter/highwood-terrain.ts',
   'src/worlds/starter/layout/island-generation.ts',
+  'src/worlds/starter/layout/fords.ts',
   'src/worlds/starter/layout/places.ts',
   'src/worlds/starter/layout/roads.ts',
   'src/worlds/starter/layout/routes.ts',
@@ -90,9 +97,23 @@ export const plantingSources = [
   'src/worlds/starter/highwood-terrain.ts',
   'src/worlds/starter/layout/highwood-habitats.ts',
   'src/worlds/starter/layout/highwood-planting.ts',
+  'src/worlds/starter/layout/fords.ts',
   'src/worlds/starter/layout/island-generation.ts',
   'src/worlds/starter/layout/roads.ts',
   'src/worlds/starter/layout/routes.ts',
   'src/worlds/starter/layout/sites.ts',
   'src/worlds/starter/ridge-scout.ts',
+] as const
+
+// Everything the baked stream network depends on: the terrain as stored, how it is decoded, and
+// the watershed method. npm run island:streams rebakes it, then the roads and the planting.
+export const streamSources = [
+  'scripts/bake-streams.mjs',
+  'src/assets/geometry/highwood-heightmap.ts',
+  'src/assets/geometry/island-preview.ts',
+  'src/worlds/starter/generation/erosion.ts',
+  'src/worlds/starter/generation/watershed.ts',
+  'src/worlds/starter/highwood-terrain.ts',
+  'src/worlds/starter/layout/island-generation.ts',
+  'src/worlds/starter/layout/watershed.ts',
 ] as const

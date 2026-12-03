@@ -29,6 +29,9 @@ interface ProfileOptions {
   // Heights to hold the first or last sample at, where the road joins another.
   start?: number
   end?: number
+  // Stretches held at the lowest ground in them, plus `liftM`: a ford, where the road dips to a
+  // stream bed so the water runs over it. `from` and `to` are metres along the road.
+  holds?: readonly { from: number, to: number, liftM: number }[]
   // Across slopes steeper than this (rise per metre across the road) bench the road into the
   // hill: it follows the ground at its downhill edge, so no fill hangs off a steep slope.
   benchSideSlope?: number
@@ -63,7 +66,7 @@ function limitGrades(y: number[], samples: readonly RoadSample[], limits: readon
   }
 }
 
-export function solveRoadProfile(samples: readonly RoadSample[], { groundAt, halfWidth, maxGrade, start, end, benchSideSlope }: ProfileOptions): RoadProfileSample[] {
+export function solveRoadProfile(samples: readonly RoadSample[], { groundAt, halfWidth, maxGrade, start, end, benchSideSlope, holds = [] }: ProfileOptions): RoadProfileSample[] {
   if (!samples.length) return []
   const along = samples.map((sample) => sample.along)
   const ground = samples.map((sample) => {
@@ -79,6 +82,14 @@ export function solveRoadProfile(samples: readonly RoadSample[], { groundAt, hal
   let y = smooth(ground, along, roadProfileSolver.groundSmoothM)
   if (start !== undefined) y[0] = start
   if (end !== undefined) y[y.length - 1] = end
+  for (const { from, to, liftM } of holds) {
+    const inside = samples.flatMap((sample, i) => (sample.along >= from && sample.along <= to ? [i] : []))
+    const bed = Math.min(...inside.map((i) => ground[i])) + liftM
+    for (const i of inside) {
+      y[i] = bed
+      fixed[i] = true
+    }
+  }
   for (let pass = 0; pass < roadProfileSolver.passes; pass++) {
     limitGrades(y, samples, limits, fixed)
     const smoothed = smooth(y, along, roadProfileSolver.passSmoothM)

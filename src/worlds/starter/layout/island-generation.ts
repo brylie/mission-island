@@ -12,8 +12,12 @@ export const highwoodPlaces = {
   bracken: { x: -175, z: 285 },
   birchFlats: { x: -420, z: 300 },
   pineDraw: { x: -225, z: 445 },
+  // The head of Alder Creek's east fork, under Fallow Ridge.
   creekHead: { x: -255, z: 345 },
   westCove: { x: -350, z: 255 },
+  // The head of Alder Creek's main stem on the western block, and Westfell's highest crest.
+  alderSource: { x: -815, z: 335 },
+  westfell: { x: -794, z: 436 },
 } as const
 
 // Region names shown on the island view and the map, at a point in each.
@@ -22,14 +26,16 @@ export const highwoodLabels = [
   { name: 'Cairn Summit', at: highwoodPlaces.cairnCrown },
   { name: 'Fallow Ridge', at: highwoodPlaces.fallowRidge },
   { name: 'Pine Draw', at: highwoodPlaces.pineDraw },
+  { name: 'Westfell', at: highwoodPlaces.westfell },
+  { name: 'Alder Creek', at: { x: -600, z: 300 } },
 ] as const
 
 export const highwoodGeneration = {
   seed: 9137,
   // The baked grid. Everything outside it is open sea.
-  grid: { west: -580, south: -40, cell: 1, columns: 720, rows: 740 },
+  grid: { west: -1320, south: -120, cell: 1, columns: 1460, rows: 1040 },
   // The baked asset keeps every `storeStep`th node, and its layers every
-  // `layerStep`th stored node, to stay under the repository's 500 KB file limit.
+  // `layerStep`th stored node; finer storage would grow a 1.4 MB asset.
   storeStep: 2,
   layerStep: 2,
   seaLevel: -0.115,
@@ -40,8 +46,9 @@ export const highwoodGeneration = {
   // between Windstone's seaward flank and the old west shoulder. Inside `innerRadius` of the
   // old coast the authored island is kept exactly.
   // `landFade` is how many degrees inside the sector the land's likelihood fades
-  // in, so the noise, not the sector's edge, draws the coast there.
-  join: { fromBearing: 86, toBearing: 165, fade: 5, landFade: 18, innerRadius: 0.865, outerRadius: 1.0 },
+  // in, so the noise, not the sector's edge, draws the coast there. Far from the old island the
+  // sector opens: from `spreadFrom` metres out it widens by `spread` degrees over `spreadOver` metres.
+  join: { fromBearing: 86, toBearing: 165, fade: 5, landFade: 18, innerRadius: 0.865, outerRadius: 1.0, spread: 25, spreadFrom: 320, spreadOver: 200 },
 
   // Era 1: the granite and sandstone block. Each mass is a soft likelihood of
   // land, from 1 at its centre to 0 at its rim; `weight` scales it. Land stands
@@ -54,6 +61,12 @@ export const highwoodGeneration = {
     { x: -100, z: 190, rx: 160, rz: 150, weight: 0.95 },
     // Highwood's southern flank wraps the old island's north-west shore.
     { x: -170, z: 115, rx: 160, rz: 120, weight: 0.8 },
+    // The western block: Westfell, Birch Flats and Alder Creek's basin between them. Its weight
+    // above 1 carries the land out past the join sector's fade, to the west and south-west.
+    { x: -720, z: 345, rx: 600, rz: 440, weight: 1.25 },
+    // The northern block beyond Pine Draw, and the neck joining it to Fallow Ridge.
+    { x: -380, z: 640, rx: 300, rz: 220, weight: 0.95 },
+    { x: -340, z: 520, rx: 170, rz: 130, weight: 0.9 },
   ],
   continent: { relief: 34, threshold: 0.4 },
   warp: { wavelength: 360, amplitude: 70, octaves: 3, lacunarity: 2, gain: 0.5 },
@@ -77,6 +90,9 @@ export const highwoodGeneration = {
       { from: { x: -320, z: 330 }, to: { x: -120, z: 415 }, radius: 70, strength: 0.9 },
       { from: { x: -215, z: 540 }, to: { x: -110, z: 480 }, radius: 55, strength: 0.6 },
       { from: { x: -430, z: 520 }, to: { x: -380, z: 500 }, radius: 60, strength: 0.6 },
+      // Westfell's granite, and the northern block's.
+      { from: { x: -800, z: 430 }, to: { x: -480, z: 480 }, radius: 95, strength: 1 },
+      { from: { x: -560, z: 640 }, to: { x: -440, z: 700 }, radius: 70, strength: 0.7 },
     ],
     ridged: { wavelength: 210, octaves: 6, lacunarity: 2.1, gain: 0.6 },
     height: 22,
@@ -106,17 +122,32 @@ export const highwoodGeneration = {
       round: 0.3,
       shield: 0.4,
     },
+    // The granite neck joining Westfell to Fallow Ridge: the divide between Alder Creek and Pine Draw.
+    {
+      crest: [
+        { x: -520, z: 520, height: 30, leftWidth: 60, rightWidth: 70 },
+        { x: -450, z: 490, height: 30, leftWidth: 60, rightWidth: 80 },
+        { x: -385, z: 425, height: 24, leftWidth: 60, rightWidth: 80 },
+        { x: -340, z: 362, height: 24, leftWidth: 40, rightWidth: 50 },
+      ],
+      round: 0.45,
+      shield: 0.9,
+    },
   ] as readonly { crest: readonly { x: number, z: number, height: number, leftWidth: number, rightWidth: number }[], round: number, shield: number }[],
 
   // Era 2: glaciers carved broad U-shaped valleys toward the sea. Each valley has
-  // a flat floor of `floorWidth` and walls rising over `wallWidth`.
+  // a flat floor of `floorWidth` and walls rising over `wallWidth`. A valley cuts `depth` metres
+  // into the land, or, with `floors`, down to its own floor height at each point, with the
+  // stream's own channel (`thalweg`, metres deep) cut down the middle of the floor.
   valleys: [
-    // Alder Creek, from Fallow Ridge's west flank to the west cove.
+    // Alder Creek's east fork, from Fallow Ridge's west flank, joining it at the cove.
     {
-      points: [highwoodPlaces.creekHead, { x: -290, z: 318 }, { x: -325, z: 285 }, highwoodPlaces.westCove],
+      points: [highwoodPlaces.creekHead, { x: -290, z: 318 }, { x: -325, z: 292 }, { x: -372, z: 258 }],
+      floors: [21, 14, 9, 2],
+      thalweg: 1,
       floorWidth: 16,
       wallWidth: 46,
-      depth: 16,
+      depth: 0,
     },
     // Pine Draw, between Fallow Ridge and the northern strait.
     {
@@ -125,11 +156,66 @@ export const highwoodGeneration = {
       wallWidth: 50,
       depth: 13,
     },
-  ],
+  ] as readonly { points: readonly { x: number, z: number }[], floorWidth: number, wallWidth: number, depth: number, floors?: readonly number[], thalweg?: number }[],
 
+  // Era 3: rivers. The stream-power law (E = K A^m S) and soil creep run on a `cellM` grid for
+  // `steps` steps over the ground in `regions`, so its drainage organises into a branching
+  // network instead of being drawn. Erodibility runs from `soft` ground to `hard` granite. Units
+  // are the solver's own steps. Alder Creek's basin grows from the plain and the course set below;
+  // short coastal streams drain the block's seaward fringe.
+  fluvial: {
+    cellM: 4,
+    steps: 230,
+    dt: 4,
+    areaExponent: 0.5,
+    // Soil creep against incision spaces the channels: about the square root of their ratio.
+    diffusion: 0.45,
+    lakeSpill: 0.004,
+    // The random share of each step's routing, which keeps valleys off the grid's axes.
+    routingSeed: 4127,
+    // Metres per unit time the region rises, so ground stands highest where rivers cut slowest.
+    rise: 0.035,
+    erodibility: { soft: 0.008, hard: 0.003 },
+    // Uneven rock: how far noise shifts the erodibility, as a power of two.
+    patches: { wavelength: 90, octaves: 4, lacunarity: 2, gain: 0.55, strength: 2 },
+    // The ground the rivers rework: the western and northern blocks, fading out over `fade` of
+    // each ellipse's radius.
+    regions: [
+      { x: -800, z: 350, rx: 470, rz: 450, fade: 0.12 },
+      { x: -440, z: 290, rx: 110, rz: 100, fade: 0.3 },
+      { x: -390, z: 690, rx: 330, rz: 210, fade: 0.2 },
+    ],
+    // How much of the rain's gullying the graded ground is spared.
+    rillCut: 0.97,
+    // The share of its height above the sea the block keeps when the rivers begin: a worn-down plain.
+    plain: 0.1,
+    // Low uneven swells on that plain, which the side streams wander between.
+    hummocks: { wavelength: 140, octaves: 3, lacunarity: 2, gain: 0.55, height: 5 },
+    // Alder Creek's course across that plain, from its cove: the plain rose `along` metres per metre
+    // up the course and `across` metres per metre away from it.
+    course: {
+      points: [{ x: -449, z: 256 }, { x: -478, z: 318 }, { x: -520, z: 345 }, { x: -575, z: 330 }, { x: -625, z: 352 }, { x: -660, z: 402 }, { x: -715, z: 425 }, { x: -775, z: 405 }, { x: -820, z: 360 }, { x: -900, z: 350 }],
+      along: 0.008,
+      across: 0.06,
+    },
+    // The western block's old rivers ran to a shore the waves have since cut back, so its coast
+    // stands as cliffs, about `height` metres and uneven by noise, and its streams hang above the
+    // sea. Only the coves let a river down to the tide.
+    cliff: {
+      height: 20,
+      // The least the noise leaves of the cliff's height.
+      least: 0.5,
+      unevenness: { wavelength: 130, octaves: 3, lacunarity: 2, gain: 0.5 },
+      coves: [
+        { x: -420, z: 252, radius: 80, fade: 90 },
+        { x: -540, z: 590, radius: 30, fade: 60 },
+        { x: -330, z: 690, radius: 270, fade: 100 },
+      ],
+    },
+  },
   // Rain carves the drainage and drops sediment into fans and flats.
   erosion: {
-    droplets: 320000,
+    droplets: 600000,
     lifetime: 70,
     inertia: 0.15,
     capacity: 4,
