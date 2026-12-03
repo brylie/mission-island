@@ -106,11 +106,17 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
   function decide(stimuli: AnimalStimuli) {
     // A state lasts at least one blend, which doubles as a reaction time and keeps poses from snapping.
     if (now.sinceS < behavior.blendS) return
-    const reaction = reactions.find(({ when, from }) => (!from || from.includes(now.state)) && holds(when, now, stimuli))
+    const reactionFrom = (name: string) => reactions.find(({ when, from }) => (!from || from.includes(name)) && holds(when, now, stimuli))
+    const reaction = reactionFrom(now.state)
     if (reaction && reaction.to !== now.state) return enter(reaction.to, reaction.cue)
     const state = states[now.state]
     const held = reaction !== undefined || [state.holdWhile ?? []].flat().some((when) => holds(when, now, stimuli))
-    if (!held && now.sinceS >= dwellS) enter(pick(state.next, random()))
+    if (held || now.sinceS < dwellS) return
+    // If the next state would be sent straight on again, go there directly: a disturbed sleeper settles
+    // back down without a step of travel in between.
+    const next = pick(state.next, random())
+    const onward = reactionFrom(next)
+    enter(onward?.to ?? next, onward?.cue)
   }
   function steer({ movement }: BehaviorState, threat: Point | undefined) {
     const fromHome = Math.hypot(now.x - home.x, now.z - home.z)

@@ -29,8 +29,9 @@ test('every clip, state and reaction names parts that exist', () => {
     }
     for (const [name, leg] of Object.entries(legs)) {
       const hip = joints.body.pivot[1] + joints[leg.upper].pivot[1]
-      // A leg may be longer than the hip is high, as a frog's folded hind leg is, but never shorter.
-      assert.ok(hip - leg.upperM - leg.lowerM < 0.005, `${id} ${name} leg should reach the ground when standing`)
+      // A leg may be longer than the hip is high, as a crouching frog's legs are, but never shorter or twice as long.
+      const reach = leg.upperM + leg.lowerM
+      assert.ok(hip - reach < 0.005 && reach < hip * 2, `${id} ${name} leg should reach the ground when standing`)
       assert.ok(Math.abs(joints[leg.lower].pivot[1] + leg.upperM) < 1e-9, `${id} ${name} knee should sit at the end of the upper leg`)
     }
     for (const [name, clip] of Object.entries(clips)) {
@@ -138,6 +139,14 @@ test('a walker makes an animal alert, then flee, and it settles after the walker
     const later = run.at(80, awake(id))
     assert.ok(![flee.to, alert.to].includes(later.state), `${id} is still ${states[later.state].label} long after the walker left`)
   }
+})
+
+test('an animal disturbed at rest settles again without a step of travel', () => {
+  // A roosting tit, a walker in its alert range for twenty seconds, then nobody.
+  const run = createAnimalRun('crested-tit', 1)
+  const seen = new Set()
+  for (let time = 1; time < 60; time += 0.05) seen.add(run.at(time, { hour: 23, rain: 0, threat: time > 5 && time < 25 ? { x: 7.5, z: 0 } : undefined }).state)
+  assert.deepEqual([...seen].sort(), ['alert', 'roosting'])
 })
 
 test('darkness, daylight and heavy rain send each animal to rest as its habits say', () => {

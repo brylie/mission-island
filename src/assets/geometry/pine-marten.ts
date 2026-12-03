@@ -48,12 +48,12 @@ export const pineMartenModel = {
     tailBase: {
       parent: 'body',
       pivot: [0, 0.01, -0.2],
-      shapes: [{ kind: 'ellipsoid', paint: 'tail', at: [0, 0, -0.06], size: [0.06, 0.06, 0.15] }],
+      shapes: [{ kind: 'ellipsoid', paint: 'tail', at: [0, 0, -0.06], size: [0.075, 0.075, 0.17] }],
     },
     tailTip: {
       parent: 'tailBase',
       pivot: [0, 0, -0.12],
-      shapes: [{ kind: 'ellipsoid', paint: 'tail', at: [0, 0, -0.065], size: [0.075, 0.07, 0.16] }],
+      shapes: [{ kind: 'ellipsoid', paint: 'tail', at: [0, 0, -0.055], size: [0.095, 0.09, 0.18] }],
     },
     foreUpper: {
       parent: 'body',

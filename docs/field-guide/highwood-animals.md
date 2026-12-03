@@ -6,7 +6,7 @@ The Highwood is modelled on the native pinewoods of the Scottish Highlands ([hab
 
 **Sources.** Real-world lines name their sources by id in the [sources register](../sources.yaml). Lines marked *unsourced* were written from general knowledge and still need a source opened and quoted. Every quote in the register for this page was checked word for word against its page on 2026-12-03; whether each quote supports its claim still needs a person's check. The models were shaped against the reference photos in [`animal-references.ts`](../../src/assets/geometry/animal-references.ts), which records each photo's licence and author.
 
-**What every built animal gets wrong.** The distances at which they notice and flee a walker are game tuning, not field measurements. The four mammals flee more slowly than a crew member walks (8 m/s), so they can be caught up with, which no wild animal allows: a real roe deer has been recorded at up to 37 miles per hour (*source: woodtrust-roe-deer*). Only the capercaillie's flush, at 9 m/s, outpaces a walker. A walker who stands still keeps them alert for ever; real animals get used to a still figure *(unsourced)*. Only day and night are told apart, so an animal that is really busiest at dawn and dusk is simply up by day here.
+**What every built animal gets wrong.** The distances at which they notice and flee a walker are game tuning, not field measurements. Every built animal except the capercaillie and the crested tit, which fly, flees more slowly than a crew member walks (8 m/s), so it can be caught up with, which no wild animal allows: a real roe deer has been recorded at up to 37 miles per hour (*source: woodtrust-roe-deer*). Only the capercaillie's flush, at 9 m/s, outpaces a walker; the tit flies at 4 m/s but out of reach. A walker who stands still keeps them alert for ever; real animals get used to a still figure *(unsourced)*. Only day and night are told apart, and dawn and dusk count as day: an animal that is really busiest at dawn and dusk is simply up by day here, and the pine marten stays curled up until full night.
 
 No animal is placed in the Highwood forest yet; the hares and foxes of Juniper Hollow are the only kit animals in the game. The built ones stand at a habitat's named place only in the Workbench's **On island** view.
 
@@ -105,12 +105,12 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 
 ## Pine marten
 
-- **Recognise it.** A cat-sized hunter, about half a metre long in the body, with chocolate-brown fur, a pale-yellow patch on the throat, pale-edged ears and a long fluffy tail.
+- **Recognise it.** A cat-sized hunter, about half a metre long, with chocolate-brown fur, a pale-yellow patch on the throat, pale-edged ears and a long fluffy tail.
 - **Where it lives.** Native woodland and conifer plantations. In Britain most live in the Scottish Highlands and Grampians. It dens in hollow trees or under the upturned roots of fallen Scots pines, and its claws make it a great climber.
 - **How it changes.** Shy and mainly out at night. Its summer coat is thinner and darker. It does not hibernate.
 - **Life around it.** It mainly eats small mammals such as voles and mice, and a lot of fruit and berries in summer. Foxes and golden eagles prey on it.
-- **In the game.** It noses along a scent, lopes, and stands up on its hind legs to look. By day and in heavy rain it is curled up; night brings it out. A walker within 20 m makes it stand alert and face them; within 8 m it dashes away.
-- **Divergence.** The model cannot climb, and climbing is half of what a pine marten is: it stays on the ground and rests there instead of in a den. Its bound is flatter than the real arched lope. Where pine martens return, red squirrels are thought to do better against grey squirrels, but the island has no grey squirrels, and a marten would also take squirrels, eggs and chicks *(unsourced)*.
+- **In the game.** It noses along a scent, lopes, and stands up on its hind legs to look. By day and in heavy rain it is curled up on the ground; night brings it out. A walker within 20 m makes it stand alert and face them; within 8 m it dashes away.
+- **Divergence.** The model cannot climb, and climbing is half of what a pine marten is: it stays on the ground and rests there instead of in a den. Its bound is flatter than the real arched lope. *Unsourced:* where pine martens return, red squirrels are thought to do better against grey squirrels, and a marten also takes squirrels, eggs and chicks. The island has no grey squirrels.
 - **Notice this.** When it stands up, what colour is its throat? No other animal in the wood has that.
 - **A resident might say.** "You'll not see it by day. Look for it crossing the track at last light."
 - **Sources.** woodtrust-pine-marten, mammalsoc-pine-marten.
@@ -122,7 +122,7 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **How it changes.** Most active at night. It spends the winter in pond mud, under logs or under rocks, and comes out in early spring.
 - **Life around it.** It eats invertebrates such as flies, worms, snails and slugs. *Unsourced: herons, otters and foxes eating it.*
 - **In the game.** It sits propped on its fore legs with its hind legs folded, crawls and hops. On a dry day it stays tucked away in the damp; night or rain brings it out. A walker within 5 m makes it freeze flat; within 1.5 m it leaps away.
-- **Divergence.** The model is all one olive colour, with no stripes on the legs. It never enters water, spawns or swims, and there are no tadpoles. Its leap is a low hop: a real frog clears several times its own length *(unsourced)*. That frogs come out in rain to keep their skin damp is *unsourced*; it is the reason the model's behaviour is built that way.
+- **Divergence.** The model is plain olive above and cream below, with a brown patch behind the eye, a faint ridge down each side of the back and dark bars on the outside of the hind legs. It never enters water, spawns or swims, and there are no tadpoles. Its leap is a low hop: a real frog clears several times its own length *(unsourced)*. That frogs come out in rain to keep their skin damp is *unsourced*; it is the reason the model's behaviour is built that way.
 - **Notice this.** How do the hind legs lie when the frog sits? How much longer are they than the fore legs?
 - **A resident might say.** "After rain the path by the creek is all frogs. Mind your feet."
 - **Sources.** woodtrust-common-frog, froglife-common-frog.
@@ -131,10 +131,10 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 
 - **Recognise it.** A small bird, 11 to 12 cm long, with an upstanding black and white crest. *Unsourced: the brown back, buff underside, white face, black bib and the black line curving round the cheek.*
 - **Where it lives.** In Scotland, only in the remnants of Caledonian pine forest and in pine plantations. It nests in a hole that it digs itself in a standing dead tree. That is why [snags](highwood-habitats.md#pinewood-interior) matter.
-- **How it changes.** It stays all year. It stores food in early winter to last through late winter, and breeding begins in late March.
+- **How it changes.** It stays all year. It stores food in early winter to last through late winter, and breeding usually begins in late March.
 - **Life around it.** It eats insects, spiders and pine seeds, clinging to trunks and hanging from branches to find them. Red squirrels take chicks from the nest.
 - **In the game.** It picks over the ground, hops with both feet together, looks about with quick turns of the head, and flits a few metres. It roosts at night and in heavy rain. A walker within 8 m makes it raise its crest; within 3 m it flies off.
-- **Divergence.** The model lives on the ground. A real crested tit spends its life in the trees, and the model can neither perch on a branch, cling to a trunk, nor use a nest hole. Its crest is one plain cone, not chequered. It does not call, and its trilling call is how most people find one *(unsourced)*.
+- **Divergence.** The model lives on the ground. A real crested tit feeds on trunks and branches and nests in a hole in a dead tree, and the model can neither perch on a branch, cling to a trunk, nor use a nest hole. Its crest is one plain cone, not chequered. It does not call, and its trilling call is how most people find one *(unsourced)*.
 - **Notice this.** Watch the crest when a walker comes near. What does the bird do with it?
 - **A resident might say.** "Find a dead pine still standing and wait. If there's a crestie about, it'll come to that."
 - **Sources.** rspb-crested-tit, tfl-crested-tit.

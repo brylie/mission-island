@@ -56,18 +56,18 @@ export const crestedTitBehavior = {
         head: { x: [0.4], y: [0, 0.4, 0, 3] },
         wing: { y: [1.35, 0.06, 0, 4], z: [-0.05], x: [-1.2] },
         tail: { x: [-0.3, 0.2, 0, 4] },
-        crest: { x: [-0.45] },
+        crest: { x: [-0.8] },
       },
     },
     flit: {
       cycleS: 0.09,
       speedMps: 4,
-      root: { lift: [0.5, 0.03, 0.3], pitch: [-0.1] },
+      root: { lift: [0.25, 0.03, 0.3], pitch: [-0.1] },
       joints: {
         wing: { z: [-0.1, 0.95, 0], y: [0.05, 0.2, 0.25] },
         tail: { x: [0.1] },
-        legUpper: { x: [1.2] },
-        legLower: { x: [0.6] },
+        legUpper: { x: [-1.0] },
+        legLower: { x: [2.0] },
       },
     },
     // Fluffed up and tucked down for the night.

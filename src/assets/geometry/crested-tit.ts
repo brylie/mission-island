@@ -5,7 +5,7 @@ export const crestedTitModel = {
   size: '0.115 m long',
   lengthM: 0.15,
   segments: 8,
-  paint: { back: '#8a7358', buff: '#dccfb6', face: '#ece8dc', black: '#1d1c1a', crest: '#4b4741', wing: '#75624c', leg: '#5d6570' },
+  paint: { back: '#8a7358', buff: '#dccfb6', face: '#ddd8c8', black: '#1d1c1a', crest: '#4b4741', wing: '#75624c', leg: '#5d6570' },
   joints: {
     body: {
       pivot: [0, 0.04, 0],
@@ -18,21 +18,26 @@ export const crestedTitModel = {
       parent: 'body',
       pivot: [0, 0.018, 0.025],
       shapes: [
-        { kind: 'ellipsoid', paint: 'face', at: [0, 0.006, 0.008], size: [0.036, 0.034, 0.038] },
-        { kind: 'ellipsoid', paint: 'black', at: [0, -0.008, 0.016], size: [0.02, 0.014, 0.02] },
-        { kind: 'ellipsoid', paint: 'black', at: [0.015, 0.008, 0.016], size: [0.006, 0.006, 0.006], bothSides: true },
+        { kind: 'ellipsoid', paint: 'face', at: [0, 0.005, 0.008], size: [0.031, 0.03, 0.033] },
+        // The black collar that runs from the bib round the nape.
+        { kind: 'ellipsoid', paint: 'black', at: [0, -0.007, 0.002], size: [0.03, 0.007, 0.027] },
+        { kind: 'ellipsoid', paint: 'black', at: [0, -0.007, 0.015], size: [0.018, 0.013, 0.018] },
+        { kind: 'ellipsoid', paint: 'black', at: [0.013, 0.007, 0.015], size: [0.005, 0.005, 0.005], bothSides: true },
         // The black line that curls behind the eye and round the cheek.
-        { kind: 'ellipsoid', paint: 'black', at: [0.0165, 0.003, 0.002], size: [0.003, 0.014, 0.004], bothSides: true },
-        { kind: 'cone', paint: 'black', at: [0, 0.004, 0.03], top: 0, bottom: 0.007, height: 0.012, sides: 4, tilt: [1.57, 0, 0] },
+        { kind: 'ellipsoid', paint: 'black', at: [0.0145, 0.003, 0.002], size: [0.003, 0.012, 0.004], bothSides: true },
+        { kind: 'cone', paint: 'black', at: [0, 0.004, 0.027], top: 0, bottom: 0.007, height: 0.012, sides: 4, tilt: [1.57, 0, 0] },
       ],
     },
     // The pointed, speckled crest. It is its own joint so the bird can raise it.
     crest: {
       parent: 'head',
-      pivot: [0, 0.02, 0.002],
+      pivot: [0, 0.017, 0.002],
       shapes: [
-        { kind: 'cone', paint: 'crest', at: [0, 0.011, -0.006], top: 0, bottom: 0.016, height: 0.028, sides: 5, tilt: [-0.6, 0, 0] },
-        { kind: 'cone', paint: 'face', at: [0, 0.006, 0.002], top: 0.004, bottom: 0.017, height: 0.012, sides: 5, tilt: [-0.6, 0, 0] },
+        // Black and white feathers, longest at the back and swept backward.
+        { kind: 'cone', paint: 'black', at: [0, 0.012, -0.009], top: 0, bottom: 0.01, height: 0.03, sides: 4, tilt: [-0.75, 0, 0] },
+        { kind: 'cone', paint: 'face', at: [0, 0.011, -0.004], top: 0, bottom: 0.011, height: 0.024, sides: 4, tilt: [-0.55, 0, 0] },
+        { kind: 'cone', paint: 'crest', at: [0, 0.009, 0.001], top: 0, bottom: 0.012, height: 0.019, sides: 4, tilt: [-0.4, 0, 0] },
+        { kind: 'cone', paint: 'face', at: [0, 0.006, 0.006], top: 0, bottom: 0.011, height: 0.012, sides: 4, tilt: [-0.25, 0, 0] },
       ],
     },
     wing: {

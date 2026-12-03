@@ -74,9 +74,9 @@ Each animal has a handful of **states**. A state names its clip, how the animal 
 1. A walker within the flight distance: **flee**.
 2. A walker within the alert distance: **alert**, and turn to face them.
 3. Darkness or heavy rain: **rest**.
-
-Not every animal reads that way, and the differences are data, not code. The pine marten rests on *daylight* and is up at night. The common frog has a condition the others do not use, rain *below* a level: it tucks away on a dry day and comes out at night or when it rains. The crested tit's flee state is a flight clip, so it leaves the ground.
 4. Otherwise carry on, and when this state's time runs out, pick the next one by its odds.
+
+Not every animal reads that way, and the differences are data, not code. The pine marten rests on *daylight* and is up at night. The common frog has a condition the others do not use, rain *below* a level: it tucks away on a dry day and comes out at night or when it rains. The crested tit, like the capercaillie, flees with a flight clip, so it leaves the ground.
 
 A state can also hold on while a condition lasts, so a fleeing deer keeps running until the walker is well behind it.
 
@@ -96,6 +96,7 @@ When the state changes, the pose cross-fades from the old clip to the new one ov
 - **A fan tail from one joint.** Raising a tail and spreading it are two rotations in a fixed order, and a single joint applies them the wrong way round. The capercaillie's tail is a base joint that raises, carrying three feathers a side that spread.
 - **A walk with the feet in the wrong order.** The first deer and fox walks landed each hind foot and then the *opposite* fore foot (a diagonal-sequence walk). Lateral-sequence walks are the most common among mammals (*source: wikipedia-gait*): hind foot, then the fore foot on the same side. *Unsourced: that deer and foxes in particular walk this way, and this wording of the footfall order.* It is one number, the fore legs' phase, and it was caught by listing touchdown order rather than by eye.
 - **Two reactions that undid each other.** The fox's walker reaction took *resting* to *watching* and its rain reaction took *watching* back to *resting*, so in rain with a walker near it changed state three times a second. A reaction's `from` list must never let two reactions form a loop. A test now runs every animal under steady mixes of walker, hour and rain and fails on chatter.
+- **A sleeper that took a step.** A resting animal that a walker woke went alert, then into a travelling state for one cross-fade, before the hour sent it back to rest. When a state ends, the kit now checks whether the next state would be sent straight on by a reaction, and goes there directly.
 - **A rest that only darkness held.** Animals sent to rest by rain stood up when their dwell ran out and were sent straight back. A state's `holdWhile` can now list several conditions, and rest holds on darkness or heavy rain.
 - **A grazing animal that tracked the walker.** Every still animal turned to face a walker at any distance. Only watching and fleeing states turn for a walker now.
 - **Lower legs with no joint.** The fox's black lower legs began abruptly under the thigh and showed a gap when bent. A coat-coloured ball at the joint, as the deer has, closes it.
@@ -107,10 +108,10 @@ When the state changes, the pose cross-fades from the old clip to the new one ov
 - **One mesh per shape.** A deer is 46 meshes and about 17,000 triangles. That is fine for a handful of animals near the player and too much for a herd. Before animals are placed across Highwood, the rig needs merged meshes per joint and a simpler far tier.
 - **Legs move in the side-on plane only.** Animals do not lean into turns, place feet on slopes, or step sideways.
 - **Flat ground.** A foot is planted at the animal's own ground height, so on a steep slope the downhill feet float.
-- **Ground only.** The pine marten cannot climb and the crested tit cannot perch on a branch or cling to a trunk, though both live mostly in trees. Animals need a way to stand on something other than the ground before those two can be placed in a wood.
-- **No aerial phase.** A hop or bound always has a foot down within each cycle and the body rises only a little, so the frog's long leap and the marten's arched bound are flatter than life.
+- **Ground only.** The pine marten cannot climb and the crested tit cannot perch on a branch or cling to a trunk, though the real marten is a great climber and the real tit feeds on trunks and branches. Animals need a way to stand on something other than the ground before those two can be placed in a wood.
+- **A flat leap.** In a bound all four feet are off the ground for part of each cycle, but the body rises only a little, so the frog's long leap and the marten's arched bound are flatter than life. The fore and hind pairs land exactly half a cycle apart, so the bound reads the same forwards and backwards.
 - **Rigid feet.** A foot is part of the lower leg. The capercaillie's toes tip up as the leg swings, and the hare sits on its toes instead of on its long hind feet. A foot joint that levels in stance is the next addition to the rig.
-- **Slower than the player.** The fastest clips travel at 4.4 m/s (deer), 2.9 (fox), 2.8 (hare) and 1.75 (squirrel), and a crew member walks at 8 m/s. Only the capercaillie's flush, at 9 m/s, is faster. A fleeing mammal can be walked down. Before animals are placed on Highwood, either the flee clips need longer strides or fleeing animals need cover to vanish into.
+- **Slower than the player.** The fastest clips travel at 4.4 m/s (deer), 2.9 (fox), 2.8 (hare), 1.8 (pine marten), 1.75 (squirrel) and 0.5 (frog), and a crew member walks at 8 m/s. Only the capercaillie's flush, at 9 m/s, is faster. A fleeing mammal can be walked down. Before animals are placed on Highwood, either the flee clips need longer strides or fleeing animals need cover to vanish into.
 - **No habituation.** A walker who stands still inside the alert distance keeps an animal alert for ever.
 - **No spine.** The body is rigid, so a bounding deer or a running fox does not flex its back.
 - **One walker.** Reactions read the nearest threat only, and every animal treats a person the same way.
