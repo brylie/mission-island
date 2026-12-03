@@ -28,6 +28,8 @@ export interface Condition {
   threatBeyondM?: number
   daylight?: boolean
   rainAbove?: number
+  // For animals that need the dry, or that only come out in the wet.
+  rainBelow?: number
 }
 
 export interface BehaviorState {

@@ -1,6 +1,6 @@
 # Highwood animals
 
-**Type: reference (entity entries and a roster). Status: playable** for the hare and fox in Juniper Hollow on Starter Island, **preview** for all five built animals in the Workbench; the rest of the roster is **proposed**. **Last tended 2026-12-03.**
+**Type: reference (entity entries and a roster). Status: playable** for the hare and fox in Juniper Hollow on Starter Island, **preview** for all eight built animals in the Workbench; the rest of the roster is **proposed**. **Last tended 2026-12-03.**
 
 The Highwood is modelled on the native pinewoods of the Scottish Highlands ([habitats](highwood-habitats.md)). This page lists the animals that would live in a forest like that on an island, and describes the ones the game has built. Each is shaped and animated with the [animal kit](../craft/animal-kit.md) and can be watched in the Workbench under [Ecology → Animals](../workbench.md#model-and-animate-animals).
 
@@ -21,8 +21,8 @@ Twenty animals, chosen so that every Highwood habitat has something to watch, th
 | 3 | [Red squirrel](#red-squirrel) | Pinewood | Morning and late afternoon | Sits up to eat a cone; buries cones; dashes for a trunk | Hopper with a tail | Built |
 | 4 | [Mountain hare](#mountain-hare) | Heath, ridge | Dusk to dawn | Sits up to look; crouches flat in its form; sprints uphill | Hopper | Built |
 | 5 | [Red fox](#red-fox) | Edges, bracken, heath | Dawn and dusk | Trots a round; noses for voles; stops to watch you | Four-legged walker | Built |
-| 6 | Pine marten | Pinewood | Dusk and night | Lopes along a fallen log; climbs head-first down a trunk | Fox plan, plus climbing on a trunk | Proposed |
-| 7 | Crested tit | Pinewood, at snags | Day | Hangs from a twig; goes in and out of a hole in a dead pine | Small perching bird (new) | Proposed |
+| 6 | [Pine marten](#pine-marten) | Pinewood | Dusk and night | Lopes with an arched back; stands up to look, bib showing | Four-legged walker (climbing still to come) | Built |
+| 7 | [Crested tit](#crested-tit) | Pinewood, at snags | Day | Hops with both feet; raises its crest when alarmed; flits off | Small hopping bird (perching and clinging still to come) | Built |
 | 8 | Scottish crossbill | Pine canopy | Day | A small flock prising open cones; cone scales falling | Small perching bird, with the existing flock | Proposed |
 | 9 | Great spotted woodpecker | Snags | Day; drums in spring | Clings upright to a trunk and drums; bounding flight | Small bird, plus clinging on a trunk | Proposed |
 | 10 | Tawny owl | Pinewood, birch | Night | A shape on a branch by day; a silent glide at dusk | Perching bird with broad wings | Proposed |
@@ -30,7 +30,7 @@ Twenty animals, chosen so that every Highwood habitat has something to watch, th
 | 12 | Meadow pipit | Exposed ridge, heath | Day | Climbs, then parachutes down singing | Small perching bird | Proposed |
 | 13 | Whinchat | Bracken slopes | Day, spring to autumn | Perches on the tallest frond; flits to the next | Small perching bird | Proposed |
 | 14 | Otter | Alder Creek, wet woodland | Dusk and dawn | Swims with only its head showing; slides down a bank | Fox plan, plus swimming | Proposed |
-| 15 | Common frog | Wet woodland | Wet evenings | Sits at the water's edge; one long jump in | Hopper, plus a held crouch and leap | Proposed |
+| 15 | [Common frog](#common-frog) | Wet woodland | Night, and by day in rain | Sits propped on its fore legs; freezes flat; leaps away | Hopper with long folded hind legs | Built |
 | 16 | Common lizard | Heath, sunny rock | Warm days | Basks flat on a stone; gone in a flick | Low four-legged walker with a spine (new) | Proposed |
 | 17 | Wood ant | Pinewood | Warm days | A needle mound seething; trails up a trunk | Mound model with a particle trail | Proposed |
 | 18 | Pearl-bordered fritillary | Bracken slopes | Sunny days in late spring | Flits low over dead bracken; basks with wings open | Two-wing flutter (new) | Proposed |
@@ -102,3 +102,39 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **Notice this.** At a trot, which feet touch the ground together?
 - **A resident might say.** "If it stops and looks back at you, stand still. It'll decide you're dull and carry on."
 - **Sources.** woodtrust-fox.
+
+## Pine marten
+
+- **Recognise it.** A cat-sized hunter, about half a metre long in the body, with chocolate-brown fur, a pale-yellow patch on the throat, pale-edged ears and a long fluffy tail.
+- **Where it lives.** Native woodland and conifer plantations. In Britain most live in the Scottish Highlands and Grampians. It dens in hollow trees or under the upturned roots of fallen Scots pines, and its claws make it a great climber.
+- **How it changes.** Shy and mainly out at night. Its summer coat is thinner and darker. It does not hibernate.
+- **Life around it.** It mainly eats small mammals such as voles and mice, and a lot of fruit and berries in summer. Foxes and golden eagles prey on it.
+- **In the game.** It noses along a scent, lopes, and stands up on its hind legs to look. By day and in heavy rain it is curled up; night brings it out. A walker within 20 m makes it stand alert and face them; within 8 m it dashes away.
+- **Divergence.** The model cannot climb, and climbing is half of what a pine marten is: it stays on the ground and rests there instead of in a den. Its bound is flatter than the real arched lope. Where pine martens return, red squirrels are thought to do better against grey squirrels, but the island has no grey squirrels, and a marten would also take squirrels, eggs and chicks *(unsourced)*.
+- **Notice this.** When it stands up, what colour is its throat? No other animal in the wood has that.
+- **A resident might say.** "You'll not see it by day. Look for it crossing the track at last light."
+- **Sources.** woodtrust-pine-marten, mammalsoc-pine-marten.
+
+## Common frog
+
+- **Recognise it.** A smooth-skinned frog, mostly brown, olive green or grey, with long striped hind legs, webbed feet and a dark band around the eyes. Males grow to 9 cm and females to 13 cm.
+- **Where it lives.** Outside the breeding season, in gardens, meadows and woodland. It lays clusters of spawn in shallow water.
+- **How it changes.** Most active at night. It spends the winter in pond mud, under logs or under rocks, and comes out in early spring.
+- **Life around it.** It eats invertebrates such as flies, worms, snails and slugs. *Unsourced: herons, otters and foxes eating it.*
+- **In the game.** It sits propped on its fore legs with its hind legs folded, crawls and hops. On a dry day it stays tucked away in the damp; night or rain brings it out. A walker within 5 m makes it freeze flat; within 1.5 m it leaps away.
+- **Divergence.** The model is all one olive colour, with no stripes on the legs. It never enters water, spawns or swims, and there are no tadpoles. Its leap is a low hop: a real frog clears several times its own length *(unsourced)*. That frogs come out in rain to keep their skin damp is *unsourced*; it is the reason the model's behaviour is built that way.
+- **Notice this.** How do the hind legs lie when the frog sits? How much longer are they than the fore legs?
+- **A resident might say.** "After rain the path by the creek is all frogs. Mind your feet."
+- **Sources.** woodtrust-common-frog, froglife-common-frog.
+
+## Crested tit
+
+- **Recognise it.** A small bird, 11 to 12 cm long, with an upstanding black and white crest. *Unsourced: the brown back, buff underside, white face, black bib and the black line curving round the cheek.*
+- **Where it lives.** In Scotland, only in the remnants of Caledonian pine forest and in pine plantations. It nests in a hole that it digs itself in a standing dead tree. That is why [snags](highwood-habitats.md#pinewood-interior) matter.
+- **How it changes.** It stays all year. It stores food in early winter to last through late winter, and breeding begins in late March.
+- **Life around it.** It eats insects, spiders and pine seeds, clinging to trunks and hanging from branches to find them. Red squirrels take chicks from the nest.
+- **In the game.** It picks over the ground, hops with both feet together, looks about with quick turns of the head, and flits a few metres. It roosts at night and in heavy rain. A walker within 8 m makes it raise its crest; within 3 m it flies off.
+- **Divergence.** The model lives on the ground. A real crested tit spends its life in the trees, and the model can neither perch on a branch, cling to a trunk, nor use a nest hole. Its crest is one plain cone, not chequered. It does not call, and its trilling call is how most people find one *(unsourced)*.
+- **Notice this.** Watch the crest when a walker comes near. What does the bird do with it?
+- **A resident might say.** "Find a dead pine still standing and wait. If there's a crestie about, it'll come to that."
+- **Sources.** rspb-crested-tit, tfl-crested-tit.

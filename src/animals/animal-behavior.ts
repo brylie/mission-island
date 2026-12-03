@@ -63,6 +63,7 @@ function holds(when: Condition, at: Point, { threat, hour, rain }: AnimalStimuli
     && (when.threatBeyondM === undefined || range > when.threatBeyondM)
     && (when.daylight === undefined || when.daylight === isDaylight(hour))
     && (when.rainAbove === undefined || rain > when.rainAbove)
+    && (when.rainBelow === undefined || rain < when.rainBelow)
 }
 
 function pick(weights: Readonly<Record<string, number>>, roll: number) {

@@ -12,6 +12,8 @@ import { animalSides, clipPose, clipSpeed, footPosition, sideKey } from '../src/
 
 const ids = Object.keys(animalModels)
 const noon = { hour: 12, rain: 0 }
+// A time when the animal is up and about: night for those that rest by day.
+const awake = (id) => ({ hour: animalBehaviors[id].reactions.some(({ when }) => when.daylight === true) ? 23 : 12, rain: 0 })
 const wrap = (turns) => turns - Math.floor(turns)
 // How far a planted foot may miss its mark: a fiftieth of the leg, so a squirrel is held as tightly as a deer.
 const tolerance = (id, leg) => Math.max(0.003, (animalModels[id].legs[leg].upperM + animalModels[id].legs[leg].lowerM) / 50)
@@ -27,7 +29,8 @@ test('every clip, state and reaction names parts that exist', () => {
     }
     for (const [name, leg] of Object.entries(legs)) {
       const hip = joints.body.pivot[1] + joints[leg.upper].pivot[1]
-      assert.ok(Math.abs(hip - leg.upperM - leg.lowerM) < 0.005, `${id} ${name} leg should reach the ground when standing`)
+      // A leg may be longer than the hip is high, as a frog's folded hind leg is, but never shorter.
+      assert.ok(hip - leg.upperM - leg.lowerM < 0.005, `${id} ${name} leg should reach the ground when standing`)
       assert.ok(Math.abs(joints[leg.lower].pivot[1] + leg.upperM) < 1e-9, `${id} ${name} knee should sit at the end of the upper leg`)
     }
     for (const [name, clip] of Object.entries(clips)) {
@@ -109,7 +112,7 @@ test('left alone, an animal visits each of its everyday states and stays in its 
     for (const seed of [1, 2, 3]) {
       const run = createAnimalRun(id, seed)
       for (let time = 0; time < 600; time += 0.5) {
-        const snapshot = run.at(time, noon)
+        const snapshot = run.at(time, awake(id))
         seen.add(snapshot.state)
         assert.ok(Math.hypot(snapshot.x, snapshot.z) < rangeM * 1.5, `${id} strays ${Math.hypot(snapshot.x, snapshot.z).toFixed(1)} m`)
       }
@@ -126,26 +129,31 @@ test('a walker makes an animal alert, then flee, and it settles after the walker
     const { reactions, states } = animalBehaviors[id]
     const [flee, alert] = reactions
     const run = createAnimalRun(id, 3)
-    const far = { ...noon, threat: { x: alert.when.threatWithinM - 1, z: 0 } }
+    const far = { ...awake(id), threat: { x: alert.when.threatWithinM - 1, z: 0 } }
     assert.equal(run.at(2, far).state, alert.to)
-    const near = run.at(3, { ...noon, threat: { x: flee.when.threatWithinM - 1, z: 0 } })
+    const near = run.at(3, { ...awake(id), threat: { x: flee.when.threatWithinM - 1, z: 0 } })
     assert.equal(near.state, flee.to)
-    const fled = run.at(12, { ...noon, threat: { x: flee.when.threatWithinM - 1, z: 0 } })
+    const fled = run.at(12, { ...awake(id), threat: { x: flee.when.threatWithinM - 1, z: 0 } })
     assert.ok(Math.hypot(fled.x - flee.when.threatWithinM + 1, fled.z) > flee.when.threatWithinM, `${id} did not get away`)
-    const later = run.at(80, noon)
+    const later = run.at(80, awake(id))
     assert.ok(![flee.to, alert.to].includes(later.state), `${id} is still ${states[later.state].label} long after the walker left`)
   }
 })
 
-test('darkness and heavy rain send an animal to rest', () => {
+test('darkness, daylight and heavy rain send each animal to rest as its habits say', () => {
   for (const id of ids) {
     const { reactions } = animalBehaviors[id]
     const dark = reactions.find(({ when }) => when.daylight === false)
+    const light = reactions.find(({ when }) => when.daylight === true)
     const wet = reactions.find(({ when }) => when.rainAbove !== undefined)
-    // The hare and the fox are out at night, so they have no reaction to darkness.
+    // The hare and the fox are out at night, the marten and the frog rest by day, and the frog likes rain.
     if (dark) assert.equal(createAnimalRun(id, 1).at(1, { hour: 23, rain: 0 }).state, dark.to)
-    assert.equal(createAnimalRun(id, 1).at(1, { hour: 12, rain: 1 }).state, wet.to)
+    if (light) assert.equal(createAnimalRun(id, 1).at(1, { hour: 12, rain: 0 }).state, light.to)
+    if (wet) assert.equal(createAnimalRun(id, 1).at(1, { ...awake(id), rain: 1 }).state, wet.to)
+    assert.ok(dark || light || wet, `${id} never rests`)
   }
+  // A frog tucked away on a dry day comes out when it rains.
+  assert.notEqual(createAnimalRun('common-frog', 1).at(60, { hour: 12, rain: 1 }).state, 'hiding')
 })
 
 test('a change of state never snaps the pose', () => {

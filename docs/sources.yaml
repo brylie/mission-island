@@ -2379,3 +2379,221 @@
       quote: "Lateral sequence gaits during walking and running are most common in mammals"
       quote-match: exact (2026-12-03)
       used-in: craft/animal-kit.md#what-failed
+
+- id: woodtrust-pine-marten
+  title: "Pine marten"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/mammals/pine-marten
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "A pine marten has chocolate-brown fur and a pale-yellow throat patch."
+      quote: "chocolate-brown fur and a pale-yellow patch around its throat"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It is about the size of a small cat."
+      quote: "similar in size to a small domestic cat"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It lives in native woodland and conifer plantations."
+      quote: "Habitat: native woodland, conifer plantations"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It is shy and mainly nocturnal."
+      quote: "shy and primarily nocturnal"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It mainly eats small mammals such as voles and mice."
+      quote: "Pine martens mainly eat small mammals, such as voles and mice"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "Foxes and golden eagles prey on it."
+      quote: "Predators: fox, golden eagle"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It has semi-retractable claws."
+      quote: "the only mustelids with semi-retractable claws"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+
+- id: mammalsoc-pine-marten
+  title: "Pine marten"
+  publisher: Mammal Society
+  url: https://mammal.org.uk/british-mammals/pine-marten
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement; a person should confirm.
+  supports:
+    - claim: "It has pale-edged ears and a long fluffy tail."
+      quote: "pale-outlined ears and long, fluffy tails"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "Its body is about half a metre long."
+      quote: "51-54cm for males and 46-54cm for females"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "Its summer coat is thinner and darker."
+      quote: "Their coat is thinner and darker brown in summer"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It dens in hollow trees or the fallen root masses of Scots pines."
+      quote: "Pine martens build dens in hollow trees or the fallen root masses of Scots pines"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "Its claws make it a great climber."
+      quote: "semi-retractable claws, making them great climbers"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "Most British pine martens live in the Scottish Highlands and Grampians."
+      quote: "most pine martens are found in the Scottish Highlands and Grampians"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "Fruit and berries are a large part of its summer diet."
+      quote: "Fruit and berries make up a substantial part of their diet in summer"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It does not hibernate."
+      quote: "No, pine martens do not hibernate."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+
+- id: woodtrust-common-frog
+  title: "Common frog"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/reptiles-and-amphibians/common-frog
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Most common frogs are brown, olive green or grey."
+      quote: "most are brown, olive green or grey"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "It has long striped hind legs, webbed feet and a dark band around the eyes."
+      quote: "long, stripey hind legs, webbed feet and a dark band around the eyes"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "Outside the breeding season it lives in gardens, meadows and woodland."
+      quote: "in gardens, meadows and woodland throughout the remainder of the year"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "It winters in pond mud, under logs or in compost heaps."
+      quote: "resting in the mud at the bottom of ponds, under piles of logs or in compost heaps"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "It eats invertebrates such as flies, worms, snails and slugs."
+      quote: "a diet of invertebrates, such as flies, worms, snails and slugs"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "It lays clusters of spawn in shallow water."
+      quote: "Eggs are laid in clusters of spawn in shallow water."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+
+- id: froglife-common-frog
+  title: "Common frog"
+  publisher: Froglife
+  url: https://www.froglife.org/info-advice/amphibians-and-reptiles/common-frog-2/
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement (national amphibian and reptile charity); a person should confirm.
+  supports:
+    - claim: "It has smooth skin and long legs for jumping away."
+      quote: "smooth skin and long legs for jumping away quickly"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "Males grow to 9 cm and females to 13 cm."
+      quote: "Adult males grow up to 9 cm in length and females up to 13 cm in length."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "It is most active at night."
+      quote: "Tend to be most active at night"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "It hibernates in winter under rocks, in compost heaps or in mud under water."
+      quote: "During winter they hibernate under rocks, in compost heaps, or underwater buried in mud and vegetation."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "Adults emerge in early spring."
+      quote: "Adult frogs emerge from their overwintering sites in early spring"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+
+- id: rspb-crested-tit
+  title: "Crested tit"
+  publisher: RSPB
+  url: https://www.rspb.org.uk/birds-and-wildlife/crested-tit
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: Scotland
+  note: Only four species sentences are in the page's static text; the rest loads by script.
+  supports:
+    - claim: "It has an upstanding black and white crest."
+      quote: "upstanding black and white crest"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "It clings to trunks and hangs from branches."
+      quote: "clinging to trunks and hanging from branches"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "It eats insects and pine seeds."
+      quote: "searching for a wide range of insects and pine seeds"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "It stores food in early winter."
+      quote: "They store up lots of food in early winter to last them through to late winter."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+
+- id: tfl-crested-tit
+  title: "Crested tit"
+  publisher: Trees for Life
+  url: https://treesforlife.org.uk/into-the-forest/trees-plants-animals/birds/crested-tit/
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 2
+  region: Scotland
+  note: Tier is an agent's judgement (conservation charity's species account); a person should confirm.
+  supports:
+    - claim: "It is 11 to 12 cm long."
+      quote: "a small bird between 11-12 cm. in length"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "In Scotland it is confined to Caledonian pine forest remnants and pine plantations."
+      quote: "confined to Caledonian pine forest remnants and pine plantations"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "It is resident all year."
+      quote: "The crested tit is a resident, non-migratory species"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "It eats mainly insects and spiders."
+      quote: "consists mainly of insects and spiders"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "It nests in a hole it digs in a standing dead tree."
+      quote: "a hole in a standing dead tree, or snag, which is excavated by the birds themselves"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "Red squirrels take chicks from the nest."
+      quote: "the red squirrel prey on crested tit chicks in the nest"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "Breeding begins in late March."
+      quote: "Breeding usually begins in late March"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit

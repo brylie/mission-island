@@ -74,6 +74,8 @@ Each animal has a handful of **states**. A state names its clip, how the animal 
 1. A walker within the flight distance: **flee**.
 2. A walker within the alert distance: **alert**, and turn to face them.
 3. Darkness or heavy rain: **rest**.
+
+Not every animal reads that way, and the differences are data, not code. The pine marten rests on *daylight* and is up at night. The common frog has a condition the others do not use, rain *below* a level: it tucks away on a dry day and comes out at night or when it rains. The crested tit's flee state is a flight clip, so it leaves the ground.
 4. Otherwise carry on, and when this state's time runs out, pick the next one by its odds.
 
 A state can also hold on while a condition lasts, so a fleeing deer keeps running until the walker is well behind it.
@@ -105,6 +107,8 @@ When the state changes, the pose cross-fades from the old clip to the new one ov
 - **One mesh per shape.** A deer is 46 meshes and about 17,000 triangles. That is fine for a handful of animals near the player and too much for a herd. Before animals are placed across Highwood, the rig needs merged meshes per joint and a simpler far tier.
 - **Legs move in the side-on plane only.** Animals do not lean into turns, place feet on slopes, or step sideways.
 - **Flat ground.** A foot is planted at the animal's own ground height, so on a steep slope the downhill feet float.
+- **Ground only.** The pine marten cannot climb and the crested tit cannot perch on a branch or cling to a trunk, though both live mostly in trees. Animals need a way to stand on something other than the ground before those two can be placed in a wood.
+- **No aerial phase.** A hop or bound always has a foot down within each cycle and the body rises only a little, so the frog's long leap and the marten's arched bound are flatter than life.
 - **Rigid feet.** A foot is part of the lower leg. The capercaillie's toes tip up as the leg swings, and the hare sits on its toes instead of on its long hind feet. A foot joint that levels in stance is the next addition to the rig.
 - **Slower than the player.** The fastest clips travel at 4.4 m/s (deer), 2.9 (fox), 2.8 (hare) and 1.75 (squirrel), and a crew member walks at 8 m/s. Only the capercaillie's flush, at 9 m/s, is faster. A fleeing mammal can be walked down. Before animals are placed on Highwood, either the flee clips need longer strides or fleeing animals need cover to vanish into.
 - **No habituation.** A walker who stands still inside the alert distance keeps an animal alert for ever.

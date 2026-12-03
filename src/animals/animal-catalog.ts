@@ -5,12 +5,18 @@ import { capercaillieModel } from '../assets/geometry/capercaillie.ts'
 import { redSquirrelModel } from '../assets/geometry/red-squirrel.ts'
 import { mountainHareModel } from '../assets/geometry/mountain-hare.ts'
 import { redFoxModel } from '../assets/geometry/red-fox.ts'
+import { pineMartenModel } from '../assets/geometry/pine-marten.ts'
+import { commonFrogModel } from '../assets/geometry/common-frog.ts'
+import { crestedTitModel } from '../assets/geometry/crested-tit.ts'
 import type { AnimalBehavior } from '../assets/recipes/animal-motion.ts'
 import { roeDeerBehavior } from '../assets/recipes/roe-deer-behavior.ts'
 import { capercaillieBehavior } from '../assets/recipes/capercaillie-behavior.ts'
 import { redSquirrelBehavior } from '../assets/recipes/red-squirrel-behavior.ts'
 import { mountainHareBehavior } from '../assets/recipes/mountain-hare-behavior.ts'
 import { redFoxBehavior } from '../assets/recipes/red-fox-behavior.ts'
+import { pineMartenBehavior } from '../assets/recipes/pine-marten-behavior.ts'
+import { commonFrogBehavior } from '../assets/recipes/common-frog-behavior.ts'
+import { crestedTitBehavior } from '../assets/recipes/crested-tit-behavior.ts'
 
 type Vec = readonly [x: number, y: number, z: number]
 
@@ -49,6 +55,9 @@ export const animalModels = {
   'red-squirrel': redSquirrelModel,
   'mountain-hare': mountainHareModel,
   'red-fox': redFoxModel,
+  'pine-marten': pineMartenModel,
+  'common-frog': commonFrogModel,
+  'crested-tit': crestedTitModel,
 } as const satisfies Record<string, AnimalModel>
 
 export type AnimalId = keyof typeof animalModels
@@ -59,4 +68,7 @@ export const animalBehaviors = {
   'red-squirrel': redSquirrelBehavior,
   'mountain-hare': mountainHareBehavior,
   'red-fox': redFoxBehavior,
+  'pine-marten': pineMartenBehavior,
+  'common-frog': commonFrogBehavior,
+  'crested-tit': crestedTitBehavior,
 } as const satisfies Record<AnimalId, AnimalBehavior>

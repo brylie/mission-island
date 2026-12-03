@@ -76,10 +76,10 @@ function animalStudy(id: AnimalId): Entry {
     cameraRadius: model.lengthM * cameraBodyLengths,
     actions: (['profile', 'behaviour'] as const).map((pose) => ({
       label: pose === 'profile' ? 'Show side-profile photo' : 'Show behaviour photo',
-      enabled: () => animalReferences[id].some((photo) => photo.pose === pose),
+      enabled: () => (animalReferences[id] ?? []).some((photo) => photo.pose === pose),
       // The reference pane reloads from the address, so adding the photo there opens it.
       run: () => {
-        const photo = animalReferences[id].find((candidate) => candidate.pose === pose)
+        const photo = (animalReferences[id] ?? []).find((candidate) => candidate.pose === pose)
         if (photo) location.hash = new URL(withReference(location.href, photo.photo, fitCrop, photo.shows)).hash
       },
     })),
