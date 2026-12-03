@@ -11,3 +11,17 @@ export const juniperNatureReview = {
   maxGrowthSeed: 9999,
   scalePercent: { value: 100, min: 28, max: 120, step: 1 },
 } as const
+
+export const animalKitReview = {
+  durationS: 90,
+  angle: 0.62,
+  cameraBodyLengths: 3,
+  // The walker slider's top value means nobody is near.
+  walker: { value: 60, min: 2, max: 60, step: 1, heightM: 1.75, widthM: 0.42, color: '#d9713c' },
+  hours: { dawn: 6.5, noon: 12, dusk: 19.5, night: 23 },
+  rainPercent: { value: 0, min: 0, max: 100, step: 5 },
+  maxSeed: 9999,
+  // Ground marks that slide under a travelling animal, so a sliding foot shows.
+  marks: { perSide: 7, spacingBodyLengths: 0.45, sizeBodyLengths: 0.07, thicknessM: 0.004, color: '#55695f' },
+  joint: { sizeBodyLengths: 0.035, color: '#f2c14e' },
+} as const

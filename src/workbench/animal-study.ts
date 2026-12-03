@@ -1,0 +1,118 @@
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { animalModels, type AnimalId } from '../assets/geometry/highwood-animals'
+import { animalKitReview } from '../assets/recipes/workbench-wildlife-studies'
+import { animalBehavior, createAnimalRun, isDaylight, snapshotPose, type AnimalSnapshot, type AnimalStimuli } from '../animals/animal-behavior'
+import { clipPose } from '../animals/animal-pose'
+import { createAnimal } from '../animals/animal-rig'
+import type { MeshFactory } from '../island-meshes'
+import { control, range, type Entry, type Values } from './subject'
+
+// One Workbench subject per animal in the kit: scrub a single behaviour, or let the animal decide
+// while a walker, the hour and the rain change around it (docs/workbench.md#model-and-animate-animals).
+
+const { durationS, angle, cameraBodyLengths, walker, hours, rainPercent, maxSeed, marks, joint } = animalKitReview
+const half = 0.5
+const percent = 100
+const live = 'live'
+const animalIds = Object.keys(animalModels) as AnimalId[]
+
+const stimuliFrom = (values: Values): AnimalStimuli => ({
+  threat: Number(values.walker) < walker.max ? { x: Number(values.walker), z: 0 } : undefined,
+  hour: hours[String(values.hour) as keyof typeof hours],
+  rain: Number(values.rain) / percent,
+})
+
+function describe(id: AnimalId, state: string, snapshot: AnimalSnapshot | undefined, speed: number) {
+  const { states, reactions } = animalBehavior(id)
+  const { label, next } = states[state]
+  const cues = reactions.filter(({ from }) => !from || from.includes(state)).map(({ to, cue }) => `${states[to].label.toLowerCase()} on ${cue}`)
+  const lines = [
+    snapshot ? `${label} for ${snapshot.sinceS.toFixed(1)} s (${snapshot.cue ? 'on ' + snapshot.cue : 'its own choice'})` : label,
+    `${speed.toFixed(1)} m/s`,
+    'then ' + Object.keys(next).map((name) => states[name].label.toLowerCase()).join(' or '),
+    ...cues,
+  ]
+  return lines.join(' · ')
+}
+
+// A square of flat marks that wraps as the ground slides past, so it never runs out.
+function createGroundMarks(meshes: MeshFactory, parent: TransformNode, bodyLength: number) {
+  const spacing = bodyLength * marks.spacingBodyLengths
+  const size = bodyLength * marks.sizeBodyLengths
+  const span = spacing * marks.perSide
+  const stones = Array.from({ length: marks.perSide * marks.perSide }, (_, i) => {
+    const mesh = meshes.box(0, 0, 0, size, marks.thicknessM, size, marks.color, parent, false)
+    return { mesh, x: (i % marks.perSide) * spacing, z: Math.floor(i / marks.perSide) * spacing }
+  })
+  const wrap = (value: number) => value - Math.floor(value / span) * span - span * half
+  return (x: number, z: number) => {
+    for (const stone of stones) stone.mesh.position.set(wrap(stone.x - x), marks.thicknessM * half, wrap(stone.z - z))
+  }
+}
+
+function animalStudy(id: AnimalId): Entry {
+  const model = animalModels[id]
+  const { states } = animalBehavior(id)
+  const stateNames: Record<string, string> = Object.fromEntries(Object.entries(states).map(([key, { label }]) => [key, label]))
+  return {
+    id: 'animal-' + id,
+    name: model.name,
+    group: 'Animals',
+    source: 'src/assets/geometry/highwood-animals.ts',
+    description: `${model.size}. Most active: ${animalBehavior(id).active.toLowerCase()}. Scrub one behaviour to check the model and its footfalls, or choose Live and move the walker, the hour and the rain to watch it change its mind.`,
+    readout: 'Behaviour',
+    duration: durationS,
+    angle,
+    cameraRadius: model.lengthM * cameraBodyLengths,
+    controls: [
+      control('behavior', 'Behaviour', live, { [live]: 'Live: let it decide', ...stateNames }),
+      range('walker', 'Walker distance (m, 60 is nobody)', walker.value, walker.min, walker.max, walker.step),
+      control('hour', 'Time of day', 'noon', { dawn: 'Dawn', noon: 'Noon', dusk: 'Dusk', night: 'Night' }),
+      range('rain', 'Rain (%)', rainPercent.value, rainPercent.min, rainPercent.max, rainPercent.step),
+      { type: 'number', key: 'seed', label: 'Behaviour seed', value: 1, min: 0, max: maxSeed, step: 1 },
+      { type: 'checkbox', key: 'follow', label: 'Keep the animal centred', value: true },
+      { type: 'checkbox', key: 'joints', label: 'Show joints', value: false },
+    ],
+    create(meshes, initial, _reportError, observe) {
+      const stage = new TransformNode(model.name + ' study', meshes.scene)
+      const animal = createAnimal(meshes, id)
+      animal.root.parent = stage
+      animal.pose(clipPose(id, states[animalBehavior(id).start].clip, 0))
+      const bodyLength = model.lengthM
+      const slide = createGroundMarks(meshes, stage, bodyLength)
+      const figure = meshes.box(0, walker.heightM * half, 0, walker.widthM, walker.heightM, walker.widthM, walker.color, stage, false)
+      // Hidden until a walker is near, so the camera frames the animal rather than the figure.
+      figure.setEnabled(false)
+      const pivots = [...animal.nodes.values()].map((node) => {
+        const size = bodyLength * joint.sizeBodyLengths
+        return meshes.sphere(0, 0, 0, size, size, size, meshes.paint(joint.color, true), node, false)
+      })
+      let run = createAnimalRun(id, Number(initial.seed))
+      let seed = Number(initial.seed)
+
+      return ({ time }, values) => {
+        if (Number(values.seed) !== seed) {
+          seed = Number(values.seed)
+          run = createAnimalRun(id, seed)
+        }
+        const stimuli = stimuliFrom(values)
+        const chosen = String(values.behavior)
+        const snapshot = chosen === live ? run.at(time, stimuli) : undefined
+        const pose = snapshot ? snapshotPose(id, snapshot, time) : clipPose(id, states[chosen].clip, time)
+        const at = snapshot ?? { x: 0, z: pose.speed * time, heading: 0 }
+        const centred = Boolean(values.follow) || !snapshot
+        animal.pose(pose)
+        animal.root.rotation.y = at.heading
+        animal.root.position.set(centred ? 0 : at.x, 0, centred ? 0 : at.z)
+        slide(centred ? at.x : 0, centred ? at.z : 0)
+        figure.setEnabled(Boolean(snapshot && stimuli.threat))
+        if (stimuli.threat) figure.position.set(stimuli.threat.x - (centred ? at.x : 0), walker.heightM * half, stimuli.threat.z - (centred ? at.z : 0))
+        for (const pivot of pivots) pivot.setEnabled(Boolean(values.joints))
+        const daylight = isDaylight(stimuli.hour) ? 'day' : 'night'
+        observe(describe(id, snapshot?.state ?? chosen, snapshot, pose.speed) + (snapshot ? ` · ${daylight}, rain ${values.rain}%` : ''))
+      }
+    },
+  }
+}
+
+export const animalStudies: Entry[] = animalIds.map(animalStudy)
