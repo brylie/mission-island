@@ -38,8 +38,8 @@ export interface BehaviorState {
   dwellS: readonly [shortest: number, longest: number]
   // Where it goes when the dwell runs out, with weights.
   next: Readonly<Record<string, number>>
-  // The dwell does not run out while this holds.
-  holdWhile?: Condition
+  // The dwell does not run out while this holds, or while any one of a list holds.
+  holdWhile?: Condition | readonly Condition[]
 }
 
 // Checked in order every step. The first that holds decides the state.
@@ -60,7 +60,8 @@ export interface AnimalBehavior {
 }
 
 // Leg timings shared between animals.
-export const deerStand = { fore: { phaseTurns: 0.25, sidePhaseTurns: 0.5 }, hind: { phaseTurns: 0, sidePhaseTurns: 0.5 } } as const
+// A walk in lateral sequence, as deer, foxes and most mammals walk: each hind foot lands, then the fore foot on the same side.
+export const deerStand = { fore: { phaseTurns: 0.75, sidePhaseTurns: 0.5 }, hind: { phaseTurns: 0, sidePhaseTurns: 0.5 } } as const
 export const deerSquare = { fore: { phaseTurns: 0, sidePhaseTurns: 0 }, hind: { phaseTurns: 0, sidePhaseTurns: 0 } } as const
 export const smallBound = { fore: { phaseTurns: 0.5, sidePhaseTurns: 0.05 }, hind: { phaseTurns: 0, sidePhaseTurns: 0.05 } } as const
 export const foxTrot = { fore: { phaseTurns: 0, sidePhaseTurns: 0.5 }, hind: { phaseTurns: 0.5, sidePhaseTurns: 0.5 } } as const

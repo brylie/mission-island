@@ -31,8 +31,8 @@ export const mountainHareBehavior = {
     },
     sprint: {
       cycleS: 0.26,
-      root: { lift: [-0.048, 0.025, 0.5, 2], pitch: [0, 0.07, 0.2] },
-      gait: { stepM: 0.16, duty: 0.25, liftM: 0.06 },
+      root: { lift: [-0.06, 0.022, 0.5, 2], pitch: [0, 0.1, 0.2] },
+      gait: { stepM: 0.18, duty: 0.25, liftM: 0.07 },
       legs: smallBound,
       joints: {
         head: { x: [0.1] },

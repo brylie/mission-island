@@ -69,7 +69,7 @@ A clip with no planted legs poses the legs with waves instead. That is how an an
 
 Each animal has a handful of **states**. A state names its clip, how the animal moves (stays put, wanders its range, turns to face a threat, or runs from it), how long it lasts, and what may follow with what odds.
 
-**Reactions** are checked first, in order. The first one whose condition holds decides the state. Conditions are the distance to the nearest walker, daylight, and rain. A typical animal reads:
+**Reactions** are checked first, in order. The first one whose condition holds decides the state. Conditions are the distance to the nearest walker, daylight, and rain. Daylight is the island's one clock, `isNight` in [`weather.ts`](../../src/weather.ts): day runs from 6 to 18. Dawn and dusk are not yet a condition of their own, so an animal that is really busiest at twilight is simply awake by day or by night here. A typical animal reads:
 
 1. A walker within the flight distance: **flee**.
 2. A walker within the alert distance: **alert**, and turn to face them.
@@ -83,8 +83,8 @@ When the state changes, the pose cross-fades from the old clip to the new one ov
 ## Why it works
 
 - **Recognition comes from proportion and joint direction**, which data holds well. Smooth skin does not matter at the distances players see wildlife.
-- **Solving the legs removes the commonest fault in simple animal animation**: feet that slide or float. A waved leg slides by about a third of each step. A solved one cannot.
-- **Everything is a function of time, a seed and what the animal senses.** The same inputs give the same animal, so a setup link reproduces a behaviour, two players see the same thing, and scrubbing backward works: the run replays from the start, which takes well under a millisecond per second of animal time.
+- **Solving the legs removes the commonest fault in simple animal animation**: feet that slide or float. A waved leg slides by about a third of each step. A solved one cannot, as long as the animal travels at the clip's own stride speed, which the kit's behaviour always does.
+- **Everything is a function of time, a seed and what the animal senses.** The same seed with the same settings held throughout gives the same animal, so a setup link reproduces a behaviour and scrubbing backward works: the run replays from the start, at about 0.02 ms per simulated second. This holds for a Workbench study, where the walker, hour and rain are constants. It does not yet make two players agree in the game. A replay applies *today's* stimuli to the whole past, so a player who joins late, after a walker has come and gone, would compute a different animal. Before animals are placed on Highwood, the host must own each animal's state or the stimuli must be recorded ([open question](../open-questions.md)).
 
 ## What failed
 
@@ -92,13 +92,22 @@ When the state changes, the pose cross-fades from the old clip to the new one ov
 - **A hard limit on leg reach.** When a foot was too far to reach, the leg locked straight and then snapped bent on the next frame. The solver now eases into full stretch over the last fiftieth of the leg.
 - **The hock at mid-leg.** The first deer had its hind joint halfway down, which read as a knee bending backward. Lowering it and adding the thigh's forward bulge fixed the read. A [reference photo](../workbench.md#model-and-animate-animals) shows this at a glance.
 - **A fan tail from one joint.** Raising a tail and spreading it are two rotations in a fixed order, and a single joint applies them the wrong way round. The capercaillie's tail is a base joint that raises, carrying three feathers a side that spread.
+- **A walk with the feet in the wrong order.** The first deer and fox walks landed each hind foot and then the *opposite* fore foot (a diagonal-sequence walk). Deer, foxes and most mammals walk in lateral sequence: hind foot, then the fore foot on the same side ([Gait, Wikipedia](https://en.wikipedia.org/wiki/Gait)). It is one number, the fore legs' phase, and it was caught by listing touchdown order rather than by eye.
+- **Two reactions that undid each other.** The fox's walker reaction took *resting* to *watching* and its rain reaction took *watching* back to *resting*, so in rain with a walker near it changed state three times a second. A reaction's `from` list must never let two reactions form a loop. A test now runs every animal under steady mixes of walker, hour and rain and fails on chatter.
+- **A rest that only darkness held.** Animals sent to rest by rain stood up when their dwell ran out and were sent straight back. A state's `holdWhile` can now list several conditions, and rest holds on darkness or heavy rain.
+- **A grazing animal that tracked the walker.** Every still animal turned to face a walker at any distance. Only watching and fleeing states turn for a walker now.
+- **Lower legs with no joint.** The fox's black lower legs began abruptly under the thigh and showed a gap when bent. A coat-coloured ball at the joint, as the deer has, closes it.
+- **A wing folded flat like a shelf.** The capercaillie's folded wing swung back but stayed level. It needs a roll about its own length so the trailing edge hangs down along the flank.
 - **A blend that advanced in steps.** The behaviour runs at 60 steps a second, and a cross-fade timed in whole steps stuttered between frames. The fade is now timed continuously.
 
 ## Cost and limits
 
-- **One mesh per shape.** A deer is about 110 meshes and 17,000 triangles. That is fine for a handful of animals near the player and too much for a herd. Before animals are placed across Highwood, the rig needs merged meshes per joint and a simpler far tier.
+- **One mesh per shape.** A deer is 46 meshes and about 17,000 triangles. That is fine for a handful of animals near the player and too much for a herd. Before animals are placed across Highwood, the rig needs merged meshes per joint and a simpler far tier.
 - **Legs move in the side-on plane only.** Animals do not lean into turns, place feet on slopes, or step sideways.
 - **Flat ground.** A foot is planted at the animal's own ground height, so on a steep slope the downhill feet float.
+- **Rigid feet.** A foot is part of the lower leg. The capercaillie's toes tip up as the leg swings, and the hare sits on its toes instead of on its long hind feet. A foot joint that levels in stance is the next addition to the rig.
+- **Slower than the player.** The fastest clips travel at 4.4 m/s (deer), 2.9 (fox), 2.5 (hare) and 1.75 (squirrel), and a crew member walks at 8 m/s. A fleeing animal can be walked down. Before animals are placed on Highwood, either the flee clips need longer strides or fleeing animals need cover to vanish into.
+- **No habituation.** A walker who stands still inside the alert distance keeps an animal alert for ever.
 - **No spine.** The body is rigid, so a bounding deer or a running fox does not flex its back.
 - **One walker.** Reactions read the nearest threat only, and every animal treats a person the same way.
 - **No seasons, sexes or ages.** The capercaillie is always an adult male, the hare is always in summer coat.
@@ -117,7 +126,7 @@ When the state changes, the pose cross-fades from the old clip to the new one ov
 There are two ways to drive a body:
 
 - **A solitary animal** uses the kit's own behaviour, `createAnimalRun`, as the Workbench studies do.
-- **An animal in a habitat simulation** has its position and behaviour decided elsewhere. Juniper Hollow's [biome simulation](../../src/biome-model.ts) decides where its hares and foxes go, with navigation around trees and logs, and `createPoseBlender` poses the kit's body for whatever behaviour it names. The hare's and fox's state names match the simulation's for that reason.
+- **An animal in a habitat simulation** has its position and behaviour decided elsewhere. Juniper Hollow's [biome simulation](../../src/biome-model.ts) decides where its hares and foxes go, with navigation around trees and logs, and `createPoseBlender` poses the kit's body. [`biome-animal-states.ts`](../../src/biome-animal-states.ts) maps each thing the simulation says an animal is doing to a kit state: a hare *seeking* food hops as it does when *wandering*. A state the animal lacks throws an error, so a new simulation behaviour cannot quietly glide in the wrong pose. The blender holds each state for at least the blend time, and plays a travelling clip faster or slower (between 0.5 and 1.6 times) to match the speed the simulation actually moves the animal, because feet only grip when travel speed equals the clip's stride speed.
 
 Saltwind's hares still use the older one-piece hare.
 

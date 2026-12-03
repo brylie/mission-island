@@ -1,3 +1,4 @@
+import type { Material } from '@babylonjs/core/Materials/material'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { animalModels, type AnimalId, type AnimalJoint, type AnimalModel, type AnimalShape } from './animal-catalog'
 import type { MeshFactory } from '../island-meshes'
@@ -6,13 +7,24 @@ import { animalSides, sideKey, type AnimalPose } from './animal-pose'
 // Builds a jointed animal from its model data and poses it from a sampled pose (docs/craft/animal-kit.md).
 
 const fanStartIndex = 2
+// Feather fans show both faces. The paint is shared by colour across the scene, so a fan takes its own
+// two-sided copy rather than changing everyone's.
+const twoSidedCopies = new WeakMap<Material, Material>()
+function twoSided(material: Material) {
+  let copy = twoSidedCopies.get(material)
+  if (!copy) {
+    copy = material.clone(material.name + ' two-sided') ?? material
+    copy.backFaceCulling = false
+    twoSidedCopies.set(material, copy)
+  }
+  return copy
+}
 
 function addShape(meshes: MeshFactory, model: AnimalModel, shape: AnimalShape, parent: TransformNode, side: number) {
   const color = model.paint[shape.paint]
   const [tiltX, tiltY, tiltZ] = shape.tilt ?? [0, 0, 0]
   if (shape.kind === 'fan') {
-    const material = meshes.paint(color)
-    material.backFaceCulling = false
+    const material = twoSided(meshes.paint(color))
     const positions = shape.points.flatMap(([x, y, z]) => [side * x, y, z])
     const faces = shape.points.slice(fanStartIndex).flatMap((_, i) => [0, i + 1, i + fanStartIndex])
     const mesh = meshes.surface(model.name + ' feathers', positions, faces, material, parent)

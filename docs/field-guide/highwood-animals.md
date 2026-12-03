@@ -6,6 +6,8 @@ The Highwood is modelled on the native pinewoods of the Scottish Highlands ([hab
 
 **Sources.** Real-world lines name their sources by id in the [sources register](../sources.yaml). Lines marked *unsourced* were written from general knowledge and still need a source opened and quoted. The models were shaped against the reference photos in [`animal-references.ts`](../../src/assets/geometry/animal-references.ts), which records each photo's licence and author.
 
+**What every built animal gets wrong.** The distances at which they notice and flee a walker are game tuning, not field measurements. All of them flee more slowly than a crew member walks, so they can be caught up with, which no wild animal allows. A walker who stands still keeps them alert for ever; real animals get used to a still figure. Only day and night are told apart, so an animal that is really busiest at dawn and dusk is simply up by day here.
+
 No animal is placed on Highwood yet. The built ones stand at a habitat's named place only in the Workbench's **On island** view.
 
 ## The roster
@@ -35,6 +37,8 @@ Twenty animals, chosen so that every Highwood habitat has something to watch, th
 | 19 | Pipistrelle bat | Over Alder Creek, glades | Dusk | Tight, jinking loops over water | Existing bat flock | Existing |
 | 20 | Brown trout | Alder Creek pools | Day | Holds in the current; darts under the bank | Existing fish school | Proposed |
 
+**How well would this list fit a real island?** Not perfectly, and that is a choice. It carries five hunters (fox, pine marten, otter, tawny owl, buzzard) and no vole or mouse for them to eat: small rodents would be the base of the real food web but are almost never seen. A capercaillie cock holds a territory of 50 to 60 hectares ([Western capercaillie, Wikipedia](https://en.wikipedia.org/wiki/Western_capercaillie)), so a small island could hold very few. Crested tit, Scottish crossbill and tawny owl rarely cross open sea, and many small islands have no foxes. The roster favours animals a player can watch and learn to recognise over a strictly likely island fauna. *The colonising claims are unsourced.*
+
 Left out on purpose: **red deer** (the roe deer already fills the deer's place, and a second deer needs a herd), **adder** (a venomous snake needs a safety-reviewed entry first) and **ticks** (real on bracken slopes, but not something to watch).
 
 The roster also answers the [fauna library issue](https://github.com/brylie/mission-island/issues/60), which asks for 18 species across fish, birds, mammals, invertebrates and amphibians.
@@ -46,7 +50,7 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **How it changes.** The summer coat is red-brown and the winter coat grey-brown. Bucks shed their antlers in early winter and regrow them by spring. Most active at dawn and dusk. *Unsourced.*
 - **Life around it.** Where deer are many, few young trees survive, so a wood's future depends on how many deer it holds. *Unsourced beyond the habitat card.*
 - **In the game.** A buck in summer coat. It grazes, walks, lifts its head to watch, and beds down at night or in heavy rain. A walker within 40 m makes it stand alert and face them; within 18 m it bounds away. It lives in the Workbench only.
-- **Divergence.** The model bounds at about 4 m/s, far slower than a real deer. It reacts to distance alone: real deer react to scent, sound and movement, and learn which people are harmless. It never browses a tree, so the game does not yet show the deer's effect on the forest. There are no does, fawns or winter coats.
+- **Divergence.** The model bounds at about 4 m/s, far slower than a real deer. Real roe deer keep to cover by day and come into the open at twilight and by night ([Roe deer, Wikipedia](https://en.wikipedia.org/wiki/Roe_deer)); the model grazes by day and beds down all night. An alarmed roe deer barks and flares its rump patch; the model does neither. It reacts to distance alone: real deer react to scent, sound and movement, and learn which people are harmless. It never browses a tree, so the game does not yet show the deer's effect on the forest. There are no does, fawns or winter coats.
 - **Notice this.** When the deer lifts its head, which way do its ears point?
 - **A resident might say.** "You'll see the white rump before you see the deer."
 
@@ -57,7 +61,7 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **How it changes.** At dawn in spring, males gather at a *lek* and display: tail fanned upright, neck stretched, wings drooped. *Unsourced.*
 - **Life around it.** It is rare and declining in Scotland, and disturbance by people is one cause. *Unsourced.*
 - **In the game.** An adult male. It pecks at the ground, walks, displays, and roosts at night or in heavy rain. A walker within 25 m makes it stand tall; within 10 m it flushes into low, fast flight.
-- **Divergence.** The model displays at any time of day and year, alone. A real lek is a spring dawn gathering of several males, watched by hens. The model roosts on the ground; real birds roost in trees. There is no hen, which is smaller and brown.
+- **Divergence.** The model displays at any time of day and year, alone. A real lek is a spring dawn gathering of several males, watched by hens. The model roosts on the ground; real birds roost in old trees with level branches. It lets a walker come within 10 m before flying; a real bird should never be approached like that, because one person can break up a lek ([Western capercaillie, Wikipedia](https://en.wikipedia.org/wiki/Western_capercaillie)). Scotland's birds descend from Swedish stock brought back after the species died out there, and few remain. There is no hen, which is smaller and brown.
 - **Notice this.** Count the tail feathers in the fan. How does the bird hold its wings while it displays?
 - **A resident might say.** "Keep back from the big black bird. It has few enough quiet places left."
 
@@ -68,7 +72,7 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **How it changes.** It does not hibernate. In autumn it buries food to find in winter. It sleeps in a *drey*, a ball of twigs high in a tree. *Unsourced.*
 - **Life around it.** Stripped cone cores under a pine show where one has been eating. *Unsourced.*
 - **In the game.** It sits up to nibble a cone with its tail curled up its back, scurries, buries a cone, and stands tall to look around. A walker within 14 m makes it stand alert with its tail flicking; within 6 m it dashes away.
-- **Divergence.** The model stays on the ground: it cannot climb, so it runs *from* a walker rather than *up a trunk*, which is what a real squirrel does. It curls up to rest on the ground instead of in a drey. It carries no cone in its paws.
+- **Divergence.** The model stays on the ground: it cannot climb, so it runs *from* a walker rather than *up a trunk*, which is what a real squirrel does. It curls up to rest on the ground instead of in a drey.
 - **Notice this.** Watch the tail when the squirrel is alert. Is it still?
 - **A resident might say.** "Look for chewed cones under the old pines. Then look up."
 
@@ -90,6 +94,6 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **How it changes.** Mostly active from dusk to dawn. It listens for voles in the grass and pounces on them. *Unsourced.*
 - **Life around it.** It eats voles, rabbits, hares, birds, insects, berries and carrion. *Unsourced.*
 - **In the game.** It trots a round, noses along the ground, and stops to watch. A walker within 30 m makes it stop and face them; within 12 m it slips away at a run. In Juniper Hollow it patrols, chases hares and gives a nearby player space.
-- **Divergence.** The model has no pounce, which is the fox's best-known hunting move. Whether an island this size would hold foxes at all is an open design question: many small islands have none, and ground-nesting birds do better without them.
+- **Divergence.** The model has no pounce, which is the fox's best-known hunting move. It behaves the same by day and by night, although real foxes are mostly out from dusk to dawn. Its *chasing* state is only used in Juniper Hollow, where the habitat simulation gives it hares to chase. Whether an island this size would hold foxes at all is an open design question: many small islands have none, and ground-nesting birds do better without them.
 - **Notice this.** At a trot, which feet touch the ground together?
 - **A resident might say.** "If it stops and looks back at you, stand still. It'll decide you're dull and carry on."

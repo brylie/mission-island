@@ -29,7 +29,7 @@ export const capercaillieModel = {
       shapes: [
         { kind: 'ellipsoid', paint: 'slate', at: [0, 0.01, 0.01], size: [0.1, 0.1, 0.12] },
         { kind: 'cone', paint: 'bill', at: [0, -0.005, 0.085], top: 0.012, bottom: 0.05, height: 0.075, sides: 6, tilt: [1.75, 0, 0] },
-        { kind: 'ellipsoid', paint: 'wattle', at: [0.036, 0.04, 0.035], size: [0.02, 0.022, 0.045], bothSides: true },
+        { kind: 'ellipsoid', paint: 'wattle', at: [0.034, 0.045, 0.04], size: [0.014, 0.014, 0.032], bothSides: true },
         { kind: 'ellipsoid', paint: 'eye', at: [0.043, 0.018, 0.04], size: [0.016, 0.018, 0.02], bothSides: true },
         { kind: 'ellipsoid', paint: 'slate', at: [0, -0.05, 0.035], size: [0.05, 0.05, 0.06] },
       ],
@@ -54,8 +54,8 @@ export const capercaillieModel = {
       pivot: [0.012, 0, 0],
       mirrored: true,
       shapes: [
-        { kind: 'fan', paint: 'tail', points: [[-0.012, 0, 0.02], [0.035, 0.002, -0.02], [0.06, 0.004, -0.24], [0.02, 0.006, -0.31], [-0.03, 0.004, -0.26]] },
-        { kind: 'ellipsoid', paint: 'tail', at: [0.014, 0, -0.14], size: [0.075, 0.032, 0.3] },
+        { kind: 'fan', paint: 'tail', points: [[-0.03, 0, 0.02], [0.06, 0.002, -0.02], [0.13, 0.004, -0.3], [0.04, 0.006, -0.38], [-0.08, 0.004, -0.32]] },
+        { kind: 'ellipsoid', paint: 'tail', at: [0.02, 0, -0.17], size: [0.13, 0.04, 0.36] },
       ],
     },
     tailMid: {
@@ -63,8 +63,8 @@ export const capercaillieModel = {
       pivot: [0.012, 0, 0],
       mirrored: true,
       shapes: [
-        { kind: 'fan', paint: 'tail', points: [[-0.012, 0, 0.02], [0.035, 0.002, -0.02], [0.06, 0.004, -0.24], [0.02, 0.006, -0.31], [-0.03, 0.004, -0.26]] },
-        { kind: 'ellipsoid', paint: 'tail', at: [0.014, 0, -0.14], size: [0.075, 0.032, 0.3] },
+        { kind: 'fan', paint: 'tail', points: [[-0.03, 0, 0.02], [0.06, 0.002, -0.02], [0.13, 0.004, -0.3], [0.04, 0.006, -0.38], [-0.08, 0.004, -0.32]] },
+        { kind: 'ellipsoid', paint: 'tail', at: [0.02, 0, -0.17], size: [0.13, 0.04, 0.36] },
       ],
     },
     tailOuter: {
@@ -72,8 +72,8 @@ export const capercaillieModel = {
       pivot: [0.012, 0, 0],
       mirrored: true,
       shapes: [
-        { kind: 'fan', paint: 'tail', points: [[-0.012, 0, 0.02], [0.035, 0.002, -0.02], [0.06, 0.004, -0.24], [0.02, 0.006, -0.31], [-0.03, 0.004, -0.26]] },
-        { kind: 'ellipsoid', paint: 'tail', at: [0.014, 0, -0.14], size: [0.075, 0.032, 0.3] },
+        { kind: 'fan', paint: 'tail', points: [[-0.03, 0, 0.02], [0.06, 0.002, -0.02], [0.13, 0.004, -0.3], [0.04, 0.006, -0.38], [-0.08, 0.004, -0.32]] },
+        { kind: 'ellipsoid', paint: 'tail', at: [0.02, 0, -0.17], size: [0.13, 0.04, 0.36] },
       ],
     },
     legUpper: {

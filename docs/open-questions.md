@@ -7,6 +7,7 @@ One list of everything we know we don't know: research to do, sources to find, a
 ## Sources to find
 
 - **Wildfire.** A fire-behaviour source for fuel, weather, topography and fighting tactics. UK spring fire timing and human ignition. Scots pine bark and fire, and recovery after burning. The New York State fire tower study behind the cross-bearing claim. See [wildfire](field-guide/processes/wildfire.md#sources).
+- **Who owns a wild animal's state in co-op.** The animal kit replays a run from a seed and the current stimuli, which only reproduces when the stimuli never changed. Decide between host-owned animal state and a recorded stimuli history before placing animals on Highwood. See [the animal kit](craft/animal-kit.md#why-it-works).
 - **Highwood animals.** Every *Recognise it*, *Where it lives*, *How it changes* and *Life around it* line for the five built animals is unsourced beyond the habitat cards. See [Highwood animals](field-guide/highwood-animals.md).
 - **Bracken.** Rhizome spread, soil and frost preferences, toxicity, wildlife and ticks. See [bracken slopes](field-guide/places/bracken-slopes.md#sources).
 - **Wet woodland.** Waterlogging, alder's *Frankia* nodules, the hydrosere, wildlife, and flood and water roles. See [wet woodland](field-guide/places/wet-woodland.md#sources).

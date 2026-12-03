@@ -1,4 +1,4 @@
-import { foxTrot, type AnimalBehavior } from './animal-motion.ts'
+import { deerStand, foxTrot, type AnimalBehavior } from './animal-motion.ts'
 
 // Red fox clips, states and reactions for the animal kit (docs/craft/animal-kit.md).
 // 'patrolling', 'chasing' and 'watching' match the Juniper Hollow simulation's fox behaviours.
@@ -26,7 +26,7 @@ export const redFoxBehavior = {
       cycleS: 0.9,
       root: { lift: [-0.03], pitch: [0.06] },
       gait: { stepM: 0.16, duty: 0.65, liftM: 0.04 },
-      legs: { fore: { phaseTurns: 0.25, sidePhaseTurns: 0.5 }, hind: { phaseTurns: 0, sidePhaseTurns: 0.5 } },
+      legs: deerStand,
       joints: {
         neck: { x: [1.0, 0.06, 0, 2], y: [0, 0.25, 0, 0.5] },
         head: { x: [0.25, 0.08, 0.2, 4] },
@@ -85,6 +85,7 @@ export const redFoxBehavior = {
   reactions: [
     { to: 'fleeing', when: { threatWithinM: 12 }, cue: 'a walker within 12 m' },
     { to: 'watching', when: { threatWithinM: 30 }, from: ['patrolling', 'foraging', 'resting'], cue: 'a walker within 30 m' },
-    { to: 'resting', when: { rainAbove: 0.7 }, from: ['patrolling', 'foraging', 'watching'], cue: 'heavy rain' },
+    // Not from watching: a fox that a walker has roused stays up, or the two reactions would trade it back and forth.
+    { to: 'resting', when: { rainAbove: 0.7 }, from: ['patrolling', 'foraging'], cue: 'heavy rain' },
   ],
 } as const satisfies AnimalBehavior

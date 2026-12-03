@@ -1,12 +1,13 @@
 import { birdStand, type AnimalBehavior } from './animal-motion.ts'
 
 // Capercaillie clips, states and reactions for the animal kit (docs/craft/animal-kit.md).
-const wingFolded = { y: [1.38], z: [-0.12], x: [0.1] } as const
+// Folded, the wing lies along the flank with its trailing edge down, not flat like a shelf.
+const wingFolded = { y: [1.42], z: [-0.05], x: [-1.2] } as const
 // The capercaillie's tail is three feathers a side, so it can close to a wedge or open to a fan.
 const tailLow = { tail: { x: [-0.12] }, tailInner: { y: [-0.03] }, tailMid: { y: [-0.1] }, tailOuter: { y: [-0.17] } } as const
 const tailCocked = { tail: { x: [0.15] }, tailInner: { y: [-0.03] }, tailMid: { y: [-0.12] }, tailOuter: { y: [-0.2] } } as const
 const tailFlying = { tail: { x: [0.05] }, tailInner: { y: [-0.1] }, tailMid: { y: [-0.32] }, tailOuter: { y: [-0.55] } } as const
-const tailFanned = { tail: { x: [1.25, 0.03, 0] }, tailInner: { y: [-0.25] }, tailMid: { y: [-0.78] }, tailOuter: { y: [-1.3] } } as const
+const tailFanned = { tail: { x: [1.5, 0.03, 0] }, tailInner: { y: [-0.25] }, tailMid: { y: [-0.78] }, tailOuter: { y: [-1.3] } } as const
 
 export const capercaillieBehavior = {
   start: 'foraging',
@@ -47,7 +48,7 @@ export const capercaillieBehavior = {
       joints: {
         neck: { x: [-0.2, 0.05, 0.2, 2] },
         head: { x: [-0.3, 0.08, 0.5, 2] },
-        wing: { y: [1.2], z: [-0.5, 0.04, 0, 2], x: [0.25] },
+        wing: { y: [1.25], z: [-0.35, 0.04, 0, 2], x: [-0.95] },
         ...tailFanned,
       },
     },
@@ -92,7 +93,7 @@ export const capercaillieBehavior = {
     foraging: { label: 'Foraging', clip: 'peck', movement: 'still', dwellS: [5, 11], next: { walking: 4, displaying: 1 } },
     walking: { label: 'Walking', clip: 'walk', movement: 'wander', dwellS: [3, 7], next: { foraging: 4, displaying: 1 } },
     displaying: { label: 'Displaying', clip: 'display', movement: 'wander', dwellS: [6, 12], next: { walking: 1, foraging: 1 } },
-    roosting: { label: 'Roosting', clip: 'roost', movement: 'still', dwellS: [20, 40], next: { foraging: 1 }, holdWhile: { daylight: false } },
+    roosting: { label: 'Roosting', clip: 'roost', movement: 'still', dwellS: [20, 40], next: { foraging: 1 }, holdWhile: [{ daylight: false }, { rainAbove: 0.7 }] },
     alert: { label: 'Alert', clip: 'alert', movement: 'face', dwellS: [3, 5], next: { walking: 1 }, holdWhile: { threatWithinM: 25 } },
     flushing: { label: 'Flushing', clip: 'flush', movement: 'away', dwellS: [2, 3], next: { alert: 1 }, holdWhile: { threatWithinM: 30 } },
   },

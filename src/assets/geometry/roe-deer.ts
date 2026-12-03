@@ -14,7 +14,7 @@ export const roeDeerModel = {
         { kind: 'ellipsoid', paint: 'coat', at: [0, -0.015, 0.19], size: [0.23, 0.33, 0.38] },
         { kind: 'ellipsoid', paint: 'coat', at: [0, 0.02, -0.23], size: [0.26, 0.33, 0.4] },
         { kind: 'ellipsoid', paint: 'cream', at: [0, -0.07, -0.02], size: [0.17, 0.17, 0.56] },
-        { kind: 'ellipsoid', paint: 'cream', at: [0, 0.03, -0.39], size: [0.18, 0.2, 0.1] },
+        { kind: 'ellipsoid', paint: 'cream', at: [0, 0.03, -0.405], size: [0.19, 0.21, 0.06] },
       ],
     },
     neck: {

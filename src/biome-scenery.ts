@@ -1,5 +1,6 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { createPoseBlender } from './animals/animal-behavior'
+import { biomeAnimalStates } from './biome-animal-states'
 import { createAnimal } from './animals/animal-rig'
 import type { AnimalId } from './animals/animal-catalog'
 import { biomeGroundCover } from './assets/geometry/biome-vegetation'
@@ -81,14 +82,19 @@ export function createBiomeScenery(meshes: MeshFactory, initial: ReturnType<type
     }
   })
   // The simulation decides where each animal is and what it is doing; the animal kit poses the body.
-  const body = (id: AnimalId) => ({ animal: createAnimal(meshes, id), poseFor: createPoseBlender(id) })
-  const hares = initial.hares.map(() => body('mountain-hare'))
-  const foxes = initial.foxes.map(() => body('red-fox'))
-  function place({ animal: rig, poseFor }: ReturnType<typeof body>, animal: BiomeFrame['hares'][number], time: number, blend: number) {
+  const createBody = (id: AnimalId) => ({ animal: createAnimal(meshes, id), poseFor: createPoseBlender(id), time: 0 })
+  const hares = initial.hares.map(() => createBody('mountain-hare'))
+  const foxes = initial.foxes.map(() => createBody('red-fox'))
+  function place(body: ReturnType<typeof createBody>, animal: BiomeFrame['hares'][number], time: number, blend: number) {
+    const { animal: rig, poseFor } = body
     const { position, rotation } = rig.root
-    rig.pose(poseFor(animal.behavior, time))
+    const from = { x: position.x, z: position.z }
     position.x += (center.x + animal.x - position.x) * blend
     position.z += (center.z + animal.z - position.z) * blend
+    const elapsed = time - body.time
+    const speed = elapsed > 0 ? Math.hypot(position.x - from.x, position.z - from.z) / elapsed : undefined
+    body.time = time
+    rig.pose(poseFor(biomeAnimalStates[animal.behavior], time, speed))
     position.y = heightAt(position) + navigation.lift({ x: position.x - center.x, z: position.z - center.z })
     const turn = animal.heading - rotation.y
     rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend

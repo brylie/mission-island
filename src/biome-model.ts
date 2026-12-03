@@ -6,8 +6,8 @@ import { codex, type BiomeRecipe } from './biome-recipe.ts'
 import type { Point } from './world.ts'
 type Kind = typeof codex[number]['key']
 interface Patch extends Point { kind: Exclude<Kind, 'hares' | 'foxes'>, angle: number, stock: number }
-type Behavior = 'wandering' | 'seeking' | 'grazing' | 'fleeing' | 'sheltering' | 'patrolling' | 'chasing' | 'watching'
-interface Animal extends Point { heading: number, behavior: Behavior, waypoint: Point, rest: number }
+export type BiomeBehavior = 'wandering' | 'seeking' | 'grazing' | 'fleeing' | 'sheltering' | 'patrolling' | 'chasing' | 'watching'
+interface Animal extends Point { heading: number, behavior: BiomeBehavior, waypoint: Point, rest: number }
 const stepSeconds = 0.1
 const radius = 7.2
 const fullTurn = Math.PI + Math.PI

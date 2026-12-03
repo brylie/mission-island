@@ -150,7 +150,7 @@ Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red sq
 | Setting | What it does in Live |
 | --- | --- |
 | **Walker distance** | Stands a walker that far to the animal's side. At 60 nobody is near. Bring it in to see the animal turn alert, and closer to see it flee. |
-| **Time of day** | Dawn, noon, dusk or night. Day-active animals rest in the dark. |
+| **Time of day** | Dawn, noon, dusk or night. Only day against night matters so far: day-active animals rest in the dark, and dawn and dusk count as day. |
 | **Rain** | Above 70%, most animals take shelter. |
 | **Behaviour seed** | A different run of choices. The same seed and settings always give the same run, so a setup link reproduces it. |
 | **Keep the animal centred** | On, the ground and the walker move past the animal. Off, the animal moves across the stage. |

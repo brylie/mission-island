@@ -2,6 +2,7 @@ import { animalBehaviors, type AnimalId } from './animal-catalog.ts'
 import type { AnimalBehavior, BehaviorState, Condition, Reaction } from '../assets/recipes/animal-motion.ts'
 import { smoothstep } from '../math/smoothstep.ts'
 import { seededRandom } from '../seeded-random.ts'
+import { isNight } from '../weather.ts'
 import type { Point } from '../world.ts'
 import { animalClips, blendPose, clipPose, clipSpeed } from './animal-pose.ts'
 
@@ -28,16 +29,18 @@ export interface AnimalSnapshot {
 
 const stepsPerSecond = 60
 const stepS = 1 / stepsPerSecond
-const dawnHour = 5.5
-const duskHour = 20.5
 const half = 0.5
 const fullTurn = Math.PI + Math.PI
 const wanderTurnShare = 0.6
 const wanderTurnPeriodS = 2.5
 const homePull = 0.85
+// How far a simulation's speed may slow or hurry a travelling clip before the legs look wrong.
+const minPace = 0.5
+const maxPace = 1.6
 
 export const animalBehavior = (id: AnimalId): AnimalBehavior => animalBehaviors[id]
-export const isDaylight = (hour: number) => hour >= dawnHour && hour < duskHour
+// The island has one clock: an animal's day is the weather's day.
+export const isDaylight = (hour: number) => !isNight(hour)
 
 function holds(when: Condition, at: Point, { threat, hour, rain }: AnimalStimuli) {
   const range = threat ? Math.hypot(threat.x - at.x, threat.z - at.z) : Infinity
@@ -90,14 +93,15 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
     const reaction = reactions.find(({ when, from }) => (!from || from.includes(now.state)) && holds(when, now, stimuli))
     if (reaction && reaction.to !== now.state) return enter(reaction.to, reaction.cue)
     const state = states[now.state]
-    const held = reaction !== undefined || (state.holdWhile !== undefined && holds(state.holdWhile, now, stimuli))
+    const held = reaction !== undefined || [state.holdWhile ?? []].flat().some((when) => holds(when, now, stimuli))
     if (!held && now.sinceS >= dwellS) enter(pick(state.next, random()))
   }
   function steer({ movement }: BehaviorState, threat: Point | undefined) {
     const fromHome = Math.hypot(now.x - home.x, now.z - home.z)
     const homeward = Math.atan2(home.x - now.x, home.z - now.z)
     const limit = behavior.turnRadPerS * stepS
-    if (threat && movement !== 'wander') {
+    // Only an animal that is watching or fleeing a walker turns for them. A grazing one keeps its heading.
+    if (threat && (movement === 'face' || movement === 'away')) {
       const toThreat = Math.atan2(threat.x - now.x, threat.z - now.z)
       now.heading = turnToward(now.heading, movement === 'away' ? toThreat + Math.PI : toThreat, limit)
     }
@@ -139,24 +143,33 @@ export function snapshotPose(id: AnimalId, snapshot: AnimalSnapshot, time: numbe
   return blendPose(clipPose(id, states[snapshot.previous].clip, time), target, smoothstep(snapshot.sinceS / blendS))
 }
 
-// Poses an animal whose behaviour is decided elsewhere, such as by a habitat simulation: it remembers
-// the last behaviour it was given and cross-fades from it. An unknown behaviour plays the starting state.
+// Poses an animal whose behaviour is decided elsewhere, such as by a habitat simulation. It remembers the
+// last state it was given and cross-fades from it, holds each state for at least the blend time so a
+// quick change of mind cannot snap, and plays a travelling clip at the pace of the animal's real speed
+// so its feet keep their grip. A state the animal does not have is an error, not a silent fallback.
 export function createPoseBlender(id: AnimalId) {
-  const { states, start } = animalBehavior(id)
+  const { states, start, blendS } = animalBehavior(id)
   let state: string | undefined
   let previous = start
   let changedAt = 0
-  return (behavior: string, time: number) => {
-    const next = behavior in states ? behavior : start
-    if (state === undefined || time < changedAt) {
-      state = previous = next
+  let last = 0
+  let phase = 0
+  return (wanted: string, time: number, speedMps?: number) => {
+    if (!(wanted in states)) throw new Error(`${id} has no "${wanted}" state to pose`)
+    if (state === undefined || time < last) {
+      state = previous = wanted
       changedAt = -Infinity
+      phase = last = time
     }
-    else if (next !== state) {
+    else if (wanted !== state && time - changedAt >= blendS) {
       previous = state
-      state = next
+      state = wanted
       changedAt = time
     }
-    return snapshotPose(id, { state, previous, sinceS: time - changedAt, x: 0, z: 0, heading: 0 }, time)
+    const clipMps = clipSpeed(animalClips(id)[states[state].clip])
+    const pace = speedMps === undefined || clipMps === 0 ? 1 : Math.min(maxPace, Math.max(minPace, speedMps / clipMps))
+    phase += (time - last) * pace
+    last = time
+    return snapshotPose(id, { state, previous, sinceS: time - changedAt, x: 0, z: 0, heading: 0 }, phase)
   }
 }

@@ -3,8 +3,11 @@ import { test } from 'node:test'
 import { animalBehaviors, animalModels } from '../src/animals/animal-catalog.ts'
 import { animalReferences } from '../src/assets/geometry/animal-references.ts'
 import { readReference } from '../src/workbench/reference-link.ts'
+import { biomeAnimalStates } from '../src/biome-animal-states.ts'
+import { animalKitReview } from '../src/assets/recipes/workbench-wildlife-studies.ts'
+import { highwoodPlaces } from '../src/worlds/starter/layout/island-generation.ts'
 import { highwoodHabitatIds } from '../src/worlds/starter/layout/highwood-habitats.ts'
-import { createAnimalRun, snapshotPose } from '../src/animals/animal-behavior.ts'
+import { createAnimalRun, createPoseBlender, snapshotPose } from '../src/animals/animal-behavior.ts'
 import { animalSides, clipPose, clipSpeed, footPosition, sideKey } from '../src/animals/animal-pose.ts'
 
 const ids = Object.keys(animalModels)
@@ -180,6 +183,79 @@ test('every animal has a side-profile and a behaviour photo the reference pane c
       assert.ok(photo, `${id} has no ${pose} photo`)
       assert.ok(readReference(photo.photo)?.commons, `${id} ${pose} photo is not a Commons file page`)
       assert.ok(photo.licence && photo.author && photo.shows)
+    }
+  }
+})
+
+test('every Highwood habitat has a named place where the Workbench can stand an animal', () => {
+  for (const habitat of highwoodHabitatIds) {
+    const place = animalKitReview.habitatPlaces[habitat]
+    assert.ok(highwoodPlaces[place], `${habitat} has no place on the island`)
+    assert.ok(animalKitReview.placeNames[place], `${place} has no name`)
+  }
+})
+
+test('everything the Juniper Hollow simulation says an animal is doing has a kit state to pose it', () => {
+  const doing = { 'mountain-hare': ['wandering', 'seeking', 'grazing', 'fleeing', 'sheltering'], 'red-fox': ['patrolling', 'chasing', 'watching', 'fleeing'] }
+  assert.deepEqual(Object.keys(biomeAnimalStates).sort(), [...new Set(Object.values(doing).flat())].sort())
+  for (const [id, behaviors] of Object.entries(doing)) {
+    const pose = createPoseBlender(id)
+    for (const [i, behavior] of behaviors.entries()) assert.ok(pose(biomeAnimalStates[behavior], i))
+    assert.throws(() => pose('seeking', 9), /no "seeking" state/)
+  }
+  // A hare heading for food hops; it does not glide in its grazing pose.
+  const hop = createPoseBlender('mountain-hare')(biomeAnimalStates.seeking, 0.2)
+  assert.deepEqual(hop, clipPose('mountain-hare', 'hop', 0.2))
+})
+
+test('a simulated animal that changes its mind twice within a blend does not snap', () => {
+  const frame = 1 / 60
+  for (const [id, a, b, c] of [['mountain-hare', 'grazing', 'fleeing', 'sheltering'], ['red-fox', 'patrolling', 'fleeing', 'watching']]) {
+    const { blendS } = animalBehaviors[id]
+    const hasty = createPoseBlender(id), steady = createPoseBlender(id)
+    const secondChange = 66, firstChange = 60
+    const held = firstChange + Math.floor(blendS / frame) - 1
+    for (let i = 0; i <= held; i++) {
+      const first = i < firstChange ? a : b
+      // The hasty one is told to change again a tenth of a second in. It finishes the first change before starting the second.
+      assert.deepEqual(hasty(i < secondChange ? first : c, i * frame), steady(first, i * frame), `${id} cut a blend short at frame ${i}`)
+    }
+    for (let i = held + 1; i < held + 120; i++) hasty(c, i * frame)
+    assert.deepEqual(hasty(c, 9), createPoseBlender(id)(c, 9))
+  }
+})
+
+test('a simulated animal steps at the pace of its real speed', () => {
+  const sprint = animalBehaviors['mountain-hare'].clips.sprint
+  const cycles = (speed) => {
+    const pose = createPoseBlender('mountain-hare')
+    let last
+    for (let i = 0; i <= 60; i++) last = pose('fleeing', i / 60, speed)
+    return last
+  }
+  const natural = sprint.gait.stepM / (sprint.gait.duty * sprint.cycleS)
+  assert.deepEqual(cycles(natural), cycles(undefined))
+  assert.notDeepEqual(cycles(natural * 1.3), cycles(natural))
+})
+
+test('no steady mix of walker, hour and rain makes an animal trade states back and forth', () => {
+  const longestCalmS = 300
+  for (const id of ids) {
+    for (const range of [3, 9, 13, 19, 28, 39, 80]) {
+      for (const hour of [12, 23]) {
+        for (const rain of [0, 1]) {
+          const run = createAnimalRun(id, 5)
+          let changes = 0
+          let state = run.at(0, { hour, rain }).state
+          for (let t = 0; t < longestCalmS; t += 0.1) {
+            const now = run.at(t, { hour, rain, threat: { x: range, z: 0 } })
+            if (now.state !== state) changes++
+            state = now.state
+          }
+          // The shortest state lasts a second or more, so one change a second would already be chatter.
+          assert.ok(changes < longestCalmS / 2, `${id} changed state ${changes} times with a walker ${range} m off, hour ${hour}, rain ${rain}`)
+        }
+      }
     }
   }
 })

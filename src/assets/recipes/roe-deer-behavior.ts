@@ -54,12 +54,12 @@ export const roeDeerBehavior = {
     // Hind pair then fore pair, half a cycle apart. The body sinks onto each pair and rises between them.
     bound: {
       cycleS: 0.36,
-      root: { lift: [-0.075, 0.06, 0.5, 2], pitch: [-0.02, 0.05, 0.2] },
+      root: { lift: [-0.075, 0.06, 0.5, 2], pitch: [-0.02, 0.1, 0.2] },
       gait: { stepM: 0.4, duty: 0.25, liftM: 0.2 },
       legs: { fore: { phaseTurns: 0.5, sidePhaseTurns: 0.04 }, hind: { phaseTurns: 0, sidePhaseTurns: 0.04 } },
       joints: {
-        neck: { x: [0.05, 0.1, 0.5] },
-        head: { x: [0.1, 0.05, 0.6] },
+        neck: { x: [0.32, 0.12, 0.5] },
+        head: { x: [-0.15, 0.05, 0.6] },
         ear: { z: [-0.5], y: [-0.4] },
         tail: { x: [1] },
       },
@@ -82,7 +82,7 @@ export const roeDeerBehavior = {
     grazing: { label: 'Grazing', clip: 'graze', movement: 'still', dwellS: [7, 16], next: { walking: 3, watching: 2, resting: 1 } },
     walking: { label: 'Walking', clip: 'walk', movement: 'wander', dwellS: [4, 9], next: { grazing: 3, watching: 1 } },
     watching: { label: 'Watching', clip: 'watch', movement: 'still', dwellS: [3, 6], next: { grazing: 3, walking: 1 } },
-    resting: { label: 'Bedded down', clip: 'bedded', movement: 'still', dwellS: [18, 36], next: { watching: 1 }, holdWhile: { daylight: false } },
+    resting: { label: 'Bedded down', clip: 'bedded', movement: 'still', dwellS: [18, 36], next: { watching: 1 }, holdWhile: [{ daylight: false }, { rainAbove: 0.7 }] },
     alert: { label: 'Alert', clip: 'alert', movement: 'face', dwellS: [3, 5], next: { watching: 1 }, holdWhile: { threatWithinM: 40 } },
     fleeing: { label: 'Bounding away', clip: 'bound', movement: 'away', dwellS: [1.5, 2.5], next: { alert: 1 }, holdWhile: { threatWithinM: 30 } },
   },
