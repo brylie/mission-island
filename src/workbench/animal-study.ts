@@ -2,6 +2,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { animalModels, type AnimalId } from '../animals/animal-catalog'
 import { animalReferences } from '../assets/geometry/animal-references'
 import { animalKitReview } from '../assets/recipes/workbench-wildlife-studies'
+import type { AnimalClip } from '../assets/recipes/animal-motion'
 import { animalBehavior, createAnimalRun, isDaylight, snapshotPose, type AnimalSnapshot, type AnimalStimuli } from '../animals/animal-behavior'
 import { clipPose } from '../animals/animal-pose'
 import { createAnimal } from '../animals/animal-rig'
@@ -57,7 +58,10 @@ function createGroundMarks(meshes: MeshFactory, parent: TransformNode, bodyLengt
 
 function animalStudy(id: AnimalId): Entry {
   const model = animalModels[id]
-  const { states } = animalBehavior(id)
+  const { states, clips } = animalBehavior(id)
+  const clipList: readonly AnimalClip[] = Object.values(clips)
+  // Room above the standing animal for its highest clip, so a bird in flight stays in the frame.
+  const flightM = Math.max(0, ...clipList.map((clip) => clip.root?.lift?.[0] ?? 0))
   const stateNames: Record<string, string> = Object.fromEntries(Object.entries(states).map(([key, { label }]) => [key, label]))
   return {
     id: subjectIds[id] ?? id,
@@ -67,6 +71,7 @@ function animalStudy(id: AnimalId): Entry {
     description: `${model.size}. Most active: ${animalBehavior(id).active.toLowerCase()}. Scrub one behaviour to check the model and its footfalls, or choose Live and move the walker, the hour and the rain to watch it change its mind.`,
     readout: 'Behaviour',
     duration: durationS,
+    headroom: flightM,
     fieldSite: () => {
       const place = habitatPlaces[animalBehavior(id).habitats[0]] as keyof typeof highwoodPlaces
       const at = highwoodPlaces[place]
