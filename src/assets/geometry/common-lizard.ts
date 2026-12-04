@@ -2,7 +2,7 @@
 // A mirrored joint is authored for the animal's right side (+x) and built on both.
 export const commonLizardModel = {
   name: 'Common lizard',
-  size: '0.13 m long, more than half of it tail',
+  size: '0.14 m long, more than half of it tail',
   lengthM: 0.15,
   segments: 8,
   paint: { brown: '#6f5d3e', stripe: '#3c3122', fleck: '#8f7f58', belly: '#c79f55', dark: '#1f1a14' },
