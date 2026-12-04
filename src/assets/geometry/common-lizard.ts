@@ -3,7 +3,7 @@
 export const commonLizardModel = {
   name: 'Common lizard',
   size: '0.13 m long, more than half of it tail',
-  lengthM: 0.14,
+  lengthM: 0.15,
   segments: 8,
   paint: { brown: '#6f5d3e', stripe: '#3c3122', fleck: '#8f7f58', belly: '#c79f55', dark: '#1f1a14' },
   joints: {
@@ -41,12 +41,12 @@ export const commonLizardModel = {
     tailMid: {
       parent: 'tailBase',
       pivot: [0, 0, -0.024],
-      shapes: [{ kind: 'ellipsoid', paint: 'brown', at: [0, 0, -0.012], size: [0.008, 0.007, 0.032] }],
+      shapes: [{ kind: 'ellipsoid', paint: 'brown', at: [0, 0, -0.014], size: [0.008, 0.007, 0.036] }],
     },
     tailTip: {
       parent: 'tailMid',
-      pivot: [0, 0, -0.024],
-      shapes: [{ kind: 'cone', paint: 'brown', at: [0, 0, -0.013], top: 0.005, bottom: 0.001, height: 0.03, sides: 5, tilt: [1.57, 0, 0] }],
+      pivot: [0, 0, -0.028],
+      shapes: [{ kind: 'cone', paint: 'brown', at: [0, 0, -0.018], top: 0.005, bottom: 0.001, height: 0.04, sides: 5, tilt: [1.57, 0, 0] }],
     },
     // The leg is longer than the hip is high, so it stays bent. A real lizard's legs stand out to the sides; the kit's bend only fore and aft.
     foreUpper: {

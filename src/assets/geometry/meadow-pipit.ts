@@ -5,7 +5,7 @@ export const meadowPipitModel = {
   size: '0.145 m long',
   lengthM: 0.17,
   segments: 8,
-  paint: { back: '#7a6a48', streak: '#40362a', buff: '#ddd2ae', wing: '#695a40', pale: '#cfc29a', bill: '#6a5642', leg: '#8f7866' },
+  paint: { back: '#84744e', streak: '#40362a', buff: '#ddd2ae', wing: '#695a40', pale: '#cfc29a', bill: '#6a5642', leg: '#b98c70' },
   joints: {
     // Slimmer and longer than a tit, carried level on longish legs.
     body: {
@@ -42,9 +42,6 @@ export const meadowPipitModel = {
       mirrored: true,
       shapes: [
         { kind: 'ellipsoid', paint: 'wing', at: [0.034, 0, -0.01], size: [0.068, 0.007, 0.028] },
-        // Two pale bars across the folded wing.
-        { kind: 'ellipsoid', paint: 'pale', at: [0.022, 0.002, -0.012], size: [0.005, 0.005, 0.02] },
-        { kind: 'ellipsoid', paint: 'pale', at: [0.036, 0.002, -0.012], size: [0.005, 0.005, 0.02] },
         { kind: 'fan', paint: 'wing', points: [[0, 0, 0.004], [0.04, 0.002, 0.006], [0.07, 0, -0.004], [0.072, -0.001, -0.015], [0.042, -0.002, -0.026], [0, -0.002, -0.026]] },
       ],
     },

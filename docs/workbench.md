@@ -162,7 +162,7 @@ The observations line reads, in order: the behaviour and how long it has lasted,
 
 **Show side-profile photo** and **Show behaviour photo** open a licensed Wikimedia Commons photograph in the [reference pane](#compare-an-asset-with-a-reference-photo). Choose **Side** and compare proportions first: leg length against body depth, where the leg joints sit, and how the neck and tail are carried. The photos, with licence and author, are in `src/assets/geometry/animal-references.ts`.
 
-**On island** stands the animal at a named Highwood place in its most typical habitat, to judge its size and colour among real trees. It stands on a flat patch there and does not follow the ground. **Crew for scale** adds a crew member in the studio.
+**On island** stands the animal at a Highwood spot that the island's habitat model counts as its most typical habitat (heath for the lizard and pipit, wet ground for the otter and frog), to judge its size and colour among real trees. It stands on a flat patch there and does not follow the ground. **Crew for scale** adds a crew member in the studio.
 
 Scrubbing backward in Live replays the run from the start with the current settings, so a paused frame is always reproducible. To add an animal, follow [the kit's steps](craft/animal-kit.md#add-an-animal).
 

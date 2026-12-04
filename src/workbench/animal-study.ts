@@ -8,7 +8,6 @@ import { clipPose } from '../animals/animal-pose'
 import { createAnimal } from '../animals/animal-rig'
 import type { MeshFactory } from '../island-meshes'
 import { groundHeight } from '../terrain'
-import { highwoodPlaces } from '../worlds/starter/layout/island-generation'
 import { fitCrop } from './reference-crop'
 import { withReference } from './reference-link'
 import { control, range, type Entry, type Values } from './subject'
@@ -16,7 +15,7 @@ import { control, range, type Entry, type Values } from './subject'
 // One Workbench subject per animal in the kit: scrub a single behaviour, or let the animal decide
 // while a walker, the hour and the rain change around it (docs/workbench.md#model-and-animate-animals).
 
-const { durationS, angle, cameraBodyLengths, subjectIds, habitatPlaces, placeNames, walker, hours, rainPercent, maxSeed, marks, joint } = animalKitReview
+const { durationS, angle, cameraBodyLengths, subjectIds, habitatSites, walker, hours, rainPercent, maxSeed, marks, joint } = animalKitReview
 const half = 0.5
 const percent = 100
 const live = 'live'
@@ -73,9 +72,8 @@ function animalStudy(id: AnimalId): Entry {
     duration: durationS,
     headroom: flightM,
     fieldSite: () => {
-      const place = habitatPlaces[animalBehavior(id).habitats[0]] as keyof typeof highwoodPlaces
-      const at = highwoodPlaces[place]
-      return { name: placeNames[place], offset: { ...at, y: groundHeight(at) } }
+      const { name, ...at } = habitatSites[animalBehavior(id).habitats[0]]
+      return { name, offset: { ...at, y: groundHeight(at) } }
     },
     angle,
     cameraRadius: model.lengthM * cameraBodyLengths,

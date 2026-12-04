@@ -23,9 +23,18 @@ export const animalKitReview = {
   hours: { dawn: 6.5, noon: 12, dusk: 17.5, night: 23 },
   rainPercent: { value: 0, min: 0, max: 100, step: 5 },
   maxSeed: 9999,
-  // Where on Highwood each habitat's animals are shown at player scale: a place name from the island layout.
-  habitatPlaces: { pinewood: 'pineDraw', edge: 'birchFlats', birch: 'birchFlats', heath: 'fallowRidge', ridge: 'fallowRidge', bracken: 'bracken', wet: 'creekHead', shore: 'westCove' } as Readonly<Record<string, string>>,
-  placeNames: { pineDraw: 'Pine Draw', birchFlats: 'Birch Flats', fallowRidge: 'Fallow Ridge', bracken: 'the bracken slope', creekHead: 'the head of Alder Creek', westCove: 'West Cove' } as Readonly<Record<string, string>>,
+  // Where on Highwood each habitat's animals are shown at player scale: a gently sloping spot of dry land, clear of
+  // the roads, where the island's habitat model (highwood-habitat.ts) gives that habitat the strongest claim. A test holds each one to it.
+  habitatSites: {
+    pinewood: { x: -219, z: 457, name: 'Pine Draw' },
+    edge: { x: -275, z: 345, name: 'a gap in the wood by Alder Creek' },
+    birch: { x: -435, z: 306, name: 'Birch Flats' },
+    heath: { x: -185, z: 380, name: 'the heath on Fallow Ridge' },
+    ridge: { x: -145, z: 270, name: 'the ridge below Cairn Summit' },
+    bracken: { x: -255, z: 330, name: 'the bracken slope above Alder Creek' },
+    wet: { x: -340, z: 260, name: 'the wet woodland above West Cove' },
+    shore: { x: -338, z: 222, name: 'West Cove' },
+  } as Readonly<Record<string, { x: number, z: number, name: string }>>,
   // Ground marks that slide under a travelling animal, so a sliding foot shows.
   marks: { perSide: 7, spacingBodyLengths: 0.45, sizeBodyLengths: 0.07, thicknessM: 0.004, color: '#55695f' },
   joint: { sizeBodyLengths: 0.035, color: '#f2c14e' },

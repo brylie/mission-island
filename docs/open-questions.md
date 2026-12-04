@@ -1,6 +1,6 @@
 # Open questions
 
-**Status: index. Last tended 2026-12-03.**
+**Status: index. Last tended 2026-12-04.**
 
 One list of everything we know we don't know: research to do, sources to find, and things learned but not built. Each line links to the page or issue that owns it. Close a line by doing the work and removing it.
 

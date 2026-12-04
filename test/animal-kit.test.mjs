@@ -5,7 +5,9 @@ import { animalReferences } from '../src/assets/geometry/animal-references.ts'
 import { readReference } from '../src/workbench/reference-link.ts'
 import { biomeAnimalStates } from '../src/biome-animal-states.ts'
 import { animalKitReview } from '../src/assets/recipes/workbench-wildlife-studies.ts'
-import { highwoodPlaces } from '../src/worlds/starter/layout/island-generation.ts'
+import { dominantHabitat, highwoodHabitatAt } from '../src/worlds/starter/highwood-habitat.ts'
+import { groundHeight } from '../src/terrain.ts'
+import { clearOfEarthworks } from '../src/worlds/starter/highwood-clearings.ts'
 import { highwoodHabitatIds } from '../src/worlds/starter/layout/highwood-habitats.ts'
 import { createAnimalRun, createPoseBlender, createSpeedMeter, snapshotPose } from '../src/animals/animal-behavior.ts'
 import { animalSides, clipPose, clipSpeed, footPosition, sideKey } from '../src/animals/animal-pose.ts'
@@ -204,11 +206,13 @@ test('every animal has a side-profile and a behaviour photo the reference pane c
   }
 })
 
-test('every Highwood habitat has a named place where the Workbench can stand an animal', () => {
+test('the Workbench stands each habitat\'s animals on dry land, off the roads, that the island counts as that habitat', () => {
   for (const habitat of highwoodHabitatIds) {
-    const place = animalKitReview.habitatPlaces[habitat]
-    assert.ok(highwoodPlaces[place], `${habitat} has no place on the island`)
-    assert.ok(animalKitReview.placeNames[place], `${place} has no name`)
+    const site = animalKitReview.habitatSites[habitat]
+    assert.ok(site?.name, `${habitat} has no named site on the island`)
+    assert.equal(dominantHabitat(highwoodHabitatAt(site)), habitat, `${site.name} is not ${habitat}`)
+    assert.ok(groundHeight(site) > 0, `${site.name} is under water`)
+    assert.ok(clearOfEarthworks(site), `${site.name} is on a road`)
   }
 })
 
