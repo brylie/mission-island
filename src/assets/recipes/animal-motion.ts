@@ -28,7 +28,8 @@ export interface Condition {
   threatBeyondM?: number
   daylight?: boolean
   rainAbove?: number
-  // For animals that need the dry, or that only come out in the wet.
+  // For animals that need the dry, or that only come out in the wet. It holds at the figure itself, where
+  // rainAbove does not, so the two with one figure leave no gap between them.
   rainBelow?: number
 }
 

@@ -336,6 +336,11 @@ test('an animal at rest that cannot or need not move sits tight when a walker co
     assert.equal(run.at(2, { ...noon, threat: { x: alert.when.threatWithinM - 0.5, z: 0 } }).state, alert.to)
     const rest = reactions.find((rule) => habit(rule) && rule.when.daylight === false).to
     assert.equal(run.at(4, { ...night, threat: { x: flee.when.threatWithinM - 0.5, z: 0 } }).state, rest)
+    // At the very rain figure that sends it to rest when passed, it is still warm enough to get away.
+    const wet = reactions.find((rule) => habit(rule) && rule.when.rainAbove !== undefined).when.rainAbove
+    const damp = createAnimalRun(id, 1), seen = new Set()
+    for (let time = 0; time < 8; time += 0.25) seen.add(damp.at(time, { hour: 12, rain: wet, threat: { x: flee.when.threatWithinM - 0.5, z: 0 } }).state)
+    assert.ok(seen.has(flee.to), `${id} ignores a walker at ${wet} rain`)
   }
 })
 
