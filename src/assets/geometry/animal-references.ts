@@ -47,4 +47,16 @@ export const animalReferences: Readonly<Record<string, readonly AnimalReference[
     { pose: 'profile', photo: `${commons}Lophophanes_cristatus_Luc_Viatour_2.jpg`, licence: 'CC BY-SA 3.0', author: 'Luc Viatour', shows: 'Perched on a branch in side view: upright speckled crest, black bib and collar, buff flanks, tail length against the body.' },
     { pose: 'behaviour', photo: `${commons}Lophophanes_cristatus_-Aviemore,_Scotland-8_(2).jpg`, licence: 'CC BY 2.0', author: 'Mark Medcalf', shows: 'A Scottish bird clinging to the side of a lichen-covered stump: the grip, and the black line bridling the white face. The model cannot cling yet.' },
   ],
+  'otter': [
+    { pose: 'profile', photo: `${commons}Skating_Otter_(5299919640).jpg`, licence: 'CC BY 2.0', author: 'Peter Trimming', shows: 'Running across ice in full side view: long low body, short legs, flat broad head carried low, thick tail tapering to a point and about half the body length, pale throat. A captive animal, stretched out in a run rather than standing.' },
+    { pose: 'behaviour', photo: `${commons}Bolder_Otter_-_geograph.org.uk_-_3107151.jpg`, licence: 'CC BY-SA 2.0', author: 'Peter Trimming', shows: 'Standing upright on its hind legs in grass, in side view: straight column of neck and body, forepaws held at the chest, pale throat and chest against the brown back, small ears. A captive animal.' },
+  ],
+  'common-lizard': [
+    { pose: 'profile', photo: `${commons}Zootoca_vivipara_Madfall.jpg`, licence: 'CC BY-SA 4.0', author: 'Alun Williams333', shows: 'Lying along a wooden rail in exact side view: tail longer than head and body together, short legs held out from the body, small pointed head, dark flank band with pale flecks.' },
+    { pose: 'behaviour', photo: `${commons}Common_lizard_(Zootoca_vivipara).jpg`, licence: 'CC BY-SA 4.0', author: 'Charles J. Sharp', shows: 'Basking on a stone, seen from above: body flattened and widened to catch the sun, legs splayed with long toes, dark stripe down the spine, pale-edged dark band along each side, tail curved.' },
+  ],
+  'meadow-pipit': [
+    { pose: 'profile', photo: `${commons}Meadow_pipit_(Anthus_pratensis)_Oppdal.jpg`, licence: 'CC BY-SA 4.0', author: 'Charles J. Sharp', shows: 'Perched on a post in side view: slim body, thin bill, streaked back, dark streaks on a pale breast and flanks, pinkish legs, very long hind claw, tail length against the body. Perched, not on the ground.' },
+    { pose: 'behaviour', photo: `${commons}Meadow_pipit_(Anthus_pratensis_pratensis)_Marken.jpg`, licence: 'CC BY-SA 4.0', author: 'Charles J. Sharp', shows: 'On wet ground among low plants in side view: level body carried on long legs with the head up, orange-pink legs, streaked breast, pale eye-ring. Standing, not in mid-stride.' },
+  ],
 }

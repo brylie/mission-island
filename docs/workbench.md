@@ -140,7 +140,7 @@ Open **Ecology → Plants → Highwood species** to review the procedural trees,
 
 ## Model and animate animals
 
-Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red squirrel**, **Mountain hare**, **Red fox**, **Pine marten**, **Common frog** or **Crested tit**. Each is built by the [animal kit](craft/animal-kit.md) from a model file and a behaviour file, and its [field guide entry](field-guide/highwood-animals.md) says what the real animal does. The hare and fox are the same bodies that live in Juniper Hollow.
+Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red squirrel**, **Mountain hare**, **Red fox**, **Pine marten**, **Common frog**, **Crested tit**, **Otter**, **Common lizard** or **Meadow pipit**. Each is built by the [animal kit](craft/animal-kit.md) from a model file and a behaviour file, and its [field guide entry](field-guide/highwood-animals.md) says what the real animal does. The hare and fox are the same bodies that live in Juniper Hollow.
 
 **Behaviour** chooses what the study plays:
 
@@ -151,8 +151,8 @@ Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red sq
 | Setting | What it does in Live |
 | --- | --- |
 | **Walker distance** | Stands a walker that far to the animal's side. At 60 nobody is near. Bring it in to see the animal turn alert, and closer to see it flee. |
-| **Time of day** | Dawn, noon, dusk or night. Only day against night matters so far, and dawn and dusk count as day. Day-active animals rest in the dark. The pine marten and the common frog are the other way round: choose **Night** to see them up and about, or raise the rain to bring the frog out by day. |
-| **Rain** | Above 70%, most animals take shelter. |
+| **Time of day** | Dawn, noon, dusk or night. Only day against night matters so far, and dawn and dusk count as day. Day-active animals rest in the dark. The pine marten, the otter and the common frog are the other way round: choose **Night** to see them up and about, or raise the rain to bring the frog out by day. |
+| **Rain** | Above 70%, most animals take shelter. The common lizard hides above 30%, and the otter takes no notice of rain at all. |
 | **Behaviour seed** | A different run of choices. The same seed and settings always give the same run, so a setup link reproduces it. |
 | **Keep the animal centred** | On, the ground and the walker move past the animal. Off, the animal moves across the stage. |
 

@@ -59,9 +59,9 @@ Gaits differ only in timing:
 
 | Gait | Timing | Used by |
 | --- | --- | --- |
-| Walk | Four evenly spaced footfalls, each foot down for more than half the cycle. | Roe deer, fox nosing about, marten nosing along a scent, frog crawling, capercaillie (two legs) |
-| Trot | Diagonal pairs together, half a cycle apart. | Fox |
-| Bound | Hind pair, then fore pair, each down for a quarter of the cycle, with the body sinking onto each pair. | Deer fleeing, hare, squirrel, marten loping, frog hopping |
+| Walk | Four evenly spaced footfalls, each foot down for more than half the cycle. | Roe deer, fox nosing about, marten nosing along a scent, otter, frog crawling, capercaillie and meadow pipit (two legs) |
+| Trot | Diagonal pairs together, half a cycle apart. | Fox, common lizard |
+| Bound | Hind pair, then fore pair, each down for a quarter of the cycle, with the body sinking onto each pair. | Deer fleeing, hare, squirrel, marten loping, otter bounding, frog hopping |
 | Two-footed hop | Both feet land together, down for about a third of the cycle. | Crested tit |
 
 A clip with no planted legs poses the legs with waves instead. That is how an animal lies down, or tucks its feet to fly.
@@ -112,7 +112,7 @@ When the state changes, the pose cross-fades from the old clip to the new one ov
 - **Ground only.** The pine marten cannot climb and the crested tit cannot perch on a branch or cling to a trunk, though the real marten is a great climber and the real tit feeds on trunks and branches. Animals need a way to stand on something other than the ground before those two can be placed in a wood.
 - **A flat leap.** In a bound all four feet are off the ground for part of each cycle, but the body rises only a little, so the frog's long leap and the marten's arched bound are flatter than life. The fore and hind pairs land exactly half a cycle apart, so the bound reads the same forwards and backwards.
 - **Rigid feet.** A foot is part of the lower leg. The capercaillie's toes tip up as the leg swings, and the hare sits on its toes instead of on its long hind feet. A foot joint that levels in stance is the next addition to the rig.
-- **Slower than the player.** The fastest clips travel at 4.4 m/s (deer), 4 (crested tit, flying), 2.9 (fox), 2.8 (hare), 1.8 (pine marten), 1.75 (squirrel) and 0.5 (frog), and a crew member walks at 8 m/s. Only the capercaillie's flush, at 9 m/s, is faster. Every animal but the capercaillie can be walked down. Before animals are placed on Highwood, either the flee clips need longer strides or fleeing animals need cover to vanish into.
+- **Slower than the player.** The fastest clips travel at 5 m/s (meadow pipit, flying), 4.4 (deer), 4 (crested tit, flying), 2.9 (fox), 2.8 (hare), 2.5 (otter), 1.8 (pine marten), 1.75 (squirrel), 0.5 (frog) and 0.44 (common lizard), and a crew member walks at 8 m/s. Only the capercaillie's flush, at 9 m/s, is faster. Every animal but the capercaillie can be walked down. Before animals are placed on Highwood, either the flee clips need longer strides or fleeing animals need cover to vanish into.
 - **No habituation.** A walker who stands still inside the alert distance keeps an animal alert for ever.
 - **No spine.** The body is rigid, so a bounding deer or a running fox does not flex its back.
 - **One walker.** Reactions read the nearest threat only, and every animal treats a person the same way.

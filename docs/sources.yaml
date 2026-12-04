@@ -2597,3 +2597,416 @@
       quote: "Breeding usually begins in late March"
       quote-match: exact (2026-12-03)
       used-in: field-guide/highwood-animals.md#crested-tit
+- id: woodtrust-otter
+  title: "Otter"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/mammals/otter
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "An otter has thick brown fur, a long slender body, a thick tail and short legs."
+      quote: "Thick brown fur covers a long slender body, a thick tail and short legs."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It has a broad nose and small ears."
+      quote: "They have a broad nose and small ears"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Its muscular tail and webbed feet make it a strong swimmer."
+      quote: "The long muscular tail and webbed feet make otters strong swimmers"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "The Woodland Trust gives 94 to 155 cm from nose to tail, longer than the Mammal Society's figures."
+      quote: "measure 94cm-155cm from nose to tail"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It lives on rivers, canals, lakes, wetlands and coasts."
+      quote: "Habitat: rivers, canals, lakes, wetlands, coastlines"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It eats mostly fish such as trout, carp and eels."
+      quote: "Otters are carnivores that feed mostly on fish like trout, carp and eels."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It sometimes looks for food on land."
+      quote: "Sometimes they will look for food on land"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Its nest is called a holt and is made in a hole in a riverbank, among tree roots, in a thicket or among rocks."
+      quote: "Nests known as holts are usually made in natural cavities in riverbanks, tree roots, shrubby thickets or rocky crevices."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Besides its holt it rests in several places in overgrown vegetation."
+      quote: "otters use a number of resting places in areas of overgrown vegetation as well as their holt"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It is most active at night, and dawn and dusk are good times to look for it."
+      quote: "As otters are most active at night, dawn and dusk are good times to look out for them."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Its droppings, called spraints, smell sweet and musky."
+      quote: "They smell sweet and musky, like jasmine tea or laurel flowers."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Spraints are left on rocks and logs by the water as messages to other otters."
+      quote: "Left on rocks and logs close to the water, they are a method of communication with other otters."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Its tracks are 40 to 80 mm across with five toes."
+      quote: "Around 40-80mm across, they have five toes"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It has no natural predators in the UK."
+      quote: "The otter has no natural predators in the UK"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Cubs first leave the holt at about 10 weeks old."
+      quote: "After about 10 weeks she takes them out of the holt for the first time"
+      used-in: field-guide/highwood-animals.md#otter
+
+- id: mammalsoc-otter
+  title: "Otter"
+  publisher: Mammal Society
+  url: https://mammal.org.uk/british-mammals/otter
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement, as for mammalsoc-pine-marten; a person should confirm.
+  supports:
+    - claim: "Its body is 60 to 80 cm long, with a tail of 32 to 56 cm."
+      quote: "Otters have a body length of 60 - 80 cm, a tail length of 32 - 56 cm, and weigh 6 - 8 kg."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It has thick grey-brown fur with a pale chest, belly and throat."
+      quote: "They have thick grey-brown fur but a pale chest, belly, and throat."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It is the only otter species in the British Isles."
+      quote: "the only species of otter in the British Isles"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "A holt is an otter's den, a hole in the ground used for sleeping or resting."
+      quote: "Holt: an otter's den - a hole in the ground used for sleeping or resting."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Spraints are otter droppings, used to mark territories."
+      quote: "Spraints: otter droppings, which are used to mark territories."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Otters on fresh water are largely nocturnal."
+      quote: "Otters living in freshwater habitats are largely nocturnal"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Otters on the coast hunt in the sea by day."
+      quote: "Otters living near the coast will hunt in the sea by day"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It needs clean fresh water, enough food and quiet cover to rest in."
+      quote: "clean fresh water with enough food and secluded areas of vegetation"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It is mainly solitary."
+      quote: "Otters are mainly solitary animals"
+      used-in: field-guide/highwood-animals.md#otter
+
+- id: swt-otter
+  title: "Otter"
+  publisher: Scottish Wildlife Trust
+  url: https://scottishwildlifetrust.org.uk/species/otter/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: Scotland
+  note: Tier is an agent's judgement (one of the Wildlife Trusts); a person should confirm. Gives the length as 90 cm plus a 45 cm tail, longer than the Mammal Society's figures.
+  supports:
+    - claim: "An otter is told from a mink by its much larger size, paler grey-brown fur, broader snout and broad pale chest and throat."
+      quote: "much larger size, more powerful body, paler grey-brown fur, broader snout and broader, pale chest and throat"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It can close its ears and nose under water."
+      quote: "can close their ears and nose when underwater"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It eats mainly fish, waterbirds, amphibians and crustaceans."
+      quote: "feeding mainly on fish, waterbirds, amphibians and crustaceans"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Its signs are easier to find than the animal."
+      quote: "Seeing the signs of otters is far easier than seeing the animals themselves."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It leaves spraints in prominent places such as fallen trees."
+      quote: "Otters leave spraints in prominent places, such as fallen trees, weirs and bridges"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Spraints contain visible fish bones."
+      quote: "They contain visible fish bones"
+      used-in: field-guide/highwood-animals.md#otter
+
+- id: woodtrust-common-lizard
+  title: "Common lizard"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/reptiles-and-amphibians/common-lizard
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "A common lizard is usually brown with a pattern of stripes or spots."
+      quote: "the common lizard is usually brown with a pattern of stripes or spots"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It is 10 to 15 cm long."
+      quote: "measures around 10-15cm in length"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Its tail is more than half its length."
+      quote: "Its tail makes up over half of its length."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It has scaly skin and a small, pointed head."
+      quote: "It has scaly skin, a small, pointed head"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Males have yellow or orange speckled bellies; females have paler, plain ones."
+      quote: "Males have bright yellow or orange-speckled bellies whereas females have paler, plain undersides."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It lives in open woodland, heathland and moorland."
+      quote: "Habitat: open woodland, heathland, moorland and sometimes gardens"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It hunts by day, after warming up by basking in the sun."
+      quote: "It hunts by day using sight and scent, warming its body first by basking in the sun."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "A reptile cannot heat its own body and relies on the sun's warmth to stay active."
+      quote: "rely on the warmth of the sun to remain active"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It hibernates from October to March under rocks and fallen logs."
+      quote: "Between October and March they hibernate beneath rocks and fallen logs"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It eats small invertebrates such as flies, spiders and snails."
+      quote: "The common lizard feeds on small invertebrates such as flies, spiders and even snails."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Birds of prey, crows, foxes and cats prey on it."
+      quote: "Predators: birds of prey, crows and other large birds, foxes and domestic cats"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Viviparous means bearing live young that developed inside the mother instead of in laid eggs."
+      quote: "which have developed inside the body of their mother, rather than in laid eggs"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Up to 10 young develop inside the female."
+      quote: "up to 10 young develop inside the female"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It can shed its tail, which keeps moving and distracts a predator."
+      quote: "this lizard can shed its tail, which will continue to move as a distraction"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "The rustle of a lizard darting for cover is often the first sign of one."
+      quote: "The rustling movement of a lizard darting for cover is often the first sign"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It keeps to the same basking spots."
+      quote: "lizards stick to the same basking spots"
+      used-in: field-guide/highwood-animals.md#common-lizard
+
+- id: froglife-common-lizard
+  title: "Common Lizard"
+  publisher: Froglife
+  url: https://www.froglife.org/info-advice/amphibians-and-reptiles/common-lizard/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement, as for froglife-common-frog; a person should confirm. Gives hibernation as November to March, where the Woodland Trust says October to March.
+  supports:
+    - claim: "Adults are up to 15 cm long with the tail."
+      quote: "Adults up to 15 cm in length (including tail)."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It has a pattern of spots or stripes down the back."
+      quote: "Pattern of spots and/or stripes down the back."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It lives on the ground but may climb."
+      quote: "Essentially a ground-dweller but may be seen climbing."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It favours open sunny places near dense cover."
+      quote: "Favours open sunny places and dry, exposed locations near to dense cover."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It has scaly skin and moves away very quickly when disturbed."
+      quote: "Lizards have scaly, rather than smooth, skin and move away very quickly when disturbed."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It can drop its tail if a predator catches it."
+      quote: "Can drop its tail if caught by a predator."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "A female bears up to 11 live young around July or August."
+      quote: "to up to 11 live young around July/August"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It hibernates, often in groups, among rocks or dead wood."
+      quote: "hibernate, often in groups, amongst rocks or dead wood generally between November and March"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It may come out to feed in mild spells in winter."
+      quote: "They may take advantage of milder patches of weather to come out and forage."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Adults come out of hibernation in early spring."
+      quote: "Adult lizards emerge from their hibernation sites in early spring."
+      used-in: field-guide/highwood-animals.md#common-lizard
+
+- id: arc-common-lizard
+  title: "Common lizard"
+  publisher: Amphibian and Reptile Conservation
+  url: https://www.arc-trust.org/common-lizard
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement (national amphibian and reptile charity); a person should confirm.
+  supports:
+    - claim: "It is most often seen on commons, heaths, moorland, dry stone walls, embankments and sea cliffs."
+      quote: "commons, heaths, moorland, dry stone walls, embankments and sea cliffs"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "A typical adult is about 15 cm from nose to tail."
+      quote: "Typical adult size is approximately 15cm (nose to tail)."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It keeps its eggs inside its body instead of laying shelled eggs."
+      quote: "incubates its eggs internally without laying shelled eggs"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It eats mostly spiders and insects."
+      quote: "Common lizards feed predominantly on spiders and insects."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It is the only reptile native to Ireland."
+      quote: "It is the only species of reptile native to Ireland."
+      used-in: field-guide/highwood-animals.md#common-lizard
+
+- id: swt-common-lizard
+  title: "Common lizard"
+  publisher: Scottish Wildlife Trust
+  url: https://scottishwildlifetrust.org.uk/species/common-lizard/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: Scotland
+  note: Tier is an agent's judgement (one of the Wildlife Trusts); a person should confirm.
+  supports:
+    - claim: "It lives further north than any other reptile."
+      quote: "Living further north than any other reptile species"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Most other lizard species lay eggs; the common lizard gives birth to its young."
+      quote: "giving birth to its young, as opposed to laying eggs (as most other lizard species do)"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It is usually brownish-grey with rows of darker markings down the back and sides."
+      quote: "usually brownish-grey, often with rows of darker markings down the back and sides"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It prefers dry, sunny places with cover nearby."
+      quote: "Common lizards prefer dry, sunny places with protective cover nearby."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It is found across Britain but not on most Scottish islands."
+      quote: "except for most Scottish islands"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "A shed tail grows back, usually shorter."
+      quote: "they can re-grow their tails, although they are usually shorter"
+      used-in: field-guide/highwood-animals.md#common-lizard
+
+- id: rspb-meadow-pipit
+  title: "Meadow Pipit"
+  publisher: RSPB
+  url: https://www.rspb.org.uk/birds-and-wildlife/meadow-pipit
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Only the identification paragraph is in the page's static text; the key facts load by script.
+  supports:
+    - claim: "A meadow pipit is a small, brown, streaky bird."
+      quote: "A small, brown, and streaky bird"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It is the most common songbird in upland areas."
+      quote: "the Meadow Pipit is the most common songbird in upland areas"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It has a high, piping call."
+      quote: "Its high, piping call is a familiar sound."
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "In flight it shows white outer tail feathers."
+      quote: "In flight, it shows white outer tail feathers"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "In the breeding season it has a fluttering display flight."
+      quote: "in the breeding season, it has a fluttering display flight"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "In winter it gathers in small flocks."
+      quote: "In winter, they are quite sociable and gather in small flocks"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It flies up suddenly with a jerky flight."
+      quote: "suddenly flying up with their typical jerky flight"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+
+- id: bto-meadow-pipit
+  title: "Meadow Pipit"
+  publisher: British Trust for Ornithology
+  url: https://www.bto.org/learn/about-birds/birdfacts/meadow-pipit
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "It is streaky, brown and pink-legged, and easy to overlook."
+      quote: "the streaky, brown and pink-legged Meadow Pipit is easy to overlook"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It is a bird of grasslands, uplands and saltmarshes."
+      quote: "A bird of our grasslands, uplands and saltmarshes"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "In summer it sings in a long parachuting descent."
+      quote: "it delivers its song in a long parachuting descent"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "In the breeding season it is densest in upland areas."
+      quote: "with highest densities in upland areas"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "Some British breeding birds leave for southern Europe and North Africa in winter."
+      quote: "some of our breeding birds leave the UK for southern Europe and North Africa"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+
+- id: swt-meadow-pipit
+  title: "Meadow pipit"
+  publisher: Scottish Wildlife Trust
+  url: https://scottishwildlifetrust.org.uk/species/meadow-pipit/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: Scotland
+  note: Tier is an agent's judgement (one of the Wildlife Trusts); a person should confirm.
+  supports:
+    - claim: "It is 14 to 16 cm long."
+      quote: "Length: 14 - 16cm"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It has a cream breast with black spots."
+      quote: "cream coloured breast with black spots"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It has dull pink legs and a small, pointed beak."
+      quote: "They have dull pink legs and a small, pointed beak."
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "Its brown upperparts are streaked with black."
+      quote: "brown upperparts that are also streaked by black spots"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It nests on moorland, salt marsh and unimproved grassland."
+      quote: "a common nesting bird in the moorlands, salt marshes and unimproved grassland"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It nests on the ground, hidden in thick vegetation."
+      quote: "Meadow pipit nest on the ground to obscure themselves and their chicks within thick vegetation."
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "The female builds the nest from dry grass and hair."
+      quote: "The nests are built by the females from dry grass and hair."
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It leaves the uplands in winter."
+      quote: "The meadow pipit vacates upland areas during winter."
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "Meadow pipits often raise cuckoo chicks, and the cuckoo chick pushes the pipit chicks out of the nest."
+      quote: "cuckoo chicks who will push meadow pipit chicks out of the nest"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+
+- id: wikipedia-meadow-pipit
+  title: "Meadow pipit"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Meadow_pipit
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 4
+  region: Europe
+  note: Fallback for points the UK bodies' pages do not state. The article cites The Birds of the Western Palearctic (concise edition, 1998) and Handbook of the Birds of the World vol. 9 (2004), which were not opened; add them to the open questions index as the primary sources.
+  supports:
+    - claim: "It always feeds on the ground."
+      quote: "always feeding on the ground"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It is mainly brown above and buff below."
+      quote: "mainly brown above and buff below"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "Its hind claw is conspicuously long."
+      quote: "the rear claw is conspicuously long"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It eats mainly insects and other invertebrates."
+      quote: "Its diet mainly consists of insects and other invertebrates"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It also eats the seeds of grasses."
+      quote: "It also eats the seeds of grasses"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "Merlins and hen harriers prey on it."
+      quote: "an important prey species for merlins and hen harriers"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It uses raised perches as lookouts to watch for predators."
+      quote: "as vantage points to watch for predators"
+      used-in: field-guide/highwood-animals.md#meadow-pipit

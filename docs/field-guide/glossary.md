@@ -5,6 +5,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | Term | Meaning |
 | --- | --- |
 | **Azimuth, bearing** | A direction in degrees measured clockwise from north, from 0° to 360°: east is 90°, south 180°, west 270°. The game's bearings are measured from the island's single north. See [spotting and ranging](practices/spotting-and-ranging.md#compass-bearings). |
+| **Basking** | Lying in the sun to warm the body. A reptile cannot make its own heat, so it basks before it hunts. See [common lizard](highwood-animals.md#common-lizard). |
 | **Batter** | The sloping bank left beside a road where it is cut into a hill (a cut bank) or built up over a hollow (an embankment). Its steepness is written horizontal : vertical, as in [conventions](../conventions.md#space). On the island, cut batters stand at 1 horizontal : 1 vertical (45°) and fill batters at 1.5 horizontal : 1 vertical (about 34°). See [forest roads](practices/forest-roads.md#cut-and-fill). |
 | **Bell-mouth** | The flared mouth where a forest road meets a public road, wide enough for a long vehicle to turn in or out. Junctions are set at right angles where the ground allows. See [forest roads](practices/forest-roads.md#junctions). |
 | **Canopy** | The upper layer of a wood, formed by tree crowns. |
@@ -46,6 +47,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Headwall** | A wall of stone or concrete built round a culvert's end, holding back the fill and guiding water into or out of the pipe. The FAO manual says inlets with headwalls are generally the most efficient (`fao-road-drainage-watersheds`). See [forest roads](practices/forest-roads.md#water). |
 | **Heath** | Open ground of heather and other low shrubs on poor, acid soil. |
 | **Hock** | The backward-pointing joint partway down a deer's or fox's hind leg. It is the animal's ankle, not its knee (still unsourced). See [the animal kit](../craft/animal-kit.md#the-model-joints-and-shapes). |
+| **Holt** | An otter's den: a hole in a riverbank, among tree roots or among rocks. See [otter](highwood-animals.md#otter). |
 | **Hydraulic geometry** | How a stream's width, depth and speed change with its discharge. At one place, depth and speed rise faster than width as a stream floods. See [watersheds](processes/watersheds.md#how-a-stream-rises). |
 | **Hydrograph** | A graph of a stream's discharge against time, showing it rise to a peak in a storm and fall back. The SCS triangular hydrograph falls for 1.67 times as long as it rises. See [watersheds](processes/watersheds.md#time-of-concentration). |
 | **Inslope** | A road surface tilted toward its uphill side, so water runs into a ditch at the foot of the cut bank. See [forest roads](practices/forest-roads.md#water). |
@@ -72,6 +74,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Self-pruning** | The natural loss of shaded lower branches as a tree grows taller in a stand. |
 | **Shoulder** | The strip along each edge of a road's running surface, between it and the batter or ditch. On the island the fire road has 1 m shoulders. See [forest roads](practices/forest-roads.md#in-the-game). |
 | **Snag** | A standing dead tree. |
+| **Spraint** | An otter's dropping, left on a rock or log by the water as a message to other otters. It holds fish bones and smells sweet and musky. See [otter](highwood-animals.md#otter). |
 | **Succession** | The gradual change in plants and animals at a place over time, for example open ground to birch, then pine. |
 | **Sucker** | A shoot that grows up from a tree's roots, as in aspen. |
 | **Switchback** | A hairpin turn where a road climbing across a steep slope turns back to climb across it the other way. See [forest roads](practices/forest-roads.md#grade). |
@@ -80,6 +83,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Time of flight** | Measuring distance by timing light, or sound, out to a target and back. Distance is the speed times the time, halved. A laser rangefinder works this way. |
 | **Tor** | A tower or pile of solid rock blocks left standing on a hilltop, where joints were far apart and the rock around them wore away. |
 | **Understory** | The plants growing beneath the canopy, from shrubs and young trees down to the ground layer. |
+| **Viviparous** | Bearing live young that grew inside the mother's body, instead of laying eggs. See [common lizard](highwood-animals.md#common-lizard). |
 | **Watershed, drainage basin** | All the land that drains to one stream mouth or outlet. In British English *watershed* can also mean the divide itself (unsourced). See [watersheds](processes/watersheds.md#what-a-watershed-is). |
 | **Whorl** | Several branches or leaves growing from one point around a stem, as in a young Scots pine's tiers of branches. |
 | **Wind flagging** | A tree shape where branches grow mainly on the downwind side because wind damages shoots on the windward side. |
