@@ -124,7 +124,7 @@ function animalStudy(id: AnimalId): Entry {
         const snapshot = chosen === live ? run.at(time, stimuli) : undefined
         const pose = snapshot ? snapshotPose(id, snapshot, time) : clipPose(id, states[chosen].clip, time)
         const at = snapshot ?? { x: 0, z: pose.speed * time, heading: 0 }
-        const centred = Boolean(values.follow) || !snapshot
+        const centred = Boolean(values.follow)
         animal.pose(pose)
         animal.root.rotation.y = at.heading
         animal.root.position.set(centred ? 0 : at.x, 0, centred ? 0 : at.z)

@@ -4,6 +4,8 @@ import { deerStand, foxTrot, type AnimalBehavior } from './animal-motion.ts'
 // 'patrolling', 'chasing' and 'watching' match the Juniper Hollow simulation's fox behaviours.
 export const redFoxBehavior = {
   start: 'patrolling',
+  // A stopped fox stands and watches. Its only still state is curled up asleep.
+  stopped: 'watching',
   rangeM: 18,
   turnRadPerS: 2.2,
   blendS: 0.35,

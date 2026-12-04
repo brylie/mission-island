@@ -4,6 +4,7 @@ import { smallBound, type AnimalBehavior } from './animal-motion.ts'
 // State names match the Juniper Hollow simulation's hare behaviours, which pose the same model.
 export const mountainHareBehavior = {
   start: 'grazing',
+  stopped: 'grazing',
   rangeM: 10,
   turnRadPerS: 3.5,
   blendS: 0.25,

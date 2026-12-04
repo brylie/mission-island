@@ -144,7 +144,7 @@ Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red sq
 
 **Behaviour** chooses what the study plays:
 
-- **A named behaviour**, such as *Walking* or *Grazing*, loops that one clip so you can scrub it. The animal stays in the middle while the ground marks slide under it at its travel speed. Choose **Side** and step frame by frame: a foot that is down should stay on one mark.
+- **A named behaviour**, such as *Walking* or *Grazing*, loops that one clip so you can scrub it. With **Keep the animal centred** on, the animal stays in the middle while the ground marks slide under it at its travel speed. Choose **Side** and step frame by frame: a foot that is down should stay on one mark.
 - The view leaves room above the animal for its highest clip, so the capercaillie, the crested tit and the meadow pipit stay in the frame when they fly.
 - **Live: let it decide** runs the animal's own behaviour. It picks what to do next from its seed, and reacts to the three settings below.
 
@@ -153,7 +153,7 @@ Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red sq
 | **Walker distance** | Stands a walker that far to the animal's side. At 60 nobody is near. Bring it in to see the animal turn alert, and closer to see it flee. |
 | **Time of day** | Dawn, noon, dusk or night. Only day against night matters so far, and dawn and dusk count as day. Day-active animals rest in the dark. The pine marten, the otter and the common frog are the other way round: choose **Night** to see them up and about, or raise the rain to bring the frog out by day. |
 | **Rain** | Above 70%, most animals take shelter. The common lizard hides above 30%, and the otter takes no notice of rain at all. |
-| **Behaviour seed** | A different run of choices. The same seed and settings always give the same run, so a setup link reproduces it. |
+| **Behaviour seed** | A different run of choices. The same seed gives the same run as long as the walker, hour and rain stay as they were from the start. Changing one of them part-way alters the animal's later choices, and a setup link keeps only the final settings and the paused time, so its replay can differ from what you were watching. |
 | **Keep the animal centred** | On, the ground and the walker move past the animal. Off, the animal moves across the stage. |
 
 The observations line reads, in order: the behaviour and how long it has lasted, with what set it off; the travel speed; what it may do next; and what it would react to.

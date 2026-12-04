@@ -171,14 +171,14 @@ export function snapshotPose(id: AnimalId, snapshot: AnimalSnapshot, time: numbe
 // quick change of mind cannot snap, and plays a travelling clip at the pace of the animal's real speed
 // (smoothed by createSpeedMeter) so its feet keep their grip. A state the animal does not have is an error, not a silent fallback.
 export function createPoseBlender(id: AnimalId) {
-  const { states, start, blendS } = animalBehavior(id)
+  const { states, start, blendS, stopped } = animalBehavior(id)
   let state: string | undefined
   let previous = start
   let changedAt = 0
   let last = 0
   let phase = 0
   const first = (movement: string) => Object.keys(states).find((name) => states[name].movement === movement)
-  const standing = first('still') ?? first('face') ?? start
+  const standing = stopped ?? first('still') ?? first('face') ?? start
   // An animal stopped while fleeing is cornered: it faces the threat rather than going back to feeding.
   const cornered = first('face') ?? standing
   const strideSpeed = (name: string) => clipSpeed(animalClips(id)[states[name].clip])

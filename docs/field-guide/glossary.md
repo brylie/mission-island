@@ -5,7 +5,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | Term | Meaning |
 | --- | --- |
 | **Azimuth, bearing** | A direction in degrees measured clockwise from north, from 0° to 360°: east is 90°, south 180°, west 270°. The game's bearings are measured from the island's single north. See [spotting and ranging](practices/spotting-and-ranging.md#compass-bearings). |
-| **Basking** | Lying in the sun to warm the body. A reptile cannot make its own heat, so it basks before it hunts. See [common lizard](highwood-animals.md#common-lizard). |
+| **Basking** | Lying in the sun to warm the body. A reptile relies on outside heat to warm its body, so it basks before it hunts. See [common lizard](highwood-animals.md#common-lizard). |
 | **Batter** | The sloping bank left beside a road where it is cut into a hill (a cut bank) or built up over a hollow (an embankment). Its steepness is written horizontal : vertical, as in [conventions](../conventions.md#space). On the island, cut batters stand at 1 horizontal : 1 vertical (45°) and fill batters at 1.5 horizontal : 1 vertical (about 34°). See [forest roads](practices/forest-roads.md#cut-and-fill). |
 | **Bell-mouth** | The flared mouth where a forest road meets a public road, wide enough for a long vehicle to turn in or out. Junctions are set at right angles where the ground allows. See [forest roads](practices/forest-roads.md#junctions). |
 | **Canopy** | The upper layer of a wood, formed by tree crowns. |

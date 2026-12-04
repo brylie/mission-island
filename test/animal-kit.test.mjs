@@ -42,6 +42,7 @@ test('every clip, state and reaction names parts that exist', () => {
       if (clip.gait) assert.ok(clip.legs, `${id} ${name} has a gait but no planted legs`)
     }
     assert.ok(states[start])
+    if (animalBehaviors[id].stopped) assert.ok(states[animalBehaviors[id].stopped], `${id} stops in a missing state`)
     for (const habitat of animalBehaviors[id].habitats) assert.ok(highwoodHabitatIds.includes(habitat), `${id} lives in an unknown habitat ${habitat}`)
     for (const [name, state] of Object.entries(states)) {
       assert.ok(clips[state.clip], `${id} ${name} plays a missing clip`)
@@ -308,4 +309,8 @@ test('a simulated animal that has stopped stands, whatever its behaviour is call
   const cornered = createPoseBlender('mountain-hare')
   for (let i = 0; i <= 120; i++) last = cornered('fleeing', i / 60, 0)
   assert.deepEqual(last, createPoseBlender('mountain-hare')('watching', 2))
+  // A stopped fox stands. It does not curl up asleep in the middle of its round.
+  const fox = createPoseBlender('red-fox')
+  for (let i = 0; i <= 120; i++) last = fox('patrolling', i / 60, 0)
+  assert.deepEqual(last, createPoseBlender('red-fox')('watching', 2))
 })

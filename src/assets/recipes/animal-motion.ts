@@ -49,6 +49,8 @@ export interface Reaction { to: string, when: Condition, from?: readonly string[
 
 export interface AnimalBehavior {
   start: string
+  // The state an animal is posed in when a simulation has stopped it. Without one, its first still state.
+  stopped?: string
   rangeM: number
   turnRadPerS: number
   blendS: number
