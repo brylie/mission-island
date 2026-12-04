@@ -1,6 +1,6 @@
 # The animal kit
 
-**Type: explanation (craft), with a how-to at the end. Status: preview** (Workbench, and Juniper Hollow's hares and foxes in the game). **Last tended 2026-12-03.** Model purpose: **illustrate** how an animal moves and how it changes its mind, so a player can recognise the animal and read what it is doing. It does not predict real animal movement.
+**Type: explanation (craft), with a how-to at the end. Status: preview** (Workbench, and Juniper Hollow's hares and foxes in the game). **Last tended 2026-12-04.** Model purpose: **illustrate** how an animal moves and how it changes its mind, so a player can recognise the animal and read what it is doing. It does not predict real animal movement.
 
 The animal kit builds an animal from three kinds of data and three small pieces of code. It was made for the Highwood animals in the [field guide](../field-guide/highwood-animals.md), and the Workbench's [animal studies](../workbench.md#model-and-animate-animals) are where you shape and check one.
 
@@ -77,7 +77,7 @@ Each animal has a handful of **states**. A state names its clip, how the animal 
 3. Darkness or heavy rain: **rest**.
 4. Otherwise carry on, and when this state's time runs out, pick the next one by its odds.
 
-Not every animal reads that way, and the differences are data, not code. The pine marten rests on *daylight* and is up at night. The common frog has a condition the others do not use, rain *below* a level: it tucks away on a dry day and comes out at night or when it rains. The crested tit, like the capercaillie, flees with a flight clip, so it leaves the ground.
+Not every animal reads that way, and the differences are data, not code. The pine marten rests on *daylight* and is up at night, as does the otter, which has no rain rule at all. The common frog has a condition the others do not use, rain *below* a level: it tucks away on a dry day and comes out at night or when it rains. The crested tit, like the capercaillie, flees with a flight clip, so it leaves the ground, and so does the meadow pipit. The common lizard hides at 30% rain, well before the others take shelter.
 
 A state can also hold on while a condition lasts, so a fleeing deer keeps running until the walker is well behind it.
 
@@ -109,7 +109,7 @@ When the state changes, the pose cross-fades from the old clip to the new one ov
 - **One mesh per shape.** A deer is 46 meshes and about 17,000 triangles. That is fine for a handful of animals near the player and too much for a herd. Before animals are placed across Highwood, the rig needs merged meshes per joint and a simpler far tier.
 - **Legs move in the side-on plane only.** Animals do not lean into turns, place feet on slopes, or step sideways.
 - **Flat ground.** A foot is planted at the animal's own ground height, so on a steep slope the downhill feet float.
-- **Ground only.** The pine marten cannot climb and the crested tit cannot perch on a branch or cling to a trunk, though the real marten is a great climber and the real tit feeds on trunks and branches. Animals need a way to stand on something other than the ground before those two can be placed in a wood.
+- **Ground only.** The pine marten cannot climb and the crested tit cannot perch on a branch or cling to a trunk, though the real marten is a great climber and the real tit feeds on trunks and branches. The common lizard cannot climb, the meadow pipit cannot perch on a rock or post, and the otter cannot swim. Animals need a way to stand on something other than the ground, and to enter water, before these are true to life.
 - **A flat leap.** In a bound all four feet are off the ground for part of each cycle, but the body rises only a little, so the frog's long leap and the marten's arched bound are flatter than life. The fore and hind pairs land exactly half a cycle apart, so the bound reads the same forwards and backwards.
 - **Rigid feet.** A foot is part of the lower leg. The capercaillie's toes tip up as the leg swings, and the hare sits on its toes instead of on its long hind feet. A foot joint that levels in stance is the next addition to the rig.
 - **Slower than the player.** The fastest clips travel at 5 m/s (meadow pipit, flying), 4.4 (deer), 4 (crested tit, flying), 2.9 (fox), 2.8 (hare), 2.5 (otter), 1.8 (pine marten), 1.75 (squirrel), 0.5 (frog) and 0.44 (common lizard), and a crew member walks at 8 m/s. Only the capercaillie's flush, at 9 m/s, is faster. Every animal but the capercaillie can be walked down. Before animals are placed on Highwood, either the flee clips need longer strides or fleeing animals need cover to vanish into.

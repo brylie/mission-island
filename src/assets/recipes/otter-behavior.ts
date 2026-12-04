@@ -39,7 +39,7 @@ export const otterBehavior = {
         tailTip: { x: [0.18], y: [0, 0.18, -0.3] },
       },
     },
-    // The loping bound an otter uses to cover ground, back arched, feet landing in pairs.
+    // The loping bound an otter uses to cover ground, feet landing in pairs. The kit's body is rigid, so the back does not arch.
     bound: {
       cycleS: 0.42,
       root: { lift: [-0.058, 0.02, 0.5, 2], pitch: [0, 0.07, 0.2] },

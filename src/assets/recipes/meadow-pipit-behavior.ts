@@ -12,7 +12,7 @@ export const meadowPipitBehavior = {
   turnRadPerS: 7,
   blendS: 0.15,
   active: 'Daytime',
-  habitats: ['ridge', 'heath'],
+  habitats: ['heath', 'ridge'],
   clips: {
     peck: {
       cycleS: 0.7,
@@ -28,7 +28,7 @@ export const meadowPipitBehavior = {
     walk: {
       cycleS: 0.24,
       root: { lift: [-0.004, 0.001, 0, 2], pitch: [0.05] },
-      gait: { stepM: 0.035, duty: 0.6, liftM: 0.009 },
+      gait: { stepM: 0.032, duty: 0.6, liftM: 0.009 },
       legs: birdStand,
       joints: {
         head: { x: [0, 0.1, 0.1, 2] },

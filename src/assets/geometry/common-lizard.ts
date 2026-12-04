@@ -48,7 +48,7 @@ export const commonLizardModel = {
       pivot: [0, 0, -0.024],
       shapes: [{ kind: 'cone', paint: 'brown', at: [0, 0, -0.013], top: 0.005, bottom: 0.001, height: 0.03, sides: 5, tilt: [1.57, 0, 0] }],
     },
-    // The legs stand out from the sides of the body: the leg is longer than the hip is high, so it stays bent.
+    // The leg is longer than the hip is high, so it stays bent. A real lizard's legs stand out to the sides; the kit's bend only fore and aft.
     foreUpper: {
       parent: 'body',
       pivot: [0.008, 0, 0.016],

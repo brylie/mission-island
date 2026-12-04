@@ -145,7 +145,7 @@ Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red sq
 **Behaviour** chooses what the study plays:
 
 - **A named behaviour**, such as *Walking* or *Grazing*, loops that one clip so you can scrub it. The animal stays in the middle while the ground marks slide under it at its travel speed. Choose **Side** and step frame by frame: a foot that is down should stay on one mark.
-- The view leaves room above the animal for its highest clip, so the capercaillie and the crested tit stay in the frame when they fly.
+- The view leaves room above the animal for its highest clip, so the capercaillie, the crested tit and the meadow pipit stay in the frame when they fly.
 - **Live: let it decide** runs the animal's own behaviour. It picks what to do next from its seed, and reacts to the three settings below.
 
 | Setting | What it does in Live |

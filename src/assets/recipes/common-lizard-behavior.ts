@@ -7,7 +7,7 @@ const tooCold = [{ daylight: false }, { rainAbove: 0.3 }] as const
 const everyday = ['basking', 'creeping', 'darting', 'looking'] as const
 
 // Common lizard clips, states and reactions for the animal kit (docs/craft/animal-kit.md).
-// A lizard moves in a trot, diagonal feet together, and its body and tail swing from side to side.
+// A lizard moves in a trot, diagonal feet together, and its tail swings from side to side. The kit's body is rigid, so only the tail swings.
 export const commonLizardBehavior = {
   start: 'basking',
   rangeM: 2.5,
@@ -73,7 +73,8 @@ export const commonLizardBehavior = {
     fleeing: { label: 'Gone in a flick', clip: 'dart', movement: 'away', dwellS: [0.8, 1.6], next: { alert: 1 }, holdWhile: { threatWithinM: 3 } },
   },
   reactions: [
-    { to: 'fleeing', when: { threatWithinM: 2 }, cue: 'a walker within 2 m' },
+    // A lizard tucked away cold is too slow to run, so it stays put.
+    { to: 'fleeing', when: { threatWithinM: 2 }, from: [...everyday, 'alert', 'fleeing'], cue: 'a walker within 2 m' },
     { to: 'alert', when: { threatWithinM: 4 }, from: everyday, cue: 'a walker within 4 m' },
     { to: 'hiding', when: { daylight: false }, from: everyday, cue: 'darkness' },
     { to: 'hiding', when: { rainAbove: 0.3 }, from: everyday, cue: 'rain' },
