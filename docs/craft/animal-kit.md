@@ -53,7 +53,7 @@ A **clip** is one loopable motion, such as a walk or a head-down graze. It has t
 
 From these the kit works out where each foot is. While a foot is down it moves backward under the body at exactly the body's speed, so on the ground it does not move at all. Then a two-bone solver finds the hip and knee angles that reach it, using the law of cosines.
 
-The clip's **travel speed is not authored**. It is `stepM ÷ (duty × cycleS)`, so the speed and the footfalls cannot disagree.
+A clip with a gait has **no authored travel speed**. Its speed is `stepM ÷ (duty × cycleS)`, so the speed and the footfalls cannot disagree. A clip with no gait, such as a flight, has no footfalls to agree with, so its speed is authored as `speedMps`. Leave that out and the animal flaps on the spot.
 
 Gaits differ only in timing:
 
