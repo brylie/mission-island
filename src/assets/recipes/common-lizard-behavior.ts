@@ -5,6 +5,9 @@ const tailCurved = { tailBase: { y: [0.25] }, tailMid: { y: [0.4] }, tailTip: { 
 // It is cold-blooded, so it is out only when it can warm up.
 const tooCold = [{ daylight: false }, { rainAbove: 0.3 }] as const
 const everyday = ['basking', 'creeping', 'darting', 'looking'] as const
+const anything = [...everyday, 'alert', 'fleeing'] as const
+// Warm enough to run: daylight and no more than light rain.
+const warm = { daylight: true, rainBelow: 0.3 } as const
 
 // Common lizard clips, states and reactions for the animal kit (docs/craft/animal-kit.md).
 // A lizard moves in a trot, diagonal feet together, and its tail swings from side to side. The kit's body is rigid, so only the tail swings.
@@ -74,9 +77,9 @@ export const commonLizardBehavior = {
   },
   reactions: [
     // A lizard tucked away cold is too slow to run, so it stays put.
-    { to: 'fleeing', when: { threatWithinM: 2 }, from: [...everyday, 'alert', 'fleeing'], cue: 'a walker within 2 m' },
-    { to: 'alert', when: { threatWithinM: 4 }, from: everyday, cue: 'a walker within 4 m' },
-    { to: 'hiding', when: { daylight: false }, from: everyday, cue: 'darkness' },
-    { to: 'hiding', when: { rainAbove: 0.3 }, from: everyday, cue: 'rain' },
+    { to: 'fleeing', when: { threatWithinM: 2, ...warm }, from: anything, cue: 'a walker within 2 m' },
+    { to: 'alert', when: { threatWithinM: 4, ...warm }, from: everyday, cue: 'a walker within 4 m' },
+    { to: 'hiding', when: { daylight: false }, from: anything, cue: 'darkness' },
+    { to: 'hiding', when: { rainAbove: 0.3 }, from: anything, cue: 'rain' },
   ],
 } as const satisfies AnimalBehavior

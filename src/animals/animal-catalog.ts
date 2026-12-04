@@ -11,6 +11,10 @@ import { crestedTitModel } from '../assets/geometry/crested-tit.ts'
 import { otterModel } from '../assets/geometry/otter.ts'
 import { commonLizardModel } from '../assets/geometry/common-lizard.ts'
 import { meadowPipitModel } from '../assets/geometry/meadow-pipit.ts'
+import { bankVoleModel } from '../assets/geometry/bank-vole.ts'
+import { whinchatModel } from '../assets/geometry/whinchat.ts'
+import { tawnyOwlModel } from '../assets/geometry/tawny-owl.ts'
+import { pearlBorderedFritillaryModel } from '../assets/geometry/pearl-bordered-fritillary.ts'
 import type { AnimalBehavior } from '../assets/recipes/animal-motion.ts'
 import { roeDeerBehavior } from '../assets/recipes/roe-deer-behavior.ts'
 import { capercaillieBehavior } from '../assets/recipes/capercaillie-behavior.ts'
@@ -23,6 +27,10 @@ import { crestedTitBehavior } from '../assets/recipes/crested-tit-behavior.ts'
 import { otterBehavior } from '../assets/recipes/otter-behavior.ts'
 import { commonLizardBehavior } from '../assets/recipes/common-lizard-behavior.ts'
 import { meadowPipitBehavior } from '../assets/recipes/meadow-pipit-behavior.ts'
+import { bankVoleBehavior } from '../assets/recipes/bank-vole-behavior.ts'
+import { whinchatBehavior } from '../assets/recipes/whinchat-behavior.ts'
+import { tawnyOwlBehavior } from '../assets/recipes/tawny-owl-behavior.ts'
+import { pearlBorderedFritillaryBehavior } from '../assets/recipes/pearl-bordered-fritillary-behavior.ts'
 
 type Vec = readonly [x: number, y: number, z: number]
 
@@ -67,6 +75,10 @@ export const animalModels = {
   'otter': otterModel,
   'common-lizard': commonLizardModel,
   'meadow-pipit': meadowPipitModel,
+  'bank-vole': bankVoleModel,
+  'whinchat': whinchatModel,
+  'tawny-owl': tawnyOwlModel,
+  'pearl-bordered-fritillary': pearlBorderedFritillaryModel,
 } as const satisfies Record<string, AnimalModel>
 
 export type AnimalId = keyof typeof animalModels
@@ -83,4 +95,8 @@ export const animalBehaviors = {
   'otter': otterBehavior,
   'common-lizard': commonLizardBehavior,
   'meadow-pipit': meadowPipitBehavior,
+  'bank-vole': bankVoleBehavior,
+  'whinchat': whinchatBehavior,
+  'tawny-owl': tawnyOwlBehavior,
+  'pearl-bordered-fritillary': pearlBorderedFritillaryBehavior,
 } as const satisfies Record<AnimalId, AnimalBehavior>

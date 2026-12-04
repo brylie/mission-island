@@ -15,10 +15,12 @@ export const animalKitReview = {
   durationS: 90,
   angle: 0.62,
   cameraBodyLengths: 3,
+  // A small animal that flies well above its own length is framed by its flight height instead.
+  cameraFlightHeights: 1.6,
   // The hare and fox keep the addresses of the studies they replace.
   subjectIds: { 'mountain-hare': 'hare', 'red-fox': 'fox' } as Readonly<Record<string, string>>,
   // The walker slider's top value means nobody is near.
-  walker: { value: 60, min: 2, max: 60, step: 1, heightM: 1.75, widthM: 0.42, color: '#d9713c' },
+  walker: { value: 60, min: 1, max: 60, step: 1, heightM: 1.75, widthM: 0.42, color: '#d9713c' },
   // The island's day runs from 6 to 18 (src/weather.ts), so dusk here is the last light before it.
   hours: { dawn: 6.5, noon: 12, dusk: 17.5, night: 23 },
   rainPercent: { value: 0, min: 0, max: 100, step: 5 },

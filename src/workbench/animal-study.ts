@@ -15,7 +15,7 @@ import { control, range, type Entry, type Values } from './subject'
 // One Workbench subject per animal in the kit: scrub a single behaviour, or let the animal decide
 // while a walker, the hour and the rain change around it (docs/workbench.md#model-and-animate-animals).
 
-const { durationS, angle, cameraBodyLengths, subjectIds, habitatSites, walker, hours, rainPercent, maxSeed, marks, joint } = animalKitReview
+const { durationS, angle, cameraBodyLengths, cameraFlightHeights, subjectIds, habitatSites, walker, hours, rainPercent, maxSeed, marks, joint } = animalKitReview
 const half = 0.5
 const percent = 100
 const live = 'live'
@@ -76,7 +76,7 @@ function animalStudy(id: AnimalId): Entry {
       return { name, offset: { ...at, y: groundHeight(at) } }
     },
     angle,
-    cameraRadius: model.lengthM * cameraBodyLengths,
+    cameraRadius: Math.max(model.lengthM * cameraBodyLengths, flightM * cameraFlightHeights),
     actions: (['profile', 'behaviour'] as const).map((pose) => ({
       label: pose === 'profile' ? 'Show side-profile photo' : 'Show behaviour photo',
       enabled: () => animalReferences[id].some((photo) => photo.pose === pose),

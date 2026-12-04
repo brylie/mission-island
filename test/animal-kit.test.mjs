@@ -15,7 +15,9 @@ import { animalSides, clipPose, clipSpeed, footPosition, sideKey } from '../src/
 const ids = Object.keys(animalModels)
 const noon = { hour: 12, rain: 0 }
 // A time when the animal is up and about: night for those that rest by day.
-const awake = (id) => ({ hour: animalBehaviors[id].reactions.some(({ when }) => when.daylight === true) ? 23 : 12, rain: 0 })
+// A rule that also names a walker is a reaction to the walker, not a habit of the hour.
+const habit = ({ when }) => when.threatWithinM === undefined
+const awake = (id) => ({ hour: animalBehaviors[id].reactions.some((rule) => habit(rule) && rule.when.daylight === true) ? 23 : 12, rain: 0 })
 const wrap = (turns) => turns - Math.floor(turns)
 // How far a planted foot may miss its mark: a fiftieth of the leg, so a squirrel is held as tightly as a deer.
 const tolerance = (id, leg) => Math.max(0.003, (animalModels[id].legs[leg].upperM + animalModels[id].legs[leg].lowerM) / 50)
@@ -155,9 +157,9 @@ test('an animal disturbed at rest settles again without a step of travel', () =>
 test('darkness, daylight and heavy rain send each animal to rest as its habits say', () => {
   for (const id of ids) {
     const { reactions } = animalBehaviors[id]
-    const dark = reactions.find(({ when }) => when.daylight === false)
-    const light = reactions.find(({ when }) => when.daylight === true)
-    const wet = reactions.find(({ when }) => when.rainAbove !== undefined)
+    const dark = reactions.filter(habit).find(({ when }) => when.daylight === false)
+    const light = reactions.filter(habit).find(({ when }) => when.daylight === true)
+    const wet = reactions.filter(habit).find(({ when }) => when.rainAbove !== undefined)
     // The hare and the fox are out at night, the marten and the frog rest by day, and the frog likes rain.
     if (dark) assert.equal(createAnimalRun(id, 1).at(1, { hour: 23, rain: 0 }).state, dark.to)
     if (light) assert.equal(createAnimalRun(id, 1).at(1, { hour: 12, rain: 0 }).state, light.to)
@@ -313,4 +315,34 @@ test('a simulated animal that has stopped stands, whatever its behaviour is call
   const fox = createPoseBlender('red-fox')
   for (let i = 0; i <= 120; i++) last = fox('patrolling', i / 60, 0)
   assert.deepEqual(last, createPoseBlender('red-fox')('watching', 2))
+})
+
+test('an animal at rest that cannot or need not move sits tight when a walker comes', () => {
+  // A tawny owl at its day roost lets a walker come close before it flies.
+  const owl = createAnimalRun('tawny-owl', 1)
+  assert.equal(owl.at(5, noon).state, 'roosting')
+  assert.equal(owl.at(10, { ...noon, threat: { x: 15, z: 0 } }).state, 'roosting')
+  assert.equal(owl.at(11, { ...noon, threat: { x: 7, z: 0 } }).state, 'fleeing')
+  // A fritillary is too cold to fly at night, however near the walker.
+  const butterfly = createAnimalRun('pearl-bordered-fritillary', 1)
+  const night = { hour: 23, rain: 0 }
+  assert.equal(butterfly.at(5, night).state, 'roosting')
+  assert.equal(butterfly.at(10, { ...night, threat: { x: 1, z: 0 } }).state, 'roosting')
+  // One a walker has made wary by day settles when night falls, and does not fly from them in the dark.
+  for (const id of ['pearl-bordered-fritillary', 'common-lizard']) {
+    const { reactions } = animalBehaviors[id]
+    const [flee, alert] = reactions
+    const run = createAnimalRun(id, 1)
+    assert.equal(run.at(2, { ...noon, threat: { x: alert.when.threatWithinM - 0.5, z: 0 } }).state, alert.to)
+    const rest = reactions.find((rule) => habit(rule) && rule.when.daylight === false).to
+    assert.equal(run.at(4, { ...night, threat: { x: flee.when.threatWithinM - 0.5, z: 0 } }).state, rest)
+  }
+})
+
+test('an animal with no legs is posed by its joints alone', () => {
+  assert.deepEqual(animalModels['pearl-bordered-fritillary'].legs, {})
+  const shut = clipPose('pearl-bordered-fritillary', 'shut', 0), open = clipPose('pearl-bordered-fritillary', 'bask', 0)
+  assert.ok(shut.joints['wing.right'].z > open.joints['wing.right'].z + 1)
+  assert.equal(shut.joints['wing.left'].z, -shut.joints['wing.right'].z)
+  assert.equal(clipSpeed(animalBehaviors['pearl-bordered-fritillary'].clips.flutter), 2)
 })

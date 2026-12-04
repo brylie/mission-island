@@ -26,7 +26,8 @@ function addShape(meshes: MeshFactory, model: AnimalModel, shape: AnimalShape, p
   if (shape.kind === 'fan') {
     const material = twoSided(meshes.paint(color))
     const positions = shape.points.flatMap(([x, y, z]) => [side * x, y, z])
-    const faces = shape.points.slice(fanStartIndex).flatMap((_, i) => [0, i + 1, i + fanStartIndex])
+    // The mirrored copy winds the other way, so both wings face the light alike.
+    const faces = shape.points.slice(fanStartIndex).flatMap((_, i) => side < 0 ? [0, i + 1, i + fanStartIndex] : [0, i + fanStartIndex, i + 1])
     const mesh = meshes.surface(model.name + ' feathers', positions, faces, material, parent)
     meshes.shadows.addShadowCaster(mesh, false)
     return

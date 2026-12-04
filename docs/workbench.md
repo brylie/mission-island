@@ -140,19 +140,19 @@ Open **Ecology → Plants → Highwood species** to review the procedural trees,
 
 ## Model and animate animals
 
-Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red squirrel**, **Mountain hare**, **Red fox**, **Pine marten**, **Common frog**, **Crested tit**, **Otter**, **Common lizard** or **Meadow pipit**. Each is built by the [animal kit](craft/animal-kit.md) from a model file and a behaviour file, and its [field guide entry](field-guide/highwood-animals.md) says what the real animal does. The hare and fox are the same bodies that live in Juniper Hollow.
+Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red squirrel**, **Mountain hare**, **Red fox**, **Pine marten**, **Common frog**, **Crested tit**, **Otter**, **Common lizard**, **Meadow pipit**, **Bank vole**, **Whinchat**, **Tawny owl** or **Pearl-bordered fritillary**. Each is built by the [animal kit](craft/animal-kit.md) from a model file and a behaviour file, and its [field guide entry](field-guide/highwood-animals.md) says what the real animal does. The hare and fox are the same bodies that live in Juniper Hollow.
 
 **Behaviour** chooses what the study plays:
 
 - **A named behaviour**, such as *Walking* or *Grazing*, loops that one clip so you can scrub it. With **Keep the animal centred** on, the animal stays in the middle while the ground marks slide under it at its travel speed. Choose **Side** and step frame by frame: a foot that is down should stay on one mark.
-- The view leaves room above the animal for its highest clip, so the capercaillie, the crested tit and the meadow pipit stay in the frame when they fly.
+- The view leaves room above the animal for its highest clip, so the capercaillie, the crested tit and the meadow pipit stay in the frame when they fly. A small animal that flies well above its own length, the pearl-bordered fritillary, is framed by its flight height instead of its body length.
 - **Live: let it decide** runs the animal's own behaviour. It picks what to do next from its seed, and reacts to the three settings below.
 
 | Setting | What it does in Live |
 | --- | --- |
-| **Walker distance** | Stands a walker that far to the animal's side. At 60 nobody is near. Bring it in to see the animal turn alert, and closer to see it flee. |
-| **Time of day** | Dawn, noon, dusk or night. Only day against night matters so far, and dawn and dusk count as day. Day-active animals rest in the dark. The pine marten, the otter and the common frog are the other way round: choose **Night** to see them up and about, or raise the rain to bring the frog out by day. |
-| **Rain** | Above 70%, most animals take shelter. The common lizard hides above 30%, and the otter takes no notice of rain at all. |
+| **Walker distance** | Stands a walker that far to the animal's side. At 60 nobody is near. Bring it in to see the animal turn alert, and closer to see it flee. The nearest setting is 1 m, close enough to put up the fritillary. |
+| **Time of day** | Dawn, noon, dusk or night. Only day against night matters so far, and dawn and dusk count as day. Day-active animals rest in the dark. The pine marten, the otter, the tawny owl and the common frog are the other way round: choose **Night** to see them up and about, or raise the rain to bring the frog out by day. The bank vole is out at any hour. |
+| **Rain** | Above 70%, most animals take shelter. The common lizard hides above 30% and the pearl-bordered fritillary shuts its wings above 20%. The otter and the tawny owl take no notice of rain at all. |
 | **Behaviour seed** | A different run of choices. The same seed gives the same run as long as the walker, hour and rain stay as they were from the start. Changing one of them part-way alters the animal's later choices, and a setup link keeps only the final settings and the paused time, so its replay can differ from what you were watching. |
 | **Keep the animal centred** | On, the ground and the walker move past the animal. Off, the animal moves across the stage. |
 
@@ -162,7 +162,7 @@ The observations line reads, in order: the behaviour and how long it has lasted,
 
 **Show side-profile photo** and **Show behaviour photo** open a licensed Wikimedia Commons photograph in the [reference pane](#compare-an-asset-with-a-reference-photo). Choose **Side** and compare proportions first: leg length against body depth, where the leg joints sit, and how the neck and tail are carried. The photos, with licence and author, are in `src/assets/geometry/animal-references.ts`.
 
-**On island** stands the animal at a Highwood spot that the island's habitat model counts as its most typical habitat (heath for the lizard and pipit, wet ground for the otter and frog), to judge its size and colour among real trees. It stands on a flat patch there and does not follow the ground. **Crew for scale** adds a crew member in the studio.
+**On island** stands the animal at a Highwood spot that the island's habitat model counts as its most typical habitat (heath for the lizard and pipit, wet ground for the otter and frog, bracken for the whinchat, fritillary and vole, birch for the owl), to judge its size and colour among real trees. It stands on a flat patch there and does not follow the ground. **Crew for scale** adds a crew member in the studio.
 
 Scrubbing backward in Live replays the run from the start with the current settings, so a paused frame is always reproducible. To add an animal, follow [the kit's steps](craft/animal-kit.md#add-an-animal).
 

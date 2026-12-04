@@ -34,8 +34,10 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **End haul** | Carrying dug earth along the road to a safe place to tip it, instead of pushing it over the downhill edge. Used with a full bench. See [forest roads](practices/forest-roads.md#cut-and-fill). |
 | **Exit pupil** | The small bright disc seen in each eyepiece of binoculars held at arm's length. Its width is the objective diameter divided by the magnification: 5.25 mm for 8×42. |
 | **Exposure** | How much a site is open to the wind. The game has two levels, sheltered and exposed, and [#213](https://github.com/brylie/mission-island/issues/213) proposes a gradient. |
+| **Facial disc** | The dished ring of feathers around an owl's eyes. It collects sound and directs it to the ears (`wikipedia-facial-disc`). See [tawny owl](highwood-animals.md#tawny-owl). |
 | **Flash flood** | A rapid rise of water in a stream, beginning within about six hours of its cause, such as intense rain (`nws-glossary-flash-flood`). See [watersheds](processes/watersheds.md#flash-floods-and-cloudbursts). |
 | **Flood hazard rating** | A UK number for how dangerous flood water is to people: depth times (speed plus 0.5), plus a debris factor. Ratings over 0.75 are danger for some, over 1.25 danger for most, over 2.0 danger for all (`ea-hrw-flood-hazard-rating-note-2008`). On the island, crew can't wade into a stream rated 0.75 or more. See [watersheds](processes/watersheds.md#how-dangerous-is-moving-water). |
+| **Foodplant** | The plant a caterpillar eats. For the pearl-bordered fritillary it is violets. *The definition is unsourced.* See [pearl-bordered fritillary](highwood-animals.md#pearl-bordered-fritillary). |
 | **Ford** | A place where a road or path crosses a stream through the water, over a firm or stone-armoured bed, instead of on a bridge. On the island, the west track fords Alder Creek, dipping to its bed; in the cloudburst the creek runs too deep and fast to wade. See [forest roads](practices/forest-roads.md#fords) and [watersheds](processes/watersheds.md#in-the-game). |
 | **Form** | The shallow scrape a hare rests in by day. See [mountain hare](highwood-animals.md#mountain-hare). |
 | **Formation** | The shaped ground, or subgrade, a road is built on, before stone is laid on it. Its edge is where the road's batters start. See [forest roads](practices/forest-roads.md#layers). |
@@ -61,6 +63,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Nitrogen fixation** | Turning nitrogen from the air into a form plants can use. Alder does it with the help of bacteria in its root nodules. |
 | **Objective lens** | The large front lens of binoculars or a telescope, which gathers the light. Its diameter in millimetres is the second number in a size such as 8×42. |
 | **Outslope** | A road surface tilted toward its downhill side, so water runs straight off the edge. See [forest roads](practices/forest-roads.md#water). |
+| **Pellet** | The undigested parts of a bird's meal, such as fur and bones, brought back up as a lump (`wikipedia-pellet`). A tawny owl's pellets are grey and lie in groups under its roost. See [tawny owl](highwood-animals.md#tawny-owl). |
 | **Phenology** | The timing of seasonal events in nature, such as flowering, fruiting, leaf fall and bird migration. |
 | **Pinnate** | A leaf made of many leaflets on either side of a central stalk, as in rowan and bracken. |
 | **Pioneer species** | A plant that colonises open or disturbed ground first, such as birch. |
@@ -71,12 +74,15 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Rolling dip** | A broad, gentle dip built across a road that a vehicle drives through, sloping out to let water off the road. See [forest roads](practices/forest-roads.md#water). |
 | **Root plate** | The flat disc of roots and soil torn out of the ground when a tree is blown over. |
 | **Runoff coefficient** | The share of rain that runs off the ground instead of soaking in, written *C*. It rises as the soil wets. On the island it rises from 0.25 to 0.75. See [watersheds](processes/watersheds.md#soaking-in-then-running-off). |
+| **Runway** | A worn path that voles use again and again under cover of plants or leaf litter. The paths are sourced; the word *runway* for them is unsourced. The island has none. See [bank vole](highwood-animals.md#bank-vole). |
+| **Sally** | A short flight out from a perch to catch an insect. *The wording of the definition is unsourced.* See [whinchat](highwood-animals.md#whinchat). |
 | **Self-pruning** | The natural loss of shaded lower branches as a tree grows taller in a stand. |
 | **Shoulder** | The strip along each edge of a road's running surface, between it and the batter or ditch. On the island the fire road has 1 m shoulders. See [forest roads](practices/forest-roads.md#in-the-game). |
 | **Snag** | A standing dead tree. |
 | **Spraint** | An otter's dropping, left on a rock or log by the water as a message to other otters. It holds fish bones and smells sweet and musky. See [otter](highwood-animals.md#otter). |
 | **Succession** | The gradual change in plants and animals at a place over time, for example open ground to birch, then pine. |
 | **Sucker** | A shoot that grows up from a tree's roots, as in aspen. |
+| **Summer visitor** | A bird that comes to breed in spring and summer and spends the winter elsewhere. The whinchat winters in Africa. *The definition is unsourced.* The animal kit has no seasons, so the island's whinchat stays all year. See [whinchat](highwood-animals.md#whinchat). |
 | **Switchback** | A hairpin turn where a road climbing across a steep slope turns back to climb across it the other way. See [forest roads](practices/forest-roads.md#grade). |
 | **Thalweg** | The line along a stream or valley's lowest, usually deepest, points, where the main current runs (unsourced). The island's baked streams run along the lowest cells of the terrain, but each is drawn with an even depth across, with no deeper middle. See [watersheds](processes/watersheds.md#where-the-island-differs). |
 | **Time of concentration** | How long water takes to run from the farthest point of a catchment to its outlet. Small, steep catchments have short ones and flood fast. See [watersheds](processes/watersheds.md#time-of-concentration). |
