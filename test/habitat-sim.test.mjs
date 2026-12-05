@@ -174,6 +174,9 @@ test('a walker startles what it comes near, and a cold butterfly sits tight', ()
   assert.equal(flier.activity, 'fleeing')
   advanceHabitat(grid, warm, 1.5, () => ({ hour: 23, rain: 0, walkers: [beside] }))
   assert.equal(flier.activity, 'resting', 'one caught by dark in mid flight comes down')
+  flier.energy = 0
+  advanceHabitat(grid, warm, 3, () => ({ hour: 23, rain: 0 }))
+  assert.equal(flier.activity, 'resting', 'and a spent one waits for the warmth before it moves on')
 })
 
 test('animals keep to land on a patch with water in it', () => {
@@ -184,6 +187,23 @@ test('animals keep to land on a patch with water in it', () => {
     advanceHabitat(grid, state, state.time + daySeconds / 4, island)
     for (const animal of state.animals) assert.ok(cellAt(grid, animal)?.land, `${animal.species} is on land`)
   }
+})
+
+test('an animal that moves on takes the side it can reach over land', () => {
+  // Water along the west and south sides, a little way in; open ground to the north and east.
+  const weights = Object.fromEntries(habitatIds.map((id) => [id, id === 'bracken' ? 1 : 0]))
+  const grid = buildHabitatGrid({ x: 0, z: 0 }, 96, 8, ({ x, z }) => ({ land: !(x > -40 && x < -32) && !(z > -40 && z < -32), weights, wetness: 0.5 }))
+  const state = createHabitat(grid, 3)
+  const vole = state.animals.find((a) => a.species === 'bank-vole')
+  Object.assign(vole, { x: -28, z: -28, home: { x: -28, z: -28 }, energy: 0 })
+  state.animals = [vole]
+  let last = { x: vole.x, z: vole.z }
+  for (let second = 1; second <= 400 && state.animals.includes(vole); second++) {
+    advanceHabitat(grid, state, second, () => ({ hour: 12, rain: 0 }))
+    last = { x: vole.x, z: vole.z }
+  }
+  assert.ok(!state.animals.includes(vole), 'it leaves')
+  assert.ok(last.x > 40 || last.z > 40, `by a far side it can walk to, not at the water (${last.x.toFixed(0)}, ${last.z.toFixed(0)})`)
 })
 
 test('a patch with too little food draws no newcomers until it recovers', () => {

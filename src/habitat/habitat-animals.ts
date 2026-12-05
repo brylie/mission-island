@@ -201,9 +201,9 @@ function idle(step: Step, animal: HabitatAnimal) {
   else settle(animal, 'idle', reasons.ease, state.time + between(state, tuning.pauseS))
 }
 
-// Sets off for the nearest side of the patch, to rejoin the wider island.
-// `blocked` is an exit that water lies in the way of, so another is chosen.
-export function depart({ grid, state }: Step, animal: HabitatAnimal, why: string, blocked?: Point) {
+// Sets off for the nearest side of the patch it can walk to in a straight line over land, to rejoin
+// the wider island. Where water lies every way, the nearest side all the same.
+export function depart({ grid }: Step, animal: HabitatAnimal, why: string) {
   const east = grid.west + grid.columns * grid.cellM, north = grid.south + grid.rows * grid.cellM
   const inset = grid.cellM * half
   const exits = [
@@ -212,10 +212,11 @@ export function depart({ grid, state }: Step, animal: HabitatAnimal, why: string
     { x: animal.x, z: grid.south + inset },
     { x: animal.x, z: north - inset },
   ]
-  // The nearest side it can reach over land; where water lies every way, the nearest side all the same.
-  const dry = exits.filter((side) => cellAt(grid, side)?.land && (!blocked || distance(side, blocked) > inset))
+  const dry = exits.filter((side) => {
+    const paces = Math.ceil(distance(animal, side) / inset)
+    return Array.from({ length: paces + 1 }, (_, i) => i / Math.max(1, paces)).every((share) => cellAt(grid, { x: animal.x + (side.x - animal.x) * share, z: animal.z + (side.z - animal.z) * share })?.land)
+  })
   animal.goal = (dry.length ? dry : exits).reduce((best, side) => distance(animal, side) < distance(animal, best) ? side : best)
-  if (!blocked) animal.until = state.time + tuning.leaveLimitS
   animal.activity = 'leaving'
   animal.why = why
   animal.prey = undefined
@@ -223,8 +224,6 @@ export function depart({ grid, state }: Step, animal: HabitatAnimal, why: string
 
 function leave(step: Step, animal: HabitatAnimal) {
   if (animal.goal && !move(step, animal, animal.goal, paces[animal.species].leaving)) return
-  // Stopped short by water: it tries another side, and only gives up on a dry way out after a while.
-  if (animal.goal && distance(animal, animal.goal) > step.grid.cellM * half && step.state.time < animal.until) return depart(step, animal, animal.why, animal.goal)
   step.gone.add(animal.id)
   record(step, 'left', animal)
 }
@@ -237,16 +236,17 @@ export function stepAnimal(step: Step, animal: HabitatAnimal) {
   const { env } = step
   const row = rows[animal.species]
   animal.energy = Math.max(0, animal.energy - row.hungerPerDay * (resting(animal) ? row.restShare : 1) * stepS / daySeconds)
+  const asleep = () => shelter(step, animal, 'resting', row.active === 'night' ? 'daylight' : isNight(env.hour) ? 'darkness' : 'cloud and rain')
+  // A butterfly caught by dark or rain comes down whatever it was doing, even leaving; the others carry on.
+  if (row.active === 'warm' && !isUp(animal.species, env)) return asleep()
   if (animal.activity === 'leaving') return leave(step, animal)
   if (startle(step, animal)) return
-  // A butterfly caught by dark or rain in mid flight comes down; the others run on.
-  const grounded = row.active === 'warm' && !isUp(animal.species, env)
-  if (animal.activity === 'fleeing' && step.state.time < animal.until && !grounded) {
+  if (animal.activity === 'fleeing' && step.state.time < animal.until) {
     if (animal.goal && move(step, animal, animal.goal, paces[animal.species].fleeing)) settle(animal, 'fleeing', animal.why)
     return
   }
   if (animal.energy <= tuning.leavingBelow) return depart(step, animal, reasons.starving)
-  if (!isUp(animal.species, env)) return shelter(step, animal, 'resting', row.active === 'night' ? 'daylight' : isNight(env.hour) ? 'darkness' : 'cloud and rain')
+  if (!isUp(animal.species, env)) return asleep()
   // A starving animal feeds through the rain, and one that is eating finishes its meal first.
   if (env.rain >= row.shelterRain && animal.energy >= tuning.starvingBelow && animal.activity !== 'feeding') return shelter(step, animal, 'sheltering', 'heavy rain')
   if (row.hunts && hunt(step, animal, row.hunts)) return

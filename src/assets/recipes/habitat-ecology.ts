@@ -132,8 +132,6 @@ export const habitatSim = {
   starvingBelow: 0.2,
   // An animal with no energy left heads for the edge of the patch and moves on.
   leavingBelow: 0.01,
-  // A leaving animal stopped by water tries another side for this long, then goes all the same.
-  leaveLimitS: 300,
   // Idle animals stand for a time in `pauseS`, then move on with this chance.
   pauseS: [2, 7],
   moveShare: 0.45,

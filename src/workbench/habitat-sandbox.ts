@@ -2,7 +2,6 @@ import type { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
-import type { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -48,6 +47,8 @@ const suitsPrefix = 'suits:'
 
 // The stage's sky follows the patch's own clock, which runs faster than the Workbench's.
 let sky: Weather = { hour: hours.noon, rain: 0 }
+// What the camera last followed. Kept across rebuilds, so leaving an animal for the whole patch is noticed after the ground changes.
+let following = wholePatch
 
 const siteOf = (values: Values) => sites[String(values.site) as SiteId] ?? sites.brackenSlope
 const shade = ([from, to]: readonly [string, string], share: number) => mixHex(from, to, share)
@@ -284,8 +285,7 @@ export const habitatSandboxEntry: Entry = {
     flag.parent = stage
     const yellow = flat(meshes, 'Habitat walker pin', walker.color)
     for (const mesh of [meshes.box(0, pin.heightM * half, 0, pin.widthM, pin.heightM, pin.widthM, yellow, flag, false), pinHead(meshes, 'ball', yellow, flag)]) mesh.renderingGroupId = 1
-    let clock = 0, painted = '', sincePaint = 0, following = wholePatch
-    let home: { target: Vector3, radius: number } | null | undefined
+    let clock = 0, painted = '', sincePaint = 0
     return ({ delta }, values) => {
       clock += delta * Number(values.speed)
       const visitor = walkerAt(values, site, clock)
@@ -322,11 +322,10 @@ export const habitatSandboxEntry: Entry = {
         camera.target.set(anchor.x + at.x, anchor.y + at.y, anchor.z + at.z)
         if (following !== followed.species) camera.radius = followRadiusM[followed.species]
       }
-      // Back to the whole patch, or the followed animal has gone: the view it opened on.
-      home ??= camera && { target: camera.target.clone(), radius: camera.radius }
-      if (camera && home && !followed && following !== wholePatch) {
-        camera.target.copyFrom(home.target)
-        camera.radius = home.radius
+      // Back to the whole patch, or the followed animal has gone: the patch's own view, whatever the camera held when this stage was built.
+      if (camera && !followed && following !== wholePatch) {
+        camera.target.copyFrom(stage.getAbsolutePosition())
+        camera.radius = Math.min(habitatSandbox.camera.radiusM, camera.upperRadiusLimit ?? habitatSandbox.camera.radiusM)
       }
       following = followed?.species ?? wholePatch
       observe(describe(grid, state, sky, followed) + '\n' + legend(view))
