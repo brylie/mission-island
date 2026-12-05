@@ -25,7 +25,7 @@ Mission Island is a third-person co-op game about two people making a home on a 
 | How do I design or review generated sound and island ambience? | [Procedural Audio skill](../.agents/skills/mission-island-procedural-audio/SKILL.md) |
 | How do we get variation that still makes sense? | [Generativity and the Juniper Hollow habitat](game-design.md#generativity) and [the Biome Composer workflow](../CONTRIBUTING.md#asset-workbench) |
 | How do I review an ecological or procedural simulation? | [Natural Systems Reviewer skill](../.agents/skills/mission-island-natural-systems/SKILL.md) |
-| What is a species, habitat or term in the real world, and what does the game simplify? | [Field guide](field-guide/README.md): [Highwood plants](field-guide/highwood-plants.md), [Highwood habitats](field-guide/highwood-habitats.md) and the [glossary](field-guide/glossary.md) |
+| What is a species, habitat or term in the real world, and what does the game simplify? | [Field guide](field-guide/README.md): [Highwood plants](field-guide/highwood-plants.md), [Highwood animals](field-guide/highwood-animals.md), [Highwood habitats](field-guide/highwood-habitats.md) and the [glossary](field-guide/glossary.md) |
 | How do binoculars, laser rangefinders and compass bearings work, and how do fire lookouts report a smoke? | [Spotting and ranging](field-guide/practices/spotting-and-ranging.md) |
 | How is a road fitted to a hill, and why do forest roads look the way they do? | [Forest roads](field-guide/practices/forest-roads.md) |
 | Where does rain go, why do streams flood, and how does the game work out Highwood's streams? | [Watersheds and storm flow](field-guide/processes/watersheds.md) and the [watersheds and streams craft page](craft/watersheds-and-streams.md) |

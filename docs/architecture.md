@@ -82,7 +82,7 @@ To add a villager, write a definition file and append it to the registry. A visi
 
 ### Animals and plants
 
-- **Animals.** In [Juniper Hollow](../src/juniper-habitat.ts), hares and foxes can share locomotion and [obstacle navigation](../src/biome-navigation.ts) with different speeds and clearances. A hare's threat response can send it toward cover, while a fox can give a nearby player space and then resume its patrol. Position and current behavior belong to each animal.
+- **Animals.** A jointed animal is a model, a set of motion clips and a behaviour, all data, built and posed by the [animal kit](craft/animal-kit.md). Position and current behaviour belong to each animal. A solitary animal runs the kit's own seeded state machine. In [Juniper Hollow](../src/juniper-habitat.ts), the biome simulation decides instead: hares and foxes share locomotion and [obstacle navigation](../src/biome-navigation.ts) with different speeds and clearances, a hare's threat response can send it toward cover, and a fox can give a nearby player space and then resume its patrol. The kit only poses their bodies there. Gulls, sandpipers, fish and Saltwind's hares predate the kit and keep their own models.
 - **Plants.** A habitat trait can guide where an island places reeds or clover. A regrowth trait can let clover replenish forage after grazing, with the patch's remaining forage tracked by the [biome simulation](../src/biome-model.ts). Wind sway can stay in presentation when it only affects appearance. The [Highwood species generator](highwood-species.md#how-the-generator-is-built) bakes trees and shrubs into templates for thin instancing, with near and far tiers, host-safe collision from `treeCollision`, and a sway weight in vertex alpha.
 
 ### Terrain and coast

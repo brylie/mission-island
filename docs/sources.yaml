@@ -419,11 +419,42 @@
   quote-via: fetcher
   tier: 1
   region: United Kingdom
+  note: Opened again on 2026-12-04 at https://www.bto.org/understanding-birds/birdfacts/whinchat for the Highwood animals entry. The quotes used in highwood-animals.md#whinchat come from that reading and have not been checked by scripts/check-source-quotes.mjs.
   supports:
     - claim: "Whinchats nest in grass tussocks and use bracken as perches."
       quote: "tussocks for nest sites"
       quote-match: exact (2026-11-23)
       used-in: field-guide/places/bracken-slopes.md#how-bracken-changes-a-place
+    - claim: "It arrives during April and leaves a little earlier than most summer visitors."
+      quote: "arriving during April but leaving a little earlier than most"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It has a white eye stripe and orange throat and chest, and males are more strongly coloured than females."
+      quote: "Whinchats have striking plumage, with a noticeable white eye stripe and orange throat and chest. Males are more strongly coloured than females."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "One bird ringed in Scotland was found 5,465 km away in Ghana."
+      quote: "one bird travelling 5,465 km from its Scottish ringing site to Ghana"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It is increasingly confined to the marginal uplands of Scotland, northern England and central Wales."
+      quote: "Whinchats are increasingly confined to the marginal uplands of Scotland, northern England, central Wales, Exmoor, Dartmoor and the Isle of Man."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "On moorland it is most visible in tall vegetation such as bracken."
+      quote: "On British moorland, Whinchats are most visible in tall vegetation, such as bracken"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "Everywhere it breeds it needs perches: tall flower stems, bracken, light scrub or small trees."
+      quote: "common features are perches (tall flower stems, bracken, light scrub, small trees)"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It is on the UK Red List."
+      quote: "This species is on the UK Red List."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It weighs about 16 g."
+      quote: "16.4g"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "Newly fledged young sit still and hide from predators."
+      quote: "the predator avoidance strategy of recently fledged young is to sit still and hide"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "There is a marked autumn passage in August and September."
+      quote: "there is a pronounced autumn passage in August and September"
+      used-in: field-guide/highwood-animals.md#whinchat
 
 # Added 2026-11-23 by the Knowledge Keeper's review of the Highwood backcountry (PR #197).
 # Only os-mapzone-glaciation was opened. The rest were named by reviewers and recorded unopened;
@@ -2095,3 +2126,1590 @@
       quote: "Ridges and valleys in many landscapes are uniformly spaced"
       quote-match: not-found (2026-12-02) (the quote is in the page's meta description, which the checker skips)
       used-in: craft/watersheds-and-streams.md#why-it-works
+
+- id: woodtrust-roe-deer
+  title: "Roe deer"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/mammals/roe-deer/
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Roe deer are red-brown in summer and duller brown in winter."
+      quote: "They have bright red-brown fur in summer, fading to a duller shade of brown in winter."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "Both sexes have a black nose, a white chin and a white rump."
+      quote: "Both sexes have black noses, a white chin and white rump."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "Bucks carry small antlers with up to three points, shed and regrown each year."
+      quote: "small antlers with up to three points which they shed and regrow each year"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "Roe deer are mainly a woodland animal that comes into fields to feed."
+      quote: "They are primarily a woodland species, but will venture out into fields and farmland to feed."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "A surprised roe deer bounds away flashing its white rump and may bark."
+      quote: "it will bound away with its white rump flashing. It may even make a barking alarm sound."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "A real roe deer runs far faster than the model's 4.4 m/s."
+      quote: "Roe deer have been recorded running at up to 37 miles per hour."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md
+    - claim: "Where deer are many, overgrazing prevents woodland regenerating."
+      quote: "overgrazing preventing the regeneration of woodland"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+
+- id: mammalsoc-roe-deer
+  title: "Roe deer"
+  publisher: Mammal Society
+  url: https://mammal.org.uk/british-mammals/roe-deer
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement (national charity with scientific staff); a person should confirm.
+  supports:
+    - claim: "A roe deer stands about 0.7 m at the shoulder."
+      quote: "usually 60-75cm tall at the shoulder"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "It seems to have no tail, and has a pale rump patch."
+      quote: "They appear tail-less, with a white/cream rump patch"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "Roe deer favour woodland edges."
+      quote: "particularly at edges between woodland and open habitats"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "The winter coat is grey."
+      quote: "a reddish-brown coat in summer, and a grey one in winter"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+
+- id: wikipedia-roe-deer
+  title: "Roe deer"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Roe_deer
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 4
+  region: Europe
+  note: The article cites its reference 50 for this passage; that primary source is not yet opened.
+  supports:
+    - claim: "Roe deer keep to cover by day."
+      quote: "roe deer remain within refuge habitats (such as forests) during the day"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+    - claim: "They are likelier to use open ground at night and twilight."
+      quote: "They are likelier to venture into more open habitats at night and during crepuscular periods"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#roe-deer
+
+- id: woodtrust-capercaillie
+  title: "Capercaillie"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/birds/capercaillie/
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: Scotland
+  supports:
+    - claim: "The male is black with red over the eye and a green sheen on the breast."
+      quote: "Males are covered in glossy black feathers with red eye markings and a green tinge on their chests"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "The hen is much smaller than the male."
+      quote: "Males are around double the size of females"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "In Britain it lives only in the native pinewoods of northern Scotland."
+      quote: "Capercaillie are restricted to the native pinewoods of northern Scotland."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "Males display at a lek in spring with fanned tails."
+      quote: "Males fan their tails, puff their chests out"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "It eats pine and bilberry buds, shoots and berries."
+      quote: "This bird feeds predominantly on the buds, shoots and berries of pines, bilberry and grasses."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "The UK's birds were reintroduced from Sweden after extinction."
+      quote: "using birds from Sweden"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "It is declining and at risk of extinction."
+      quote: "It is now at risk of extinction"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "People should keep well back from capercaillie."
+      quote: "please stay a good distance away so as not to disturb them"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+
+- id: wikipedia-western-capercaillie
+  title: "Western capercaillie"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Western_capercaillie
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 4
+  region: Europe
+  note: These passages carry no inline citation in the article. A Scottish primary source is needed.
+  supports:
+    - claim: "A capercaillie cock holds a territory of 50 to 60 hectares."
+      quote: "occupy a range of 50 to 60 hectares"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#the-roster
+    - claim: "Capercaillie roost at night in old trees with level branches."
+      quote: "They spend the night in old trees with horizontal branches."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+    - claim: "It is active by day."
+      quote: "their activity is limited to the daylight hours"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#the-roster
+    - claim: "Even one observer at a lek can make hens fly off before mating."
+      quote: "Even single human observers may cause the hens to fly off and prevent copulation"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#capercaillie
+
+- id: woodtrust-red-squirrel
+  title: "Red squirrel"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/mammals/red-squirrel/
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "The bushy tail is almost as long as the body."
+      quote: "Red squirrels have a large bushy tail that is almost as long as their body."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+    - claim: "Ear tufts grow large in winter."
+      quote: "large tufts develop above the ears"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+    - claim: "Red squirrels do not hibernate."
+      quote: "Red squirrels do not hibernate"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+    - claim: "In autumn they bury food for winter."
+      quote: "In autumn, squirrels will bury seeds and nuts, ready to be eaten in winter when food is scarce."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+    - claim: "A drey is a nest of twigs high in a tree. (The source says young are born there, not that adults sleep there.)"
+      quote: "Dreys are located high up in trees and made from twigs"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+    - claim: "Real red squirrels spend most of their time in trees."
+      quote: "red squirrels spend most of their time in trees"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+
+- id: mammalsoc-mountain-hare
+  title: "Mountain hare"
+  publisher: Mammal Society
+  url: https://mammal.org.uk/british-mammals/mountain-hare
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement; a person should confirm. The page also says mountain hares were introduced to several Scottish islands, which bears on the roster's island question.
+  supports:
+    - claim: "A mountain hare is about 0.5 m long."
+      quote: "Mountain hares can grow to around 45-55cm in Scotland"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "It has a white tail, and is brown in summer and white in winter."
+      quote: "Sporting a white tail, mountain hares have a coat which is brown in summer but turns white in winter."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "Its ears are shorter than a brown hare's, with black tips."
+      quote: "long ears that are shorter than those of the brown hare with slightly black tips"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "In Britain it lives on heather moorland."
+      quote: "in Britain, they prefer heather moorlands"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "It rests by day in a form."
+      quote: "They rest during the day in forms and scrapes which provide shelter"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "It is most active at night."
+      quote: "they are most active at night"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "It eats heather and grasses."
+      quote: "Mountain hares eat heather, grasses, rushes, and sedges."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+    - claim: "Eagles prey on adult hares."
+      quote: "eagles are also major predators of adults"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#mountain-hare
+
+- id: woodtrust-fox
+  title: "Fox"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/mammals/fox/
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "A fox stands about 0.4 m at the shoulder."
+      quote: "stand around 40cm at the shoulder"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-fox
+    - claim: "It has russet-red fur, pointed ears and a bushy tail."
+      quote: "Russet-red fur, pointed ears and a bushy tail"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-fox
+    - claim: "Foxes live in almost any habitat."
+      quote: "Foxes are found throughout the UK and can survive in most habitats."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-fox
+    - claim: "Foxes are most active around dawn and dusk."
+      quote: "most active around dawn and dusk"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-fox
+    - claim: "Rabbits and voles are common prey."
+      quote: "Rabbits and field voles are common prey"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#red-fox
+
+- id: wikipedia-gait
+  title: "Gait"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Gait
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 4
+  region: n/a
+  note: The article cites its reference 3 for this sentence; not yet opened. Supports only part of the craft page's claim, because it does not name deer or foxes or define the footfall order.
+  supports:
+    - claim: "Lateral-sequence walks are the most common among mammals."
+      quote: "Lateral sequence gaits during walking and running are most common in mammals"
+      quote-match: exact (2026-12-03)
+      used-in: craft/animal-kit.md#what-failed
+
+- id: woodtrust-pine-marten
+  title: "Pine marten"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/mammals/pine-marten
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "A pine marten has chocolate-brown fur and a pale-yellow throat patch."
+      quote: "chocolate-brown fur and a pale-yellow patch around its throat"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It is about the size of a small cat."
+      quote: "similar in size to a small domestic cat"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It lives in native woodland and conifer plantations."
+      quote: "Habitat: native woodland, conifer plantations"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It is shy and mainly nocturnal."
+      quote: "shy and primarily nocturnal"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It mainly eats small mammals such as voles and mice."
+      quote: "Pine martens mainly eat small mammals, such as voles and mice"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "Foxes and golden eagles prey on it."
+      quote: "Predators: fox, golden eagle"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It has semi-retractable claws."
+      quote: "the only mustelids with semi-retractable claws"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+
+- id: mammalsoc-pine-marten
+  title: "Pine marten"
+  publisher: Mammal Society
+  url: https://mammal.org.uk/british-mammals/pine-marten
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement; a person should confirm.
+  supports:
+    - claim: "It has pale-edged ears and a long fluffy tail."
+      quote: "pale-outlined ears and long, fluffy tails"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "Its body is about half a metre long."
+      quote: "51-54cm for males and 46-54cm for females"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "Its summer coat is thinner and darker."
+      quote: "Their coat is thinner and darker brown in summer"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It dens in hollow trees or the fallen root masses of Scots pines."
+      quote: "Pine martens build dens in hollow trees or the fallen root masses of Scots pines"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "Its claws make it a great climber."
+      quote: "semi-retractable claws, making them great climbers"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "Most British pine martens live in the Scottish Highlands and Grampians."
+      quote: "most pine martens are found in the Scottish Highlands and Grampians"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "Fruit and berries are a large part of its summer diet."
+      quote: "Fruit and berries make up a substantial part of their diet in summer"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+    - claim: "It does not hibernate."
+      quote: "No, pine martens do not hibernate."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#pine-marten
+
+- id: woodtrust-common-frog
+  title: "Common frog"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/reptiles-and-amphibians/common-frog
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Most common frogs are brown, olive green or grey."
+      quote: "most are brown, olive green or grey"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "It has long striped hind legs, webbed feet and a dark band around the eyes."
+      quote: "long, stripey hind legs, webbed feet and a dark band around the eyes"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "Outside the breeding season it lives in gardens, meadows and woodland."
+      quote: "in gardens, meadows and woodland throughout the remainder of the year"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "It winters in pond mud, under logs or in compost heaps."
+      quote: "resting in the mud at the bottom of ponds, under piles of logs or in compost heaps"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "It eats invertebrates such as flies, worms, snails and slugs."
+      quote: "a diet of invertebrates, such as flies, worms, snails and slugs"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "It lays clusters of spawn in shallow water."
+      quote: "Eggs are laid in clusters of spawn in shallow water."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+
+- id: froglife-common-frog
+  title: "Common frog"
+  publisher: Froglife
+  url: https://www.froglife.org/info-advice/amphibians-and-reptiles/common-frog-2/
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement (national amphibian and reptile charity); a person should confirm.
+  supports:
+    - claim: "It has smooth skin and long legs for jumping away."
+      quote: "smooth skin and long legs for jumping away quickly"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "Males grow to 9 cm and females to 13 cm."
+      quote: "Adult males grow up to 9 cm in length and females up to 13 cm in length."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "It is most active at night."
+      quote: "Tend to be most active at night"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "It hibernates in winter under rocks, in compost heaps or in mud under water."
+      quote: "During winter they hibernate under rocks, in compost heaps, or underwater buried in mud and vegetation."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+    - claim: "Adults emerge in early spring."
+      quote: "Adult frogs emerge from their overwintering sites in early spring"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#common-frog
+
+- id: rspb-crested-tit
+  title: "Crested tit"
+  publisher: RSPB
+  url: https://www.rspb.org.uk/birds-and-wildlife/crested-tit
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 1
+  region: Scotland
+  note: Only four species sentences are in the page's static text; the rest loads by script.
+  supports:
+    - claim: "It has an upstanding black and white crest."
+      quote: "upstanding black and white crest"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "It clings to trunks and hangs from branches."
+      quote: "clinging to trunks and hanging from branches"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "It eats insects and pine seeds."
+      quote: "searching for a wide range of insects and pine seeds"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "It stores food in early winter."
+      quote: "They store up lots of food in early winter to last them through to late winter."
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+
+- id: tfl-crested-tit
+  title: "Crested tit"
+  publisher: Trees for Life
+  url: https://treesforlife.org.uk/into-the-forest/trees-plants-animals/birds/crested-tit/
+  archived:
+  accessed: 2026-12-03
+  opened: true
+  tier: 2
+  region: Scotland
+  note: Tier is an agent's judgement (conservation charity's species account); a person should confirm.
+  supports:
+    - claim: "It is 11 to 12 cm long."
+      quote: "a small bird between 11-12 cm. in length"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "In Scotland it is confined to Caledonian pine forest remnants and pine plantations."
+      quote: "confined to Caledonian pine forest remnants and pine plantations"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "It is resident all year."
+      quote: "The crested tit is a resident, non-migratory species"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "It eats mainly insects and spiders."
+      quote: "consists mainly of insects and spiders"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "It nests in a hole it digs in a standing dead tree."
+      quote: "a hole in a standing dead tree, or snag, which is excavated by the birds themselves"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "Red squirrels take chicks from the nest."
+      quote: "the red squirrel prey on crested tit chicks in the nest"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "Breeding begins in late March."
+      quote: "Breeding usually begins in late March"
+      quote-match: exact (2026-12-03)
+      used-in: field-guide/highwood-animals.md#crested-tit
+- id: woodtrust-otter
+  title: "Otter"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/mammals/otter
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "An otter has thick brown fur, a long slender body, a thick tail and short legs."
+      quote: "Thick brown fur covers a long slender body, a thick tail and short legs."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It has a broad nose and small ears."
+      quote: "They have a broad nose and small ears"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Its muscular tail and webbed feet make it a strong swimmer."
+      quote: "The long muscular tail and webbed feet make otters strong swimmers"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "The Woodland Trust gives 94 to 155 cm from nose to tail, longer than the Mammal Society's figures."
+      quote: "measure 94cm-155cm from nose to tail"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It lives on rivers, canals, lakes, wetlands and coasts."
+      quote: "Habitat: rivers, canals, lakes, wetlands, coastlines"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It eats mostly fish such as trout, carp and eels."
+      quote: "Otters are carnivores that feed mostly on fish like trout, carp and eels."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It sometimes looks for food on land."
+      quote: "Sometimes they will look for food on land"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Its nest is called a holt and is made in a hole in a riverbank, among tree roots, in a thicket or among rocks."
+      quote: "Nests known as holts are usually made in natural cavities in riverbanks, tree roots, shrubby thickets or rocky crevices."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Besides its holt it rests in several places in overgrown vegetation."
+      quote: "otters use a number of resting places in areas of overgrown vegetation as well as their holt"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It is most active at night, and dawn and dusk are good times to look for it."
+      quote: "As otters are most active at night, dawn and dusk are good times to look out for them."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Its droppings, called spraints, smell sweet and musky."
+      quote: "They smell sweet and musky, like jasmine tea or laurel flowers."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Spraints are left on rocks and logs by the water as messages to other otters."
+      quote: "Left on rocks and logs close to the water, they are a method of communication with other otters."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Its tracks are 40 to 80 mm across with five toes."
+      quote: "Around 40-80mm across, they have five toes"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It has no natural predators in the UK."
+      quote: "The otter has no natural predators in the UK"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Cubs first leave the holt at about 10 weeks old."
+      quote: "After about 10 weeks she takes them out of the holt for the first time"
+      used-in: field-guide/highwood-animals.md#otter
+
+- id: mammalsoc-otter
+  title: "Otter"
+  publisher: Mammal Society
+  url: https://mammal.org.uk/british-mammals/otter
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement, as for mammalsoc-pine-marten; a person should confirm.
+  supports:
+    - claim: "Its body is 60 to 80 cm long, with a tail of 32 to 56 cm."
+      quote: "Otters have a body length of 60 - 80 cm, a tail length of 32 - 56 cm, and weigh 6 - 8 kg."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It has thick grey-brown fur with a pale chest, belly and throat."
+      quote: "They have thick grey-brown fur but a pale chest, belly, and throat."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It is the only otter species in the British Isles."
+      quote: "the only species of otter in the British Isles"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "A holt is an otter's den, a hole in the ground used for sleeping or resting."
+      quote: "Holt: an otter's den - a hole in the ground used for sleeping or resting."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Spraints are otter droppings, used to mark territories."
+      quote: "Spraints: otter droppings, which are used to mark territories."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Otters on fresh water are largely nocturnal."
+      quote: "Otters living in freshwater habitats are largely nocturnal"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Otters on the coast hunt in the sea by day."
+      quote: "Otters living near the coast will hunt in the sea by day"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It needs clean fresh water, enough food and quiet cover to rest in."
+      quote: "clean fresh water with enough food and secluded areas of vegetation"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It is mainly solitary."
+      quote: "Otters are mainly solitary animals"
+      used-in: field-guide/highwood-animals.md#otter
+
+- id: swt-otter
+  title: "Otter"
+  publisher: Scottish Wildlife Trust
+  url: https://scottishwildlifetrust.org.uk/species/otter/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: Scotland
+  note: Tier is an agent's judgement (one of the Wildlife Trusts); a person should confirm. Gives the length as 90 cm plus a 45 cm tail, longer than the Mammal Society's figures.
+  supports:
+    - claim: "An otter is told from a mink by its much larger size, paler grey-brown fur, broader snout and broad pale chest and throat."
+      quote: "much larger size, more powerful body, paler grey-brown fur, broader snout and broader, pale chest and throat"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It can close its ears and nose under water."
+      quote: "can close their ears and nose when underwater"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It eats mainly fish, waterbirds, amphibians and crustaceans."
+      quote: "feeding mainly on fish, waterbirds, amphibians and crustaceans"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Its signs are easier to find than the animal."
+      quote: "Seeing the signs of otters is far easier than seeing the animals themselves."
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "It leaves spraints in prominent places such as fallen trees."
+      quote: "Otters leave spraints in prominent places, such as fallen trees, weirs and bridges"
+      used-in: field-guide/highwood-animals.md#otter
+    - claim: "Spraints contain visible fish bones."
+      quote: "They contain visible fish bones"
+      used-in: field-guide/highwood-animals.md#otter
+
+- id: woodtrust-common-lizard
+  title: "Common lizard"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/reptiles-and-amphibians/common-lizard
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "A common lizard is usually brown with a pattern of stripes or spots."
+      quote: "the common lizard is usually brown with a pattern of stripes or spots"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It is 10 to 15 cm long."
+      quote: "measures around 10-15cm in length"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Its tail is more than half its length."
+      quote: "Its tail makes up over half of its length."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It has scaly skin and a small, pointed head."
+      quote: "It has scaly skin, a small, pointed head"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Males have yellow or orange speckled bellies; females have paler, plain ones."
+      quote: "Males have bright yellow or orange-speckled bellies whereas females have paler, plain undersides."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It lives in open woodland, heathland and moorland."
+      quote: "Habitat: open woodland, heathland, moorland and sometimes gardens"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It hunts by day, after warming up by basking in the sun."
+      quote: "It hunts by day using sight and scent, warming its body first by basking in the sun."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "A reptile relies on the sun's warmth to stay active."
+      quote: "rely on the warmth of the sun to remain active"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It hibernates from October to March under rocks and fallen logs."
+      quote: "Between October and March they hibernate beneath rocks and fallen logs"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It eats small invertebrates such as flies, spiders and snails."
+      quote: "The common lizard feeds on small invertebrates such as flies, spiders and even snails."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Birds of prey, crows, foxes and cats prey on it."
+      quote: "Predators: birds of prey, crows and other large birds, foxes and domestic cats"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Viviparous means bearing live young that developed inside the mother instead of in laid eggs."
+      quote: "which have developed inside the body of their mother, rather than in laid eggs"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Up to 10 young develop inside the female."
+      quote: "up to 10 young develop inside the female"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It can shed its tail, which keeps moving and distracts a predator."
+      quote: "this lizard can shed its tail, which will continue to move as a distraction"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "The rustle of a lizard darting for cover is often the first sign of one."
+      quote: "The rustling movement of a lizard darting for cover is often the first sign"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It keeps to the same basking spots."
+      quote: "lizards stick to the same basking spots"
+      used-in: field-guide/highwood-animals.md#common-lizard
+
+- id: froglife-common-lizard
+  title: "Common Lizard"
+  publisher: Froglife
+  url: https://www.froglife.org/info-advice/amphibians-and-reptiles/common-lizard/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement, as for froglife-common-frog; a person should confirm. Gives hibernation as November to March, where the Woodland Trust says October to March.
+  supports:
+    - claim: "Adults are up to 15 cm long with the tail."
+      quote: "Adults up to 15 cm in length (including tail)."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It has a pattern of spots or stripes down the back."
+      quote: "Pattern of spots and/or stripes down the back."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It lives on the ground but may climb."
+      quote: "Essentially a ground-dweller but may be seen climbing."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It favours open sunny places near dense cover."
+      quote: "Favours open sunny places and dry, exposed locations near to dense cover."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It has scaly skin and moves away very quickly when disturbed."
+      quote: "Lizards have scaly, rather than smooth, skin and move away very quickly when disturbed."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It can drop its tail if a predator catches it."
+      quote: "Can drop its tail if caught by a predator."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "A female bears up to 11 live young around July or August."
+      quote: "to up to 11 live young around July/August"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It hibernates, often in groups, among rocks or dead wood."
+      quote: "hibernate, often in groups, amongst rocks or dead wood generally between November and March"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It may come out to feed in mild spells in winter."
+      quote: "They may take advantage of milder patches of weather to come out and forage."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Adults come out of hibernation in early spring."
+      quote: "Adult lizards emerge from their hibernation sites in early spring."
+      used-in: field-guide/highwood-animals.md#common-lizard
+
+- id: arc-common-lizard
+  title: "Common lizard"
+  publisher: Amphibian and Reptile Conservation
+  url: https://www.arc-trust.org/common-lizard
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement (national amphibian and reptile charity); a person should confirm.
+  supports:
+    - claim: "It is most often seen on commons, heaths, moorland, dry stone walls, embankments and sea cliffs."
+      quote: "commons, heaths, moorland, dry stone walls, embankments and sea cliffs"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "A typical adult is about 15 cm from nose to tail."
+      quote: "Typical adult size is approximately 15cm (nose to tail)."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It keeps its eggs inside its body instead of laying shelled eggs."
+      quote: "incubates its eggs internally without laying shelled eggs"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It eats mostly spiders and insects."
+      quote: "Common lizards feed predominantly on spiders and insects."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It is the only reptile native to Ireland."
+      quote: "It is the only species of reptile native to Ireland."
+      used-in: field-guide/highwood-animals.md#common-lizard
+
+- id: swt-common-lizard
+  title: "Common lizard"
+  publisher: Scottish Wildlife Trust
+  url: https://scottishwildlifetrust.org.uk/species/common-lizard/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: Scotland
+  note: Tier is an agent's judgement (one of the Wildlife Trusts); a person should confirm.
+  supports:
+    - claim: "It lives further north than any other reptile."
+      quote: "Living further north than any other reptile species"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "Most other lizard species lay eggs; the common lizard gives birth to its young."
+      quote: "giving birth to its young, as opposed to laying eggs (as most other lizard species do)"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It is usually brownish-grey with rows of darker markings down the back and sides."
+      quote: "usually brownish-grey, often with rows of darker markings down the back and sides"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It prefers dry, sunny places with cover nearby."
+      quote: "Common lizards prefer dry, sunny places with protective cover nearby."
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "It is found across Britain but not on most Scottish islands."
+      quote: "except for most Scottish islands"
+      used-in: field-guide/highwood-animals.md#common-lizard
+    - claim: "A shed tail grows back, usually shorter."
+      quote: "they can re-grow their tails, although they are usually shorter"
+      used-in: field-guide/highwood-animals.md#common-lizard
+
+- id: rspb-meadow-pipit
+  title: "Meadow Pipit"
+  publisher: RSPB
+  url: https://www.rspb.org.uk/birds-and-wildlife/meadow-pipit
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Only the identification paragraph is in the page's static text; the key facts load by script.
+  supports:
+    - claim: "A meadow pipit is a small, brown, streaky bird."
+      quote: "A small, brown, and streaky bird"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It is the most common songbird in upland areas."
+      quote: "the Meadow Pipit is the most common songbird in upland areas"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It has a high, piping call."
+      quote: "Its high, piping call is a familiar sound."
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "In flight it shows white outer tail feathers."
+      quote: "In flight, it shows white outer tail feathers"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "In the breeding season it has a fluttering display flight."
+      quote: "in the breeding season, it has a fluttering display flight"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "In winter it gathers in small flocks."
+      quote: "In winter, they are quite sociable and gather in small flocks"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It flies up suddenly with a jerky flight."
+      quote: "suddenly flying up with their typical jerky flight"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+
+- id: bto-meadow-pipit
+  title: "Meadow Pipit"
+  publisher: British Trust for Ornithology
+  url: https://www.bto.org/learn/about-birds/birdfacts/meadow-pipit
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "It is streaky, brown and pink-legged, and easy to overlook."
+      quote: "the streaky, brown and pink-legged Meadow Pipit is easy to overlook"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It is a bird of grasslands, uplands and saltmarshes."
+      quote: "A bird of our grasslands, uplands and saltmarshes"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "In summer it sings in a long parachuting descent."
+      quote: "it delivers its song in a long parachuting descent"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "In the breeding season it is densest in upland areas."
+      quote: "with highest densities in upland areas"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "Some British breeding birds leave for southern Europe and North Africa in winter."
+      quote: "some of our breeding birds leave the UK for southern Europe and North Africa"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+
+- id: swt-meadow-pipit
+  title: "Meadow pipit"
+  publisher: Scottish Wildlife Trust
+  url: https://scottishwildlifetrust.org.uk/species/meadow-pipit/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: Scotland
+  note: Tier is an agent's judgement (one of the Wildlife Trusts); a person should confirm.
+  supports:
+    - claim: "It is 14 to 16 cm long."
+      quote: "Length: 14 - 16cm"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It has a cream breast with black spots."
+      quote: "cream coloured breast with black spots"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It has dull pink legs and a small, pointed beak."
+      quote: "They have dull pink legs and a small, pointed beak."
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "Its brown upperparts are streaked with black."
+      quote: "brown upperparts that are also streaked by black spots"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It nests on moorland, salt marsh and unimproved grassland."
+      quote: "a common nesting bird in the moorlands, salt marshes and unimproved grassland"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It nests on the ground, hidden in thick vegetation."
+      quote: "Meadow pipit nest on the ground to obscure themselves and their chicks within thick vegetation."
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "The female builds the nest from dry grass and hair."
+      quote: "The nests are built by the females from dry grass and hair."
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It leaves the uplands in winter."
+      quote: "The meadow pipit vacates upland areas during winter."
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "Meadow pipits often raise cuckoo chicks, and the cuckoo chick pushes the pipit chicks out of the nest."
+      quote: "cuckoo chicks who will push meadow pipit chicks out of the nest"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+
+- id: wikipedia-meadow-pipit
+  title: "Meadow pipit"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Meadow_pipit
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 4
+  region: Europe
+  note: Fallback for points the UK bodies' pages do not state. The article cites The Birds of the Western Palearctic (concise edition, 1998) and Handbook of the Birds of the World vol. 9 (2004), which were not opened; add them to the open questions index as the primary sources.
+  supports:
+    - claim: "It always feeds on the ground."
+      quote: "always feeding on the ground"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It is mainly brown above and buff below."
+      quote: "mainly brown above and buff below"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "Its hind claw is conspicuously long."
+      quote: "the rear claw is conspicuously long"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It eats mainly insects and other invertebrates."
+      quote: "Its diet mainly consists of insects and other invertebrates"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It also eats the seeds of grasses."
+      quote: "It also eats the seeds of grasses"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "Merlins and hen harriers prey on it."
+      quote: "an important prey species for merlins and hen harriers"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+    - claim: "It uses raised perches as lookouts to watch for predators."
+      quote: "as vantage points to watch for predators"
+      used-in: field-guide/highwood-animals.md#meadow-pipit
+
+# Added 2026-12-04 for the tawny owl, whinchat, pearl-bordered fritillary and bank vole entries in
+# field-guide/highwood-animals.md. A research pass matched each quote to its fetched page, but
+# scripts/check-source-quotes.mjs has not checked them, so they carry no quote-match lines.
+# The whinchat's BTO quotes were added to the existing bto-whinchat entry above.
+
+- id: woodtrust-tawny-owl
+  title: "Tawny owl"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/birds/tawny-owl/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "It has a rounded head, large dark eyes and a hooked beak."
+      quote: "Tawny owls have classic owl features, with a rounded head, large dark eyes and a hooked beak."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It is compact and powerful, with brown-grey feathers and rounded wings."
+      quote: "They have a compact, powerful build with brown-grey feathers and rounded wings."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Its wingspan is up to one metre."
+      quote: "Typical wingspan is up to one metre."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "A female weighs about 500 g, about the same as a wood pigeon, and a male is about a quarter smaller."
+      quote: "Females typically weigh around 500g, which is roughly the same as a wood pigeon. Males are around 25% smaller."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Mice and voles are its main food."
+      quote: "Mice and voles are the tawny owl’s main food source."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Its wing feathers have a soft furry edge that makes its flight silent."
+      quote: "their wing feathers have a soft furry edge that allows for soundless flight"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It also takes birds, amphibians, young rabbits, and insects and worms when food is scarce."
+      quote: "They will take other prey on occasion, including birds, amphibians, young rabbits and even insects and worms when food is scarce."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It favours broadleaved woodland and may hunt out over farmland."
+      quote: "Broadleaved woodland is their favoured habitat, but they may venture out into farmland when hunting."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It is nocturnal and more often heard than seen."
+      quote: "As nocturnal birds, tawny owls are more often heard than seen."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "The male calls 'hoo-hoo-hoo-hoo' and the female answers with a shrill 'kew-wick'."
+      quote: "Listen out for the characteristic 'hoo-hoo-hoo-hoo' call of the male and the shrill 'kew-wick' of the female in response."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "By day it roosts asleep in a tree."
+      quote: "you may spot a roosting bird sleeping in a tree during the day"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Pellets holding the remains of its food show that a roost is near."
+      quote: "Pellets containing the remains of an owl’s food are a tell-tale sign that a roosting site is nearby."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It nests in a hole in a large tree."
+      quote: "the female lays her eggs in a cavity within a large tree"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "A pair defends its territory all year."
+      quote: "a pair will defend their shared territory from other owls all year round"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Goshawks occasionally prey on it."
+      quote: "Predators: occasionally goshawks"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+
+- id: rspb-tawny-owl
+  title: "Tawny Owl"
+  publisher: RSPB
+  url: https://www.rspb.org.uk/birds-and-wildlife/tawny-owl
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Only the introductory paragraphs are in the page's static text. The key facts (length, wingspan, weight) are drawn by script; the figures quoted here were read from the data embedded in the fetched HTML, where each is a bare value, so a person should confirm them against the rendered page.
+  supports:
+    - claim: "It is the size of a woodpigeon."
+      quote: "The Tawny Owl is an owl the size of a Woodpigeon."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It has a rounded body and head, and a ring of dark feathers around the face and dark eyes."
+      quote: "It has a rounded body and head, with a ring of dark feathers around its face surrounding the dark eyes."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "In the UK it is mainly reddish brown above and paler below."
+      quote: "Tawny Owls in the UK are mainly reddish brown above and paler underneath."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It breeds widely in England, Wales and Scotland but is not found in Ireland."
+      quote: "It is a widespread breeding species in England, Wales and Scotland but not found in Ireland."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Established pairs probably never leave their territories."
+      quote: "Birds are mainly residents with established pairs probably never leaving their territories."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It is 37 to 39 cm long."
+      quote: "37-39cm"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Its wingspan is 94 to 104 cm."
+      quote: "94-104cm"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It weighs 350 to 590 g."
+      quote: "350-590g"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+
+- id: bto-tawny-owl
+  title: "Tawny Owl"
+  publisher: British Trust for Ornithology
+  url: https://www.bto.org/understanding-birds/birdfacts/tawny-owl
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "In Britain it is absent from the Northern Isles, the Outer Hebrides, some of the smaller Inner Hebrides and treeless uplands, particularly in northern Scotland."
+      quote: "Within Britain they are absent from the Northern Isles, Outer Hebrides, some of the smaller Inner Hebridean islands, the Isles of Scilly and treeless upland areas elsewhere, particularly in northern Scotland."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Its brown and grey-streaked plumage blends into woodland."
+      quote: "The brown and grey-streaked plumage of the Tawny Owl helps it to blend perfectly into its woodland habitat."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "The 'too-whit-too-woo' is two birds: the female's 'too-whit' answers the male's hooting 'too-woo'."
+      quote: "the female is responsible for the 'too-whit' part when she answers to the male's hooting 'too-woo'"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It is most vocal in autumn."
+      quote: "During the autumn Tawny Owls are at their most vocal"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It has spread in the far north and west of Scotland as plantations have matured."
+      quote: "including the far north and west of Scotland, where maturing plantations have created suitable new habitat"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Adults ringed in Britain average 474 g."
+      quote: "474.1±70.7 g"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It can live for over 20 years, often in the same territory."
+      quote: "Tawny Owls can live for over 20 years, often frequenting the same territory"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+
+- id: swt-tawny-owl
+  title: "Tawny owl"
+  publisher: Scottish Wildlife Trust
+  url: https://scottishwildlifetrust.org.uk/species/tawny-owl/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: Scotland
+  note: Tier is an agent's judgement; a person should confirm.
+  supports:
+    - claim: "It has a facial disc rimmed with darker feathers, dark forward-facing eyes and a pale bill."
+      quote: "Tawny owls have a prominent facial disc rimmed with darker, dusky feathers, with dark forward-facing eyes and a pale bill."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Its underparts are light beige with dark streaks and its upperparts red-brown or grey."
+      quote: "Its underparts are light beige with dark streaks, and the upperparts are red-brown or grey."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It is Scotland's most abundant owl."
+      quote: "The tawny owl is Scotland’s most abundant owl."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It breeds up to 550 m in Scotland."
+      quote: "but breeds up to 550m in Scotland"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It is absent from some offshore islands such as Orkney, Shetland and the Outer Hebrides."
+      quote: "are absent from some of the off-shore islands, such as Orkney, Shetland and the Outer Hebrides"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It seems to avoid crossing water, so it is absent from many islands, including Ireland."
+      quote: "Tawny owls appear to show an aversion to water; thus, the species is absent from many islands, including Ireland."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "The female's usual call is 'keewik', a contact call."
+      quote: "The female’s usual call is ‘keewik’, which is used as a contact call."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It favours deciduous woodland."
+      quote: "Tawny owl is a species that favours deciduous woodland habitats"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "The male hoots most in the breeding season, in February and March."
+      quote: "especially during the breeding season in February and March"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+
+- id: wikipedia-tawny-owl
+  title: "Tawny owl"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Tawny_owl
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 4
+  region: Europe
+  note: Fallback for points the UK bodies' pages do not state. The article's own cited references were not opened. The 50 mph top speed is the article's figure from a single popular reference and sits oddly beside its own description of the flight as heavy and slow; treat it with caution.
+  supports:
+    - claim: "It is 37 to 46 cm long with a wingspan of 81 to 105 cm."
+      quote: "37–46 cm (15–18 in) in length, with an 81–105 cm (32–41 in) wingspan"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It weighs 385 to 800 g."
+      quote: "Weight can range from 385 to 800 g"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "There are two colour forms, one rufous brown above and one greyish brown."
+      quote: "one form having rufous brown upperparts and the other greyish brown"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It flies with long glides on rounded wings."
+      quote: "The tawny owl flies with long glides on rounded wings"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Its flight is rather heavy and slow, particularly at take-off."
+      quote: "The flight of the tawny owl is rather heavy and slow, particularly at takeoff"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "The article gives a top flight speed of around 50 mph."
+      quote: "the bird can attain a top flight speed of around 50 mph"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It hunts by dropping from a perch onto its prey, which it swallows whole."
+      quote: "It usually hunts by dropping suddenly from a perch and seizing its prey, which it swallows whole."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "By day a pair sits in cover on a branch close to a tree trunk."
+      quote: "The pair sit in cover on a branch close to a tree trunk during the day"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Small birds may mob a roosting owl, which normally ignores them."
+      quote: "but they normally ignore the disturbance"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It is fearless in defence of its nest and young."
+      quote: "This species is fearless in defence of its nest and young"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "Its pellets are medium-sized and grey, mostly rodent fur with bones showing, and lie in groups under roost and nest trees."
+      quote: "These are medium-sized and grey, consisting mainly of rodent fur and often with bones protruding, and are found in groups under trees used for roosting or nesting."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+
+- id: wikipedia-owl
+  title: "Owl"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Owl
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 4
+  region: World
+  note: Fallback for head turning, which none of the tawny owl pages state. About owls in general, not the tawny owl in particular.
+  supports:
+    - claim: "An owl can turn its head and neck as much as 270 degrees."
+      quote: "Owls can rotate their heads and necks as much as 270°."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+
+- id: wikipedia-pellet
+  title: "Pellet (ornithology)"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Pellet_(ornithology)
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 4
+  region: World
+  note: Fallback for a glossary definition.
+  supports:
+    - claim: "A pellet is the mass of undigested parts of a bird's food that it brings back up."
+      quote: "A pellet, in ornithology, is the mass of undigested parts of a bird's food that some bird species occasionally regurgitate."
+      used-in: field-guide/highwood-animals.md#tawny-owl
+
+- id: wikipedia-facial-disc
+  title: "Facial disc"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Facial_disc
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 4
+  region: World
+  note: Fallback for a glossary definition.
+  supports:
+    - claim: "The facial disc is the dished ring of feathers around an owl's eyes."
+      quote: "the facial disc is the concave collection of feathers on the face of some birds—most notably owls—surrounding the eyes"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+    - claim: "It collects sound and directs it to the ears."
+      quote: "collects sound waves and directs those waves towards the bird's ears"
+      used-in: field-guide/highwood-animals.md#tawny-owl
+
+- id: rspb-whinchat
+  title: "Whinchat"
+  publisher: RSPB
+  url: https://www.rspb.org.uk/birds-and-wildlife/whinchat
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Only the introductory paragraphs are in the page's static text. The key facts (length, wingspan, weight) are drawn by script; the figures quoted here were read from the data embedded in the fetched HTML, where each is a bare value, so a person should confirm them against the rendered page.
+  supports:
+    - claim: "It is a small perching bird."
+      quote: "The Whinchat is a small perching bird."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It hops or runs on the ground and often perches on top of low bushes."
+      quote: "It hops or runs on the ground and often perches on top of low bushes."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It has a prominent white stripe above the eye."
+      quote: "It has a prominent white stripe above the eye."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It is streaky brown above and warm orange-buff on the breast."
+      quote: "It is streaky brown above and warm orange-buff on the breast."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It is a summer visitor and passage migrant in the UK."
+      quote: "The Whinchat is a summer visitor and passage migrant in the UK."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It breeds in upland areas of northern and western Britain."
+      quote: "Birds breed in upland areas of northern and western Britain with a few in Ireland."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It winters in central and southern Africa."
+      quote: "It winters in central and southern Africa."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It is 12.5 cm long."
+      quote: "12.5cm"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "Its wingspan is 21 to 24 cm."
+      quote: "21-24cm"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It weighs 16 to 24 g."
+      quote: "16-24g"
+      used-in: field-guide/highwood-animals.md#whinchat
+
+- id: wikipedia-whinchat
+  title: "Whinchat"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Whinchat
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 4
+  region: Europe
+  note: Fallback for points the UK bodies' pages do not state. The article's own cited references were not opened.
+  supports:
+    - claim: "It is 12 to 14 cm long and weighs 13 to 26 g."
+      quote: "being 12 to 14 cm (4.7 to 5.5 in) long and weighing 13 to 26 g"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It is short-tailed, hops on the ground and often bobs and flicks its wings and tail."
+      quote: "The whinchat is a short-tailed bird, moving on the ground with small, rapid hops and frequently bobbing and flicking its wings and tail."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "The breeding male has a blackish face mask ringed by a white stripe above the eye and another below the cheek, an orange-buff throat and breast, and small white wing patches."
+      quote: "The male in breeding plumage has a blackish face mask almost encircled by a strong white supercilium and malar stripe, a bright orange-buff throat and breast, and small white wing patches"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "Its tail is blackish with white bases to the outer feathers."
+      quote: "a blackish tail with white bases to the outer tail feathers"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "Its main call is 'hue-tac-tac'."
+      quote: "Its main call is described as a hue-tac-tac"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "The call serves for contact and as a predator alarm."
+      quote: "the call is used both for contact between birds and predator alarms"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "The male's song is whistling, crackly and soft."
+      quote: "The male has a whistling, crackly but soft song"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It sings from a fence, bush, tree or wire between about April and July."
+      quote: "It sings from a fence, bush, tree or wire, or occasionally from the ground or in flight, between about April and July."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "From a perch it sallies out to catch insects, mostly off the ground but also in the air."
+      quote: "from where they make sallies to catch insects, mostly taken off the ground, but also flying insects"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "Perched males flick the tail, and sometimes the wings, to show the white flashes."
+      quote: "males in particular frequently flick their tail and sometimes their wings to show the white tail and wing flashes"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It eats mostly insects, with spiders, small snails and worms."
+      quote: "feeding largely (about 80–90%) on insects, but also consume a wide range of other invertebrates including spiders, small snails and worms"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "The nest is on the ground, hidden in dense low vegetation."
+      quote: "It is built on the ground, hidden in dense low vegetation, often at the foot of a bush."
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "Weasels, stoats and small birds of prey such as the merlin hunt it."
+      quote: "Predators include weasels, stoats, and small raptors such as the merlin"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It arrives between the end of April and mid-May and leaves between mid-August and mid-September."
+      quote: "Birds arrive on the breeding grounds between the end of April and mid-May, and depart between mid-August and mid-September"
+      used-in: field-guide/highwood-animals.md#whinchat
+    - claim: "It uses stands of bracken or heather on rock-strewn ground."
+      quote: "bracken (Pteridium aquilinum) or heather (Calluna vulgaris) stands on rock-strewn ground"
+      used-in: field-guide/highwood-animals.md#whinchat
+
+- id: bc-pearl-bordered-fritillary
+  title: "Pearl-bordered Fritillary"
+  publisher: Butterfly Conservation
+  url: https://butterfly-conservation.org/butterflies/pearl-bordered-fritillary
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement; a person should confirm.
+  supports:
+    - claim: "It is one of the earliest fritillaries, on the wing from as early as April in woodland clearings or rough hillsides with bracken."
+      quote: "This is one of the earliest fritillaries to emerge and can be found as early as April in woodland clearings or rough hillsides with bracken."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "It flies close to the ground and stops often to feed on spring flowers such as bugle."
+      quote: "It flies close to the ground, stopping regularly to feed on spring flowers such as Bugle."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "The underside of the hind wing has two large silver 'pearls' and a row of seven along the edge."
+      quote: "two large silver 'pearls' and a row of seven outer 'pearls' on the underside hind wing"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "The chevrons around the outer pearls are red, where the small pearl-bordered fritillary's are black."
+      quote: "the red (as opposed to black) chevrons around the outer pearls"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "Its wingspan is 44 to 47 mm."
+      quote: "Wing Span Range (male to female): 44-47mm"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "The caterpillar's main foodplant is common dog-violet."
+      quote: "The most widely used foodplant is Common Dog-violet (Viola riviniana)"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "In the north it also uses marsh violet."
+      quote: "in the north, Marsh Violet (V. palustris)"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "It uses well-drained mosaics of grass, dense bracken and light scrub, and in Scotland also open deciduous wood pasture."
+      quote: "well-drained habitats with mosaics of grass, dense bracken and light scrub and open deciduous wood pasture in Scotland"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "It needs plenty of violets growing in short, sparse vegetation with abundant leaf litter."
+      quote: "it requires abundant foodplants growing in short, sparse vegetation, where there is abundant leaf litter"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "It remains widespread only in the northern half of Scotland and a few parts of England."
+      quote: "remains widespread only in the northern half of Scotland, south Cumbria, Devon and Cornwall, and the woodlands of South East England"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "It has declined rapidly and is highly threatened in England and Wales."
+      quote: "has declined rapidly in recent decades, and is now highly threatened in England and Wales"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+
+- id: ukbutterflies-pearl-bordered-fritillary
+  title: "Pearl-bordered Fritillary"
+  publisher: UK Butterflies
+  url: https://www.ukbutterflies.co.uk/species.php?species=euphrosyne
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 3
+  region: United Kingdom
+  note: A long-running enthusiast reference site, not a conservation body; tier is an agent's judgement. On the day it was fetched the page's HTML carried a line of unrelated pharmacy links near the top, which suggests the site had been tampered with; the species text itself read normally. It says the butterfly is widespread in central Scotland and local or absent in the north, where Butterfly Conservation says the northern half of Scotland.
+  supports:
+    - claim: "It is absent from the western and northern isles of Scotland."
+      quote: "It is absent from the western and northern Isles of Scotland, the Isle of Man and the Channel Islands."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "It is widespread in central Scotland."
+      quote: "It is also widespread in central Scotland, but very local or absent in the north and south of the country."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "Males fly swiftly and low across the breeding site looking for a mate and are very hard to follow."
+      quote: "Males are often seen flying swiftly, low across the breeding site in search of a mate and are extremely difficult to follow"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "Its wing colours are good camouflage against dead bracken."
+      quote: "the colouring of the wings providing excellent camouflage against the dead bracken"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "Most adults emerge at the start of May, but not until the end of May at more northern sites."
+      quote: "Most adults emerge at the start of May, but may not appear until the end of May in more northern sites."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "Caterpillars feed by day, rest in leaf litter and bask on dead bracken."
+      quote: "Larvae feed by day and generally rest in leaf litter, but can also be found, especially after hibernation, basking on dead bracken."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "Egg-laying females flutter slowly and low over the vegetation."
+      quote: "Egg-laying females are relatively-easy to follow in flight as they flutter slowly and deliberately low down over vegetation"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "The caterpillar hibernates in a dried leaf and finishes growing in spring."
+      quote: "After moulting for the third time the larva enters hibernation, generally in a dried leaf, emerging in the spring to complete its growth."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "Adults feed mainly on bugle."
+      quote: "Adults feed primarily on Bugle (Ajuga reptans)."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "Most colonies hold a few dozen adults."
+      quote: "Most colonies contain a few dozen adults."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "A patrolling male investigates any reddish-brown object."
+      quote: "investigating any reddish brown object encountered"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "It is named for the row of 'pearls' along the outer edge of the underside of the hindwing."
+      quote: "gets its name from the series of \"pearls\" that run along the outside edge of the underside of the hindwing"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+
+- id: wikipedia-pearl-bordered-fritillary
+  title: "Pearl-bordered fritillary"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Pearl-bordered_fritillary
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 4
+  region: Europe
+  note: Fallback for points the UK bodies' pages do not state. The article's own cited references were not opened. Gives the wingspan as 38 to 46 mm, wider than Butterfly Conservation's 44 to 47 mm.
+  supports:
+    - claim: "It is orange with black spots above, with a wingspan of 38 to 46 mm."
+      quote: "The adult butterfly is orange with black spots on the upperside of its wing and has a wingspan of 38–46 mm."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "The female has darker markings and rounder wings than the male."
+      quote: "The female has darker markings and rounder wings than the male."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "The caterpillar is black with white or yellow spines along its back."
+      quote: "The caterpillars are black with white or yellow spines along their backs."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "The adult flies between late April and June."
+      quote: "The adult butterfly flies between late April and June"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "The female lays her eggs on dead bracken or leaf litter near violets."
+      quote: "the female will lay her eggs on dead bracken (Pteridium aquilinum), or leaf litter near to violet plants"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+    - claim: "It prefers a mosaic of about one-third grass and two-thirds bracken."
+      quote: "The habitat mosaics they prefer are typically one–third grass and two–thirds bracken."
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+
+- id: woodtrust-bracken
+  title: "Bracken"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/plants/ferns/bracken/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: A plant page, cited only for its line on fritillaries.
+  supports:
+    - claim: "Fritillary butterflies live in habitats dominated by bracken."
+      quote: "Fritillary butterflies live in habitats dominated by bracken"
+      used-in: field-guide/highwood-animals.md#pearl-bordered-fritillary
+
+- id: mammalsoc-bank-vole
+  title: "Bank vole"
+  publisher: Mammal Society
+  url: https://mammal.org.uk/british-mammals/bank-vole
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement, as for mammalsoc-otter; a person should confirm.
+  supports:
+    - claim: "It is reddish-brown above and cream below."
+      quote: "The bank vole is reddish-brown above and cream-coloured below."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "Its eyes are small, its ears are usually hidden in its fur and its tail is about half the length of its body."
+      quote: "It has small eyes and ears that are usually hidden under its fur, and its tail is usually half the length of its body."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "Its head and body are 9 to 11 cm long and its tail 3 to 7 cm."
+      quote: "Size: Head and body length 9-11cm, tail length 3-7cm."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It weighs 20 to 40 g."
+      quote: "Weight: 20-40g."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "Its tail is black above and white below."
+      quote: "Tail black above and white below"
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It is found across mainland UK."
+      quote: "Found across mainland UK and in the south of Ireland."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It eats mostly plants: green leaves, seeds, fruits and a little fungi, roots, flowers and moss."
+      quote: "Mostly plant material, including green leaves, seeds, fruits and small amounts of fungi, roots, flowers and moss."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It lives in woodland, grassland, heathland, gardens and arable land."
+      quote: "Habitat: Urban & gardens, deciduous woodland, grassland, mixed woodland, heathland, arable land."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It lives on average 6 to 18 months."
+      quote: "Lifespan: The average life span of a bank vole is 6-18 Months"
+      used-in: field-guide/highwood-animals.md#bank-vole
+
+- id: woodtrust-bank-vole
+  title: "Bank vole"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/mammals/bank-vole/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Says the bank vole's ears are large for a vole, where the Mammal Society says they are usually hidden in the fur.
+  supports:
+    - claim: "It is a small chestnut-brown rodent with a cream belly and a short hairy tail."
+      quote: "Bank voles are small chestnut-brown rodents with a cream-coloured underbelly and a short hairy tail."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "Like all voles it has small eyes, a short tail and a rounded snout."
+      quote: "Like all voles, it has small eyes, a short tail and a rounded snout."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "Its ears are larger than other UK voles' but smaller than a mouse's."
+      quote: "Bank voles have large ears (but not as large as mice) which distinguish them from other UK vole species."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "A field vole's tail is about 30% of its body length; a bank vole's is about 50%."
+      quote: "Field voles have a shorter tail (around 30% the length of its body, compared to 50% for the bank vole)."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "Blackberries are a favourite food."
+      quote: "blackberries are a particular favourite"
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It eats fruits and nuts and occasionally hunts small insects."
+      quote: "a variety of fruits and nuts"
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It does not hibernate."
+      quote: "Bank voles don’t hibernate, so you can spot them all year round."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It makes a low growl as well as squeaks."
+      quote: "They can make a low growling noise as well as the squeaks you might expect from a rodent."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It is very fast."
+      quote: "they’re very fast though so you’ll need a keen eye!"
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It avoids predators by keeping to dense vegetation and using underground tunnels."
+      quote: "Bank voles avoid being caught by their many predators by sticking to dense vegetation and even using underground tunnels for safety."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It is wary, and most sightings are a fleeting glimpse."
+      quote: "Bank voles are ever wary of danger, so most sightings are just a fleeting glimpse."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "A rustle in the undergrowth may be a foraging vole; keeping still and quiet may bring it into view."
+      quote: "If you hear a rustling in the undergrowth, stay very still and quiet and you might catch a glimpse of a foraging vole."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "Foxes and kestrels are among its predators."
+      quote: "such as the fox and kestrel"
+      used-in: field-guide/highwood-animals.md#bank-vole
+
+- id: ptes-bank-vole
+  title: "Bank vole"
+  publisher: People's Trust for Endangered Species
+  url: https://ptes.org/get-informed/facts-figures/bank-vole/
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Tier is an agent's judgement; a person should confirm.
+  supports:
+    - claim: "It is the smallest UK vole, with a reddish-chestnut coat and a dirty white underside."
+      quote: "The smallest of the UK’s voles, bank voles have a reddish-chestnut coat with a dirty white underside."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "A wood mouse has a longer tail and bounds; a vole scurries."
+      quote: "wood mice, which have a longer tail and bound rather than scurry"
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It is active by day and night and forages up to 50 metres."
+      quote: "Bank voles are active during both the day and night, and forage over distances up to 50 metres."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It is a nimble climber and climbs bushes to nibble fruit and buds."
+      quote: "They are very nimble climbers and often climb up bushes to nibble fruit and buds."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It nests in shallow burrows just beneath the ground."
+      quote: "They make their nests in shallow burrows that they dig just beneath the ground"
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It is widely distributed throughout Britain."
+      quote: "Bank voles are widely distributed throughout Britain."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It weighs 14 to 40 g."
+      quote: "Weight: 14 – 40g"
+      used-in: field-guide/highwood-animals.md#bank-vole
+
+- id: wikipedia-bank-vole
+  title: "Bank vole"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Bank_vole
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 4
+  region: Europe
+  note: Fallback for points the UK bodies' pages do not state. The article's own cited references were not opened.
+  supports:
+    - claim: "It weighs between 15.4 and 36 g."
+      quote: "The weight is between 15.4 and 36 grams"
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It lives in woodland, hedgerows and dense vegetation such as bracken and bramble."
+      quote: "The bank vole lives in woodland, hedgerows and other dense vegetation, such as bracken and bramble."
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It sometimes tunnels along beneath the leaf litter."
+      quote: "sometimes tunnelling along beneath the leaf litter"
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It keeps out of the open, using tunnels and well-worn paths through the undergrowth."
+      quote: "by using tunnels and well-worn paths through the undergrowth"
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It is quite bold but alert to other animals' alarm calls."
+      quote: "It is in general quite bold but is also very alert to the cries of other animals"
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "The tawny owl is one of its predators."
+      quote: "the tawny owl (Strix aluco)"
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "It climbs well."
+      quote: "The bank vole climbs well"
+      used-in: field-guide/highwood-animals.md#bank-vole
+    - claim: "Its flanks are grey with a reddish-brown sheen."
+      quote: "the flanks are grey with a reddish-brown sheen"
+      used-in: field-guide/highwood-animals.md#bank-vole
+
+- id: mammalsoc-hazel-dormouse
+  title: "Hazel dormouse"
+  publisher: Mammal Society
+  url: https://mammal.org.uk/british-mammals/hazel-dormouse
+  archived:
+  accessed: 2026-12-04
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: Cited only for its line on how small rodents open hazelnuts. It does not name the bank vole or describe the vole's own tooth marks.
+  supports:
+    - claim: "Small rodents open a hazelnut by nibbling a neat round hole in the shell."
+      quote: "Small rodents all open hazel nuts by nibbling a relatively neat round hole in the shell."
+      used-in: field-guide/highwood-animals.md#bank-vole
