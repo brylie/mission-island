@@ -5,6 +5,7 @@ import { islandShaderStudies } from './island-shader-studies'
 import { shaderStudies } from './shader-studies'
 import { schoolStudy } from './school-study'
 import { biomeEntry } from './biome-preview'
+import { habitatSandboxEntry } from './habitat-sandbox'
 import { brinewickMarketStudy } from './brinewick-market-study'
 import { residentRoutinesStudy } from './resident-routines-study'
 import { crewStudy } from './crew-study'
@@ -36,6 +37,7 @@ export const entries: Entry[] = [
   responsePickupStudy,
   compactTractorStudy,
   biomeEntry,
+  habitatSandboxEntry,
   schoolStudy,
   ...natureEntries,
   ...coastalModelStudies,

@@ -13,7 +13,7 @@ import { ridgeWind } from './ridge-scout.ts'
 // host and every screen call this with the same bake, so they agree.
 
 export type HighwoodHabitat = typeof highwoodHabitatIds[number]
-type HabitatWeights = Record<HighwoodHabitat, number>
+export type HabitatWeights = Record<HighwoodHabitat, number>
 
 const noiseRange = 0.7
 const half = 0.5
@@ -76,11 +76,43 @@ export function highwoodExposure(point: Point) {
   return Math.min(1, lift * (1 - exposure.windwardShare - exposure.crestShare) + facing * exposure.windwardShare + top * exposure.crestShare + lift * top * exposure.crestShare)
 }
 
-export function highwoodHabitatAt(point: Point): HabitatWeights {
-  const height = bakedHeight(point)
-  const { rock } = bakedSurface(point)
-  const { slope } = gradient(point)
-  const exposure = highwoodExposure(point)
+// What the ground is like at a point, before anything is said about what grows there. Habitat is a
+// pure function of these drivers, so a tool can shift one (wetter soil, an opened canopy) and watch
+// the habitats respond (docs/design/living-habitats.md).
+export interface HighwoodGround {
+  heightM: number
+  // Rise per metre.
+  slope: number
+  // The wettest soil within a bank's width, 0 to 1.
+  wetness: number
+  exposure: number
+  rock: number
+  // Metres inland from the shore.
+  shoreM: number
+  // Patch values from 0 to 1 that decide where bracken, birch and canopy gaps fall.
+  brackenPatch: number
+  birchPatch: number
+  gapPatch: number
+  // The pull of Birch Flats, 0 away from it.
+  grove: number
+}
+
+export function highwoodGroundAt(point: Point): HighwoodGround {
+  return {
+    heightM: bakedHeight(point),
+    slope: gradient(point).slope,
+    wetness: wetness(point),
+    exposure: highwoodExposure(point),
+    rock: bakedSurface(point).rock,
+    shoreM: bakedShoreMetres(point),
+    brackenPatch: patch(point, brackenSeed, noise.bracken),
+    birchPatch: patch(point, birchSeed, noise.birch),
+    gapPatch: patch(point, gapSeed, noise.gaps),
+    grove: Math.max(0, 1 - Math.hypot(point.x - highwoodPlaces.birchFlats.x, point.z - highwoodPlaces.birchFlats.z) / rules.birch.placeRadiusM) * rules.birch.placeShare,
+  }
+}
+
+export function habitatFromGround({ heightM, slope, wetness: soil, exposure, rock, shoreM, brackenPatch, birchPatch, gapPatch, grove }: HighwoodGround): HabitatWeights {
   // Each habitat claims a share of what the ones before it left.
   let left = 1
   const claim = (amount: number) => {
@@ -88,19 +120,19 @@ export function highwoodHabitatAt(point: Point): HabitatWeights {
     left -= taken
     return taken
   }
-  const shore = claim(1 - rise(bakedShoreMetres(point), rules.shore.inland))
-  const soil = wetness(point)
-  const wet = claim(rise(soil, rules.wet.moisture) * (1 - rise(height, rules.wet.highest)))
+  const shore = claim(1 - rise(shoreM, rules.shore.inland))
+  const wet = claim(rise(soil, rules.wet.moisture) * (1 - rise(heightM, rules.wet.highest)))
   const ridge = claim(Math.max(rise(exposure, rules.ridge.exposure), rise(rock, rules.ridge.rock)))
   const heath = claim(Math.max(rise(exposure, rules.heath.exposure), rise(rock, rules.heath.rock)))
   const gentle = rise(slope, rules.bracken.slope) * (1 - rise(slope, rules.bracken.steepest))
   // Bracken wants deep, well-drained soil and keeps off waterlogged banks.
-  const bracken = claim(gentle * rise(patch(point, brackenSeed, noise.bracken), rules.bracken.patch) * (1 - rise(soil, rules.bracken.wetness)))
-  const grove = Math.max(0, 1 - Math.hypot(point.x - highwoodPlaces.birchFlats.x, point.z - highwoodPlaces.birchFlats.z) / rules.birch.placeRadiusM) * rules.birch.placeShare
-  const birch = claim(Math.min(1, grove + rise(patch(point, birchSeed, noise.birch), rules.birch.patch)))
-  const edge = claim(rise(patch(point, gapSeed, noise.gaps), rules.gaps.patch))
+  const bracken = claim(gentle * rise(brackenPatch, rules.bracken.patch) * (1 - rise(soil, rules.bracken.wetness)))
+  const birch = claim(Math.min(1, grove + rise(birchPatch, rules.birch.patch)))
+  const edge = claim(rise(gapPatch, rules.gaps.patch))
   return { pinewood: left, edge, heath, ridge, wet, bracken, birch, shore }
 }
+
+export const highwoodHabitatAt = (point: Point) => habitatFromGround(highwoodGroundAt(point))
 
 export function dominantHabitat(weights: HabitatWeights) {
   let best: HighwoodHabitat = 'pinewood'
