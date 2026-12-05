@@ -2,6 +2,7 @@ import type { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
+import type { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -193,12 +194,14 @@ function walkerAt(values: Values, centre: Point, clock: number): Point | undefin
   return { x: centre.x + Math.cos(angle) * areaM * walker.radiusShare, z: centre.z + Math.sin(angle) * areaM * walker.radiusShare }
 }
 
-function environment(values: Values, walkers: readonly Point[]) {
+// The walker is placed for each step's own time, so a fast run meets the same animals as a slow one.
+function environment(values: Values, site: Point) {
   return (time: number) => {
     const clock = weatherAt(time)
     const held = hours[String(values.hour) as keyof typeof hours] as number | undefined
     const rain = values.weather === clockWeather ? clock.rain : values.weather === 'rain' ? 1 : 0
-    return { hour: held ?? clock.hour, rain, walkers }
+    const visitor = walkerAt(values, site, time)
+    return { hour: held ?? clock.hour, rain, walkers: visitor ? [visitor] : [] }
   }
 }
 
@@ -282,10 +285,11 @@ export const habitatSandboxEntry: Entry = {
     const yellow = flat(meshes, 'Habitat walker pin', walker.color)
     for (const mesh of [meshes.box(0, pin.heightM * half, 0, pin.widthM, pin.heightM, pin.widthM, yellow, flag, false), pinHead(meshes, 'ball', yellow, flag)]) mesh.renderingGroupId = 1
     let clock = 0, painted = '', sincePaint = 0, following = wholePatch
+    let home: { target: Vector3, radius: number } | null | undefined
     return ({ delta }, values) => {
       clock += delta * Number(values.speed)
       const visitor = walkerAt(values, site, clock)
-      const surroundings = environment(values, visitor ? [visitor] : [])
+      const surroundings = environment(values, site)
       const before = state.tick
       advanceHabitat(grid, state, clock, surroundings, { catches: values.hunts !== 'escape' })
       // The simulation caps how far one frame may catch up; the clock waits for it.
@@ -317,6 +321,12 @@ export const habitatSandboxEntry: Entry = {
         const anchor = stage.getAbsolutePosition()
         camera.target.set(anchor.x + at.x, anchor.y + at.y, anchor.z + at.z)
         if (following !== followed.species) camera.radius = followRadiusM[followed.species]
+      }
+      // Back to the whole patch, or the followed animal has gone: the view it opened on.
+      home ??= camera && { target: camera.target.clone(), radius: camera.radius }
+      if (camera && home && !followed && following !== wholePatch) {
+        camera.target.copyFrom(home.target)
+        camera.radius = home.radius
       }
       following = followed?.species ?? wholePatch
       observe(describe(grid, state, sky, followed) + '\n' + legend(view))

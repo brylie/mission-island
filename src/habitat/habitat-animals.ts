@@ -202,7 +202,8 @@ function idle(step: Step, animal: HabitatAnimal) {
 }
 
 // Sets off for the nearest side of the patch, to rejoin the wider island.
-export function depart({ grid }: Step, animal: HabitatAnimal, why: string) {
+// `blocked` is an exit that water lies in the way of, so another is chosen.
+export function depart({ grid, state }: Step, animal: HabitatAnimal, why: string, blocked?: Point) {
   const east = grid.west + grid.columns * grid.cellM, north = grid.south + grid.rows * grid.cellM
   const inset = grid.cellM * half
   const exits = [
@@ -212,8 +213,9 @@ export function depart({ grid }: Step, animal: HabitatAnimal, why: string) {
     { x: animal.x, z: north - inset },
   ]
   // The nearest side it can reach over land; where water lies every way, the nearest side all the same.
-  const dry = exits.filter((side) => cellAt(grid, side)?.land)
+  const dry = exits.filter((side) => cellAt(grid, side)?.land && (!blocked || distance(side, blocked) > inset))
   animal.goal = (dry.length ? dry : exits).reduce((best, side) => distance(animal, side) < distance(animal, best) ? side : best)
+  if (!blocked) animal.until = state.time + tuning.leaveLimitS
   animal.activity = 'leaving'
   animal.why = why
   animal.prey = undefined
@@ -221,6 +223,8 @@ export function depart({ grid }: Step, animal: HabitatAnimal, why: string) {
 
 function leave(step: Step, animal: HabitatAnimal) {
   if (animal.goal && !move(step, animal, animal.goal, paces[animal.species].leaving)) return
+  // Stopped short by water: it tries another side, and only gives up on a dry way out after a while.
+  if (animal.goal && distance(animal, animal.goal) > step.grid.cellM * half && step.state.time < animal.until) return depart(step, animal, animal.why, animal.goal)
   step.gone.add(animal.id)
   record(step, 'left', animal)
 }
@@ -235,7 +239,9 @@ export function stepAnimal(step: Step, animal: HabitatAnimal) {
   animal.energy = Math.max(0, animal.energy - row.hungerPerDay * (resting(animal) ? row.restShare : 1) * stepS / daySeconds)
   if (animal.activity === 'leaving') return leave(step, animal)
   if (startle(step, animal)) return
-  if (animal.activity === 'fleeing' && step.state.time < animal.until) {
+  // A butterfly caught by dark or rain in mid flight comes down; the others run on.
+  const grounded = row.active === 'warm' && !isUp(animal.species, env)
+  if (animal.activity === 'fleeing' && step.state.time < animal.until && !grounded) {
     if (animal.goal && move(step, animal, animal.goal, paces[animal.species].fleeing)) settle(animal, 'fleeing', animal.why)
     return
   }

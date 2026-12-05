@@ -167,6 +167,13 @@ test('a walker startles what it comes near, and a cold butterfly sits tight', ()
   const butterfly = cold.animals.find((a) => a.species === 'pearl-bordered-fritillary')
   advanceHabitat(grid, cold, cold.time + 1, () => ({ hour: 23, rain: 0, walkers: [{ x: butterfly.x + 0.5, z: butterfly.z }] }))
   assert.equal(butterfly.activity, 'resting', 'a butterfly cannot fly in the cold of night')
+  const warm = createHabitat(grid, 6)
+  const flier = warm.animals.find((a) => a.species === 'pearl-bordered-fritillary')
+  const beside = { x: flier.x + 0.3, z: flier.z }
+  advanceHabitat(grid, warm, 0.5, () => ({ hour: 12, rain: 0, walkers: [beside] }))
+  assert.equal(flier.activity, 'fleeing')
+  advanceHabitat(grid, warm, 1.5, () => ({ hour: 23, rain: 0, walkers: [beside] }))
+  assert.equal(flier.activity, 'resting', 'one caught by dark in mid flight comes down')
 })
 
 test('animals keep to land on a patch with water in it', () => {

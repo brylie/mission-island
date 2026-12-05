@@ -161,6 +161,8 @@ export function settle(animal: HabitatAnimal, activity: Activity, why: string, u
 export function move({ grid }: Step, animal: HabitatAnimal, goal: Point, speed: number) {
   const dx = goal.x - animal.x, dz = goal.z - animal.z
   const left = Math.hypot(dx, dz)
+  // Standing still until a stride is taken, so an animal stopped by water is not posed as moving.
+  animal.speed = 0
   if (left <= tuning.goalReachedM) return true
   const stride = Math.min(left, speed * stepS)
   const next = { x: animal.x + dx / left * stride, z: animal.z + dz / left * stride }
