@@ -17,17 +17,20 @@ function flee(step: Step, animal: HabitatAnimal, threat: Point, why: string) {
   const bearing = Math.atan2(animal.x - threat.x, animal.z - threat.z)
   const runM = refugeM > 0 ? refugeM : tuning.fleeRunM
   const ways = Array.from({ length: tuning.escapeDirections }, (_, i) => {
-    const angle = bearing + Math.ceil(i / sides) * (i % sides ? 1 : -1) * fullTurn / tuning.escapeDirections
+    // How many places round the fan this way is from straight away. Less than a quarter turn counts as away.
+    const turn = Math.ceil(i / sides)
+    const angle = bearing + turn * (i % sides ? 1 : -1) * fullTurn / tuning.escapeDirections
     const point = { x: animal.x + Math.sin(angle) * runM, z: animal.z + Math.cos(angle) * runM }
     const cell = cellAt(grid, point)
-    return { point, land: cell?.land ?? false, worth: (cell?.cover ?? 0) * (Math.cos(angle - bearing) > 0 ? 1 : tuning.towardThreat) }
+    return { point, land: cell?.land ?? false, worth: (cell?.cover ?? 0) * (turn * sides * sides < tuning.escapeDirections ? 1 : tuning.towardThreat) }
   }).filter(({ land }) => land)
   const refuge = refugeM > 0 ? ways.reduce<typeof ways[number] | undefined>((best, way) => !best || way.worth > best.worth ? way : best, undefined) : ways[0]
   animal.activity = 'fleeing'
   animal.why = why
   animal.prey = undefined
   animal.goal = refuge?.point
-  animal.until = state.time + tuning.fleeS
+  // It runs for as long as the ground takes to cover, then thinks again.
+  animal.until = state.time + runM / paces[animal.species].fleeing
 }
 
 function nearestWalker(animal: HabitatAnimal, walkers: readonly Point[] = []) {
@@ -238,8 +241,8 @@ export function stepAnimal(step: Step, animal: HabitatAnimal) {
   }
   if (animal.energy <= tuning.leavingBelow) return depart(step, animal, reasons.starving)
   if (!isUp(animal.species, env)) return shelter(step, animal, 'resting', row.active === 'night' ? 'daylight' : isNight(env.hour) ? 'darkness' : 'cloud and rain')
-  // A starving animal feeds through the rain.
-  if (env.rain >= row.shelterRain && animal.energy >= tuning.starvingBelow) return shelter(step, animal, 'sheltering', 'heavy rain')
+  // A starving animal feeds through the rain, and one that is eating finishes its meal first.
+  if (env.rain >= row.shelterRain && animal.energy >= tuning.starvingBelow && animal.activity !== 'feeding') return shelter(step, animal, 'sheltering', 'heavy rain')
   if (row.hunts && hunt(step, animal, row.hunts)) return
   if (row.eats && graze(step, animal, row.eats)) return
   idle(step, animal)

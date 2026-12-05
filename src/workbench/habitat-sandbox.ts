@@ -232,8 +232,8 @@ function describe(grid: HabitatGrid, state: HabitatState, weather: Weather, foll
 
 // Says in words what the colours and pins mean, so nothing depends on colour alone.
 function legend(view: string) {
-  const ground = view in viewChoices && view !== noView ? `Ground: ${viewChoices[view as keyof typeof viewChoices].toLowerCase()}${view === 'habitat' ? '' : ', dark is none and light is most'}` : 'Ground: not coloured'
-  return `${ground}\nPins: ${speciesIds.map((id) => `${pin.shapes[id]} ${name(id).toLowerCase()}`).join(', ')}; red and larger is hunting or fleeing`
+  const ground = view in viewChoices && view !== noView ? `Ground: ${viewChoices[view as keyof typeof viewChoices].toLowerCase()}${view === 'habitat' ? ` (${highwoodHabitatIds.map((id) => `${habitatSandbox.habitatColors[id]} ${id}`).join(', ')})` : ', dark is none and bright is most'}` : 'Ground: not coloured'
+  return `${ground}\nPins: ${speciesIds.map((id) => `${pin.shapes[id]} ${name(id).toLowerCase()}`).join(', ')}; red and larger is hunting or fleeing; the tall yellow pin is the walker`
 }
 
 export const habitatSandboxEntry: Entry = {
@@ -277,6 +277,10 @@ export const habitatSandboxEntry: Entry = {
     const paint = createTiles(meshes, stage, grid, origin, relief, Boolean(field))
     const bodies = createBodies(meshes, stage, origin, relief)
     const figure = meshes.box(0, 0, 0, walker.widthM, walker.heightM, walker.widthM, walker.color, stage, false)
+    const flag = new TransformNode('Habitat walker pin', meshes.scene)
+    flag.parent = stage
+    const yellow = flat(meshes, 'Habitat walker pin', walker.color)
+    for (const mesh of [meshes.box(0, pin.heightM * half, 0, pin.widthM, pin.heightM, pin.widthM, yellow, flag, false), pinHead(meshes, 'ball', yellow, flag)]) mesh.renderingGroupId = 1
     let clock = 0, painted = '', sincePaint = 0, following = wholePatch
     return ({ delta }, values) => {
       clock += delta * Number(values.speed)
@@ -298,9 +302,15 @@ export const habitatSandboxEntry: Entry = {
       }
       const followed = state.animals.find(({ species }) => species === values.follow)
       const camera = meshes.scene.activeCamera as ArcRotateCamera | null
-      bodies.draw(state, state.tick !== before, Math.min(1, (clock - state.time) / stepS), clock, delta, values.pins ? (camera?.radius ?? habitatSandbox.camera.radiusM) * pin.perMetreAway : 0)
+      const pinSize = values.pins ? (camera?.radius ?? habitatSandbox.camera.radiusM) * pin.perMetreAway : 0
+      bodies.draw(state, state.tick !== before, Math.min(1, (clock - state.time) / stepS), clock, delta, pinSize)
       figure.setEnabled(Boolean(visitor))
-      if (visitor) figure.position.set(visitor.x - origin.x, relief(visitor) + walker.heightM * half, visitor.z - origin.z)
+      flag.setEnabled(Boolean(visitor) && pinSize > 0)
+      if (visitor) {
+        figure.position.set(visitor.x - origin.x, relief(visitor) + walker.heightM * half, visitor.z - origin.z)
+        flag.position.set(visitor.x - origin.x, relief(visitor) + walker.heightM, visitor.z - origin.z)
+        flag.scaling.setAll(pinSize * walker.pinScale)
+      }
       const at = followed && bodies.at(followed.id)
       if (camera) camera.lowerRadiusLimit = habitatSandbox.closestRadiusM
       if (camera && followed && at) {

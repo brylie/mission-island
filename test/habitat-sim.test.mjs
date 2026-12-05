@@ -11,7 +11,7 @@ import { highwoodSample } from '../src/worlds/starter/highwood-habitat-source.ts
 import { highwoodHabitatIds } from '../src/worlds/starter/layout/highwood-habitats.ts'
 
 const brackenSlope = { x: -255, z: 330 }
-const classifierFingerprint = 'd1527fb833040bdb96006318c0bf7fccc6014bbb790604b0a5c09c28a9cecc57'
+const classifierFingerprint = '92652beb50df671e7eea6139929c9547c3de30bd3131961809d75d215037c930'
 const patch = (edit) => buildHabitatGrid(brackenSlope, 96, 8, (point) => highwoodSample(point, edit))
 const island = (time) => weatherAt(time)
 const run = (grid, seed, seconds, environment = island, options) => advanceHabitat(grid, createHabitat(grid, seed), seconds, environment, options)
@@ -34,9 +34,10 @@ test('the ecology tables cover every Highwood habitat and name real kit states',
 
 test('habitat is a pure function of the ground drivers, and an edit moves it the way the driver should', () => {
   // Pinned when the classifier was split into drivers and rules: its output must not move, because
-  // the baked planting was grown from it.
+  // the baked planting was grown from it. Shares are rounded to six places, since the last bits of a
+  // float differ between machines.
   const hash = createHash('sha256')
-  for (let z = -20.37; z <= 560; z += 20) for (let x = -560.37; x <= 120; x += 20) hash.update(JSON.stringify(highwoodHabitatAt({ x, z })))
+  for (let z = -20.37; z <= 560; z += 20) for (let x = -560.37; x <= 120; x += 20) hash.update(Object.values(highwoodHabitatAt({ x, z })).map((share) => share.toFixed(6)).join())
   assert.equal(hash.digest('hex'), classifierFingerprint)
   for (const point of [brackenSlope, { x: -435, z: 306 }]) assert.deepEqual(highwoodSample(point).weights, highwoodHabitatAt(point))
   const ground = highwoodGroundAt(brackenSlope)
@@ -130,7 +131,8 @@ test('each animal keeps its own hours and its own weather', () => {
   const noon = run(grid, 5, 120, () => ({ hour: 12, rain: 0 }))
   assert.ok(noon.animals.filter((a) => a.species === 'tawny-owl').every((a) => a.activity === 'resting' || a.activity === 'travelling'), 'the owl roosts by day')
   assert.equal(noon.tally.caught + noon.tally.escaped, 0, 'nothing is hunted by day')
-  const storm = run(grid, 5, 120, () => ({ hour: 12, rain: 1 }))
+  // Half a minute in: long enough to reach shelter, too soon for any vole to be starving.
+  const storm = run(grid, 5, 30, () => ({ hour: 12, rain: 1 }))
   assert.ok(storm.animals.filter((a) => a.species === 'bank-vole').every((a) => a.activity === 'sheltering' || a.why === 'making for shelter'), 'voles shelter from heavy rain')
   assert.ok(storm.animals.filter((a) => a.species === 'pearl-bordered-fritillary').every((a) => a.activity === 'resting'), 'butterflies sit out the rain')
   for (const vole of storm.animals.filter((a) => a.activity === 'sheltering')) assert.ok(cellAt(grid, vole).cover >= habitatSpecies['bank-vole'].shelter.atLeast)
@@ -141,11 +143,12 @@ test('the owl hunts voles at night: some are caught and some escape into cover',
   const night = () => ({ hour: 23, rain: 0 })
   const state = runDays(grid, createHabitat(grid, 4), 3, night)
   assert.ok(state.tally.caught > 0, 'voles are caught')
+  assert.ok(state.tally.escaped > 0, 'and cover saves some')
   assert.ok(state.log.every((event) => event.kind !== 'caught' || event.species === 'bank-vole'))
   const spared = runDays(grid, createHabitat(grid, 4), 3, night, { catches: false })
   assert.equal(spared.tally.caught, 0, 'with catches off every strike is a near miss')
   assert.ok(spared.tally.escaped > 0)
-  assert.ok(count(spared, 'tawny-owl') > 0, 'and the owl is not starved off the patch')
+  assert.ok(spared.animals.some((a) => a.species === 'tawny-owl' && a.energy > 0.2), 'and the owl is not starved by its near misses')
 })
 
 test('a walker startles what it comes near, and a cold butterfly sits tight', () => {
@@ -164,6 +167,16 @@ test('a walker startles what it comes near, and a cold butterfly sits tight', ()
   const butterfly = cold.animals.find((a) => a.species === 'pearl-bordered-fritillary')
   advanceHabitat(grid, cold, cold.time + 1, () => ({ hour: 23, rain: 0, walkers: [{ x: butterfly.x + 0.5, z: butterfly.z }] }))
   assert.equal(butterfly.activity, 'resting', 'a butterfly cannot fly in the cold of night')
+})
+
+test('animals keep to land on a patch with water in it', () => {
+  const grid = buildHabitatGrid({ x: -340, z: 260 }, 96, 8, (point) => highwoodSample(point))
+  assert.ok(grid.cells.some((cell) => !cell.land), 'the patch has water')
+  const state = createHabitat(grid, 5)
+  for (let quarter = 0; quarter < 12; quarter++) {
+    advanceHabitat(grid, state, state.time + daySeconds / 4, island)
+    for (const animal of state.animals) assert.ok(cellAt(grid, animal)?.land, `${animal.species} is on land`)
+  }
 })
 
 test('a patch with too little food draws no newcomers until it recovers', () => {
@@ -210,4 +223,13 @@ test('animals get used to a walker who stands still, and a starving one feeds th
   advanceHabitat(grid, storm, 1, () => ({ hour: 12, rain: 1 }))
   const voles = storm.animals.filter((a) => a.species === 'bank-vole')
   assert.ok(voles.some((a) => a.activity === 'feeding' || a.why === 'looking for food'), 'starving voles feed in the rain')
+  assert.ok(voles.every((a) => a.activity !== 'sheltering'), 'and none of them sits the rain out')
+  let flips = 0
+  const fed = voles.find((a) => a.activity === 'feeding')
+  for (let tenth = 1, was = fed.activity; tenth <= 100; tenth++) {
+    advanceHabitat(grid, storm, 1 + tenth / 10, () => ({ hour: 12, rain: 1 }))
+    if (fed.activity !== was) flips++
+    was = fed.activity
+  }
+  assert.ok(flips <= 2, `it finishes its meal instead of darting in and out of shelter (${flips} changes in 10 s)`)
 })

@@ -138,7 +138,6 @@ export const habitatSim = {
   // A well-fed animal with shelter rests instead with this chance.
   restShare: 0.3,
   restS: [8, 20],
-  fleeS: 3,
   fleeRunM: 9,
   // How much cover toward a threat counts, against cover away from it.
   towardThreat: 0.05,
@@ -168,7 +167,7 @@ export const habitatSandbox = {
   areaM: 96,
   cellM: 8,
   maxSeed: 9999,
-  camera: { radiusM: 70, beta: 0.95 },
+  camera: { radiusM: 150, beta: 0.75 },
   speeds: { 1: 'Real time', 8: '8× (a day a minute)', 60: '60× (a day in 8 s)', 240: '240× (a day in 2 s)' },
   // Named Highwood ground the sandbox can open on, in world metres.
   sites: {
@@ -182,8 +181,9 @@ export const habitatSandbox = {
   rainPercent: 100,
   // Ground-driver edits: each slider shifts one driver by up to this much across the whole patch.
   edit: { min: -0.4, max: 0.4, step: 0.05 },
-  walker: { circuitS: 80, radiusShare: 0.3, heightM: 1.7, widthM: 0.45, color: '#f2c14e' },
-  tile: { liftM: 0.03, depthOffset: -4, stripM: 1, gapShare: 0.06, alpha: 1, fieldAlpha: 0.45, refreshS: 0.5 },
+  // The walker's pin is `pinScale` times an animal's, so it stands out from them.
+  walker: { circuitS: 80, radiusShare: 0.3, heightM: 1.7, widthM: 0.45, color: '#f2c14e', pinScale: 1.6 },
+  tile: { liftM: 0.03, depthOffset: -4, stripM: 1, gapShare: 0.06, alpha: 1, fieldAlpha: 0.6, refreshS: 0.5 },
   // A pin over each animal, so a 10 cm vole can be found on a 96 m patch. Its sizes are per metre
   // of camera distance, so it looks the same from the whole patch and from beside one vole. It
   // starts above the animal so it never hides it, and its head is a different shape for each species.
@@ -194,13 +194,15 @@ export const habitatSandbox = {
   followRadiusM: { 'bank-vole': 1.6, 'tawny-owl': 5, 'pearl-bordered-fritillary': 1.2 },
   closestRadiusM: 0.4,
   sea: '#27506b',
-  // Ramps for scalar views, from empty to full.
+  // What the habitat view's colours are called, for the readout.
+  habitatColors: { pinewood: 'dark green', edge: 'lime', heath: 'purple', ridge: 'grey', wet: 'blue', bracken: 'orange', birch: 'white', shore: 'yellow' },
+  // Ramps for scalar views, each from dark (none) to bright (most), in hues the pins do not use.
   ramps: {
-    cover: ['#2b2118', '#b7f5c9'],
-    canopy: ['#f8f1d4', '#1b4332'],
-    wetness: ['#e9d8a6', '#1d4ed8'],
+    cover: ['#221a2e', '#c9a6ff'],
+    canopy: ['#2b2118', '#7be07b'],
+    wetness: ['#3a2f1e', '#4da3ff'],
     seeds: ['#2f2a25', '#f4a261'],
-    nectar: ['#2a2433', '#f472b6'],
+    nectar: ['#2a2433', '#b8f24a'],
     suits: ['#22252b', '#fde047'],
   },
   turnSmoothingS: 0.12,
