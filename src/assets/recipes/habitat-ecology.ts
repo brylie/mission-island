@@ -179,9 +179,10 @@ export const habitatSandbox = {
   // Ground-driver edits: each slider shifts one driver by up to this much across the whole patch.
   edit: { min: -0.4, max: 0.4, step: 0.05 },
   walker: { circuitS: 80, radiusShare: 0.3, heightM: 1.7, widthM: 0.45, color: '#f2c14e' },
-  tile: { liftM: 0.08, gapShare: 0.06, alpha: 0.92, fieldAlpha: 0.42, refreshS: 0.5 },
+  tile: { liftM: 0.25, stripM: 1, gapShare: 0.06, alpha: 0.92, fieldAlpha: 0.45, refreshS: 0.5 },
   // A pin over each animal, so a 10 cm vole can be found on a 96 m patch.
-  pin: { heightM: 2.4, widthM: 0.05, headM: 0.45, hunting: '#ff4d4d' },
+  // It starts above the animal, so it never hides it.
+  pin: { baseM: 0.5, heightM: 2.4, widthM: 0.015, headM: 0.4, hunting: '#ff4d4d' },
   speciesColors: { 'bank-vole': '#ffb454', 'tawny-owl': '#f8f9fa', 'pearl-bordered-fritillary': '#ff7ad9' },
   // How close the camera sits when it follows one animal, in metres.
   followRadiusM: { 'bank-vole': 1.6, 'tawny-owl': 5, 'pearl-bordered-fritillary': 1.2 },

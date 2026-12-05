@@ -5,7 +5,7 @@
 Four tools let a designer or an agent see, measure and reproduce landscape, ecology, model and simulation work without driving a browser by hand:
 
 - **Captures** render named camera presets headlessly to PNG with a JSON sidecar, in colour, greyscale and silhouette. They also make turntable sheets for Workbench specimens and before/after sheets with a difference heatmap.
-- **Debug overlays** draw terrain slope, habitat, watersheds and streams, colliders, corridors, protected areas, wildfire state, Fire Watch sightlines and animal intents over the island, in the game, the Workbench and captures.
+- **Debug overlays** draw terrain slope, habitat, what Highwood's ground offers the [living habitat](design/living-habitats.md) (`highwood-cover`, `highwood-canopy`, `highwood-soil-water`, and `highwood-suits-bank-vole`, `highwood-suits-tawny-owl` and `highwood-suits-pearl-bordered-fritillary` for where each animal is put down), watersheds and streams, colliders, corridors, protected areas, wildfire state, Fire Watch sightlines and animal intents over the island, in the game, the Workbench and captures.
 - **Sim sweeps** fast-forward the host game across many seeds without rendering and write JSON Lines events, a summary of distributions and a replayable recording.
 - **Playtest marks** let a tester point at something in the running game, press **M** and add a note. A code agent then reads exactly what they saw: a screenshot, what the reticle was on, the layout entries around it and links back to the same view.
 

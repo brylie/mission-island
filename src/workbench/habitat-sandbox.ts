@@ -28,12 +28,15 @@ const { sites, areaM, cellM, hours, edit, walker, tile, pin, ramps, habitatColor
 const { stepS, half } = habitatSim
 type SiteId = keyof typeof sites
 type View = (cell: HabitatCell, index: number, state: HabitatState) => string
+// The site's middle in world metres. Everything is drawn relative to it, so the patch sits at the stage's origin.
+type Origin = Point & { y: number }
+// Height above the site's middle. On the island it follows the terrain; in the studio the patch is laid flat as a map.
+type Relief = (point: Point) => number
 
 const fullTurn = Math.PI + Math.PI
 const coordinatesPerVertex = 3
-const cornersPerCell = 4
-const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const
-const cellTriangles = [0, 1, cornersPerCell - 1, 1, cornersPerCell - 1 - 1, cornersPerCell - 1] as const
+const colorChannels = 4
+const two = 2
 const clockWeather = 'clock'
 const wholePatch = 'patch'
 const noView = 'none'
@@ -66,21 +69,29 @@ const viewChoices = {
   [noView]: 'Nothing',
 }
 
-// Flat tiles that follow the ground, one per cell, coloured by the chosen view.
-function createTiles(meshes: MeshFactory, parent: TransformNode, grid: HabitatGrid, base: number, onIsland: boolean) {
+// Tiles that follow the ground, one per cell, coloured by the chosen view. Each tile is cut into
+// strips fine enough to lie on the island's terrain mesh rather than sink into its slopes.
+function createTiles(meshes: MeshFactory, parent: TransformNode, grid: HabitatGrid, origin: Origin, relief: Relief, onIsland: boolean) {
   const positions: number[] = [], indices: number[] = []
   const reach = grid.cellM * half * (1 - tile.gapShare)
+  const strips = Math.max(1, Math.round(grid.cellM / tile.stripM))
+  const perSide = strips + 1
+  const perCell = perSide * perSide
   grid.cells.forEach((_, index) => {
     const centre = cellCentre(grid, index)
     const first = positions.length / coordinatesPerVertex
-    for (const [u, v] of corners) {
+    for (let i = 0; i < perCell; i++) {
+      const u = (i % perSide) / strips * two - 1, v = Math.floor(i / perSide) / strips * two - 1
       const point = { x: centre.x + u * reach, z: centre.z + v * reach }
-      positions.push(point.x, groundHeight(point) - base + tile.liftM, point.z)
+      positions.push(point.x - origin.x, relief(point) + tile.liftM, point.z - origin.z)
     }
-    indices.push(...cellTriangles.map((corner) => first + corner))
+    for (let i = 0; i < strips * strips; i++) {
+      const corner = first + Math.floor(i / strips) * perSide + i % strips
+      indices.push(corner, corner + 1, corner + perSide, corner + 1, corner + perSide + 1, corner + perSide)
+    }
   })
   const mesh = new Mesh('Habitat tiles', meshes.scene)
-  const colors = new Float32Array(grid.cells.length * cornersPerCell * cornersPerCell)
+  const colors = new Float32Array(grid.cells.length * perCell * colorChannels)
   Object.assign(new VertexData(), { positions, indices, colors }).applyToMesh(mesh, true)
   const material = new StandardMaterial('Habitat tiles', meshes.scene)
   Object.assign(material, { disableLighting: true, emissiveColor: Color3.White(), backFaceCulling: false, alpha: onIsland ? tile.fieldAlpha : tile.alpha })
@@ -90,24 +101,33 @@ function createTiles(meshes: MeshFactory, parent: TransformNode, grid: HabitatGr
     if (!(view in views)) return
     grid.cells.forEach((cell, index) => {
       const { r, g, b } = Color3.FromHexString(cell.land ? views[view](cell, index, state) : habitatSandbox.sea)
-      for (let corner = 0; corner < cornersPerCell; corner++) colors.set([r, g, b, 1], (index * cornersPerCell + corner) * cornersPerCell)
+      for (let corner = 0; corner < perCell; corner++) colors.set([r, g, b, 1], (index * perCell + corner) * colorChannels)
     })
     mesh.updateVerticesData(VertexBuffer.ColorKind, colors)
   }
 }
 
 // One posed model and one pin for each animal on the patch, made when it arrives and removed when it goes.
-function createBodies(meshes: MeshFactory, parent: TransformNode, base: number) {
+// A flat colour that reads the same at noon and at night.
+function flat(meshes: MeshFactory, name: string, color: string) {
+  const material = new StandardMaterial(name, meshes.scene)
+  Object.assign(material, { disableLighting: true, emissiveColor: Color3.FromHexString(color) })
+  return material
+}
+
+function createBodies(meshes: MeshFactory, parent: TransformNode, origin: Origin, relief: Relief) {
+  const colors = Object.fromEntries(speciesIds.map((id) => [id, flat(meshes, 'Habitat pin ' + id, speciesColors[id])])) as Record<SpeciesId, StandardMaterial>
+  const tense = flat(meshes, 'Habitat pin alarm', pin.hunting)
   const bodies = new Map<number, ReturnType<typeof create>>()
   function create(animal: HabitatAnimal) {
     const rig = createAnimal(meshes, animal.species)
     rig.root.parent = parent
     const marker = new TransformNode('Habitat pin', meshes.scene)
     marker.parent = parent
-    const color = meshes.paint(speciesColors[animal.species], true)
-    meshes.box(0, pin.heightM * half, 0, pin.widthM, pin.heightM, pin.widthM, color, marker, false)
+    const color = colors[animal.species]
+    meshes.box(0, (pin.baseM + pin.heightM) * half, 0, pin.widthM, pin.heightM - pin.baseM, pin.widthM, color, marker, false)
     const head = meshes.sphere(0, pin.heightM, 0, pin.headM, pin.headM, pin.headM, color, marker, false)
-    const alarm = meshes.sphere(0, pin.heightM, 0, pin.headM, pin.headM, pin.headM, meshes.paint(pin.hunting, true), marker, false)
+    const alarm = meshes.sphere(0, pin.heightM, 0, pin.headM, pin.headM, pin.headM, tense, marker, false)
     return { rig, marker, head, alarm, poseFor: createPoseBlender(animal.species), from: { x: animal.x, z: animal.z }, to: { x: animal.x, z: animal.z }, heading: animal.heading, at: { x: animal.x, y: 0, z: animal.z } }
   }
   return {
@@ -121,15 +141,15 @@ function createBodies(meshes: MeshFactory, parent: TransformNode, base: number) 
         const x = body.from.x + (body.to.x - body.from.x) * share, z = body.from.z + (body.to.z - body.from.z) * share
         const turn = Math.atan2(Math.sin(animal.heading - body.heading), Math.cos(animal.heading - body.heading))
         body.heading += turn * (1 - Math.exp(-delta / habitatSandbox.turnSmoothingS))
-        body.at = { x, y: groundHeight({ x, z }) - base, z }
+        body.at = { x: x - origin.x, y: relief({ x, z }), z: z - origin.z }
         body.rig.pose(body.poseFor(habitatPose(animal), clock, animal.speed))
-        body.rig.root.position.set(x, body.at.y, z)
+        body.rig.root.position.set(body.at.x, body.at.y, body.at.z)
         body.rig.root.rotation.y = body.heading
-        body.marker.position.set(x, body.at.y, z)
+        body.marker.position.set(body.at.x, body.at.y, body.at.z)
         body.marker.setEnabled(pins)
-        const tense = animal.activity === 'hunting' || animal.activity === 'fleeing'
-        body.head.setEnabled(!tense)
-        body.alarm.setEnabled(tense)
+        const alarmed = animal.activity === 'hunting' || animal.activity === 'fleeing'
+        body.head.setEnabled(!alarmed)
+        body.alarm.setEnabled(alarmed)
       }
       for (const [id, body] of bodies) {
         if (state.animals.some((animal) => animal.id === id)) continue
@@ -161,7 +181,7 @@ const share = (value: number) => Math.round(value * percent) + '%'
 
 function clockText(time: number, hour: number, rain: number) {
   const minutes = Math.floor(hour % 1 * habitatSandbox.minutesPerHour)
-  const pad = (value: number) => String(value).padStart(1 + 1, '0')
+  const pad = (value: number) => String(value).padStart(two, '0')
   return `Day ${Math.floor(time / daySeconds) + 1}, ${pad(Math.floor(hour))}:${pad(minutes)} · ${rain > 0 ? 'rain ' + share(rain) : 'dry'}`
 }
 
@@ -216,18 +236,16 @@ export const habitatSandboxEntry: Entry = {
   ],
   create(meshes, initial, _reportError, observe, field) {
     const site = siteOf(initial)
-    const base = groundHeight(site)
+    const origin = { x: site.x, y: groundHeight(site), z: site.z }
     const groundEdit = { wetter: Number(initial.wetter), windier: Number(initial.windier), opened: Number(initial.opened) }
     const grid = buildHabitatGrid(site, areaM, cellM, (point) => highwoodSample(point, groundEdit))
     const state = createHabitat(grid, Number(initial.seed))
-    // Everything hangs from one node moved to the site's origin, so animals that arrive later land in the right place.
+    // Everything hangs from one node, so animals that arrive after the stage is set up land in the right place.
     const stage = new TransformNode('Habitat sandbox', meshes.scene)
-    const world = new TransformNode('Habitat world', meshes.scene)
-    world.parent = stage
-    world.position.set(-site.x, 0, -site.z)
-    const paint = createTiles(meshes, world, grid, base, Boolean(field))
-    const bodies = createBodies(meshes, world, base)
-    const figure = meshes.box(0, 0, 0, walker.widthM, walker.heightM, walker.widthM, walker.color, world, false)
+    const relief: Relief = field ? (point) => groundHeight(point) - origin.y : () => 0
+    const paint = createTiles(meshes, stage, grid, origin, relief, Boolean(field))
+    const bodies = createBodies(meshes, stage, origin, relief)
+    const figure = meshes.box(0, 0, 0, walker.widthM, walker.heightM, walker.widthM, walker.color, stage, false)
     let clock = 0, painted = '', paintedAt = -Infinity, following = wholePatch
     return ({ delta }, values) => {
       clock += delta * Number(values.speed)
@@ -247,14 +265,14 @@ export const habitatSandboxEntry: Entry = {
       }
       bodies.draw(state, state.tick !== before, Math.min(1, (clock - state.time) / stepS), clock, delta, Boolean(values.pins))
       figure.setEnabled(Boolean(visitor))
-      if (visitor) figure.position.set(visitor.x, groundHeight(visitor) - base + walker.heightM * half, visitor.z)
+      if (visitor) figure.position.set(visitor.x - origin.x, relief(visitor) + walker.heightM * half, visitor.z - origin.z)
       const followed = state.animals.find(({ species }) => species === values.follow)
       const camera = meshes.scene.activeCamera as ArcRotateCamera | null
       const at = followed && bodies.at(followed.id)
       if (camera) camera.lowerRadiusLimit = habitatSandbox.closestRadiusM
       if (camera && followed && at) {
-        const origin = stage.getAbsolutePosition()
-        camera.target.set(origin.x + at.x - site.x, origin.y + at.y, origin.z + at.z - site.z)
+        const anchor = stage.getAbsolutePosition()
+        camera.target.set(anchor.x + at.x, anchor.y + at.y, anchor.z + at.z)
         if (following !== followed.species) camera.radius = followRadiusM[followed.species]
       }
       following = followed?.species ?? wholePatch

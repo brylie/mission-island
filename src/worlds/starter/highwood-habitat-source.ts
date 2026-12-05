@@ -8,7 +8,7 @@ import { habitatFromGround, highwoodGroundAt, type HabitatWeights } from './high
 // across the whole area before the habitats are worked out, so a tool can ask what the wood would
 // become if the soil were wetter, the wind stronger or the canopy more open.
 
-export interface GroundEdit {
+interface GroundEdit {
   // Each from -1 to 1, added to the driver it names.
   wetter?: number
   windier?: number

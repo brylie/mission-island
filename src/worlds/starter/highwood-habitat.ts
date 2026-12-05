@@ -79,7 +79,7 @@ export function highwoodExposure(point: Point) {
 // What the ground is like at a point, before anything is said about what grows there. Habitat is a
 // pure function of these drivers, so a tool can shift one (wetter soil, an opened canopy) and watch
 // the habitats respond (docs/design/living-habitats.md).
-export interface HighwoodGround {
+interface HighwoodGround {
   heightM: number
   // Rise per metre.
   slope: number

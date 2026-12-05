@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { animalBehavior } from '../src/animals/animal-behavior.ts'
+import { habitatSpecies, habitatStructure } from '../src/assets/recipes/habitat-ecology.ts'
+import { buildHabitatGrid, carryingCapacity, cellAt, habitatIds, resourceIds, speciesIds } from '../src/habitat/habitat-grid.ts'
+import { advanceHabitat, createHabitat, habitatPose, habitatSummary, isUp } from '../src/habitat/habitat-sim.ts'
+import { daySeconds, weatherAt } from '../src/weather.ts'
+import { habitatFromGround, highwoodGroundAt, highwoodHabitatAt } from '../src/worlds/starter/highwood-habitat.ts'
+import { highwoodSample } from '../src/worlds/starter/highwood-habitat-source.ts'
+import { highwoodHabitatIds } from '../src/worlds/starter/layout/highwood-habitats.ts'
+
+const brackenSlope = { x: -255, z: 330 }
+const patch = (edit) => buildHabitatGrid(brackenSlope, 96, 8, (point) => highwoodSample(point, edit))
+const island = (time) => weatherAt(time)
+const run = (grid, seed, seconds, environment = island, options) => advanceHabitat(grid, createHabitat(grid, seed), seconds, environment, options)
+// A run longer than one call may catch up on is advanced a day at a time.
+function runDays(grid, state, days, environment = island, options) {
+  for (let day = 1; day <= days; day++) advanceHabitat(grid, state, state.time + daySeconds, environment, options)
+  return state
+}
+const count = (state, species) => state.animals.filter((animal) => animal.species === species).length
+
+test('the ecology tables cover every Highwood habitat and name real kit states', () => {
+  assert.deepEqual([...habitatIds].sort(), [...highwoodHabitatIds].sort())
+  for (const id of speciesIds) {
+    const { states } = animalBehavior(id)
+    for (const [activity, state] of Object.entries(habitatSpecies[id].poses)) assert.ok(states[state], `${id} shows ${activity} with a "${state}" state the kit has`)
+    for (const habitat of Object.keys(habitatSpecies[id].suits)) assert.ok(habitat in habitatStructure, `${id} suits a real habitat, ${habitat}`)
+  }
+})
+
+test('habitat is a pure function of the ground drivers, and an edit moves it the way the driver should', () => {
+  for (const point of [brackenSlope, { x: -435, z: 306 }, { x: -219, z: 457 }, { x: -145, z: 270 }]) {
+    assert.deepEqual(habitatFromGround(highwoodGroundAt(point)), highwoodHabitatAt(point))
+    assert.deepEqual(highwoodSample(point).weights, highwoodHabitatAt(point))
+  }
+  const share = (grid, habitat) => grid.cells.reduce((sum, cell) => sum + cell.weights[habitat], 0) / grid.cells.length
+  const plain = patch()
+  assert.ok(share(patch({ wetter: 0.4 }), 'wet') > share(plain, 'wet'), 'wetter soil grows more wet woodland')
+  assert.ok(share(patch({ windier: 0.4 }), 'heath') + share(patch({ windier: 0.4 }), 'ridge') > share(plain, 'heath') + share(plain, 'ridge'), 'more wind opens heath and ridge')
+  assert.ok(share(patch({ opened: 0.4 }), 'edge') > share(plain, 'edge'), 'an opened canopy makes more edge')
+  assert.ok(share(patch({ opened: 0.4 }), 'pinewood') < share(plain, 'pinewood'))
+})
+
+test('a patch offers cover, canopy and food from its habitats, and water offers nothing', () => {
+  const grid = patch()
+  for (const cell of grid.cells) {
+    assert.ok(cell.cover >= 0 && cell.cover <= 1 && cell.canopy >= 0 && cell.canopy <= 1)
+    for (const id of speciesIds) assert.ok(cell.suits[id] >= 0 && cell.suits[id] <= 1)
+  }
+  const sea = buildHabitatGrid({ x: 900, z: 900 }, 32, 8, (point) => highwoodSample(point))
+  assert.ok(sea.cells.every((cell) => !cell.land && resourceIds.every((id) => cell.capacity[id] === 0)))
+  for (const id of speciesIds) assert.equal(carryingCapacity(sea, id), 0)
+  assert.equal(createHabitat(sea, 1).animals.length, 0, 'nothing is put down on water')
+})
+
+test('the same seed gives the same run, and the state survives being saved and loaded', () => {
+  const grid = patch()
+  const first = run(grid, 11, 300)
+  assert.deepEqual(run(grid, 11, 300), first)
+  const saved = (state) => JSON.parse(JSON.stringify(state))
+  const resumed = advanceHabitat(grid, saved(run(grid, 11, 150)), 300, island)
+  assert.deepEqual(saved(resumed), saved(first), 'a saved patch carries on exactly where it stopped')
+})
+
+test('animals are put down by the seed where the ground suits them, never in the same places twice', () => {
+  const grid = patch()
+  const places = (seed) => createHabitat(grid, seed).animals.map(({ species, x, z }) => `${species} ${x.toFixed(1)} ${z.toFixed(1)}`)
+  assert.notDeepEqual(places(1), places(2))
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const state = createHabitat(grid, seed)
+    for (const id of speciesIds) assert.equal(count(state, id), carryingCapacity(grid, id))
+    for (const animal of state.animals) {
+      const cell = cellAt(grid, animal)
+      assert.ok(cell.land && cell.suits[animal.species] > 0, `${animal.species} starts on ground that suits it`)
+    }
+  }
+})
+
+test('over six days nothing explodes or dies out, food stays in bounds, and every animal stays on land', () => {
+  const grid = patch()
+  for (const seed of [3, 8]) {
+    const state = createHabitat(grid, seed)
+    const seen = Object.fromEntries(speciesIds.map((id) => [id, 0]))
+    for (let quarter = 0; quarter < 24; quarter++) {
+      advanceHabitat(grid, state, state.time + daySeconds / 4, island)
+      for (const id of speciesIds) {
+        assert.ok(count(state, id) <= carryingCapacity(grid, id) + 1, `${id} stays near what the patch carries`)
+        seen[id] += count(state, id)
+      }
+      for (const id of resourceIds) assert.ok(state.stocks[id].every((stock, index) => stock >= 0 && stock <= grid.cells[index].capacity[id] + 1e-9), `${id} stays within what each cell holds`)
+      for (const animal of state.animals) {
+        assert.ok(cellAt(grid, animal)?.land, `${animal.species} is on land`)
+        assert.ok(animal.energy >= 0 && animal.energy <= 1)
+        assert.ok(habitatPose(animal) in animalBehavior(animal.species).states)
+      }
+    }
+    for (const id of speciesIds) assert.ok(seen[id] > 0, `${id} was on the patch`)
+    assert.ok(seen['bank-vole'] / 24 >= 2, 'voles persist under the owl')
+    const { tally } = state
+    assert.ok(tally.caught > 0 && tally.born + tally.arrived > 0 && tally.left > 0, 'the owl hunts, and animals arrive and move on')
+    assert.ok(habitatSummary(grid, state).food.seeds < 0.8, 'voles eat the seed down from where it started')
+  }
+})
+
+test('each animal keeps its own hours and its own weather', () => {
+  const grid = patch()
+  assert.equal(isUp('tawny-owl', { hour: 12, rain: 0 }), false)
+  assert.equal(isUp('tawny-owl', { hour: 23, rain: 0 }), true)
+  assert.equal(isUp('pearl-bordered-fritillary', { hour: 12, rain: 0 }), true)
+  assert.equal(isUp('pearl-bordered-fritillary', { hour: 12, rain: 0.5 }), false)
+  assert.equal(isUp('bank-vole', { hour: 3, rain: 0 }), true)
+  const noon = run(grid, 5, 120, () => ({ hour: 12, rain: 0 }))
+  assert.ok(noon.animals.filter((a) => a.species === 'tawny-owl').every((a) => a.activity === 'resting' || a.activity === 'travelling'), 'the owl roosts by day')
+  assert.equal(noon.tally.caught + noon.tally.escaped, 0, 'nothing is hunted by day')
+  const storm = run(grid, 5, 120, () => ({ hour: 12, rain: 1 }))
+  assert.ok(storm.animals.filter((a) => a.species === 'bank-vole').every((a) => a.activity === 'sheltering' || a.why === 'making for shelter'), 'voles shelter from heavy rain')
+  assert.ok(storm.animals.filter((a) => a.species === 'pearl-bordered-fritillary').every((a) => a.activity === 'resting'), 'butterflies sit out the rain')
+  for (const vole of storm.animals.filter((a) => a.activity === 'sheltering')) assert.ok(cellAt(grid, vole).cover >= habitatSpecies['bank-vole'].shelter.atLeast)
+})
+
+test('the owl hunts voles at night: some are caught and some escape into cover', () => {
+  const grid = patch()
+  const night = () => ({ hour: 23, rain: 0 })
+  const state = runDays(grid, createHabitat(grid, 4), 3, night)
+  assert.ok(state.tally.caught > 0, 'voles are caught')
+  assert.ok(state.log.every((event) => event.kind !== 'caught' || event.species === 'bank-vole'))
+  const spared = runDays(grid, createHabitat(grid, 4), 3, night, { catches: false })
+  assert.equal(spared.tally.caught, 0, 'with catches off every strike is a near miss')
+  assert.ok(spared.tally.escaped > 0)
+  assert.ok(count(spared, 'tawny-owl') > 0, 'and the owl is not starved off the patch')
+})
+
+test('a walker startles what it comes near, and a cold butterfly sits tight', () => {
+  const grid = patch()
+  const state = runDays(grid, createHabitat(grid, 6), 0.25, () => ({ hour: 12, rain: 0 }))
+  const vole = state.animals.find((a) => a.species === 'bank-vole')
+  const walker = { x: vole.x + 1, z: vole.z }
+  advanceHabitat(grid, state, state.time + 0.5, () => ({ hour: 12, rain: 0, walkers: [walker] }))
+  assert.equal(vole.activity, 'fleeing')
+  assert.match(vole.why, /walker/)
+  const before = Math.hypot(vole.x - walker.x, vole.z - walker.z)
+  advanceHabitat(grid, state, state.time + 2, () => ({ hour: 12, rain: 0, walkers: [walker] }))
+  assert.ok(Math.hypot(vole.x - walker.x, vole.z - walker.z) > before, 'it runs away from the walker')
+  const cold = runDays(grid, createHabitat(grid, 6), 0.1, () => ({ hour: 23, rain: 0 }))
+  const butterfly = cold.animals.find((a) => a.species === 'pearl-bordered-fritillary')
+  advanceHabitat(grid, cold, cold.time + 1, () => ({ hour: 23, rain: 0, walkers: [{ x: butterfly.x + 0.5, z: butterfly.z }] }))
+  assert.equal(butterfly.activity, 'resting', 'a butterfly cannot fly in the cold of night')
+})
+
+test('a patch with too little food draws no newcomers until it recovers', () => {
+  const grid = patch()
+  const state = createHabitat(grid, 9)
+  state.animals = []
+  state.stocks.seeds.fill(0)
+  state.stocks.nectar.fill(0)
+  advanceHabitat(grid, state, 60, () => ({ hour: 12, rain: 0 }))
+  assert.equal(state.animals.length, 0, 'nothing arrives on bare ground')
+  runDays(grid, state, 4)
+  assert.ok(count(state, 'bank-vole') > 0, 'voles come back once the seed has regrown')
+})

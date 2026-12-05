@@ -99,6 +99,8 @@ These apply at every phase, beyond the technical tests.
 
 `highwoodHabitatAt(point)` in `src/worlds/starter/highwood-habitat.ts` reads the baked ground and returns a weight from 0 to 1 for each of Highwood's habitats, summing to 1, so stands blend at their edges. The rules follow the [Highwood habitat cards](field-guide/highwood-habitats.md); their numbers are in `src/worlds/starter/layout/highwood-habitats.ts`. Each habitat claims a share of what the ones before it left, in this order:
 
+It works in two steps. `highwoodGroundAt(point)` reads the ground drivers: height, slope, soil water, wind exposure, bare rock, distance from the shore and three patch values. `habitatFromGround(ground)` turns those into the weights. Keeping them apart lets the [living habitat](design/living-habitats.md) tools shift one driver, such as soil water, and see what the wood would become. `highwoodSample` in `highwood-habitat-source.ts` does that for a simulation patch.
+
 1. **Shore.** The first 2–14 m inland, where spray and sand keep trees back.
 2. **Wet woodland.** The wettest ground within 6 m, from the baked drainage (flow accumulation), below about 10–18 m. Drainage lines are a cell wide, so a bank reads the creek beside it.
 3. **Exposed ridge**, then **heath.** Wind exposure, or bare rock. Exposure mixes height, ground facing into the prevailing Windstone breeze, and how far a point stands above the ground 12 m around it. On Starter Island that breeze blows from the south-east toward the north-west, so exposed trees lean north-west. The baked rock layer covers only the coast, so inland heath and ridge come from exposure alone; an inland outcrop layer is a follow-up. The outcrop meshes don't feed the classifier either.

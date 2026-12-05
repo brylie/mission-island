@@ -1,0 +1,236 @@
+import { habitatNoise, habitatSim as tuning } from '../assets/recipes/habitat-ecology.ts'
+import { daySeconds, isNight } from '../weather.ts'
+import type { Point } from '../world.ts'
+import { cellAt, cellIndex, type HabitatCell } from './habitat-grid.ts'
+import { chooseCell, crowding, distance, fullTurn, half, headFor, isUp, move, paces, random, between, reasons, record, rows, settle, sides, stepS, wariness, type Activity, type HabitatAnimal, type SpeciesRow, type Step } from './habitat-state.ts'
+
+// What one animal does in one step (docs/design/living-habitats.md). In order: it reacts to a
+// hunter or a walker, keeps running if it is fleeing, moves on if it is starving, rests when it
+// is not its hour, shelters from rain, then hunts or feeds if it is hungry, and otherwise idles.
+
+// Away from a threat: the best cover within reach for an animal that hides, or open ground the far side of it.
+function flee(step: Step, animal: HabitatAnimal, threat: Point, why: string) {
+  const { grid, state } = step
+  const { refugeM } = rows[animal.species]
+  const away = (at: Point) => distance(at, threat) > distance(animal, threat) ? 1 : tuning.whim
+  const refuge = refugeM > 0 ? chooseCell(step, animal, animal, refugeM, (cell, _, at) => cell.cover * away(at)) : undefined
+  const bearing = Math.atan2(animal.x - threat.x, animal.z - threat.z)
+  const open = Array.from({ length: tuning.escapeDirections }, (_, i) => {
+    // Straight away first, then fanning out to either side.
+    const angle = bearing + Math.ceil(i / sides) * (i % sides ? 1 : -1) * fullTurn / tuning.escapeDirections
+    return { x: animal.x + Math.sin(angle) * tuning.fleeRunM, z: animal.z + Math.cos(angle) * tuning.fleeRunM }
+  }).find((point) => cellAt(grid, point)?.land)
+  animal.activity = 'fleeing'
+  animal.why = why
+  animal.prey = undefined
+  animal.goal = refuge ?? open
+  animal.until = state.time + tuning.fleeS
+}
+
+function nearestWalker(animal: HabitatAnimal, walkers: readonly Point[] = []) {
+  let nearest: Point | undefined
+  for (const walker of walkers) if (!nearest || distance(animal, walker) < distance(animal, nearest)) nearest = walker
+  return nearest
+}
+
+// A walker or a hunter close by. True when the animal has reacted and does nothing else this step.
+function startle(step: Step, animal: HabitatAnimal) {
+  const { state, env, hunters } = step
+  const row = rows[animal.species]
+  const running = animal.activity === 'fleeing' && state.time < animal.until
+  const hunter = hunters.get(animal.id)
+  if (hunter && !running && distance(animal, hunter) <= row.noticeM && random(state) < row.noticePerS * stepS) {
+    flee(step, animal, hunter, `a ${rows[hunter.species].name.toLowerCase()} close`)
+    return true
+  }
+  // A cold butterfly cannot fly: it sits tight whoever comes.
+  if (row.active === 'warm' && !isUp(animal.species, env)) return false
+  const walker = nearestWalker(animal, env.walkers)
+  if (!walker || running) return false
+  const away = distance(animal, walker)
+  const { fleeM, alertM } = wariness[animal.species]
+  if (away <= fleeM) {
+    flee(step, animal, walker, `a walker within ${fleeM} m`)
+    return true
+  }
+  if (away > alertM) return false
+  settle(animal, 'alert', `a walker within ${alertM} m`, state.time + tuning.alertS)
+  animal.heading = Math.atan2(walker.x - animal.x, walker.z - animal.z)
+  animal.prey = undefined
+  return true
+}
+
+// Rests where it is if the ground gives the shelter it wants, or makes for the nearest that does.
+function shelter(step: Step, animal: HabitatAnimal, activity: Activity, why: string) {
+  const { shelter: need, rangeM } = rows[animal.species]
+  const here = cellAt(step.grid, animal)
+  animal.prey = undefined
+  if (need && here && here[need.of] < need.atLeast
+    && headFor(step, animal, reasons.shelter, () => chooseCell(step, animal, animal, rangeM, (cell) => cell[need.of] >= need.atLeast ? cell[need.of] : 0))) return
+  settle(animal, activity, why)
+}
+
+function graze(step: Step, animal: HabitatAnimal, eats: NonNullable<SpeciesRow['eats']>) {
+  const { grid, state } = step
+  const row = rows[animal.species]
+  const feeding = animal.activity === 'feeding'
+  if (animal.energy >= (feeding ? tuning.fullEnergy : row.hungryBelow)) return false
+  const stock = state.stocks[eats.resource]
+  const index = cellIndex(grid, animal)
+  const here = grid.cells[index]
+  if (!here) return false
+  // An animal that hides only eats under cover, until it is starving and stops minding.
+  const starving = animal.energy < tuning.starvingBelow
+  const hides = row.shelter?.of === 'cover' && !starving ? row.shelter.atLeast : 0
+  const worth = (cell: HabitatCell, at: number) => cell.cover >= hides && stock[at] >= eats.leastStock
+  const underWay = animal.why === reasons.food && animal.goal
+  if (!underWay && worth(here, index)) {
+    settle(animal, 'feeding', reasons.hungry)
+    stock[index] -= Math.min(stock[index], eats.bitePerS * stepS)
+    animal.energy = Math.min(1, animal.energy + stepS / eats.mealS)
+    animal.home.x += (animal.x - animal.home.x) * tuning.homeDriftPerS * stepS
+    animal.home.z += (animal.z - animal.home.z) * tuning.homeDriftPerS * stepS
+    return true
+  }
+  // Rich food, good cover and room to itself all pull.
+  const pull = starving ? 0 : eats.coverPull
+  return headFor(step, animal, reasons.food, () => chooseCell(step, animal, animal.home, row.rangeM, (cell, at, centre) =>
+    worth(cell, at) ? stock[at] * (1 - pull + pull * cell.cover) / crowding(step, animal, centre, row.spacingM) : 0))
+}
+
+function strike(step: Step, hunter: HabitatAnimal, prey: HabitatAnimal, hunts: NonNullable<SpeciesRow['hunts']>) {
+  const { grid, state, options } = step
+  const cover = cellAt(grid, prey)?.cover ?? 0
+  const saved = !options.catches || random(state) < cover * hunts.coverSaves
+  hunter.prey = undefined
+  step.hunters.delete(prey.id)
+  if (!saved) {
+    step.gone.add(prey.id)
+    record(step, 'caught', prey)
+    hunter.energy = Math.min(1, hunter.energy + hunts.mealEnergy)
+    settle(hunter, 'feeding', `caught a ${rows[prey.species].name.toLowerCase()}`, state.time + hunts.restS)
+    return
+  }
+  record(step, 'escaped', prey)
+  flee(step, prey, hunter, 'a near miss')
+  if (!options.catches) hunter.energy = Math.min(1, hunter.energy + hunts.mealEnergy)
+  settle(hunter, 'idle', reasons.missed, state.time + hunts.restS)
+}
+
+// Flies at the animal it heard. True while the chase lasts.
+function chase(step: Step, hunter: HabitatAnimal, hunts: NonNullable<SpeciesRow['hunts']>) {
+  const { state } = step
+  const prey = state.animals.find(({ id }) => id === hunter.prey && !step.gone.has(id))
+  if (!prey || state.time >= hunter.until) {
+    hunter.prey = undefined
+    settle(hunter, 'idle', reasons.lost, state.time + hunts.restS)
+    return
+  }
+  hunter.activity = 'hunting'
+  hunter.why = `heard a ${rows[prey.species].name.toLowerCase()}`
+  move(step, hunter, prey, paces[hunter.species].hunting)
+  if (distance(hunter, prey) <= Math.max(hunts.strikeM, tuning.goalReachedM)) strike(step, hunter, prey, hunts)
+}
+
+// Listens from where it sits. Noisy prey in the open is heard soonest, and rain drowns it out.
+function listen(step: Step, hunter: HabitatAnimal, hunts: NonNullable<SpeciesRow['hunts']>) {
+  const { state, env } = step
+  let audible = false
+  for (const prey of state.animals) {
+    if (prey.species !== hunts.prey || step.gone.has(prey.id) || distance(hunter, prey) > hunts.hearM) continue
+    audible = true
+    if (random(state) >= hunts.detectPerS * habitatNoise[prey.activity] * (1 - hunts.rainDeafens * env.rain) * stepS) continue
+    hunter.prey = prey.id
+    hunter.goal = undefined
+    hunter.until = state.time + hunts.chaseS
+    step.hunters.set(prey.id, hunter)
+    return true
+  }
+  return audible
+}
+
+function hunt(step: Step, hunter: HabitatAnimal, hunts: NonNullable<SpeciesRow['hunts']>) {
+  const { state } = step
+  const row = rows[hunter.species]
+  if (hunter.prey !== undefined) {
+    chase(step, hunter, hunts)
+    return true
+  }
+  const busy = hunter.activity === 'feeding' || hunter.why === reasons.missed || hunter.why === reasons.lost
+  if (busy && state.time < hunter.until) return true
+  if (hunter.energy >= row.hungryBelow) return false
+  const moving = hunter.why === reasons.perch && hunter.goal
+  const waiting = hunter.why === reasons.listen || hunter.why === reasons.rustle
+  if (moving || (waiting && state.time >= hunter.until)) {
+    // It hunts where its prey lives, and a new perch is out of earshot of the last.
+    const fresh = (at: Point) => distance(at, hunter) > hunts.hearM * half
+    if (headFor(step, hunter, reasons.perch, () => chooseCell(step, hunter, hunter.home, row.rangeM, (cell, _, at) => fresh(at) ? cell.suits[hunts.prey] : 0, false))) return true
+    settle(hunter, 'idle', reasons.listen, state.time + hunts.perchS)
+    return true
+  }
+  const audible = listen(step, hunter, hunts)
+  if (hunter.prey !== undefined) return true
+  settle(hunter, audible ? 'listening' : 'idle', audible ? reasons.rustle : reasons.listen, waiting ? undefined : state.time + hunts.perchS)
+  return true
+}
+
+function idle(step: Step, animal: HabitatAnimal) {
+  const { state, grid } = step
+  const row = rows[animal.species]
+  const wander = () => chooseCell(step, animal, animal.home, row.rangeM, (cell, _, at) => cell.suits[animal.species] / crowding(step, animal, at, row.spacingM))
+  if (animal.why === reasons.wander && animal.goal) {
+    if (!headFor(step, animal, reasons.wander, wander)) settle(animal, 'idle', reasons.ease, state.time + between(state, tuning.pauseS))
+    return
+  }
+  const paused = animal.activity === 'idle' || animal.activity === 'resting'
+  if (paused && state.time < animal.until) return
+  if (random(state) < tuning.moveShare && headFor(step, animal, reasons.wander, wander)) return
+  const here = cellAt(grid, animal)
+  const sheltered = row.shelter && here && here[row.shelter.of] >= row.shelter.atLeast
+  if (sheltered && animal.energy > tuning.wellFed && random(state) < tuning.restShare) settle(animal, 'resting', reasons.fed, state.time + between(state, tuning.restS))
+  else settle(animal, 'idle', reasons.ease, state.time + between(state, tuning.pauseS))
+}
+
+// Sets off for the nearest side of the patch, to rejoin the wider island.
+export function depart({ grid }: Step, animal: HabitatAnimal, why: string) {
+  const east = grid.west + grid.columns * grid.cellM, north = grid.south + grid.rows * grid.cellM
+  const inset = grid.cellM * half
+  const exits = [
+    { x: grid.west + inset, z: animal.z },
+    { x: east - inset, z: animal.z },
+    { x: animal.x, z: grid.south + inset },
+    { x: animal.x, z: north - inset },
+  ]
+  animal.goal = exits.reduce((best, side) => distance(animal, side) < distance(animal, best) ? side : best)
+  animal.activity = 'leaving'
+  animal.why = why
+  animal.prey = undefined
+}
+
+function leave(step: Step, animal: HabitatAnimal) {
+  if (animal.goal && !move(step, animal, animal.goal, paces[animal.species].leaving)) return
+  step.gone.add(animal.id)
+  record(step, 'left', animal)
+}
+
+function resting(animal: HabitatAnimal) {
+  return animal.activity === 'resting' || animal.activity === 'sheltering'
+}
+
+export function stepAnimal(step: Step, animal: HabitatAnimal) {
+  const { env } = step
+  const row = rows[animal.species]
+  animal.energy = Math.max(0, animal.energy - row.hungerPerDay * (resting(animal) ? row.restShare : 1) * stepS / daySeconds)
+  if (animal.activity === 'leaving') return leave(step, animal)
+  if (startle(step, animal)) return
+  if (animal.activity === 'fleeing' && step.state.time < animal.until) {
+    if (animal.goal && move(step, animal, animal.goal, paces[animal.species].fleeing)) settle(animal, 'fleeing', animal.why)
+    return
+  }
+  if (animal.energy <= tuning.leavingBelow) return depart(step, animal, reasons.starving)
+  if (!isUp(animal.species, env)) return shelter(step, animal, 'resting', row.active === 'night' ? 'daylight' : isNight(env.hour) ? 'darkness' : 'cloud and rain')
+  if (env.rain >= row.shelterRain) return shelter(step, animal, 'sheltering', 'heavy rain')
+  if (row.hunts && hunt(step, animal, row.hunts)) return
+  if (row.eats && graze(step, animal, row.eats)) return
+  idle(step, animal)
+}

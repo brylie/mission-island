@@ -14,7 +14,7 @@ export const habitatIds = Object.keys(habitatStructure) as HabitatId[]
 export const resourceIds = Object.keys(habitatResources) as ResourceId[]
 export const speciesIds = Object.keys(habitatSpecies) as SpeciesId[]
 
-export interface GroundSample {
+interface GroundSample {
   // False on water and on ground the sampler cannot classify.
   land: boolean
   // Habitat shares that sum to 1.
@@ -47,7 +47,8 @@ const { half, squareMetresPerHectare } = habitatSim
 
 const blend = (weights: GroundSample['weights'], value: (id: HabitatId) => number) => habitatIds.reduce((sum, id) => sum + weights[id] * value(id), 0)
 
-function cellFrom({ land, weights, wetness }: GroundSample): HabitatCell {
+// What one sample of ground offers: its cover, canopy, food and how well it suits each species.
+export function habitatCellFrom({ land, weights, wetness }: GroundSample): HabitatCell {
   const habitat = habitatIds.reduce((best, id) => weights[id] > weights[best] ? id : best, habitatIds[0])
   const suits = (id: SpeciesId) => blend(weights, (at) => (habitatSpecies[id].suits as Partial<Record<HabitatId, number>>)[at] ?? 0)
   return {
@@ -66,7 +67,7 @@ function cellFrom({ land, weights, wetness }: GroundSample): HabitatCell {
 export function buildHabitatGrid(centre: Point, sizeM: number, cellM: number, sample: (point: Point) => GroundSample): HabitatGrid {
   const columns = Math.max(1, Math.round(sizeM / cellM))
   const west = centre.x - columns * cellM * half, south = centre.z - columns * cellM * half
-  const cells = Array.from({ length: columns * columns }, (_, index) => cellFrom(sample({
+  const cells = Array.from({ length: columns * columns }, (_, index) => habitatCellFrom(sample({
     x: west + (index % columns + half) * cellM,
     z: south + (Math.floor(index / columns) + half) * cellM,
   })))

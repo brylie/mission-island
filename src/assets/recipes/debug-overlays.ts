@@ -30,6 +30,15 @@ export const highwoodHabitatOverlay = {
   ramp: [[0, '#2b8a3e'], [1, '#a9e34b'], [2, '#cc5de8'], [3, '#868e96'], [4, '#339af0'], [5, '#e8590c'], [6, '#f1f3f5'], [7, '#ffe066']],
 } as const
 
+// Scalar habitat layers over Highwood, from 0 to 1: what the ground offers and which animals it suits.
+export const highwoodOfferOverlay = {
+  cellM: 4,
+  cover: [[0, '#3b2f2f'], [0.25, '#5f6f4a'], [0.5, '#6fa26b'], [0.75, '#74c69d']],
+  canopy: [[0, '#f8f1d4'], [0.25, '#b7cf9a'], [0.5, '#5f9e6e'], [0.75, '#1b4332']],
+  wetness: [[0, '#e9d8a6'], [0.25, '#a8c8b4'], [0.5, '#5b9bd5'], [0.75, '#1d4ed8']],
+  suits: [[0, '#22252b'], [0.2, '#5c5a3a'], [0.4, '#9a8f3c'], [0.6, '#d4bd3f'], [0.8, '#fde047']],
+} as const
+
 export const solidsOverlay = { walking: '#4dabf7', cargo: '#f783ac' } as const
 
 export const corridorOverlay = { road: '#adb5bd', footpath: '#e8d5b5', centre: '#ffffff' } as const
