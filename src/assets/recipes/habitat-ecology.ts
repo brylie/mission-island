@@ -186,8 +186,8 @@ export const habitatSandbox = {
   tile: { liftM: 0.03, depthOffset: -4, stripM: 1, gapShare: 0.06, alpha: 1, fieldAlpha: 0.6, refreshS: 0.5 },
   // A pin over each animal, so a 10 cm vole can be found on a 96 m patch. Its sizes are per metre
   // of camera distance, so it looks the same from the whole patch and from beside one vole. It
-  // starts above the animal so it never hides it, and its head is a different shape for each species.
-  pin: { perMetreAway: 1, baseM: 0.012, heightM: 0.07, widthM: 0.0012, headM: 0.014, alarmScale: 1.7, diamondTurn: 0.785, hunting: '#ff3b30', shapes: { 'bank-vole': 'ball', 'tawny-owl': 'block', 'pearl-bordered-fritillary': 'diamond' } },
+  // starts above the animal so it never hides it, and its head is a different shape for each species, with a dark rim so a pale head shows on pale ground.
+  pin: { perMetreAway: 1, baseM: 0.012, heightM: 0.07, widthM: 0.0012, headM: 0.014, alarmScale: 1.7, rimScale: 1.35, rim: '#10151c', diamondTurn: 0.785, hunting: '#ff3b30', shapes: { 'bank-vole': 'ball', 'tawny-owl': 'block', 'pearl-bordered-fritillary': 'diamond' } },
   // Hues no ground view uses.
   speciesColors: { 'bank-vole': '#35e6f2', 'tawny-owl': '#ffffff', 'pearl-bordered-fritillary': '#ff5cd6' },
   // How close the camera sits when it follows one animal, in metres.

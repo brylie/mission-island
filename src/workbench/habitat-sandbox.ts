@@ -44,6 +44,7 @@ const clockWeather = 'clock'
 const wholePatch = 'patch'
 const noView = 'none'
 const suitsPrefix = 'suits:'
+const rimName = 'Habitat pin rim'
 
 // The stage's sky follows the patch's own clock, which runs faster than the Workbench's.
 let sky: Weather = { hour: hours.noon, rain: 0 }
@@ -127,12 +128,19 @@ function flat(meshes: MeshFactory, name: string, color: string) {
   return material
 }
 
-// A pin's head tells the species by shape as well as colour: a ball, a block or a diamond.
+// A pin's head tells the species by shape as well as colour: a ball, a block or a diamond. A dark
+// rim round it, a larger copy showing only its inside faces, keeps a pale head clear of pale ground.
 function pinHead(meshes: MeshFactory, shape: string, material: StandardMaterial, parent: TransformNode) {
   const head = shape === 'ball'
     ? meshes.sphere(0, pin.heightM, 0, pin.headM, pin.headM, pin.headM, material, parent, false)
     : meshes.box(0, pin.heightM, 0, pin.headM, pin.headM, pin.headM, material, parent, false)
   if (shape === 'diamond') head.rotation.set(pin.diamondTurn, 0, pin.diamondTurn)
+  const rim = head.clone('Habitat pin rim', head)
+  rim.position.setAll(0)
+  rim.rotation.setAll(0)
+  rim.scaling.setAll(pin.rimScale)
+  rim.material = meshes.scene.getMaterialByName(rimName) ?? Object.assign(flat(meshes, rimName, pin.rim), { cullBackFaces: false })
+  head.renderingGroupId = rim.renderingGroupId = 1
   return head
 }
 
