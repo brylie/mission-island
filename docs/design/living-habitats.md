@@ -96,7 +96,7 @@ Later steps, in a likely order:
 
 ## Decisions for a person
 
-- **Should a hunt end in a catch?** Juniper Hollow counts escapes and close encounters and never shows a catch. This model lets the owl catch a vole: the vole is gone, with no blood and no animation of the kill, and the owl sits for a while. That is honest about how a wood works, and it is what makes vole numbers respond to the owl. The sandbox has a setting that turns every strike into a near miss, to compare. Recommended: keep catches, shown this plainly. The choice is the game's tone, so it is the maintainer's.
+- **Should a hunt end in a catch?** Decided on 2026-12-05: yes. The owl can catch a vole: the vole is gone, with no blood and no animation of the kill, and the owl sits for a while. That is honest about how a wood works, and it is what makes vole numbers respond to the owl. Juniper Hollow counts escapes and close encounters and never shows a catch. The sandbox keeps a setting that turns every strike into a near miss, to compare.
 - **Do the tawny owl and the pearl-bordered fritillary belong on a small island?** Still open; see [open questions](../open-questions.md).
 
 ## What the model gets wrong
