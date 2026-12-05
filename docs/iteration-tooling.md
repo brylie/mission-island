@@ -1,11 +1,11 @@
 # Iteration tooling
 
-**Status:** reference. Last tended 2026-12-02.
+**Status:** reference. Last tended 2026-12-05.
 
 Four tools let a designer or an agent see, measure and reproduce landscape, ecology, model and simulation work without driving a browser by hand:
 
 - **Captures** render named camera presets headlessly to PNG with a JSON sidecar, in colour, greyscale and silhouette. They also make turntable sheets for Workbench specimens and before/after sheets with a difference heatmap.
-- **Debug overlays** draw terrain slope, habitat, watersheds and streams, colliders, corridors, protected areas, wildfire state, Fire Watch sightlines and animal intents over the island, in the game, the Workbench and captures.
+- **Debug overlays** draw terrain slope, habitat, what Highwood's ground offers the [living habitat](design/living-habitats.md) (see the table of layers below), watersheds and streams, colliders, corridors, protected areas, wildfire state, Fire Watch sightlines and animal intents over the island, in the game, the Workbench and captures.
 - **Sim sweeps** fast-forward the host game across many seeds without rendering and write JSON Lines events, a summary of distributions and a replayable recording.
 - **Playtest marks** let a tester point at something in the running game, press **M** and add a note. A code agent then reads exactly what they saw: a screenshot, what the reticle was on, the layout entries around it and links back to the same view.
 
@@ -183,6 +183,10 @@ With `dev=1`, a **Debug overlays** panel lists every layer. Hover a name for its
 | `slope` | Ground slope per 3 m cell, green (flat) to red (over 50°). |
 | `habitat` | Juniper Hollow patches coloured by kind, inside the habitat boundary. |
 | `highwood-habitat` | Highwood's dominant habitat per 4 m cell, from [the habitat classifier](backcountry.md#habitats): dark green pinewood, light green edges, purple heath, grey ridge, blue wet woodland, orange bracken, white birch, yellow shore. |
+| `highwood-cover` | Ground cover per 4 m cell, as the [living habitat](design/living-habitats.md) reads it: dark is bare, green is dense cover such as bracken. |
+| `highwood-canopy` | How much of the sky the trees close: pale is open, dark green is closed pinewood. |
+| `highwood-soil-water` | Soil water: sand is dry, blue is waterlogged. |
+| `highwood-suits-bank-vole`, `highwood-suits-tawny-owl`, `highwood-suits-pearl-bordered-fritillary` | Where Highwood suits each animal: dark is unsuitable, yellow is best. The living habitat puts animals down by this. |
 | `watersheds` | Highwood's watersheds per 4 m cell, one colour per basin in turn (eight colours, repeating), from the [stream bake](architecture.md#baked-streams-and-storm-flow). The borders between colours are the divides. Small coastal slopes between basins are left clear. |
 | `streams` | The baked stream network as lines, pale blue rills to deep blue streams by the catchment draining to each reach's outlet (5,000, 20,000, 50,000 and 100,000 m² steps). See [watersheds](field-guide/processes/watersheds.md). |
 | `solids` | Walking solids (blue) and cargo-only ferry colliders (pink). |

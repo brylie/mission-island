@@ -1,6 +1,6 @@
 # Highwood backcountry
 
-**In progress. Last tended 2026-12-02.** Highwood is the wild country north of Starter Island's settled south: forest, meadow, ridge and creek, with a fire access road and the Fire Watch on Cairn Summit. It is where the crew watches for smoke and drives out to fight it. The land comes from [the island's deep history](design/island-story.md), and it is generated as described in [island generation](design/island-generation.md).
+**In progress. Last tended 2026-12-05.** Highwood is the wild country north of Starter Island's settled south: forest, meadow, ridge and creek, with a fire access road and the Fire Watch on Cairn Summit. It is where the crew watches for smoke and drives out to fight it. The land comes from [the island's deep history](design/island-story.md), and it is generated as described in [island generation](design/island-generation.md).
 
 ## Experience goal
 
@@ -106,6 +106,8 @@ These apply at every phase, beyond the technical tests.
 5. **Birch.** A grove on Birch Flats and a few patches elsewhere.
 6. **Edges and gaps.** Openings in the canopy.
 7. **Pinewood** takes what is left: it is the matrix the other habitats sit in.
+
+It works in two steps. `highwoodGroundAt(point)` reads the ground drivers: height, slope, soil water, wind exposure, bare rock, distance from the shore, three patch values and the pull of Birch Flats. `habitatFromGround(ground)` turns those into the weights. Keeping them apart lets the [living habitat](design/living-habitats.md) tools shift one driver, such as soil water, and see what the wood would become. `highwoodSample` in `highwood-habitat-source.ts` does that for a simulation patch.
 
 The test (`test/highwood-habitat.test.mjs`) checks that pinewood covers the most ground, that every patch habitat appears, that Cairn's crown is ridge and that Birch Flats is birch. Today the dominant shares are about 43% pinewood, 12% birch, 10% bracken, about 4–9% wet woodland, depending on sampling, 6% edges, 4% heath, 2% ridge and 14% shore. Show the `highwood-habitat` [debug overlay](iteration-tooling.md) to see the mosaic on the ground. A sample costs about 11 µs, so placing a forest at load stays cheap.
 

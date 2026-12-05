@@ -1,14 +1,16 @@
-import { corridorOverlay, habitatOverlay, highwoodHabitatOverlay, protectedOverlay, slopeOverlay, solidsOverlay, streamOverlay, watershedOverlay } from '../assets/recipes/debug-overlays.ts'
+import { corridorOverlay, habitatOverlay, highwoodHabitatOverlay, highwoodOfferOverlay, protectedOverlay, slopeOverlay, solidsOverlay, streamOverlay, watershedOverlay } from '../assets/recipes/debug-overlays.ts'
 import { highwoodStreams } from '../assets/geometry/highwood-streams.ts'
 import { roadSurface } from '../assets/geometry/route-profiles.ts'
 import { barrierSolids, deckSolids } from '../ferry-repair.ts'
 import { juniperCenter, juniperLayout } from '../juniper-habitat.ts'
 import { footpaths, roads } from '../routes.ts'
-import { coastBounds, coastRadius, groundHeight, originalCoastRadius, waterLevel } from '../terrain.ts'
+import { coastBounds, coastRadius, groundHeight } from '../terrain.ts'
 import type { Point } from '../world.ts'
 import { starterSolids } from '../worlds/starter/colliders.ts'
-import { authoredShare } from '../worlds/starter/generation/protection.ts'
+import { habitatSpecies } from '../assets/recipes/habitat-ecology.ts'
+import { habitatCellFrom, speciesIds, type HabitatCell } from '../habitat/habitat-grid.ts'
 import { dominantHabitat, highwoodHabitatAt } from '../worlds/starter/highwood-habitat.ts'
+import { highwoodSample, onHighwood } from '../worlds/starter/highwood-habitat-source.ts'
 import { streamReaches, watershedAt } from '../worlds/starter/highwood-streams.ts'
 import { highwoodHabitatIds } from '../worlds/starter/layout/highwood-habitats.ts'
 import { ridgeCourseLayout } from '../worlds/starter/layout/sites.ts'
@@ -132,19 +134,33 @@ export const protectedLayer: OverlayLayer = {
   },
 }
 
-const highwoodLandMarginM = 0.2
-
 export const highwoodHabitatLayer = fieldLayer({
   id: 'highwood-habitat',
   label: 'Highwood habitats',
   description: 'Dominant habitat on Highwood\'s generated ground: dark green pinewood, light green edges, purple heath, grey ridge, blue wet woodland, orange bracken, white birch, yellow shore.',
   bounds: coastBounds(),
   cellM: highwoodHabitatOverlay.cellM,
-  sample: (point) => groundHeight(point) > waterLevel + highwoodLandMarginM && authoredShare(point, originalCoastRadius(point)) < 1
-    ? highwoodHabitatIds.indexOf(dominantHabitat(highwoodHabitatAt(point)))
-    : undefined,
+  sample: (point) => onHighwood(point) ? highwoodHabitatIds.indexOf(dominantHabitat(highwoodHabitatAt(point))) : undefined,
   ramp: highwoodHabitatOverlay.ramp,
 })
+
+// What Highwood's ground offers the living habitat, read the same way the simulation reads it.
+const offerLayer = (id: string, label: string, description: string, ramp: keyof typeof highwoodOfferOverlay & ('cover' | 'canopy' | 'wetness' | 'suits'), value: (cell: HabitatCell) => number) => fieldLayer({
+  id,
+  label,
+  description,
+  bounds: coastBounds(),
+  cellM: highwoodOfferOverlay.cellM,
+  sample: (point) => onHighwood(point) ? value(habitatCellFrom(highwoodSample(point))) : undefined,
+  ramp: highwoodOfferOverlay[ramp],
+})
+
+export const highwoodOfferLayers = [
+  offerLayer('highwood-cover', 'Highwood ground cover', 'How well the ground hides a small animal: dark is bare, brown and olive are thin cover such as pinewood floor, green to pale is dense cover such as bracken.', 'cover', (cell) => cell.cover),
+  offerLayer('highwood-canopy', 'Highwood canopy', 'How much of the sky the trees close: pale is open, dark green is closed pinewood.', 'canopy', (cell) => cell.canopy),
+  offerLayer('highwood-soil-water', 'Highwood soil water', 'Soil water, which decides wet woodland and how fast food regrows: sand is dry, blue is waterlogged.', 'wetness', (cell) => cell.wetness),
+  ...speciesIds.map((id) => offerLayer(`highwood-suits-${id}`, `Suits the ${habitatSpecies[id].name.toLowerCase()}`, `Where Highwood suits the ${habitatSpecies[id].name.toLowerCase()}: dark is unsuitable, yellow is best. The living habitat puts animals down by this.`, 'suits', (cell) => cell.suits[id])),
+]
 
 const streamGrid = highwoodStreams
 const streamBounds = {

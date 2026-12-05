@@ -5,7 +5,7 @@ Choose a workspace to narrow the library to one job. Search matches words in sub
 | Workspace | What to inspect or change |
 | --- | --- |
 | World | Orbit Starter Island, jump to a landmark, place or move draft objects, walk the terrain, compare saved shots, or launch the Saltwind tour. |
-| Ecology | [Model and animate animals](#model-and-animate-animals): scrub one behaviour, or let the animal decide while a walker, the hour and the rain change. Compare clover and tussock seeds and growth. Use the Biome Composer for feeding, pursuit, concealment and rain responses. |
+| Ecology | [Model and animate animals](#model-and-animate-animals): scrub one behaviour, or let the animal decide while a walker, the hour and the rain change. Compare clover and tussock seeds and growth. Use the Biome Composer for feeding, pursuit, concealment and rain responses. [Run a living habitat](#run-a-living-habitat) on real Highwood ground. |
 | Construction | Edit named Starter Island furnishings in place. Review Starter houses and combine Saltwind roof, tower, canopy, width and paint options at their actual addresses. |
 | Surfaces | Compare the procedural texture gallery, edit substance-specific finishes, and run [interactive shader studies](shader-studies.md) and [twenty additional studies](more-shader-studies.md) in the studio and on Starter Island. |
 | Effects | Audition 52 seeded effects at crew or truck scale. Scrub the burst, adjust the source footprint, or open the Tarnstep and Forest Lookout field setups. Listen to the Starter Island surf, footstep and crate sounds under **Sound**. |
@@ -165,6 +165,39 @@ The observations line reads, in order: the behaviour and how long it has lasted,
 **On island** stands the animal at a Highwood spot that the island's habitat model counts as its most typical habitat (heath for the lizard and pipit, wet ground for the otter and frog, bracken for the whinchat, fritillary and vole, birch for the owl), to judge its size and colour among real trees. It stands on a flat patch there and does not follow the ground. **Crew for scale** adds a crew member in the studio.
 
 Scrubbing backward in Live replays the run from the start with the current settings, so a paused frame is always reproducible. To add an animal, follow [the kit's steps](craft/animal-kit.md#add-an-animal).
+
+## Run a living habitat
+
+Open **Ecology → Habitats → Living habitat sandbox**. It runs a 96 m square of real Highwood ground as a [living habitat](design/living-habitats.md): food grows and is eaten, and bank voles, a tawny owl and pearl-bordered fritillaries feed, hide, hunt, arrive and move on. Nothing is placed by hand. The seed puts each animal down where the ground suits it, and after that each one decides for itself. Choose **On island** to see it among the trees, following the terrain; in **Studio** the patch is laid flat as a map and the coloured tiles are the ground.
+
+A day lasts 480 seconds at **Real time**. The sky follows the patch's own clock.
+
+| Setting | What it does |
+| --- | --- |
+| **Ground** | Which piece of Highwood to run: the bracken slope above Alder Creek, Birch Flats, Pine Draw, the heath on Fallow Ridge, or the wet woodland above West Cove. Restarts the patch. |
+| **Seed** | A different start: different animals in different places. The same seed with the same settings gives the same run. Restarts the patch. |
+| **Speed** | Paused, real time, or 8, 60 or 240 times faster. Use 60× or more to watch numbers change over days. |
+| **Hour** | Follow the day, or hold it at dawn, noon, dusk or night. Hold **night** to watch the owl hunt; hold **noon** to watch butterflies and resting owls. Dawn and dusk count as day, as they do in the animal kit. |
+| **Weather** | The island's weather (showers two days in three), always dry, or heavy rain. In heavy rain the voles make for cover and the butterflies shut their wings. The owl takes no notice of rain, as in its own study, but it hears much less through it, so it catches little. |
+| **Walker** | Nobody, a walker who circles the patch, or one who stands in the middle. Animals near the walker stop or flee, at the distances their kit studies use. An animal watching a walker who keeps their distance settles after a few seconds and ignores them for a while, so the standing walker soon stops holding them alert. |
+| **A hunt ends in** | A catch or an escape, or always an escape. With catches off the owl is taken to feed beyond the patch. The game keeps catches ([decided](design/living-habitats.md#decisions-for-a-person)); this setting stays for comparison. |
+| **Colour the ground by** | Habitat; ground cover; canopy; soil water; the seed or nectar left in each cell as a share of what that cell can hold, which changes as you watch; or how well the ground suits each animal. **Nothing** hides the tiles. The readout names the habitat colours; every other view runs from dark (none) to bright (most). |
+| **Camera follows** | The whole patch, or the first vole, owl or fritillary, close up. |
+| **Pin each animal** | A pin over each animal, so a 10 cm vole can be found. Shape and colour both tell the species: a cyan ball for a vole, a white block for the owl, a pink diamond for a fritillary. Each head has a dark rim, so the white block still shows on pale ground. The head turns red and grows while an animal is hunting or fleeing. Pins draw over the trees and keep the same size on screen at any zoom. |
+| **Soil water shift**, **Wind exposure shift**, **Canopy gaps shift** | Edits to the ground. Each shifts one driver across the whole patch before the habitats are worked out, then restarts it. Raise soil water and bracken retreats, and on low ground wet woodland spreads (it never forms above about 18 m, so the bracken slope stays dry woodland); raise exposure and heath takes over; open the canopy and pinewood becomes edge. The animals that are put down change with the habitats. |
+
+The readout gives the day and hour, how many of each animal are on the patch out of how many it could carry, what they are doing, how much food is left, and a tally of catches, near misses, births, arrivals and departures. When the camera follows an animal, a line gives what it is doing and why, its energy, and the habitat and cover where it stands. The last two lines say what the ground colours and the pin shapes mean.
+
+Things to try:
+
+- Hold **night**, follow the owl, and set 8×. It listens, changes perch, flies at a vole it hears, and either catches it or loses it in cover.
+- Colour the ground by **seeds** at 60× and watch the cells around the voles darken and recover.
+- Set canopy gaps to +0.4 and compare how many fritillaries the patch carries.
+- Run two seeds side by side in two tabs. The animals start in different places and the days go differently.
+
+Then use the island overlays `highwood-cover`, `highwood-canopy`, `highwood-soil-water` and `highwood-suits-…` to see the same layers across the whole of Highwood ([iteration tooling](iteration-tooling.md)).
+
+What it does not do yet: it is not in the game, it runs three species, the owl has no perch to sit on, and edits apply to the whole patch and are not saved. See [what the model gets wrong](design/living-habitats.md#what-the-model-gets-wrong).
 
 ## Walk the coastal meadow
 

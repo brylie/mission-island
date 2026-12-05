@@ -1,6 +1,6 @@
 # Mission Island architecture
 
-**Status:** The physics section is verified by [the broadphase tests](../test/broadphase.test.mjs). Type: reference. Last tended 2026-12-02. Older sections predate the [knowledge framework](knowledge-framework.md).
+**Status:** The physics section is verified by [the broadphase tests](../test/broadphase.test.mjs). Type: reference. Last tended 2026-12-05. Older sections predate the [knowledge framework](knowledge-framework.md).
 
 The LAN host owns gameplay state, including movement, crew membership, orders, the shared bank, and saved progress. The game client renders host snapshots and sends player input. The Workbench and Saltwind preview run local sessions and can reuse mechanics and assets.
 
@@ -83,6 +83,7 @@ To add a villager, write a definition file and append it to the registry. A visi
 ### Animals and plants
 
 - **Animals.** A jointed animal is a model, a set of motion clips and a behaviour, all data, built and posed by the [animal kit](craft/animal-kit.md). Position and current behaviour belong to each animal. A solitary animal runs the kit's own seeded state machine. In [Juniper Hollow](../src/juniper-habitat.ts), the biome simulation decides instead: hares and foxes share locomotion and [obstacle navigation](../src/biome-navigation.ts) with different speeds and clearances, a hare's threat response can send it toward cover, and a fox can give a nearby player space and then resume its patrol. The kit only poses their bodies there. Gulls, sandpipers, fish and Saltwind's hares predate the kit and keep their own models.
+- **Living habitats.** [`src/habitat/`](../src/habitat/) runs a patch of ground as a system: a grid of cells that each know their habitat, cover, canopy and food, and animals that are put down by a seed where the ground suits them and then feed, hide, hunt, arrive and leave. It has no rendering code, its state is plain data stepped at a fixed rate, and its species and rates are tables in [`habitat-ecology.ts`](../src/assets/recipes/habitat-ecology.ts). It names an activity for each animal and the animal kit poses it. Today it runs only in the Workbench; the host will own it. See [living habitats](design/living-habitats.md).
 - **Plants.** A habitat trait can guide where an island places reeds or clover. A regrowth trait can let clover replenish forage after grazing, with the patch's remaining forage tracked by the [biome simulation](../src/biome-model.ts). Wind sway can stay in presentation when it only affects appearance. The [Highwood species generator](highwood-species.md#how-the-generator-is-built) bakes trees and shrubs into templates for thin instancing, with near and far tiers, host-safe collision from `treeCollision`, and a sway weight in vertex alpha.
 
 ### Terrain and coast
