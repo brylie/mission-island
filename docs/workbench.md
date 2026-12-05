@@ -5,7 +5,7 @@ Choose a workspace to narrow the library to one job. Search matches words in sub
 | Workspace | What to inspect or change |
 | --- | --- |
 | World | Orbit Starter Island, jump to a landmark, place or move draft objects, walk the terrain, compare saved shots, or launch the Saltwind tour. |
-| Ecology | [Model and animate animals](#model-and-animate-animals): scrub one behaviour, or let the animal decide while a walker, the hour and the rain change. Compare clover and tussock seeds and growth. Use the Biome Composer for feeding, pursuit, concealment and rain responses. |
+| Ecology | [Model and animate animals](#model-and-animate-animals): scrub one behaviour, or let the animal decide while a walker, the hour and the rain change. Compare clover and tussock seeds and growth. Use the Biome Composer for feeding, pursuit, concealment and rain responses. [Run a living habitat](#run-a-living-habitat) on real Highwood ground. |
 | Construction | Edit named Starter Island furnishings in place. Review Starter houses and combine Saltwind roof, tower, canopy, width and paint options at their actual addresses. |
 | Surfaces | Compare the procedural texture gallery, edit substance-specific finishes, and run [interactive shader studies](shader-studies.md) and [twenty additional studies](more-shader-studies.md) in the studio and on Starter Island. |
 | Effects | Audition 52 seeded effects at crew or truck scale. Scrub the burst, adjust the source footprint, or open the Tarnstep and Forest Lookout field setups. Listen to the Starter Island surf, footstep and crate sounds under **Sound**. |
@@ -178,15 +178,15 @@ A day lasts 480 seconds at **Real time**. The sky follows the patch's own clock.
 | **Seed** | A different start: different animals in different places. The same seed with the same settings gives the same run. Restarts the patch. |
 | **Speed** | Paused, real time, or 8, 60 or 240 times faster. Use 60× or more to watch numbers change over days. |
 | **Hour** | Follow the day, or hold it at dawn, noon, dusk or night. Hold **night** to watch the owl hunt; hold **noon** to watch butterflies and resting owls. Dawn and dusk count as day, as they do in the animal kit. |
-| **Weather** | The island's weather (showers two days in three), always dry, or heavy rain. In heavy rain the voles make for cover, the butterflies shut their wings and the owl roosts. |
+| **Weather** | The island's weather (showers two days in three), always dry, or heavy rain. In heavy rain the voles make for cover and the butterflies shut their wings. The owl takes no notice of rain, as in its own study, but it hears much less through it, so it catches little. |
 | **Walker** | Nobody, a walker who circles the patch, or one who stands in the middle. Animals near the walker stop or flee, at the distances their kit studies use. |
 | **A hunt ends in** | A catch or an escape, or always an escape. With catches off the owl is taken to feed beyond the patch. This setting exists to help decide [how the game should show predation](design/living-habitats.md#decisions-for-a-person). |
-| **Colour the ground by** | Habitat; ground cover; canopy; soil water; the seed or nectar left in each cell, which changes as you watch; or how well the ground suits each animal. |
+| **Colour the ground by** | Habitat; ground cover; canopy; soil water; the seed or nectar left in each cell as a share of what that cell can hold, which changes as you watch; or how well the ground suits each animal. **Nothing** hides the tiles. |
 | **Camera follows** | The whole patch, or the first vole, owl or fritillary, close up. |
-| **Pin each animal** | A coloured pin over each animal, so a 10 cm vole can be found: orange for voles, white for the owl, pink for fritillaries. The pin's head turns red while an animal is hunting or fleeing. |
+| **Pin each animal** | A pin over each animal, so a 10 cm vole can be found. Shape and colour both tell the species: a cyan ball for a vole, a white block for the owl, a pink diamond for a fritillary. The head turns red and grows while an animal is hunting or fleeing. Pins draw over the trees and keep the same size on screen at any zoom. |
 | **Soil water shift**, **Wind exposure shift**, **Canopy gaps shift** | Edits to the ground. Each shifts one driver across the whole patch before the habitats are worked out, then restarts it. Raise soil water and bracken retreats, and on low ground wet woodland spreads (it never forms above about 18 m, so the bracken slope stays dry woodland); raise exposure and heath takes over; open the canopy and pinewood becomes edge. The animals that are put down change with the habitats. |
 
-The readout gives the day and hour, how many of each animal are on the patch out of how many it could carry, what they are doing, how much food is left, and a tally of catches, near misses, births, arrivals and departures. When the camera follows an animal, the last line gives what it is doing and why, its energy, and the habitat and cover where it stands.
+The readout gives the day and hour, how many of each animal are on the patch out of how many it could carry, what they are doing, how much food is left, and a tally of catches, near misses, births, arrivals and departures. When the camera follows an animal, a line gives what it is doing and why, its energy, and the habitat and cover where it stands. The last two lines say what the ground colours and the pin shapes mean.
 
 Things to try:
 

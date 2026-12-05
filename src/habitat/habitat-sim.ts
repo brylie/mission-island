@@ -66,6 +66,7 @@ function place({ state }: Step, species: SpeciesId, at: Point): HabitatAnimal {
     until: state.time,
     home: { x: at.x, z: at.z },
     speed: 0,
+    calmUntil: 0,
   }
   state.animals.push(animal)
   return animal

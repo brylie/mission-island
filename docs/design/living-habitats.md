@@ -4,6 +4,8 @@
 
 The island's wildlife should feel like a natural system that players explore, not a set of animals standing at marked spots. This page says how the game models that system, what the first slice builds, and what is still to decide. Try it in the [living habitat sandbox](../workbench.md#run-a-living-habitat).
 
+**Model purpose: illustrate and explain.** It shows that food, cover and hunters shape where animals are and what they do. It does not predict real numbers.
+
 ## The idea
 
 No animal has a set place. The ground decides what grows. What grows decides what food and shelter there is. Animals are put down by a seed where the ground suits them, and from then on each one decides what to do from its hunger, the hour, the rain, the cover around it, the other animals and any walker nearby. What a player sees on a given evening follows from all of that, so two evenings on the same slope differ.
@@ -28,19 +30,21 @@ Who eats what, where each animal lives and when it is active come from the [fiel
 - Pearl-bordered fritillaries use bracken slopes and woodland clearings, and the adults feed on spring flowers (*source: bc-pearl-bordered-fritillary*).
 - A vole avoids its hunters by keeping to dense vegetation (*source: woodtrust-bank-vole*). In the model, cover is what saves a vole when the owl strikes.
 
-Every number is game tuning: how many animals a hectare carries, how fast food regrows, how hungry an animal gets in a day, how far an owl hears, how often cover saves a vole. They are chosen so a 96 m patch shows its cycles within a few island days. None is a field measurement, and the tables say so. *Unsourced:* that rain makes an owl's hunting harder, that a butterfly cannot fly when cold (the field guide marks "adults fly only in sunshine" as unsourced), and that voles space themselves out.
+Every number is game tuning: how many animals a hectare carries, how fast food regrows, how hungry an animal gets in a day, how far an owl hears, how often cover saves a vole. They are chosen so a 96 m patch shows its cycles within a few island days. None is a field measurement, and the tables say so. *Unsourced:* that the owl finds voles by sound and hears a moving one sooner, that rain makes an owl's hunting harder, that hunter numbers follow prey, that food regrows faster with light and soil water, that a butterfly cannot fly when cold (the field guide marks "adults fly only in sunshine" as unsourced), and that voles space themselves out.
 
 ## How an animal decides
 
 Each step, an animal works down this list and does the first thing that applies:
 
-1. A hunter close by, if it notices, or a walker inside its flight distance: it flees. An animal that hides makes for the best cover within reach; others make for open ground on the far side.
+1. A hunter close by, if it notices, or a walker inside its flight distance: it flees. An animal that hides runs for the best cover on the side away from the threat; others make for open ground on the far side.
 2. A walker inside its alert distance: it stops and faces the walker.
 3. It has no energy left: it heads for the edge of the patch and moves on.
-4. It is not its hour (an owl by day, a butterfly in the dark or under cloud): it rests, first making for shelter if it wants some.
-5. Heavy rain: it shelters the same way.
+4. It is not its hour (an owl by day, a butterfly in the dark or when the rain is above 20%): it rests, first making for shelter if it wants some.
+5. Heavy rain: it shelters the same way. The owl does not: it takes no notice of rain, as in its kit study.
 6. It is hungry: a hunter listens from a perch and flies at what it hears; a grazer feeds where it stands if the food and cover are good enough, and otherwise travels to the best food in its range.
 7. Otherwise it idles, wanders within its range, or rests if it is well fed and under cover.
+
+An animal that is leaving reacts to nothing. One that flees runs for three seconds before it thinks again. A butterfly at rest in the dark or the rain stays put whoever comes. Each animal also has a small chance, every ten seconds, of moving on for no reason but time.
 
 The flight and alert distances come from the [animal kit](../craft/animal-kit.md)'s own reactions, so the kit's studies and the simulation agree. The simulation names an activity, and a table maps each activity to one of the animal's kit states, so the kit still does all the posing.
 
@@ -48,13 +52,13 @@ Three things make it a system rather than a set of separate animals:
 
 - **Food is eaten and grows back.** A vole that feeds in one cell lowers its seed stock, and when the stock runs low the vole travels to a richer cell. Stocks regrow with daylight and soil water.
 - **Hunting depends on behaviour and cover.** The owl hears a scurrying vole much sooner than a resting one. A vole struck in bracken usually escapes, and one struck in thin cover usually does not. Rain covers the sound.
-- **Numbers follow food.** A patch carries as many of a species as its suitable ground and its present food allow. When numbers are below that, newcomers arrive: voles are born beside a well-fed parent, owls come in from the edge at night, butterflies appear on warm days. When food is short nothing comes, and a starving animal leaves. The owl's food is voles, so few voles means no owl, and no owl lets the voles recover.
+- **Numbers follow food.** A patch's [carrying capacity](../field-guide/glossary.md) for a species is what its suitable ground and its present food allow. When numbers are below that, newcomers arrive: voles are born beside a well-fed parent, owls come in from the edge at night, butterflies appear on warm days. When food is short nothing comes, and a starving animal leaves. The owl's food is voles: with no voles no owl arrives, a starving owl leaves, and with no owl the voles recover.
 
 Each animal carries a short reason for what it is doing ("hungry", "heavy rain", "a tawny owl close"). The sandbox shows it, and a field journal could quote it later.
 
 ## Time
 
-An island day is 480 seconds. The model works on three time scales.
+An island day is 480 seconds, eight minutes ([conventions](../conventions.md)). The model works on three time scales.
 
 | Scale | What changes |
 | --- | --- |
@@ -66,7 +70,7 @@ An island day is 480 seconds. The model works on three time scales.
 
 The simulation is deterministic: the same seed and the same surroundings give the same run. That is what makes it testable, lets a save carry on exactly where it stopped, and lets the Workbench replay a moment.
 
-Variety comes from three places. The game picks a new seed for each world, so every crew's island has different animals in different places. Within a world, the weather, the day and above all the crew's own movements feed back into every animal's choices, and the population turns over as animals arrive and leave. And nothing is authored: there is no list of animal sites to repeat.
+Variety comes from three places. The game will pick a new seed for each world, so every crew's island has different animals in different places. Within a world, the weather, the day and above all the crew's own movements feed back into every animal's choices, and the population turns over as animals arrive and leave. And nothing is authored: there is no list of animal sites to repeat.
 
 **The host owns animal state.** Decided on 2026-12-05. In co-op, every screen must show the same animals doing the same things, so two players can point at the same owl and share the discovery. The host steps the simulation and sends each animal's place, heading and activity; each screen poses the kit model from that. This is how Juniper Hollow's hares and fox already work. The alternative, replaying each animal from a seed on every screen, only reproduces while nothing the animal senses has changed, and a walker is always changing it.
 
@@ -83,7 +87,7 @@ Built in this slice:
 
 Later steps, in a likely order:
 
-1. Run it on the host. Step the patches around the crew, send animal frames in the snapshot, and pose them on each screen. Save the state with the world.
+1. Run it on the host. Step the patches around the crew, send animal frames in the snapshot, and pose them on each screen. Save the state with the world. The same rule should reach the wildlife each screen still makes up for itself today (bats, gulls and sandpipers): what one player sees, the other should see.
 2. A far-field layer. Ground the crew is not near keeps only numbers per cell, and animals are made from those numbers as the crew approaches, so an owl seen leaving one glen can be the one that turns up in the next.
 3. The other twelve kit animals, and plants as things animals use: violets and bugle for the fritillary, perches for the owl and whinchat, burrows and runways for the vole.
 4. Replace the fixed scenes. Juniper Hollow's clearing and the `habitatSites` review list in the animal studies are the old pattern. Juniper Hollow becomes a patch like any other, and the list stays only as a place to open a study.
@@ -97,9 +101,11 @@ Later steps, in a likely order:
 
 ## What the model gets wrong
 
-- Three species stand in for a food web of hundreds. The owl eats only voles, where a real one also takes mice, birds, frogs and worms (*source: woodtrust-tawny-owl*).
+- Three species stand in for a food web of hundreds. The owl eats only voles, where a real one also takes birds, amphibians, young rabbits, and insects and worms when food is scarce (*source: woodtrust-tawny-owl*).
 - A vole that is caught simply disappears, and young voles appear full-grown. There is no nest, litter or growth.
 - The owl listens from the ground, because the kit has no perches yet.
+- Owls come and go with the voles, where real pairs probably never leave their territory (*source: rspb-tawny-owl*).
+- Voles have no tunnels or burrows to bolt into (*source: woodtrust-bank-vole*); a cell's cover stands in for them.
 - Animals that leave go to "the wider island", which does not exist yet as a model. Newcomers arrive whenever the patch has room and food, as if the land beyond were always full.
 - Food is two numbers per cell, "seeds" and "nectar", not plants. The fritillary's real need, violets in sparse vegetation with leaf litter (*source: bc-pearl-bordered-fritillary*), is stood in for by how well bracken and edge suit it.
 - Animals choose among whole cells and walk straight to them. They do not follow runways, avoid roads or path around trees.

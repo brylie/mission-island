@@ -1,6 +1,6 @@
 # Mission Island architecture
 
-**Status:** The physics section is verified by [the broadphase tests](../test/broadphase.test.mjs). Type: reference. Last tended 2026-12-02. Older sections predate the [knowledge framework](knowledge-framework.md).
+**Status:** The physics section is verified by [the broadphase tests](../test/broadphase.test.mjs). Type: reference. Last tended 2026-12-05. Older sections predate the [knowledge framework](knowledge-framework.md).
 
 The LAN host owns gameplay state, including movement, crew membership, orders, the shared bank, and saved progress. The game client renders host snapshots and sends player input. The Workbench and Saltwind preview run local sessions and can reuse mechanics and assets.
 

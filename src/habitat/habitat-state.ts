@@ -28,6 +28,8 @@ export interface HabitatAnimal extends Point {
   // The middle of the ground it uses. It drifts toward wherever the animal feeds.
   home: Point
   speed: number
+  // It has grown used to a walker who keeps their distance, and takes no notice until this time.
+  calmUntil: number
 }
 
 export type HabitatEventKind = 'caught' | 'escaped' | 'arrived' | 'born' | 'left'
@@ -192,10 +194,12 @@ export function chooseCell({ grid, state }: Step, animal: HabitatAnimal, centre:
 export function headFor(step: Step, animal: HabitatAnimal, why: string, pick: () => Point | undefined, activity: Activity = 'travelling') {
   const { time } = step.state
   if (animal.why !== why || !animal.goal || time >= animal.until) {
-    animal.goal = pick()
+    // With nowhere to go, whatever it was doing is left alone, so it can wander and look again.
+    const goal = pick()
+    if (!goal) return false
+    animal.goal = goal
     animal.until = time + tuning.travelLimitS
   }
-  if (!animal.goal) return false
   animal.activity = activity
   animal.why = why
   if (!move(step, animal, animal.goal, paces[animal.species][activity])) return true

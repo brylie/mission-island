@@ -7,6 +7,7 @@ import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { createPoseBlender } from '../animals/animal-behavior'
 import { createAnimal } from '../animals/animal-rig'
+import { highwoodHabitatOverlay } from '../assets/recipes/debug-overlays'
 import { habitatResources, habitatSandbox, habitatSim, habitatSpecies } from '../assets/recipes/habitat-ecology'
 import { mixHex } from '../debug-overlays/registry'
 import { buildHabitatGrid, cellAt, cellCentre, resourceIds, speciesIds, type HabitatCell, type HabitatGrid, type ResourceId, type SpeciesId } from '../habitat/habitat-grid'
@@ -17,6 +18,7 @@ import { groundHeight } from '../terrain'
 import { daySeconds, weatherAt } from '../weather'
 import type { Point } from '../world'
 import { highwoodSample } from '../worlds/starter/highwood-habitat-source'
+import { highwoodHabitatIds } from '../worlds/starter/layout/highwood-habitats'
 import { control, range, type Entry, type Values } from './subject'
 
 // A patch of real Highwood ground run as a living habitat (docs/design/living-habitats.md): food
@@ -24,7 +26,7 @@ import { control, range, type Entry, type Values } from './subject'
 // Change the seed, the hour, the rain, a walker or the ground itself and watch what follows
 // (docs/workbench.md#run-a-living-habitat).
 
-const { sites, areaM, cellM, hours, edit, walker, tile, pin, ramps, habitatColors, speciesColors, followRadiusM, percent } = habitatSandbox
+const { sites, areaM, cellM, hours, edit, walker, tile, pin, ramps, speciesColors, followRadiusM, percent } = habitatSandbox
 const { stepS, half } = habitatSim
 type SiteId = keyof typeof sites
 type View = (cell: HabitatCell, index: number, state: HabitatState) => string
@@ -36,6 +38,7 @@ type Relief = (point: Point) => number
 const fullTurn = Math.PI + Math.PI
 const coordinatesPerVertex = 3
 const colorChannels = 4
+const blue = 2
 const two = 2
 const clockWeather = 'clock'
 const wholePatch = 'patch'
@@ -50,11 +53,12 @@ const shade = ([from, to]: readonly [string, string], share: number) => mixHex(f
 const name = (id: SpeciesId) => habitatSpecies[id].name
 
 const views: Record<string, View> = {
-  habitat: (cell) => habitatColors[cell.habitat],
+  // The island's own Highwood habitat palette, so the sandbox and the overlay read alike.
+  habitat: (cell) => highwoodHabitatOverlay.ramp[highwoodHabitatIds.indexOf(cell.habitat)][1],
   cover: (cell) => shade(ramps.cover, cell.cover),
   canopy: (cell) => shade(ramps.canopy, cell.canopy),
   wetness: (cell) => shade(ramps.wetness, cell.wetness),
-  ...Object.fromEntries(resourceIds.map((id): [string, View] => [id, (_, index, state) => shade(ramps[id], state.stocks[id][index])])),
+  ...Object.fromEntries(resourceIds.map((id): [string, View] => [id, (cell, index, state) => shade(ramps[id], cell.capacity[id] > 0 ? state.stocks[id][index] / cell.capacity[id] : 0)])),
   ...Object.fromEntries(speciesIds.map((id): [string, View] => [suitsPrefix + id, (cell) => shade(ramps.suits, cell.suits[id])])),
 }
 const liveViews = new Set<string>(resourceIds)
@@ -94,27 +98,43 @@ function createTiles(meshes: MeshFactory, parent: TransformNode, grid: HabitatGr
   const colors = new Float32Array(grid.cells.length * perCell * colorChannels)
   Object.assign(new VertexData(), { positions, indices, colors }).applyToMesh(mesh, true)
   const material = new StandardMaterial('Habitat tiles', meshes.scene)
-  Object.assign(material, { disableLighting: true, emissiveColor: Color3.White(), backFaceCulling: false, alpha: onIsland ? tile.fieldAlpha : tile.alpha })
+  // The depth offset lets the film lie a hand's breadth above the terrain without sinking into it, so a vole stands clear of it.
+  Object.assign(material, { disableLighting: true, emissiveColor: Color3.White(), backFaceCulling: false, alpha: onIsland ? tile.fieldAlpha : tile.alpha, zOffset: tile.depthOffset })
   Object.assign(mesh, { material, parent, isPickable: false, useVertexColors: true, hasVertexAlpha: false })
   return (view: string, state: HabitatState) => {
     mesh.setEnabled(view in views)
     if (!(view in views)) return
     grid.cells.forEach((cell, index) => {
       const { r, g, b } = Color3.FromHexString(cell.land ? views[view](cell, index, state) : habitatSandbox.sea)
-      for (let corner = 0; corner < perCell; corner++) colors.set([r, g, b, 1], (index * perCell + corner) * colorChannels)
+      for (let corner = 0; corner < perCell; corner++) {
+        const at = (index * perCell + corner) * colorChannels
+        colors[at] = r
+        colors[at + 1] = g
+        colors[at + blue] = b
+        colors[at + colorChannels - 1] = 1
+      }
     })
     mesh.updateVerticesData(VertexBuffer.ColorKind, colors)
   }
 }
 
-// One posed model and one pin for each animal on the patch, made when it arrives and removed when it goes.
-// A flat colour that reads the same at noon and at night.
+// A flat colour that reads the same at noon and at night, drawn over the trees.
 function flat(meshes: MeshFactory, name: string, color: string) {
   const material = new StandardMaterial(name, meshes.scene)
   Object.assign(material, { disableLighting: true, emissiveColor: Color3.FromHexString(color) })
   return material
 }
 
+// A pin's head tells the species by shape as well as colour: a ball, a block or a diamond.
+function pinHead(meshes: MeshFactory, shape: string, material: StandardMaterial, parent: TransformNode) {
+  const head = shape === 'ball'
+    ? meshes.sphere(0, pin.heightM, 0, pin.headM, pin.headM, pin.headM, material, parent, false)
+    : meshes.box(0, pin.heightM, 0, pin.headM, pin.headM, pin.headM, material, parent, false)
+  if (shape === 'diamond') head.rotation.set(pin.diamondTurn, 0, pin.diamondTurn)
+  return head
+}
+
+// One posed model and one pin for each animal on the patch, made when it arrives and removed when it goes.
 function createBodies(meshes: MeshFactory, parent: TransformNode, origin: Origin, relief: Relief) {
   const colors = Object.fromEntries(speciesIds.map((id) => [id, flat(meshes, 'Habitat pin ' + id, speciesColors[id])])) as Record<SpeciesId, StandardMaterial>
   const tense = flat(meshes, 'Habitat pin alarm', pin.hunting)
@@ -125,14 +145,17 @@ function createBodies(meshes: MeshFactory, parent: TransformNode, origin: Origin
     const marker = new TransformNode('Habitat pin', meshes.scene)
     marker.parent = parent
     const color = colors[animal.species]
-    meshes.box(0, (pin.baseM + pin.heightM) * half, 0, pin.widthM, pin.heightM - pin.baseM, pin.widthM, color, marker, false)
-    const head = meshes.sphere(0, pin.heightM, 0, pin.headM, pin.headM, pin.headM, color, marker, false)
-    const alarm = meshes.sphere(0, pin.heightM, 0, pin.headM, pin.headM, pin.headM, tense, marker, false)
+    const stem = meshes.box(0, (pin.baseM + pin.heightM) * half, 0, pin.widthM, pin.heightM - pin.baseM, pin.widthM, color, marker, false)
+    const head = pinHead(meshes, pin.shapes[animal.species], color, marker)
+    const alarm = pinHead(meshes, pin.shapes[animal.species], tense, marker)
+    alarm.scaling.scaleInPlace(pin.alarmScale)
+    for (const mesh of [stem, head, alarm]) mesh.renderingGroupId = 1
     return { rig, marker, head, alarm, poseFor: createPoseBlender(animal.species), from: { x: animal.x, z: animal.z }, to: { x: animal.x, z: animal.z }, heading: animal.heading, at: { x: animal.x, y: 0, z: animal.z } }
   }
   return {
     at: (id: number) => bodies.get(id)?.at,
-    draw(state: HabitatState, stepped: boolean, share: number, clock: number, delta: number, pins: boolean) {
+    // `pinSize` is the camera's distance, so a pin stays the same size on screen from the whole patch down to one vole.
+    draw(state: HabitatState, stepped: boolean, share: number, clock: number, delta: number, pinSize: number) {
       for (const animal of state.animals) {
         const body = bodies.get(animal.id) ?? create(animal)
         bodies.set(animal.id, body)
@@ -146,15 +169,17 @@ function createBodies(meshes: MeshFactory, parent: TransformNode, origin: Origin
         body.rig.root.position.set(body.at.x, body.at.y, body.at.z)
         body.rig.root.rotation.y = body.heading
         body.marker.position.set(body.at.x, body.at.y, body.at.z)
-        body.marker.setEnabled(pins)
+        body.marker.setEnabled(pinSize > 0)
+        body.marker.scaling.setAll(pinSize)
         const alarmed = animal.activity === 'hunting' || animal.activity === 'fleeing'
         body.head.setEnabled(!alarmed)
         body.alarm.setEnabled(alarmed)
       }
       for (const [id, body] of bodies) {
         if (state.animals.some((animal) => animal.id === id)) continue
-        body.rig.root.dispose(false, true)
-        body.marker.dispose(false, true)
+        // Materials are shared between animals, so only the meshes go.
+        body.rig.root.dispose()
+        body.marker.dispose()
         bodies.delete(id)
       }
     },
@@ -205,6 +230,12 @@ function describe(grid: HabitatGrid, state: HabitatState, weather: Weather, foll
   ].join('\n')
 }
 
+// Says in words what the colours and pins mean, so nothing depends on colour alone.
+function legend(view: string) {
+  const ground = view in viewChoices && view !== noView ? `Ground: ${viewChoices[view as keyof typeof viewChoices].toLowerCase()}${view === 'habitat' ? '' : ', dark is none and light is most'}` : 'Ground: not coloured'
+  return `${ground}\nPins: ${speciesIds.map((id) => `${pin.shapes[id]} ${name(id).toLowerCase()}`).join(', ')}; red and larger is hunting or fleeing`
+}
+
 export const habitatSandboxEntry: Entry = {
   id: 'habitat-sandbox',
   name: 'Living habitat sandbox',
@@ -246,7 +277,7 @@ export const habitatSandboxEntry: Entry = {
     const paint = createTiles(meshes, stage, grid, origin, relief, Boolean(field))
     const bodies = createBodies(meshes, stage, origin, relief)
     const figure = meshes.box(0, 0, 0, walker.widthM, walker.heightM, walker.widthM, walker.color, stage, false)
-    let clock = 0, painted = '', paintedAt = -Infinity, following = wholePatch
+    let clock = 0, painted = '', sincePaint = 0, following = wholePatch
     return ({ delta }, values) => {
       clock += delta * Number(values.speed)
       const visitor = walkerAt(values, site, clock)
@@ -258,16 +289,18 @@ export const habitatSandboxEntry: Entry = {
       const { hour, rain } = surroundings(state.time)
       sky = { hour, rain }
       const view = String(values.view)
-      if (view !== painted || (liveViews.has(view) && state.time - paintedAt >= tile.refreshS)) {
+      // Repainted on the wall clock, so a fast run does not repaint every frame.
+      sincePaint += delta
+      if (view !== painted || (liveViews.has(view) && sincePaint >= tile.refreshS)) {
         paint(view, state)
         painted = view
-        paintedAt = state.time
+        sincePaint = 0
       }
-      bodies.draw(state, state.tick !== before, Math.min(1, (clock - state.time) / stepS), clock, delta, Boolean(values.pins))
-      figure.setEnabled(Boolean(visitor))
-      if (visitor) figure.position.set(visitor.x - origin.x, relief(visitor) + walker.heightM * half, visitor.z - origin.z)
       const followed = state.animals.find(({ species }) => species === values.follow)
       const camera = meshes.scene.activeCamera as ArcRotateCamera | null
+      bodies.draw(state, state.tick !== before, Math.min(1, (clock - state.time) / stepS), clock, delta, values.pins ? (camera?.radius ?? habitatSandbox.camera.radiusM) * pin.perMetreAway : 0)
+      figure.setEnabled(Boolean(visitor))
+      if (visitor) figure.position.set(visitor.x - origin.x, relief(visitor) + walker.heightM * half, visitor.z - origin.z)
       const at = followed && bodies.at(followed.id)
       if (camera) camera.lowerRadiusLimit = habitatSandbox.closestRadiusM
       if (camera && followed && at) {
@@ -276,7 +309,7 @@ export const habitatSandboxEntry: Entry = {
         if (following !== followed.species) camera.radius = followRadiusM[followed.species]
       }
       following = followed?.species ?? wholePatch
-      observe(describe(grid, state, sky, followed))
+      observe(describe(grid, state, sky, followed) + '\n' + legend(view))
     }
   },
 }

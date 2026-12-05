@@ -34,10 +34,10 @@ export const habitatResources = {
 // hungerPerDay   energy (0 to 1) spent in an island day; `restShare` is the share spent at rest
 // hungryBelow    it looks for food below this energy
 // rangeM         how far from its home it looks for food and wanders
-// shelter        what it rests under, and how much of it; `shelterRain` sends it there
+// shelter        what it rests under, and how much of it; rain at or above `shelterRain` sends it there
 // eats           a food it grazes: seconds of feeding to fill up, and the stock a second takes
 // hunts          a species it hunts (see below)
-// refuge         a hunted or startled animal makes for the best cover within this many metres
+// refugeM        a hunted or startled animal runs this far, toward the best cover away from the threat
 // noticeM        how near a hunter gets before it may notice; `noticePerS` is the chance each second
 // spacingM       it prefers ground this far from others of its kind
 // recruit        arrivals: the most in a day when none are left, and where they appear
@@ -77,7 +77,8 @@ export const habitatSpecies = {
     hungryBelow: 0.8,
     rangeM: 60,
     shelter: { of: 'canopy', atLeast: 0.4 },
-    shelterRain: 0.6,
+    // Above 1, so rain never sends it to roost: in the kit the owl takes no notice of rain. Rain only dulls its hearing.
+    shelterRain: 2,
     // It listens from a perch, flies at what it hears and strikes within `strikeM`. Cover saves the
     // prey: a full-cover cell saves `coverSaves` of the time. `rainDeafens` is the share of its
     // hearing that heavy rain takes. A catch gives `mealEnergy`; either way it rests `restS`.
@@ -139,7 +140,11 @@ export const habitatSim = {
   restS: [8, 20],
   fleeS: 3,
   fleeRunM: 9,
-  alertS: 2,
+  // How much cover toward a threat counts, against cover away from it.
+  towardThreat: 0.05,
+  alertS: 4,
+  // After watching a walker who keeps their distance, an animal ignores them for this long.
+  calmS: 30,
   escapeDirections: 8,
   goalReachedM: 0.35,
   // Travel plans are dropped after this long, so a blocked animal thinks again.
@@ -153,7 +158,6 @@ export const habitatSim = {
   leanCondition: 0.15,
   bornNearM: 3,
   wellFed: 0.7,
-  edgeCells: 1,
   logLength: 40,
   half: 0.5,
 } as const
@@ -179,20 +183,20 @@ export const habitatSandbox = {
   // Ground-driver edits: each slider shifts one driver by up to this much across the whole patch.
   edit: { min: -0.4, max: 0.4, step: 0.05 },
   walker: { circuitS: 80, radiusShare: 0.3, heightM: 1.7, widthM: 0.45, color: '#f2c14e' },
-  tile: { liftM: 0.25, stripM: 1, gapShare: 0.06, alpha: 0.92, fieldAlpha: 0.45, refreshS: 0.5 },
-  // A pin over each animal, so a 10 cm vole can be found on a 96 m patch.
-  // It starts above the animal, so it never hides it.
-  pin: { baseM: 0.5, heightM: 2.4, widthM: 0.015, headM: 0.4, hunting: '#ff4d4d' },
-  speciesColors: { 'bank-vole': '#ffb454', 'tawny-owl': '#f8f9fa', 'pearl-bordered-fritillary': '#ff7ad9' },
+  tile: { liftM: 0.03, depthOffset: -4, stripM: 1, gapShare: 0.06, alpha: 1, fieldAlpha: 0.45, refreshS: 0.5 },
+  // A pin over each animal, so a 10 cm vole can be found on a 96 m patch. Its sizes are per metre
+  // of camera distance, so it looks the same from the whole patch and from beside one vole. It
+  // starts above the animal so it never hides it, and its head is a different shape for each species.
+  pin: { perMetreAway: 1, baseM: 0.012, heightM: 0.07, widthM: 0.0012, headM: 0.014, alarmScale: 1.7, diamondTurn: 0.785, hunting: '#ff3b30', shapes: { 'bank-vole': 'ball', 'tawny-owl': 'block', 'pearl-bordered-fritillary': 'diamond' } },
+  // Hues no ground view uses.
+  speciesColors: { 'bank-vole': '#35e6f2', 'tawny-owl': '#ffffff', 'pearl-bordered-fritillary': '#ff5cd6' },
   // How close the camera sits when it follows one animal, in metres.
   followRadiusM: { 'bank-vole': 1.6, 'tawny-owl': 5, 'pearl-bordered-fritillary': 1.2 },
   closestRadiusM: 0.4,
-  // Dominant-habitat colours, matching the island's Highwood habitat overlay.
-  habitatColors: { pinewood: '#2b8a3e', edge: '#a9e34b', heath: '#cc5de8', ridge: '#868e96', wet: '#339af0', bracken: '#e8590c', birch: '#f1f3f5', shore: '#ffe066' },
   sea: '#27506b',
   // Ramps for scalar views, from empty to full.
   ramps: {
-    cover: ['#3b2f2f', '#74c69d'],
+    cover: ['#2b2118', '#b7f5c9'],
     canopy: ['#f8f1d4', '#1b4332'],
     wetness: ['#e9d8a6', '#1d4ed8'],
     seeds: ['#2f2a25', '#f4a261'],

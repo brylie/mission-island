@@ -156,7 +156,7 @@ const offerLayer = (id: string, label: string, description: string, ramp: keyof 
 })
 
 export const highwoodOfferLayers = [
-  offerLayer('highwood-cover', 'Highwood ground cover', 'How well the ground hides a small animal: dark is bare, green is dense cover such as bracken.', 'cover', (cell) => cell.cover),
+  offerLayer('highwood-cover', 'Highwood ground cover', 'How well the ground hides a small animal: dark is bare, brown and olive are thin cover such as pinewood floor, green to pale is dense cover such as bracken.', 'cover', (cell) => cell.cover),
   offerLayer('highwood-canopy', 'Highwood canopy', 'How much of the sky the trees close: pale is open, dark green is closed pinewood.', 'canopy', (cell) => cell.canopy),
   offerLayer('highwood-soil-water', 'Highwood soil water', 'Soil water, which decides wet woodland and how fast food regrows: sand is dry, blue is waterlogged.', 'wetness', (cell) => cell.wetness),
   ...speciesIds.map((id) => offerLayer(`highwood-suits-${id}`, `Suits the ${habitatSpecies[id].name.toLowerCase()}`, `Where Highwood suits the ${habitatSpecies[id].name.toLowerCase()}: dark is unsuitable, yellow is best. The living habitat puts animals down by this.`, 'suits', (cell) => cell.suits[id])),

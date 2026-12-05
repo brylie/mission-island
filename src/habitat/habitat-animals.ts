@@ -8,22 +8,25 @@ import { chooseCell, crowding, distance, fullTurn, half, headFor, isUp, move, pa
 // hunter or a walker, keeps running if it is fleeing, moves on if it is starving, rests when it
 // is not its hour, shelters from rain, then hunts or feeds if it is hungry, and otherwise idles.
 
-// Away from a threat: the best cover within reach for an animal that hides, or open ground the far side of it.
+// Away from a threat. It looks along a fan of directions, straight away first: an animal that hides
+// takes the one with the best cover, counting ground toward the threat hardly at all, and others
+// take the first that is land.
 function flee(step: Step, animal: HabitatAnimal, threat: Point, why: string) {
   const { grid, state } = step
   const { refugeM } = rows[animal.species]
-  const away = (at: Point) => distance(at, threat) > distance(animal, threat) ? 1 : tuning.whim
-  const refuge = refugeM > 0 ? chooseCell(step, animal, animal, refugeM, (cell, _, at) => cell.cover * away(at)) : undefined
   const bearing = Math.atan2(animal.x - threat.x, animal.z - threat.z)
-  const open = Array.from({ length: tuning.escapeDirections }, (_, i) => {
-    // Straight away first, then fanning out to either side.
+  const runM = refugeM > 0 ? refugeM : tuning.fleeRunM
+  const ways = Array.from({ length: tuning.escapeDirections }, (_, i) => {
     const angle = bearing + Math.ceil(i / sides) * (i % sides ? 1 : -1) * fullTurn / tuning.escapeDirections
-    return { x: animal.x + Math.sin(angle) * tuning.fleeRunM, z: animal.z + Math.cos(angle) * tuning.fleeRunM }
-  }).find((point) => cellAt(grid, point)?.land)
+    const point = { x: animal.x + Math.sin(angle) * runM, z: animal.z + Math.cos(angle) * runM }
+    const cell = cellAt(grid, point)
+    return { point, land: cell?.land ?? false, worth: (cell?.cover ?? 0) * (Math.cos(angle - bearing) > 0 ? 1 : tuning.towardThreat) }
+  }).filter(({ land }) => land)
+  const refuge = refugeM > 0 ? ways.reduce<typeof ways[number] | undefined>((best, way) => !best || way.worth > best.worth ? way : best, undefined) : ways[0]
   animal.activity = 'fleeing'
   animal.why = why
   animal.prey = undefined
-  animal.goal = refuge ?? open
+  animal.goal = refuge?.point
   animal.until = state.time + tuning.fleeS
 }
 
@@ -54,7 +57,11 @@ function startle(step: Step, animal: HabitatAnimal) {
     return true
   }
   if (away > alertM) return false
-  settle(animal, 'alert', `a walker within ${alertM} m`, state.time + tuning.alertS)
+  // It watches a walker for a while, then gets used to one who comes no nearer and goes back to its day.
+  const watching = animal.activity === 'alert' && state.time < animal.until
+  if (!watching && state.time < animal.calmUntil) return false
+  if (!watching) animal.calmUntil = state.time + tuning.alertS + tuning.calmS
+  settle(animal, 'alert', `a walker within ${alertM} m`, watching ? undefined : state.time + tuning.alertS)
   animal.heading = Math.atan2(walker.x - animal.x, walker.z - animal.z)
   animal.prey = undefined
   return true
@@ -201,7 +208,9 @@ export function depart({ grid }: Step, animal: HabitatAnimal, why: string) {
     { x: animal.x, z: grid.south + inset },
     { x: animal.x, z: north - inset },
   ]
-  animal.goal = exits.reduce((best, side) => distance(animal, side) < distance(animal, best) ? side : best)
+  // The nearest side it can reach over land; where water lies every way, the nearest side all the same.
+  const dry = exits.filter((side) => cellAt(grid, side)?.land)
+  animal.goal = (dry.length ? dry : exits).reduce((best, side) => distance(animal, side) < distance(animal, best) ? side : best)
   animal.activity = 'leaving'
   animal.why = why
   animal.prey = undefined
@@ -229,7 +238,8 @@ export function stepAnimal(step: Step, animal: HabitatAnimal) {
   }
   if (animal.energy <= tuning.leavingBelow) return depart(step, animal, reasons.starving)
   if (!isUp(animal.species, env)) return shelter(step, animal, 'resting', row.active === 'night' ? 'daylight' : isNight(env.hour) ? 'darkness' : 'cloud and rain')
-  if (env.rain >= row.shelterRain) return shelter(step, animal, 'sheltering', 'heavy rain')
+  // A starving animal feeds through the rain.
+  if (env.rain >= row.shelterRain && animal.energy >= tuning.starvingBelow) return shelter(step, animal, 'sheltering', 'heavy rain')
   if (row.hunts && hunt(step, animal, row.hunts)) return
   if (row.eats && graze(step, animal, row.eats)) return
   idle(step, animal)

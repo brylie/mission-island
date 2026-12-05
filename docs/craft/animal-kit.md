@@ -1,6 +1,6 @@
 # The animal kit
 
-**Type: explanation (craft), with a how-to at the end. Status: preview** (Workbench, and Juniper Hollow's hares and foxes in the game). **Last tended 2026-12-04.** Model purpose: **illustrate** how an animal moves and how it changes its mind, so a player can recognise the animal and read what it is doing. It does not predict real animal movement.
+**Type: explanation (craft), with a how-to at the end. Status: preview** (Workbench, and Juniper Hollow's hares and foxes in the game). **Last tended 2026-12-05.** Model purpose: **illustrate** how an animal moves and how it changes its mind, so a player can recognise the animal and read what it is doing. It does not predict real animal movement.
 
 The animal kit builds an animal from three kinds of data and three small pieces of code. It was made for the Highwood animals in the [field guide](../field-guide/highwood-animals.md), and the Workbench's [animal studies](../workbench.md#model-and-animate-animals) are where you shape and check one.
 

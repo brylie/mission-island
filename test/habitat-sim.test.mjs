@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { test } from 'node:test'
 import { animalBehavior } from '../src/animals/animal-behavior.ts'
 import { habitatSpecies, habitatStructure } from '../src/assets/recipes/habitat-ecology.ts'
@@ -10,12 +11,14 @@ import { highwoodSample } from '../src/worlds/starter/highwood-habitat-source.ts
 import { highwoodHabitatIds } from '../src/worlds/starter/layout/highwood-habitats.ts'
 
 const brackenSlope = { x: -255, z: 330 }
+const classifierFingerprint = 'd1527fb833040bdb96006318c0bf7fccc6014bbb790604b0a5c09c28a9cecc57'
 const patch = (edit) => buildHabitatGrid(brackenSlope, 96, 8, (point) => highwoodSample(point, edit))
 const island = (time) => weatherAt(time)
 const run = (grid, seed, seconds, environment = island, options) => advanceHabitat(grid, createHabitat(grid, seed), seconds, environment, options)
 // A run longer than one call may catch up on is advanced a day at a time.
 function runDays(grid, state, days, environment = island, options) {
-  for (let day = 1; day <= days; day++) advanceHabitat(grid, state, state.time + daySeconds, environment, options)
+  const end = state.time + days * daySeconds
+  while (state.time < end - 0.05) advanceHabitat(grid, state, Math.min(end, state.time + daySeconds), environment, options)
   return state
 }
 const count = (state, species) => state.animals.filter((animal) => animal.species === species).length
@@ -30,10 +33,14 @@ test('the ecology tables cover every Highwood habitat and name real kit states',
 })
 
 test('habitat is a pure function of the ground drivers, and an edit moves it the way the driver should', () => {
-  for (const point of [brackenSlope, { x: -435, z: 306 }, { x: -219, z: 457 }, { x: -145, z: 270 }]) {
-    assert.deepEqual(habitatFromGround(highwoodGroundAt(point)), highwoodHabitatAt(point))
-    assert.deepEqual(highwoodSample(point).weights, highwoodHabitatAt(point))
-  }
+  // Pinned when the classifier was split into drivers and rules: its output must not move, because
+  // the baked planting was grown from it.
+  const hash = createHash('sha256')
+  for (let z = -20.37; z <= 560; z += 20) for (let x = -560.37; x <= 120; x += 20) hash.update(JSON.stringify(highwoodHabitatAt({ x, z })))
+  assert.equal(hash.digest('hex'), classifierFingerprint)
+  for (const point of [brackenSlope, { x: -435, z: 306 }]) assert.deepEqual(highwoodSample(point).weights, highwoodHabitatAt(point))
+  const ground = highwoodGroundAt(brackenSlope)
+  assert.notDeepEqual(habitatFromGround({ ...ground, exposure: 1 }), habitatFromGround(ground), 'the rules read the drivers they are given')
   const share = (grid, habitat) => grid.cells.reduce((sum, cell) => sum + cell.weights[habitat], 0) / grid.cells.length
   const plain = patch()
   assert.ok(share(patch({ wetter: 0.4 }), 'wet') > share(plain, 'wet'), 'wetter soil grows more wet woodland')
@@ -61,6 +68,16 @@ test('the same seed gives the same run, and the state survives being saved and l
   const saved = (state) => JSON.parse(JSON.stringify(state))
   const resumed = advanceHabitat(grid, saved(run(grid, 11, 150)), 300, island)
   assert.deepEqual(saved(resumed), saved(first), 'a saved patch carries on exactly where it stopped')
+  // Saved and loaded every two seconds through a night of hunting, chases included.
+  const night = () => ({ hour: 23, rain: 0 })
+  const straight = run(grid, 4, 400, night)
+  let hopped = createHabitat(grid, 4), chases = 0
+  for (let time = 2; time <= 400; time += 2) {
+    hopped = saved(advanceHabitat(grid, hopped, time, night))
+    chases += hopped.animals.some((animal) => animal.prey !== undefined) ? 1 : 0
+  }
+  assert.ok(chases > 0, 'a chase was in flight at a save')
+  assert.deepEqual(hopped, saved(straight))
 })
 
 test('animals are put down by the seed where the ground suits them, never in the same places twice', () => {
@@ -139,9 +156,10 @@ test('a walker startles what it comes near, and a cold butterfly sits tight', ()
   advanceHabitat(grid, state, state.time + 0.5, () => ({ hour: 12, rain: 0, walkers: [walker] }))
   assert.equal(vole.activity, 'fleeing')
   assert.match(vole.why, /walker/)
-  const before = Math.hypot(vole.x - walker.x, vole.z - walker.z)
+  const from = { x: vole.x, z: vole.z }
   advanceHabitat(grid, state, state.time + 2, () => ({ hour: 12, rain: 0, walkers: [walker] }))
-  assert.ok(Math.hypot(vole.x - walker.x, vole.z - walker.z) > before, 'it runs away from the walker')
+  assert.ok(Math.hypot(vole.x - from.x, vole.z - from.z) > 0.5, 'it bolts')
+  assert.ok(Math.hypot(vole.x - walker.x, vole.z - walker.z) > 1, 'away from the walker')
   const cold = runDays(grid, createHabitat(grid, 6), 0.1, () => ({ hour: 23, rain: 0 }))
   const butterfly = cold.animals.find((a) => a.species === 'pearl-bordered-fritillary')
   advanceHabitat(grid, cold, cold.time + 1, () => ({ hour: 23, rain: 0, walkers: [{ x: butterfly.x + 0.5, z: butterfly.z }] }))
@@ -158,4 +176,38 @@ test('a patch with too little food draws no newcomers until it recovers', () => 
   assert.equal(state.animals.length, 0, 'nothing arrives on bare ground')
   runDays(grid, state, 4)
   assert.ok(count(state, 'bank-vole') > 0, 'voles come back once the seed has regrown')
+})
+
+test('a hungry animal with no food in reach keeps looking instead of standing still', () => {
+  const grid = patch()
+  const state = createHabitat(grid, 2)
+  const dry = () => ({ hour: 12, rain: 0 })
+  let moving = 0, hungry = 0
+  for (let second = 1; second <= 120; second++) {
+    state.stocks.seeds.fill(0)
+    advanceHabitat(grid, state, second, dry)
+    for (const vole of state.animals.filter((a) => a.species === 'bank-vole' && a.energy < habitatSpecies['bank-vole'].hungryBelow && a.activity !== 'leaving')) {
+      hungry++
+      if (vole.activity === 'travelling') moving++
+    }
+  }
+  assert.ok(hungry > 50 && moving / hungry > 0.2, `hungry voles wander (${moving} of ${hungry} samples on the move)`)
+})
+
+test('animals get used to a walker who stands still, and a starving one feeds through the rain', () => {
+  const grid = patch()
+  const state = createHabitat(grid, 6)
+  const vole = state.animals.find((a) => a.species === 'bank-vole')
+  const walker = { x: vole.x + 3.5, z: vole.z }
+  let alert = 0
+  for (let second = 1; second <= 200; second++) {
+    advanceHabitat(grid, state, second, () => ({ hour: 12, rain: 0, walkers: [walker] }))
+    if (Math.hypot(vole.x - walker.x, vole.z - walker.z) < 5 && vole.activity === 'alert') alert++
+  }
+  assert.ok(alert > 0 && alert < 100, `the vole watches, then goes back to its day (alert for ${alert} of 200 s)`)
+  const storm = createHabitat(grid, 6)
+  for (const animal of storm.animals) animal.energy = 0.1
+  advanceHabitat(grid, storm, 1, () => ({ hour: 12, rain: 1 }))
+  const voles = storm.animals.filter((a) => a.species === 'bank-vole')
+  assert.ok(voles.some((a) => a.activity === 'feeding' || a.why === 'looking for food'), 'starving voles feed in the rain')
 })
