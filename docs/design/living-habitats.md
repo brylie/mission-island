@@ -38,7 +38,7 @@ Each step, an animal works down this list and does the first thing that applies:
 
 1. A hunter close by, if it notices, or a walker inside its flight distance: it flees. An animal that hides runs its refuge distance (8 m for the vole) to the best cover on the side away from the threat; others run straight away, or the nearest way that is land.
 2. A walker inside its alert distance: it stops and faces the walker. If the walker comes no nearer it settles after four seconds and takes no notice of them for the next thirty.
-3. It has no energy left: it heads for the nearest side of the patch it can reach in a straight line over land, and moves on.
+3. It has no energy left: it walks, cell by cell, the shortest way over land to the edge of the patch, and moves on. One that water shuts in is taken to have flown or swum.
 4. It is not its hour (an owl by day, a butterfly in the dark or when the rain is above 20%): it rests, first making for shelter if it wants some.
 5. Heavy rain: it shelters the same way. A starving animal does not: it feeds through the rain, and stops minding cover. An animal that is already eating finishes its meal first. The owl does not: it takes no notice of rain, as in its kit study.
 6. It is hungry: a hunter listens from a perch and flies at what it hears; a grazer feeds where it stands if the food and cover are good enough, and otherwise travels to the best food in its range.

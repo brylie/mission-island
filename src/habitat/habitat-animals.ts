@@ -1,7 +1,7 @@
 import { habitatNoise, habitatSim as tuning } from '../assets/recipes/habitat-ecology.ts'
 import { daySeconds, isNight } from '../weather.ts'
 import type { Point } from '../world.ts'
-import { cellAt, cellIndex, type HabitatCell } from './habitat-grid.ts'
+import { cellAt, cellCentre, cellIndex, onEdge, type HabitatCell, type HabitatGrid } from './habitat-grid.ts'
 import { chooseCell, crowding, distance, fullTurn, half, headFor, isUp, move, paces, random, between, reasons, record, rows, settle, sides, stepS, wariness, type Activity, type HabitatAnimal, type SpeciesRow, type Step } from './habitat-state.ts'
 
 // What one animal does in one step (docs/design/living-habitats.md). In order: it reacts to a
@@ -201,29 +201,38 @@ function idle(step: Step, animal: HabitatAnimal) {
   else settle(animal, 'idle', reasons.ease, state.time + between(state, tuning.pauseS))
 }
 
-// Sets off for the nearest side of the patch it can walk to in a straight line over land, to rejoin
-// the wider island. Where water lies every way, the nearest side all the same.
+// The next cell to walk to on the shortest way over land to the patch's edge, searched outward from
+// the animal's own cell. Undefined when it stands on the edge already, or water shuts it in.
+function wayOut(grid: HabitatGrid, animal: Point) {
+  const start = cellIndex(grid, animal)
+  if (start < 0 || onEdge(grid, start)) return undefined
+  const first = new Map([[start, start]])
+  for (const at of first.keys()) {
+    const column = at % grid.columns
+    for (const next of [at - grid.columns, at + grid.columns, ...(column > 0 ? [at - 1] : []), ...(column < grid.columns - 1 ? [at + 1] : [])]) {
+      if (first.has(next) || !grid.cells[next]?.land) continue
+      // Each cell remembers the first step that led to it.
+      first.set(next, at === start ? next : first.get(at) ?? next)
+      if (onEdge(grid, next)) return cellCentre(grid, first.get(next) ?? next)
+    }
+  }
+  return undefined
+}
+
+// Sets off for the nearest edge of the patch it can reach over land, to rejoin the wider island.
 export function depart({ grid }: Step, animal: HabitatAnimal, why: string) {
-  const east = grid.west + grid.columns * grid.cellM, north = grid.south + grid.rows * grid.cellM
-  const inset = grid.cellM * half
-  const exits = [
-    { x: grid.west + inset, z: animal.z },
-    { x: east - inset, z: animal.z },
-    { x: animal.x, z: grid.south + inset },
-    { x: animal.x, z: north - inset },
-  ]
-  const dry = exits.filter((side) => {
-    const paces = Math.ceil(distance(animal, side) / inset)
-    return Array.from({ length: paces + 1 }, (_, i) => i / Math.max(1, paces)).every((share) => cellAt(grid, { x: animal.x + (side.x - animal.x) * share, z: animal.z + (side.z - animal.z) * share })?.land)
-  })
-  animal.goal = (dry.length ? dry : exits).reduce((best, side) => distance(animal, side) < distance(animal, best) ? side : best)
+  animal.goal = wayOut(grid, animal)
   animal.activity = 'leaving'
   animal.why = why
   animal.prey = undefined
 }
 
+// Walks out a cell at a time. It is gone once it stands on the edge, or when water shuts it in
+// and there is no way to walk: then it is taken to have flown or swum.
 function leave(step: Step, animal: HabitatAnimal) {
   if (animal.goal && !move(step, animal, animal.goal, paces[animal.species].leaving)) return
+  animal.goal = wayOut(step.grid, animal)
+  if (animal.goal) return
   step.gone.add(animal.id)
   record(step, 'left', animal)
 }

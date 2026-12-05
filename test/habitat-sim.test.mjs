@@ -206,6 +206,25 @@ test('an animal that moves on takes the side it can reach over land', () => {
   assert.ok(last.x > 40 || last.z > 40, `by a far side it can walk to, not at the water (${last.x.toFixed(0)}, ${last.z.toFixed(0)})`)
 })
 
+test('an animal with water straight ahead every way walks round it to move on', () => {
+  // A ring of water round the middle, open only at its north-east corner.
+  const weights = Object.fromEntries(habitatIds.map((id) => [id, id === 'bracken' ? 1 : 0]))
+  const ring = ({ x, z }) => Math.max(Math.abs(x), Math.abs(z)) > 24 && Math.max(Math.abs(x), Math.abs(z)) < 32 && !(x > 16 && z > 16)
+  const grid = buildHabitatGrid({ x: 0, z: 0 }, 96, 8, (point) => ({ land: !ring(point), weights, wetness: 0.5 }))
+  const state = createHabitat(grid, 3)
+  const vole = state.animals.find((a) => a.species === 'bank-vole')
+  Object.assign(vole, { x: -4, z: -4, home: { x: -4, z: -4 }, energy: 0 })
+  state.animals = [vole]
+  let last = { x: vole.x, z: vole.z }
+  for (let second = 1; second <= 600 && state.animals.includes(vole); second++) {
+    advanceHabitat(grid, state, second, () => ({ hour: 12, rain: 0 }))
+    last = { x: vole.x, z: vole.z }
+    assert.ok(cellAt(grid, vole)?.land)
+  }
+  assert.ok(!state.animals.includes(vole), 'it leaves')
+  assert.ok(Math.max(Math.abs(last.x), Math.abs(last.z)) > 40, `from the edge of the patch, not the shore (${last.x.toFixed(0)}, ${last.z.toFixed(0)})`)
+})
+
 test('a patch with too little food draws no newcomers until it recovers', () => {
   const grid = patch()
   const state = createHabitat(grid, 9)

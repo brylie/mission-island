@@ -285,7 +285,7 @@ export const habitatSandboxEntry: Entry = {
     flag.parent = stage
     const yellow = flat(meshes, 'Habitat walker pin', walker.color)
     for (const mesh of [meshes.box(0, pin.heightM * half, 0, pin.widthM, pin.heightM, pin.widthM, yellow, flag, false), pinHead(meshes, 'ball', yellow, flag)]) mesh.renderingGroupId = 1
-    let clock = 0, painted = '', sincePaint = 0
+    let clock = 0, painted = '', sincePaint = 0, fresh = true
     return ({ delta }, values) => {
       clock += delta * Number(values.speed)
       const visitor = walkerAt(values, site, clock)
@@ -320,7 +320,8 @@ export const habitatSandboxEntry: Entry = {
       if (camera && followed && at) {
         const anchor = stage.getAbsolutePosition()
         camera.target.set(anchor.x + at.x, anchor.y + at.y, anchor.z + at.z)
-        if (following !== followed.species) camera.radius = followRadiusM[followed.species]
+        // A rebuilt stage has a new camera at the patch's distance, so the close view is set again.
+        if (following !== followed.species || fresh) camera.radius = followRadiusM[followed.species]
       }
       // Back to the whole patch, or the followed animal has gone: the patch's own view, whatever the camera held when this stage was built.
       if (camera && !followed && following !== wholePatch) {
@@ -328,6 +329,7 @@ export const habitatSandboxEntry: Entry = {
         camera.radius = Math.min(habitatSandbox.camera.radiusM, camera.upperRadiusLimit ?? habitatSandbox.camera.radiusM)
       }
       following = followed?.species ?? wholePatch
+      fresh = false
       observe(describe(grid, state, sky, followed) + '\n' + legend(view))
     }
   },
