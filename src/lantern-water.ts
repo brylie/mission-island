@@ -43,7 +43,7 @@ export function waterAt(at: Point) {
 
 export function clearing(at: Point, gap = 0) {
   return rim(at, forecourt) < site.margins.hall + gap || rim(at, crossing) < gap
-    || rim(at, deck) < gap || Math.hypot(at.x - walk.x, at.z - walk.z) < walkRadius + walk.edge + gap
+    || rim(at, site.lowerWalk) < gap || rim(at, site.workingBank) < gap || rim(at, deck) < gap || Math.hypot(at.x - walk.x, at.z - walk.z) < walkRadius + walk.edge + gap
     || poolRadius(at) < site.margins.pond
 }
 

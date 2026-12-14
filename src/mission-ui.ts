@@ -1,4 +1,5 @@
 import { updateFarmHud } from './farm-order-ui'
+import { followLetter, homeLetter } from './home-letter'
 import { missionCard } from './mission-card'
 import type { Snapshot } from './protocol'
 
@@ -15,6 +16,31 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
   const missionStep = element('mission-step')
   const toggle = element('mission-toggle')
   const info = element('mission-info')
+  const lead = element('follow-penny')
+  const help = element('letter-help')
+  const post = element('follow-post')
+  let following = false
+  let carryPost = true
+  function showPost(carry: boolean) {
+    carryPost = carry
+    post.setAttribute('aria-pressed', String(carry))
+    post.textContent = carry ? 'Put away the village post' : 'Follow the village post'
+  }
+  function follow(active: boolean) {
+    following = active
+    if (active && !post.hidden) showPost(false)
+    lead.setAttribute('aria-pressed', String(active))
+    lead.textContent = active ? 'Put away Penny Post' : 'Follow Penny Post'
+  }
+  post.addEventListener('click', () => {
+    if (!carryPost) follow(false)
+    showPost(!carryPost)
+  })
+  lead.addEventListener('click', () => follow(!following))
+  help.addEventListener('click', () => {
+    follow(true)
+    help.closest('dialog')?.close()
+  })
   let previousLabel = ''
   let folded = false
   function fold(next: boolean) {
@@ -27,13 +53,25 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
   const farmHud = element('farm-hud')
   return (state: Snapshot, id: number) => {
     updateFarmHud(farmHud, state.farmWork)
-    const card = missionCard(state, id)
+    const story = state.greenLife?.penny
+    const book = state.greenLife?.post
+    if (post.hidden === Boolean(book?.active)) {
+      post.hidden = !book?.active
+      showPost(true)
+      if (!post.hidden) follow(false)
+    }
+    const job = missionCard(state, id, carryPost)
+    lead.hidden = !story || (story.print !== undefined && Boolean(book?.active || book?.stamped))
+    if (lead.hidden && following) follow(false)
+    const letter = job.label === 'VILLAGE POST' ? undefined : following ? followLetter(state, id, job.label) : homeLetter(state, id)
+    const card = letter ? { ...job, ...letter } : job
     if (card.label !== previousLabel) {
       previousLabel = card.label
-      fold(['ISLAND SERVICE', 'NEIGHBOR FAVOR', 'VILLAGE POST'].includes(card.label))
+      fold(Boolean(letter) || ['ISLAND SERVICE', 'NEIGHBOR FAVOR', 'VILLAGE POST'].includes(card.label))
     }
     missionStep.hidden = folded && card.label === 'ISLAND SERVICE'
     missionTitle.hidden = missionStep.hidden
+    element('mission-progress').hidden = progress.hidden = progressLabel.hidden = Boolean(letter)
     missionLabel.textContent = card.label
     missionTitle.textContent = card.title
     missionDescription.textContent = card.detail

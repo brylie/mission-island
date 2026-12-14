@@ -17,6 +17,8 @@ export const juniperViews = {
   'mill-supper': { label: 'The open doors', kind: 'landscape', eye: { x: -471.6, z: 252.5, height: 1.61 }, look: { x: -471.6, z: 261, height: 1.73 }, fov: 0.91, hour: 19.2, weather: 'clear' },
   'copper-pines': { label: 'Last sun on the pines', kind: 'landscape', eye: { x: -528.3, z: 288, height: 1.6 }, look: { x: -554.5, z: 287, height: 4.84 }, fov: 0.96, hour: 17.64, weather: 'clear' },
   'lantern-water': { label: 'Lantern Water · the end of the pier', kind: 'landscape', eye: { x: -435.3, z: 252.5, height: 2.4 }, look: { x: -431, z: 273, height: 2.77 }, fov: 0.94, hour: 16.8, weather: 'clear' },
+  'blue-hull': { label: 'Lantern Water · the storm screen', kind: 'landscape', eye: { x: -433.41, z: 246.37, height: 1.65 }, look: { x: -431.67, z: 248.43, height: 0.28 }, fov: 0.75, hour: 10, weather: 'clear' },
+  'inlet-stairs': { label: 'The two slipways', kind: 'landscape', eye: { x: -436.89, z: 275.64, height: 1.69 }, look: { x: -432.27, z: 277.9, height: 0.84 }, fov: 0.91, hour: 14.5, weather: 'clear' },
   'pool-turn': { label: 'Lantern Water · the old race', kind: 'landscape', eye: { x: -438.8, z: 273, height: 1.6 }, look: { x: -433, z: 254.8, height: 0.5 }, fov: 0.94, hour: 12, weather: 'clear' },
   'walking-circle': { label: 'The long way round', kind: 'landscape', eye: { x: -526, z: 271.4, height: 1.64 }, look: { x: -529, z: 296.5, height: 1.41 }, fov: 0.95, hour: 17.12, weather: 'clear' },
   'walking-above': { label: 'Hillside walk from the air', kind: 'landscape', eye: { x: -527.2, z: 273, height: 42 }, look: { x: -528.3, z: 288, height: 0.43 }, fov: 0.93, hour: 14.2, weather: 'clear' },

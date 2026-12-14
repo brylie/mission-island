@@ -27,6 +27,8 @@ export const lanternWater = {
   deck: { x: -435.18, z: 252.13, w: 2.94, d: 8.53, y: 4.12 },
   grate: { x: -432.1, z: 248.41 },
   inlet: { x: -432, z: 279.8 },
+  lowerWalk: { x: -431.15, z: 245.68, w: 4.52, d: 6.86 },
+  workingBank: { x: -432, z: 278.6, w: 6.2, d: 4.7 },
   crossing: { x: -432, z: 283.5, w: 9.91, d: 1.84, y: 7.72 },
   hall: { x: -471.6, z: 262.15, w: 11.6, d: 8.91, y: 11.84 },
   labyrinth: { x: -528.3, z: 288, turns: 5, gap: 2.47, inside: 3.15, mouth: 2.17, edge: 1.92, walk: 1.19, step: 0.29, arcSteps: 14 },

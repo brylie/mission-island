@@ -1,3 +1,4 @@
+import { workSurface } from '../penny-post'
 import { inPool, millFloor } from '../lantern-water'
 import { lanternWater as pond } from './geometry/lantern-site'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
@@ -27,7 +28,7 @@ type Ink = readonly [number, number, number]
 function growsHere(at: Point, ground: number, lake: boolean) {
   const relative = ground - (lake ? pond.level : 0)
   if (relative < shelf.bottom || relative > shelf.upper) return false
-  if (lake) return !alderMarsh.quietBanks.some((p) => distance(p, at) < shelf.setback) && inPool(at) && !millFloor(at) && Math.abs(at.x - pond.x) > shelf.channel
+  if (lake) return !workSurface(at) && !alderMarsh.quietBanks.some((p) => distance(p, at) < shelf.setback) && inPool(at) && !millFloor(at) && Math.abs(at.x - pond.x) > shelf.channel
   return Math.abs(at.x - alderMarsh.outlet.x) >= shelf.channel && !alderMarsh.refuges.some((p) => distance(p, at) < shelf.setback)
 }
 

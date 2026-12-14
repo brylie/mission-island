@@ -1,3 +1,4 @@
+import { letterStudy } from './penny-study'
 import { shelfStudy } from './shelf-study'
 import { recreationStudy } from './recreation-study'
 import { audioStudy } from './audio-study'
@@ -42,6 +43,7 @@ export const entries: Entry[] = [
   compactTractorStudy,
   biomeEntry,
   habitatSandboxEntry,
+  letterStudy,
   shelfStudy,
   schoolStudy,
   ...natureEntries,

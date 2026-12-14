@@ -1,3 +1,5 @@
+import { Vector4 } from '@babylonjs/core/Maths/math.vector'
+import type { Mailboat } from '../penny-post'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { createStreamMaterial, streamShade } from '../stream-material'
@@ -42,8 +44,12 @@ function pool(m: MeshFactory) {
   water.setVerticesData(streamShade.name, shade, false, streamShade.size)
   const cool = Color3.FromHexString(a.creek), wash = Color3.FromHexString(a.rain)
   const tint = Color3.Black()
+  const keel = Vector4.Zero()
   material.setColor3('sheenColor', Color3.FromHexString(a.pool.sheen))
-  return (time: number, light: number, rain: number, silt: number) => {
+  return (time: number, light: number, rain: number, silt: number, boat?: Mailboat) => {
+    if (boat && !boat.moored) keel.set(boat.x, boat.z, Math.sin(boat.heading), Math.min(1, boat.elapsed))
+    else keel.setAll(0)
+    material.setVector4('keel', keel)
     Color3.LerpToRef(cool, wash, silt, tint)
     material.setColor3('clearColor', tint)
     pose(time, light, rain)
@@ -145,9 +151,9 @@ export function millPond(m: MeshFactory) {
     boards(m, root, deck)
     boards(m, root, crossing)
   })
-  return (camera: Point, time: number, light: number, rain: number, silt: number) => {
+  return (camera: Point, time: number, light: number, rain: number, silt: number, boat?: Mailboat) => {
     stone.setEnabled(Math.hypot(camera.x - labyrinth.x, camera.z - labyrinth.z) < a.reach)
     stage.setEnabled(Math.hypot(camera.x - site.x, camera.z - site.z) < a.reach)
-    water(time, light, rain, silt)
+    water(time, light, rain, silt, boat)
   }
 }

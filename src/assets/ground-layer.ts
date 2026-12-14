@@ -1,3 +1,4 @@
+import { workSurface } from '../penny-post'
 import { grounds } from './geometry/recreation'
 import { pressure, type Contact } from '../foot-contact'
 import { inPool, millFloor, onCircle, waterAt } from '../lantern-water'
@@ -35,7 +36,7 @@ const trails = [...footpaths, ...walkways]
 
 function canGrow(p: Point, hill: boolean) {
   if (nearGradedRoad(p) && roadClearance(p) < g.clearance) return false
-  if (millFloor(p) || onCircle(p, g.gutter)) return false
+  if (millFloor(p) || onCircle(p, g.gutter) || workSurface(p)) return false
   if (pitches.some((b) => Math.abs(b.x - p.x) < b.w * half && Math.abs(b.z - p.z) < b.d * half)) return false
   if (hill) return true
   return distanceToRoads(p) > g.road && !inFerryYard(p, g.gap)

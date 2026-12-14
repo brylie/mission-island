@@ -59,7 +59,7 @@
     </header>
 
     <main class="playfield" id="playfield">
-      <canvas id="island" aria-label="Third-person view of Mission Island"></canvas>
+      <canvas id="island" tabindex="-1" aria-label="Third-person view of Mission Island"></canvas>
       <div id="markers" aria-hidden="true"></div>
       <section id="shader-review" aria-label="Shader field review" hidden>
         <label>Field view
@@ -180,20 +180,30 @@
     </dialog>
 
     <dialog id="crew-guide-dialog" class="options-dialog crew-guide-dialog" aria-labelledby="guide-title">
-      <h2 id="guide-title">Crew guide</h2>
+      <h2 id="guide-title" tabindex="-1">Crew guide</h2>
       <div id="guide-note">
+        <button id="follow-penny" hidden type="button" aria-pressed="false">Follow Penny Post</button>
+        <button id="follow-post" hidden type="button" aria-pressed="false">Follow the village post</button>
+        <div id="guide-favors"></div>
         <section>
           <h3 id="guide-home"></h3>
-          <p>From Seabrook, follow the main road west to Harbor Depot. Look for “Your home” at the cottages on the north side. Press E at your tool chest to take or store tools, or at your wardrobe to change clothes. Your first visit to the chest includes a carrot seed. Follow the path between the cottages and turn left for our boat loft. Each take a line. Walk back to lift your end of the little ferry to the lamp. E ties a line so you can switch ends.</p>
-          <p>Look for Tove at the clock hall in Seabrook. She lends out a snorkel mask. The path beside the hall leads to Ferry Green, where Kit sells furniture for the garden room behind your cottage. Try the brass pocket on the right of the hall door to take the village post.</p>
-          <p>At night, press E at your own door. Dawn starts when every connected crewmate turns in. Press E again or walk away to cancel.</p>
+          <p>From Seabrook, follow the main road west to Harbor Depot. Your tool chest and wardrobe are on the porch.</p>
+          <p>Walk between the cottages, then left to the boat loft. Each take a line. Walk back to lift your end of the ferry to the lamp. E ties a line so you can switch ends.</p>
+          <details>
+            <summary>Home, garden and the village</summary>
+            <p>Press E at the chest for tools and a carrot seed. Try the garden room behind your cottage.</p>
+            <p>Find Tove and the brass post pocket at the clock hall in Seabrook. Walk north to Ferry Green for furniture.</p>
+            <p>At night, press E at your own door. Dawn starts when every connected crewmate turns in. Press E again or walk away to cancel.</p>
+          </details>
         </section>
         <section>
           <h3 id="guide-work-title"></h3>
           <p id="guide-work"></p>
-          <p id="guide-pay"></p>
+          <details>
+            <summary>Crew pay and driving skills</summary>
+            <p id="guide-pay"></p>
+          </details>
         </section>
-        <div id="guide-favors"></div>
         <details>
           <summary>Where to find neighbors</summary>
           <ul id="guide-neighbors"></ul>
@@ -209,15 +219,23 @@
       </div>
       <div id="resident-conversation" hidden>
         <p id="resident-line" role="status"></p>
-        <p id="resident-remark"></p>
+        <div id="letter-buttons" hidden>
+          <button type="button" id="letter-more"></button>
+          <button type="button" id="letter-help" hidden>We’ll help</button>
+          <button type="button" id="letter-switch"></button>
+        </div>
         <p id="resident-advice"></p>
+        <p id="resident-remark"></p>
         <p id="resident-favor" hidden></p>
-        <section id="resident-field-notes" aria-label="Field clues"></section>
         <div class="resident-choices">
           <button id="resident-accept" type="button" hidden></button>
           <button id="resident-report-sound" type="button" hidden></button>
           <button id="resident-report-fault" type="button" hidden></button>
         </div>
+        <details id="resident-clues" hidden>
+          <summary>Ask about places to explore</summary>
+          <section id="resident-field-notes" aria-label="Field clues"></section>
+        </details>
       </div>
       <form method="dialog"><button type="submit" autofocus>Close</button></form>
     </dialog>

@@ -36,6 +36,12 @@ function handOver(resident: ResidentDefinition, state: Snapshot, player: Player,
   return { action: 'hand-over', subject, favor: favor.id, key: 'E', label: `Give ${quantity} ${noun} to ${resident.identity.name}`, ...residentTarget(resident, state) }
 }
 
+function acceptance(id: string, name: string) {
+  if (id === 'mara-supper') return 'Offer to bring carrots'
+  if (id === 'kit-sail') return 'Offer to deliver the crate'
+  return `Agree to help ${name}`
+}
+
 // A resident never takes E away from a service: the reticle on a resident picks them, and a bare press
 // near the job board or the market still uses it. A hand-in comes before talking once the player
 // carries what was asked for. Agreeing has no place in the world: the conversation offers it, so the
@@ -50,7 +56,7 @@ export function residentInteractions(registry: readonly ResidentDefinition[], st
     const give = handOver(resident, state, player, subject)
     if (give) options.talk.push(give)
     options.talk.push(talk)
-    if (offer && !isCustom(offer)) options.accept.push({ action: 'accept-favor', subject, favor: offer.id, key: 'E', label: `Agree to help ${name}`, name })
+    if (offer && !isCustom(offer)) options.accept.push({ action: 'accept-favor', subject, favor: offer.id, key: 'E', label: acceptance(offer.id, name), name })
     // Reporting back is a choice in the conversation too: both answers are always offered side by side.
     const waiting = pendingReport(resident, state)
     if (waiting) {

@@ -1,3 +1,4 @@
+import { vergePosts } from './wayfinding'
 import { playFields } from './recreation'
 import { duskFlight } from './twilight'
 import { oldMill } from './old-mill'
@@ -17,6 +18,7 @@ import type { Snapshot } from '../protocol'
 import { groundHeight } from '../terrain'
 import type { WildlifeFrame } from '../wildlife'
 import { distance } from '../world'
+import { poolPost } from './penny-post'
 import { createFerryGreen } from './ferry-green'
 import { gardenRoomModel } from './garden-room'
 import { gathering } from './geometry/green-life'
@@ -46,12 +48,29 @@ function cottages(m: MeshFactory) {
   })
 }
 
+export interface LetterPreview {
+  story: import('../penny-post').PennyPost
+  boat?: import('../penny-post').Mailboat
+  cloth: number
+}
+
+function crossing(state?: Snapshot, study?: LetterPreview) {
+  return study ? study.boat : state?.mailboat
+}
+
+function showLetters(show: ReturnType<typeof poolPost>, { camera, time }: WildlifeFrame, state?: Snapshot, preview?: LetterPreview) {
+  if (preview) show(camera, time, preview.story, preview.boat, preview.cloth)
+  else show(camera, time, state?.greenLife?.penny, state?.mailboat, state?.greenLife?.lantern?.flags[0])
+}
+
 export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/core/Materials/shaderMaterial').ShaderMaterial) {
   const { blowdown, archive, bell } = gathering
+  const posts = vergePosts(m)
   const play = playFields(m, contact)
   const mill = oldMill(m)
   const roost = duskFlight(m)
   const pond = millPond(m)
+  const letters = poolPost(m)
   const theatre = boatLoft(m)
   theatre.root.position.set(loft.x, groundHeight(loft), loft.z)
   const resting = createRig(0), plain = newLantern()
@@ -62,14 +81,16 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
   const stone = westStone(m)
   const fallback = firstGreen()
   trunk.place(blowdown.x, groundHeight(blowdown), blowdown.z)
-  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[], preview?: Snapshot['play']) => {
+  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[], preview?: Snapshot['play'], letter?: LetterPreview) => {
     const { camera, time, weather } = frame
+    posts(camera)
     play(camera, state?.play ?? preview)
     roost(frame, state)
     mill(camera, weather.hour, state?.players, playersAtMill)
-    pond(camera, time, light, weather.rain, weather.rain)
+    pond(camera, time, light, weather.rain, weather.rain, crossing(state, letter))
     post(state)
     const life = state?.greenLife ?? fallback
+    showLetters(letters, frame, state, letter)
     const nearby = distance(camera, loft) < close
     theatre.root.setEnabled(nearby)
     if (nearby) theatre.update(state?.rig ?? resting, life.lantern ?? plain, time, state?.islandTime ?? time, grips)

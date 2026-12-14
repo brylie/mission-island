@@ -1,3 +1,4 @@
+import { passageSounds } from './passage-sounds.ts'
 import { playPieces } from '../assets/geometry/recreation.ts'
 import { countryside as a } from '../assets/audio/countryside.ts'
 import { lanternWater as pond } from '../assets/geometry/lantern-site.ts'
@@ -237,10 +238,12 @@ export function countrysidePlayer(engine: AudioEngine) {
   const emit: Emit = (name, position, seed, gain = 1, effect) => {
     engine.play(countryCue(name, seed), { bus: effect ? 'effects' : 'ambience', position, gain, lateness: s.late })
   }
+  let passage = passageSounds(emit)
   let play = phrases(emit), swim = swimming(emit), court = sports(emit)
   let water: ReturnType<typeof runningWater>
   let next = 0, prior = -Infinity
   function reset() {
+    passage = passageSounds(emit)
     play = phrases(emit)
     swim = swimming(emit)
     court = sports(emit)
@@ -249,6 +252,7 @@ export function countrysidePlayer(engine: AudioEngine) {
   }
   return {
     reset,
+    letter: (...args: Parameters<typeof passage>) => passage(...args),
     court: (...args: Parameters<typeof court>) => court(...args),
     foot(at: Point3, surface: string, wet: boolean, seed: number, gain: number) {
       if (surface === 'boards' && millFloor(at)) emit('board', at, seed, gain, true)
@@ -271,6 +275,7 @@ export function countrysidePlayer(engine: AudioEngine) {
       lanes.get('lap')?.sound(smoothstep(1 - distance(lap, listener) / s.drop) * (s.lap + s.spray * rain), time, delta, lap)
       lanes.get('outside')?.sound(rain * dry, time, delta)
       lanes.get('shelter')?.sound(rain * cover, time, delta)
+      if (world) passage(listener, world.greenLife?.penny, world.mailboat)
       if (world) swim(world.players)
       if (world) court(world.play, listener, delta)
       play(time, weather, listener, cover, world)

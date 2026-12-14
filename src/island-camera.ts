@@ -1,4 +1,6 @@
-import { millBounds } from './mill-hall'
+import { truckLift } from './truck-camera'
+import { conversationFrame } from './conversation-camera'
+import { visibleArm } from './camera-clearance'
 import { shoulderRig, followPitch, skyElevation, landingBlend, landingPitch } from './shoulder-rig'
 import { onLanding, waterAt } from './lantern-water'
 import { loftCamera } from './loft-camera'
@@ -7,19 +9,14 @@ import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { Scene } from '@babylonjs/core/scene'
-import { fireWatches, fireWatchRoofBounds, nearFireWatch } from './fire-watch'
+import { nearFireWatch } from './fire-watch'
 import { binocularEyeHeightM } from './spotting'
-import { coastBounds, fireWatchBaseHeight, groundHeight } from './terrain'
-import { buildings, houseRoofRise } from './world'
+import { coastBounds, groundHeight } from './terrain'
+import { distance, spawns } from './world'
 import type { LookSettings } from './look-options-ui'
-import { beachUmbrellas } from './worlds/starter/sites'
 import { ridgeHeading } from './worlds/starter/ridge-scout'
 
 const halfWidthDivisor = 2
-const wallOrbitPadding = 0.39
-const buildingFloor = -0.2
-const roofOrbitPadding = 0.2
-const rayParallelTolerance = 0.0001
 const terrainSampleCount = 16
 const rayTerrainClearance = 0.25
 const reticleReach = 18
@@ -35,6 +32,8 @@ export const followFieldOfView = 0.94
 const shoreLens = 0.24
 const followNearPlane = 0.12
 const followFarPlane = 1000
+const welcomeYaw = 0.59
+const welcomeRange = 0.66
 const skyRed = 0.725
 const skyGreen = 0.875
 const skyBlue = 0.89
@@ -74,47 +73,6 @@ const overviewMinimumHalfHeight = coastSpan.z * overviewPitchSine / halfWidthDiv
 const overviewScale = Math.max(overviewHalfWidth, overviewMinimumHalfHeight)
 
 type RidgeView = 'preflight' | 'flight'
-
-// Include each roof overhang so the camera retracts before it reaches a wall or roof.
-const cameraObstacles = [
-  ...millBounds(roofOrbitPadding),
-  ...buildings.map(({ x, z, w, h, d }) => ({
-    min: [x - w / halfWidthDivisor - wallOrbitPadding, buildingFloor, z - d / halfWidthDivisor - wallOrbitPadding],
-    max: [x + w / halfWidthDivisor + wallOrbitPadding, h + houseRoofRise + roofOrbitPadding, z + d / halfWidthDivisor + wallOrbitPadding],
-  })),
-  ...beachUmbrellas.map(({ x, z, geometry: { canopy } }) => {
-    const radius = canopy.baseDiameter / halfWidthDivisor
-    const base = groundHeight({ x, z }) + canopy.centreY - canopy.height / halfWidthDivisor
-    return { min: [x - radius, base - roofOrbitPadding, z - radius], max: [x + radius, base + canopy.height + roofOrbitPadding, z + radius] }
-  }),
-  ...fireWatches.map((site) => fireWatchRoofBounds(fireWatchBaseHeight(site), roofOrbitPadding, site)),
-]
-
-function visibleArm(origin: Vector3, destination: Vector3) {
-  const start = [origin.x, origin.y, origin.z]
-  const direction = [destination.x - origin.x, destination.y - origin.y, destination.z - origin.z]
-  let fraction = 1
-  for (const { min, max } of cameraObstacles) {
-    let entry = 0
-    let exit = fraction
-    for (const [axis, step] of direction.entries()) {
-      if (Math.abs(step) < rayParallelTolerance) {
-        if (start[axis] < min[axis] || start[axis] > max[axis]) {
-          exit = -1
-          break
-        }
-        continue
-      }
-      const near = (min[axis] - start[axis]) / step
-      const far = (max[axis] - start[axis]) / step
-      entry = Math.max(entry, Math.min(near, far))
-      exit = Math.min(exit, Math.max(near, far))
-      if (entry > exit) break
-    }
-    if (entry <= exit) fraction = entry
-  }
-  return fraction
-}
 
 function terrainClearance(origin: Vector3, destination: Vector3, maximum: number) {
   let clear = 0
@@ -195,9 +153,10 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
 
   const anchor = Vector3.Zero()
   const pivot = Vector3.Zero()
+  const eye = Vector3.Zero()
   const desired = Vector3.Zero()
   const target = Vector3.Zero()
-  let tracking = false
+  let tracking = false, firstView = true
   let heading = 0
   let orbitYaw = 0
   let orbitPitch = 0
@@ -216,6 +175,14 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
   })
   function settleAfterTravel(subject: TransformNode) {
     const landing = onLanding(subject.position)
+    if (firstView) {
+      firstView = false
+      const slot = spawns.findIndex((point) => distance(subject.position, point) < welcomeRange)
+      if (slot !== -1) {
+        orbitYaw = slot === 0 ? welcomeYaw : -welcomeYaw
+        return
+      }
+    }
     if (!tracking && !landing) return
     orbitYaw = subject.rotation.y
     orbitPitch = landing ? landingPitch : 0
@@ -225,7 +192,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
   }
 
   return {
-    update(subject: TransformNode | undefined, aboardVehicle: boolean, aspect: number, delta: number, ridge?: RidgeView, onLine = false) {
+    update(subject: TransformNode | undefined, aboardVehicle: boolean, aspect: number, delta: number, ridge?: RidgeView, onLine = false, speaker?: TransformNode, truck?: TransformNode) {
       if (!subject) {
         if (tracking) {
           tracking = false
@@ -270,7 +237,12 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
         const { radius, elevation, shoulder, pivotHeight, bloom } = shoulderRig(vehicleBlend, pitch, deck)
         follow.fov = followFieldOfView + shoreLens * bloom
         pivot.set(anchor.x + forwardZ * shoulder, anchor.y + pivotHeight, anchor.z - forwardX * shoulder)
+        // Near a wall the shoulder offset itself can put the pivot
+        // inside the house. Shorten it before sweeping the camera arm.
+        eye.set(anchor.x, pivot.y, anchor.z)
+        Vector3.LerpToRef(eye, pivot, visibleArm(eye, pivot), pivot)
         desired.set(pivot.x - forwardX * radius * Math.cos(elevation), pivot.y + radius * Math.sin(elevation), pivot.z - forwardZ * radius * Math.cos(elevation))
+        desired.y += truckLift(anchor, truck, desired, seated)
         const clear = terrainClearance(pivot, desired, visibleArm(pivot, desired))
         arm = snap ? clear : Math.min(clear, arm + (clear - arm) * blend)
         Vector3.LerpToRef(pivot, desired, arm, follow.position)
@@ -281,6 +253,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
         target.normalize().scaleInPlace(aimDepth + vehicleBlend * vehicleAimDepthIncrease).addInPlace(pivot)
         follow.setTarget(target)
       }
+      conversationFrame(follow, speaker, anchor, aspect, seated)
       loft.update(delta, seated || snap)
       if (!tracking) {
         tracking = true

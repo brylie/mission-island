@@ -70,6 +70,7 @@ const board = createJobBoard(boardDialog, (id) => send({ type: 'take-job', id })
 const journal = createJournalPage(element('journal-dialog'), element('open-journal'), () => live && !modalOpen(), () => pauseControls())
 const guideButton = element<HTMLButtonElement>('open-crew-guide')
 const guideDialog = element<HTMLDialogElement>('crew-guide-dialog')
+guideDialog.addEventListener('close', () => renderer?.frameSpeaker(false))
 const guide = createCrewGuide(guideDialog, (dismissed) => {
   leadDismissed = dismissed
   writeStorage('localStorage', leadKey(), dismissed ? 'yes' : null)
@@ -435,6 +436,7 @@ function openGuide(talking: string | false = false) {
   const player = snapshot.players.find((entry) => entry.id === id)
   if (!player) return
   pauseControls()
+  renderer?.frameSpeaker(talking)
   guide.open(snapshot, player, talking, leadDismissed)
 }
 
@@ -457,6 +459,16 @@ function blocksGameKeys() {
   return optionsDialog.open || renderer?.isReviewing()
 }
 
+function buttonKey(event: KeyboardEvent) {
+  if (event.target instanceof HTMLButtonElement) {
+    // Let Space activate a tabbed button. Once play resumes, put focus
+    // back in the world so braking cannot reopen a dismissed panel.
+    if (event.code === 'Space') return true
+    if (!event.code.startsWith('Shift')) canvas.focus({ preventScroll: true })
+  }
+  return false
+}
+
 applyCamera()
 window.addEventListener('keydown', (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey) return
@@ -472,7 +484,7 @@ window.addEventListener('keydown', (event) => {
     cancelMouseActions()
   }
   if (!keyBindings.has(event.code)) return
-  if (event.code === 'Space' && event.target instanceof HTMLButtonElement) return
+  if (buttonKey(event)) return
   event.preventDefault()
   keys.add(event.code)
   if (event.repeat) return

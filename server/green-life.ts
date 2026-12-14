@@ -1,3 +1,4 @@
+import { validPenny } from './penny-post.ts'
 import { validLantern } from './boat-loft.ts'
 import { validPost } from '../src/island-post.ts'
 import { rooms } from '../src/garden-sites.ts'
@@ -26,9 +27,14 @@ function validRooms(value: unknown) {
   return Array.isArray(value) && value.length === rooms.length && value.every(isRoom)
 }
 
+function validLetters(life: Record<string, unknown>, now: number) {
+  const hasPrint = record(life.penny) && life.penny.print !== undefined
+  return validPenny(life.penny, now) && validPost(life.post, now, hasPrint)
+}
+
 export function validGreenLife(life: unknown, now: number) {
   if (life === undefined) return true
-  if (!record(life) || !validLantern(life.lantern, now) || !validPost(life.post, now) || !validRooms(life.rooms)
+  if (!record(life) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms)
     || !Array.isArray(life.repairs) || life.repairs.length > repairQuantity || !life.repairs.every((id) => typeof id === 'number' && Number.isInteger(id) && Boolean(rooms[id]))) return false
   const { gathered, verse, answered } = life
   return (gathered === undefined || (typeof gathered === 'number' && Number.isInteger(gathered) && gathered >= 0 && gathered <= succession(now).epoch))

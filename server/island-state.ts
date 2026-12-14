@@ -164,6 +164,7 @@ export function saveIsland(state: Snapshot, growth: number[], crew: IslandSave['
     loft: true,
     mill: true,
     playgrounds: true,
+    passage: true,
     crewCoins: state.crewCoins,
     islandTime: state.islandTime,
     dayMinutes: state.dayMinutes,

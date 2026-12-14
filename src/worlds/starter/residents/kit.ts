@@ -1,3 +1,4 @@
+import { firstPrint } from '../../../residents/penny-favors.ts'
 import { joinerRoute } from '../../../assets/geometry/green-life.ts'
 import type { ResidentDefinition } from '../../../residents/definition.ts'
 import { greenHomes } from '../layout/places.ts'
@@ -47,5 +48,5 @@ export const kit: ResidentDefinition = {
     reminder: '“Put the crate down on the brass square east of my stall on Ferry Green.”',
     detail: 'Kit needs sailcloth from the depot to shelter the workshop.',
     next: 'Finish any timber haul or delivery. Take a depot crate along Harbor Road, turn north and set it down on the brass square by the workshop.',
-  }],
+  }, firstPrint],
 }

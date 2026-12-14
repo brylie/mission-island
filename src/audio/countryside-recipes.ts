@@ -62,6 +62,23 @@ function waterTail(out: Float32Array, random: () => number, length: number) {
   return lowpass(out, b.cutoff)
 }
 
+function accents(name: Event, out: Float32Array, random: () => number, pulse: (delay: number, gain: number) => void) {
+  const p = a.passage
+  if (name === 'mallet') pulse(p.tap, p.nick)
+  if (name === 'paper' || name === 'canvas') {
+    pulse(p.snap * random(), p.nick)
+    pulse(p.fold + p.snap * random(), 1)
+    pulse(p.second + p.fold * random(), p.tail)
+  }
+  if (name === 'launch') {
+    addMode(out, p.knock, p.decay, p.nick)
+    pulse(p.snap, 1)
+    return finish(waterTail(out, random, a.impulses.launch.length))
+  }
+}
+
+const splashes = new Set<Event>(['plunge', 'stroke', 'mud', 'laplet'])
+
 export function countryBuffer(name: CountrySound, seed: number) {
   if (name === 'string') return string(seed)
   if (isBed(name)) return bed(name, seed)
@@ -76,6 +93,8 @@ export function countryBuffer(name: CountrySound, seed: number) {
     }
   }
   pulse(0, 1)
+  const wet = accents(name, out, random, pulse)
+  if (wet) return wet
   const b = a.court
   if (name === 'rim' || name === 'ringer') pulse(b.rattle * jitter(random, b.skip), b.echo)
   if (name === 'grit' || name === 'earth' || name === 'hemp') {
@@ -114,6 +133,6 @@ export function countryBuffer(name: CountrySound, seed: number) {
     pulse(delay, heel.echo)
     addMode(out, heel.rim * jitter(random, heel.grain), heel.rattle, heel.strike, delay)
   }
-  if (name === 'plunge' || name === 'stroke' || name === 'mud' || name === 'laplet') return finish(waterTail(out, random, r.length))
+  if (splashes.has(name)) return finish(waterTail(out, random, r.length))
   return finish(out)
 }

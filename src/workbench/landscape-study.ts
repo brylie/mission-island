@@ -1,3 +1,4 @@
+import { previewLetter } from './penny-preview'
 import { previewShelf } from './shelf-preview'
 import { previewCourt } from './free-play'
 import { landscapeSound, listeningActions } from './listen-landscape'
@@ -50,6 +51,7 @@ export const landscapeStudy: Entry = {
     const school = previewDriftwood()
     const offshore = previewShelf()
     const court = previewCourt()
+    const post = previewLetter()
     const world = createIslandWorld(meshes, { features: draftFeatures() })
     // Highwood's streams as a steady storm at the rain slider's share of a cloudburst.
     const showStreams = createStreamView(meshes.scene)
@@ -69,7 +71,12 @@ export const landscapeStudy: Entry = {
       const wood = settings.policy ? preview(time, settings) : undefined
       const match = settings.pitch ? court(time, settings) : undefined
       const shelf = settings.shelf ? offshore(time, settings) : undefined
-      const tide = world.updateEnvironment(frame, light, true, runoff, { driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, visible, match?.game) })
+      const letter = settings.penny ? post(time, settings, rain) : undefined
+      const tide = world.updateEnvironment(frame, light, true, runoff, { letter, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, visible, match?.game, letter) })
+      if (letter) {
+        if (settings.followLetter) track?.(letter.centre)
+        return observe(letter.label)
+      }
       if (shelf) {
         if (settings.followFish && shelf.centre) track?.(shelf.centre)
         return observe(shelf.label)

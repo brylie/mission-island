@@ -1,5 +1,5 @@
 import { berthAlmanac } from '../lantern-moon.ts'
-import { berths } from '../boat-loft.ts'
+import { berths, besideBerth } from '../boat-loft.ts'
 import { clothingCounter, market } from '../farm.ts'
 import type { Player, Snapshot } from '../protocol.ts'
 import { canWaitForEvening, isNight } from '../weather.ts'
@@ -27,7 +27,7 @@ export const homeActions = {
 } as const satisfies InteractionPolicies
 export type HomeAction = keyof typeof homeActions
 
-function atHomeChest(player: Player) {
+export function atHomeChest(player: Player) {
   const home = crewHomes[player.id]
   return !player.seat && player.grounded && !player.onBed && home && distance(home.chest, player) < chestReach
 }
@@ -71,7 +71,7 @@ export function homeInteractions(state: Snapshot, player: Player): InteractionOp
   }
   const bunk = berths[player.id]
   const dusk = canWaitForEvening(state.weather.hour)
-  if (bunk && (dusk || isNight(state.weather.hour)) && canBrowseClothing(player) && distance(player, bunk) < bunk.reach) {
+  if (bunk && (dusk || isNight(state.weather.hour)) && canBrowseClothing(player) && besideBerth(player, bunk)) {
     options.push({ action: dusk ? 'wait-for-dusk' : 'sleep', key: 'E', label: dusk ? 'Rest until evening' : 'Bed down together in the loft', name: home.name + ' berth · ' + berthAlmanac(state.islandTime), at: aimedAt(bunk, bunk.h), radius: doorTargetRadius })
   }
   const ownDoor = atHomeDoor(player)

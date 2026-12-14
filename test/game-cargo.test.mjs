@@ -34,7 +34,7 @@ test('short throws use physical cargo and the truck keeps it when the crew board
   h.hold(b, 45, { z: 1, careful: true })
   assert.ok(b.state.truck.x > truckStart.x)
   assert.equal(a.state.items[0].onBed, true)
-  assert.deepEqual(actionHint(b.state, b.player), ['Space', 'Brake to exit truck'])
+  assert.deepEqual(actionHint(b.state, b.player), ['Space', 'Brake'])
   h.hold(b, 30, { brake: true })
   assert.equal(a.state.truck.braking, true)
   assert.equal(b.state.truck.speed, 0)
@@ -64,7 +64,7 @@ test('the driver and passenger share hilly suspension and only the driver operat
   assert.ok(Math.max(...climbing.suspension) - Math.min(...climbing.suspension) > 0.02)
   assert.equal(climbing.braking, false)
   assert.deepEqual(passenger.state.truck, climbing)
-  assert.deepEqual(actionHint(passenger.state, passenger.player), ['', 'Wait for the truck to stop'])
+  assert.deepEqual(actionHint(passenger.state, passenger.player), ['C', 'Scout the road · island view'])
   h.hold(driver, 30, { z: 1, brake: true })
   const stopped = passenger.state.truck
   assert.equal(stopped.braking, true)

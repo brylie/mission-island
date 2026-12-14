@@ -1,3 +1,4 @@
+import { createMailboat } from './penny-post.ts'
 import { createRecreation } from './recreation.ts'
 import { createLoft } from './boat-loft.ts'
 import { createPost } from './island-post.ts'
@@ -45,9 +46,17 @@ export function createGameInteractions(
   const gate = createGateRepair(state, notifyCrew, () => residents.keep(wren, wren.favors[0]))
   const swell = createGateSwell(state, notifyCrew)
   const residents = createResidents(state, starterResidents, physics, notifyCrew, {
-    talk: { wren: gate.talk, mara: journal.hearMara },
+    talk: {
+      wren: gate.talk,
+      mara: (member) => {
+        journal.hearMara()
+        mail.fisher(member)
+      },
+      kit: (member) => mail.builder(member),
+    },
     ...swell.hooks,
   }, checkpoint)
+  const mail = createMailboat(state, notifyCrew, residents.keep, checkpoint)
   const farm = createFarmOrders(state, notifyCrew, clock, checkpoint, metrics)
   const wildfire = createWildfire(state, notifyCrew, checkpoint)
   const marks = createCrewMarks(state, clock, notifyCrew, wildfire.sightMark)
@@ -61,6 +70,7 @@ export function createGameInteractions(
   const play = createRecreation(state)
   const loft = createLoft(state, notifyCrew, checkpoint)
   const interactions = createInteractions(state, mergeDisjoint(
+    mail.interactions,
     loft.interactions,
     play.interactions,
     createGreenLife(state, notifyCrew, checkpoint),
@@ -82,6 +92,7 @@ export function createGameInteractions(
   return {
     interactions,
     loft,
+    mail,
     play,
     gate,
     residents,

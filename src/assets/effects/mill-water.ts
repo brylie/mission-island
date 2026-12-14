@@ -11,7 +11,7 @@ export const millReflections = {
 
 export const millWater = `
 uniform sampler2D valley;
-uniform vec4 bank;
+uniform vec4 bank, keel;
 uniform vec3 shelf;
 uniform vec3 eye;
 uniform float time, daylight;
@@ -85,6 +85,18 @@ void main() {
   ripples += crisp*vec2(.35*cap+gust-.5, (gust-.5)*1.58+.51*cap);
   ripples += (grain-.5)*fine*vec2(.48,1.3);
   ripples *= (.021 + .029*wind + .053*reach + .049*rain)*(.65+.35*margin);
+  // The two diverging crests are local to the moving hull. Bend the
+  // reflection with them so the wake reads equally well in moonlight.
+  float wake = 0.;
+  if (keel.w > 0.) {
+    vec2 d = point.xz - keel.xy;
+    float tail = d.y - d.x*keel.z;
+    float side = d.x + d.y*keel.z;
+    float crest = abs(side) - (.15+.32*tail);
+    float line = smoothstep(-.2,.23,tail)*(1.-smoothstep(.42,2.,tail));
+    wake = line*keel.w*(1.-smoothstep(.01,.12+footprint,abs(crest)))*crisp;
+    ripples += vec2(sign(side),-.41)*wake*.12;
+  }
   vec3 normal = normalize(vec3(ripples.x,1.,ripples.y));
   vec3 ray = reflect(-view,normal);
   float openSky;
@@ -94,7 +106,7 @@ void main() {
   jade *= (.88+.2*wind+.037*west+.019*cap*crisp)*daylight;
   vec3 waterColor = mix(jade,light,.12+.71*sheen);
   float foam = reach*smoothstep(.54,.91,gust*.63+grain*.37);
-  waterColor += daylight*vec3(.49,.61,.54)*foam;
+  waterColor += daylight*vec3(.49,.61,.54)*(foam+.36*wake);
   if (view.y > 0.) waterColor += glimmer(ray,cap,openSky);
   float fog = smoothstep(fogStart,fogEnd,length(eye-point));
   gl_FragColor = vec4(mix(waterColor,fogColor,fog),mix(.24,.91,margin)+.07*sheen);

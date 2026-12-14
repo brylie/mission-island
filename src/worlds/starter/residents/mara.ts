@@ -1,3 +1,4 @@
+import { firstPassage } from '../../../residents/penny-favors.ts'
 import { quarterTurnRadians } from '../../../math/angles.ts'
 import type { ResidentDefinition } from '../../../residents/definition.ts'
 import { maraFieldLines } from '../../../journal/outing.ts'
@@ -56,5 +57,5 @@ export const mara: ResidentDefinition = {
     reminder: '“Two carrots from Island Farm, whenever you have them. No rush. The fish will keep.”',
     detail: 'Mara would like two carrots for a stew.',
     next: 'Grow carrots at Island Farm, then give two to Mara at the small fishing dock or her porch by the depot trail.',
-  }],
+  }, firstPassage],
 }

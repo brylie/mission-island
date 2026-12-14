@@ -158,3 +158,30 @@ test('stopping an audition forgets contacts in the silent interval, even with a 
   court(game, ball, 0.02)
   assert.equal(engine.events.length, 1)
 })
+
+test('Penny makes one local launch, dock tap and paper sound, with no replay on rejoin or at rest', () => {
+  const recorder = record()
+  const player = countrysidePlayer(recorder)
+  const site = { x: -432, z: 276 }
+  const boat = { ...site, elapsed: 0, moored: false }
+  const story = { runs: 0 }
+  player.letter(site, story)
+  story.repair = { kind: 'sail' }
+  player.letter(site, story, boat)
+  boat.elapsed += 0.04
+  player.letter(site, story, boat)
+  player.letter(site, story, boat)
+  player.reset()
+  player.letter(site, story, boat)
+  Object.assign(boat, { z: 254, elapsed: 16 })
+  player.letter(listener, story, boat)
+  boat.moored = true
+  player.letter(listener, story, boat)
+  player.letter(listener, story, boat)
+  story.runs++
+  player.letter(listener, story)
+  player.letter(listener, story)
+  player.letter(listener, story, { ...site, elapsed: 0.1 })
+  assert.deepEqual(recorder.events.map(([key]) => key.split(':')[1]), ['canvas', 'launch', 'mallet', 'paper'])
+  assert.ok(recorder.events.every(([, , , bus]) => bus === 'effects'))
+})

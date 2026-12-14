@@ -19,20 +19,20 @@ Dominant habitat in a 4 m sample grid. A hectare means 10,000 square metres in g
 
 | Layer and model | Placed |
 | --- | ---: |
-| understory · bilberry | 9272 |
-| understory · bracken | 6104 |
+| understory · bilberry | 9261 |
+| understory · bracken | 6127 |
 | understory · heather | 5230 |
 | canopy · scots-pine | 5113 |
 | canopy · birch | 1623 |
 | understory · birch-sapling | 1363 |
 | understory · juniper | 1352 |
-| understory · pine-sapling | 877 |
+| understory · pine-sapling | 867 |
 | canopy · rowan | 813 |
-| understory · willow | 781 |
+| understory · willow | 771 |
 | canopy · aspen | 393 |
-| canopy · alder | 217 |
+| canopy · alder | 215 |
 | deadwood · pine-snag | 147 |
-| canopy · willow | 145 |
+| canopy · willow | 144 |
 | deadwood · deadfall-log | 100 |
 
 ## Listening places

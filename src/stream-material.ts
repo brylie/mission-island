@@ -103,7 +103,7 @@ export function createStreamMaterial(scene: Scene, still = false) {
   const material = new ShaderMaterial(still ? 'Millpond' : 'Stream water', scene, { vertexSource, fragmentSource: still ? pondSource : fragmentSource }, {
     attributes: ['position', streamShade.name],
     samplers: still ? ['valley'] : [],
-    uniforms: [...moonUniforms, 'bank', 'shelf', 'lowCost', 'world', 'worldViewProjection', 'eye', 'fogColor', 'fogStart', 'fogEnd', 'time', 'daylight', 'rain', 'clearColor', 'floodColor', 'wetColor', 'sheenColor'],
+    uniforms: [...moonUniforms, 'bank', 'keel', 'shelf', 'lowCost', 'world', 'worldViewProjection', 'eye', 'fogColor', 'fogStart', 'fogEnd', 'time', 'daylight', 'rain', 'clearColor', 'floodColor', 'wetColor', 'sheenColor'],
     needAlphaBlending: true,
   })
   if (still) {

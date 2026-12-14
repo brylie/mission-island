@@ -1,3 +1,4 @@
+import { penny } from './assets/geometry/penny-post.ts'
 import { tidalShelfView } from './worlds/starter/layout/wildlife.ts'
 import { pitches } from './playgrounds.ts'
 import { grounds } from './assets/geometry/recreation.ts'
@@ -22,6 +23,9 @@ export const playtestPlaces: readonly { id: string, label: string, point: Point,
   ...(Object.keys(pitches) as (keyof typeof pitches)[]).map((id) => ({ id, label: grounds[id].title, point: pitches[id], heading: pitches[id].heading })),
   { id: 'alder-school', label: 'Alder · tidal shelf', point: tidalShelfView, heading: Math.PI },
   { id: 'old-mill', label: 'Meeting room', point: millApproach, heading: 0 },
+  { id: 'screen', label: 'Lantern Water · grate', point: penny.sight, heading: 0 },
+  { id: 'slip', label: 'Penny · east slip', point: penny.slipView, heading: Math.PI },
+  { id: 'jetty', label: 'Penny · landing', point: penny.jetty, heading: 0 },
   { id: 'landing', label: 'Lantern Water landing', point: water.deck, heading: 0 },
   { id: 'circle', label: 'Hillside walk', point: walkLine()[0], heading: 0 },
   { id: 'upper-bridge', label: 'Upper footbridge', point: water.crossing, heading: Math.PI },

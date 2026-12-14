@@ -1,4 +1,5 @@
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { atHomeChest } from './interactions/home'
 import { rooms } from './garden-sites'
 import { hideLandmark, landmarks } from './island-landmarks'
 import { activeJob, deliveryDrop } from './jobs'
@@ -44,6 +45,7 @@ export function createPlaceLabels(markers: HTMLElement, residentRoots: { root: T
 
   type Place = typeof places[number]
   function hidden(place: Place, last: Snapshot | undefined, local: Player | undefined, close: boolean, range: number) {
+    if (place.kind === 'wardrobe' && local && atHomeChest(local)) return true
     return (place.mapOnly && close) || hideLandmark(place, local?.id, close, range)
       || Boolean(place.discovery && !local?.discoveries?.includes(place.discovery))
       || (place.kind === 'equipment' && last?.mission !== 'fire') || (place.kind === 'board' && last?.mission !== 'complete')

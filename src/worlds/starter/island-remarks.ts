@@ -37,7 +37,7 @@ export const islandRemarks: readonly Remark[] = [
 
   // The crew's work.
   { text: 'Is that smoke over the lookout? I hope someone’s on it.', when: ({ state }) => state.mission === 'fire', weight: immediateConcernWeight },
-  { text: 'Those crates for Seabrook won’t carry themselves.', when: ({ state }) => state.mission === 'delivery', weight: featuredProgressWeight },
+  { text: 'If you’re heading east, there’s room for two in the flatbed.', when: ({ state }) => state.mission === 'delivery', weight: featuredProgressWeight },
   { text: 'The lookout still smells of ash, but the green is coming back.', when: ({ state }) => state.lookoutFireClearedAt !== undefined && dawnsBetween(state.lookoutFireClearedAt, state.islandTime) < fireRecoveryDawns },
   { text: 'People say the harbor crew gets things done.', when: ({ state }) => state.jobs.completed >= 1 },
   { text: 'Word is the crew’s nearly ready for the second island. We’ll miss you.', when: ({ state }) => state.jobs.completed >= nearFerryReadinessOrders, weight: featuredProgressWeight },

@@ -26,6 +26,10 @@ export function inSkiff(seat: Player['seat']) {
   return seat === 'port' || seat === 'starboard'
 }
 
+export function sharingRide(a?: Player, b?: Player) {
+  return Boolean(a?.seat && b?.seat && inSkiff(a.seat) === inSkiff(b.seat) && a.vehicle === b.vehicle)
+}
+
 export function canBoardSkiff(state: Snapshot, player: Player) {
   return !player.seat && player.grounded && !player.onBed && !heldItem(state, player)
     && Math.abs(state.skiff.speed) < skiffBoardSpeed && distance(state.skiff, player) < skiffBoardReach
@@ -93,7 +97,7 @@ function ridingHint(state: Snapshot, player: Player): [string, string] {
       : ['WASD', 'Paddle and steer']
   }
   if (Math.abs(state.truck.speed) <= truckSeatSpeed) return ['F', 'Exit truck']
-  return player.seat === 'driver' ? ['Space', 'Brake to exit truck'] : ['', 'Wait for the truck to stop']
+  return player.seat === 'driver' ? ['Space', 'Brake'] : ['C', 'Scout the road · island view']
 }
 
 // What E acts on: the interaction under the reticle, else the best one in reach. With nothing else to
@@ -106,6 +110,10 @@ function chosenInteraction(state: Snapshot, player: Player, focus?: Interaction)
 // The prompt names the interaction under the reticle, or the best one in reach.
 export function actionHint(state: Snapshot, player: Player, focus?: Interaction): [string, string] {
   if (player.sleeping) return ['E', 'Waiting for your crewmate · Cancel']
+  if (player.swimming && state.mailboat) {
+    const letter = defaultInteraction(state, player)
+    if (letter?.action === 'catch-mailboat') return [letter.key, letter.label]
+  }
   if (player.swimming) return canBoardSkiff(state, player) ? ['F', 'Climb into skiff'] : hasMask(state) ? ['V', 'Snorkel mask · WASD to swim'] : ['WASD', 'Swim to shore']
   const fight = player.casting?.fight
   if (fight) return ['Left click', fight.pulling ? 'Fish pulling · release to ease tension' : 'Fish hooked · hold to reel']

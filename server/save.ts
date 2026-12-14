@@ -1,4 +1,5 @@
 import { validPace } from '../src/weather.ts'
+import { postagePaid } from './penny-post.ts'
 import { validGreenLife } from './green-life.ts'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -32,6 +33,7 @@ export type IslandSave = {
   loft?: true
   mill?: true
   playgrounds?: true
+  passage?: true
   green?: true
   version: typeof currentSaveVersion
   crewCoins: number
@@ -203,12 +205,17 @@ function isSavedCrewMember(entry: unknown): entry is IslandSave['crew'][number] 
 
 // Shared repair work and island events: Wren's materials checkout, the ferry terminal and any wildfire.
 function isSavedProjects(world: Record<string, unknown>, islandTime: number) {
-  return validGreenLife(world.greenLife, islandTime) && isSavedMaterials(world, islandTime) && isFerryRepair(world.ferryRepair, islandTime) && isSavedEvents(world.events, islandTime)
+  const life = world.greenLife as Snapshot['greenLife']
+  return validGreenLife(life, islandTime) && postagePaid(world.residents as Snapshot['residents'], life?.penny)
+    && isSavedMaterials(world, islandTime) && isFerryRepair(world.ferryRepair, islandTime) && isSavedEvents(world.events, islandTime)
 }
 
 type SaveFields = Omit<IslandSave, 'world'> & { world: Omit<IslandSave['world'], 'journal'> & { journal?: unknown } }
 
-const knownLayout = (value: Record<string, unknown>) => value.version === currentSaveVersion && (value.dayMinutes === undefined || validPace(value.dayMinutes)) && (value.playgrounds === undefined || value.playgrounds === true) && (value.mill === undefined || value.mill === true) && (value.loft === undefined || value.loft === true) && (value.green === undefined || value.green === true)
+const layouts = ['passage', 'playgrounds', 'mill', 'loft', 'green'] as const
+const knownLayout = (value: Record<string, unknown>) => value.version === currentSaveVersion
+  && (value.dayMinutes === undefined || validPace(value.dayMinutes))
+  && layouts.every((key) => value[key] === undefined || value[key] === true)
 
 function isSave(value: unknown): value is SaveFields {
   if (!isRecord(value) || !knownLayout(value) || !isCoinBalance(value.crewCoins)

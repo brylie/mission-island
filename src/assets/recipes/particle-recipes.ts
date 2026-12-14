@@ -165,7 +165,7 @@ export const particleRecipes = {
     wind: 0.6,
   },
   'track-dust': {
-    shape: 'smoke',
+    shape: 'mist',
     rate: 62,
     life: [0.47, 1.28],
     spread: [0.21, 0.035, 0.23],
@@ -177,7 +177,7 @@ export const particleRecipes = {
     aspect: 1.24,
     color: [0.71, 0.57, 0.4],
     fadeTo: [0.72, 0.66, 0.53],
-    opacity: 0.62,
+    opacity: 0.41,
     fadeIn: 0.1,
     spin: 1.7,
   },

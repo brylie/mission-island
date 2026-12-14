@@ -28,6 +28,7 @@ export function createPost(state: Snapshot, notify: CrewBroadcast, sponsor: (slo
       else {
         book.count++
         book.last = active.id
+        if (active.id === 'shipyard') book.stamped = true
         book.completedDay = postDay(state)
         delete book.active
         const contribution = sponsor(player.id, postPay)

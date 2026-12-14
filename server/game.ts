@@ -149,6 +149,12 @@ function observeCrewNotices(state: Snapshot, notifyCrew: CrewBroadcast, metrics?
   }
 }
 
+function receiveInput(member: CrewMember, message: Extract<CrewCommand, { type: 'input' }>, now: number) {
+  member.input = message.input
+  member.lastInput = now
+  if (member.input.x || member.input.z) member.player.sleeping = false
+}
+
 export function createGame({ dayMinutes, clock = Date.now, random = Math.random, save: original, checkpoint, playtest, metrics, prepare }: GameOptions = {}) {
   const save = prepareJuniperSave(original), physics = createCargoPhysics(), marsh = createMarsh(), forest = createForestLife(), juniper = createJuniperHabitat(), driftwood = createDriftwoodSchool(clock() >>> 0)
   const { state, growth } = restoreIsland(physics, juniper, driftwood.frame(), save, random, dayMinutes)
@@ -160,7 +166,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
   const journal = createJournal(state, checkpoint, metrics?.gameplay)
   const equipment = createEquipment(state, physics, tickSeconds, random, journal.landed, checkpoint, metrics?.gameplay, fleet.gear)
-  const { interactions, gate, residents, farm, wildfire, marks, loft, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
+  const { interactions, gate, residents, farm, wildfire, marks, loft, mail, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
   const aviation = createAviation(state, crew.notifyAll, checkpoint, metrics?.gameplay)
 
   function tick(): Readonly<Snapshot> {
@@ -193,6 +199,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
       farm.tick(player)
     }
     loft.tick(tickSeconds)
+    mail.tick(tickSeconds)
     play.tick(tickSeconds, members)
     wildfire.tick(tickSeconds)
     updateHeldItems(state)
@@ -204,9 +211,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
   function handleAction(member: CrewMember, message: Exclude<CrewCommand, { type: 'mark' | 'clear-mark' }>) {
     switch (message.type) {
       case 'input':
-        member.input = message.input
-        member.lastInput = clock()
-        if (member.input.x || member.input.z) member.player.sleeping = false
+        receiveInput(member, message, clock())
         break
       case 'primary':
         equipment.handlePrimary(member, message, clock())

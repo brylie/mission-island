@@ -15,6 +15,7 @@ interface Landmark {
   closeRange?: number
 }
 
+const householdReach = 2.45
 const half = 0.5
 const [firstExtinguisher, secondExtinguisher] = extinguisherStarts
 const fireSupplies = { x: (firstExtinguisher.x + secondExtinguisher.x) * half, z: firstExtinguisher.z }
@@ -44,6 +45,7 @@ export const landmarks: Landmark[] = [
 
 export function hideLandmark(place: Pick<Landmark, 'kind' | 'owner' | 'closeRange'>, localId: number | undefined, close: boolean, range: number) {
   return (place.owner !== undefined && place.owner !== localId)
+    || (close && range < householdReach && (place.kind === 'chest' || place.kind === 'wardrobe'))
     || (place.closeRange !== undefined && (!close || range > place.closeRange))
     || (place.kind === 'ferry' && close && range > layout.ferry.visitRange)
 }

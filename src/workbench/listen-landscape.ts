@@ -8,6 +8,7 @@ import { createSurfPlayer } from '../audio/surf-player'
 import { countryside } from '../assets/audio/countryside'
 import { afterDark } from '../audio/night-voices'
 import type { Weather, Snapshot } from '../protocol'
+import type { LetterPreview } from '../assets/juniper-life'
 import type { Entry } from './subject'
 
 let live: ReturnType<typeof setup> | undefined
@@ -45,7 +46,7 @@ function setup(scene: Scene) {
       country.reset()
       voices = afterDark(engine)
     },
-    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs'>, play?: Snapshot['play']) {
+    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs'>, play?: Snapshot['play'], letter?: LetterPreview) {
       const cam = scene.activeCamera
       if (!cam || !playing || engine.state() !== 'running') return
       const listener = cam.globalPosition
@@ -55,6 +56,7 @@ function setup(scene: Scene) {
       voices(listener, { islandTime: clock, weather, ...animals })
       country.frame(listener, clock, delta, weather)
       country.court(play, listener, delta)
+      if (letter) country.letter(listener, letter.story, letter.boat)
       wind.frame(listener, clock, weather.rain, delta, { shelter: roofShare(listener) })
       birds.frame(listener, clock, weather)
       surf.frame(listener, { strength: preview.clear + weather.rain * preview.gain, spacing: 1, cover: roofShare(listener) }, delta)

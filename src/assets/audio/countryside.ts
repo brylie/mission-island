@@ -10,7 +10,12 @@ export const countryside = {
   },
   rubber: { from: 304, to: 147, fall: 0.048, body: 0.45, spring: 417, ring: 0.068, snap: 0.22, drift: 0.039, delay: 0.009, net: 0.112, flick: 0.006, tick: 0.019 },
   court: { inside: 4, feet: 1.48, edge: 11.6, carry: 3.65, hush: 16.5, gain: 0.49, interval: 0.19, skip: 0.32, gravel: 0.031, voices: 16, peak: 0.19, hard: 0.49, rattle: 0.057, echo: 0.31, reach: 21, dry: 0.16, speed: 4.2, pressure: 0.6, cadence: 0.3 },
+  passage: { tap: 0.145, nick: 0.45, fold: 0.13, snap: 0.042, second: 0.18, tail: 0.38, knock: 262, decay: 0.052 },
   impulses: {
+    mallet: { length: 0.61, band: [190, 2280], start: 0.001, tail: 0.023, hz: [230, 618, 931], decay: 0.049, noise: 0.5, tone: 0.36, gain: 0.56 },
+    canvas: { length: 0.69, band: [310, 2520], start: 0.037, tail: 0.077, hz: [102, 213], decay: 0.051, noise: 0.79, tone: 0.085, gain: 0.39 },
+    paper: { length: 0.56, band: [810, 4310], start: 0.009, tail: 0.038, hz: [423, 774], decay: 0.019, noise: 0.89, tone: 0.081, gain: 0.34 },
+    launch: { length: 0.83, band: [98, 1250], start: 0.018, tail: 0.064, hz: [164, 289], decay: 0.066, noise: 0.41, tone: 0.116, gain: 0.44 },
     rim: { length: 0.37, band: [340, 3100], start: 0.002, tail: 0.025, hz: [162, 453, 654, 971], decay: 0.053, noise: 0.77, tone: 0.135, gain: 0.5 },
     grit: { length: 0.38, band: [263, 2860], start: 0.003, tail: 0.016, hz: [244, 374], decay: 0.013, noise: 0.76, tone: 0.045, gain: 0.28 },
     earth: { length: 0.26, band: [133, 1380], start: 0.001, tail: 0.021, hz: [102, 188, 376], decay: 0.039, noise: 1, tone: 0.091, gain: 0.44 },

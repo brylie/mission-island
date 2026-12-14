@@ -26,7 +26,7 @@ Kit also has an errand after the starter shift. Agree to bring a depot crate to 
 
 An envelope sticks out of the hall pocket when a letter is waiting. The post takes two replies from different doors. Return the last one to the clock hall. Carry it in the shared postbook so either partner can finish the next leg. A crew with its hands full needs to set the item down first. Stand beside the door you mean or aim directly at it. The nearest of an extinguisher, letter and conversation wins a bare **E** on the hall pavement. Aimed choices take precedence.
 
-The first letter visits the east walk and school. The sequence advances with completed rounds, so playing every dawn or skipping a week both let the crew hear all four stories. A ferry reunion joins the rounds after restoration. The [rounds](../../src/worlds/starter/residents/rounds.ts) name a pair of existing [pockets](../../src/assets/geometry/seabrook-post.ts), the sender's story and the two answers. A new round comes at dawn after completion. An active letter survives any number of dawns.
+A fresh crew normally visits the east walk and school first. If the [Shipyard print](#penny-post) takes that first turn, the rotation advances to Tea next while the ferry is still closed. The sequence advances with completed rounds, so playing every dawn or skipping a week both let the crew hear all four stories. A ferry reunion joins the rounds after restoration. The [rounds](../../src/worlds/starter/residents/rounds.ts) name a pair of existing [pockets](../../src/assets/geometry/seabrook-post.ts), the sender's story and the two answers. A new round comes at dawn after completion. An active letter survives any number of dawns.
 
 The island pays six coins. While the ferry project is open the post sponsors the current stage up to its outstanding cost and gives the crew any change. The contribution counts in the returning player's column, with the postal share identified in the tally. The bank never gets debited. A round carries a sequence number and a route ID. The host checks both against the next legal step, so two simultaneous arrivals cannot repeat a stamp or double the payout.
 
@@ -64,3 +64,29 @@ The save records the first crossing on the island calendar and remembers whether
 Stand south of the post and look back at the road. The long hand goes round once each game hour. The shorter one has already travelled half a division by half past. Both read the same fractional shared hour as the HUD, including after a rest. The dial in the earlier village also kept time. The larger contrast between hand lengths and the pale dial help from the pavement. See [the hand geometry test](../../test/hall-clock.test.mjs).
 
 Each catch changes the next physical action immediately. The live key and movement cue stay visible under the crew news. A disconnected owner's line ties automatically even after the host frees a seat and the remaining players change order.
+
+## Penny Post
+
+A wax seal on a tool chest links home to the little fishing dock. The stones between the cottages lead behind Amber to the Weather Boat. Follow the lamp or walk down to talk to Mara first. **E** takes the tools as usual. That first letter is a welcome, with no acceptance step. The delivery card returns at the crates. The Crew guide keeps the trail of an unfinished letter near the top. Take each question in turn. **Something else…** leads to everyday favours and **Ask about places to explore** unfolds Mara’s other two leads. **Ask about Penny** brings the story back.
+
+**We’ll help** at the end of the questions puts Penny’s lead on your screen. Your partner can choose **Crew guide → Follow Penny Post** to navigate. **Put away Penny Post** shows the regular shift again. The pin is a local reading choice for this session. Loading the flatbed, a practice tour, an active order and a fire can also bring their own directions forward. No pin is needed for either player to help.
+
+Turn left at the **Fire Road** sign near Seabrook, keeping the school to the right. At the sign for Cairn, keep left. Turn left at **West Track**. The creek crosses at **Alder Ford**. Follow the bank uphill. The short signed approach ends here. From here the crew can go exploring on its own.
+
+<details>
+<summary>Inside the letter, including both ways to mend the boat</summary>
+
+Mara and Kit used to post letters across Lantern Water by toy boat. One letter stayed inside Penny. Ask either neighbour or happen upon the blue hull by the metal screen at the lower end of the swimming hole. The whole crew shares the find. Choose a repair together.
+
+* West of the inlet, the stand with the red flag takes one timber. Either the fallen bough above the ford or timber from the regular materials run fits. The person with the wood does the carving. The low boat carries the loft’s bow pennant.
+* East of the inlet, the stand with the linen flag uses the sailcloth Kit lends in conversation. Either crew member can carry on. The white sail catches a different current and crosses more quickly.
+
+Use **E** by the inlet below the footbridge to launch. Moving to the other bank changes the course. A swimmer can deflect Penny with a wake, catch her in open water with **E**, or leave her for their friend at the pier. The toy waits beside the east edge of the deck indefinitely. Try again with the same repair as often as you like. One person can run both ends. Try landing without anyone getting wet.
+
+Mara remembers who mended the boat, how, who launched and who met it. Take the old invitation to her, then see Kit after the next dawn. Each conversation earns a single favour, one trust and five or four coins respectively. No other accepted favour needs to be dropped. The crew’s first repair determines the woodcut above both cottage chests. Look for a new keel or a patched sail. The next free round at Hall • Post carries a new stamp, with a folded clue to a place off the road. Finishing it uses the usual village post rules. Until the crew finds the stone, the guide keeps the ticket and its directions. On any active round **Crew guide → Put away the village post** gives that player the shift directions again. The other player can keep following the letter.
+
+</details>
+
+The host records crew slots, island times and the contributors’ in-game names as they were at the time under `world.greenLife.penny`. A swimmer’s wake, motion and position of the floating toy live on the running host, so a reconnect sees the same crossing. Restarting the host puts an unfinished crossing back at the slip. Repairs, the first completed passage, the neighbours’ replies, the prints and a finished stamp round persist. Skipping the night never spends a second timber or resolves a trip automatically. Old islands without this record can begin the story at any point in their career.
+
+[Study Penny in the Workbench](../../workbench.html#penny-post) uses the same boat, shore, current and host tick. Change the launch bank, repair, pennant and rain. Seek backwards to replay. The free swimmer and conversations need the live game.

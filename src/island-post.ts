@@ -18,6 +18,7 @@ export const postPay = 6
 
 export interface Postbook {
   count: number
+  stamped?: true
   completedDay?: number
   last?: keyof typeof rounds
   active?: { id: keyof typeof rounds, collected: number[] }
@@ -37,6 +38,7 @@ export function nextRound(state: Snapshot) {
   const post = state.greenLife?.post
   if (post?.active) return post.active.id
   if (post?.completedDay === postDay(state)) return
+  if (state.greenLife?.penny?.print !== undefined && !post?.stamped) return 'shipyard'
   const routes = ferryServiceRestored(state) ? restored : ordinary
   const index = (post?.count ?? 0) % routes.length
   return routes[index] === post?.last ? routes[(index + 1) % routes.length] : routes[index]
@@ -62,16 +64,24 @@ export function postInteractions(state: Snapshot, player: Player): InteractionOp
   const id = nextRound(state)
   if (!id) return []
   const index = state.greenLife.post?.active?.collected.length ?? 0
-  const label = active ? (index >= handoffLimit ? 'File the reply' : 'Exchange letters') : `Take the post · ${rounds[id].title}`
+  const reply = id === 'shipyard' ? 'Stamp the reply with Penny' : 'File the reply'
+  const label = active ? (index >= handoffLimit ? reply : 'Exchange letters') : `Take the post · ${rounds[id].title}`
   const subject = (state.greenLife.post?.count ?? 0) * (handoffLimit + 1) + index
   return [{ action: active ? 'carry-letter' : 'start-round', key: 'E', subject, favor: id, label, name: 'Village post', at: aimedAt(pocket, brassModel.y), radius }]
 }
 
-export function validPost(value: unknown, now: number) {
+function validStamp({ stamped, count, active, last }: Postbook, printed: boolean) {
+  if (!Number.isSafeInteger(count) || count < 0 || (last === 'shipyard' && !stamped)) return false
+  if (active?.id === 'shipyard') return printed && !stamped
+  return stamped === undefined || (printed && stamped === true && count > 0)
+}
+
+export function validPost(value: unknown, now: number, printed = false) {
   if (value === undefined) return true
   if (!value || typeof value !== 'object') return false
   const { count, completedDay, active, last } = value as Postbook
-  if (!Number.isSafeInteger(count) || count < 0 || count > postDay({ islandTime: now }) + 1) return false
+  if (count > postDay({ islandTime: now }) + 1) return false
+  if (!validStamp(value as Postbook, printed)) return false
   if (count === 0 && (completedDay !== undefined || last !== undefined)) return false
   if (count && (typeof last !== 'string' || !Object.hasOwn(rounds, last) || typeof completedDay !== 'number'
     || !Number.isInteger(completedDay) || completedDay < count - 1 || completedDay > postDay({ islandTime: now }))) return false

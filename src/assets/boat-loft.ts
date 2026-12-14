@@ -2,6 +2,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { aligned, lights, sides, type Lantern, type Rig } from '../boat-loft'
 import type { MeshFactory } from '../island-meshes'
+import { plankHull } from './clinker'
 import { button } from './loft-kitten'
 import { assembly } from './garden-room'
 import { loft, loftFloor, loftLook as f } from './geometry/boat-loft'
@@ -11,9 +12,6 @@ const { line, berth } = loft
 const half = 0.5
 const across = Math.PI * half
 const tick = 2
-const split = 3
-const quarter = 0.25
-const stripe = 0.68
 
 function sleepingDeck(m: MeshFactory, root: TransformNode) {
   const b = loftFloor
@@ -58,7 +56,10 @@ function shelter(m: MeshFactory, root: TransformNode) {
   m.box(0, w.lintelY, w.inset, ...w.head, timber, root)
   m.box(0, w.plaqueY, w.eaves, ...w.panel, timber, root)
   m.box(0, w.plaqueY, w.eaves, ...w.shelf, f.spruce, root)
-  m.box(0, w.collarY, w.eaves, ...w.collar, timber, root)
+  for (const z of [w.inset, w.eaves]) {
+    m.box(0, w.collarY, z, ...w.collar, timber, root)
+    m.box(0, w.peakY, z, ...w.peak, timber, root)
+  }
   for (const sign of sides) {
     for (const [at, z] of [[w.post, w.inset], [w.outer, w.inset], [w.outer, bed.postZ]]) {
       m.box(sign * at, w.timber[1] * half, z, ...w.timber, timber, root)
@@ -71,7 +72,7 @@ function shelter(m: MeshFactory, root: TransformNode) {
     m.box(x, w.roofY, w.bay, ...w.gable, brick, root).rotation.z = angle
     for (let j = 0; j < w.seams; j++) m.box(x, w.roofY + w.gable[1] * half, w.lip + j * w.step, ...w.strip, f.tar, root).rotation.z = angle
     for (const z of [w.lip, w.bay + w.gable[tick] * half]) m.box(x, w.roofY, z, ...w.barge, f.linen, root).rotation.z = angle
-    for (const z of [w.inset, w.eaves]) m.box(sign * w.joinX, w.joinY, z, ...w.join, timber, root).rotation.z = sign * w.angle
+    for (const z of [w.inset, w.eaves]) m.box(sign * w.joinX, w.joinY, z, ...w.join, timber, root).rotation.z = sign * w.strutAngle
     const bunk = sign * berth.offset
     const colour = sign < 0 ? f.amber : f.blue
     m.box(bunk, bed.frameY, berth.z, ...bed.plank, timber, root)
@@ -98,27 +99,13 @@ function shelter(m: MeshFactory, root: TransformNode) {
     m.cylinder(at, r.top, line.z, r.hub, r.hub, r.width * tick, r.disc, f.bronze, root).rotation.x = across
   }
   m.box(0, w.ridgeY, w.bay, ...w.ridge, f.tar, root)
-  for (const z of [w.inset, w.eaves]) m.box(0, w.roofY, z, ...w.peak, timber, root)
   m.sphere(0, w.roundelY, w.eaves, ...w.roundel, f.bronze, root)
   m.sphere(0, w.roundelY, w.centreZ, ...w.medallion, f.spruce, root)
   m.box(0, w.roundelY, w.inlayZ, ...w.diamond, f.linen, root).rotation.z = r.dial
 }
 
 function launch(m: MeshFactory, root: TransformNode) {
-  // A hard chine loft with continuous gunwales and a transom.
-  const positions: number[] = [], indices: number[] = []
-  const count = 6
-  for (const [x, y, bottom, beam, chine] of h.stations) {
-    const start = positions.length / split
-    const flared = bottom + quarter * (y - bottom)
-    positions.push(x, y, -beam, x, flared, -chine, x, bottom, -chine * stripe, x, bottom, chine * stripe, x, flared, chine, x, y, beam)
-    for (let j = 0; j < count; j++) {
-      const current = start + j, next = start + (j + 1) % count
-      if (start) indices.push(current - count, current, next, next, next - count, current - count)
-      if (j > 0 && j < count - 1 && start === (h.stations.length - 1) * count) indices.push(start, current, next)
-    }
-  }
-  m.surface('Clinker hull', positions, indices, f.brick, root)
+  plankHull(m, root, h.stations, f.brick)
   m.box(0, h.lip, 0, ...h.rail, f.linen, root)
   m.box(h.cabinX, h.cabinY, 0, ...h.cabin, f.linen, root)
   m.box(h.cabinX, h.roofY, 0, ...h.moulding, f.moss, root)
@@ -169,7 +156,7 @@ export function boatLoft(m: MeshFactory) {
     face.rotation.z = r.dial
     const flag = m.box(sign * (h.flagX - h.offset), h.flagY, 0, ...h.flag, f.linen, hull)
     const stripe = m.box(sign * (h.flagX - h.stripeOffset), h.flagY, 0, ...h.stripe, f.bronze, hull)
-    const tip = m.sphere(0, 0, 0, r.coil, r.coil, r.coil, f.bronze, root)
+    const tip = m.sphere(0, 0, 0, r.coil, r.coil, r.coil, m.paint(f.bronze, true), root)
     const overhead = new Vector3(x, r.top, line.z)
     const cleat = new Vector3(x, line.h, line.z)
     const end = new Vector3()

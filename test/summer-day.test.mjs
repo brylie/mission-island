@@ -32,6 +32,21 @@ test('fresh normal hosts use long days, legacy worlds and test runs retain the q
   assert.equal(createGame({ save }).tick().dayMinutes, quickDay)
 })
 
+test('both footboards can be used from the front path without threading the side gap', (t) => {
+  const ends = berths.map(({ x, z }, id) => player(id, { x, z: z - 1.67 }))
+  const h = setup(t, { players: ends, arrange(save) {
+    save.islandTime = secondsAtIslandHour(19)
+  } })
+  const a = h.join(tokens[0]), b = h.join(tokens[1])
+  for (const c of [a, b]) {
+    assert.equal(defaultInteraction(c.state, c.player)?.action, 'sleep')
+    c.request('interact')
+  }
+  h.advance()
+  assert.equal(a.state.islandTime, daySeconds)
+  assert.equal(b.state.islandTime, daySeconds)
+})
+
 test('in a summer day both players agree to rest, can cancel, or can wait out the evening on their own', (t) => {
   const h = setup(t, { players: beds(), arrange(save) {
     save.islandTime = daySeconds / 4

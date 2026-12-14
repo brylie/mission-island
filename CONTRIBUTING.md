@@ -49,6 +49,7 @@ To show a code agent what you see, put the reticle on it and press **M** (the **
 | `village-favors` | At 09:30 after the starter shift, the crew stands beside Bram at the depot. Each crewmate carries two fish and two carrots for Ines's and Mara's favors. |
 | `household-evening` | At 18:30, one crewmate stands at Mara's porch with two carrots and the other stands outside Wren's cottage. Watch both residents go indoors, then compare the windows at bedtime and before departure. |
 | `pearl`, `starlight`, `rose` | Lantern Water at 20:03. Compare the same pier under a pearl full moon, a dark sky and the Rose Moon with the hour-long clock. Press **V** to look for bats. |
+| `shipyard` | The day after a sailcloth crossing. Talk to Kit and check both prints with the chests open. Try the brass stamp at Hall • Post. |
 | `schoolyard` | By the basketball on the community court. E to pick it up, hold left click about halfway facing the hoop, release. Tap for a pass. Try Go to for the other three pitches. |
 | `loft` | Next morning at the shared home. Approach the middle of the Weather Boat, then use both lines to help the passenger down. |
 | `juniper` | At 10:00 after the starter shift, meet Tove outside the library. One or two players can accept her clue, walk south to the middle umbrella, record the fish and return to unlock a shared mask. |

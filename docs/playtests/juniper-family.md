@@ -62,3 +62,23 @@ Walk up the path between the two homes and look left for a hanging boat between 
 In two local Chromium contexts on High the crew walked up from their own chests, took opposite ends, swapped after the first catch, raised the boat, lit the five windows and changed the bow flag. An earlier approach put a tree and a roof between the camera and the last catch. Moving the shelter farther up the path and composing the view while the rope is in hand kept both players visible. On the second run Blue averaged 54.5 fps across 60 browser frames. Moving the mouse gives free look back. Host tests separately covered a disconnected player, a solo catch, restoring a save and a night in the two berths.
 
 For the return trip, choose **The Weather Boat · A little passenger** (`loft`) in the live menu. Walk to the middle between the lines, then press **E**. Try giving directions to a partner who can see the other bead better. Walk to the quilt together. On the local high quality run the players walked up independently, took opposite ends, reached three catches with both hands recorded and found the passenger resting on the amber bed. Blue's client averaged 55.5 frames per second over 60 animation frames at 1250 by 810 with both browsers running. This was scripted input on one machine. It doesn't establish how quickly a new family will read the cues.
+
+### A shared lead from home
+
+For a fresh campaign use a different local port with no playtest mode. This rehearsal keeps progress only until the host stops.
+
+```sh
+MISSION_ISLAND_DAY_MINUTES=15 MISSION_ISLAND_SAVE=off ./node_modules/.bin/vite --host 127.0.0.1 --port 5325 --strictPort
+```
+
+Open two browser profiles for a pair. The ordinary summer day lasts an hour. This rehearsal uses a quarter hour so the crew can try returning tomorrow. Ask one player to read the note at the cottages and the other to find the writer. Try asking about the little boat. Can the navigator guide the driver, without looking up a route? Follow the water. Give the other player a chance to suggest how to help. Go back to hear what the neighbour remembers.
+
+Afterwards, what did your friend notice or do that changed the ending? Is there something you want to show them tomorrow?
+
+**Scripted comparison.** Two Chromium contexts at 1250 × 810 took tools from the two cottages, walked through the depot and heard the story on the fishing dock. The second player took the lead there. Each chose a personal reminder. Both got into the yellow flatbed on **F**. A driver steered with **WASD** and braked with **Space** using the road centreline as a reference. The 640 m from the depot to Alder Ford took about 78 seconds with both seats occupied. This checks inputs, junctions and reachability. It cannot tell us whether the directions alone work for a family.
+
+The first player brought fallen wood and launched from the far bank. The second found the hull, waited by the dock and caught it under way with **E**. Both could read the account of the repair and catch in the crew guide. A separate host run tried a sail, driving a swimmer across the course, waiting for the hull, disconnecting, saving and returning. The letter can wait while the crew go elsewhere.
+
+On a second scripted route in rain the deck player caught the moving boat, used the ordinary **Options** return to the cottage, walked down to Mara, then went with the other player to the loft. Both rested to evening, then through the night. One found Kit at the blue porch before the workshop opened. Both received the same nine-coin balance. The east walk and Cottage Row were visited by different players before the final stamp at the hall. The new balance was 15 coins. A second press there started a conversation with Tove. The host retained one completed round. At the hall the client averaged 58.5 fps across 60 browser frames. These runs used the home return for the westbound crew’s trip back from the pool. They did not measure the return drive.
+
+For a short replay, start the **Penny Post · A print for the crew** checkpoint (`shipyard`). This crew mended a sail. Speak to Kit, then try **Options → Respawn at home** and open the chest. Is the picture still readable below the window? After you file the special round, Kit can recall the drawing on the back of the ticket through **Ask about Penny**. Ordinary topics now come first.

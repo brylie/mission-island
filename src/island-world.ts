@@ -11,7 +11,8 @@ import { shellRockCap, tidePoolDressing } from './assets/geometry/tide-pool-dres
 import { starterDecorationOffsets } from './worlds/starter/layout/sites'
 import { fernfallSpray, mirrorPoolMist } from './assets/recipes/starter-phenomena'
 import { createBuoy, createDock, createHarborBoat } from './assets/waterfront'
-import { createClothingCounter, createHomeChest, createRock, createUmbrella, createWardrobe, umbrellaColors } from './assets/props'
+import { loftWalk, seaLocker, porch } from './assets/cottage-threshold'
+import { createClothingCounter, createHomeChest, createRock, createUmbrella, umbrellaColors } from './assets/props'
 import { createHouse } from './assets/buildings'
 import { createGardenGate } from './gate-scene'
 import { createResidentFigures } from './resident-scene'
@@ -93,16 +94,18 @@ function createRoads(meshes: MeshFactory) {
   })
 }
 
+const breakfast = 5
+const shuttersOpen = 8
 const supper = 17
 const lastLight = 21
 const lampGroups = 3
 const stagger = 0.62
-function evening(houses: { schedule?: unknown, house: ReturnType<typeof createHouse> }[], hour: number) {
+function evening(houses: { own: boolean, schedule?: unknown, house: ReturnType<typeof createHouse> }[], hour: number) {
   for (const [index, { schedule, house }] of houses.entries()) {
     house.clock?.(hour)
     if (schedule) continue
-    const delay = index % lampGroups * stagger
-    house.showWindows(hour >= supper + delay && hour < lastLight + delay)
+    const delay = houses[index].own ? 0 : index % lampGroups * stagger
+    house.showWindows((hour >= supper + delay && hour < lastLight + delay) || (hour >= breakfast + delay && hour < shuttersOpen + delay))
   }
 }
 
@@ -118,6 +121,7 @@ const reducedMist = { ...shaderPresets.dawnSilver, reduced: true }
 const unlitMist = { mistDensity: 1, scattering: 0 }
 
 type Environment = {
+  letter?: import('./assets/juniper-life').LetterPreview
   playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[]
   grips?: readonly import('@babylonjs/core/Meshes/transformNode').TransformNode[]
   observeAnimals?: (animals: Pick<Snapshot, 'forest' | 'frogs'>) => void
@@ -146,7 +150,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     const schedule = starterResidents.find((resident) => resident.schedule.household.building === building)?.schedule
     const house = createHouse(meshes, building, schedule?.household)
     meshes.batchModel(house.root)
-    return [{ schedule, house }]
+    return [{ schedule, house, own: crewHomes.some((home) => home.building === building) }]
   })
   if (!substitutions.replaceFireWatch) fireWatches.forEach((tower) => {
     createFireWatch(meshes, fireWatchBaseHeight(tower), tower)
@@ -156,7 +160,11 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     for (const { schedule, house } of households) if (schedule) house.showWindows(residentAt(schedule, state).windowLit)
   }
   const homeChests = crewHomes.map(({ chest }, i) => createHomeChest(meshes, chest, playerColors[i]))
-  crewHomes.forEach(({ wardrobe }, i) => void createWardrobe(meshes, { ...wardrobe, z: wardrobe.z + wardrobeZ }, groundHeight(wardrobe), playerColors[i]))
+  loftWalk(meshes)
+  const porches = crewHomes.map(({ wardrobe }, i) => {
+    const locker = seaLocker(meshes, { ...wardrobe, z: wardrobe.z + wardrobeZ }, groundHeight(wardrobe), playerColors[i])
+    return porch(meshes, homeChests[i].root, locker, i)
+  })
   createClothingCounter(meshes, { ...clothingCounter, z: clothingCounter.z + clothingCounterZ }, groundHeight(clothingCounter))
   const showFarm = createFarm(meshes, substitutions.replaceFarm ? [] : undefined)
   showFarm([])
@@ -238,12 +246,13 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   meshes.finishScenery()
   const shore = { ...shoreDefaults }
   const calm = { gust: 0, grassDistance: 0, patchContrast: 0 }
-  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, play, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, actors }: Environment = {}) {
+  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, play, letter, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, actors }: Environment = {}) {
     northernScenery.update(frame.camera, close)
     highwoodForest.update(frame.camera, close)
     const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
     evening(households, frame.weather.hour)
-    life(frame, light, actors?.snapshot, grips, playersAtMill, play)
+    for (const lightPorch of porches) lightPorch(frame.camera, frame.weather.hour)
+    life(frame, light, actors?.snapshot, grips, playersAtMill, play, letter)
     const forest = visitors(frame, light, quality, actors?.snapshot, woodland)
     const frogs = gardens(frame, light, actors?.snapshot)
     observeAnimals?.({ forest, frogs })

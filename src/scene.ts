@@ -1,3 +1,4 @@
+import { swingLids } from './assets/cottage-threshold'
 import { tendingLine } from './loft-camera'
 import { groundWalkers } from './assets/contact-shade'
 import { createGraphicsQuality } from './graphics-quality'
@@ -9,7 +10,7 @@ import { Scene } from '@babylonjs/core/scene'
 import { islandNight } from './lantern-moon'
 import { createAtmosphere, sceneWeather } from './island-atmosphere'
 import { markLinks } from './playtest-mark-record'
-import { inSkiff } from './actions'
+import { inSkiff, sharingRide } from './actions'
 import { createFarmOrderView } from './farm-order-view'
 import { market } from './farm'
 import { createExtinguisherSpray } from './extinguisher-spray'
@@ -159,6 +160,8 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const actionFx = createStarterActionEffects(scene, { boat, crew, farmTools, paddles: skiffGear.map(({ gear }) => gear), ferns })
 
   const tags = createTags(markers)
+  const portraitFor = (id: string | false) => residents.labels.find((label) => label.id === id)?.root
+  let portrait: ReturnType<typeof portraitFor>
   const labels = createPlaceLabels(markers, residents.labels)
   const binocularView = createBinocularView(meshes, markers)
   const locate = (element: HTMLElement, viewport: Viewport, x: number, y: number, z: number) => placeTag(scene, element, viewport, x, y, z)
@@ -175,10 +178,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     garden.update(state, factor)
     showMaterialsWork(state)
     ferry.update(state)
-    for (const [i, { hinge }] of homeChests.entries()) {
-      const withdrawn = state.players.find((player) => player.id === i)?.inventory.length
-      hinge.rotation.x += ((withdrawn ? rendering.withdrawnHingeAngle : 0) - hinge.rotation.x) * factor
-    }
+    swingLids(homeChests, state, factor)
     const pose = state.truck
     const snap = !truck.isEnabled() || Math.hypot(truck.position.x - pose.x, truck.position.z - pose.z) > rendering.truckSnapDistance
     const blend = snap ? 1 : factor
@@ -225,17 +225,18 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   }
 
   function updateCrewTags(close: boolean, viewport: Viewport) {
+    const seated = last?.players.find((player) => player.id === viewer)
     for (const [id, tag] of tags.entries()) {
       const actor = last?.players.find((player) => player.id === id)
-      const visible = actor?.connected && (!close || id !== viewer)
+      const together = sharingRide(actor, seated)
+      const visible = actor?.connected && (!close || (id !== viewer && !together))
       tag.hidden = !visible
       if (!visible) continue
       tag.textContent = actor.name || `Crew ${id + 1}`
       const boating = inSkiff(actor.seat)
       const position = boating || !actor.seat ? crew[id].root.position : (actor.vehicle ? learnerFleet.node(actor.vehicle) : truck).position
       const seatedHeight = actor.vehicle ? learnerFleet.labelHeight(actor.vehicle) : rendering.truckLabelHeight
-      const spread = !close && actor.seat && last?.players.every((player) => player.seat
-        && inSkiff(player.seat) === boating && player.vehicle === actor.vehicle)
+      const spread = !close && last?.players.some((player) => player.id !== actor.id && sharingRide(player, actor))
         ? (id - rendering.skiffSeatMidpoint) * rendering.skiffLabelSpread
         : 0
       locate(tag, viewport, position.x + spread, position.y + (boating ? rendering.skiffLabelHeight : actor.seat ? seatedHeight : rendering.standingLabelHeight), position.z)
@@ -321,7 +322,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const ride = local?.vehicle ? learnerFleet.node(local.vehicle) : truck
     const subject = follow && local ? (inSkiff(local.seat) ? boat : local.seat ? ride : crew[local.id].root) : undefined
     const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight())
-    const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local), tendingLine(last, viewer))
+    const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local), tendingLine(last, viewer), portrait, truck)
     const field = review?.view(time)
     const camera = binocularView.frame({ local, subject, review: field }, binoculars) ?? field?.camera ?? pinned(normalCamera)
     const close = Boolean(field || subject)
@@ -344,6 +345,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       viewer = id
       follow = trackPlayer
     },
+    frameSpeaker(id: string | false) { portrait = portraitFor(id) },
     playtestLink: () => markLinks(location.href, islandCamera.inspectionCamera(), last?.weather, ambientTime).workbench,
     isReviewing: () => review?.active() ?? false,
     mark: () => markView.read(viewer, islandCamera.inspectionCamera(), ambientTime),

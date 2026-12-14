@@ -1,3 +1,5 @@
+import { rounds } from './worlds/starter/residents/rounds'
+import { pennyGuide } from './penny-story'
 import { postGuide } from './island-post'
 import { crateDriverXp, haulerUnlockXp } from './ore-contracts'
 import { careerProgressText } from './learner-vehicles'
@@ -48,7 +50,15 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
   function showFavors(state: Snapshot, player: Player) {
     const entries = favorGuides(starterResidents, state, player)
     const post = postGuide(state)
+    const life = state.greenLife
+    if (life?.post?.stamped && life.verse === undefined) entries.push({
+      title: 'The other side of Penny',
+      detail: rounds.shipyard.replies[0],
+      next: rounds.shipyard.replies[1],
+    })
     if (post) entries.unshift(post)
+    const letter = pennyGuide(state)
+    if (letter) entries.unshift(letter)
     const key = JSON.stringify(entries)
     if (key === shownFavors) return
     shownFavors = key
@@ -110,6 +120,10 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
       if (!speaking) showLead(!dismissed)
       dialog.showModal()
       update(state, player)
+      // The guide can outgrow a small screen. Reopen at the current lead,
+      // never at a previous scroll position beside the Close button.
+      if (!speaking) title.focus({ preventScroll: true })
+      dialog.scrollTop = 0
     },
   }
 }

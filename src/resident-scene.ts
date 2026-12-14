@@ -11,6 +11,7 @@ import { walkingHeight } from './terrain'
 const radiusToDiameter = 2
 const residentWalkCyclesPerSecond = 1.8
 const residentStride = 0.65
+const attention = 2.65
 
 // One crew rig per resident, dressed from the appearance trait and moved by the shared schedule.
 // Rig ids follow the crew's, so each resident keeps a stable base palette.
@@ -27,13 +28,24 @@ export function createResidentFigures(meshes: MeshFactory, registry: readonly Re
     return { resident, rig, cycle: 0, bays }
   })
   return {
-    labels: figures.map(({ resident, rig }) => ({ root: rig.root, title: `${resident.identity.name} · ${resident.identity.role}` })),
-    update(state: Pick<Snapshot, 'islandTime' | 'gateRepair' | 'residents'>, factor: number, delta: number, time: number) {
+    labels: figures.map(({ resident, rig }) => ({ root: rig.root, id: resident.id, title: `${resident.identity.name} · ${resident.identity.role}` })),
+    update(state: Pick<Snapshot, 'islandTime' | 'gateRepair' | 'residents' | 'players'>, factor: number, delta: number, time: number) {
       for (const figure of figures) {
         const active = activeFavor(figure.resident, state)?.id
         for (const { favor, marker } of figure.bays) marker.setEnabled(active === favor)
         const spot = residentAt(figure.resident.schedule, state)
-        moveTo(figure.rig.root, spot, walkingHeight(spot), factor)
+        let near = attention, heading = spot.heading
+        if (!spot.walking && !spot.indoors) {
+          for (const player of state.players) {
+            if (!player.connected || player.seat || player.sleeping) continue
+            const gap = Math.hypot(player.x - spot.x, player.z - spot.z)
+            if (gap < near) {
+              heading = Math.atan2(player.x - spot.x, player.z - spot.z)
+              near = gap
+            }
+          }
+        }
+        moveTo(figure.rig.root, { x: spot.x, z: spot.z, heading }, walkingHeight(spot), factor)
         figure.rig.root.setEnabled(!spot.indoors)
         if (spot.walking) figure.cycle += delta * residentWalkCyclesPerSecond
         poseCrew(figure.rig, figure.cycle, spot.walking ? residentStride : 0, false, undefined, 0, factor)

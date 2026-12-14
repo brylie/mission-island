@@ -22,7 +22,7 @@ export function createReticleFocus(markers: HTMLElement, reticle: HTMLElement | 
     focus: () => focus,
     update(state: Snapshot, player: Player | undefined, ray: AimRay | undefined) {
       focus = player ? aimedInteraction(interactions(state, player).filter((option) => onFootOption(player, option)), ray, focus) : undefined
-      tip.hidden = !focus
+      tip.hidden = !focus || focus.action === 'chest'
       reticle?.toggleAttribute('data-on-target', Boolean(focus))
       if (focus) {
         name.textContent = focus.name

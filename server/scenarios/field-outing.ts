@@ -1,3 +1,6 @@
+import { firstPassage } from '../../src/residents/penny-favors.ts'
+import { keepFavor } from '../../src/residents/trust.ts'
+import { kit } from '../../src/worlds/starter/residents/kit.ts'
 import { pitches } from '../../src/playgrounds.ts'
 import { lanternWater as pond } from '../../src/assets/geometry/lantern-site.ts'
 import { cleats } from '../../src/boat-loft.ts'
@@ -41,6 +44,31 @@ export const juniperScenario: Scenario = {
   placePlayer(player) {
     const { work } = tove.schedule
     standAt(player, { x: work.x + (player.id === 0 ? firstCrewLateralM : secondCrewLateralM), z: work.z - librarySetback })
+  },
+}
+
+const workshopApproach = 1.42
+export const shipyard: Scenario = {
+  id: 'shipyard',
+  title: 'Penny Post · A print for the crew',
+  island: 'Juniper Island',
+  prepareWorld(state) {
+    state.islandTime = daySeconds + readingHour
+    const life = state.greenLife ??= firstGreen()
+    life.penny = {
+      runs: 1,
+      asked: 0,
+      found: 1,
+      loan: 0,
+      repair: { by: 1, kind: 'sail', at: fieldOutingSeconds },
+      first: { launched: 1, met: 0, afloat: true, arrived: readingHour },
+      reply: readingHour,
+    }
+    keepFavor(state, mara, firstPassage)
+  },
+  placePlayer(player) {
+    const { work } = kit.schedule
+    standAt(player, { x: work.x + (player.id === 0 ? firstCrewLateralM : secondCrewLateralM), z: work.z - workshopApproach })
   },
 }
 

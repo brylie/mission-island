@@ -1,3 +1,4 @@
+import { letterExchange, type Exchange } from './letter-exchange'
 import { interactions, type InteractionChoice } from './interaction-options'
 import { interactionChoice } from './interactions/definition'
 import type { Player, Snapshot } from './protocol'
@@ -21,6 +22,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
   const remark = dialog.querySelector<HTMLElement>('#resident-remark')!
   const advice = dialog.querySelector<HTMLElement>('#resident-advice')!
   const favor = dialog.querySelector<HTMLElement>('#resident-favor')!
+  const clues = dialog.querySelector<HTMLDetailsElement>('#resident-clues')!
   const fieldNotes = dialog.querySelector<HTMLElement>('#resident-field-notes')!
   const buttons: Record<Choice, HTMLButtonElement> = {
     'accept-favor': dialog.querySelector('#resident-accept')!,
@@ -30,6 +32,40 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
   const talks = new Map<string, { count: number, last?: string }>()
   const choices = new Map<Choice, InteractionChoice>()
   let speaker = -1
+  const topics = dialog.querySelector<HTMLElement>('#letter-buttons')!
+  const more = dialog.querySelector<HTMLButtonElement>('#letter-more')!
+  const help = dialog.querySelector<HTMLButtonElement>('#letter-help')!
+  const change = dialog.querySelector<HTMLButtonElement>('#letter-switch')!
+  let page = 0, visiting = true, aside = ''
+  let chain: Exchange[] = []
+  let current: { state: Snapshot, player: Player } | undefined
+  function select(index: number, letter: boolean) {
+    visiting = letter
+    page = index
+    clues.open = false
+    if (current) present(current.state, current.player)
+    if (more.hidden) (help.hidden ? change : help).focus()
+  }
+  more.addEventListener('click', () => select(page + 1, true))
+  change.addEventListener('click', () => select(0, !visiting))
+
+  function letterTurn(id: string, state: Snapshot) {
+    const next = letterExchange(id, state)
+    if (chain[0]?.line !== next[0]?.line) page = 0
+    chain = next
+    topics.hidden = !chain.length
+    const turn = visiting && chain[page]
+    const question = turn && turn.question
+    more.hidden = !question
+    help.hidden = !turn || Boolean(question) || Boolean(state.greenLife?.penny?.first)
+    if (question && more.textContent !== question) more.textContent = question
+    const caption = turn ? 'Something else…' : 'Ask about Penny'
+    if (change.textContent !== caption) change.textContent = caption
+    advice.hidden = Boolean(turn)
+    remark.hidden = Boolean(turn) || !aside
+    if (turn && greeting.textContent !== turn.line) greeting.textContent = turn.line
+    return Boolean(turn)
+  }
 
   // Every choice goes back through the host, which checks the resident is still in reach and still waiting.
   for (const [action, button] of Object.entries(buttons) as [Choice, HTMLButtonElement][]) {
@@ -40,19 +76,59 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     })
   }
 
+  function present(state: Snapshot, player: Player) {
+    current = { state, player }
+    const resident = starterResidents[speaker]
+    if (!resident) return
+    if (letterTurn(resident.id, state)) {
+      choices.clear()
+      favor.hidden = clues.hidden = true
+      for (const button of Object.values(buttons)) button.hidden = true
+      return
+    }
+    const lines = conversationLines(resident, state)
+    if (greeting.textContent !== lines[0]) greeting.textContent = lines[0]
+    if (advice.textContent !== lines[1]) advice.textContent = lines[1]
+    const asking = favorLine(resident, state) ?? ''
+    if (favor.textContent !== asking) favor.textContent = asking
+    favor.hidden = !asking
+    // Field clues a resident passes on, such as Mara's tide-pool outing, follow the shared journal too.
+    const notes = resident.conversation.fieldNotes?.(state) ?? []
+    clues.hidden = notes.length === 0
+    if (notes.join('\n') !== [...fieldNotes.children].map(({ textContent }) => textContent).join('\n')) {
+      fieldNotes.replaceChildren(...notes.map((line) => Object.assign(document.createElement('p'), { textContent: line })))
+    }
+    const open = interactions(state, player).filter((option) => option.subject === speaker)
+    choices.clear()
+    for (const [action, button] of Object.entries(buttons) as [Choice, HTMLButtonElement][]) {
+      const option = open.find((entry) => entry.action === action)
+      if (option) choices.set(action, interactionChoice(option))
+      button.hidden = !option
+      if (button.textContent !== (option?.label ?? '')) button.textContent = option?.label ?? ''
+    }
+  }
+
   return {
     // A notice board read in the same dialog: plain lines, nobody to answer and nothing to choose.
     board(lines: readonly string[]) {
       speaker = -1
+      current = undefined
+      topics.hidden = true
+      advice.hidden = false
       choices.clear()
       greeting.textContent = lines[0] ?? ''
       advice.textContent = lines.slice(1).join('\n')
       for (const element of [remark, favor, ...Object.values(buttons)]) element.hidden = true
+      clues.hidden = true
       fieldNotes.replaceChildren()
       return true
     },
     // Fills the conversation and returns the title, or undefined when the id is not a resident.
     show(state: Snapshot, player: Player, id: string) {
+      clues.open = false
+      visiting = !state.greenLife?.post?.stamped
+      page = 0
+      chain = []
       speaker = starterResidents.findIndex((resident) => resident.id === id)
       const resident = starterResidents[speaker]
       if (!resident) return undefined
@@ -61,7 +137,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
       const said = chooseRemark(resident, islandRemarks, remarkContext(resident, state, player), seed, memory.last)
       talks.set(id, { count: memory.count + 1, last: said?.template })
       remark.textContent = said ? `“${said.text}”` : ''
-      remark.hidden = !said
+      aside = remark.textContent
       this.refresh(state, player)
       return `${resident.identity.name} · ${resident.identity.role}`
     },
@@ -74,25 +150,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
         this.board([residentAwayMessage(resident)])
         return
       }
-      const lines = conversationLines(resident, state)
-      if (greeting.textContent !== lines[0]) greeting.textContent = lines[0]
-      if (advice.textContent !== lines[1]) advice.textContent = lines[1]
-      const asking = favorLine(resident, state) ?? ''
-      if (favor.textContent !== asking) favor.textContent = asking
-      favor.hidden = !asking
-      // Field clues a resident passes on, such as Mara's tide-pool outing, follow the shared journal too.
-      const notes = resident.conversation.fieldNotes?.(state) ?? []
-      if (notes.join('\n') !== [...fieldNotes.children].map(({ textContent }) => textContent).join('\n')) {
-        fieldNotes.replaceChildren(...notes.map((line) => Object.assign(document.createElement('p'), { textContent: line })))
-      }
-      const open = interactions(state, player).filter((option) => option.subject === speaker)
-      choices.clear()
-      for (const [action, button] of Object.entries(buttons) as [Choice, HTMLButtonElement][]) {
-        const option = open.find((entry) => entry.action === action)
-        if (option) choices.set(action, interactionChoice(option))
-        button.hidden = !option
-        if (button.textContent !== (option?.label ?? '')) button.textContent = option?.label ?? ''
-      }
+      present(state, player)
     },
   }
 }

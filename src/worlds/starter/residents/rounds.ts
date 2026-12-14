@@ -10,6 +10,12 @@ export interface PostRound {
 // Text and destinations are authored independently of the interaction, save and
 // rendering systems. Keep IDs stable for a round left open over several dawns.
 export const rounds = {
+  shipyard: {
+    title: 'The other side of Penny',
+    letter: 'Kit printed the little boat on fifty tickets for a ferry that hasn’t sailed yet. The keeper saved the very first one.',
+    stops: ['keeper', 'weaver'],
+    replies: ['A second drawing on the back! A brass star among the trees.', '“West of the last road, beyond a deer meadow. Mother marked the stone there.”'],
+  },
   weather: {
     title: 'The weather book',
     letter: 'A rain diary went back to school with the last page missing. The keeper has the readings.',

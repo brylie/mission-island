@@ -432,6 +432,16 @@ kbd {
 .crew-guide-dialog .resident-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .crew-guide-dialog .resident-choices button { margin: 0; }
 .crew-guide-dialog #resident-favor { color: var(--ink); font-weight: 600; }
+#crew-guide-dialog:has(#resident-conversation:not([hidden]))::backdrop { background: linear-gradient(90deg, transparent 30%, #10292961 95%); }
+body:has(#crew-guide-dialog[open] #resident-conversation:not([hidden])) :is(#prompt, .mission) { visibility: hidden; }
+#letter-buttons:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 15px 0; }
+#letter-buttons button { margin: 0; }
+#letter-switch { background: #e8d9b4; color: #28473d; }
+#resident-clues { margin-top: 12px; }
+#resident-clues summary { cursor: pointer; font-size: 13px; font-weight: 650; color: #295445; }
+#resident-line { font-size: 15px; color: var(--ink); }
+#resident-remark { font-style: italic; }
+.crew-guide-dialog #guide-favors:empty + section { border: 0; margin-top: 0; padding-top: 0; }
 #resident-field-notes:not(:empty) { margin-top: 12px; padding-top: 11px; border-top: 1px solid #dbcfaf; }
 
 .job-board-dialog { width: min(560px, calc(100% - 28px)); max-height: calc(100% - 30px); }

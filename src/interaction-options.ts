@@ -1,3 +1,4 @@
+import { mailOptions, postalActions } from './penny-post.ts'
 import { carriedPiece, sportsActions, sportsOptions } from './recreation.ts'
 import { lineInHand, rigActions, rigInteractions } from './boat-loft.ts'
 import { postInteractions, posting } from './island-post.ts'
@@ -25,6 +26,7 @@ const actionPolicies = mergeDisjoint(
   sportsActions,
   rigActions,
   greenActions,
+  postalActions,
   posting,
   gateActions,
   swellActions,
@@ -62,7 +64,7 @@ export function rechecksInHandler(action: InteractionAction) {
 export function interactions(state: Snapshot, player: Player): Interaction[] {
   if (player.sleeping || player.seat) return []
   // Rescue gear keeps priority over a borrowed mask.
-  if (player.swimming) return heldItem(state, player) ? [] : [...floatingPickupOptions(state, player), ...journalInteractions(state, player)]
+  if (player.swimming) return heldItem(state, player) ? [] : [...floatingPickupOptions(state, player), ...mailOptions(state, player), ...journalInteractions(state, player)]
   const held = heldItem(state, player)
   const farm = farmInteractions(state.farmWork, player, Boolean(held))
   if (state.farmWork.barrow?.handler === player.id) return farm
@@ -94,6 +96,7 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     ...residents.talk,
     ...rig,
     ...greenInteractions(state, player),
+    ...(held ? [] : mailOptions(state, player)),
     ...postInteractions(state, player),
     ...residents.accept,
     ...play,

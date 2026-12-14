@@ -1,3 +1,4 @@
+import { chestWear } from './cottage-threshold'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { isRescueGear, type ItemKind } from '../rescue-gear'
 import { createRescueGear } from './rescue-gear'
@@ -9,7 +10,7 @@ import type { TreeTemplateOptions } from './trees/tree-catalog'
 import { plantTemplateOptions } from '../worlds/starter/highwood-planting'
 import type { Point } from '../world'
 import { beachUmbrellaGeometry } from './geometry/site-props'
-import { clothingCounterModel, homeChestModel, wardrobeModel } from './geometry/starter-furniture'
+import { clothingCounterModel, homeChestModel } from './geometry/starter-furniture'
 import { islandRockGeometry } from './geometry/starter-scenery'
 import { cargoCrateModel, extinguisherModel, loanToolboxModel } from './geometry/supply-props'
 
@@ -18,7 +19,8 @@ const sides = [-1, 1] as const
 
 export const umbrellaColors = beachUmbrellaGeometry.canopy.colors
 
-export function createHomeChest({ scene, box, paintSurface }: MeshFactory, point: Point, color: string) {
+export function createHomeChest(m: MeshFactory, point: Point, color: string) {
+  const { scene, box, paintSurface } = m
   const root = new TransformNode('Home chest', scene)
   root.position.set(point.x, 0, point.z)
   const { dimensions: { width, depth, height }, body, lining, lid, latch } = homeChestModel
@@ -31,21 +33,7 @@ export function createHomeChest({ scene, box, paintSurface }: MeshFactory, point
   hinge.position.set(0, boxHeight + lid.hingeRise, depth * half)
   box(0, lid.centerY, -depth * half, width, lid.height, depth, wood, hinge)
   box(0, latch.y, -depth - latch.forwardOfLid, ...latch.size, latch.color, hinge)
-  return { root, hinge }
-}
-
-export function createWardrobe({ box, paintSurface }: MeshFactory, { x, z }: Point, y: number, color: string) {
-  const { body, cornice, door, panel, pull } = wardrobeModel
-  const wood = paintSurface('wood', wardrobeModel.wood)
-  const doors = wardrobeModel.doorWood
-  box(x, y + body.y, z, ...body.size, wood)
-  box(x, y + cornice.y, z, ...cornice.size, wood)
-  for (const side of sides) {
-    const doorX = x + side * door.x
-    box(doorX, y + door.y, z + door.z, ...door.size, doors)
-    box(doorX, y + panel.y, z + panel.z, ...panel.size, color)
-    box(x + side * pull.x, y + pull.y, z + pull.z, ...pull.size, pull.color)
-  }
+  return { root, hinge, note: chestWear(m, root, hinge) }
 }
 
 export function createClothingCounter({ box, paintSurface }: MeshFactory, { x, z }: Point, y: number) {

@@ -39,6 +39,7 @@ export interface Room {
 }
 
 export interface GreenLife {
+  penny?: import('./penny-post.ts').PennyPost
   lantern?: import('./boat-loft.ts').Lantern
   rooms: Room[]
   repairs: number[]

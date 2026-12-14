@@ -50,7 +50,7 @@ export function createLoft(state: Snapshot, notify: CrewBroadcast, checkpoint?: 
       end.owner = end.last = player.id
       end.paid = d.base
       end.strike = state.islandTime
-      member.notify?.({ type: 'green-news', text: lantern.passenger === 'aboard' ? 'Match the beads to the diamonds. Closer lets the boat down. E ties the line.' : 'Walk back to lift your end to the light. E ties it while you change sides.' })
+      member.notify?.({ type: 'green-news', text: lantern.passenger === 'aboard' ? 'Match the beads to the diamonds. Closer lets the boat down. E ties the line.' : 'Match the brass beads to the diamonds. E ties a line while you change sides.' })
     },
     'tie-line'(_, index) {
       tie(lines[index])

@@ -28,7 +28,7 @@ Either crewmate can bring goods during the evening visit. After the resident hea
 
 ## Talking and agreeing
 
-Aim at an outdoor resident and press **E** to talk. Either player can start the conversation. While a resident has a favor to ask, the conversation includes the request and an **Agree to help** button. Agreeing makes the favor crew-wide. Both players see a notice, and the favor appears in the crew guide and on the mission card when no crew order is on it. Walking away without agreeing carries no penalty, and the resident asks again next time. Wren's gate starts when either player talks to Wren.
+Aim at an outdoor resident and press **E** to talk. Either player can start the conversation. When Mara or Kit speaks about [Penny](ferry-green.md#penny-post), choose **Something else…** for their everyday favors. **Offer to bring carrots** and **Offer to deliver the crate** are specific versions of **Agree to help**. Following the letters can earn trust even with one of those errands still under way. Each visit uses the current shared state, so either player can hear the other person’s news. Agreeing makes the favor crew-wide. Both players see a notice, and the favor appears in the crew guide and on the mission card when no crew order is on it. Walking away without agreeing carries no penalty, and the resident asks again next time. Wren's gate starts when either player talks to Wren.
 
 A resident's prompt never takes **E** away from a service. Near the job board or the market stall, a bare **E** uses the service, and aiming at the resident talks to them.
 

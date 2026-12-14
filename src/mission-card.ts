@@ -91,10 +91,16 @@ function deliveryCard(state: Snapshot) {
   }
 }
 
-export function missionCard(state: Snapshot, id: number) {
+export function missionCard(state: Snapshot, id: number, carryPost = true) {
   const local = state.players.find((entry) => entry.id === id)
   if (local?.seat && local.vehicle) return learnerCard(state, local, local.vehicle)
   const job = activeJob(state)
+  const post = carryPost && !job && state.mission !== 'fire' && !state.events.fire && postGuide(state)
+  if (post && !state.items.some((item) => item.onBed || item.holder === id)) {
+    const value = state.greenLife!.post!.active!.collected.length
+    const max = handoffLimit
+    return { label: 'VILLAGE POST', title: post.title, detail: post.detail, progress: 'Replies', value, max, text: `${value} / ${max} replies`, instruction: post.next }
+  }
   const delivery = deliveryCard(state)
   if (delivery) return delivery
   if (state.mission === 'fire') {
@@ -139,12 +145,6 @@ function serviceCard(state: Snapshot, id: number) {
   if (local && state.gateRepair.stage !== 'sagging' && !materialsOpen(state)) {
     const favor = gateRepairGuide(state, local), value = favorProgress(state.gateRepair)
     return { label: 'NEIGHBOR FAVOR', title: favor.title, detail: favor.detail, progress: 'Repair steps', value, max: gateRepairStepCount, text: `${value} / ${gateRepairStepCount} steps`, instruction: favor.next }
-  }
-  const post = postGuide(state)
-  if (post) {
-    const value = state.greenLife!.post!.active!.collected.length
-    const max = handoffLimit
-    return { label: 'VILLAGE POST', title: post.title, detail: post.detail, progress: 'Replies', value, max, text: `${value} / ${max} replies`, instruction: post.next }
   }
   const asked = local && residentFavorCard(state, local)
   if (asked) return asked
