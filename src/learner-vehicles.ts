@@ -6,7 +6,7 @@ import { distance, offset, type Point, type Pose } from './world.ts'
 import { learnerVehicleLayout } from './worlds/starter/layout/places.ts'
 import { rescueTourIntro, rescueTourStops, type PracticeStop } from './rescue-tour.ts'
 
-// Starter Island learner vehicles. The flatbed teaches hauling; these teach the
+// Juniper Island learner vehicles. The flatbed teaches hauling; these teach the
 // first driving of the emergency and farm careers. Each vehicle's practice tour
 // visits its stops once each, in order, and pays the driver career XP at each one
 // toward Saltwind vehicles. A finished tour waits until the crew starts it again.

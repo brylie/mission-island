@@ -685,3 +685,10 @@ body.dev-capture #playfield > :not(#island),
 body.dev-capture .debug-overlay-panel {
   display: none;
 }
+
+.snorkel .binoculars-field {
+  background: radial-gradient(ellipse at center, #148a940b 20%, #07657244 65%, #103737ee 83%);
+  mask: none;
+  border-radius: 12%;
+}
+.snorkel .binoculars-help, .snorkel .binoculars-reticle { display: none; }

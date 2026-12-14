@@ -3713,3 +3713,16 @@
     - claim: "Small rodents open a hazelnut by nibbling a neat round hole in the shell."
       quote: "Small rodents all open hazel nuts by nibbling a relatively neat round hole in the shell."
       used-in: field-guide/highwood-animals.md#bank-vole
+
+- id: fife-pittenweem
+  title: Pittenweem Conservation Area Appraisal
+  publisher: Fife Council
+  url: https://www.fife.gov.uk/__data/assets/pdf_file/0025/297223/Pittenweem-final.pdf#page=13
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: Scotland
+  supports:
+    - claim: Pittenweem has distinct market and harbour centres linked by a lane, with houses at plot fronts.
+      quote: "The historic village had two centres ... Houses were built to the front of standard burgage plots"
+      used-in: design/juniper-island.md#frontage-and-movement

@@ -8,7 +8,7 @@ import { islandSaveFile } from '../server/save.ts'
 import { downwindHotspot, igniteFire, wildfirePay } from '../server/wildfire.ts'
 import { actionHint } from '../src/actions.ts'
 import { fireWatchGeometry } from '../src/assets/geometry/fire-watch.ts'
-import { fireFinder } from '../src/fire-watch.ts'
+import { fireFinder, fireWatches } from '../src/fire-watch.ts'
 import { fireWatchBaseHeight, walkingHeight } from '../src/terrain.ts'
 import { daySeconds, dryHoursAt } from '../src/weather.ts'
 import { windAt } from '../src/island-wind.ts'
@@ -61,12 +61,13 @@ test('smoke from a scheduled fire waits for a dry day, then reaches the whole cr
   for (const client of [a, b]) assert.ok(client.messages.some((message) => message.type === 'wildfire' && message.event === 'smoke'))
 })
 
-test('the fire finder locates the smoke and a crewmate knocks it down for pay', (t) => {
+test('a saved bearing crosses a second one and a crewmate knocks down the fire for pay', (t) => {
   let fire
   const h = setup(t, {
     players: [onDeck(), player(1)],
     arrange(save) {
       fire = burning(save)
+      fire.bearings = { windstone: 209 }
       const spot = fire.hotspots[0]
       Object.assign(save.crew[1].player, offset({ ...spot, heading: 0 }, 0, -3), { y: walkingHeight(spot) })
       Object.assign(save.world.items[stationItem('pinewoods')], { holder: 1 })
@@ -320,4 +321,24 @@ test('across many seeds, a hotspot downwind always catches before an equally clo
       assert.equal(downwindHotspot(events, fire, islandTime), fire.hotspots[2], `seed ${seed} at ${islandTime} s`)
     }
   }
+})
+
+test('one ridge cannot locate smoke twice, a second lookout crosses the shared line', (t) => {
+  const other = fireWatches.find(({ id }) => id === 'windstone')
+  const h = setup(t, {
+    players: [onDeck(), player(1, { x: other.x + 0.9, z: other.z }, { y: walkingHeight(other) })],
+    arrange: (save) => burning(save),
+  })
+  const a = h.join(tokens[0]), b = h.join(tokens[1])
+  for (let i = 0; i < 2; i++) {
+    a.request('interact')
+    h.advance()
+    assert.equal(b.state.events.fire.located, false)
+    assert.deepEqual(Object.keys(b.state.events.fire.bearings), ['cairn'])
+  }
+  b.request('interact')
+  h.advance()
+  assert.equal(a.state.events.fire.located, true)
+  assert.deepEqual(a.state.events.fire.bearings, b.state.events.fire.bearings)
+  assert.equal(Object.keys(a.state.events.fire.bearings).length, 2)
 })

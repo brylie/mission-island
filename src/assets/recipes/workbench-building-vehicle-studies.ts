@@ -1,6 +1,7 @@
 export const starterBuildingReview = {
   angle: -0.98,
-  names: ['Harbor Depot', 'Harbor workshop', 'Seabrook house', 'Seabrook brick house', 'Seabrook cottage', 'Seabrook shop', 'Seabrook teal house', 'Fire supplies', 'Forest Lookout', 'Amber crew home', 'Blue crew home'],
+  clock: [10, 0, 24, 0.05],
+  names: ['Bram’s depot', 'Mara’s house', 'Hall and post', 'Ines’s house', 'Tea room', 'Market', 'Clinic', 'School', 'Amber crew home', 'Blue crew home', 'Wren’s cottage', 'Gardener', 'Weaver', 'Boatwright', 'Baker', 'Keeper'],
 } as const
 
 export const saltwindBuildingWidth = { minimumScale: 0.85, maximumScale: 1.3, step: 0.1 } as const

@@ -58,6 +58,20 @@ export function growMound(form: MoundForm, options: TreeTemplateOptions, streams
   for (const pad of shown) emitPad(foliage, pad, detail, look, shrubGrowth.clumpJitter)
   if (options.tier === 'near') {
     growStems(form, bark, height, lean, streams)
+    if (options.species === 'heather' && flowering) {
+      // Let pink flower tips break the outline instead of painting a continuous cap.
+      for (const pad of pads) {
+        const [rx, ry, rz] = pad.radius
+        for (const sign of [-1, 1]) {
+          const base = add(pad.center, [sign * rx * half, 0, 0])
+          const tip = add(base, [rx * half * sign, ry + ry * half, rz * half])
+          addFrond(foliage, [
+            { point: base, width: rx * half },
+            { point: tip, width: shrubGrowth.stipeWidth },
+          ], normalize([1, 0, sign]), (along) => blendColor(pad.color, flowering.color, along))
+        }
+      }
+    }
     addBerries(form, options, pads, foliage, look, streams)
   }
   return { bark, foliage, collision, clumps: pads.length }

@@ -26,6 +26,9 @@ function residentTarget(resident: ResidentDefinition, state: Snapshot) {
 
 function handOver(resident: ResidentDefinition, state: Snapshot, player: Player, subject: number): InteractionOption<ResidentAction> | undefined {
   const favor = activeFavor(resident, state)
+  if (favor && 'notes' in favor.kind && favor.kind.notes.every((id) => state.journal.entries[id]?.first)) {
+    return { action: 'hand-over', subject, favor: favor.id, key: 'E', label: `Show field notes to ${resident.identity.name}`, ...residentTarget(resident, state) }
+  }
   if (!favor || !('goods' in favor.kind)) return undefined
   const { goods, quantity } = favor.kind
   if (player.goods[goods] < quantity) return undefined

@@ -65,7 +65,7 @@ export const wildfireOverlay = {
   siteRingM: 4,
 } as const
 
-export const sightlineOverlay = { seen: '#40c057', hidden: '#fa5252', sampleStepM: 1, eyeHeightM: 1.6, clearanceM: 0.3 } as const
+export const sightlineOverlay = { seen: '#40c057', hidden: '#fa5252' } as const
 
 export const animalOverlay = {
   colors: { wandering: '#ced4da', grazing: '#69db7c', seeking: '#c0eb75', fleeing: '#ffa8a8', sheltering: '#748ffc', watching: '#ffd8a8', patrolling: '#ffc078', chasing: '#e03131' },

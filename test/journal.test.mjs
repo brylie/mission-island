@@ -77,12 +77,17 @@ test('journal ids are unique and keep their saved spelling', () => {
     'sight:clover',
     'sight:lookout',
     'sight:ferry',
+    'sight:kelp',
+    'sight:reed',
+    'sight:frog',
+    'sight:frog/fleeing',
+    'sight:frog/alert',
     'biome:driftwood-edge',
     'sight:foxglove',
     'sight:limpet',
   ])
   // Interactions name a subject by its place in this list, so the order is part of the wire contract.
-  assert.deepEqual(journalSubjects.map(({ id }) => id), ['sight:school', 'sight:hare', 'sight:fox', 'sight:gull', 'sight:willow', 'sight:clover', 'sight:lookout', 'sight:ferry'])
+  assert.deepEqual(journalSubjects.map(({ id }) => id), ['sight:school', 'sight:hare', 'sight:fox', 'sight:gull', 'sight:willow', 'sight:clover', 'sight:lookout', 'sight:ferry', 'sight:kelp', 'sight:reed', 'sight:frog'])
   assert.equal(journalEntry('sight:hare/grazing').parent, 'sight:hare')
   assert.equal(journalEntry('sight:unicorn'), undefined)
 })

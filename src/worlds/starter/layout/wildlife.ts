@@ -28,11 +28,7 @@ export const driftwoodSandpipers = {
 
 export const starterOffshoreSchools = {
   bearingsRad: [-2.17, 1.19],
-  coastRelativeRadius: 1.042,
-  offshoreSwing: 0.007,
-  bearingSwingRad: 0.115,
-  patrolRadPerSecond: 0.18,
-  minimumDepthM: 0.36,
+  coastRelativeRadius: 1.06,
 } as const
 
 export const starterBatFlock = {
@@ -44,3 +40,12 @@ export const starterBatFlock = {
   count: 3,
   color: '#6f677e',
 } as const
+
+export const kelpCove = { x: 35, z: -43 }
+export const alderMarsh = {
+  reach: 45,
+  outlet: { x: -428, z: 230 },
+  reed: { x: -425.6, z: 227.3 },
+  refuges: [{ x: -424, z: 227.5 }, { x: -429.7, z: 228.9 }, { x: -422.4, z: 227.4 }],
+  seed: 782,
+}

@@ -13,6 +13,8 @@ import { northernRegions, starterDiscoveries } from './scenery'
 import { boundaryBuoys, buoyBoundaryPoint, coastBounds, coastSegments, coastalSurface, groundHeight, offshoreLimitMetres, waterLevel } from './terrain'
 import { gradedRoads } from './roads'
 import { crewHomes, ferryTerminal, harbor, lookout } from './world'
+import { fireWatches } from './fire-watch'
+import { bearingReach, radians } from './watch-bearings'
 import { fireCentre } from './wildfire'
 import { playerColors } from './assets/crew'
 
@@ -217,6 +219,15 @@ export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapsh
     ink.lineWidth = look.wildfire.ringWidth
     ink.beginPath()
     ink.arc(mx(x), mz(z), radius, 0, fullTurn)
+    ink.stroke()
+  }
+  if (state.events.fire) for (const watch of fireWatches) {
+    ring(watch.x, watch.z, look.wildfire.ring, look.wildfire.radius)
+    const degrees = state.events.fire.bearings?.[watch.id]
+    if (degrees === undefined) continue
+    ink.beginPath()
+    ink.moveTo(mx(watch.x), mz(watch.z))
+    ink.lineTo(mx(watch.x + Math.sin(radians(degrees)) * bearingReach), mz(watch.z + Math.cos(radians(degrees)) * bearingReach))
     ink.stroke()
   }
   drawShift(state, dot, ring)

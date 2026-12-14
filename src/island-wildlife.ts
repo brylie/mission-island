@@ -6,18 +6,18 @@ import { createGullFlock, createThermalGulls } from './gull-flock'
 import { starterGullPerches } from './gull-sites'
 import { createCoastalFish } from './school-fish'
 import { createSandpipers } from './sandpipers'
-import { driftwoodShallows, type DriftwoodFrame } from './simulation/driftwood-school'
-import { starterBatFlock, starterOffshoreSchools, starterUnderstorySites, starterWildflowerMeadows } from './worlds/starter/layout/wildlife'
+import { driftwoodShallows, offshoreSites, type DriftwoodFrame } from './simulation/driftwood-school'
+import { starterBatFlock, starterUnderstorySites, starterWildflowerMeadows } from './worlds/starter/layout/wildlife'
 import { onBeachTowel } from './worlds/starter/sites'
 import { liftSites } from './worlds/starter/lift'
 import type { Point } from './world'
 import type { MeshFactory } from './island-meshes'
 import { distanceToRoads, distanceToRoute, footpaths } from './routes'
 import { islandTrees, seededRandom } from './scenery'
-import { coastPoint, coastRadius, coastalSurface, groundHeight, grove, pool, waterDepth, waterLevel } from './terrain'
+import { coastRadius, coastalSurface, groundHeight, grove, pool, waterLevel } from './terrain'
 import { roadSurfaceAt } from './road-surface-at'
 import { beachHasSand } from './worlds/starter/beach-landforms'
-import { createFlocks, createSchools } from './wildlife'
+import { createFlocks } from './wildlife'
 import type { WildlifeFrame } from './wildlife'
 
 const half = 0.5
@@ -110,20 +110,7 @@ export function createUnderstory(meshes: MeshFactory) {
 
 export function createStarterWildlife(meshes: MeshFactory) {
   const driftwood = createCoastalFish(meshes, driftwoodShallows, waterLevel)
-  const { bearingsRad, coastRelativeRadius, offshoreSwing, bearingSwingRad, patrolRadPerSecond, minimumDepthM } = starterOffshoreSchools
-  const schools = createSchools(meshes, bearingsRad.map((angle) => {
-    const off = coastPoint(angle)
-    const length = Math.hypot(off.x, off.z)
-    return {
-      swim(time: number) {
-        const phase = time * patrolRadPerSecond + angle
-        return coastPoint(angle + bearingSwingRad * Math.sin(phase), coastRelativeRadius + offshoreSwing * Math.cos(phase))
-      },
-      deep: { x: off.x / length, z: off.z / length },
-      level: waterLevel,
-      isWater: (point) => waterDepth(point) > minimumDepthM,
-    }
-  }))
+  const schools = offshoreSites.map((point) => createCoastalFish(meshes, point, waterLevel))
   const { center, range, count, color, treeHeightRatio, fallbackRoost, treeSearch } = starterBatFlock
   const tree = islandTrees().find(({ variant, x, z }) =>
     variant % islandTreeGeometry.canopy.broadleafEvery === 0 && x > treeSearch.westX && x < treeSearch.eastX && z > treeSearch.southZ)
@@ -134,7 +121,7 @@ export function createStarterWildlife(meshes: MeshFactory) {
   const flocks = createFlocks(meshes, [{ center, landing: roost, roost, range, color, count, bat: true }])
   return (frame: WildlifeFrame, school: DriftwoodFrame | undefined, walkers: readonly Point[]) => {
     driftwood(frame, school)
-    schools(frame)
+    for (const [index, draw] of schools.entries()) draw(frame, school?.offshore?.[index] ?? undefined)
     flocks(frame)
     gulls(frame)
     soaringGulls(frame)

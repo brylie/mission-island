@@ -62,7 +62,7 @@ function freightHandler(freight: ReturnType<typeof createGame>['freight']) {
       return
     }
     if (!token) {
-      send(httpUnauthorized, 'Join Starter Island to register as a driver.')
+      send(httpUnauthorized, 'Join Juniper Island to register as a driver.')
       return
     }
     try {
@@ -138,7 +138,7 @@ function attachGame(server: NonNullable<ViteDevServer['httpServer']>, middleware
   }
   let playtest = trialMode ? initialTrial() : undefined
   let game = createGame({ save: archive?.load(), checkpoint, playtest, metrics: metrics?.(playtest) })
-  // Saltwind's survey can read the same bank without reserving a Starter Island crew slot.
+  // Saltwind's survey can read the same bank without reserving a Juniper Island crew slot.
   middlewares.use('/api/crew-bank', (request, response) => {
     response.setHeader('Cache-Control', 'no-store')
     if (request.method !== 'GET') {

@@ -15,7 +15,7 @@ const millisecondsPerSecond = 1000
 const emptyNotes: MarkNotes = { wrong: '', wanted: '' }
 const noteRows = 3
 
-// Every Starter Island layout file, so a mark can name the authored places around it.
+// Every Juniper Island layout file, so a mark can name the authored places around it.
 const layoutFiles = import.meta.glob<Record<string, unknown>>(['./worlds/starter/layout/*.ts', './playtest-places.ts'], { eager: true })
 const layout = Object.fromEntries(Object.entries(layoutFiles).map(([path, exports]) => [`src/${path.slice('./'.length)}`, exports]))
 

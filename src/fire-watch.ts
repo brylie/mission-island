@@ -1,5 +1,5 @@
 import { fireWatchGeometry, type FireWatchArea } from './assets/geometry/fire-watch.ts'
-import { fireWatchSite } from './worlds/starter/layout/places.ts'
+import { watchSites } from './worlds/starter/layout/places.ts'
 import { distance, localPoint, offset, type Point } from './world.ts'
 
 const half = 0.5
@@ -7,11 +7,14 @@ const deckReach = 0.05
 // Trees and rocks keep this far from the tower's footprint.
 const sceneryClearanceM = 3
 
-export const fireWatch = { ...fireWatchSite, geometry: fireWatchGeometry }
+export const fireWatches = watchSites.map((site) => ({ ...site, geometry: fireWatchGeometry }))
+export const fireWatch = fireWatches[0]
+export type Watch = typeof fireWatch
+export const closestWatch = (point: Point) => fireWatches.reduce((best, tower) => distance(point, tower) < distance(point, best) ? tower : best)
 const { deck, flights, landings, rail, rails, stairOuter } = fireWatchGeometry
 
-export function fireWatchPoint(x: number, z: number): Point {
-  return offset(fireWatch, x, z)
+export function fireWatchPoint(x: number, z: number, tower = fireWatch): Point {
+  return offset(tower, x, z)
 }
 
 export const fireWatchEntrance = fireWatchPoint(fireWatchGeometry.entrance.x, fireWatchGeometry.entrance.z)
@@ -24,8 +27,9 @@ function inside([minX, maxX, minZ, maxZ]: FireWatchArea, { x, z }: Point, margin
 
 // Height of the tower's walking surface above its base, or undefined off the tower.
 export function fireWatchFloor(point: Point): number | undefined {
-  if (Math.abs(point.x - fireWatch.x) > footprintRadius || Math.abs(point.z - fireWatch.z) > footprintRadius) return undefined
-  const local = localPoint(fireWatch, point)
+  const tower = fireWatches.find((site) => Math.abs(point.x - site.x) <= footprintRadius && Math.abs(point.z - site.z) <= footprintRadius)
+  if (!tower) return undefined
+  const local = localPoint(tower, point)
   if (inside(deck.area, local)) return deck.top
   for (const landing of landings) if (inside(landing.area, local)) return landing.top
   for (const { area, rise: [low, high] } of flights) {
@@ -37,18 +41,18 @@ export function fireWatchFloor(point: Point): number | undefined {
 }
 
 export function onFireWatchDeck(point: Point & { y: number }, base: number) {
-  return inside(deck.area, localPoint(fireWatch, point)) && point.y >= base + deck.top - deckReach
+  return inside(deck.area, localPoint(closestWatch(point), point)) && point.y >= base + deck.top - deckReach
 }
 
 export function nearFireWatch(point: Point, clearance = sceneryClearanceM) {
-  const local = localPoint(fireWatch, point)
+  const local = localPoint(closestWatch(point), point)
   return inside(deck.area, local, clearance) || inside(stairOuter, local, clearance)
 }
 
 // The rails as collision boxes. Each stands above the higher floor beside it.
-export function fireWatchRails(base: number) {
+export function fireWatchRails(base: number, tower = fireWatch) {
   return rails.map(([x1, z1, x2, z2]) => {
-    const from = fireWatchPoint(x1, z1), to = fireWatchPoint(x2, z2)
+    const from = fireWatchPoint(x1, z1, tower), to = fireWatchPoint(x2, z2, tower)
     const x = (from.x + to.x) * half, z = (from.z + to.z) * half
     const heading = -Math.atan2(to.z - from.z, to.x - from.x)
     const halfWidth = distance(from, to) * half, halfDepth = rail.collisionThickness * half
@@ -60,10 +64,10 @@ export function fireWatchRails(base: number) {
 }
 
 // The cab roof as an axis-aligned box, so a follow camera on the deck stays under it and looks out.
-export function fireWatchRoofBounds(base: number, padding: number) {
+export function fireWatchRoofBounds(base: number, padding: number, tower = fireWatch) {
   const { cab } = fireWatchGeometry
   const reach = deck.area[1] + cab.roofOverhang + padding
-  const corners = [-reach, reach].flatMap((x) => [-reach, reach].map((z) => fireWatchPoint(x, z)))
+  const corners = [-reach, reach].flatMap((x) => [-reach, reach].map((z) => fireWatchPoint(x, z, tower)))
   const roofBase = base + deck.top + cab.roofHeight - cab.lintel
   return {
     min: [Math.min(...corners.map(({ x }) => x)), roofBase - padding, Math.min(...corners.map(({ z }) => z))],
@@ -74,7 +78,7 @@ export function fireWatchRoofBounds(base: number, padding: number) {
 const flightSegments = 6
 
 // The tower as solid columns under each walking surface, for cargo physics. Flights become short steps.
-export function fireWatchColumns() {
+export function fireWatchColumns(tower = fireWatch) {
   const areas = [
     { area: deck.area, top: deck.top },
     ...landings,
@@ -85,8 +89,8 @@ export function fireWatchColumns() {
       })),
   ]
   return areas.filter(({ top }) => top > 0).map(({ area: [minX, maxX, minZ, maxZ], top }) => ({
-    ...fireWatchPoint((minX + maxX) * half, (minZ + maxZ) * half),
-    heading: fireWatch.heading,
+    ...fireWatchPoint((minX + maxX) * half, (minZ + maxZ) * half, tower),
+    heading: tower.heading,
     halfWidth: (maxX - minX) * half,
     halfDepth: (maxZ - minZ) * half,
     top,

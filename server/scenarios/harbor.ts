@@ -12,7 +12,7 @@ export const harborScenarios: Scenario[] = [
   {
     id: 'harbor-delivery',
     title: 'Harbor · Load the flatbed',
-    island: 'Starter Island',
+    island: 'Juniper Island',
     placePlayer(player) {
       const crate = crateStarts[0]
       standAt(player, { x: crate.x + (player.id === 0 ? firstCrewCrateLateralM : secondCrewCrateLateralM), z: crate.z - crewCrateSetbackM })
@@ -21,7 +21,7 @@ export const harborScenarios: Scenario[] = [
   {
     id: 'dock-fishing',
     title: 'Fishing · Cast from the dock',
-    island: 'Starter Island',
+    island: 'Juniper Island',
     placePlayer(player) {
       standAt(player, { x: harborDock.x + (player.id === 0 ? firstCrewDockLateralM : secondCrewDockLateralM), z: dockEndZ + crewDockEndOffsetM }, Math.PI)
       player.inventory = ['fishing-rod']

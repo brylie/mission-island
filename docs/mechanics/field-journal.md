@@ -47,6 +47,14 @@ A landed fish still counts as one fish in your goods and sells for the same pric
 
 The first match from the top wins. The catch notice names the fish.
 
+## The silver page
+
+Meet Tove at Seabrook Hall during the day or at the teal tea room after work. Agree to share a page. Go south past the fields and look offshore from the middle umbrella at Driftwood. Point at the fish and press **E**. **V** raises the binoculars and **E** works through the lenses. A crew member at the library can show the new note immediately.
+
+After Tove lends the crew a mask, **V** while swimming shows the shallow garden. Pan with the mouse or movement keys. Press **E** near the kelp and **V** again to swim. For her second page, let one person wade among the fish and move away while the other watches the school regroup. Solo, step back into the shallows and turn around. The journal only offers this line while the school has actually chosen a leader and begun regrouping. Try the west track beyond Highwood for the next field question.
+
+The host advances the [individual fish simulation](../../src/simulation/driftwood-school.ts) at Driftwood and on two other stretches of coast. The outer groups wake within 92 m of either crewmate and pause together beyond that range. The landscape preview runs all three at a fixed seed. A still empty skiff and a person standing on sand cannot startle fish. A swimmer, wader or occupied skiff can. Each fish reacts after its own delay. The moving journal target follows the school centre. A first school observation at any of the three sites counts.
+
 ## Sharing and saving
 
 Either player can write a note and both see it at once. A notice names the entry and, for your partner’s notes, who wrote it. A named place is ticked for the crew when either player first walks there. Each player’s own map label and minimap dot still appear only after their own visit.

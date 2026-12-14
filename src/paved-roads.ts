@@ -1,4 +1,4 @@
-import { depotLaneStart, harborRoadLayout } from './worlds/starter/layout/routes.ts'
+import { depotLaneStart, greenRoadLayout, harborRoadLayout } from './worlds/starter/layout/routes.ts'
 import { distance, ferryTerminal, type Point } from './world.ts'
 
 // The village's paved roads: Harbor Depot road and the depot lane. They live apart from
@@ -47,3 +47,5 @@ function crossingAt(path: readonly Point[], z: number): Point {
 // The depot lane leaves Harbor Depot road at the fork and runs west past the depot to the cottages.
 export const depotJunction = crossingAt(harborRoad, depotLaneStart.z)
 export const depotLane: Point[] = [depotLaneStart, depotJunction]
+
+export const greenRoad = roundCorners(greenRoadLayout.points, greenRoadLayout.trim)

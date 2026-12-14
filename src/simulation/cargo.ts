@@ -11,7 +11,7 @@ import { truckPoint, truckSurface } from '../truck-pose.ts'
 import type { Truck, TruckPose } from '../truck-pose.ts'
 import { islandRocks, islandTrees, northernProps } from '../scenery.ts'
 import { coastBounds, fireWatchBaseHeight, groundHeight, maxWadeDepth, shoreProfile, walkingHeight, waterDepth, waterLevel } from '../terrain.ts'
-import { fireWatchColumns } from '../fire-watch.ts'
+import { fireWatchColumns, fireWatches } from '../fire-watch.ts'
 import { createTruckPhysics } from './truck.ts'
 import { createLearnerPhysics } from './learner-vehicle.ts'
 import { learnerVehicleIds, learnerVehicles, type LearnerVehicleId } from '../learner-vehicles.ts'
@@ -136,8 +136,8 @@ function addIslandColliders(world: World) {
       shape: new Box(new Vec3(chestSize.width * half, chestSize.height * half, chestSize.depth * half)),
     }))
   }
-  const towerBase = fireWatchBaseHeight()
-  for (const column of fireWatchColumns()) {
+  for (const tower of fireWatches) for (const column of fireWatchColumns(tower)) {
+    const towerBase = fireWatchBaseHeight(tower)
     const body = new Body({
       position: new Vec3(column.x, towerBase + column.top * half, column.z),
       shape: new Box(new Vec3(column.halfWidth, column.top * half, column.halfDepth)),

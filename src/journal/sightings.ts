@@ -1,3 +1,4 @@
+import { alderMarsh, kelpCove } from '../worlds/starter/layout/wildlife.ts'
 import { gullAt } from '../gull-flight.ts'
 import { starterGullPerches } from '../gull-sites.ts'
 import type { InteractionOption, InteractionPolicies } from '../interactions/definition.ts'
@@ -9,6 +10,11 @@ import { distance, ferryTerminal, lookout, type Point } from '../world.ts'
 import { mirrorPoolWillow } from '../worlds/starter/sites.ts'
 import { behaviorId, journalSubjects, type SubjectId } from './catalog.ts'
 
+const frogRadius = 0.22
+const frogHead = 0.04
+const reedHeight = 1.15
+const reedRadius = 0.85
+const maskReach = 3.6
 const schoolAimRadiusM = 1.3
 const hollowAnimalAimHeightM = 0.3
 const hollowAnimalAimRadiusM = 0.7
@@ -28,7 +34,7 @@ export const sightingActions = {
 } as const satisfies InteractionPolicies
 export type SightingAction = keyof typeof sightingActions
 
-type World = Pick<Snapshot, 'driftwood' | 'juniper' | 'islandTime' | 'weather' | 'journal'>
+type World = Pick<Snapshot, 'driftwood' | 'frogs' | 'juniper' | 'islandTime' | 'weather' | 'journal'>
 // Where one animal, plant or landmark is right now, and what it is visibly doing.
 interface Instance { at: Point & { y: number }, radius: number, behavior?: string }
 
@@ -44,13 +50,18 @@ const gullBehavior: Partial<Record<ReturnType<typeof gullAt>['phase'], string>> 
 
 function instances(state: World, subject: SubjectId): Instance[] {
   switch (subject) {
+    case 'sight:kelp': return [{ at: { ...kelpCove, y: waterLevel }, radius: maskReach }]
+    case 'sight:reed': return [{ at: raised(alderMarsh.reed, reedHeight), radius: reedRadius }]
+    case 'sight:frog': return (state.frogs ?? []).map((frog) => ({ at: raised(frog, frogHead), radius: frogRadius, behavior: frog.state }))
     case 'sight:school': {
       // Keep the target centered on the school as it selects a new leader.
-      const { fish, regrouping } = state.driftwood
-      if (!fish.length) return []
-      const x = fish.reduce((sum, one) => sum + one.x, 0) / fish.length
-      const z = fish.reduce((sum, one) => sum + one.z, 0) / fish.length
-      return [{ at: { x, y: waterLevel, z }, radius: schoolAimRadiusM, behavior: regrouping ? 'regrouping' : undefined }]
+      return [state.driftwood, ...state.driftwood.offshore ?? []].flatMap((school) => {
+        if (!school?.fish.length) return []
+        const { fish, regrouping } = school
+        const x = fish.reduce((sum, one) => sum + one.x, 0) / fish.length
+        const z = fish.reduce((sum, one) => sum + one.z, 0) / fish.length
+        return [{ at: { x, y: waterLevel, z }, radius: schoolAimRadiusM, behavior: regrouping ? 'regrouping' : undefined }]
+      })
     }
     case 'sight:hare':
     case 'sight:fox':
@@ -88,9 +99,17 @@ export function sightingEntries(state: World, player: Point, choice: number) {
 }
 
 // Offer a note for everything in range that would add a line. The reticle picks one by aiming at it.
-export function journalInteractions(state: World, player: Player): InteractionOption<SightingAction>[] {
+export function hasMask(state: Pick<Snapshot, 'residents'>) {
+  return state.residents?.tove?.kept.includes('tove-silver') ?? false
+}
+
+export function journalInteractions(state: World & Partial<Pick<Snapshot, 'residents'>>, player: Player): InteractionOption<SightingAction>[] {
   const options: InteractionOption<SightingAction>[] = []
   for (const [kind, subject] of journalSubjects.entries()) {
+    if (subject.id === 'sight:kelp') {
+      if (!player.swimming || !state.residents || !hasMask({ residents: state.residents }) || distance(player, kelpCove) > maskReach) continue
+    }
+    else if (player.swimming) continue
     for (const [slot, instance] of instances(state, subject.id).entries()) {
       if (slot >= instanceSlots || distance(player, instance.at) > sightingRange) continue
       const ids = newEntries(state, kind, instance)

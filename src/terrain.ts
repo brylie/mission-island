@@ -1,4 +1,4 @@
-import { fireWatch, fireWatchFloor } from './fire-watch.ts'
+import { closestWatch, fireWatch, fireWatchFloor } from './fire-watch.ts'
 import { baseGroundHeight, coastBearing, coastRadiusAt, naturalGroundHeight } from './natural-ground.ts'
 import { roadDelta } from './roads.ts'
 import { harborDock, onDock } from './world.ts'
@@ -60,16 +60,14 @@ export function waterDepth(point: Point) {
   return Math.max(0, waterLevel - groundHeight(point))
 }
 
-let fireWatchBase: number | undefined
-
-// The ground under the tower, which its stairs and deck rise from.
-export function fireWatchBaseHeight() {
-  fireWatchBase ??= groundHeight(fireWatch)
-  return fireWatchBase
+// Seat the first tread where the crew steps onto the tower.
+export function fireWatchBaseHeight(site = fireWatch) {
+  const { entrance } = site.geometry
+  return groundHeight({ x: site.x + entrance.x, z: site.z + entrance.z })
 }
 
 export function walkingHeight(point: Point) {
   if (onDock(point)) return harborDock.top
   const tower = fireWatchFloor(point)
-  return tower === undefined ? groundHeight(point) : Math.max(groundHeight(point), fireWatchBaseHeight() + tower)
+  return tower === undefined ? groundHeight(point) : Math.max(groundHeight(point), fireWatchBaseHeight(closestWatch(point)) + tower)
 }

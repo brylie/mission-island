@@ -26,6 +26,7 @@ const privateDirectoryMode = 0o700
 const privateSaveFileMode = 0o600
 
 export type IslandSave = {
+  green?: true
   version: typeof currentSaveVersion
   crewCoins: number
   lastStarterPay?: Snapshot['lastStarterPay']
@@ -201,8 +202,10 @@ function isSavedProjects(world: Record<string, unknown>, islandTime: number) {
 
 type SaveFields = Omit<IslandSave, 'world'> & { world: Omit<IslandSave['world'], 'journal'> & { journal?: unknown } }
 
+const knownLayout = (value: Record<string, unknown>) => value.version === currentSaveVersion && (value.green === undefined || value.green === true)
+
 function isSave(value: unknown): value is SaveFields {
-  if (!isRecord(value) || value.version !== currentSaveVersion || !isCoinBalance(value.crewCoins)
+  if (!isRecord(value) || !knownLayout(value) || !isCoinBalance(value.crewCoins)
     || !validReceipt(value.lastStarterPay) || !isNumber(value.islandTime) || value.islandTime < 0
     || !Array.isArray(value.growth) || value.growth.length !== farmPlots.length || !value.growth.every(isNumber)
     || !Array.isArray(value.crew) || !value.crew.every(isSavedCrewMember) || !isRecord(value.world)) return false

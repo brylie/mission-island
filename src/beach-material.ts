@@ -225,7 +225,8 @@ class BeachMaterial extends MaterialPluginBase {
         float groundDetail = 1. - smoothstep(${f(groundVariation.detailFade[0])}, ${f(groundVariation.detailFade[1])}, groundEye);
         float groundRelief = 1. - smoothstep(${f(groundVariation.reliefFade[0])}, ${f(groundVariation.reliefFade[1])}, groundEye);
         vec3 groundBroad = groundNoise(groundAt * ${f(1 / groundVariation.broadM)});
-        vec3 groundMid = groundNoise(groundAt * ${f(1 / groundVariation.midM)} + 7.1);
+        vec2 meander = mat2(.79,.613,-.613,.79) * groundAt + groundBroad.yz * .38;
+        vec3 groundMid = groundNoise(meander * ${f(1 / groundVariation.midM)} + 7.1);
         // Fine mottling stays farther than clasts: a metre-wide patch is still a few pixels at 100 m.
         float groundFineReach = 1. - smoothstep(${f(groundVariation.fineFade[0])}, ${f(groundVariation.fineFade[1])}, groundEye);
         float groundFine = groundFineReach > 0. ? mix(.5, groundNoise(groundAt * ${f(1 / groundVariation.fineM)} + 3.7).x, groundFineReach) : .5;
@@ -255,7 +256,9 @@ class BeachMaterial extends MaterialPluginBase {
         if (coastAmount > 0.) {
           vec3 wetTint = 1. + shoreCover.z * vec3(-${wetSandTint.redLoss}, -${wetSandTint.greenLoss}, ${wetSandTint.blueGain});
           vec3 basinTint = 1. - shoreCover.w * vec3(${shellglass.redLoss}, ${shellglass.greenLoss}, ${shellglass.blueLoss});
-          vec3 grains = toLinearSpace(texture2D(shoreGrains, vPositionW.xz * ${sand.repeatsPerMetre}).rgb);
+          vec2 grainsAt = (groundAt + groundMid.yz*.087) * ${sand.repeatsPerMetre};
+          vec3 grains = toLinearSpace(mix(texture2D(shoreGrains, grainsAt).rgb,
+            texture2D(shoreGrains, mat2(.912,-.73,.73,.912)*grainsAt).rgb, .28+.46*groundBroad.x));
           vec3 facing = pow(abs(normalize(vNormalW)), vec3(${triplanar.sharpness.toFixed(1)}));
           facing /= facing.x + facing.y + facing.z;
           mat2 bedding = mat2(${rock.cos}, -${rock.sin}, ${rock.sin}, ${rock.cos});

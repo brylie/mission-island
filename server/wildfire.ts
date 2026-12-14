@@ -1,4 +1,6 @@
 import type { Player, Snapshot } from '../src/protocol.ts'
+import { plotBearing, seesPlume } from '../src/watch-bearings.ts'
+import { closestWatch } from '../src/fire-watch.ts'
 import { seededRandom } from '../src/seeded-random.ts'
 import { daySeconds, dryHoursAt, hoursPerDay } from '../src/weather.ts'
 import { windAt } from '../src/island-wind.ts'
@@ -6,6 +8,7 @@ import { distance, type Point } from '../src/world.ts'
 import { starterFireSites } from '../src/worlds/starter/layout/fire-sites.ts'
 import {
   burningHotspots,
+  fireCentre,
   fireSightRangeM,
   fireSite,
   finderReading,
@@ -235,9 +238,18 @@ export function createWildfire(
       notifyAll({ type: 'wildfire', event: 'clear', playerId: player.id })
       return
     }
-    const reading = finderReading(fire)
+    const watch = closestWatch(player)
+    const reading = finderReading(fire, watch)
+    if (!seesPlume(fireCentre(fire), watch)) {
+      notifyAll({ type: 'wildfire', event: 'obscured', playerId: player.id })
+      return
+    }
     if (fire.located) notifyAll({ type: 'wildfire', event: 'bearing', place: reading.place, size: fire.size, degrees: reading.degrees, direction: reading.direction, metres: reading.metres, playerId: player.id })
-    else locate(fire, player)
+    else if (plotBearing(fire, watch, reading.degrees)) locate(fire, player)
+    else {
+      notifyAll({ type: 'wildfire', event: 'line', place: watch.name, degrees: reading.degrees })
+      checkpoint?.()
+    }
   }
 
   // A crew mark close to a burning hotspot fixes the fire, the same as walking up to it. Returns whether it marks a fire.

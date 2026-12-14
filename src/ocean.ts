@@ -88,13 +88,22 @@ float noise(vec2 p) {
 }
 void main() {
   vec2 p = point.xz * waveScale;
+  // The derivatives include field of view, so a distant wave resolves again
+  // through binoculars. Suppress subpixel glitter before it becomes a grid.
+  float footprint = max(length(dFdx(p)), length(dFdy(p)));
+  float detail = 1. - smoothstep(.18, 1.36, footprint);
+  float nearSparkle = 1. - smoothstep(.065, .43, footprint);
+  vec2 ocean = mat2(.824, .567, -.567, .824) * p;
+  float swellBand = noise(ocean * .035 + vec2(time*.013, time*.021));
+  p += vec2(swellBand * 4.7, swellBand * -2.83);
   float swell = noise(p * 0.58 + vec2(time * 0.30, -time * 0.19));
   float chop = quality == 1.0 ? swell : noise(p * 2.45 + vec2(-time * 0.56, time * 0.48));
   float gust = quality == 1.0 ? .5 : noise(p * 0.22 + vec2(time * 0.056, time * 0.08));
   float phase = dot(p, vec2(1.24, 0.85)) + time * 2.05 + swell * 4.0;
   float crossWave = sin(dot(p, vec2(-2.07, 1.54)) - time * 2.7 + chop * 2.2);
   float ripples = sin(phase) * 0.36 + crossWave * 0.22 + (chop - 0.5) * 0.56;
-  float flecks = pow(max(0.0, sin(phase + crossWave * 0.7)), 8.0) * smoothstep(0.47, 0.78, chop);
+  ripples = mix((swellBand - .5) * .54, ripples, detail);
+  float flecks = nearSparkle * pow(max(0.0, sin(phase + crossWave * 0.7)), 8.0) * smoothstep(0.47, 0.78, chop);
   vec3 color = mix(vec3(0.080, 0.37, 0.44), vec3(0.20, 0.57, 0.64), 0.52 + ripples * 0.63 * choppiness);
   color += vec3(0.28, 0.35, 0.34) * flecks * (0.38 + gust) * choppiness;
 
@@ -140,11 +149,14 @@ void main() {
     foam = min(0.78, breakers * 0.87 + wash * 0.62);
   }
 #endif
+  foam *= mix(.34, 1., detail);
   color = mix(color, vec3(0.86, 0.96, 0.91), foam);
   color += (tint - vec3(0.1373, 0.4902, 0.5451)) * 0.72;
   color *= mix(vec3(0.22, 0.32, 0.49), vec3(1.0), daylight) * (1.0 - 0.28 * rain);
   float distanceToEye = length(eye - point);
   float fog = smoothstep(fogStart, fogEnd, distanceToEye);
+  float grazing = 1. - smoothstep(.018, .28, abs(normalize(eye - point).y));
+  fog = max(fog, grazing * .55 * smoothstep(13., 150., distanceToEye));
   gl_FragColor = vec4(mix(color, fogColor, fog), max(max(1.0 - shallow * 0.73, foam + 0.19), fog) * opacity);
 }
 `

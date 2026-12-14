@@ -70,7 +70,7 @@ export const residentRoutinesStudy: Entry = {
   fieldSite: (values) => {
     const { schedule, identity } = resident(values)
     const spot = residentAt(schedule, rehearsal(values))
-    const name = `${identity.name}, Starter Island`
+    const name = `${identity.name}, Juniper Island`
     if (!frameHousehold(schedule, spot)) return { name, offset: { x: spot.x, y: walkingHeight(spot), z: spot.z } }
     const { building } = schedule.household
     return { name, offset: { x: building.x, y: 0, z: building.z }, replaceBuilding: buildings.indexOf(building) }

@@ -161,6 +161,8 @@ test('the shipped roads join where they are meant to, so a moved dot or reordere
     'cairn-ridge-road.start -> pine-draw-road',
     'depot-lane.end -> harbor-road',
     'fire-road.start -> harbor-road',
+    'green-road.end -> harbor-road',
+    'green-road.start -> harbor-road',
     'pine-draw-road.start -> fire-road',
     'summit-spur.start -> fire-road',
     'west-track.start -> fire-road',

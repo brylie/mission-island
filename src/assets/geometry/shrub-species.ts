@@ -102,10 +102,10 @@ export const heather: MoundForm = {
   stems: 0,
   stemRadius: 0,
   exposure: { height: 0.7, spread: 1.3, lean: 0.15, stretch: 0.85 },
-  leaves: { colors: ['#5e4d4a', '#6e5b55', '#806b61'], underside: 0.72, inner: 0.82 },
+  leaves: { colors: ['#50463a', '#585836', '#757049'], underside: 0.72, inner: 0.82 },
   bark: '#4b3a2e',
   far: { masses: 3, mass: 1 },
-  accent: { color: '#8e6283', clusters: 0, size: 0, cover: 0.6 },
+  accent: { color: '#bd7896', clusters: 0, size: 0, cover: 0.12 },
 }
 
 export const bilberry: MoundForm = {

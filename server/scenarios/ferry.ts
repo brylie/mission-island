@@ -54,7 +54,7 @@ export const ferryScenarios: Scenario[] = [
   {
     id: 'ferry-approach',
     title: 'Ferry · Find the ramp from the truck',
-    island: 'Starter Island',
+    island: 'Juniper Island',
     prepareWorld(state) {
       readyCrew(state)
       park(state, returnRoad)
@@ -64,7 +64,7 @@ export const ferryScenarios: Scenario[] = [
   {
     id: 'ferry-yard',
     title: 'Ferry · Stack the timber',
-    island: 'Starter Island',
+    island: 'Juniper Island',
     prepareWorld(state) {
       readyCrew(state)
       state.ferryRepair = { stage: yardStage, ledger: [finished(0), { coins: [yardCrewDonationCoins, yardCrewDonationCoins], crates: [0, 0] }], haul: yardTimberCrates }
@@ -79,7 +79,7 @@ export const ferryScenarios: Scenario[] = [
   {
     id: 'ferry-restored',
     title: 'Ferry · Drive onto the open ramp',
-    island: 'Starter Island',
+    island: 'Juniper Island',
     prepareWorld(state) {
       readyCrew(state)
       state.ferryRepair = { stage: ferryStages.length, ledger: ferryStages.map((_, i) => finished(i)), haul: 0, restoredAt: state.islandTime }

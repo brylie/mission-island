@@ -33,6 +33,9 @@ export const journalSubjects = [
   { id: 'sight:clover', page: 'nature', name: 'White clover', clue: 'Low green leaves the Juniper hares feed on.', behaviors: {} },
   { id: 'sight:lookout', page: 'places', name: 'Forest Lookout', clue: 'A tower above the pinewoods.', behaviors: {} },
   { id: 'sight:ferry', page: 'places', name: 'Ferry terminal', clue: 'A closed ramp east of Harbor Depot.', behaviors: {} },
+  { id: 'sight:kelp', page: 'nature', name: 'Driftwood kelp garden', clue: 'Borrow the hall mask and look below the shoal.', behaviors: {} },
+  { id: 'sight:reed', page: 'nature', name: 'Alder reedbed', clue: 'Brown spires where the creek meets the sea.', behaviors: {} },
+  { id: 'sight:frog', page: 'nature', name: 'Common frog', clue: 'A sound among the reeds. Wait for a movement.', behaviors: { fleeing: 'Leaping away', alert: 'Freezing in cover' } },
 ] as const satisfies readonly (JournalEntry & { behaviors: Record<string, string> })[]
 
 export type SubjectId = typeof journalSubjects[number]['id']

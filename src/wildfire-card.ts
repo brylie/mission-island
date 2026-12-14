@@ -1,6 +1,8 @@
 import type { Snapshot, WildfireNotice } from './protocol'
+import { fireWatches } from './fire-watch'
 import { fireSite, finderReading, wildfireSizes } from './wildfire'
 
+const requiredRays = 2
 const noticeDurationMs = 5200
 
 // The mission panel while a wildfire burns. Before anyone finds it, the crew only knows about the smoke.
@@ -9,15 +11,16 @@ export function wildfireCard(state: Pick<Snapshot, 'events'>) {
   if (!fire) return
   const size = wildfireSizes[fire.size]
   if (!fire.located) {
+    const rays = fireWatches.flatMap(({ id, name }) => fire.bearings?.[id] !== undefined ? [name + ' ' + fire.bearings[id] + '°'] : [])
     return {
       label: 'FIRE WATCH',
       title: 'Smoke reported',
-      detail: 'Someone has seen smoke rising somewhere on the island.',
-      progress: 'Fire located',
-      value: 0,
-      max: 1,
-      text: 'Not yet found',
-      instruction: 'Climb the Fire Watch beside Fire Supplies and sight the fire finder, or raise your binoculars with V and mark the flames under the smoke.',
+      detail: rays.length ? rays.join(' · ') : 'Look for smoke from Cairn, West Spur or Windstone.',
+      progress: 'Crossing bearings',
+      value: rays.length ? 1 : 0,
+      max: requiredRays,
+      text: rays.length > 1 ? 'Lines nearly parallel' : rays.length ? 'One bearing' : 'No bearings yet',
+      instruction: 'Sight the finders on two ridges. Or use V and mark the ground under the smoke.',
     }
   }
   const reading = finderReading(fire)
@@ -27,7 +30,7 @@ export function wildfireCard(state: Pick<Snapshot, 'events'>) {
   return {
     label: 'FIRE WATCH',
     title: `${size.label} · ${fireSite(fire.site).name}`,
-    detail: `From the Fire Watch: ${reading.degrees}° (${reading.direction}), about ${reading.metres} m. Pays up to ${size.coins} coins, less as it spreads.`,
+    detail: `From Cairn · ${reading.degrees}° (${reading.direction}), about ${reading.metres} m. Pays up to ${size.coins} coins, less as it spreads.`,
     progress: 'Hotspots out',
     value,
     max: caught.length,
@@ -39,7 +42,9 @@ export function wildfireCard(state: Pick<Snapshot, 'events'>) {
 function noticeLabel(notice: WildfireNotice, localId: number) {
   switch (notice.event) {
     case 'smoke': return ['', 'Smoke reported · Climb the Fire Watch or raise your binoculars to find it']
-    case 'located': return ['', `Fire found at ${notice.place} · ${notice.degrees}° (${notice.direction}) from the Fire Watch`]
+    case 'line': return ['', notice.place + ' · ' + notice.degrees + '° · Cross this line from another ridge']
+    case 'obscured': return notice.playerId === localId ? ['', 'High ground in the way · Try another ridge'] : undefined
+    case 'located': return ['', `Fire found at ${notice.place} · ${notice.degrees}° (${notice.direction}) from Cairn`]
     case 'bearing': return notice.playerId === localId ? ['', `Fire finder · ${notice.place} · ${notice.degrees}° (${notice.direction}), about ${notice.metres} m`] : undefined
     case 'spread': return ['', `The fire spread at ${notice.place} · ${notice.burning} hotspots burning`]
     case 'out': return [`+${notice.coins} coins`, `${wildfireSizes[notice.size].label} out at ${notice.place} · Crew bank`]

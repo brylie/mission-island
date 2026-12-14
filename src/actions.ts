@@ -1,3 +1,4 @@
+import { hasMask } from './journal/sightings.ts'
 import type { Item, Player, Snapshot } from './protocol'
 import { extinguisherCharge } from './wildfire.ts'
 import { market, marketTradeReach, nearbyPlot, seedPrice } from './farm.ts'
@@ -104,7 +105,7 @@ function chosenInteraction(state: Snapshot, player: Player, focus?: Interaction)
 // The prompt names the interaction under the reticle, or the best one in reach.
 export function actionHint(state: Snapshot, player: Player, focus?: Interaction): [string, string] {
   if (player.sleeping) return ['E', 'Waiting for your crewmate · Cancel']
-  if (player.swimming) return canBoardSkiff(state, player) ? ['F', 'Climb into skiff'] : ['WASD', 'Swim to shore']
+  if (player.swimming) return canBoardSkiff(state, player) ? ['F', 'Climb into skiff'] : hasMask(state) ? ['V', 'Snorkel mask · WASD to swim'] : ['WASD', 'Swim to shore']
   const fight = player.casting?.fight
   if (fight) return ['Left click', fight.pulling ? 'Fish pulling · release to ease tension' : 'Fish hooked · hold to reel']
   if (player.casting) return ['', 'Watching the bobber']

@@ -21,7 +21,7 @@ const builders: Record<LearnerVehicleId, (meshes: MeshFactory) => LearnerModel> 
   tractor: createCompactTractor,
 }
 
-// The Starter Island learner vehicles and the practice stop the local driver
+// The Juniper Island learner vehicles and the practice stop the local driver
 // is heading for.
 export function createLearnerFleetView(meshes: MeshFactory) {
   const fleet = learnerVehicleIds.map((id) => {

@@ -1,4 +1,5 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { groundHeight } from '../terrain'
 import type { MeshFactory } from '../island-meshes'
 import { fireWatch, fireWatchFloor, fireWatchPoint } from '../fire-watch'
 import { fireWatchGeometry } from './geometry/fire-watch'
@@ -160,10 +161,17 @@ function buildCab(meshes: MeshFactory, root: TransformNode) {
   box(clothWidth * half, poleTop - clothHeight * half, 0, clothWidth, clothHeight, flag.pole * half, colors.flag, root)
 }
 
-export function createFireWatch(meshes: MeshFactory, base: number) {
-  const root = new TransformNode('Fire Watch tower', meshes.scene)
-  root.position.set(fireWatch.x, base, fireWatch.z)
-  root.rotation.y = fireWatch.heading
+export function createFireWatch(meshes: MeshFactory, base: number, site = fireWatch) {
+  const root = new TransformNode(site.name + ' Fire Watch tower', meshes.scene)
+  root.position.set(site.x, base, site.z)
+  root.rotation.y = site.heading
+  const { deck, legs } = fireWatchGeometry
+  const corner = deck.area[1] - legs.inset + legs.splay
+  const footing = legs.size * double
+  for (const x of signs) for (const z of signs) {
+    const bottom = Math.min(0, groundHeight(fireWatchPoint(x * corner, z * corner, site)) - base) - footing
+    meshes.box(x * corner, bottom * half, z * corner, footing, -bottom + footing, footing, '#756f60', root)
+  }
   buildFrame(meshes.box, root)
   buildStairs(meshes.box, root)
   buildRails(meshes.box, root)

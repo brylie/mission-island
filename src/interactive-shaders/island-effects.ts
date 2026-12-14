@@ -9,7 +9,9 @@ import { coastalSurface, groundHeight, tidePool, waterDepth, waterLevel } from '
 import { beachHasSand } from '../worlds/starter/beach-landforms'
 import { onBeachTowel } from '../worlds/starter/sites'
 import { daylight, nightLighting } from '../weather'
-import { harborDock } from '../world'
+import { roadSurfaceAt } from '../road-surface-at'
+import { distanceToRoads, distanceToRoute, walkways } from '../routes'
+import { harborDock, onDock } from '../world'
 import type { Pose } from '../world'
 import { interactiveStudies, saltBloomPile, type StudyId } from './catalog'
 import { demonstrationLamp, studyBuilders } from './effects'
@@ -99,11 +101,18 @@ function naturalResponses(frame: EffectFrame, { runoff, snapshot }: WorldSignals
   }
 }
 
+const pavedShoulder = 3.4
+const halfWidth = 0.5
+const softBank = 1.8
 function stampCandidate(player: Player) {
   const beach = starterShaderSites.sand.footprints
-  return player.connected && player.grounded && !player.sleeping && !player.seat && !player.truckSurface
-    && player.x > beach.minX && player.z < beach.maxZ
-    && !onBeachTowel(player) && waterDepth(player) < beach.maxDepth && beachHasSand(coastalSurface(player))
+  if (!player.connected || !player.grounded || player.sleeping || player.seat || player.truckSurface || player.swimming
+    || onDock(player) || onBeachTowel(player) || waterDepth(player) >= beach.maxDepth || distanceToRoads(player) < pavedShoulder
+    || walkways.some((walk) => distanceToRoute(player, walk.points) < walk.width * halfWidth)) return false
+  const road = roadSurfaceAt(player)
+  if (road === 'asphalt') return false
+  const shore = coastalSurface(player)
+  return road === 'earth' || beachHasSand(shore) || (groundHeight(player) < softBank && shore.rock < halfWidth)
 }
 
 function activeHeadlamp(snapshot: Snapshot | undefined): EffectFrame['lamp'] {
@@ -162,7 +171,7 @@ export function createIslandShaderEffects(meshes: MeshFactory, includeCottage: b
     for (const [index, trail] of [tracks, secondTracks].entries()) {
       const scripted = index === 0 && demo
       if (!scripted) trail.step(players.find((player) => player.id === index), frame.time)
-      trail.root.setEnabled(live && sameSiteAsCamera(frame.camera, walkers.origin, trailViewRange))
+      trail.root.setEnabled(live && (scripted || trail.visible(frame.camera, trailViewRange, frame.time)))
       if (trail.root.isEnabled()) trail.pose(frame, scripted ? signals.inspection!.value : look.tracks, Number(scripted))
     }
   }

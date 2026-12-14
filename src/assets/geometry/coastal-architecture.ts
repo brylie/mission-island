@@ -1,0 +1,31 @@
+// Local metres. The street is along -Z. Eave heights share the walking shell.
+// Frontage keys persist when Workbench moves a building away from the island.
+export const coastalDetails = {
+  grain: { plaster: { repeat: 4.65, contrast: 0.125 }, slate: { repeat: 3.8, contrast: 0.17 } },
+  roofs: {
+    amber: { rise: 1.22, eave: 0.46, bias: 0.32 },
+    blue: { rise: 1.74, eave: 0.32, bias: -0.23 },
+    gardener: { rise: 1.02, eave: 0.6, bias: 0.56 },
+    weaver: { rise: 1.84, eave: 0.36, bias: 0 },
+    boatwright: { rise: 1.47, eave: 0.39, bias: -0.66 },
+    baker: { rise: 1.28, eave: 0.42, bias: 0.18 },
+    keeper: { rise: 1.73, eave: 0.38, bias: -0.14 },
+    school: { rise: 1.34, eave: 0.42, bias: 0 },
+    market: { rise: 1.1, eave: 0.56, bias: 0 },
+    clinic: { rise: 1.24, eave: 0.4, bias: 0 },
+  },
+  seams: { width: 0.034, height: 0.055, spacing: 0.6, edge: 0.14, bury: 0.16, rowSpacing: 0.39 },
+  eaves: { height: 0.18, depth: 0.15, tail: 0.31, bracket: 0.09, count: 6, ink: '#674838' },
+  drain: { radius: 0.084, inset: 0.23, offset: 0.09, rings: [0.61, 2.71], collar: 0.13, metal: '#495553' },
+  steps: { rise: 0.135, offset: 0.56, depth: 0.33, width: 1.94, skirt: 0.095, edge: 0.046, oak: '#976b46' },
+  shade: { depth: 0.12, y: 0.021, lip: 0.105, under: '#585044', plinth: '#988672' },
+  vestibule: { offset: 0.61, depth: 1.37, pitch: -0.205, top: 2.89, wood: 0.109, drop: 0.245, foot: 0.23, footHeight: 0.42, rail: { height: 0.89, post: 0.042, divisions: 5, gap: 1.02 }, boards: 15, edge: 0.18, floor: 0.21, boardGap: 0.011 },
+  sideLights: { rise: 0.58, width: 1.25, height: 1.26, inset: 0.12, tongue: 0.08, pane: 0.89, dark: '#354e57', drawn: '#ae7656', halfLight: '#6f9696', ledge: 0.31, drip: 0.06, bay: 0.95, upper: 0.9 },
+  chimney: { offset: 0.28, toward: 0.48, breadth: 0.56, depth: 0.62, base: 0.27, crown: 0.79, brick: '#975840', mortar: '#79503b', cap: 0.13, proud: 0.12, pot: 0.27, bands: 5, stagger: 0.15, sides: 12 },
+  tower: { width: 1.39, height: 1.35, window: 0.89, post: 0.105, shade: '#355663', ridge: 0.8, overhang: 0.43, loft: 0.85, sides: 4, pinnacle: 0.18 },
+  loft: { span: 2.6, rise: 0.88, depth: 1.87, lip: 0.24, trim: 0.09, pitch: -0.17, glazing: 0.61, bars: 4, mullion: 0.061 },
+  bracket: { w: 0.17, pitch: 0.77, projection: 0.41, length: 1.02, y: 3.05, ring: 0.43, bore: 0.29, gauge: 0.075 },
+  clock: { hours: 12, minute: 0.39, hour: 0.26, stud: 0.075, ticks: 0.048, tickRadius: 0.46, tickHeight: 0.083 },
+  palette: { blue: '#255675', amber: '#8f4932', gardener: '#476551', weaver: '#743f3e', baker: '#914535', keeper: '#47646e', boatwright: '#385564' },
+  windowBox: { w: 1.31, h: 0.235, depth: 0.35, y: 0.79, setback: 0.155, leaves: 13, blossom: 0.096, blade: 0.25, sprig: 0.06, sway: 3.72, rise: 0.09, foliage: ['#486940', '#9caa4c', '#558656'], colours: ['#ffc266', '#faf3cf', '#c95b4c', '#9693c6'], sections: 4 },
+} as const

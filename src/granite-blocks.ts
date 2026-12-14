@@ -125,8 +125,8 @@ function graniteBlockFacets(rock: GraniteRock, slab: GraniteSlab, foot: boolean,
 }
 
 // The facets of a rock's block at `index`, from that block's own random stream.
-export function rockBlockFacets(rock: GraniteRock, index: number): RockFacet[] {
-  return graniteBlockFacets(rock, rock.slabs[index], index === 0, blockStream(rock, index))
+export function rockBlockFacets(rock: GraniteRock, index: number, seat = index === 0): RockFacet[] {
+  return graniteBlockFacets(rock, rock.slabs[index], seat, blockStream(rock, index))
 }
 
 // How the drawn top of a rock's block at `index` leans, per metre along and across its heading.

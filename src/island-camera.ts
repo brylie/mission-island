@@ -3,7 +3,7 @@ import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { Scene } from '@babylonjs/core/scene'
-import { fireWatchRoofBounds, nearFireWatch } from './fire-watch'
+import { fireWatches, fireWatchRoofBounds, nearFireWatch } from './fire-watch'
 import { binocularEyeHeightM } from './spotting'
 import { coastBounds, fireWatchBaseHeight, groundHeight, waterLevel } from './terrain'
 import { buildings, houseRoofRise } from './world'
@@ -40,11 +40,17 @@ const skyRed = 0.725
 const skyGreen = 0.875
 const skyBlue = 0.89
 export const lookYawSensitivity = 0.0034
-const lookMinimumPitch = -0.79
+// Pull the arm up beside the head as the view approaches vertical. Keep a little
+// horizontal projection so a straight-up sweep never flips yaw at the pole.
+const skyElevation = 1.555
+const skyBlendStart = 0.21
+const skyBlendEnd = 0.86
+const skyArm = 0.06
+const lookMinimumPitch = -skyElevation - followPitch
 const lookMaximumPitch = 0.92
-// Climbing the Fire Watch the view is the crewmate's own eyes: about 75° up to the sky and down to the
+// Climbing the Fire Watch the view is the crewmate's own eyes: up to the sky and about 75° down to the
 // fire finder or the next step at their feet. The eye sits a little ahead of the face, so the head stays behind the view.
-const lookoutMinimumPitch = -1.3
+const lookoutMinimumPitch = -skyElevation
 const lookoutMaximumPitch = 1.3
 const lookoutLensM = 0.3
 // The lookout view covers the whole climb, stairs and cab, once a crewmate stands this far above the ground.
@@ -80,7 +86,7 @@ const cameraObstacles = [
     min: [x - w / halfWidthDivisor - wallOrbitPadding, buildingFloor, z - d / halfWidthDivisor - wallOrbitPadding],
     max: [x + w / halfWidthDivisor + wallOrbitPadding, h + houseRoofRise + roofOrbitPadding, z + d / halfWidthDivisor + wallOrbitPadding],
   })),
-  fireWatchRoofBounds(fireWatchBaseHeight(), roofOrbitPadding),
+  ...fireWatches.map((site) => fireWatchRoofBounds(fireWatchBaseHeight(site), roofOrbitPadding, site)),
 ]
 
 function visibleArm(origin: Vector3, destination: Vector3) {
@@ -153,7 +159,11 @@ function placeLookout(camera: FreeCamera, target: Vector3, feet: Vector3, headin
 }
 
 function shoulderRig(vehicleBlend: number, pitch: number) {
-  return { radius: followRadius + vehicleBlend * vehicleRadiusIncrease, elevation: followPitch - vehicleBlend * vehiclePitchDrop + pitch, shoulder: shoulderOffset * (1 - vehicleBlend), pivotHeight: vehiclePivotHeight + standingPivotLift * (1 - vehicleBlend) }
+  const elevation = Math.max(-skyElevation, followPitch - vehicleBlend * vehiclePitchDrop + pitch)
+  const t = Math.max(0, Math.min(1, (-elevation - skyBlendStart) / (skyBlendEnd - skyBlendStart)))
+  const reach = followRadius + vehicleBlend * vehicleRadiusIncrease
+  const radius = reach + (skyArm - reach) * t
+  return { radius, elevation, shoulder: shoulderOffset * (1 - vehicleBlend), pivotHeight: vehiclePivotHeight + standingPivotLift * (1 - vehicleBlend) }
 }
 
 export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
@@ -305,7 +315,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
         follow.position.y = Math.max(Math.max(groundHeight(follow.position), waterLevel) + followTerrainClearance, follow.position.y)
         // Aim through the pivot from wherever the camera ended up, even when the ground lifted it.
         pivot.subtractToRef(follow.position, target)
-        if (target.lengthSquared() < aimFallbackLengthSquared) target.set(forwardX, 0, forwardZ)
+        if (target.lengthSquared() < aimFallbackLengthSquared) target.set(forwardX * Math.cos(elevation), -Math.sin(elevation), forwardZ * Math.cos(elevation))
         target.normalize().scaleInPlace(aimDepth + vehicleBlend * vehicleAimDepthIncrease).addInPlace(pivot)
         follow.setTarget(target)
       }

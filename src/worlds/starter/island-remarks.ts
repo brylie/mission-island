@@ -20,7 +20,7 @@ const others = (context: RemarkContext, id: string) => context.resident.id !== i
 const kept = ({ state }: RemarkContext, resident: string, favor: string) => Boolean(state.residents[resident]?.kept.includes(favor))
 const brokenWith = ({ state, resident }: RemarkContext, id: string) => resident.id !== id && state.residents[id]?.breach?.amended === false
 
-// Small talk any Starter Island resident might make. Each line reacts to something both players can see:
+// Small talk any Juniper Island resident might make. Each line reacts to something both players can see:
 // the sky, the hour, the crew's work and what the neighbors have been saying. Word gets around a small island.
 export const islandRemarks: readonly Remark[] = [
   // Weather and the hour.

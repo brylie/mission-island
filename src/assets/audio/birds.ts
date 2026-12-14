@@ -1,5 +1,8 @@
 // Gull calls and woodland song: short generated phrases with a recognizable shape and bounded variation.
 export const birdRecipe = {
+  croak: { seconds: 0.42, fromHz: 196, toHz: 142, harmonics: [1, 0.65, 0.43, 0.21], breath: 0.13, wobbleHz: 24, wobbleDepth: 0.88, pitchJitter: 0.11 },
+  bell: { seconds: 1.16, fromHz: 523, toHz: 522, harmonics: [1, 0.31, 0.05, 0.1], breath: 0.006 },
+
   // A harsh, falling "kek", repeated two to four times.
   kek: { notes: [2, 4], noteSeconds: 0.11, gapSeconds: 0.07, fromHz: 1750, toHz: 1050, harmonics: [1, 0.55, 0.3], modulationHz: 95, modulationDepth: 0.25, breath: 0.18, pitchJitter: 0.08 },
   // A long, descending mew from a gliding gull.

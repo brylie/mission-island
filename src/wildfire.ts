@@ -1,4 +1,4 @@
-import { fireFinder } from './fire-watch.ts'
+import { closestWatch, fireFinder, type Watch } from './fire-watch.ts'
 import type { Item, Player, Snapshot } from './protocol.ts'
 import { bearingDegrees, compassName } from './spotting.ts'
 import { distance, itemStarts, type Point } from './world.ts'
@@ -21,6 +21,7 @@ export interface Wildfire {
   startedAt: number
   // Whether the crew knows where it is. Smoke is reported island-wide before anyone finds it.
   located: boolean
+  bearings?: Partial<Record<Watch['id'], number>>
   hotspots: Hotspot[]
   // Seconds toward the next hotspot catching.
   spreadElapsed?: number
@@ -110,15 +111,15 @@ export function sprayTarget(fire: Wildfire | null | undefined, player: Point) {
 }
 
 // What the fire finder reads: the bearing, rough distance and place of the smoke.
-export function finderReading(fire: Wildfire) {
+export function finderReading(fire: Wildfire, origin = fireFinder) {
   const centre = fireCentre(fire)
-  const degrees = bearingDegrees(fireFinder, centre)
-  const metres = Math.round(distance(fireFinder, centre) / metresPerHundred) * metresPerHundred
+  const degrees = bearingDegrees(origin, centre)
+  const metres = Math.round(distance(origin, centre) / metresPerHundred) * metresPerHundred
   return { degrees, direction: compassName(degrees), metres, place: fireSite(fire.site).name }
 }
 
 export function atFireFinder(player: Pick<Player, 'x' | 'z' | 'y'>, deckHeight: number) {
-  return distance(player, fireFinder) < fireFinderReachM && player.y >= deckHeight
+  return distance(player, closestWatch(player)) < fireFinderReachM && player.y >= deckHeight
 }
 
 export function extinguisherCharge(item: Pick<Item, 'charge'>) {

@@ -16,7 +16,7 @@ const fireWatchStation = extinguisherStations.find((station) => station.id === '
 export const fireWatchScenario: Scenario = {
   id: 'fire-watch',
   title: 'Fire watch · Smoke reported',
-  island: 'Starter Island',
+  island: 'Juniper Island',
   prepareWorld(state) {
     state.islandTime = morningSeconds
     state.weather = weatherAt(state.islandTime)

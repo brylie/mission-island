@@ -1,11 +1,12 @@
 import { dappleFragment, reedsFragment, lichenFragment, flowersDeform, flowersFragment, footprintFragment } from '../assets/effects/interactive-vegetation'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { shoreStone } from '../assets/shore-stone'
 import { lichenStoneProfile } from '../assets/geometry/site-props'
-import { canopyDappleGrid, foldingFlowers, footprintModel, reedStudyModel, ridgeLichenSegments } from '../assets/geometry/interactive-shader-models'
+import { canopyDappleGrid, foldingFlowers, footprintModel, reedStudyModel } from '../assets/geometry/interactive-shader-models'
 import type { MeshFactory } from '../island-meshes'
 import { seededRandom } from '../seeded-random'
 import { groundHeight } from '../terrain'
-import type { Pose } from '../world'
+import { distance, type Point, type Pose } from '../world'
 import { ridgeLichenRocks } from '../worlds/starter/sites'
 import { boundaryFade, createEffect, grid, type Builder, type EffectFrame, type Place } from './render'
 
@@ -61,8 +62,7 @@ const lichen: Builder = (meshes, origin) => {
   const effect = createEffect(meshes, 'Lichen hydration', origin, { blend: 'opaque', fragment: lichenFragment })
   const { centreHeightRatio, heightRatio, depthRatio, headingPerMetre } = lichenStoneProfile
   for (const [x, z, size] of ridgeLichenRocks) {
-    const rock = meshes.sphere(x, size * centreHeightRatio, z, size, size * heightRatio, size * depthRatio, effect.material, effect.root, true, ridgeLichenSegments)
-    rock.rotation.y = x * headingPerMetre
+    shoreStone(meshes, { x, z, y: size * centreHeightRatio }, size, size * heightRatio, size * depthRatio, x * headingPerMetre, effect.material, effect.root)
   }
   return effect
 }
@@ -139,7 +139,7 @@ const basePrintOpacity = 0.44
 const printOpacityGain = 0.56
 
 export function createFootprintTrail(meshes: MeshFactory, origin: Place, studio: boolean) {
-  const root = new TransformNode('Beach footprints', meshes.scene)
+  const root = new TransformNode('Soft ground footprints', meshes.scene)
   const stamps = Array.from({ length: footprintBudget }, () => {
     const print = makePrint(meshes, origin)
     print.root.parent = root
@@ -152,7 +152,16 @@ export function createFootprintTrail(meshes: MeshFactory, origin: Place, studio:
     const entry = stamps[next]
     const side = next % sidePeriod ? footprintModel.halfTrack : -footprintModel.halfTrack
     entry.print.root.position.set(at.x + Math.cos(at.heading) * side, y, at.z - Math.sin(at.heading) * side)
-    entry.print.root.rotation.y = at.heading + side * footprintModel.toeOut
+    const heading = at.heading + side * footprintModel.toeOut
+    const across = Math.cos(heading), along = Math.sin(heading)
+    const p = entry.print.root.position
+    if (!studio) {
+      p.y = groundHeight(p) + liveFootprintLift
+      const step = footprintModel.width
+      const slope = (x: number, z: number) => Math.atan2(groundHeight({ x: p.x + step * x, z: p.z + step * z }) - groundHeight({ x: p.x - step * x, z: p.z - step * z }), step + step)
+      entry.print.root.rotation.set(-slope(along, across), heading, slope(across, -along))
+    }
+    else entry.print.root.rotation.y = heading
     entry.time = time
     next = (next + 1) % stamps.length
   }
@@ -163,16 +172,19 @@ export function createFootprintTrail(meshes: MeshFactory, origin: Place, studio:
       previous = undefined
       for (const stamp of stamps) stamp.time = expiredFootprint
     },
+    visible(camera: Point, range: number, time: number) {
+      return stamps.some((stamp) => time - stamp.time < minimumPrintLife + printLifeGain && distance(camera, stamp.print.root.position) < range)
+    },
     step(at: Pose | undefined, time: number) {
       if (!at) {
         previous = undefined
         return
       }
       const gap = previous ? Math.hypot(previous.x - at.x, previous.z - at.z) : 0
-      if (!previous || gap > maxStepGap) previous = at
+      if (!previous || gap > maxStepGap) previous = { ...at }
       if (gap < footprintStride || gap > maxStepGap) return
       stamp(at, groundHeight(at) + liveFootprintLift, time)
-      previous = at
+      previous = { ...at }
     },
     pose(frame: EffectFrame, response: number, demo = Number(studio)) {
       if (demo) {

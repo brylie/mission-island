@@ -7,7 +7,7 @@ import { jobBoard } from '../../jobs.ts'
 import { beachUmbrellas, lampPosts, ridgeLichenRocks, ridgeLichenSite, shellRocks, starterFeatures } from './sites.ts'
 import { ridgeLandingSign, ridgeRack, ridgeWindsock } from './ridge-scout.ts'
 import { flowerBeds, rainBarrel, sawhorse, woodpile } from './wren-garden.ts'
-import { fireWatchRails } from '../../fire-watch.ts'
+import { fireWatchRails, fireWatches } from '../../fire-watch.ts'
 import { fireWatchBaseHeight, walkingHeight } from '../../terrain.ts'
 import { extinguisherStations, localPoint, mendingBench, offset } from '../../world.ts'
 import type { Point } from '../../world.ts'
@@ -54,7 +54,7 @@ export const starterSolids = [
   ...solidsAt(ridgeRack),
   ...solidsAt(ridgeWindsock),
   ...solidsAt(ridgeLandingSign),
-  ...fireWatchRails(fireWatchBaseHeight()),
+  ...fireWatches.flatMap((site) => fireWatchRails(fireWatchBaseHeight(site), site)),
   ...extinguisherStations.flatMap((station) => solidsAt({ ...station, geometry: fireStationGeometry })),
 ]
 

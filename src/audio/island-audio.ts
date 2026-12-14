@@ -1,3 +1,6 @@
+import { distance } from '../world.ts'
+import { groundHeight } from '../terrain.ts'
+import { starterResidentSites } from '../worlds/starter/layout/sites.ts'
 import type { Player, ServerMessage, Snapshot, Weather } from '../protocol.ts'
 import { createAudioEngine, type Point3 } from './engine.ts'
 import { createImpactInbox } from './impact-inbox.ts'
@@ -60,7 +63,7 @@ const surfStrength = (rain: number) => clearWeatherSurfStrength + Math.min(1, Ma
 function islandVariants(rain: number) {
   const cues: Rendered[] = []
   for (const layer of ['low', 'high', 'leaves', 'needles'] as const) cues.push(windCue({ layer }, 1))
-  for (const call of ['kek', 'mew', 'flap', 'song'] as const) for (let seed = 0; seed < variants; seed++) cues.push(birdCue({ call }, seed))
+  for (const call of ['kek', 'mew', 'flap', 'song', 'croak', 'bell'] as const) for (let seed = 0; seed < variants; seed++) cues.push(birdCue({ call }, seed))
   for (const layer of ['idle', 'load'] as const) cues.push(motorCue({ layer, roughness: flatbedEngineDrive.roughness }, 1))
   for (let voice = 0; voice < surfVoices; voice++) {
     for (let count = 0; count < swellVariants; count++) cues.push(swellCue({ strength: surfStrength(rain) }, swellSeed(count, voice)))
@@ -93,7 +96,7 @@ function guardAudio() {
   }
 }
 
-// Starter Island's client mix: owns the audio context, its gesture and visibility lifecycle,
+// Juniper Island's client mix: owns the audio context, its gesture and visibility lifecycle,
 // and turns host notices and local world state into cues.
 export function createIslandAudio(target: Window = window, plants: readonly UnderstoryPlant[] = []) {
   const engine = createAudioEngine()
@@ -106,6 +109,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
   const truck = createTruckEngine(engine)
   const wind = createWindPlayer(engine)
   const birds = createBirdCalls(engine)
+  const neighbourhood = localCalls(engine)
   const foliage = createFoliageContacts(plants)
   let brushes = 0
   let rain = 0
@@ -165,6 +169,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       surf.frame(listener, { strength: surfStrength(rain), spacing: 1 }, delta)
       wind.frame(listener, time, rain, delta)
       birds.frame(listener, time, weather, weatherAt)
+      if (state) neighbourhood(listener, state)
       if (state && truckAt && delta > 0) {
         const speed = Math.abs(state.truck.speed)
         const acceleration = truckSpeed === undefined ? 0 : (speed - truckSpeed) / delta
@@ -184,5 +189,33 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       wind.dispose()
       engine.dispose()
     },
+  }
+}
+
+function localCalls(engine: ReturnType<typeof createAudioEngine>) {
+  const bellHeight = 5
+  const bellGain = 0.29
+  const frogGain = 0.35
+  const hearing = 19
+  const opening = 7
+  const closing = 18
+  const callInterval = 2.7
+  const vocalRain = 0.3
+  const darkHour = 20
+  let lastSlot: number | undefined, lastHour: number | undefined
+  return (listener: Point3, state: Snapshot) => {
+    const { islandTime, weather, frogs } = state
+    const slot = Math.floor(islandTime / callInterval), hour = Math.floor(weather.hour)
+    const at = starterResidentSites.tove.hatch
+    if (hour !== lastHour && lastHour !== undefined && hour >= opening && hour <= closing && distance(listener, at) < hearing) {
+      engine.play(birdCue({ call: 'bell' }, 0), { bus: 'ambience', position: { ...at, y: bellHeight }, gain: bellGain })
+    }
+    lastHour = hour
+    if (slot === lastSlot) return
+    lastSlot = slot
+    const frog = frogs?.[slot % frogs.length]
+    if (!frog || frog.state === 'fleeing' || frog.state === 'alert' || distance(listener, frog) > hearing) return
+    if (weather.rain < vocalRain && hour >= opening && hour < darkHour && slot % variants) return
+    engine.play(birdCue({ call: 'croak' }, slot % variants), { bus: 'ambience', position: { ...frog, y: groundHeight(frog) }, gain: frogGain })
   }
 }

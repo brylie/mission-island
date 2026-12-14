@@ -1,3 +1,4 @@
+import { createWaterGardens } from './assets/water-gardens'
 import type { Material } from '@babylonjs/core/Materials/material'
 import { createFieldOutingScenery } from './assets/field-outing'
 import { shellRockCap, tidePoolDressing } from './assets/geometry/tide-pool-dressing'
@@ -48,6 +49,7 @@ import { createStreetLights } from './street-lights'
 import { boundaryBuoys, fireWatchBaseHeight, groundHeight, pool, streamX, tidePool, walkingHeight, waterLevel } from './terrain'
 import { roadClearance, roadCulverts, roadEarthworks, roadSurfaceSource } from './roads'
 import { buildings, crewHomes, extinguisherStations } from './world'
+import { fireWatches } from './fire-watch'
 import { createFireWatch } from './assets/fire-watch'
 import { createFireStation } from './assets/fire-station'
 import { createHighwoodForest } from './highwood-forest'
@@ -85,6 +87,19 @@ function createRoads(meshes: MeshFactory) {
   })
 }
 
+const supper = 17
+const lastLight = 21
+const lampGroups = 3
+const stagger = 0.62
+function evening(houses: { schedule?: unknown, house: ReturnType<typeof createHouse> }[], hour: number) {
+  for (const [index, { schedule, house }] of houses.entries()) {
+    house.clock?.(hour)
+    if (schedule) continue
+    const delay = index % lampGroups * stagger
+    house.showWindows(hour >= supper + delay && hour < lastLight + delay)
+  }
+}
+
 export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubstitutions = {}) {
   const study = substitutions.surfaceStudy
   const water = createIslandTerrain(meshes, study?.target === 'meadow' ? study : undefined)
@@ -106,12 +121,14 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     const schedule = starterResidents.find((resident) => resident.schedule.household.building === building)?.schedule
     const house = createHouse(meshes, building, schedule?.household)
     meshes.batchModel(house.root)
-    return schedule ? [{ schedule, house }] : []
+    return [{ schedule, house }]
   })
-  if (!substitutions.replaceFireWatch) createFireWatch(meshes, fireWatchBaseHeight())
+  if (!substitutions.replaceFireWatch) fireWatches.forEach((tower) => {
+    createFireWatch(meshes, fireWatchBaseHeight(tower), tower)
+  })
   for (const station of extinguisherStations) createFireStation(meshes, station, groundHeight(station))
   function showHouseholds(state: ResidentWorld) {
-    for (const { schedule, house } of households) house.showWindows(residentAt(schedule, state).windowLit)
+    for (const { schedule, house } of households) if (schedule) house.showWindows(residentAt(schedule, state).windowLit)
   }
   const homeChests = crewHomes.map(({ chest }, i) => createHomeChest(meshes, chest, playerColors[i]))
   crewHomes.forEach(({ wardrobe }, i) => void createWardrobe(meshes, { ...wardrobe, z: wardrobe.z + wardrobeZ }, groundHeight(wardrobe), playerColors[i]))
@@ -171,6 +188,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   const blades = createGrassTufts(meshes)
   createWildflowers(meshes)
   const { ferns, plants } = createUnderstory(meshes)
+  const gardens = createWaterGardens(meshes)
   const wildlife = createStarterWildlife(meshes)
   const phenomena = createPhenomena(meshes.scene, [
     { ...mirrorPoolMist, ...pool, y: waterLevel },
@@ -203,6 +221,8 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     northernScenery.update(frame.camera, close)
     highwoodForest.update(frame.camera, close)
     const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
+    evening(households, frame.weather.hour)
+    gardens(frame, light, actors?.snapshot)
     wildlife(frame, driftwood, walkers ?? [])
     updateFieldScenery(frame.time)
     marketShower(frame.time, frame.camera, runoff)

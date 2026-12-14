@@ -1,3 +1,4 @@
+import { watchSites } from '../src/worlds/starter/layout/places.ts'
 import { starterFireSites } from '../src/worlds/starter/layout/fire-sites.ts'
 import { wildfireSizes, type IslandEvents } from '../src/wildfire.ts'
 import { itemStarts } from '../src/world.ts'
@@ -12,6 +13,7 @@ function isNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value)
 }
 
+const fullTurn = 360
 const isSite = (value: unknown) => starterFireSites.some((site) => site.id === value)
 const isSize = (value: unknown) => typeof value === 'string' && Object.hasOwn(wildfireSizes, value)
 const isCount = (value: unknown) => isNumber(value) && Number.isSafeInteger(value) && value >= 0
@@ -37,6 +39,8 @@ function isFire(value: unknown, islandTime: number) {
   if (!isRecord(value) || !isCount(value.id) || !isSite(value.site) || !isSize(value.size) || typeof value.located !== 'boolean'
     || !isNumber(value.startedAt) || value.startedAt < 0 || value.startedAt > islandTime || !Array.isArray(value.hotspots)
     || (value.spreadElapsed !== undefined && (!isNumber(value.spreadElapsed) || value.spreadElapsed < 0))) return false
+  if (value.bearings !== undefined && (!isRecord(value.bearings) || !Object.entries(value.bearings).every(([id, degrees]) =>
+    watchSites.some((tower) => tower.id === id) && isNumber(degrees) && isCount(degrees) && degrees < fullTurn))) return false
   return value.hotspots.length === wildfireSizes[value.size as keyof typeof wildfireSizes].hotspots && value.hotspots.every(isHotspot)
 }
 

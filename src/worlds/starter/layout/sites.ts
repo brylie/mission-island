@@ -19,10 +19,10 @@ export const shellglassLimpets = [
 
 export const starterSiteProps = [
   { site: 'harbor', name: 'Depot freight stack', model: 'crates', color: '#d99752', x: -52.5, z: -17.8 },
-  { site: 'amber-home', name: 'Amber cottage herb box', model: 'planter', color: '#f1b35a', x: -53.26, z: -7.15, scale: 0.8 },
-  { site: 'blue-home', name: 'Blue cottage flower box', model: 'planter', color: '#8ed1c7', x: -46.3, z: -7.15, scale: 0.8 },
+  { site: 'amber-home', name: 'Amber cottage herb box', model: 'planter', color: '#f1b35a', x: -54.71, z: -5.15, heading: 1.57, scale: 0.86 },
+  { site: 'blue-home', name: 'Blue cottage flower box', model: 'planter', color: '#8ed1c7', x: -42.28, z: -5.72, heading: -1.57, scale: 1.06 },
   { site: 'dock', name: 'Fishing net drying rack', model: 'rack', color: '#ef9856', x: -42.67, z: -30.9, heading: Math.PI / 2, scale: 0.8 },
-  { site: 'town', name: 'Seabrook village bench', model: 'bench', color: '#53a197', x: 39, z: 17.65 },
+  { site: 'town', name: 'Seabrook village bench', model: 'bench', color: '#53a197', x: 41, z: 17.65 },
   { site: 'market', name: 'Market produce stack', model: 'crates', color: '#a4bd6a', x: 41.15, z: 5.86 },
   { site: 'farm', name: 'Farm rain barrels', model: 'barrels', color: '#6b9b96', x: 28.75, z: -10.9 },
   { site: 'lookout', name: 'Lookout viewing scope', model: 'scope', color: '#deb77b', x: 5.42, z: 32.6, heading: 0.7 },
@@ -45,6 +45,12 @@ export const starterDecorationOffsets = {
 } as const
 
 export const starterResidentSites = {
+  tove: {
+    porch: { x: 50, z: 18.5 },
+    east: { x: 50, z: 15.76 },
+    west: { x: 35, z: 15.76 },
+    hatch: { x: 35, z: 18.1 },
+  },
   bram: {
     officeDoor: { x: -50, z: -18.9 },
     depotLaneCorner: { x: -46, z: -17.8 },
@@ -63,6 +69,7 @@ export const starterResidentSites = {
 }
 
 export const starterHouseholdHours = {
+  tove: { goesIn: 20, bedtime: 22, wakes: 6, stepsOut: 6.5 },
   mara: { goesIn: 19, bedtime: 21, wakes: 5.25 },
   wren: { goesIn: 18.75, bedtime: 21.5, wakes: 6.25, stepsOut: 6.6 },
   ines: { goesIn: 19.75, bedtime: 22.5, wakes: 6.5 },
@@ -113,3 +120,10 @@ export const juniperClearing = {
   spacing: 0.12,
   radius: 6.9,
 } as const
+
+export const juniperStops = [
+  { id: 'library', label: 'Library steps', point: { x: 35, z: 16.8 }, heading: 0 },
+  { id: 'umbrella', label: 'Driftwood wading edge', point: { x: 33.5, z: -38.5 }, heading: Math.PI },
+  { id: 'green', label: 'Ferry Green', point: { x: 49, z: 38 }, heading: 0 },
+  { id: 'ford', label: 'Alder ford', point: { x: -425.5, z: 232.6 }, heading: Math.PI },
+] as const

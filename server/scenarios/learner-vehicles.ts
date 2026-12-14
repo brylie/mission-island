@@ -13,7 +13,7 @@ function learnerScenario(id: LearnerVehicleId, title: string): Scenario {
   return {
     id: `learner-${id}`,
     title,
-    island: 'Starter Island',
+    island: 'Juniper Island',
     prepareWorld(state) {
       state.mission = 'complete'
       state.fire = 0

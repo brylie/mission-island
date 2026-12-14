@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { interactions } from '../src/interaction-options.ts'
-import { createDriftwoodSchool, driftwoodShallows } from '../src/simulation/driftwood-school.ts'
+import { createDriftwoodSchool, driftwoodShallows, offshoreSites } from '../src/simulation/driftwood-school.ts'
 import { waterDepth } from '../src/terrain.ts'
 import { previewDriftwood } from '../src/workbench/driftwood-preview.ts'
 import { skiffStart } from '../src/world.ts'
@@ -75,7 +75,7 @@ test('shore observers and empty parked skiffs leave the shoal undisturbed', () =
   const parked = { ...driftwoodShallows, heading: 0, speed: 0 }
   const gone = player(1, driftwoodShallows, { connected: false, swimming: true })
   for (let tick = 0; tick < 100; tick++) {
-    assert.deepEqual(a.step([player(0, ashore), gone], parked), b.step([], harbor))
+    assert.deepEqual(a.step([player(0, ashore), gone], parked), b.step([player(0, ashore)], harbor))
   }
 })
 
@@ -126,3 +126,28 @@ test('the landscape preview reproduces the resting school across seeks and frame
   assert.deepEqual(later, scrub(18))
   assert.deepEqual(scrub(1e12), playback(96))
 })
+
+for (const [index, origin] of offshoreSites.entries()) {
+  test('offshore school ' + index + ' scatters into individual headings and regroups for either seat', () => {
+    for (const id of [0, 1]) {
+      const school = createDriftwoodSchool(125)
+      assert.equal(school.step([]).offshore, undefined)
+      const observer = player(1 - id, { x: origin.x, z: origin.z - 23 })
+      const swimmer = player(id, origin, { swimming: true })
+      const alarmed = new Set()
+      let regrouped = false
+      for (let tick = 0; tick < 240; tick++) {
+        const active = tick < 24
+        const frame = school.step(active ? [observer, swimmer] : [observer]).offshore[index]
+        frame.fish.forEach(({ startled }, fish) => {
+          if (startled) alarmed.add(fish)
+        })
+        if (frame.regrouping && !active) regrouped = true
+        assert.ok(new Set(frame.fish.map((fish) => fish.heading)).size > 1)
+        assert.ok(frame.fish.every((fish) => waterDepth(fish) >= 0.479))
+      }
+      assert.ok(alarmed.size > 1)
+      assert.equal(regrouped, true)
+    }
+  })
+}

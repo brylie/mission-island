@@ -50,7 +50,7 @@ export const routeStudies: Entry[] = [
     source: 'src/routes.ts',
     description: 'Inspect the paved walks and approaches around Seabrook houses.',
     ground: { height: 0, color: surfaces.grass.color },
-    controls: [control('route', 'Walkway', '0', Object.fromEntries(roadReview.walkwayNames.entries()), true)],
+    controls: [control('route', 'Walkway', '0', Object.fromEntries(walkways.map(({ name }, i) => [i, name])), true)],
     create(meshes, values) {
       const path = walkways[Number(values.route)]
       createSidewalk(meshes, path)

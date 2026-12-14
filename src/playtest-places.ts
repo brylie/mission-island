@@ -1,4 +1,5 @@
-import { fireFinder, fireWatchEntrance } from './fire-watch.ts'
+import { juniperStops } from './worlds/starter/layout/sites.ts'
+import { fireWatches, fireFinder, fireWatchEntrance } from './fire-watch.ts'
 import type { Point } from './world.ts'
 import { capturePresets } from './assets/recipes/capture-presets.ts'
 import { highwoodPlaces } from './worlds/starter/layout/island-generation.ts'
@@ -11,6 +12,8 @@ const deckStandM = 1.2
 export const playtestPlaces: readonly { id: string, label: string, point: Point, heading?: number }[] = [
   { id: 'fire-watch-stairs', label: 'Fire Watch stairs', point: fireWatchEntrance },
   { id: 'fire-watch-deck', label: 'Fire Watch deck', point: { x: fireFinder.x + deckStandM, z: fireFinder.z } },
+  ...juniperStops,
+  ...fireWatches.slice(1).map((watch) => ({ id: watch.id + '-deck', label: watch.name + ' deck', point: { x: watch.x + deckStandM, z: watch.z } })),
   { id: 'cairn-summit', label: 'Cairn Summit', point: highwoodPlaces.cairnCrown },
   { id: 'fallow-ridge', label: 'Fallow Ridge', point: highwoodPlaces.fallowRidge },
   { id: 'pine-draw', label: 'Pine Draw', point: highwoodPlaces.pineDraw },

@@ -1,4 +1,4 @@
-// Starter Island renderer tuning for contact, poses, labels and the synchronized clock.
+// Juniper Island renderer tuning for contact, poses, labels and the synchronized clock.
 export const radiusToDiameter = 2
 export const spraySeed = 9011
 export const percentScale = 100

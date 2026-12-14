@@ -61,6 +61,10 @@ export function createResidents(state: Snapshot, registry: readonly ResidentDefi
   function handOver(member: CrewMember, subject: number) {
     const resident = registry[subject]
     const favor = activeFavor(resident, state)
+    if (favor && 'notes' in favor.kind) {
+      if (favor.kind.notes.every((id) => state.journal.entries[id]?.first)) keep(resident, favor, member.player.id)
+      return
+    }
     if (!favor || !('goods' in favor.kind)) return
     const { goods, quantity } = favor.kind
     if (member.player.goods[goods] < quantity) return

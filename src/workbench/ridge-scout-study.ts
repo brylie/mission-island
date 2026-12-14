@@ -89,7 +89,7 @@ export const ridgeScoutStudy: Entry = {
   readout: 'Ridge scout',
   cameraRadius: ridgeScoutViews.studio.radius,
   angle: ridgeScoutViews.studio.angle,
-  fieldSite: () => ({ name: 'Windstone Ridge, Starter Island', offset: { x: 0, y: 0, z: 0 } }),
+  fieldSite: () => ({ name: 'Windstone Ridge, Juniper Island', offset: { x: 0, y: 0, z: 0 } }),
   weather: () => ({ hour: ridgeScoutViews.studio.hour, rain: 0 }),
   controls: [
     control('crew', 'Crew fitting', '0', { 0: 'Amber crew', 1: 'Blue crew' }),
@@ -101,7 +101,7 @@ export const ridgeScoutStudy: Entry = {
     if (!field) return ({ delta }, { crew: fitting }) => {
       crew.setAppearance(undefined, { base: Number(fitting) })
       poseHangGliderPilot(crew, Math.min(1, delta * ridgeScoutMotion.pose.blendRate))
-      observe('Choose On the island to fly this wing over Starter Island.')
+      observe('Choose On the island to fly this wing over Juniper Island.')
     }
 
     const { rack } = createRidgeCourse(meshes)

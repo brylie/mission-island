@@ -1,3 +1,5 @@
+import { distance, type Point } from '../world.ts'
+import { starterOffshoreSchools } from '../worlds/starter/layout/wildlife.ts'
 import { inSkiff } from '../actions.ts'
 import { coastPoint, waterDepth, waterLevel } from '../terrain.ts'
 import type { Player, Skiff } from '../protocol.ts'
@@ -15,8 +17,13 @@ const skiffDisturbanceRadiusM = 2.9
 // Offshore from the middle Driftwood parasol, where the wading shelf meets open water.
 export const driftwoodShallows = coastPoint(schoolBearingRad, schoolCoastRadiusRatio)
 
-export function createDriftwoodSchool(seed: number) {
+const offshoreWakeM = 92
+export const offshoreSites = starterOffshoreSchools.bearingsRad.map((angle) => coastPoint(angle, starterOffshoreSchools.coastRelativeRadius))
+
+export function createDriftwoodSchool(seed: number, preview = false) {
   const school = createCoastalSchool(seed, driftwoodShallows, waterDepth)
+  const offshore = offshoreSites.map((point, index) => createCoastalSchool(seed + index + 1, point, waterDepth))
+  const frame = (): DriftwoodFrame => ({ ...school.frame(), offshore: preview ? offshore.map((other) => other.frame()) : undefined })
   function step(players: readonly Player[], skiff?: Skiff) {
     const threats: SchoolThreat[] = []
     for (const p of players) {
@@ -29,8 +36,14 @@ export function createDriftwoodSchool(seed: number) {
       threats.push({ x: skiff.x, z: skiff.z, range: skiffDisturbanceRadiusM })
     }
     school.step(threats)
-    return school.frame()
+    const near = (site: Point) => preview || players.some((p) => p.connected && distance(p, site) < offshoreWakeM)
+    const groups = offshore.map((other, index) => {
+      if (!near(offshoreSites[index])) return null
+      other.step(threats)
+      return other.frame()
+    })
+    return { ...school.frame(), offshore: groups.some(Boolean) ? groups : undefined }
   }
-  return { step, frame: school.frame }
+  return { step, frame }
 }
-export type DriftwoodFrame = CoastalSchoolFrame
+export type DriftwoodFrame = CoastalSchoolFrame & { offshore?: (CoastalSchoolFrame | null)[] }

@@ -44,7 +44,7 @@ export interface Input {
 
 export interface Player extends Pose {
   deliveryXp?: number
-  // Career XP from Starter Island learner vehicles, personal to the driver.
+  // Career XP from Juniper Island learner vehicles, personal to the driver.
   drivingXp?: DrivingXp
   drivenCrates?: number[]
   freightTicket?: FreightTicket
@@ -109,6 +109,7 @@ export interface CultivationCue {
 
 export interface Snapshot {
   playtest?: LiveTrial
+  frogs?: import('./animals/animal-behavior').AnimalSnapshot[]
   driftwood: DriftwoodFrame
   juniper: BiomeFrame
   type: 'state'
@@ -197,6 +198,8 @@ export type WildfireNotice =
   | { type: 'wildfire', event: 'smoke' | 'burned-out' | 'rained-out', place: string, size: WildfireSize }
   | { type: 'wildfire', event: 'out', place: string, size: WildfireSize, coins: number }
   | { type: 'wildfire', event: 'spread', place: string, size: WildfireSize, burning: number }
+  | { type: 'wildfire', event: 'line', place: string, degrees: number }
+  | { type: 'wildfire', event: 'obscured', playerId: number }
   | { type: 'wildfire', event: 'located' | 'bearing', place: string, size: WildfireSize, degrees: number, direction: string, metres: number, playerId?: number }
   | { type: 'wildfire', event: 'clear', playerId: number }
 

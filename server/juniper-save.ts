@@ -1,0 +1,84 @@
+import { fireWatches } from '../src/fire-watch.ts'
+import { canOccupyGround } from '../src/simulation/movement.ts'
+import { groundHeight, walkingHeight } from '../src/terrain.ts'
+import { distance, offset, type Point } from '../src/world.ts'
+import { greenHomes, retiredWatch as oldWatch } from '../src/worlds/starter/layout/places.ts'
+import { stackedOn } from './crate-seat.ts'
+import type { IslandSave } from './save.ts'
+
+const half = 0.5
+const truckRadius = 3.3
+const learnerRadius = 2.8
+const looseRadius = 0.65
+const marchStep = 1
+const maxSearch = 46
+const directions = 16
+const oldStairLength = 9
+const oldCabReach = 2.6
+const footprints = [
+  ...greenHomes,
+  ...fireWatches.map(({ x, z, geometry: { stairOuter, deck } }) => ({
+    x,
+    z: z + (stairOuter[2] + deck.area[3]) * half,
+    w: deck.area[1] - deck.area[0],
+    d: deck.area[3] - stairOuter[2],
+  })),
+]
+
+function needsRoom(point: Point, radius: number) {
+  return footprints.some(({ x, z, w, d }) => Math.abs(point.x - x) <= w * half + radius && Math.abs(point.z - z) <= d * half + radius)
+}
+
+function oldSteps(point: Point) {
+  return Math.abs(point.x - oldWatch.x) <= oldCabReach && point.z >= oldWatch.z - oldStairLength && point.z <= oldWatch.z + oldCabReach
+}
+
+// Only the first restore of a pre-green island can move a parked vehicle. Translate
+// seats and the complete bed stack with it. Avoid both the new walls and parked neighbours.
+export function prepareJuniperSave(original?: IslandSave) {
+  if (!original || original.green) return original
+  const save = structuredClone(original)
+  save.green = true
+  const { truck, vehicles, items } = save.world
+  const crew = save.crew.map(({ player }) => player)
+  const fleet = [truck, ...Object.values(vehicles ?? {})]
+  const loose = items.filter((item) => item.holder === null && !item.delivered && !item.stowed)
+  const crates = loose.filter((item) => item.kind === 'crate')
+  const riding = stackedOn(loose.filter((item) => item.onBed), crates)
+  const moved = new Set<Point>()
+  const pads: { point: Point, radius: number }[] = fleet.map((point) => ({ point, radius: point === truck ? truckRadius : learnerRadius }))
+
+  function clear(point: Point, radius: number, together: (Point & { y?: number })[]) {
+    if (!needsRoom(point, radius)) return
+    for (let gap = marchStep; gap <= maxSearch; gap += marchStep) {
+      for (let i = 0; i < directions; i++) {
+        const heading = Math.PI + i * (Math.PI + Math.PI) / directions
+        const at = offset({ ...point, heading }, 0, gap)
+        if (needsRoom(at, radius) || !canOccupyGround(at, radius, 0)
+          || pads.some((pad) => pad.point !== point && distance(pad.point, at) < pad.radius + radius)) continue
+        const dx = at.x - point.x, dz = at.z - point.z, dy = groundHeight(at) - groundHeight(point)
+        for (const body of together) {
+          body.x += dx
+          body.z += dz
+          if (body.y !== undefined) body.y += dy
+          moved.add(body)
+        }
+        pads.push({ point, radius })
+        return
+      }
+    }
+  }
+
+  clear(truck, truckRadius, [truck, ...riding, ...crew.filter((p) => p.onBed || p.truckSurface || (!p.vehicle && (p.seat === 'driver' || p.seat === 'passenger')))])
+  for (const [id, vehicle] of Object.entries(vehicles ?? {})) {
+    if (vehicle) clear(vehicle, learnerRadius, [vehicle, ...crew.filter((p) => p.vehicle === id)])
+  }
+  for (const body of [...loose, ...crew]) {
+    if (moved.has(body) || ('kind' in body && riding.has(body))) continue
+    if (oldSteps(body)) body.y = walkingHeight(body) + ('kind' in body ? looseRadius : 0)
+    if ('seat' in body && body.seat) continue
+    if ('kind' in body && body.kind === 'crate') clear(body, looseRadius, [...stackedOn([body], crates)])
+    else clear(body, looseRadius, [body])
+  }
+  return save
+}

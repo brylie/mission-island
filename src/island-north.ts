@@ -1,4 +1,5 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { shoreStone } from './assets/shore-stone'
 import { northernRockGeometry, northernTreeGeometry } from './assets/geometry/starter-scenery'
 import { northernRegionProps, northernRegions } from './scenery'
 import { distance } from './world'
@@ -24,9 +25,8 @@ export function createNorthernScenery(meshes: MeshFactory) {
         if (index % silhouette.every === 0) meshes.sphere(x, y + size * silhouette.y, z, size * silhouette.width, size * silhouette.height, size * silhouette.width, zone.color, far, false, silhouette.segments)
       }
       else {
-        const { centerHeightRatio, widthRatio, depthRatio, silhouette, segments } = northernRockGeometry
-        const rock = meshes.sphere(x, y + size * centerHeightRatio, z, size * widthRatio, size, size * depthRatio, zone.color, near, false, segments)
-        rock.rotation.y = angle
+        const { centerHeightRatio, widthRatio, depthRatio, silhouette } = northernRockGeometry
+        shoreStone(meshes, { x, y: y + size * centerHeightRatio, z }, size * widthRatio, size, size * depthRatio, angle, meshes.paintSurface('stone', zone.color), near)
         if (index % silhouette.every === 0) meshes.sphere(x, y + size * silhouette.y, z, size * silhouette.width, size, size * silhouette.depth, zone.color, far, false, silhouette.segments)
       }
     }

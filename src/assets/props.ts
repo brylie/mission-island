@@ -2,6 +2,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { isRescueGear, type ItemKind } from '../rescue-gear'
 import { createRescueGear } from './rescue-gear'
 import type { MeshFactory } from '../island-meshes'
+import { shoreStone } from './shore-stone'
 import { surfaces } from '../materials'
 import type { Point } from '../world'
 import { beachUmbrellaGeometry } from './geometry/site-props'
@@ -33,7 +34,7 @@ export function createHomeChest({ scene, box, paintSurface }: MeshFactory, point
 export function createWardrobe({ box, paintSurface }: MeshFactory, { x, z }: Point, y: number, color: string) {
   const { body, cornice, door, panel, pull } = wardrobeModel
   const wood = paintSurface('wood', wardrobeModel.wood)
-  const doors = paintSurface('wood', wardrobeModel.doorWood)
+  const doors = wardrobeModel.doorWood
   box(x, y + body.y, z, ...body.size, wood)
   box(x, y + cornice.y, z, ...cornice.size, wood)
   for (const side of sides) {
@@ -129,9 +130,8 @@ export function createTree({ cylinder, sphere, paintSurface }: MeshFactory, x: n
   }
 }
 
-export function createRock({ sphere, paintSurface }: MeshFactory, x: number, z: number, size: number, angle: number, light: boolean, ground = 0) {
+export function createRock(meshes: MeshFactory, x: number, z: number, size: number, angle: number, light: boolean, ground = 0) {
   const { centerHeightRatio, heightRatio, depthRatio } = islandRockGeometry
-  const rock = sphere(x, size * centerHeightRatio + ground, z, size, size * heightRatio, size * depthRatio, paintSurface('stone', light ? '#b0ad91' : surfaces.stone.color))
-  rock.rotation.y = angle
-  return rock
+  const finish = meshes.paintSurface('stone', light ? '#bbb9a6' : '#96978f')
+  return shoreStone(meshes, { x, z, y: size * centerHeightRatio + ground }, size, size * heightRatio, size * depthRatio, angle, finish)
 }

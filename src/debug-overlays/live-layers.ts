@@ -1,9 +1,9 @@
 import { animalOverlay, sightlineOverlay, wildfireOverlay } from '../assets/recipes/debug-overlays.ts'
-import { fireFinder, fireWatch } from '../fire-watch.ts'
+import { fireWatches } from '../fire-watch.ts'
 import { windAt } from '../island-wind.ts'
 import { juniperCenter } from '../juniper-habitat.ts'
 import { mixHex } from './registry.ts'
-import { fireWatchBaseHeight, groundHeight } from '../terrain.ts'
+import { seesPlume } from '../watch-bearings.ts'
 import { fireCentre, spreadCandidates } from '../wildfire.ts'
 import type { Point } from '../world.ts'
 import { starterFireSites } from '../worlds/starter/layout/fire-sites.ts'
@@ -45,29 +45,18 @@ export const wildfireLayer: OverlayLayer = {
   },
 }
 
-// A site is seen when no ground rises above the straight line from a lookout's eye on the deck to the fire.
-export function fireWatchSees(target: Point) {
-  const eye = { ...fireFinder, y: fireWatchBaseHeight() + fireWatch.geometry.deck.top + sightlineOverlay.eyeHeightM }
-  const goal = groundHeight(target) + sightlineOverlay.clearanceM
-  const length = Math.hypot(target.x - eye.x, target.z - eye.z)
-  const steps = Math.max(1, Math.ceil(length / sightlineOverlay.sampleStepM))
-  for (let i = 1; i < steps; i++) {
-    const t = i / steps
-    if (groundHeight({ x: eye.x + (target.x - eye.x) * t, z: eye.z + (target.z - eye.z) * t }) > eye.y + (goal - eye.y) * t) return false
-  }
-  return true
-}
+export { seesPlume as fireWatchSees } from '../watch-bearings.ts'
 
 export const sightlineLayer: OverlayLayer = {
   id: 'sightlines',
   label: 'Fire Watch sightlines (design preview)',
-  description: 'Terrain line of sight from the Fire Watch deck to each fire site: green in view, red hidden. A design preview: the fire finder in play locates any fire regardless of terrain.',
+  description: 'Sight a smoke column from each ridge. Green lines clear the terrain and red lines meet higher ground.',
   live: false,
-  create: () => () => starterFireSites.map((site): OverlayPrimitive => ({
+  create: () => () => fireWatches.flatMap((tower) => starterFireSites.map((site): OverlayPrimitive => ({
     kind: 'line',
-    points: [fireFinder, site],
-    color: fireWatchSees(site) ? sightlineOverlay.seen : sightlineOverlay.hidden,
-  })),
+    points: [tower, site],
+    color: seesPlume(site, tower) ? sightlineOverlay.seen : sightlineOverlay.hidden,
+  }))),
 }
 
 // Hares and foxes in Juniper Hollow, coloured by intent, with a fading trail of recent positions.

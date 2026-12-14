@@ -1,6 +1,6 @@
 export const harborRoadLayout = {
   rampStemZ: -10,
-  inland: [{ x: 10, z: 12 }, { x: 51, z: 12 }],
+  inland: [{ x: 10, z: 12 }, { x: 64, z: 12 }, { x: 64, z: 62 }],
   trim: 9.5,
 } as const
 
@@ -62,3 +62,18 @@ export const seabrookWalkLayout = {
   ],
   northHouses: { width: 1.1, firstZ: northEdge, doors: [{ x: 35, z: 19.32 }, { x: 43, z: 19.32 }, { x: 50, z: 19.22 }] },
 }
+
+export const greenRoadLayout = {
+  points: [{ x: 64, z: 34 }, { x: 32, z: 34 }, { x: 32, z: 58 }, { x: 64, z: 58 }],
+  trim: 11,
+}
+
+export const greenWalks = [
+  { name: 'Library cut', width: 1.65, points: [{ x: 39, z: 16.5 }, { x: 39, z: 27 }, { x: 49, z: 27 }, { x: 49, z: 31 }] },
+  { name: 'Green south walk', width: 1.65, points: [{ x: 49, z: 37 }, { x: 49, z: 46 }, { x: 61, z: 46 }] },
+  { name: 'Green west walk', width: 1.65, points: [{ x: 35, z: 46 }, { x: 48, z: 46 }, { x: 48, z: 55 }] },
+  { name: 'Cottage row', width: 1.55, points: [{ x: 36, z: 63 }, { x: 59, z: 63 }] },
+  { name: 'Garden path', width: 1.55, points: [{ x: 69.55, z: 29 }, { x: 69.55, z: 56 }] },
+  { name: 'Tea room path', width: 1.55, points: [{ x: 51, z: 15.76 }, { x: 57, z: 15.76 }, { x: 57, z: 27 }, { x: 49, z: 27 }] },
+  { name: 'School gate', width: 1.35, points: [{ x: 30, z: 15.76 }, { x: 27.9, z: 15.76 }, { x: 27.9, z: 15.28 }, { x: 25, z: 15.28 }] },
+]

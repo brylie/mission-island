@@ -10,7 +10,6 @@ export const reedStudyModel = {
   bend: 0.45,
   bendDrop: 0.3,
 } as const
-export const ridgeLichenSegments = 8
 export const foldingFlowers = {
   seed: 8765,
   count: 15,

@@ -291,7 +291,7 @@ export const siteLayouts = [
     y: 29,
     width: 67,
     depth: 63,
-    assets: 'Portal and ore hopper. Qualified Starter Island drivers can collect a freight contract at the truck bay',
+    assets: 'Portal and ore hopper. Qualified Juniper Island drivers can collect a freight contract at the truck bay',
     access: { x: 269, z: 153 },
     stop: 'dispatch',
     heading: quarterTurn,

@@ -1,7 +1,7 @@
 import { crewFace, crewHeadFit } from './assets/geometry/crew-face.ts'
 import { fireWatchGeometry } from './assets/geometry/fire-watch.ts'
 import { houseRoofRise } from './assets/geometry/starter-house.ts'
-import { fireWatch } from './fire-watch.ts'
+import { fireWatches, type Watch } from './fire-watch.ts'
 import type { Player, Snapshot } from './protocol.ts'
 import { fireWatchBaseHeight, groundHeight, waterLevel } from './terrain.ts'
 import { buildings, distance, localPoint, type Point } from './world.ts'
@@ -64,16 +64,16 @@ const houseSolids: Solid[] = buildings.map((building) => ({
 }))
 
 // The Fire Watch cab as one box from the ground to its roof ridge. A crewmate looking out from inside it ranges past it.
-function towerSolid(): Solid {
+function towerSolid(fireWatch: Watch): Solid {
   const { deck, cab } = fireWatchGeometry
   const reach = deck.area[1] + cab.roofOverhang
-  return { ...fireWatch, halfWidth: reach, halfDepth: reach, floor: fireWatchBaseHeight(), top: fireWatchBaseHeight() + deck.top + cab.roofHeight + cab.roofRise }
+  return { ...fireWatch, halfWidth: reach, halfDepth: reach, floor: fireWatchBaseHeight(fireWatch), top: fireWatchBaseHeight(fireWatch) + deck.top + cab.roofHeight + cab.roofRise }
 }
 
 // Where the beam first enters a house or the tower, skipping any box the beam starts inside.
 function buildingEntry(origin: Spot, direction: Spot, reach: number) {
   let nearest = reach
-  for (const solid of [...houseSolids, towerSolid()]) {
+  for (const solid of [...houseSolids, ...fireWatches.map(towerSolid)]) {
     const start = localPoint(solid, origin)
     const ahead = localPoint({ ...solid, x: 0, z: 0 }, direction)
     const slabs: [number, number, number, number][] = [

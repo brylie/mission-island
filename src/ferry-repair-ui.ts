@@ -11,7 +11,7 @@ export function ferryCard(state: Snapshot) {
   const needs = stageNeeds(state)
   const stages = ferryStages.length
   if (!needs) {
-    return { label: 'COMMUNITY PROJECT', title: 'Ferry service restored', progress: 'Repair stages', value: stages, max: stages, detail: 'The crew rebuilt the ferry terminal at the end of Harbor Depot road. The first crossing is being arranged.', text: `${stages} / ${stages} stages`, instruction: 'Starter Island is still home. Fish, farm, explore or take another order.' }
+    return { label: 'COMMUNITY PROJECT', title: 'Ferry service restored', progress: 'Repair stages', value: stages, max: stages, detail: 'The crew rebuilt the ferry terminal at the end of Harbor Depot road. The first crossing is being arranged.', text: `${stages} / ${stages} stages`, instruction: 'Juniper Island is still home. Fish, farm, explore or take another order.' }
   }
   return {
     label: 'COMMUNITY PROJECT',

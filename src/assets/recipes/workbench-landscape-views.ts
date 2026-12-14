@@ -14,6 +14,10 @@ export const shellglassShots = {
 } as const
 
 export const landscapeShotPresets = {
+  'alder-marsh': { label: 'Alder · reed margin', focus: { x: -425, z: 227, height: 0.55 }, alpha: 0.35, beta: 1.31, radius: 5.2, hour: 16, time: 6 },
+  'kelp-cove': { label: 'Driftwood · kelp garden', focus: { x: 35, z: -43, height: 0.48 }, alpha: 1.48, beta: 1.34, radius: 2.45, hour: 11, time: 4 },
+  'ferry-green': { label: 'Seabrook · Ferry Green', focus: { x: 47, z: 46, height: 1.6 }, alpha: -0.8, beta: 1.33, radius: 20, hour: 16, time: 4 },
+  'seabrook-hall': { label: 'Seabrook · reading room', focus: { x: 35, z: 20, height: 2.7 }, alpha: -1.222, beta: 1.648, radius: 11.74, hour: 10, time: 4 },
   'pinewoods-sunrise': {
     label: 'Pinewoods sunrise',
     focus: { x: -39.7, z: 19.2, height: 4.05 },

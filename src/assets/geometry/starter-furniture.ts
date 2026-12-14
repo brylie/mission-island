@@ -11,13 +11,13 @@ export const homeChestModel = {
 } as const
 
 export const wardrobeModel = {
-  wood: '#9c6a47',
-  doorWood: '#bc8b5c',
-  body: { y: 0.97, size: [1.05, 1.94, 0.33] },
-  cornice: { y: 1.97, size: [1.15, 0.09, 0.39] },
-  door: { x: 0.225, y: 0.97, z: -0.17, size: [0.43, 1.7, 0.064] },
-  panel: { y: 1.44, z: -0.207, size: [0.32, 0.38, 0.019] },
-  pull: { x: 0.078, y: 0.96, z: -0.219, size: [0.034, 0.145, 0.042], color: '#654937' },
+  wood: '#754d3b',
+  doorWood: '#bb8d63',
+  body: { y: 0.51, size: [1.08, 1.02, 0.46] },
+  cornice: { y: 1.06, size: [1.2, 0.11, 0.55] },
+  door: { x: 0.25, y: 0.52, z: -0.24, size: [0.47, 0.85, 0.064] },
+  panel: { y: 0.53, z: -0.28, size: [0.32, 0.61, 0.019] },
+  pull: { x: 0.092, y: 0.57, z: -0.31, size: [0.038, 0.16, 0.048], color: '#b57b36' },
 } as const
 
 const counterClothBlue = '#537d8c'

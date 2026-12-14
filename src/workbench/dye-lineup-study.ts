@@ -33,7 +33,7 @@ export const dyeLineupStudy: Entry = {
   duration: walkAway / crewWalkSpeed,
   angle: dyeLineup.cameraAngle,
   headroom: dyeLineup.headroom,
-  fieldSite: () => ({ name: 'Village meadow, Starter Island', offset: { x: meadow.x, z: meadow.z, y: walkingHeight(meadow) } }),
+  fieldSite: () => ({ name: 'Village meadow, Juniper Island', offset: { x: meadow.x, z: meadow.z, y: walkingHeight(meadow) } }),
   weather: (_time, values) => ({ hour: Number(values.hour), rain: values.rain ? 1 : 0 }),
   controls: [
     range('hour', 'Island hour', dyeLineup.hour.start, dyeLineup.hour.min, dyeLineup.hour.max, dyeLineup.hour.step),

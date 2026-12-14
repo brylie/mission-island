@@ -155,6 +155,7 @@ export function saveIsland(state: Snapshot, growth: number[], crew: IslandSave['
   const { qualified, surveyed, aerial } = state.aviation
   return {
     version: currentSaveVersion,
+    green: true,
     crewCoins: state.crewCoins,
     islandTime: state.islandTime,
     growth: growth.slice(),

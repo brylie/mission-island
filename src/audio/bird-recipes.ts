@@ -4,7 +4,7 @@ import { band, finish, mixInto, recipeRate, samples, shape, strike, whiteNoise }
 import { jitter, variantRandom } from './recipe-kit.ts'
 import type { Rendered } from './recipes.ts'
 
-export type BirdCall = 'kek' | 'mew' | 'flap' | 'song'
+export type BirdCall = 'kek' | 'mew' | 'flap' | 'song' | 'croak' | 'bell'
 export type BirdTraits = { call: BirdCall }
 
 type Range = readonly [number, number]
@@ -87,7 +87,23 @@ function song(random: () => number) {
   return out
 }
 
-const calls: Record<BirdCall, (random: () => number) => Float32Array> = { kek, mew, flap, song }
+function croak(random: () => number) {
+  const r = birdRecipe.croak
+  const out = samples(r.seconds)
+  addTone(out, random, { ...r, start: 0, fromHz: r.fromHz * (1 + (random() - 1) * r.pitchJitter) })
+  return out
+}
+
+function bell(random: () => number) {
+  const r = birdRecipe.bell
+  const out = samples(r.seconds)
+  addTone(out, random, { ...r, start: 0 })
+  const decay = 4
+  for (let i = 0; i < out.length; i++) out[i] *= Math.exp(-decay * i / out.length)
+  return out
+}
+
+const calls: Record<BirdCall, (random: () => number) => Float32Array> = { kek, mew, flap, song, croak, bell }
 
 export function renderBird(traits: BirdTraits, seed: number): Float32Array {
   return finish(calls[traits.call](variantRandom(`bird-${traits.call}`, seed, 0)))

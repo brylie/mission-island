@@ -47,7 +47,7 @@ export const standardSurfaceDefinitions = [
     colors: ['#676356', '#b9b094', '#95816a'],
     relief: 2.05,
     roughness: 0.95,
-    description: 'Compacted angular chips sit in dusty fines. Use on Starter Island’s harbor gravel approach.',
+    description: 'Compacted angular chips sit in dusty fines. Use on Juniper Island’s harbor gravel approach.',
   },
   {
     id: 'scree',

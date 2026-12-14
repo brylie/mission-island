@@ -60,6 +60,7 @@ export type FavorKind =
   | { cargo: 'crate', drop: Point, radius: number, place: string }
   // Work done in the world and checked by the crew, then finished by reporting back.
   | { check: true }
+  | { notes: readonly string[] }
   | { custom: true }
 
 export interface FavorGuide { title: string, detail: string, next: string }

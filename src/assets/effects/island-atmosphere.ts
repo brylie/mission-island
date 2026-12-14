@@ -28,8 +28,11 @@ float noise(vec2 p) {
 }
 float cloudDensity(vec3 direction) {
   vec2 p = direction.xz / (max(0.,direction.y)+.21)*3. + vec2(time*.025,-time*.015);
-  float cloud = noise(p)*.66+noise(p*2.08)*.24+noise(p*4.2)*.1;
-  return smoothstep(.50-.16*rain,.72-.13*rain,cloud);
+  mat2 wind = mat2(.823,.568,-.568,.823);
+  p.y *= 1.42;
+  vec2 q = wind * p + .62 * vec2(noise(p*.81),noise(p*.74+21.4));
+  float cloud = noise(q)*.52+noise(wind*q*2.08)*.26+noise(q*4.32)*.14+noise(wind*q*8.97)*.08;
+  return smoothstep(.485-.16*rain,.73-.13*rain,cloud);
 }
 void main() {
   vec3 d = normalize(ray);
@@ -66,7 +69,8 @@ void main() {
   color += (gold * halo * (1.-physicalSky) + vec3(1.,.87,.62)*sun)*visible;
   float mask = cloudDensity(d)*smoothstep(.015,.18,d.y);
   vec3 body = mix(vec3(.075,.10,.17), vec3(.84,.89,.92),light);
-  float cloudOpacity = mask*.88;
+  body *= .88 + .19 * noise(d.xz * 7. + time*.012);
+  float cloudOpacity = mask*.85;
   color = mix(color, mix(body, horizon, rain*.45), cloudOpacity);
   gl_FragColor = vec4(color, mix(opacity, 1., cloudOpacity));
 }`

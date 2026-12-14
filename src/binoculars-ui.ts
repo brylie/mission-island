@@ -1,3 +1,7 @@
+import { aimedInteraction } from './reticle-target'
+import { interactions } from './interaction-options'
+import { interactionChoice } from './interactions/definition'
+import { hasMask } from './journal/sightings'
 import { binocularEye, binocularFieldOfView, lookDirection, type BinocularLook } from './binocular-view'
 import { lookPitchSensitivity, lookYawSensitivity } from './island-camera'
 import type { LookSettings } from './look-options-ui'
@@ -17,13 +21,15 @@ interface Options {
   raise: () => void
 }
 
+const snorkelPitch = -0.5
 const millisecondsPerSecond = 1000
 const longestFrameSeconds = 0.1
 // The rangefinder updates its readout ten times a second, like a scanning laser rangefinder.
 const readoutIntervalMs = 100
 const statusDurationMs = 2400
 // The view tilts no further than this above or below the horizon.
-const pitchLimit = 1.25
+const pitchLimit = 1.555
+const downwardPitch = 1.25
 // Movement keys pan the view by this share of its width each second, and Shift sweeps faster to swing round.
 const keyPanFieldsPerSecond = 1
 const keyPanRadPerSecond = binocularFieldOfView * keyPanFieldsPerSecond
@@ -53,7 +59,7 @@ function aimedView(feet: Spot & { heading: number }, ray: { origin: Spot, direct
 }
 
 function clampPitch(pitch: number) {
-  return Math.max(-pitchLimit, Math.min(pitchLimit, pitch))
+  return Math.max(-downwardPitch, Math.min(pitchLimit, pitch))
 }
 
 function overlayMarkup() {
@@ -79,7 +85,7 @@ function bindMouse(playfield: HTMLElement, look: () => LookSettings, { view, mar
     event.stopImmediatePropagation()
     // The same look rates as the follow camera, slowed by the magnification so the view moves at the same speed on screen.
     const { speed, invertHorizontal, invertVertical } = look()
-    const rate = speed / binocularMagnification
+    const rate = current.mask ? speed : speed / binocularMagnification
     current.yaw += event.movementX * lookYawSensitivity * rate * (invertHorizontal ? -1 : 1)
     current.pitch = clampPitch(current.pitch - event.movementY * lookPitchSensitivity * rate * (invertVertical ? -1 : 1))
   }, true)
@@ -103,6 +109,26 @@ function bindMouse(playfield: HTMLElement, look: () => LookSettings, { view, mar
   })
 }
 
+function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, crewmate: () => { state: Snapshot, player: Snapshot['players'][number] } | undefined, setTarget: (target?: { x: number, z: number }) => void) {
+  return (feet: { x: number, y: number, z: number }, current: BinocularLook) => {
+    const eye = binocularEye(feet, current)
+    const ahead = lookDirection(current)
+    const person = crewmate()
+    const hit = current.mask ? undefined : rangeFind(eye, ahead)
+    const notes = person ? interactions(person.state, person.player).filter(({ action }) => action === 'record') : []
+    const note = current.mask ? notes[0] : aimedInteraction(notes, { origin: eye, direction: ahead, reach: (hit?.metres ?? rangefinderReachM) + 1 })
+    setTarget(hit && { x: hit.x, z: hit.z })
+    // The compass reads the bearing of the ranged point, or of the line of sight when nothing is in range.
+    const degrees = bearingDegrees(feet, hit ?? { x: feet.x + ahead.x, z: feet.z + ahead.z })
+    // Written only when it changes; the readout is not a live region, so a screen reader reads it on request.
+    const summary = current.mask ? 'Mask · V to surface' : rangeReadout(hit?.metres, degrees)
+    const text = note ? `E · ${note.name} · ${summary}` : summary
+    if (readout.textContent !== text) readout.textContent = text
+    overlay.dataset.ranged = String(Boolean(hit || note))
+    return note
+  }
+}
+
 // Handheld 8× binoculars with a laser rangefinder and compass. V raises them on foot; while raised they take the
 // mouse and keyboard first, so the game's walking, clicking and interaction keys stay quiet.
 export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise: prepare }: Options) {
@@ -110,26 +136,28 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
   playfield.append(overlay)
   const readout = overlay.querySelector('output') as HTMLOutputElement
   const status = overlay.querySelector('.binoculars-status') as HTMLElement
-  let statusUntil = 0
+  let statusUntil = 0, lastMarkSent = -markCooldownMs, lastFrame = 0, lastReading = -readoutIntervalMs
   let feet: { x: number, y: number, z: number } | undefined
-  let lastMarkSent = -markCooldownMs
   const panning = new Set<string>()
   let view: BinocularLook | undefined
   let target: { x: number, z: number } | undefined
-  let lastFrame = 0
-  let lastReading = -readoutIntervalMs
   let sweeping = false
 
   function crewmate() {
     const current = crew()
     const player = current?.state.players.find((entry) => entry.id === current.id)
-    return current && player && ready() && canUseBinoculars(current.state, player) ? { state: current.state, player } : undefined
+    if (!current || !player || !ready()) return
+    const mask = player.swimming && hasMask(current.state) && player.connected && !player.seat && !player.sleeping
+    if (view && Boolean(view.mask) !== mask) return
+    if (mask || canUseBinoculars(current.state, player)) return { state: current.state, player }
   }
 
   function raise() {
     const current = crewmate()
     if (!current) return
-    view = aimedView(current.player, aim())
+    view = current.player.swimming ? { mask: true, yaw: current.player.heading, pitch: snorkelPitch } : aimedView(current.player, aim())
+    overlay.classList.toggle('snorkel', Boolean(view.mask))
+    overlay.setAttribute('aria-label', view.mask ? 'Snorkel mask' : 'Binoculars')
     panning.clear()
     target = undefined
     lastFrame = performance.now()
@@ -150,18 +178,9 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
     delete document.body.dataset.binoculars
   }
 
-  function range(feet: { x: number, y: number, z: number }, current: BinocularLook) {
-    const eye = binocularEye(feet, current)
-    const ahead = lookDirection(current)
-    const hit = rangeFind(eye, ahead)
-    target = hit && { x: hit.x, z: hit.z }
-    // The compass reads the bearing of the ranged point, or of the line of sight when nothing is in range.
-    const degrees = bearingDegrees(feet, hit ?? { x: feet.x + ahead.x, z: feet.z + ahead.z })
-    // Written only when it changes; the readout is not a live region, so a screen reader reads it on request.
-    const text = rangeReadout(hit?.metres, degrees)
-    if (readout.textContent !== text) readout.textContent = text
-    overlay.dataset.ranged = String(Boolean(hit))
-  }
+  const range = bindRange(overlay, readout, crewmate, (point) => {
+    target = point
+  })
 
   // Notices and refusals show under the readout while the binoculars are up, where the game's prompt is hidden.
   // The status stays in the accessibility tree and is cleared before each line, so a screen reader announces every one.
@@ -181,6 +200,7 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
     const now = performance.now()
     const current = crewmate()
     if (current && view) range(feet ?? current.player, view)
+    if (view?.mask) return
     if (!target) say('Nothing in range to mark')
     else if (now - lastMarkSent < markCooldownMs) say('Hold steady, then mark again')
     else {
@@ -203,7 +223,7 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
     const seconds = Math.min(longestFrameSeconds, (now - lastFrame) / millisecondsPerSecond)
     lastFrame = now
     const settings = look()
-    const step = keyPanRadPerSecond * seconds * (sweeping ? sweepMultiplier : 1)
+    const step = keyPanRadPerSecond * (view.mask ? binocularMagnification : 1) * seconds * (sweeping ? sweepMultiplier : 1)
     for (const code of panning) {
       const [yaw, pitch] = panKeys[code]
       view.yaw += yaw * step * (settings.invertHorizontal ? -1 : 1)
@@ -242,7 +262,13 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
     if (event.repeat) return
     if (event.code === 'KeyV' || event.code === 'Escape') lower()
     else if (event.code === 'Enter' || event.code === 'NumpadEnter') mark()
-    else if (event.code === 'KeyX') clearMark()
+    else if (event.code === 'KeyE') {
+      const person = crewmate()
+      const note = person && range(feet ?? person.player, view)
+      if (note) send({ type: 'interact', choice: interactionChoice(note) })
+      else say('No new note here')
+    }
+    else if (event.code === 'KeyX' && !view.mask) clearMark()
   }, true)
   // A key released outside the page sends no keyup, so leaving the page stops any pan.
   window.addEventListener('blur', () => {
