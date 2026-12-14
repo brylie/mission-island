@@ -22,7 +22,7 @@ const quad = [0, 1, secondSide, 1, lastCorner, secondSide]
 const half = 0.5
 const { walk } = g
 
-function patches() {
+export function patches() {
   const pos: number[] = [], uv: number[] = [], faces: number[] = [], shape: number[] = []
   function add(x: number, y: number, z: number, w: number, d: number, { edge, dark }: { edge: number, dark: number }) {
     const start = pos.length / coordinates

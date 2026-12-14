@@ -35,6 +35,8 @@ export const footpaths: Footpath[] = [
   footpath(driftwood, driftwood.points),
   meadowPath,
   juniperTrail,
+  footpath(starterTrailLayout.playground, starterTrailLayout.playground.points),
+  footpath(starterTrailLayout.bleachers, starterTrailLayout.bleachers.points),
 ]
 
 export function distanceToRoute(point: Point, path: readonly Point[]) {

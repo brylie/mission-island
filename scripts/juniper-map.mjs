@@ -9,6 +9,7 @@ import { starterRoads } from '../src/worlds/starter/layout/roads.ts'
 import { roadSurface } from '../src/assets/geometry/route-profiles.ts'
 
 import { watchSites } from '../src/worlds/starter/layout/places.ts'
+import { grounds } from '../src/assets/geometry/recreation.ts'
 import { gathering } from '../src/assets/geometry/green-life.ts'
 import { loftFootprints } from '../src/boat-loft.ts'
 import { greenTrees } from '../src/assets/geometry/seabrook-gardens.ts'
@@ -37,6 +38,7 @@ function panel(left, top, width, height, west, north, scale, bar, title, labels)
       ${roads.map((line) => strokes(line, '#596764', roadSurface.width)).join('')}
       ${[...walkways, ...footpaths].map(({ points, width }) => strokes(points, '#859a7d', Math.max(pathInk / scale, width) + casing / scale)).join('')}
       ${[...walkways, ...footpaths].map(({ points, width }) => strokes(points, '#fff8e6', Math.max(pathInk / scale, width))).join('')}
+      ${Object.values(grounds).map(({ x, z, w, d, paint }) => `<rect x="${x - w * half}" y="${-z - d * half}" width="${w}" height="${d}" fill="${paint}" stroke="#fff9ec" stroke-width=".2"/>`).join('')}
       ${buildings.map(({ x, z, w, d, roof }) => `<rect x="${x - w * half}" y="${-z - d * half}" width="${w}" height="${d}" fill="${roof}"/>`).join('')}
       ${greenTrees.map(([x, z]) => `<circle cx="${x}" cy="${-z}" r="1.2" fill="#728c54"/>`).join('')}
       ${[...loftFootprints, gathering.stall, gathering.bench, gathering.bell].map(({ x, z, w, d }) => `<rect x="${x - w * half}" y="${-z - d * half}" width="${w}" height="${d}" fill="#b46935"/>`).join('')}

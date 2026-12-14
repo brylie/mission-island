@@ -1,3 +1,5 @@
+import { smoothstep } from './math/smoothstep.ts'
+import { grounds, summerKit } from './assets/geometry/recreation.ts'
 import { poolDeck, waterAt, waterworks } from './lantern-water.ts'
 import { closestWatch, fireWatch, fireWatchFloor } from './fire-watch.ts'
 import { baseGroundHeight, coastBearing, coastRadiusAt, naturalGroundHeight } from './natural-ground.ts'
@@ -34,6 +36,22 @@ function crossShoreSlope(point: Point, radius: number, rayLengthM: number) {
 }
 
 export function coastalSurface(point: Point, height?: number) {
+  const beach = grounds.beach
+  const apron = summerKit.apron
+  const surface = coastLayers(point, height)
+  const half = 0.5
+  const dx = Math.abs(point.x - beach.x) - beach.w * half
+  const dz = Math.abs(point.z - beach.z) - beach.d * half
+  if (Math.max(dx, dz) > apron.feather + apron.fringe) return surface
+  // Extend the beach onto the low terrace, so the court runs into
+  // the existing sand and player prints and footsteps agree there.
+  const gap = Math.hypot(Math.max(0, dx), Math.max(0, dz))
+  const fringe = apron.fringe * (1 + apron.ebb * Math.sin(point.x * apron.ripple + point.z))
+  const share = smoothstep(1 - (gap - fringe) / apron.feather)
+  return { sand: Math.max(share, surface.sand), wet: surface.wet, duneGrass: surface.duneGrass * (1 - share), rock: Math.min(surface.rock, 1 - share) }
+}
+
+function coastLayers(point: Point, height?: number) {
   const bearing = coastBearing(point)
   const radius = coastRadiusAt(point, bearing)
   const keep = authoredShare(point, radius)

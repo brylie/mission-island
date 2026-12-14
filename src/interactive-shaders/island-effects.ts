@@ -1,3 +1,4 @@
+import { insideYard } from '../recreation'
 import { contactDuration, treadsPerWalker } from '../foot-contact'
 import { inPool, millFloor, onCircle, waterAt } from '../lantern-water'
 import { highwoodGroundCover } from '../worlds/starter/highwood-planting'
@@ -113,7 +114,7 @@ function stampCandidate(player: Player) {
     || millFloor(player) || onCircle(player) || onDock(player) || onBeachTowel(player) || waterDepth(player) >= beach.maxDepth || distanceToRoads(player) < pavedShoulder
     || walkways.some((walk) => distanceToRoute(player, walk.points) < walk.width * halfWidth)) return false
   const road = roadSurfaceAt(player)
-  if (road === 'asphalt') return false
+  if (road === 'asphalt' || insideYard(player, 'hoops') || insideYard(player, 'bowls')) return false
   const shore = coastalSurface(player)
   const floor = highwoodGroundCover(player)
   return inPool(player) || floor.moss + floor.litter + floor.bracken > halfWidth || road === 'earth' || beachHasSand(shore) || (groundHeight(player) < softBank && shore.rock < halfWidth)

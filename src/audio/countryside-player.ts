@@ -1,3 +1,4 @@
+import { playPieces } from '../assets/geometry/recreation.ts'
 import { countryside as a } from '../assets/audio/countryside.ts'
 import { lanternWater as pond } from '../assets/geometry/lantern-site.ts'
 import { roost } from '../assets/geometry/roost.ts'
@@ -103,6 +104,62 @@ function channel(engine: AudioEngine, name: WaterBed) {
 
 type Emit = (name: CountrySound, at: Point3, seed: number, gain?: number, effect?: boolean) => void
 
+const contacts = {
+  board: 'backboard',
+  court: 'leather',
+  rim: 'rim',
+  ground: 'earth',
+  basket: 'hemp',
+  sand: 'sand',
+  net: 'hemp',
+  iron: 'iron',
+  ring: 'ringer',
+  knock: 'bowls',
+  catch: 'leather',
+} as const
+
+// Mark the first frame silently on join. The serial changes on each
+// impact, even when two bounces have identical speed and material.
+function sports(emit: Emit) {
+  const serials = new Map<number, number>()
+  const gravel = new Map<number, number>()
+  const mix = a.court
+  return (play: Snapshot['play'], listener: Point3, delta: number) => {
+    if (!play) {
+      serials.clear()
+      gravel.clear()
+      return
+    }
+    for (const piece of play.pieces) {
+      const previous = serials.get(piece.id)
+      const sound = piece.sound
+      serials.set(piece.id, sound?.serial ?? 0)
+      // The follow camera is behind the thrower. Restore the body of
+      // close contacts through the far end of this court, then hand
+      // back to the ordinary spatial rolloff for passing listeners.
+      const gap = distance(listener, piece)
+      const reach = smoothstep((gap - mix.inside) / (mix.edge - mix.inside))
+      const local = 1 - smoothstep((gap - mix.edge) / (mix.hush - mix.edge))
+      const lift = mix.feet + (mix.carry - mix.feet) * reach
+      const strength = smoothstep(1 - gap / mix.reach) * (1 + local * (lift - 1))
+      if (strength <= 0) continue
+      if (playPieces[piece.id].site === 'bowls' && piece.owner === undefined && !piece.asleep && piece.vy === 0) {
+        const speed = Math.hypot(piece.vx, piece.vz)
+        const wait = (gravel.get(piece.id) ?? 0) - delta
+        if (wait <= 0 && speed > mix.dry) {
+          const seed = Math.floor(piece.phase * s.variants) % s.variants
+          emit('grit', piece, seed, mix.gain * strength * Math.min(1, speed / mix.speed), true)
+          gravel.set(piece.id, mix.interval * jitter(variantRandom('grit', seed, piece.id), mix.skip))
+        }
+        else gravel.set(piece.id, wait)
+      }
+      else gravel.delete(piece.id)
+      if (!sound || previous === undefined || previous === sound.serial) continue
+      emit(contacts[sound.kind], piece, sound.serial % s.variants, strength * Math.sqrt(sound.level), true)
+    }
+  }
+}
+
 // The water entry comes from a transition, never from joining mid-swim.
 // Stroke sounds accumulate real distance separately for each crew member.
 function swimming(emit: Emit) {
@@ -180,17 +237,19 @@ export function countrysidePlayer(engine: AudioEngine) {
   const emit: Emit = (name, position, seed, gain = 1, effect) => {
     engine.play(countryCue(name, seed), { bus: effect ? 'effects' : 'ambience', position, gain, lateness: s.late })
   }
-  let play = phrases(emit), swim = swimming(emit)
+  let play = phrases(emit), swim = swimming(emit), court = sports(emit)
   let water: ReturnType<typeof runningWater>
   let next = 0, prior = -Infinity
   function reset() {
     play = phrases(emit)
     swim = swimming(emit)
+    court = sports(emit)
     next = 0
     prior = -Infinity
   }
   return {
     reset,
+    court,
     foot(at: Point3, surface: string, wet: boolean, seed: number, gain: number) {
       if (surface === 'boards' && millFloor(at)) emit('board', at, seed, gain, true)
       else if (wet && (surface === 'litter' || surface === 'grass')) emit('mud', at, seed, gain, true)
@@ -213,6 +272,7 @@ export function countrysidePlayer(engine: AudioEngine) {
       lanes.get('outside')?.sound(rain * dry, time, delta)
       lanes.get('shelter')?.sound(rain * cover, time, delta)
       if (world) swim(world.players)
+      if (world) court(world.play, listener, delta)
       play(time, weather, listener, cover, world)
     },
     dispose() {

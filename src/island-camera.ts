@@ -1,3 +1,4 @@
+import { millBounds } from './mill-hall'
 import { shoulderRig, followPitch, skyElevation, landingBlend, landingPitch } from './shoulder-rig'
 import { onLanding, waterAt } from './lantern-water'
 import { loftCamera } from './loft-camera'
@@ -76,6 +77,7 @@ type RidgeView = 'preflight' | 'flight'
 
 // Include each roof overhang so the camera retracts before it reaches a wall or roof.
 const cameraObstacles = [
+  ...millBounds(roofOrbitPadding),
   ...buildings.map(({ x, z, w, h, d }) => ({
     min: [x - w / halfWidthDivisor - wallOrbitPadding, buildingFloor, z - d / halfWidthDivisor - wallOrbitPadding],
     max: [x + w / halfWidthDivisor + wallOrbitPadding, h + houseRoofRise + roofOrbitPadding, z + d / halfWidthDivisor + wallOrbitPadding],

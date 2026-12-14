@@ -1,3 +1,4 @@
+import { mill } from './assets/geometry/old-mill.ts'
 import { smoothstep } from './math/smoothstep.ts'
 import type { Point } from './world.ts'
 import { lanternWater as site } from './assets/geometry/lantern-site.ts'
@@ -7,6 +8,7 @@ const half = 0.5
 const across = 2
 const fullTurn = Math.PI * across
 const { deck, crossing, hall, labyrinth: walk } = site
+const porch = { ...mill.deck, x: hall.x, z: hall.z - (hall.d + mill.deck.d) * half }
 const forecourt = { ...hall, z: hall.z - site.apron * half, d: hall.d + site.apron }
 const halfWidth = walk.gap * half
 // Even at a lobe's maximum displacement, poolRadius >= r * (1 - curve).
@@ -71,7 +73,7 @@ export function onCircle(at: Point, margin = 0) {
 }
 
 export function millFloor(at: Point) {
-  return rim(at, hall) < site.verge || rim(at, deck) <= 0 || rim(at, crossing) <= 0
+  return rim(at, hall) <= 0 || rim(at, porch) <= 0 || onLanding(at) || overRace(at)
 }
 
 function bankHeight(point: Point, original: number) {

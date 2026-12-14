@@ -45,7 +45,7 @@ function setup(scene: Scene) {
       country.reset()
       voices = afterDark(engine)
     },
-    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs'>) {
+    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs'>, play?: Snapshot['play']) {
       const cam = scene.activeCamera
       if (!cam || !playing || engine.state() !== 'running') return
       const listener = cam.globalPosition
@@ -54,6 +54,7 @@ function setup(scene: Scene) {
       engine.setListener(listener, forward)
       voices(listener, { islandTime: clock, weather, ...animals })
       country.frame(listener, clock, delta, weather)
+      country.court(play, listener, delta)
       wind.frame(listener, clock, weather.rain, delta, { shelter: roofShare(listener) })
       birds.frame(listener, clock, weather)
       surf.frame(listener, { strength: preview.clear + weather.rain * preview.gain, spacing: 1, cover: roofShare(listener) }, delta)

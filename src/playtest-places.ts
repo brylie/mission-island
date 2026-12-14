@@ -1,3 +1,5 @@
+import { pitches } from './playgrounds.ts'
+import { grounds } from './assets/geometry/recreation.ts'
 import { millApproach } from './mill-hall.ts'
 import { lanternWater as water } from './assets/geometry/lantern-site.ts'
 import { walkLine } from './lantern-water.ts'
@@ -16,6 +18,7 @@ export const playtestPlaces: readonly { id: string, label: string, point: Point,
   { id: 'fire-watch-stairs', label: 'Fire Watch stairs', point: fireWatchEntrance },
   { id: 'fire-watch-deck', label: 'Fire Watch deck', point: { x: fireFinder.x + deckStandM, z: fireFinder.z } },
   ...juniperStops,
+  ...(Object.keys(pitches) as (keyof typeof pitches)[]).map((id) => ({ id, label: grounds[id].title, point: pitches[id], heading: pitches[id].heading })),
   { id: 'old-mill', label: 'Meeting room', point: millApproach, heading: 0 },
   { id: 'landing', label: 'Lantern Water landing', point: water.deck, heading: 0 },
   { id: 'circle', label: 'Hillside walk', point: walkLine()[0], heading: 0 },

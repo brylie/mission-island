@@ -1,3 +1,4 @@
+import { previewCourt } from './free-play'
 import { landscapeSound, listeningActions } from './listen-landscape'
 import { almanacLength, moonName } from '../lantern-moon'
 import { landscapeControls } from '../assets/recipes/workbench-landscape-views'
@@ -46,6 +47,7 @@ export const landscapeStudy: Entry = {
     const hear = landscapeSound(meshes.scene)
     const preview = previewWoodland()
     const school = previewDriftwood()
+    const court = previewCourt()
     const world = createIslandWorld(meshes, { features: draftFeatures() })
     // Highwood's streams as a steady storm at the rain slider's share of a cloudburst.
     const showStreams = createStreamView(meshes.scene)
@@ -63,7 +65,9 @@ export const landscapeStudy: Entry = {
       showStreams({ rain }, time, light, rain)
       const runoff = marketRunoffPreview(rain, Number(settings.marketRainAge ?? dryMarketRainAge))
       const wood = settings.policy ? preview(time, settings) : undefined
-      const tide = world.updateEnvironment(frame, light, true, runoff, { driftwood: school(time), woodland: wood?.frame, observeAnimals: (visible) => hear(delta, weather, visible) })
+      const match = settings.pitch ? court(time, settings) : undefined
+      const tide = world.updateEnvironment(frame, light, true, runoff, { driftwood: school(time), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, visible, match?.game) })
+      if (match) return observe(match.label)
       observe(wood
         ? wood.reason
         : Math.hypot(camera.x - tidePool.x, camera.z - tidePool.z) < tideReadoutRadius

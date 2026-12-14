@@ -1,5 +1,7 @@
 # Charged throws
 
+Use **left click** or **G** for the same windup and release. A tap can be a pass on the [community court](afternoon-yard.md). Sports equipment shares the controls with cargo and has its own flight and surface contacts.
+
 Press **E** to pick up a loose crate. Aim with the follow camera and use **left mouse button down** to charge the throw. Release to launch. A tap gives a short throw, and power rises for 1.05 seconds before holding at full. In island view, use the crew character's facing direction. Start behind the truck and aim along the middle of the bed to practice.
 
 The host timestamps the press and release and gives the crate an initial velocity. Launch speed ranges from 2.2 to 8.6 meters per second forward and 3.4 to 4.5 meters per second up. The crate can bounce off a rail, settle and ride on the bed, or land nearby. A crate that falls into water beyond wading depth returns to its starting point. Use **E** to set the crate down, place it on the bed, or deliver it inside the marked drop zone. The starter delivery goes to Seabrook. Follow the active order's marker for repeat deliveries.

@@ -1,3 +1,4 @@
+import { recreationStudy } from './recreation-study'
 import { audioStudy } from './audio-study'
 import { islandSoundStudy } from './island-sound-study'
 import { coastalModelStudies } from './coastal-model-studies'
@@ -53,6 +54,7 @@ export const entries: Entry[] = [
   ...greenStudies,
   landscapeStudy,
   listeningStudy,
+  recreationStudy,
   roadDesignerStudy,
   ridgeScoutStudy,
   lookoutRecoveryStudy,

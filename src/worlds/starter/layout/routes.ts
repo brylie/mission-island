@@ -9,6 +9,20 @@ export const shellglassPoint = { x: 43.2, z: -31.4 }
 export const splitstone = { x: 53.5, z: -20.8 }
 
 export const starterTrailLayout = {
+  playground: {
+    name: 'Schoolyard short cut',
+    surface: 'desire',
+    width: 1.18,
+    trim: 1.36,
+    points: [{ x: 25, z: 15.26 }, { x: 20.15, z: 15.41 }, { x: 20.06, z: 21.12 }, { x: 23, z: 23.58 }, { x: 23.13, z: 27.1 }, { x: 21.18, z: 30.68 }],
+  },
+  bleachers: {
+    name: 'Crossing to the court',
+    surface: 'desire',
+    width: 1.05,
+    trim: 1.59,
+    points: [{ x: 28.95, z: 46 }, { x: 23.3, z: 45.31 }, { x: 20.01, z: 43.03 }, { x: 19.31, z: 42.44 }],
+  },
   meadow: { name: 'Meadow slope path', width: 1.35, surface: 'desire', start: { x: -27, z: 8 }, rise: { x: -26.6, z: 17 }, trim: 1.8 },
   beach: { name: 'Beach trail', width: 2.6, surface: 'pavement', approach: [{ x: 35, z: 12 }, { x: 33.1, z: 4 }, { x: 29.6, z: -24.7 }], trim: 4 },
   juniper: {

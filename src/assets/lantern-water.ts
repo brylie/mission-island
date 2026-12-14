@@ -69,6 +69,11 @@ function boards(m: MeshFactory, root: TransformNode, span: typeof crossing | typ
       m.box(nail.x, span.y, nail.z, ink.nails, ink.gap, ink.nails, a.zinc, root)
     }
   }
+  if (!bridge) {
+    // A pale end board reads by starlight. Keep the centre of the deck dark.
+    const tip = at(0, length * half - ink.edge * half)
+    m.box(tip.x, span.y, tip.z, width, ink.gap, ink.edge, a.stripe, root, false)
+  }
   for (const sign of sides) {
     const shoulder = width * half - ink.edge
     const rib = at(shoulder * sign, 0)

@@ -28,6 +28,8 @@ export const juniperPanels = [
     [35, -43, 'Kelp cove', 11, 31],
   ]],
   [12, 500, 664, 704, 6, 85, 7.65, 5, '03   Seabrook    /    High Street and Ferry Green', [
+    [20.25, 36, 'Basketball', -8, -54],
+    [54.93, 52.56, 'Bocce', -10, -39],
     [37, 68, 'Gardener', -21, -25],
     [47, 68.5, 'Weaver', -9, -42],
     [57, 68, 'Boatwright', 0, -25],

@@ -1,3 +1,4 @@
+import { pitches } from '../../src/playgrounds.ts'
 import { lanternWater as pond } from '../../src/assets/geometry/lantern-site.ts'
 import { cleats } from '../../src/boat-loft.ts'
 import { firstGreen } from '../../src/green-life.ts'
@@ -83,3 +84,17 @@ export const lanternScenarios: Scenario[] = nights.map(([id, title, night]) => (
     standAt(player, { x: pond.deck.x + (player.id === 0 ? firstCrewLateralM : secondCrewLateralM), z: dockPoint }, towardsValley)
   },
 }))
+
+const partnerGap = 2.58
+export const schoolyard: Scenario = {
+  id: 'schoolyard',
+  title: 'Seabrook · A game after school',
+  island: 'Juniper Island',
+  prepareWorld(state) {
+    juniperScenario.prepareWorld!(state)
+  },
+  placePlayer(player) {
+    const { x, z } = pitches.hoops
+    standAt(player, { x: x + player.id * partnerGap, z }, 0)
+  },
+}

@@ -40,6 +40,8 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 
 | Plot centre and shell | Use and route | What to keep clear |
 | --- | --- | --- |
+| 20.25,36 · 8.86 × 10.4 | Community basketball. Take the short cut north from school, or walk west from the crossing to the spectator bench. | Low end and east rails keep most loose balls away from the street. Open baseline for arrivals. |
+| 54.93,52.56 · 9.05 × 2.67 | Bocce between the workshop and north leg of the loop. | Keep seats, planting and delivery points outside both ends of the lane. |
 | 25,18 · 4 × 4 | Schoolhouse. Share the hall library for nature lessons and rotating field notes. | Fire Supplies at 21,22 and pickup at 20,14.5 |
 | 35,22 · 6 × 5 | Village hall, library and post. Tove walks from the tea room upstairs flat via x 50, z 15.76 to x 35 then north to the hatch, clear of the lamp at (34,17.45). Leave an address for after-hours parcels. | Door at x 35, station at 32.5,18, bench shifted to 41,17.65 to open the cut |
 | 43,22 · 6 × 5 | Ines’s coral house. Follow her across to market. | Her porch and square corner |
@@ -55,6 +57,12 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 | −52,−2.7 · −45,−2.7 | Back walls of the open garden rooms. | Keep both side approaches and the path between homes open |
 
 The schoolhouse has only a metre of verge west of the north walk. Check the grassy approach past the pickup. Other north fronts sit 4.4–4.5 m from the asphalt edge, south fronts 3.9 m. Use recessed doors and overhanging signs. Frame doors with tended plants, leaving the full walks usable. [Services and hours to trial](seabrook-village-services.md) · [Planned week](starter-island-play-plan.md). The table reserves space. Only the [player guide](../player-guide.md) describes live interactions.
+
+### A shared yard
+
+The [recreation grounds](../mechanics/afternoon-yard.md) follow ordinary trips. Seabrook's community centre is a cluster of destinations. The school, Tove's library and post hatch and the Green share an outdoor half court. The hall is a street counter with a working clock. The interior players can enter and meet in is the old mill, with its bench, worktable and evening strings. Try the horseshoes beside the west window (−479.5, 256.8). On a beach walk look for a sand terrace west of the umbrellas (18.55, −37.15).
+
+The first court clipped the loop and the first lane crossed a tree planting. The [route test](../../test/recreation-routes.test.mjs) samples 81 × 81 positions per site, including an extra 10 cm round each edge. The school court is over 3.6 m clear of the road and verge. The Green's raised bocce edging stays over 25 cm clear at the tightest side. Drive the outer curve in the flatbed, pickup and tractor. Check the two paths on foot and run under the volleyball net. Court furniture keeps its own footprint.
 
 ## Move ledger and order of work
 

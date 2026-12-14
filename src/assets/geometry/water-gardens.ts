@@ -31,7 +31,7 @@ export const marshBands = {
   stations: 5,
   radialSides: 7,
   range: 110,
-  frogRange: 11,
+  frogRange: 21,
   tones: { leaf: [0.46, 0.59, 0.205], reed: [0.75, 0.67, 0.29], head: [0.46, 0.235, 0.105], spike: [0.98, 0.8, 0.44], kelp: [0.55, 0.54, 0.145] },
   influence: { max: 0.48, seed: 796, flex: 0.08, active: 0.14 },
 } as const

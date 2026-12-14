@@ -108,6 +108,7 @@ export interface CultivationCue {
 }
 
 export interface Snapshot {
+  play?: import('./recreation').Playground
   rig?: import('./boat-loft').Rig
   greenLife?: import('./green-life').GreenLife
   music?: Record<number, number>

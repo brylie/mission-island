@@ -1,3 +1,4 @@
+import { grounds } from './assets/geometry/recreation'
 import { loftDeck } from './boat-loft'
 import { greenFootprints } from './garden-sites'
 import { highwoodGroundCover } from './worlds/starter/highwood-planting'
@@ -250,7 +251,8 @@ export function createIslandTerrain(meshes: MeshFactory, finish: { material: Mat
   buildGeneratedGround(meshes, finish.material, finish.wear)
   const banks = driftwoodStrand.banks.map(({ angle, radius }) => coastPoint(angle, radius))
   dressStrand(meshes, 'Driftwood', banks, driftwoodStrand.scatterSeed, groundHeight, (p, y) =>
-    coastRadius(p) > driftwoodWrackMinRadius && y > waterLevel - driftwoodWrackMaxDepth && !onBeachTowel(p))
+    coastRadius(p) > driftwoodWrackMinRadius && y > waterLevel - driftwoodWrackMaxDepth && !onBeachTowel(p)
+    && (Math.abs(p.x - grounds.beach.x) > grounds.beach.w / halves || Math.abs(p.z - grounds.beach.z) > grounds.beach.d / halves))
   const water = createOceanMaterial(meshes.scene)
   const y = waterLevel
   const min = -starterOcean.halfExtent, max = starterOcean.halfExtent
@@ -349,9 +351,7 @@ const grassPlacementAttempts = 2290
 const islandGrassAttempts = 1900
 const meadowGrassExtentWidth = 29
 const meadowGrassExtentLength = 25
-const grassScatterCentre = 0.5
-const grassHarborClearance = 5
-const grassTownClearance = 8
+const grassHarborClearance = 5, grassTownClearance = 8
 const grassLookoutClearance = 5.5
 const grassRoadClearance = 4.2
 const grassYardClearance = 0.5
@@ -365,14 +365,14 @@ export function createGrassTufts(meshes: MeshFactory) {
   for (let i = 0; i < grassPlacementAttempts; i++) {
     const extent = i < islandGrassAttempts ? island : { width: meadowGrassExtentWidth, length: meadowGrassExtentLength }
     const center = i < islandGrassAttempts ? { x: 0, z: 0 } : meadowHill
-    const x = center.x + (random() - grassScatterCentre) * extent.width
-    const z = center.z + (random() - grassScatterCentre) * extent.length
+    const x = center.x + (random() - 1 / halves) * extent.width
+    const z = center.z + (random() - 1 / halves) * extent.length
     const point = { x, z }
     if (onBeachTowel(point) || distance(point, harbor) < grassHarborClearance || distance(point, town) < grassTownClearance
       || distance(point, lookout) < grassLookoutClearance || distanceToRoads(point) < grassRoadClearance || roadClearance(point) < grassRoadClearance || inFerryYard(point, grassYardClearance)
       || footpaths.some(({ points, width }) => distanceToRoute(point, points) < width / halves + grassPathClearance)
       || walkways.some(({ points, width }) => distanceToRoute(point, points) < width / halves + grassPathClearance)
-      || [loftDeck, ...greenFootprints].some((entry) => Math.abs(entry.x - x) < entry.w / halves + grassBuildingClearance && Math.abs(entry.z - z) < entry.d / halves + grassBuildingClearance)
+      || [loftDeck, ...greenFootprints, ...Object.values(grounds)].some((entry) => Math.abs(entry.x - x) < entry.w / halves + grassBuildingClearance && Math.abs(entry.z - z) < entry.d / halves + grassBuildingClearance)
       || buildings.some((entry) => Math.abs(entry.x - x) < entry.w / halves + grassBuildingClearance && Math.abs(entry.z - z) < entry.d / halves + grassBuildingClearance)) continue
     const height = groundHeight(point)
     if (height <= waterLevel + grassWaterClearance) continue

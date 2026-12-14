@@ -177,3 +177,17 @@ test('a cast, ring buoy and range reading agree on the water surface clear of ei
     assert.ok(Math.abs(hit.y - (point.y ?? site.level)) < 0.05, JSON.stringify(hit))
   }
 })
+
+test('both bank refuges stay dry across the whole frog run and are visible from journal range', async () => {
+  const { frogBanks, createMarsh } = await import('../src/simulation/alder-marsh.ts')
+  const { sightingRange } = await import('../src/journal/sightings.ts')
+  const { marshBands } = await import('../src/assets/geometry/water-gardens.ts')
+  assert.ok(marshBands.frogRange >= sightingRange + 5.9)
+  const banks = frogBanks.slice(-2)
+  const use = createMarsh()
+  for (let i = 0; i < 6000; i++) {
+    const players = banks.map((at) => ({ connected: true, x: at.x + Math.cos(i / 90), z: at.z + Math.sin(i / 90) }))
+    const frogs = use({ players, weather: { rain: 0.4, hour: 21, wind: 0.5 } }, 0.1)
+    for (const frog of frogs.slice(-2)) assert.equal(waterDepth(frog), 0)
+  }
+})

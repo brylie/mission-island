@@ -273,7 +273,12 @@ export function oldMill(m: MeshFactory) {
   lampLight.diffuse = Color3.FromHexString(f.heart)
   lampLight.range = hall.w
   const wicks = lantern(m)
-  return (camera: Point, hour: number, players?: Snapshot['players']) => {
+  let lit = false
+  return (camera: Point, hour: number, players?: Snapshot['players'], figures?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[]) => {
+    if (figures && !lit) {
+      lampLight.includedOnlyMeshes.push(...figures)
+      lit = true
+    }
     const close = distance(camera, hall) < f.view
     const level = close ? nightLighting(hour) : 0
     room.setEnabled(close)

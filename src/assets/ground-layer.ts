@@ -1,3 +1,4 @@
+import { grounds } from './geometry/recreation'
 import { pressure, type Contact } from '../foot-contact'
 import { inPool, millFloor, onCircle, waterAt } from '../lantern-water'
 import { loftDeck } from '../boat-loft'
@@ -28,12 +29,14 @@ const footprints = ['sole0', 'sole1', 'sole2', 'sole3', 'sole4', 'sole5']
 function compression(at?: Contact) {
   return at ? new Vector4(at.x, at.z, pressure(at), at.age) : new Vector4(nowhere, nowhere, 0, 0)
 }
+const pitches = Object.values(grounds)
 const keepOff = [loftDeck, ...buildings, ...greenFootprints]
 const trails = [...footpaths, ...walkways]
 
 function canGrow(p: Point, hill: boolean) {
   if (nearGradedRoad(p) && roadClearance(p) < g.clearance) return false
   if (millFloor(p) || onCircle(p, g.gutter)) return false
+  if (pitches.some((b) => Math.abs(b.x - p.x) < b.w * half && Math.abs(b.z - p.z) < b.d * half)) return false
   if (hill) return true
   return distanceToRoads(p) > g.road && !inFerryYard(p, g.gap)
     && !trails.some(({ points, width }) => distanceToRoute(p, points) < width * half + g.clearance)

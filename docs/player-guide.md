@@ -11,7 +11,7 @@ Join the same host using the [LAN instructions](../README.md#play-on-your-local-
 | **F** | Board or leave a stopped truck, learner vehicle or skiff. The first player takes the wheel. Both skiff seats can paddle. |
 | **Shift** | Hold to sprint on foot or drive slowly and steer gently. |
 | **Space** | Jump on foot or hold to brake while driving. |
-| **Left click** | Reach or use an equipped tool. Hold and release to throw a crate or cast the fishing line. |
+| **Left click** or **G** | Reach or use an equipped tool. Hold and release to throw a crate, play ball or cast the fishing line. |
 | **Right click** | Hold to raise your right hand while on foot with that hand free. Your crewmate can see the gesture. |
 | **B** | Buy one carrot seed at Seabrook Market. |
 | **1 / 2 / 3** | Equip or stow your fishing rod, hoe, or watering can. |
@@ -111,6 +111,8 @@ A partner can press **E** beside the orange landing sign to turn the landing cir
 The blue survey orbs point directly to the willow, then switch to the landing circle after the observation. For an optional climb, bank left briefly after launch toward the rising lights off the ridge shoulder. Hold a bank to turn more tightly back inland with the extra height.
 
 ## Starting tools and island life
+
+For an afternoon with a friend, look for a hoop up the path behind the school. Press **E** by the basketball. Face a friend and tap **G** to pass or face the hoop and release near the middle of the bar to shoot. There are also [horseshoes, bocce and a net at Driftwood](mechanics/afternoon-yard.md). Bring your own house rules.
 
 Press **E** at the chest outside your starting cottage to take your tools and one free carrot seed. While holding a crate, aim toward the truck bed and hold **left click**, then release to throw. A tap makes a short throw.
 

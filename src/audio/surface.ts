@@ -1,3 +1,4 @@
+import { insideYard } from '../recreation.ts'
 import { millFloor, onCircle } from '../lantern-water.ts'
 import { groundSurfaces } from '../assets/audio/ground.ts'
 import type { Player } from '../protocol.ts'
@@ -38,6 +39,9 @@ export function groundSurface(point: Point): FootSurface {
   if (onDock(point) || millFloor(point)) return 'boards'
   const depth = waterDepth(point)
   if (depth > groundSurfaces.shallows.minDepthMetres && depth < groundSurfaces.shallows.maxDepthMetres) return 'shallows'
+  if (insideYard(point, 'hoops')) return 'pavement'
+  if (insideYard(point, 'bowls')) return 'gravel'
+  if (insideYard(point, 'shoes')) return 'fallback'
   if (onCircle(point) || onPath(point, 'gravel')) return 'gravel'
   // Pavement wins where a dirt road joins a sealed one.
   const road = roadSurfaceAt(point)

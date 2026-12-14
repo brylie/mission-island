@@ -117,6 +117,18 @@ function layPaths(meshes: MeshFactory, study: WorldSubstitutions['surfaceStudy']
 const reducedMist = { ...shaderPresets.dawnSilver, reduced: true }
 const unlitMist = { mistDensity: 1, scattering: 0 }
 
+type Environment = {
+  playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[]
+  grips?: readonly import('@babylonjs/core/Meshes/transformNode').TransformNode[]
+  observeAnimals?: (animals: Pick<Snapshot, 'forest' | 'frogs'>) => void
+  play?: Snapshot['play']
+  woodland?: ForestFrame
+  driftwood?: Parameters<ReturnType<typeof createStarterWildlife>>[1]
+  quality?: ShaderQuality
+  tideTime?: number
+  actors?: StudyActors
+}
+
 export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubstitutions = {}) {
   const study = substitutions.surfaceStudy
   const water = createIslandTerrain(meshes, study?.target === 'meadow' ? study : undefined)
@@ -202,7 +214,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   const { ferns, plants } = createUnderstory(meshes)
   villageGardens(meshes)
   const contact = createContactShade(meshes)
-  const life = createJuniperLife(meshes)
+  const life = createJuniperLife(meshes, contact)
   const visitors = forestVisitors(meshes, contact)
   const gardens = createWaterGardens(meshes)
   const wildlife = createStarterWildlife(meshes)
@@ -226,20 +238,12 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   meshes.finishScenery()
   const shore = { ...shoreDefaults }
   const calm = { gust: 0, grassDistance: 0, patchContrast: 0 }
-  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, observeAnimals, grips, quality = 'full', tideTime = frame.time, actors }: {
-    grips?: readonly import('@babylonjs/core/Meshes/transformNode').TransformNode[]
-    observeAnimals?: (animals: Pick<Snapshot, 'forest' | 'frogs'>) => void
-    woodland?: ForestFrame
-    driftwood?: Parameters<typeof wildlife>[1]
-    quality?: ShaderQuality
-    tideTime?: number
-    actors?: StudyActors
-  } = {}) {
+  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, play, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, actors }: Environment = {}) {
     northernScenery.update(frame.camera, close)
     highwoodForest.update(frame.camera, close)
     const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
     evening(households, frame.weather.hour)
-    life(frame, light, actors?.snapshot, grips)
+    life(frame, light, actors?.snapshot, grips, playersAtMill, play)
     const forest = visitors(frame, light, quality, actors?.snapshot, woodland)
     const frogs = gardens(frame, light, actors?.snapshot)
     observeAnimals?.({ forest, frogs })

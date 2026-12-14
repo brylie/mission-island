@@ -1,3 +1,4 @@
+import { playFields } from './recreation'
 import { duskFlight } from './twilight'
 import { oldMill } from './old-mill'
 import { millPond } from './lantern-water'
@@ -45,8 +46,9 @@ function cottages(m: MeshFactory) {
   })
 }
 
-export function createJuniperLife(m: MeshFactory) {
+export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/core/Materials/shaderMaterial').ShaderMaterial) {
   const { blowdown, archive, bell } = gathering
+  const play = playFields(m, contact)
   const mill = oldMill(m)
   const roost = duskFlight(m)
   const pond = millPond(m)
@@ -60,10 +62,11 @@ export function createJuniperLife(m: MeshFactory) {
   const stone = westStone(m)
   const fallback = firstGreen()
   trunk.place(blowdown.x, groundHeight(blowdown), blowdown.z)
-  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[]) => {
+  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[], preview?: Snapshot['play']) => {
     const { camera, time, weather } = frame
+    play(camera, state?.play ?? preview)
     roost(frame, state)
-    mill(camera, weather.hour, state?.players)
+    mill(camera, weather.hour, state?.players, playersAtMill)
     pond(camera, time, light, weather.rain, weather.rain)
     post(state)
     const life = state?.greenLife ?? fallback

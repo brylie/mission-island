@@ -100,6 +100,15 @@ function ambience(last: Snapshot | undefined, time: number, previous: number, de
   return { next, clock: last?.islandTime ?? time, weatherAt: live ? motionWeather(last?.dayMinutes) : undefined }
 }
 
+function createTags(markers: HTMLElement) {
+  return playerColors.map((_, id) => {
+    const tag = document.createElement('span')
+    tag.className = `crew-tag crew-tag--${id}`
+    markers.append(tag)
+    return tag
+  })
+}
+
 export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, binoculars?: (drawn?: Vector3) => BinocularLook | undefined) {
   const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true })
   const scene = useSceneFog(new Scene(engine))
@@ -145,15 +154,11 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const showWildfire = createWildfireView(meshes, scene)
   const showStreams = createStreamView(scene)
   const placesFx = createStarterPlaces(meshes)
+  const playersAtMill = crew.flatMap(({ root }) => root.getChildMeshes())
   const grips = farmTools.map(({ hoe }) => hoe)
   const actionFx = createStarterActionEffects(scene, { boat, crew, farmTools, paddles: skiffGear.map(({ gear }) => gear), ferns })
 
-  const tags = playerColors.map((_, id) => {
-    const tag = document.createElement('span')
-    tag.className = `crew-tag crew-tag--${id}`
-    markers.append(tag)
-    return tag
-  })
+  const tags = createTags(markers)
   const labels = createPlaceLabels(markers, residents.labels)
   const binocularView = createBinocularView(meshes, markers)
   const locate = (element: HTMLElement, viewport: Viewport, x: number, y: number, z: number) => placeTag(scene, element, viewport, x, y, z)
@@ -290,6 +295,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       quality: review?.quality(),
       tideTime: field ? field.tideTime : clock,
       grips,
+      playersAtMill,
       actors: { snapshot: last, waterCrew: crewInWater, inspection: field?.inspection, skiffPose: { x: boat.position.x, z: boat.position.z, heading: boat.rotation.y } },
     })
   }

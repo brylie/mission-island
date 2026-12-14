@@ -76,11 +76,36 @@ export function countryBuffer(name: CountrySound, seed: number) {
     }
   }
   pulse(0, 1)
+  const b = a.court
+  if (name === 'rim' || name === 'ringer') pulse(b.rattle * jitter(random, b.skip), b.echo)
+  if (name === 'grit' || name === 'earth' || name === 'hemp') {
+    // Random grains bounce separately after the leading contact. In the
+    // net the little taps bunch towards the centre of the fall.
+    for (let i = 0; i < b.voices; i++) {
+      const dt = random() * b.cadence
+      const weight = name === 'hemp' ? Math.sin(Math.PI * dt / b.cadence) : 1 - dt / b.cadence
+      if (dt + b.gravel < r.length) pulse(dt, random() * weight * (name === 'earth' ? b.peak : 1))
+    }
+  }
   const c = a.chorus
   if (name === 'wing' || name === 'grass') {
     const count = name === 'wing' ? c.wingbeats : c.pulses
     const gap = name === 'wing' ? c.flutter : c.gap
     for (let i = 1; i < count; i++) pulse(gap * i, c.body * jitter(random, c.grain))
+  }
+  if (name === 'hemp') {
+    // The top cords tighten, then flick separately as the ball leaves.
+    const { net, flick, tick } = a.rubber
+    const time = net * jitter(random, b.dry)
+    pulse(time, 1)
+    const snap = band(whiteNoise(lengthAt(net), random), ...a.impulses.hemp.band)
+    mixInto(out, shape(snap, strike(flick, tick)), 1, lengthAt(time + tick))
+  }
+  if (name === 'leather') {
+    const { from, to, fall, body, spring, ring, snap, drift, delay } = a.rubber
+    addThump(out, from * jitter(random, b.dry), to, fall, body)
+    addMode(out, spring * jitter(random, drift), ring, snap, delay)
+    pulse(delay * jitter(random, b.skip), b.pressure)
   }
   if (name === 'board') {
     const heel = a.boot

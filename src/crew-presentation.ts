@@ -1,3 +1,4 @@
+import { armSwing, carriedPiece } from './recreation'
 import { footContacts } from './foot-contact'
 import { waterAt } from './lantern-water'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -56,9 +57,11 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     const pace = step / Math.max(delta, rendering.minimumSpeedSampleSeconds)
     contacts.step(footfalls, player, node.position, pace)
     footsteps(footfalls, player, node.position, pace, id === viewer)
+    const game = carriedPiece(state, player)
     const winding = player.charge?.kind === 'throw' ? player.charge.power : 0
     if (player.swimming) poseSwimming(character, time + id, Math.min(1, step / Math.max(rendering.minimumSpeedSampleSeconds, delta * rendering.swimStrokeSpeed)), factor)
     else poseCrew(character, cycles[id], gait.stride, !player.grounded, (held && carryPose(held.kind)) ?? (pushing ? 'barrow' : player.equipped ? 'tool' : undefined), Number(Boolean(player.reaching || held?.spraying || player.casting)), wasVisible ? 1 - Math.exp(-delta * rendering.crewPoseResponse) : 1, winding, player.throwing, player.rightHandRaised)
+    if (game) character.arms[1].rotation.x = -armSwing(game.id, winding)
   }
 
   function update(state: Snapshot, frame: CrewFrame) {

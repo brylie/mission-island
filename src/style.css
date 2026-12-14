@@ -100,7 +100,7 @@ button:focus-visible { outline: 2px solid #ffc560; outline-offset: 4px; }
 .graphics-status:empty { display: none; }
 .charge-meter {
   position: absolute;
-  top: calc(50% + 23px);
+  bottom: clamp(62px, 11%, 110px);
   left: 50%;
   width: 148px;
   transform: translateX(-50%);
@@ -115,6 +115,18 @@ button:focus-visible { outline: 2px solid #ffc560; outline-offset: 4px; }
   pointer-events: none;
 }
 .charge-meter progress { display: block; width: 100%; height: 9px; margin-top: 4px; accent-color: var(--amber); }
+.charge-meter[data-kind="throw"][data-guide]::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  height: 13px;
+  width: 3px;
+  transform: translateX(-50%);
+  background: #fff9d8;
+  box-shadow: 0 0 0 1px #132f30;
+  border-radius: 2px;
+}
 .charge-meter[data-kind="cast"] progress { accent-color: var(--teal); }
 
 #markers { overflow: hidden; pointer-events: none; }
@@ -295,6 +307,7 @@ kbd {
   overflow-wrap: anywhere;
 }
 .prompt:has(#prompt-news:not([hidden])) { flex-wrap: wrap; justify-content: center; gap: 5px 9px; }
+.announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #prompt-news { flex-basis: 100%; color: #35514f; text-align: center; font-weight: 650; }
 .prompt kbd { min-width: 23px; padding: 4px 6px; white-space: nowrap; }
 .notice {

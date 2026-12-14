@@ -1,4 +1,9 @@
 export const juniperViews = {
+  'community-above': { label: 'Crossing to Ferry Green', kind: 'landscape', eye: { x: 34.35, z: 25.3, height: 38 }, look: { x: 39.9, z: 44.37, height: 0.11 }, fov: 1.24, hour: 15.4, weather: 'clear' },
+  'school-court': { label: 'After school', kind: 'landscape', eye: { x: 22.35, z: 31.23, height: 2.26 }, look: { x: 20.15, z: 37.3, height: 1.54 }, fov: 1.13, hour: 15.65, weather: 'clear' },
+  'green-bocce': { label: 'Last roll at Ferry Green', kind: 'landscape', eye: { x: 49, z: 51.28, height: 1.39 }, look: { x: 54.45, z: 52.75, height: 0.66 }, fov: 1.07, hour: 16.25, weather: 'clear' },
+  'brass-shoes': { label: 'By the gathering hall', kind: 'landscape', eye: { x: -480.81, z: 250.85, height: 3.36 }, look: { x: -478.94, z: 256.79, height: 0.16 }, fov: 1.19, hour: 15.3, weather: 'clear' },
+  'shore-volley': { label: 'A net at Driftwood', kind: 'landscape', eye: { x: 14.18, z: -34.06, height: 1.47 }, look: { x: 18.55, z: -37.15, height: 1.11 }, fov: 1.15, hour: 14.33, weather: 'clear' },
   'new-moon': { label: 'Only the stars', kind: 'landscape', eye: { x: -435.18, z: 256.05, height: 3.5 }, look: { x: -430.5, z: 277, height: 3.65 }, fov: 1.14, hour: 20.05, islandNight: 5, weather: 'clear' },
   'full-moon': { label: 'Pearl night', kind: 'landscape', eye: { x: -435.18, z: 256.05, height: 3.5 }, look: { x: -430.5, z: 277, height: 3.65 }, fov: 1.14, hour: 20.05, islandNight: 1, weather: 'clear' },
   'rose-moon': { label: 'Rose night', kind: 'landscape', eye: { x: -435.18, z: 256.05, height: 3.5 }, look: { x: -430.5, z: 277, height: 3.65 }, fov: 1.14, hour: 20.05, islandNight: 9, weather: 'clear' },
@@ -12,7 +17,7 @@ export const juniperViews = {
   'mill-supper': { label: 'The open doors', kind: 'landscape', eye: { x: -471.6, z: 252.5, height: 1.61 }, look: { x: -471.6, z: 261, height: 1.73 }, fov: 0.91, hour: 19.2, weather: 'clear' },
   'copper-pines': { label: 'Last sun on the pines', kind: 'landscape', eye: { x: -528.3, z: 288, height: 1.6 }, look: { x: -554.5, z: 287, height: 4.84 }, fov: 0.96, hour: 17.64, weather: 'clear' },
   'lantern-water': { label: 'Lantern Water · the end of the pier', kind: 'landscape', eye: { x: -435.3, z: 252.5, height: 2.4 }, look: { x: -431, z: 273, height: 2.77 }, fov: 0.94, hour: 16.8, weather: 'clear' },
-  'pool-turn': { label: 'Lantern Water · the old race', kind: 'landscape', eye: { x: -442.3, z: 274, height: 1.6 }, look: { x: -433, z: 254.8, height: 0.5 }, fov: 0.94, hour: 12, weather: 'clear' },
+  'pool-turn': { label: 'Lantern Water · the old race', kind: 'landscape', eye: { x: -438.8, z: 273, height: 1.6 }, look: { x: -433, z: 254.8, height: 0.5 }, fov: 0.94, hour: 12, weather: 'clear' },
   'walking-circle': { label: 'The long way round', kind: 'landscape', eye: { x: -526, z: 271.4, height: 1.64 }, look: { x: -529, z: 296.5, height: 1.41 }, fov: 0.95, hour: 17.12, weather: 'clear' },
   'walking-above': { label: 'Hillside walk from the air', kind: 'landscape', eye: { x: -527.2, z: 273, height: 42 }, look: { x: -528.3, z: 288, height: 0.43 }, fov: 0.93, hour: 14.2, weather: 'clear' },
   'weather-boat': { label: 'The Weather Boat', kind: 'landscape', eye: { x: -53.88, z: 2.52, height: 1.65 }, look: { x: -54.28, z: 10.05, height: 1.97 }, fov: 0.859, hour: 17, weather: 'clear' },

@@ -99,3 +99,45 @@ test('the pier leaves wildlife notes to binoculars without taking away fishing o
   assert.equal(onFootOption(listener, { action: 'talk' }), true)
   assert.equal(onFootOption(pond.crossing, { action: 'record' }), true)
 })
+
+test('crewmates hear each court contact once, with extra body only inside the yard', async () => {
+  const { newPlayground } = await import('../src/recreation.ts')
+  const { courtNoise } = await import('../src/simulation/playground.ts')
+  const game = newPlayground()
+  const ball = game.pieces[0]
+  const seats = [2, 10, 17, 24].map((gap) => {
+    const cues = []
+    const { court } = countrysidePlayer({ play(cue, { position, bus, gain }) {
+      cues.push([cue.key, position.x, position.z, bus, gain])
+    } })
+    const tick = () => court(game, { x: ball.x, z: ball.z - gap, y: 1.8 }, 0.02)
+    return { tick, cues }
+  })
+  const frame = () => {
+    for (const seat of seats) seat.tick()
+  }
+  courtNoise(ball, 'basket')
+  frame() // no sound for a player arriving late
+  for (const hit of ['rim', 'board', 'basket', 'court', 'court']) {
+    courtNoise(ball, hit)
+    frame()
+    frame()
+  }
+  const [a, b, street, out] = seats
+  assert.deepEqual(a.cues.map(([key]) => key.split(':')[1]), ['rim', 'backboard', 'hemp', 'leather', 'leather'])
+  assert.deepEqual(a.cues.map((cue) => cue.slice(0, 4)), b.cues.map((cue) => cue.slice(0, 4)))
+  assert.ok(a.cues.every(([, x, z, bus]) => x === ball.x && z === ball.z && bus === 'effects'))
+  assert.ok(street.cues.every((cue) => cue[4] < 0.12))
+  assert.equal(out.cues.length, 0)
+  courtNoise(ball, 'court', 0.16)
+  frame()
+  assert.ok(a.cues.at(-1)[4] < a.cues.at(-2)[4] / 2)
+  const roll = game.pieces[5]
+  Object.assign(roll, { asleep: false, vx: 4, z: ball.z, x: ball.x })
+  frame()
+  assert.match(a.cues.at(-1)[0], /:grit:/)
+  roll.asleep = true
+  const hits = a.cues.length
+  for (let i = 0; i < 50; i++) frame()
+  assert.equal(a.cues.length, hits)
+})

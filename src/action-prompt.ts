@@ -2,7 +2,7 @@ type Feedback = { key: string, label: string, until: number }
 
 // News can outlast the walk to the next catch. Keep the current binding
 // visible and independent from the text read by the status live region.
-export function actionPrompt(host: HTMLElement, key: HTMLElement, label: HTMLElement, status: HTMLElement) {
+export function actionPrompt(host: HTMLElement, key: HTMLElement, label: HTMLElement, status: HTMLElement, message: HTMLElement, live: HTMLElement) {
   return (binding: readonly string[], waiting: string | undefined, feedback?: Feedback) => {
     const [shortcut, action] = binding
     const news = !waiting && feedback && performance.now() < feedback.until
@@ -16,5 +16,8 @@ export function actionPrompt(host: HTMLElement, key: HTMLElement, label: HTMLEle
     const text = waiting ?? action
     label.hidden = !text
     if (label.textContent !== text) label.textContent = text
+    if (message.textContent !== news) message.textContent = news
+    const utterance = waiting ?? [shortcut, action].filter(Boolean).join(' ')
+    if (live.textContent !== utterance) live.textContent = utterance
   }
 }

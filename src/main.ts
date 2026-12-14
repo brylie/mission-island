@@ -1,3 +1,4 @@
+import { chargeHint } from './recreation'
 import { bindToolSlots } from './tool-slots'
 import { createGreenShop } from './green-shop'
 import { bindCheckpointControls } from './live-checkpoint-ui'
@@ -109,7 +110,7 @@ const toolSlots = element('tool-slots')
 const chargeMeter = element('charge-meter')
 const chargeLabel = element('charge-label')
 const chargePower = element<HTMLProgressElement>('charge-power')
-const showAction = actionPrompt(element('prompt'), element('prompt-key'), element('prompt-action'), element('prompt-news'))
+const showAction = actionPrompt(element('prompt'), element('prompt-key'), element('prompt-action'), element('prompt-news'), element('spoken-news'), element('spoken-action'))
 const ridgeHud = createRidgeHud(element('ridge-hud'))
 const map = element<HTMLCanvasElement>('map')
 // Playtest marks (M) exist only on the dev and playtest servers, which save them; a production build drops them.
@@ -195,8 +196,9 @@ function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player 
   }
   else if (player.charge) {
     chargeMeter.dataset.kind = player.charge.kind
-    const label = player.charge.kind === 'throw' ? 'Throw power' : 'Cast power'
+    const label = player.charge.kind === 'throw' ? chargeHint(state, player) : 'Cast power'
     if (chargeLabel.textContent !== label) chargeLabel.textContent = label
+    chargeMeter.toggleAttribute('data-guide', ['Pass', 'Toss', 'Shot', 'Bank shot'].includes(label))
     chargePower.value = player.charge.power
   }
 }
@@ -241,7 +243,7 @@ function update(state: Snapshot) {
   const focus = reticle.update(state, player, renderer?.aimRay())
   renderer?.pinTip(reticle.tip, focus?.at)
   const ridgeHint = player && ridgeActionHint(state, player)
-  const binding = ridgeHint ?? (player?.charge ? ['', 'Release left click'] : player ? actionHint(state, player, focus) : ['', ''])
+  const binding = ridgeHint ?? (player?.charge ? ['', keys.has('KeyG') ? 'Release G' : 'Release left click'] : player ? actionHint(state, player, focus) : ['', ''])
   showAction(binding, checkpointControls.waitingPrompt(state.playtest), actionFeedback)
 }
 
@@ -346,7 +348,7 @@ function send(message: ClientMessage) {
   connection.send(message)
 }
 
-const keyBindings = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'KeyB', 'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyF', 'KeyC', 'KeyR', 'Space', 'Digit1', 'Digit2', 'Digit3'])
+const keyBindings = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'KeyB', 'KeyG', 'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyF', 'KeyC', 'KeyR', 'Space', 'Digit1', 'Digit2', 'Digit3'])
 
 // The heading the reticle faces, from the camera's view ray.
 function aimHeading() {
@@ -480,14 +482,15 @@ window.addEventListener('keydown', (event) => {
   sendInput()
   if (event.code === 'KeyC') toggleCamera()
   else if (follow && live && event.key !== 'Shift') renderer?.captureMouse()
-  if (live && event.code === 'KeyB') send({ type: 'buy-seed' })
+  if (event.code === 'KeyG') startPrimary()
+  if (event.code === 'KeyB' && live) send({ type: 'buy-seed' })
   if (live && event.code === 'KeyE') {
     const player = snapshot?.players.find((entry) => entry.id === id)
     const request = snapshot && player ? interactRequest(snapshot, player, reticle.focus()) : { type: 'interact' as const }
     if (request === 'open-job-board') openJobBoard()
     else send(request)
   }
-  if (live && event.code === 'KeyF') send({ type: 'seat' })
+  if (event.code === 'KeyF') trySeat()
   if (live && event.code === 'Space' && !snapshot?.players.find((player) => player.id === id)?.seat) send({ type: 'jump' })
   if (event.code.startsWith('Digit')) {
     const slot = starterTools[Number(event.code.slice(-1)) - 1]
@@ -495,6 +498,7 @@ window.addEventListener('keydown', (event) => {
   }
 })
 window.addEventListener('keyup', (event) => {
+  if (event.code === 'KeyG' && keys.has(event.code)) finishPrimary('release')
   if (keys.delete(event.code)) sendInput()
 })
 function finishPrimary(phase: 'release' | 'cancel') {
@@ -525,7 +529,13 @@ function beginMouseAction(event: MouseEvent) {
     setRightButton(true)
     return
   }
-  if (event.button !== 0 || primary) return
+  if (event.button === 0) startPrimary()
+}
+function trySeat() {
+  if (live) send({ type: 'seat' })
+}
+function startPrimary() {
+  if (!live || primary) return
   primary = true
   sendInput()
   send({ type: 'primary', phase: 'start' })

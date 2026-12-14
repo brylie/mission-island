@@ -30,7 +30,7 @@ export const birdLife = {
     takeoffCallChance: 0.45,
     landingCallChance: 0.6,
   },
-  thermal: { earshotMetres: 160, level: 0.25, callSlotSeconds: 14, callChance: 0.3 },
+  thermal: { earshotMetres: 160, level: 0.17, callSlotSeconds: 14, callChance: 0.3 },
   // Songbirds in the wooded regions during the day; they fall quiet in heavy rain.
   song: {
     earshotMetres: 60,

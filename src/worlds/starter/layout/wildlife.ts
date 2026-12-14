@@ -46,7 +46,7 @@ export const alderMarsh = {
   outlet: { x: -428, z: 230 },
   reed: { x: -425.6, z: 227.3 },
   refuges: [{ x: -424, z: 227.5 }, { x: -429.7, z: 228.9 }, { x: -422.4, z: 227.4 }],
-  quietBanks: [{ x: -441.05, z: 262.25 }, { x: -422.4, z: 258.1 }],
+  quietBanks: [{ x: -441.45, z: 262.25 }, { x: -422, z: 258.1 }],
   seed: 782,
 }
 
