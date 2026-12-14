@@ -96,8 +96,8 @@ export function poseSwimming(crew: Crew, time: number, speed: number, blend = 1)
   crew.fitSwimwear()
 }
 
-export function swimmingHeight(time: number) {
-  return waterLevel - swimmerDepth + swimBobHeight * Math.sin(time * Math.PI * halfTurnsPerTurn / swimCycleSeconds)
+export function swimmingHeight(time: number, surface: number = waterLevel) {
+  return surface - swimmerDepth + swimBobHeight * Math.sin(time * Math.PI * halfTurnsPerTurn / swimCycleSeconds)
 }
 
 const fishingLookPitch = 0.10

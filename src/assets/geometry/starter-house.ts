@@ -43,7 +43,7 @@ export const joinery = {
   pane: { y: 1.87, z: 0.13, size: [0.9, 0.79, 0.06], mullion: 0.06, outset: 0.18 },
   hood: { y: 2.84, z: 0.42, size: [2.05, 0.13, 1.06], pitch: -0.3, brace: { y: 2.36, z: 0.41, dx: 0.78, size: [0.09, 0.79, 0.1], pitch: -0.75 } },
   sign: { y: 3.94, height: 0.75, depth: 0.15, widthRatio: 0.86, lip: 0.198, pixels: [768, 128], baseline: 91, font: 'bold 82px Georgia' },
-  dial: { y: 0.18, z: 0.36, diameter: 1.19, depth: 0.13, trim: 0.12, sides: 32, hand: 0.3, thick: 0.055 },
+  dial: { triangle: [0, 2, 1], y: 0.18, z: 0.513, back: 0.35, drop: 0.16, shoulder: 0.42, height: 1.16, peak: 0.928, wing: 0.712, diameter: 1.19, depth: 0.13, trim: 0.12, sides: 32, hand: 0.3, thick: 0.055 },
   canopy: { pieces: 11, height: 0.12, depth: 1.08, hem: 0.22, y: 3.29, pitch: -0.32, z: 0.52, drop: 0.19 },
   dormer: { z: 1.06, y: 0.7, width: 1.41, h: 1.47, d: 1.68, roofWidth: 0.98, pitch: 0.58, thickness: 0.14, overhang: 0.22, top: 1.55, offset: 0.4, face: 1.92, window: 0.78, bar: 0.08 },
   repair: { x: 0.21, y: 0.77, depth: 0.18, width: 0.85, h: 0.19 },

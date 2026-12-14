@@ -1,3 +1,4 @@
+import { setHallTime } from '../hall-clock'
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -36,18 +37,20 @@ function fascia(m: MeshFactory, root: TransformNode, name: string, width: number
 
 function clockTower(m: MeshFactory, root: TransformNode, front: number, h: number) {
   const { dial, dormer } = j
+  const clock = coastalDetails.clock
   const y = h + dial.y, z = front - dial.z
-  const width = dormer.width + dormer.overhang
-  m.box(0, y, front + half, width, width, dormer.d, j.marine, root)
+  const facade = front + dial.back - dormer.d * half
+  const shoulder = y + dial.shoulder
+  m.box(0, y - dial.drop, front + dial.back, dormer.width, dial.height, dormer.d, j.marine, root)
+  m.surface('Clock pediment', [-dial.wing, shoulder, facade, dial.wing, shoulder, facade, 0, y + dial.peak, facade], [...dial.triangle], j.marine, root)
   for (const side of sides) {
-    m.box(side * dormer.offset, y + dormer.y, front + half, dormer.roofWidth, dormer.thickness, dormer.d + dormer.overhang, j.ivory, root).rotation.z = -side * dormer.pitch
+    m.box(side * dormer.offset, y + dormer.y, front + dial.back, dormer.roofWidth, dormer.thickness, dormer.d + dormer.overhang, j.ivory, root).rotation.z = -side * dormer.pitch
   }
-  for (const [inset, colour] of [[0, j.bronze], [dial.trim, j.ivory]] as const) {
+  for (const [inset, colour] of [[0, j.bronze], [dial.trim, m.paint(clock.face, true)]] as const) {
     const diameter = dial.diameter - inset
     m.cylinder(0, y, z - inset, diameter, diameter, dial.depth, dial.sides, colour, root).rotation.x = rightAngle
   }
   const face = z - dial.trim - dial.depth * half
-  const clock = coastalDetails.clock
   const turn = Math.PI + Math.PI
   for (let i = 0; i < clock.hours; i++) {
     const angle = turn * i / clock.hours
@@ -55,19 +58,10 @@ function clockTower(m: MeshFactory, root: TransformNode, front: number, h: numbe
   }
   const pivot = new TransformNode('Hall clock', m.scene)
   pivot.position.set(root.position.x, root.position.y + y, root.position.z + face - dial.thick)
-  const hand = (length: number) => {
-    const mesh = m.box(0, 0, 0, dial.thick, length, dial.thick, j.soot, pivot, false)
-    return (angle: number) => {
-      mesh.rotation.z = -angle
-      mesh.position.x = Math.sin(angle) * length * half
-      mesh.position.y = Math.cos(angle) * length * half
-    }
-  }
-  const short = hand(clock.hour), long = hand(clock.minute)
-  return (hour: number) => {
-    short(hour * turn / clock.hours)
-    long(hour * turn)
-  }
+  const hand = (length: number, width: number, z: number) => m.box(0, 0, z, width, length, dial.thick, j.soot, pivot, false)
+  const short = hand(clock.hour, clock.shortWidth, 0), long = hand(clock.minute, clock.longWidth, -dial.thick)
+  m.sphere(0, y, face - dial.thick * clock.pinDepth, clock.stud, clock.stud, clock.stud, j.bronze, root)
+  return (hour: number) => setHallTime(hour, short, long)
 }
 
 function roofWindow(m: MeshFactory, root: TransformNode, home: StarterBuilding, x: number) {

@@ -6,6 +6,7 @@ import { Engine } from '@babylonjs/core/Engines/engine'
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { Viewport } from '@babylonjs/core/Maths/math.viewport'
 import { Scene } from '@babylonjs/core/scene'
+import { islandNight } from './lantern-moon'
 import { createAtmosphere, sceneWeather } from './island-atmosphere'
 import { markLinks } from './playtest-mark-record'
 import { inSkiff } from './actions'
@@ -135,7 +136,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const showDeliveryRoute = createDeliveryWayfindingView(meshes)
   createGraphicsQuality(engine, lighting.sunlight, forest)
   const showFarmOrder = createFarmOrderView(meshes, crew.map((character) => character.root))
-  const { farmTools, skiffGear, update: updateCrew } = createCrewPresentation(meshes, crew, boat, (...args) => aviation.pose(...args), (...args) => audio.footsteps(...args))
+  const { contacts, farmTools, skiffGear, update: updateCrew } = createCrewPresentation(meshes, crew, boat, (...args) => aviation.pose(...args), (...args) => audio.footsteps(...args))
   const items = createItemNodes(meshes)
 
   const sprays = new Map(itemStarts.flatMap(({ kind }, id) => kind === 'extinguisher' ? [[id, createExtinguisherSpray(scene, rendering.spraySeed + id)] as const] : []))
@@ -272,18 +273,18 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     ambientTime = next
     const crewInWater = waterActors(last)
     const threats = last ? [...crewInWater, last.skiff] : crewInWater
-    const frame = { time: field?.time ?? ambientTime, delta, weather, weatherAt, camera: camera.position, threats, seek: Boolean(field) }
+    const frame = { steps: contacts.marks, time: field?.time ?? ambientTime, delta, weather, weatherAt, camera: camera.position, threats, seek: Boolean(field) }
     if (last?.juniper) juniper(last.juniper, time, factor)
     const runoff = field ? marketRunoffPreview(weather.rain, dryMarketRainAge) : marketRunoffAt(clock)
     placesFx(frame, !livePlayer, runoff)
-    actionFx.draw(time, camera.position, livePlayer, last)
+    actionFx.draw(time, camera.position, livePlayer, last, contacts.marks)
     const strength = nightLighting(weather.hour)
     flatbed.setLights(truck.isEnabled() ? strength : 0, last?.truck.braking)
     learnerFleet.setLights(strength, last)
     flashlights(last, strength)
-    const light = atmosphere.update(field?.time ?? time, weather, camera.position, close, { fogScale: binocularView.fogScale() })
+    const light = atmosphere.update(field?.time ?? time, weather, camera.position, close, { fogScale: binocularView.fogScale(), nightIndex: islandNight(clock) })
     showStreams(climate.weatherAt ? { clock } : { rain: weather.rain }, time, light, weather.rain)
-    audio.frame({ listener: camera.position, forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, truckAt: truck.isEnabled() ? truck.position : undefined })
+    audio.frame({ actor: livePlayer, listener: camera.position, forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, truckAt: truck.isEnabled() ? truck.position : undefined })
     updateEnvironment(frame, light, close, runoff, {
       driftwood: last?.driftwood,
       quality: review?.quality(),
@@ -296,6 +297,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   engine.runRenderLoop(() => {
     const delta = Math.min(engine.getDeltaTime() / rendering.millisecondsPerSecond, rendering.maxFrameSeconds)
     const factor = 1 - Math.exp(-delta * rendering.worldPoseResponse)
+    contacts.advance(delta)
     time += delta
     if (last?.skiff) moveTo(boat, last.skiff, waterLevel, factor)
     poseFloating(boat, time, rendering.skiffBobPhase, rendering.skiffBobHeight)

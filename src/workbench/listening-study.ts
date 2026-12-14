@@ -23,6 +23,7 @@ export const listeningStudy: Entry = {
   controls: woodlandControls,
   relatedOptions: woodlandRelated,
   actions: [
+    ...landscapeStudy.actions ?? [],
     { label: 'Next wild site', run: visitWild, enabled: hasWild },
     { label: 'Export site recipe', run: exportWood, enabled: (v) => v.policy === 'natural' || onHighwood({ x: Number(v.x), z: Number(v.z) }) },
   ],

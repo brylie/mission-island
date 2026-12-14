@@ -89,8 +89,8 @@ export function createLoft(state: Snapshot, notify: CrewBroadcast, checkpoint?: 
     const targets = lights(lantern)[lantern.rung]
     if (!targets || !lines.some((end) => end.last !== undefined || end.speed || end.height !== end.paid)) return
     const forces = lines.map((end, index) => {
-      const player = end.owner !== undefined ? state.players[end.owner] : undefined
-      if (player && !canTend(state, player, index)) tie(end)
+      const player = end.owner !== undefined ? state.players.find((member) => member.id === end.owner) : undefined
+      if (end.owner !== undefined && (!player || !canTend(state, player, index))) tie(end)
       const holding = player && end.owner !== undefined
       if (holding) {
         const at = cleats[index]

@@ -1,3 +1,6 @@
+import { millApproach } from './mill-hall.ts'
+import { lanternWater as water } from './assets/geometry/lantern-site.ts'
+import { walkLine } from './lantern-water.ts'
 import { juniperStops } from './worlds/starter/layout/sites.ts'
 import { fireWatches, fireFinder, fireWatchEntrance } from './fire-watch.ts'
 import type { Point } from './world.ts'
@@ -13,6 +16,10 @@ export const playtestPlaces: readonly { id: string, label: string, point: Point,
   { id: 'fire-watch-stairs', label: 'Fire Watch stairs', point: fireWatchEntrance },
   { id: 'fire-watch-deck', label: 'Fire Watch deck', point: { x: fireFinder.x + deckStandM, z: fireFinder.z } },
   ...juniperStops,
+  { id: 'old-mill', label: 'Meeting room', point: millApproach, heading: 0 },
+  { id: 'landing', label: 'Lantern Water landing', point: water.deck, heading: 0 },
+  { id: 'circle', label: 'Hillside walk', point: walkLine()[0], heading: 0 },
+  { id: 'upper-bridge', label: 'Upper footbridge', point: water.crossing, heading: Math.PI },
   ...fireWatches.slice(1).map((watch) => ({ id: watch.id + '-deck', label: watch.name + ' deck', point: { x: watch.x + deckStandM, z: watch.z } })),
   { id: 'cairn-summit', label: 'Cairn Summit', point: highwoodPlaces.cairnCrown },
   { id: 'fallow-ridge', label: 'Fallow Ridge', point: highwoodPlaces.fallowRidge },

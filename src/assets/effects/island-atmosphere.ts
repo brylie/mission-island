@@ -12,6 +12,8 @@ void main() {
 export const skyFragment = `
 precision highp float;
 varying vec3 ray;
+uniform vec3 moonDirection, moonTint;
+uniform float moonLight, moonPhase, moonStrength;
 uniform vec3 sunDir;
 uniform vec3 horizon;
 uniform vec3 zenith;
@@ -47,6 +49,17 @@ void main() {
   float haze = 1.-smoothstep(-.02,.17,d.y);
   float opacity = mix(1., mix(max(.06,rain*.36),1.,haze), physicalSky);
   vec3 color = mix(mix(horizon, zenith, pow(max(d.y,0.),.56)), horizon, physicalSky) * opacity;
+  // Let the west retain colour after the disc drops below the ridge.
+  // The reflected blue of open sky separates bats from distant silhouettes.
+  float dusk = (1.-smoothstep(.09,.42,abs(sunDir.y)))*(1.-rain*.81);
+  float night = 1.-smoothstep(-.39,.06,sunDir.y);
+  float twilight = dusk * (1.-smoothstep(.01,.43,sunDir.y));
+  float rim = pow(1.-smoothstep(.0,.68,max(0.,d.y)),2.);
+  vec3 late = mix(zenith, horizon, rim) + vec3(.108,.138,.222)*twilight;
+  late += vec3(.59,.19,.09)*pow(max(0.,dot(d,sunDir)),4.)*twilight*rim;
+  float veil = max(night,.68*twilight);
+  color = mix(color,late,veil);
+  opacity = mix(opacity,1.,veil);
   float darkness = (1.-smoothstep(-.21,-.06,sunDir.y)) * smoothstep(.025,.20,d.y) * (1.-rain*.88);
   if (darkness > .01) {
     vec2 sky = vec2(atan(d.z,d.x),asin(clamp(d.y,-1.,1.)));
@@ -54,9 +67,13 @@ void main() {
     vec2 cell = floor(field);
     float seed = hash(cell);
     vec2 center = vec2(hash(cell+17.),hash(cell-31.))*.64+.18;
-    float star = (1.-smoothstep(.017,.066,length(fract(field)-center))) * step(.963,seed);
+    float star = (1.-smoothstep(.023,.126,length(fract(field)-center))) * step(.923,seed);
+    star *= .29+.71*pow(hash(cell-12.),3.);
     float shimmer = .67+.33*sin(time*(.9+seed)+seed*70.);
-    color += vec3(.63,.75,1.) * star * shimmer * darkness;
+    color += vec3(.75,.83,1.) * star * shimmer * darkness * (1.14-.65*moonLight);
+    float band = abs(dot(d,normalize(vec3(.4,.51,-.77))));
+    float dust = noise(d.xz*31.+d.y*9.);
+    color += vec3(.032,.038,.06)*(1.-smoothstep(.01,.18,band))*dust*darkness*(1.-moonLight);
     float interval = floor(time/41.);
     float flash = fract(time/41.)*41. - 9.;
     if (flash > 0. && flash < 1.1) {
@@ -69,6 +86,28 @@ void main() {
       color += vec3(.79,.88,1.) * glow * sin(flash*2.856) * darkness;
     }
   }
+  // Resolve the terminator on a sphere. On a new night this entire
+  // branch is skipped, including occultation, bloom and atmospheric tint.
+  if (moonStrength > .0 && d.y > .0) {
+    vec3 right = normalize(cross(vec3(0.,1.,0.),moonDirection));
+    vec3 up = cross(moonDirection,right);
+    float radius = .034 + .006*(1.-moonDirection.y);
+    vec2 local = vec2(dot(d,right),dot(d,up))/radius;
+    float separation = length(d-moonDirection);
+    float r = separation/radius;
+    float halo = .134*exp(-r*.36) + .227*exp(-r*1.14);
+    color += moonTint * moonLight * halo;
+    if (r < 1.17) {
+      float face = sqrt(max(0.,1.-dot(local,local)));
+      float sunlight = local.x*sin(moonPhase) - face*cos(moonPhase);
+      float phase = smoothstep(-.05,.05,sunlight);
+      float cover = (1.-smoothstep(.945,1.04,r))*moonStrength*phase;
+      float basin = noise(local*3.1+noise(local*2.)*.67)*.61 + noise(local*9.)*.30+noise(local*18.)*.09;
+      float rock = .78+.31*basin-.213*smoothstep(.53,.73,basin);
+      color = mix(color,moonTint*rock,cover);
+      opacity = mix(opacity,1.,cover);
+    }
+  }
   float alignment = max(0.,dot(d,sunDir));
   float visible = smoothstep(-.12,.10,sunDir.y) * (1.-rain*.86);
   vec3 gold = vec3(1.,.58,.27);
@@ -76,9 +115,10 @@ void main() {
   float sun = smoothstep(.99984,.99993,alignment);
   color += (gold * halo * (1.-physicalSky) + vec3(1.,.87,.62)*sun)*visible;
   float mask = cloudDensity(d)*smoothstep(.015,.18,d.y);
-  vec3 body = mix(vec3(.075,.10,.17), vec3(.84,.89,.92),light);
+  vec3 body = mix(vec3(.049,.067,.117) + moonTint*.068*moonLight, vec3(.84,.89,.92),light);
+  body += vec3(.14,.117,.154)*twilight;
   body *= .88 + .19 * noise(d.xz * 7. + time*.012);
-  float cloudOpacity = mask*.85;
+  float cloudOpacity = mask*mix(.85,.54,moonLight);
   color = mix(color, mix(body, horizon, rain*.45), cloudOpacity);
   gl_FragColor = vec4(color, mix(opacity, 1., cloudOpacity));
 }`
@@ -125,13 +165,22 @@ void main() {
   vec3 stepDepth = (sunViewProjection * vec4(stepWorld, 0.)).xyz * .5;
   float transmission = 1.;
   float scattering = 0.;
+  float dew = 0.;
   for (int i = 0; i < samples; i++) {
     float density = mix(.036, .054, morningMist) * exp(-max(position.y, 0.) * .13);
     float opacity = 1. - exp(-density * stepSize);
     scattering += transmission * opacity * sunlight(uvDepth);
+    // A low pocket of mist above cool ground. Nearby detail stays clear.
+    float valley = 1.-smoothstep(5.,16.,position.y);
+    float strand = sin(position.x*.27+position.z*.11)+sin(position.z*.78-position.x*.15);
+    float mist = valley*exp(-abs(position.y-5.8+strand*.46)*.46);
+    dew += mist*stepSize*smoothstep(3.,17.,length(position-eye));
     transmission *= 1. - opacity;
     position += stepWorld;
     uvDepth += stepDepth;
   }
-  gl_FragColor = vec4(mix(surface.rgb, sunColor, strength * phase * scattering), surface.a);
+  float milk = (1.-exp(-dew*.057))*morningMist*strength;
+  vec3 air = mix(vec3(.58,.68,.77),sunColor,.31+phase*.21);
+  vec3 lit = mix(surface.rgb, sunColor, strength * phase * scattering);
+  gl_FragColor = vec4(mix(lit,air,milk),surface.a);
 }`

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { lanternWater as pool } from '../src/assets/geometry/lantern-site.ts'
+import { inPool } from '../src/lantern-water.ts'
 import { roadKinds, roadProfileSolver } from '../src/assets/geometry/road-kinds.ts'
 import { createRoadGrading } from '../src/road-grading.ts'
 import { naturalGroundHeight } from '../src/terrain.ts'
@@ -252,6 +254,22 @@ test('the shipped roads drain: water that reaches the sea over the natural groun
     }
     return undefined
   }
+  // Test physical continuity under the waterline, then flood back upstream
+  // from the spillway. Only cells on this connected surface can discharge.
+  const exit = { x: pool.x, z: pool.overflow.to }
+  for (let z = exit.z; z <= pool.inlet.z; z += 0.1) {
+    assert.ok(groundHeight({ x: exit.x, z }) <= pool.level, `blocked channel at z=${z}`)
+  }
+  const wet = new Set([key(exit)]), flooded = [exit]
+  for (const point of flooded) {
+    for (const next of neighbours(point)) {
+      if (wet.has(key(next)) || groundHeight(next) > pool.level) continue
+      if (!inPool(next) && !(next.x === pool.x && next.z > exit.z && next.z < pool.z)) continue
+      wet.add(key(next))
+      flooded.push(next)
+    }
+  }
+  assert.ok(wet.has(key(pool)))
   // Steepest descent, so water follows a ditch along a road rather than stepping over it. Water
   // leaves Highwood at the sea or on the authored village plain, whose own drains take it on.
   const reachesSea = (ground, start, useCulverts) => {
@@ -259,6 +277,10 @@ test('the shipped roads drain: water that reaches the sea over the natural groun
     const used = new Set()
     for (let step = 0; step < 4000; step++) {
       if (ground(point) <= waterLevel + roadDrainage.pondM || authoredShare(point, originalCoastRadius(point)) >= highwoodAuthoredLimit) return true
+      if (useCulverts && inPool(point) && wet.has(key(point))) {
+        point = exit
+        continue
+      }
       const best = neighbours(point).reduce((low, next) => (ground(next) < ground(low) ? next : low), point)
       if (best !== point) {
         point = best

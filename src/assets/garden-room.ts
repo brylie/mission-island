@@ -1,6 +1,5 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
-import type { Material } from '@babylonjs/core/Materials/material'
 import type { MeshFactory } from '../island-meshes'
 import type { Room } from '../green-life'
 import { gathering, greenModel, houseStock } from './geometry/green-life'
@@ -10,17 +9,19 @@ const across = [-1, 1]
 const { finishes: f, berth: b, piano: keys } = greenModel
 const { floor, piano, settle } = gathering
 
-// Call at the origin, before attaching the group. Everything in one finish
-// shares a draw but the group can still move or disappear independently.
+// Call at the origin, before attaching the group. Batch a finish only
+// across matching vertex layouts. Cut stone shares its material with
+// weathered facets that carry an extra colour channel.
 export function assembly(m: MeshFactory, name: string, draw: (root: TransformNode) => void) {
   const root = new TransformNode(name, m.scene)
   draw(root)
-  const batches = new Map<Material, Mesh[]>()
+  const batches = new Map<string, Mesh[]>()
   for (const mesh of root.getChildMeshes()) {
     if (!(mesh instanceof Mesh) || !mesh.material) continue
-    const list = batches.get(mesh.material) ?? []
+    const key = mesh.material.uniqueId + '/' + mesh.getVerticesDataKinds().sort().join('/')
+    const list = batches.get(key) ?? []
     list.push(mesh)
-    batches.set(mesh.material, list)
+    batches.set(key, list)
   }
   for (const group of batches.values()) {
     if (group.length <= 1) continue

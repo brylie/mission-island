@@ -30,6 +30,7 @@ const privateSaveFileMode = 0o600
 export type IslandSave = {
   dayMinutes?: number
   loft?: true
+  mill?: true
   green?: true
   version: typeof currentSaveVersion
   crewCoins: number
@@ -206,7 +207,7 @@ function isSavedProjects(world: Record<string, unknown>, islandTime: number) {
 
 type SaveFields = Omit<IslandSave, 'world'> & { world: Omit<IslandSave['world'], 'journal'> & { journal?: unknown } }
 
-const knownLayout = (value: Record<string, unknown>) => value.version === currentSaveVersion && (value.dayMinutes === undefined || validPace(value.dayMinutes)) && (value.loft === undefined || value.loft === true) && (value.green === undefined || value.green === true)
+const knownLayout = (value: Record<string, unknown>) => value.version === currentSaveVersion && (value.dayMinutes === undefined || validPace(value.dayMinutes)) && (value.mill === undefined || value.mill === true) && (value.loft === undefined || value.loft === true) && (value.green === undefined || value.green === true)
 
 function isSave(value: unknown): value is SaveFields {
   if (!isRecord(value) || !knownLayout(value) || !isCoinBalance(value.crewCoins)

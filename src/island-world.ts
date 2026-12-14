@@ -1,5 +1,6 @@
 import { villageGardens } from './assets/seabrook-gardens'
 import { createContactShade } from './assets/contact-shade'
+import type { Snapshot } from './protocol'
 import type { ForestFrame } from './simulation/forest-life'
 import { forestVisitors } from './assets/forest-visitors'
 import { createJuniperLife } from './assets/juniper-life'
@@ -113,6 +114,9 @@ function layPaths(meshes: MeshFactory, study: WorldSubstitutions['surfaceStudy']
   }
 }
 
+const reducedMist = { ...shaderPresets.dawnSilver, reduced: true }
+const unlitMist = { mistDensity: 1, scattering: 0 }
+
 export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubstitutions = {}) {
   const study = substitutions.surfaceStudy
   const water = createIslandTerrain(meshes, study?.target === 'meadow' ? study : undefined)
@@ -222,10 +226,9 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   meshes.finishScenery()
   const shore = { ...shoreDefaults }
   const calm = { gust: 0, grassDistance: 0, patchContrast: 0 }
-  const reducedMist = { ...shaderPresets.dawnSilver, reduced: true }
-  const unlitMist = { mistDensity: 1, scattering: 0 }
-  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, grips, quality = 'full', tideTime = frame.time, actors }: {
+  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, observeAnimals, grips, quality = 'full', tideTime = frame.time, actors }: {
     grips?: readonly import('@babylonjs/core/Meshes/transformNode').TransformNode[]
+    observeAnimals?: (animals: Pick<Snapshot, 'forest' | 'frogs'>) => void
     woodland?: ForestFrame
     driftwood?: Parameters<typeof wildlife>[1]
     quality?: ShaderQuality
@@ -236,9 +239,10 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     highwoodForest.update(frame.camera, close)
     const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
     evening(households, frame.weather.hour)
-    life(frame, actors?.snapshot, grips)
-    visitors(frame, light, quality, actors?.snapshot, woodland)
-    gardens(frame, light, actors?.snapshot)
+    life(frame, light, actors?.snapshot, grips)
+    const forest = visitors(frame, light, quality, actors?.snapshot, woodland)
+    const frogs = gardens(frame, light, actors?.snapshot)
+    observeAnimals?.({ forest, frogs })
     wildlife(frame, driftwood, walkers ?? [])
     updateFieldScenery(frame.time)
     marketShower(frame.time, frame.camera, runoff)

@@ -1,3 +1,4 @@
+import { millFloor, onCircle } from '../lantern-water.ts'
 import { groundSurfaces } from '../assets/audio/ground.ts'
 import type { Player } from '../protocol.ts'
 import { distanceToRoads, distanceToRoute, footpaths, walkways } from '../routes.ts'
@@ -34,10 +35,10 @@ function wooded(point: Point) {
 
 // The ground surface without people or weather: what a boot lands on at this point.
 export function groundSurface(point: Point): FootSurface {
-  if (onDock(point)) return 'boards'
+  if (onDock(point) || millFloor(point)) return 'boards'
   const depth = waterDepth(point)
   if (depth > groundSurfaces.shallows.minDepthMetres && depth < groundSurfaces.shallows.maxDepthMetres) return 'shallows'
-  if (onPath(point, 'gravel')) return 'gravel'
+  if (onCircle(point) || onPath(point, 'gravel')) return 'gravel'
   // Pavement wins where a dirt road joins a sealed one.
   const road = roadSurfaceAt(point)
   if (paved(point) || road === 'asphalt') return 'pavement'

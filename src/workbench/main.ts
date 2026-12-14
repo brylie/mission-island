@@ -101,12 +101,12 @@ if (sharedRecipe) {
 }
 if (shared) {
   const timeline = landscapeWindow(shared.time)
-  saved.id = 'landscape'
-  saved.camera = shared.camera
+  Object.assign(saved, { id: 'landscape', camera: shared.camera })
   saved.options = { ...saved.options, landscape: {
     x: shared.focus[0],
     z: shared.focus[1],
     hour: shared.hour,
+    islandNight: shared.islandNight ?? 1,
     rain: shared.rain,
     marketRainAge: shared.marketRainAge ?? dryMarketRainAge,
     clockStart: timeline.start,
@@ -547,7 +547,7 @@ function currentSetupLink() {
     wireframe: wireframe.checked,
     ...(scaleFigure.checked && { scaleFigure: true }),
   }, lightSelect.value as LightingPreset)
-  return landscapeLink(location.href, { focus: [Number(values.x), Number(values.z)], camera: { ...camera, fov: camera.fov ?? studioCamera.fov }, hour: Number(values.hour), rain: Number(values.rain), marketRainAge: Number(values.marketRainAge), time: Number(values.clockStart ?? 0) + time, grid: grid.checked, wireframe: wireframe.checked })
+  return landscapeLink(location.href, { focus: [Number(values.x), Number(values.z)], camera: { ...camera, fov: camera.fov ?? studioCamera.fov }, hour: Number(values.hour), islandNight: Number(values.islandNight ?? 1), rain: Number(values.rain), marketRainAge: Number(values.marketRainAge), time: Number(values.clockStart ?? 0) + time, grid: grid.checked, wireframe: wireframe.checked })
 }
 const shareSetup = () => {
   const link = currentSetupLink()

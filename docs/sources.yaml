@@ -3797,3 +3797,35 @@
     - claim: A jay has a bright blue wing panel.
       quote: "Its wings are black and white with a panel of distinctive electric-blue feathers."
       used-in: field-guide/highwood-animals.md#jay
+
+- id: bct-common-pipistrelle
+  title: Common pipistrelle
+  publisher: Bat Conservation Trust
+  url: https://www.bats.org.uk/about-bats/what-are-bats/uk-bats/common-pipistrelle
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: A common pipistrelle may emerge about twenty minutes after sunset.
+      quote: "They generally emerge from their roost around 20 minutes after sunset"
+      used-in: field-guide/highwood-animals.md#common-pipistrelle
+    - claim: A tree crevice is one possible summer roost.
+      quote: "Common pipistrelle is also known to roost in tree holes and crevices"
+      used-in: field-guide/highwood-animals.md#common-pipistrelle
+
+- id: nasa-moon-phases
+  title: Moon Phases
+  publisher: NASA Science
+  url: https://science.nasa.gov/moon/moon-phases/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: Global
+  supports:
+    - claim: A full Moon comes up at about sunset.
+      quote: "The full Moon rises at sunset and sets at sunrise."
+      used-in: field-guide/processes/night-sky.md#the-moon
+    - claim: At new Moon, moonrise broadly coincides with sunrise.
+      quote: "The new Moon rises and sets with the Sun"
+      used-in: field-guide/processes/night-sky.md#the-moon

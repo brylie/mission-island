@@ -220,7 +220,14 @@ class BeachMaterial extends MaterialPluginBase {
         }
         ${graniteGround}`,
       CUSTOM_FRAGMENT_BEFORE_LIGHTS: `
-        vec2 groundAt = vPositionW.xz;
+        vec3 faceNormal = normalize(vNormalW);
+        float cliff = 1.-smoothstep(.48,.91,abs(faceNormal.y));
+        // Noise, lichen and fractures also need the vertical coordinate.
+        // Project gently uphill on scree and across the bedding on cliffs.
+        vec2 groundAt = vPositionW.xz + vec2(.32,.54)*vPositionW.y;
+        vec2 section = vec2(dot(vPositionW.xz,vec2(.714,-.7)), vPositionW.y);
+        float vertical = 1.-smoothstep(.38,.76,abs(faceNormal.y));
+        vec2 fractureAt = groundAt;
         float groundEye = distance(vPositionW, vEyePosition.xyz);
         float groundDetail = 1. - smoothstep(${f(groundVariation.detailFade[0])}, ${f(groundVariation.detailFade[1])}, groundEye);
         float groundRelief = 1. - smoothstep(${f(groundVariation.reliefFade[0])}, ${f(groundVariation.reliefFade[1])}, groundEye);
@@ -251,8 +258,10 @@ class BeachMaterial extends MaterialPluginBase {
         // Bare rock breaks into the turf in patches rather than following the slope blend.
         // The noise moves the middle of the blend only: no rock stays none, full rock stays full.
         float rockEdge = 4. * shoreCover.y * (1. - shoreCover.y);
-        float rockShare = min(clamp(shoreCover.y + (groundMid.x * .6 + groundFine * .4 - .5) * rockEdge * ${f(swing * groundVariation.rockJitter)}, 0., 1.), 1. - shoreCover.x);
-        float coastAmount = shoreCover.x + rockShare;
+        float sandShare = shoreCover.x * smoothstep(.72,.966,faceNormal.y) * (1.-smoothstep(.42,1.63,vPositionW.y));
+        float rockShare = min(clamp(shoreCover.y + (groundMid.x * .6 + groundFine * .4 - .5) * rockEdge * ${f(swing * groundVariation.rockJitter)}, 0., 1.), 1. - sandShare);
+        rockShare = max(rockShare,cliff*(.89+.11*groundFine)*(1.-sandShare));
+        float coastAmount = sandShare + rockShare;
         if (coastAmount > 0.) {
           vec3 wetTint = 1. + shoreCover.z * vec3(-${wetSandTint.redLoss}, -${wetSandTint.greenLoss}, ${wetSandTint.blueGain});
           vec3 basinTint = 1. - shoreCover.w * vec3(${shellglass.redLoss}, ${shellglass.greenLoss}, ${shellglass.blueLoss});
@@ -269,12 +278,20 @@ class BeachMaterial extends MaterialPluginBase {
           if (graniteShare > 0. && rockShare > 0.) {
             vec3 crystals = shoreTriplanar(shoreGranite, vPositionW, facing, bedding, ${f(highwoodGranite.crystalRepeatsPerMetre)}) * ${vec3Of(highwoodGranite.tint)};
             float bedrock = smoothstep(${f(highwoodGranite.bedrockFrom)}, ${f(highwoodGranite.bedrockFull)}, shoreCover.y + (groundMid.x - .5) * ${f(highwoodGranite.bedrockJitter)});
-            vec3 graniteAlbedo = graniteGround(groundAt, bedrock, rockShare, groundDetail, crystals, groundBroad, groundMid, groundFine, stoneSlope);
+            vec3 graniteAlbedo = graniteGround(fractureAt, bedrock, rockShare, groundDetail, crystals, groundBroad, groundMid, groundFine, stoneSlope);
             stone = mix(sandstone, graniteAlbedo, graniteShare);
             stoneSlope *= graniteShare * groundRelief;
           }
+          if (cliff > 0.) {
+            float bedding = section.y + dot(vPositionW.xz,vec2(.17,.08)) + .33*groundMid.y;
+            float layer = .5+.5*sin(bedding*4.6+.38*sin(bedding*2.7));
+            float joint = smoothstep(.68,.94,layer)*groundFineReach;
+            float seep = (1.-smoothstep(.28,.65,groundMid.y+.23*faceNormal.z))*(1.-vertical*.5);
+            stone = mix(stone,stone*vec3(.46,.79,.53),seep*cliff);
+            stone *= 1. - cliff*(joint*.26+.26*groundBroad.z);
+          }
           surfaceAlbedo = surfaceAlbedo * (1. - coastAmount)
-            + grains * wetTint * basinTint * shoreCover.x
+            + grains * wetTint * basinTint * sandShare
             + stone * wetTint * rockShare;
           #ifdef NORMAL
             // Stone takes the ground's own normal, tipped by its joints, blocks and clasts.

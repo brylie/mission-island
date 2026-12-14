@@ -1,3 +1,5 @@
+import { lanternWater as water } from '../../../assets/geometry/lantern-site.ts'
+import { poolRadius, walkRadius } from '../../../lantern-water.ts'
 import { plantingLayers, type Planting, type PlantingLayer } from '../highwood-planting.ts'
 import { fbm } from '../../../math/gradient-noise.ts'
 import { seededRandom } from '../../../seeded-random.ts'
@@ -160,8 +162,46 @@ export function groundCoverAt(point: Point) {
   }
 }
 
+// Recruitment pockets in the cut banks and at the edge of two clearings.
+// Plant onto the actual graded slope and skip the swimming shelf and doors.
+function recruits(out: Planting[]) {
+  const d = water.succession, random = seededRandom(d.seed)
+  const { positionStepM, scaleStep } = plantingEncoding
+  const scatter = (x: number) => Math.round((x + d.spacing * random()) / positionStepM) * positionStepM
+  const patch = (x: number, z: number) => Math.sin(x * d.grouping + Math.cos(z)) * Math.cos(z * d.grouping + Math.sin(x))
+  const place = (p: Point) => {
+    const pool = poolRadius(p), rise = groundHeight(p) - water.level
+    const bank = pool < water.blend
+    if (p.z < water.hall.z && Math.abs(p.x - water.hall.x) < d.clearing) return
+    if (bank && p.x > water.x && Math.abs(p.z - water.z) < d.entry * water.north) return
+    if (Math.hypot(p.x - water.labyrinth.x, p.z - water.labyrinth.z) < walkRadius + d.clearing) return
+    const shade = patch(p.x, p.z)
+    if (random() > (bank ? d.thinning : d.pole) + shade * d.thinning || !plantFits(p, 'understory') || rise < 0) return
+    const roll = random()
+    const sapling = roll < d.pole
+    const species = sapling ? (rise < d.toes ? 'willow' : 'pine-sapling') : roll < d.leafy ? 'bilberry' : 'bracken'
+    const plant: Planting = {
+      ...p,
+      species,
+      age: sapling ? 'young' : 'mature',
+      layer: 'understory',
+      exposure: 'sheltered',
+      variant: Math.floor(random() * highwoodTemplateVariants),
+      heading: random() * fullTurn,
+      scale: Math.round((d.low + random() * d.vary) / scaleStep) * scaleStep,
+    }
+    if (plantRests(plant)) out.push(plant)
+  }
+  for (const [cx, cz, w, depth] of d.beds) {
+    for (let x = -w; x < w; x += d.spacing) for (let z = -depth; z < depth; z += d.spacing) {
+      if (Math.hypot(x / w, z / depth) < 1) place({ x: scatter(cx + x), z: scatter(cz + z) })
+    }
+  }
+}
+
 export function plantHighwood(): Planting[] {
   const out: Planting[] = []
   for (const layer of plantingLayers) plantLayer(layer, out)
+  recruits(out)
   return out
 }

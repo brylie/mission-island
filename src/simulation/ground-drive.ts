@@ -1,3 +1,5 @@
+import { waterAt } from '../lantern-water.ts'
+import { waterLevel } from '../worlds/starter/layout/terrain.ts'
 import { Body, RaycastVehicle, Vec3, type World } from 'cannon-es'
 import type { Input } from '../protocol.ts'
 import { parkedGroundPose, truckPoint } from '../truck-pose.ts'
@@ -7,6 +9,7 @@ import { offset, type Point, type Pose } from '../world.ts'
 
 const forwardAxis = 2
 const minimumShoreRoadHeightM = -0.27
+const maxShoreDepthM = waterLevel - minimumShoreRoadHeightM
 const maximumUprightTiltRad = 1.35
 const sleepingSpeedSquared = 0.075
 const sleepingTurnSpeedSquared = 0.04
@@ -108,8 +111,8 @@ export function createGroundDrive(
     const direction = Math.sign(after.speed)
     const leading = offset(after, 0, direction * shoreProbeDistance)
     const wasLeading = offset(before, 0, direction * shoreProbeDistance)
-    const leadingHeight = heightAt(leading)
-    if ((leadingHeight < minimumShoreRoadHeightM && leadingHeight < heightAt(wasLeading))
+    const depth = waterAt(leading) - heightAt(leading)
+    if ((depth > maxShoreDepthM && depth > waterAt(wasLeading) - heightAt(wasLeading))
       || Math.abs(after.roll) > maximumUprightTiltRad || Math.abs(after.pitch) > maximumUprightTiltRad) {
       place(before)
       return read()

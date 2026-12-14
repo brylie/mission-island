@@ -248,3 +248,9 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 **In the woods.** Look for a brilliant blue stripe among black and white wing feathers (*source woodland-trust-jay*).
 
 **On Juniper.** A jay can give away a quiet place. Look up from the base of a trunk while the bird calls. A sudden flight near a walker may make a deer stop feeding. The phrase is a game sound, unsuitable for identifying a real bird.
+
+## Common pipistrelle
+
+**In the woods.** The common pipistrelle (*Pipistrellus pipistrellus*) catches insects in flight. One can fit into a narrow opening in a tree. The Bat Conservation Trust describes emergence roughly twenty minutes after sunset and a wingspan a little over twenty centimetres (*source bct-common-pipistrelle*).
+
+**On Juniper.** Over Lantern Water, watch the sky above the reed tops at dusk. The first dark shape may be easy to overlook. See if someone else can spot where the next one will come from. A game wing is slightly enlarged to read at a distance. The evening flight and its variation are an interpretation. A flight path in the game cannot identify a real bat species.

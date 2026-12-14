@@ -5,6 +5,7 @@ import { createStreamMaterial, streamShade } from './stream-material.ts'
 import type { Scene } from '@babylonjs/core/scene'
 import { streamWater as look } from './assets/recipes/stream-water.ts'
 import { formingDischarge, reachFlowAt, reachHydrology, runoffShareAt, steadyReachFlow, streamFlow } from './stream-flow.ts'
+import { inPool, waterAt } from './lantern-water.ts'
 import { onFord } from './road-grading.ts'
 import { streamLines } from './stream-lines.ts'
 import { groundHeight, naturalGroundHeight, waterLevel } from './terrain.ts'
@@ -118,7 +119,8 @@ export function createStreamView(scene: Scene) {
         const spread = 1 + (1 - fresh[i]) * look.mouthSpread
         const halfWidth = shown ? Math.max(flow.widthM, look.drawnWidthM) * half * spread + look.wetMarginM : 0
         const depth = Math.max(course.leastDepths[i], flow.depthM) * (1 - tidal[i])
-        const y = Math.max(course.beds[i] + depth, waterLevel + look.overSeaM)
+        const surface = Math.max(course.beds[i] + depth, waterLevel + look.overSeaM)
+        const y = inPool(point) ? Math.min(surface, waterAt(point) - look.overSeaM) : surface
         for (const side of sides) {
           const x = point.x + course.across[i].x * halfWidth * side, z = point.z + course.across[i].z * halfWidth * side
           // Over a ford the water has no banks, so its edges come down to the ground.

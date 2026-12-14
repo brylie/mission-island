@@ -1,3 +1,5 @@
+import type { FootContacts } from './foot-contact'
+import { poolDeck, waterAt } from './lantern-water'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { Scene } from '@babylonjs/core/scene'
@@ -71,8 +73,6 @@ const plantCooldown = 0.52
 const cueHistory = 24
 const cultivationHistory = 8
 const minimumVisibleRain = 0.05
-const maxContinuousStep = 1.8
-const strideDistance = 0.72
 const clover = juniperLayout.patches.filter((p) => p.kind === 'clover')
   .map((p) => ({ x: juniperCenter.x + p.x, z: juniperCenter.z + p.z }))
 
@@ -169,9 +169,10 @@ function cultivate(effects: Effects, cue: CultivationCue, rigs: Rigs, state: Sna
   }
 }
 
-type Step = { previous: Point, walked: number, side: number, wetUntil: number, plantAt: number }
+type Step = { side: number, wetUntil: number, plantAt: number }
 function footfall(effects: Effects, player: Player, point: Point, step: Step, time: number, rain: number, ferns: readonly Point[]) {
-  const dock = onDock(point)
+  const dock = onDock(point) || poolDeck(point) !== undefined
+  const surface = waterAt(point) + waterEffectLift
   const depth = dock ? 0 : waterDepth(point)
   if (depth > wetBootDepth) step.wetUntil = time + wetBootSeconds
   if (depth > wetBootDepth && depth < maxWadingSplashDepth) {
@@ -206,7 +207,7 @@ export function createStarterActionEffects(scene: Scene, rigs: Rigs) {
       pending = [...pending, ...batch.cues].slice(-cueHistory)
       cultivation = [...cultivation, ...batch.cultivation].slice(-cultivationHistory)
     },
-    draw(time: number, camera: Pick<ParticleSource, 'x' | 'y' | 'z'>, local: Player | undefined, state?: Snapshot) {
+    draw(time: number, camera: Pick<ParticleSource, 'x' | 'y' | 'z'>, local: Player | undefined, state?: Snapshot, marks?: FootContacts) {
       effects.begin(time, camera, Boolean(local))
       if (state) {
         for (const cue of pending) {
@@ -216,7 +217,7 @@ export function createStarterActionEffects(scene: Scene, rigs: Rigs) {
         }
         for (const cue of cultivation) cultivate(effects, cue, rigs, state)
         if (local && state.weather.rain > minimumVisibleRain) {
-          const floor = Math.max(waterLevel, walkingHeight(local))
+          const floor = Math.max(waterAt(local), walkingHeight(local))
           const look = trails.rain
           effects.emit('rain-streaks', 'crew', { x: local.x, z: local.z, y: floor + look.fallHeight, floor: floor + look.floorGap }, {
             strength: state.weather.rain * look.strength,
@@ -232,15 +233,10 @@ export function createStarterActionEffects(scene: Scene, rigs: Rigs) {
           }
           if (inSkiff(player.seat) && player.rowing) row(effects, rigs, player, time)
           const point = rigs.crew[player.id].root.position
-          if (player.swimming) effects.emit('submerged-bubble-trail', String(player.id), { x: point.x, y: waterLevel - trails.bubbles.belowWater, z: point.z, yaw: player.heading, ceiling: surface }, trails.bubbles.tuning)
-          const step = steps.get(player.id) ?? { previous: { x: point.x, z: point.z }, walked: 0, side: -1, wetUntil: 0, plantAt: 0 }
-          const movement = distance(step.previous, point)
-          step.previous = { x: point.x, z: point.z }
+          if (player.swimming) effects.emit('submerged-bubble-trail', String(player.id), { x: point.x, y: waterAt(point) - trails.bubbles.belowWater, z: point.z, yaw: player.heading, ceiling: waterAt(point) + waterEffectLift }, trails.bubbles.tuning)
+          const step = steps.get(player.id) ?? { side: -1, wetUntil: 0, plantAt: 0 }
           if (player.swimming) step.wetUntil = time + wetBootSeconds
-          if (player.seat || !player.grounded || movement > maxContinuousStep) step.walked = 0
-          else step.walked += movement
-          if (step.walked >= strideDistance) {
-            step.walked %= strideDistance
+          if (marks?.[player.id][0]?.age === 0) {
             step.side *= -1
             footfall(effects, player, point, step, time, state.weather.rain, rigs.ferns)
           }

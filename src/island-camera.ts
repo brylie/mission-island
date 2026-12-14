@@ -1,3 +1,5 @@
+import { shoulderRig, followPitch, skyElevation, landingBlend, landingPitch } from './shoulder-rig'
+import { onLanding, waterAt } from './lantern-water'
 import { loftCamera } from './loft-camera'
 import { Camera } from '@babylonjs/core/Cameras/camera'
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
@@ -6,7 +8,7 @@ import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { Scene } from '@babylonjs/core/scene'
 import { fireWatches, fireWatchRoofBounds, nearFireWatch } from './fire-watch'
 import { binocularEyeHeightM } from './spotting'
-import { coastBounds, fireWatchBaseHeight, groundHeight, waterLevel } from './terrain'
+import { coastBounds, fireWatchBaseHeight, groundHeight } from './terrain'
 import { buildings, houseRoofRise } from './world'
 import type { LookSettings } from './look-options-ui'
 import { beachUmbrellas } from './worlds/starter/sites'
@@ -21,13 +23,6 @@ const terrainSampleCount = 16
 const rayTerrainClearance = 0.25
 const reticleReach = 18
 const overviewMinimumAspect = 0.3
-const followRadius = 5.92
-const vehicleRadiusIncrease = 3.38
-const followPitch = 0.32
-const vehiclePitchDrop = 0.025
-const shoulderOffset = 0.38
-const vehiclePivotHeight = 1.55
-const standingPivotLift = 0.5
 // The overview frames the whole coast from the south, at the angle the original
 // island view used: 174 m up and 178 m back from its focus.
 const overviewElevation = 174
@@ -36,6 +31,7 @@ const overviewMarginM = 16
 const overviewFarReach = 3.9
 const overviewFocusFraction = 0.5
 export const followFieldOfView = 0.94
+const shoreLens = 0.24
 const followNearPlane = 0.12
 const followFarPlane = 1000
 const skyRed = 0.725
@@ -44,10 +40,6 @@ const skyBlue = 0.89
 export const lookYawSensitivity = 0.0034
 // Pull the arm up beside the head as the view approaches vertical. Keep a little
 // horizontal projection so a straight-up sweep never flips yaw at the pole.
-const skyElevation = 1.555
-const skyBlendStart = 0.21
-const skyBlendEnd = 0.86
-const skyArm = 0.06
 const lookMinimumPitch = -skyElevation - followPitch
 const lookMaximumPitch = 0.92
 // Climbing the Fire Watch the view is the crewmate's own eyes: up to the sky and about 75° down to the
@@ -129,7 +121,7 @@ function terrainClearance(origin: Vector3, destination: Vector3, maximum: number
     const x = origin.x + (destination.x - origin.x) * along
     const z = origin.z + (destination.z - origin.z) * along
     const y = origin.y + (destination.y - origin.y) * along
-    if (y < Math.max(waterLevel, groundHeight({ x, z })) + rayTerrainClearance) break
+    if (y < Math.max(waterAt({ x, z }), groundHeight({ x, z })) + rayTerrainClearance) break
     clear = along
   }
   return clear
@@ -163,14 +155,6 @@ function placeLookout(camera: FreeCamera, target: Vector3, feet: Vector3, headin
   camera.position.set(feet.x + ahead.x * lookoutLensM, feet.y + binocularEyeHeightM + ahead.y * lookoutLensM, feet.z + ahead.z * lookoutLensM)
   target.copyFrom(camera.position).addInPlace(ahead.scale(aimDepth))
   camera.setTarget(target)
-}
-
-function shoulderRig(vehicleBlend: number, pitch: number) {
-  const elevation = Math.max(-skyElevation, followPitch - vehicleBlend * vehiclePitchDrop + pitch)
-  const t = Math.max(0, Math.min(1, (-elevation - skyBlendStart) / (skyBlendEnd - skyBlendStart)))
-  const reach = followRadius + vehicleBlend * vehicleRadiusIncrease
-  const radius = reach + (skyArm - reach) * t
-  return { radius, elevation, shoulder: shoulderOffset * (1 - vehicleBlend), pivotHeight: vehiclePivotHeight + standingPivotLift * (1 - vehicleBlend) }
 }
 
 function requestMouse(canvas: HTMLCanvasElement) {
@@ -222,11 +206,18 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
   let vehicleBlend = 0
   const loft = loftCamera(follow, target, anchor)
   let arm = 1
+  let deck = 0
 
   const mouse = followMouse(canvas, () => tracking, loft.pan, (yaw, up) => {
     orbitYaw += yaw
     orbitPitch = clampPitch(orbitPitch + up, lookout)
   })
+  function settleAfterTravel(subject: TransformNode) {
+    const landing = onLanding(subject.position)
+    if (!tracking && !landing) return
+    orbitYaw = subject.rotation.y
+    orbitPitch = landing ? landingPitch : 0
+  }
   function aimHeading() {
     return Math.atan2(target.x - follow.position.x, target.z - follow.position.z)
   }
@@ -255,10 +246,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
         orbitYaw = seated ? 0 : heading
         wasSeated = seated
       }
-      if (tracking && snap && !seated) {
-        orbitYaw = subject.rotation.y
-        orbitPitch = 0
-      }
+      if (snap && !seated) settleAfterTravel(subject)
       if (ridge === 'preflight' && ridge !== ridgeView) orbitYaw = ridgeHeading
       ridgeView = ridge
       if (loft.begin(onLine)) orbitPitch = orbitYaw = 0
@@ -275,13 +263,16 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
       else {
         const forwardX = Math.sin(heading)
         const forwardZ = Math.cos(heading)
-        const { radius, elevation, shoulder, pivotHeight } = shoulderRig(vehicleBlend, pitch)
+        const dock = Number(onLanding(anchor))
+        deck += (dock - deck) * (snap ? 1 : 1 - Math.exp(-delta * landingBlend))
+        const { radius, elevation, shoulder, pivotHeight, bloom } = shoulderRig(vehicleBlend, pitch, deck)
+        follow.fov = followFieldOfView + shoreLens * bloom
         pivot.set(anchor.x + forwardZ * shoulder, anchor.y + pivotHeight, anchor.z - forwardX * shoulder)
         desired.set(pivot.x - forwardX * radius * Math.cos(elevation), pivot.y + radius * Math.sin(elevation), pivot.z - forwardZ * radius * Math.cos(elevation))
         const clear = terrainClearance(pivot, desired, visibleArm(pivot, desired))
         arm = snap ? clear : Math.min(clear, arm + (clear - arm) * blend)
         Vector3.LerpToRef(pivot, desired, arm, follow.position)
-        follow.position.y = Math.max(Math.max(groundHeight(follow.position), waterLevel) + followTerrainClearance, follow.position.y)
+        follow.position.y = Math.max(Math.max(groundHeight(follow.position), waterAt(follow.position)) + followTerrainClearance, follow.position.y)
         // Aim through the pivot from wherever the camera ended up, even when the ground lifted it.
         pivot.subtractToRef(follow.position, target)
         if (target.lengthSquared() < aimFallbackLengthSquared) target.set(forwardX * Math.cos(elevation), -Math.sin(elevation), forwardZ * Math.cos(elevation))

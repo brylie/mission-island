@@ -1,3 +1,6 @@
+import { onLanding } from '../lantern-water.ts'
+import { batFlight } from '../simulation/twilight.ts'
+import { roost } from '../assets/geometry/roost.ts'
 import { alderMarsh, kelpCove, woodlandNotes } from '../worlds/starter/layout/wildlife.ts'
 import { gullAt } from '../gull-flight.ts'
 import { starterGullPerches } from '../gull-sites.ts'
@@ -29,6 +32,11 @@ const lookoutAimRadiusM = 2.6
 const ferryAimHeightM = 1.2
 const ferryAimRadiusM = 3
 
+// The pier is a quiet spot. Offer wildlife notes only when a player
+// intentionally raises binoculars. Nothing changes the host's validation.
+export const onFootOption = (player: Point, option: { action: string }) =>
+  option.action !== 'record' || !onLanding(player)
+
 export const sightingActions = {
   record: 'explicit',
 } as const satisfies InteractionPolicies
@@ -51,6 +59,8 @@ const gullBehavior: Partial<Record<ReturnType<typeof gullAt>['phase'], string>> 
 
 function instances(state: World, subject: SubjectId): (Instance | undefined)[] {
   switch (subject) {
+    case 'sight:bat':
+      return batFlight(state).map((at) => at && { at, radius: roost.aim, range: roost.range, behavior: at.behavior })
     case 'sight:doe':
     case 'sight:pecker':
     case 'sight:jay':

@@ -29,11 +29,11 @@ export const footstepRecipe = {
     durationSeconds: 0.26,
     body: { cutoffHz: 700, envelopeSeconds: [0.002, 0.012], gain: 0.55 },
     modes: [
-      { frequencyHz: 188, decaySeconds: 0.06, gain: 0.6, startSeconds: 0 },
-      { frequencyHz: 337, decaySeconds: 0.035, gain: 0.32, startSeconds: 0.001 },
+      { frequencyHz: 143, decaySeconds: 0.045, gain: 0.38, startSeconds: 0 },
+      { frequencyHz: 306, decaySeconds: 0.024, gain: 0.18, startSeconds: 0.001 },
     ],
-    pitchJitter: 0.08,
-    modeStrengthGain: 0.2,
+    pitchJitter: 0.13,
+    modeStrengthGain: 0.12,
     grain: { bandHz: [2200, 6000], envelopeSeconds: [0.0006, 0.003], baseGain: 0.1, strengthGain: 0.2 },
   },
   fallback: { level: 0.22, cutoffHz: 480, envelopeSeconds: [0.005, 0.03] },
@@ -72,7 +72,7 @@ export const footstepRecipe = {
     level: 0.5,
     durationSeconds: 0.34,
     splash: { cutoffHz: 1500, strengthCutoffHz: 900, envelopeSeconds: [0.006, 0.07], gain: 0.9 },
-    bubbles: { count: 3, fromHz: 380, toHz: 1100, pitchJitter: 0.15, spreadSeconds: 0.12, decaySeconds: 0.025, gain: 0.32 },
+    bubbles: { count: 11, fromHz: 280, toHz: 530, pitchJitter: 0.46, spreadSeconds: 0.2, decaySeconds: 0.011, gain: 0.084 },
   },
   // Rain-soaked ground: the high end dulls and a soft squelch follows the footfall.
   damp: {

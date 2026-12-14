@@ -2,7 +2,7 @@ import { daySeconds } from '../weather'
 import { boatLoft } from '../assets/boat-loft'
 import { loft } from '../assets/geometry/boat-loft'
 import { createRig, newLantern } from '../boat-loft'
-import { control, range, type Entry } from './subject'
+import { control, range, type Entry, type Values } from './subject'
 
 const stage = 3
 const step = 0.01
@@ -22,9 +22,14 @@ export const boatStudy: Entry = {
   cameraBeta: Math.PI * half,
   cameraFocus: focus,
   cameraRadius: radius,
-  relatedOptions(key, values) {
-    if (key !== 'visit') return
+  relatedOptions(key, values): Values | undefined {
     const { visit } = values
+    if (key === 'rung' && visit !== 'empty') {
+      const caught = Number(values.rung)
+      const [left, right] = loft.lower[Math.max(0, caught - 1)]
+      return { visit: caught === stage ? 'landed' : 'aboard', bow: left, stern: right }
+    }
+    if (key !== 'visit') return
     if (visit === 'empty') return { rung: 0, bow, stern }
     const waiting = visit === 'awake', sleeping = visit === 'landed'
     const [left, right] = waiting ? loft.marks[stage - 1] : loft.lower[sleeping ? stage - 1 : 0]
@@ -46,7 +51,7 @@ export const boatStudy: Entry = {
       lantern.rung = v.visit === 'awake' || v.visit === 'landed' ? stage : Number(v.rung)
       lantern.passenger = v.visit === 'aboard' || v.visit === 'landed' ? v.visit : undefined
       lantern.first = v.visit === 'empty' ? undefined : 0
-      lantern.voyages = Number(lantern.rung === stage)
+      lantern.voyages = Number(v.visit !== 'empty' || lantern.rung === stage)
       lantern.flags = [Number(v.left), Number(v.right)]
       rig.lines[0].height = Number(v.bow)
       rig.lines[1].height = Number(v.stern)

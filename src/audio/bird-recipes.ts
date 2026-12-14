@@ -1,10 +1,10 @@
 import { birdRecipe } from '../assets/audio/birds.ts'
 import { fullTurnRadians } from '../math/angles.ts'
-import { band, finish, mixInto, recipeRate, samples, shape, strike, whiteNoise } from './dsp.ts'
+import { addMode, band, finish, mixInto, recipeRate, samples, shape, strike, whiteNoise } from './dsp.ts'
 import { jitter, variantRandom } from './recipe-kit.ts'
 import type { Rendered } from './recipes.ts'
 
-export type BirdCall = 'kek' | 'mew' | 'flap' | 'song' | 'croak' | 'bell' | 'jay' | 'bark' | 'kitten'
+export type BirdCall = 'kek' | 'mew' | 'flap' | 'song' | 'croak' | 'bell' | 'jay' | 'bark' | 'kitten' | 'owl'
 export type BirdTraits = { call: BirdCall }
 
 type Range = readonly [number, number]
@@ -100,13 +100,43 @@ function song(random: () => number) {
 function bark(random: () => number) {
   const r = birdRecipe.bark
   const out = samples(r.spacing * r.knocks)
-  for (let n = 0; n < r.knocks; n++) addTone(out, random, { ...r, start: n * r.spacing, fromHz: r.fromHz * jitter(random, r.pitchJitter) })
+  const stick = jitter(random, r.pitchJitter)
+  for (let n = 0; n < r.knocks; n++) {
+    const at = r.spacing * (n + random() * r.irregular)
+    const gain = (1 - r.tail * n / r.knocks) * jitter(random, r.irregular)
+    const tip = band(whiteNoise(Math.round(r.spacing * recipeRate), random), ...r.scrape)
+    mixInto(out, shape(tip, strike(...r.tip)), gain, Math.round(at * recipeRate))
+    for (const [hz, decay, level] of r.wood) addMode(out, hz * stick, decay, gain * level, at)
+  }
   return out
 }
 
 function croak(random: () => number, r: typeof birdRecipe.croak | typeof birdRecipe.jay = birdRecipe.croak) {
   const out = samples(r.seconds)
   addTone(out, random, { ...r, start: 0, fromHz: r.fromHz * (1 + (random() - 1) * r.pitchJitter) })
+  return out
+}
+
+function owl(random: () => number) {
+  const r = birdRecipe.owl
+  const out = samples(r.seconds)
+  const pitch = jitter(random, r.jitter)
+  for (const [start, seconds, from, to] of r.voice) {
+    const note = samples(seconds)
+    addTone(note, random, {
+      start: 0,
+      seconds,
+      fromHz: pitch * from,
+      toHz: pitch * to,
+      harmonics: r.harmonics,
+      breath: r.breath,
+      wobbleHz: r.vibrato,
+      wobbleDepth: r.bend,
+      pitchWobble: true,
+    })
+    shape(note, (t) => Math.sin(Math.PI * t / seconds) ** r.shape)
+    mixInto(out, note, 1, Math.round(start * recipeRate))
+  }
   return out
 }
 
@@ -119,7 +149,7 @@ function bell(random: () => number) {
   return out
 }
 
-const calls: Record<BirdCall, (random: () => number) => Float32Array> = { kitten, kek, mew, flap, song, croak, bell, bark, jay: (random) => croak(random, birdRecipe.jay) }
+const calls: Record<BirdCall, (random: () => number) => Float32Array> = { owl, kitten, kek, mew, flap, song, croak, bell, bark, jay: (random) => croak(random, birdRecipe.jay) }
 
 export function renderBird(traits: BirdTraits, seed: number): Float32Array {
   return finish(calls[traits.call](variantRandom(`bird-${traits.call}`, seed, 0)))

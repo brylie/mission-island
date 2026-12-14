@@ -1,3 +1,4 @@
+import { countryBuffer, type CountrySound } from './countryside-recipes.ts'
 import { renderFerryTune } from './ferry-tune.ts'
 import { crateImpactRecipe } from '../assets/audio/crate-impact.ts'
 import { surfRecipe } from '../assets/audio/surf.ts'
@@ -26,6 +27,7 @@ export type RecipeJob =
   | { family: 'motor', traits: MotorTraits, seed: number }
   | { family: 'wind', traits: WindTraits, seed: number }
   | { family: 'foliage', traits: FoliageTraits, seed: number }
+  | { family: 'country', traits: { name: CountrySound }, seed: number }
   | { family: 'tune', traits: { index: number }, seed: number }
   | { family: 'bird', traits: BirdTraits, seed: number }
 
@@ -37,6 +39,7 @@ export function renderJob(job: RecipeJob): Float32Array {
   if (job.family === 'motor') return renderMotor(job.traits, job.seed)
   if (job.family === 'wind') return renderWind(job.traits, job.seed)
   if (job.family === 'foliage') return renderFoliage(job.traits, job.seed)
+  if (job.family === 'country') return countryBuffer(job.traits.name, job.seed)
   if (job.family === 'tune') return renderFerryTune(job.traits.index)
   if (job.family === 'bird') return renderBird(job.traits, job.seed)
   return renderSwell(job.traits, job.seed)

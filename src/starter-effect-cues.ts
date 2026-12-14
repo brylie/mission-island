@@ -1,6 +1,7 @@
+import { waterAt } from './lantern-water.ts'
 import { biteSeconds, castTravelSeconds } from './charged-actions.ts'
 import type { Item, Player, Snapshot } from './protocol.ts'
-import { groundHeight, waterDepth, waterLevel } from './terrain.ts'
+import { groundHeight, waterDepth } from './terrain.ts'
 import { crateSize, distance, lookout, truckBed } from './world.ts'
 import { truckSurface } from './truck-pose.ts'
 import type { ParticleSource } from './particle-motion.ts'
@@ -39,7 +40,7 @@ export function snapshotEffectCues(before: Snapshot, state: Snapshot) {
     const previous = before.players.find((p) => p.id === player.id)?.casting
     const cast = player.casting
     if (cast && cast.elapsed >= castTravelSeconds && cast.fight && player.connected) {
-      const source = { ...cast.bobber, y: waterLevel + floatCueLift }
+      const source = { ...cast.bobber, y: waterAt(cast.bobber) + floatCueLift }
       if (!previous?.fight) cues.push({ id: 'bobber-bite-dip', source, strength: biteStrength })
       else if (!previous.fight.pulling && cast.fight.pulling) {
         const amount = cast.fight.progress * hookedProgressTravel

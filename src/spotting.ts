@@ -3,7 +3,8 @@ import { fireWatchGeometry } from './assets/geometry/fire-watch.ts'
 import { houseRoofRise } from './assets/geometry/starter-house.ts'
 import { fireWatches, type Watch } from './fire-watch.ts'
 import type { Player, Snapshot } from './protocol.ts'
-import { fireWatchBaseHeight, groundHeight, waterLevel } from './terrain.ts'
+import { poolDeck, waterAt } from './lantern-water.ts'
+import { fireWatchBaseHeight, groundHeight } from './terrain.ts'
 import { buildings, distance, localPoint, type Point } from './world.ts'
 
 // Spotting is how a lookout fixes a place from far off: a compass bearing and a distance.
@@ -43,7 +44,8 @@ export function compassName(degrees: number) {
 }
 
 function surfaceAt(point: Point) {
-  const ground = groundHeight(point)
+  const ground = poolDeck(point) ?? groundHeight(point)
+  const waterLevel = waterAt(point)
   return ground < waterLevel ? { height: waterLevel, surface: 'water' as const } : { height: ground, surface: 'ground' as const }
 }
 

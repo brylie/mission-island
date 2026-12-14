@@ -1,7 +1,8 @@
+import { poolDeck, waterAt } from './lantern-water.ts'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { barrowWalk } from './barrow-gait.ts'
 import type { Snapshot } from './protocol.ts'
-import { waterDepth, waterLevel } from './terrain.ts'
+import { waterDepth } from './terrain.ts'
 import { crewHipHeight } from './world.ts'
 import type { Pose } from './world.ts'
 
@@ -11,7 +12,7 @@ const rippleMinimumDepth = 0.04
 
 export function waterActors(snapshot?: Snapshot) {
   return snapshot?.players.filter((player) => player.connected && !player.seat
-    && (player.swimming || (!player.truckSurface && player.y <= waterLevel + swimmerSurfaceMargin && waterDepth(player) > rippleMinimumDepth))) ?? []
+    && (player.swimming || (!player.truckSurface && poolDeck(player) === undefined && player.y <= waterAt(player) + swimmerSurfaceMargin && waterDepth(player) > rippleMinimumDepth))) ?? []
 }
 
 // How far each leg swings from vertical, in radians, grows with pace up to

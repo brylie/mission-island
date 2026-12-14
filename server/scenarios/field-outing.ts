@@ -1,6 +1,8 @@
+import { lanternWater as pond } from '../../src/assets/geometry/lantern-site.ts'
 import { cleats } from '../../src/boat-loft.ts'
 import { firstGreen } from '../../src/green-life.ts'
-import { daySeconds } from '../../src/weather.ts'
+import { newMoon, roseMoon } from '../../src/lantern-moon.ts'
+import { daySeconds, summerDay } from '../../src/weather.ts'
 import { tove } from '../../src/worlds/starter/residents/tove.ts'
 import { mara } from '../../src/worlds/starter/residents/mara.ts'
 import { standAt, type Scenario } from './scenario.ts'
@@ -58,3 +60,26 @@ export const loftScenario: Scenario = {
     standAt(player, { x, z: z - loftSetback })
   },
 }
+
+const nights = [
+  ['pearl', 'Pearl moon', 0],
+  ['starlight', 'New moon', newMoon],
+  ['rose', 'Rose Moon', roseMoon],
+] as const
+const moonriseSeconds = 281
+const towardsValley = 0.15
+const dockPoint = 255.91
+
+export const lanternScenarios: Scenario[] = nights.map(([id, title, night]) => ({
+  id,
+  title: 'Lantern Water · ' + title,
+  island: 'Juniper Island',
+  prepareWorld(state) {
+    juniperScenario.prepareWorld!(state)
+    state.dayMinutes = summerDay
+    state.islandTime = daySeconds * night + moonriseSeconds
+  },
+  placePlayer(player) {
+    standAt(player, { x: pond.deck.x + (player.id === 0 ? firstCrewLateralM : secondCrewLateralM), z: dockPoint }, towardsValley)
+  },
+}))

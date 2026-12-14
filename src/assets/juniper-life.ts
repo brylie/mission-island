@@ -1,3 +1,6 @@
+import { duskFlight } from './twilight'
+import { oldMill } from './old-mill'
+import { millPond } from './lantern-water'
 import { calendarRate } from '../weather'
 import { loft } from './geometry/boat-loft'
 import { boatLoft } from './boat-loft'
@@ -44,6 +47,9 @@ function cottages(m: MeshFactory) {
 
 export function createJuniperLife(m: MeshFactory) {
   const { blowdown, archive, bell } = gathering
+  const mill = oldMill(m)
+  const roost = duskFlight(m)
+  const pond = millPond(m)
   const theatre = boatLoft(m)
   theatre.root.position.set(loft.x, groundHeight(loft), loft.z)
   const resting = createRig(0), plain = newLantern()
@@ -54,7 +60,11 @@ export function createJuniperLife(m: MeshFactory) {
   const stone = westStone(m)
   const fallback = firstGreen()
   trunk.place(blowdown.x, groundHeight(blowdown), blowdown.z)
-  return ({ camera, time }: WildlifeFrame, state?: Snapshot, grips?: readonly TransformNode[]) => {
+  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[]) => {
+    const { camera, time, weather } = frame
+    roost(frame, state)
+    mill(camera, weather.hour, state?.players)
+    pond(camera, time, light, weather.rain, weather.rain)
     post(state)
     const life = state?.greenLife ?? fallback
     const nearby = distance(camera, loft) < close

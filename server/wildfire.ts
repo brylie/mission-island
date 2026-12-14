@@ -2,7 +2,7 @@ import type { Player, Snapshot } from '../src/protocol.ts'
 import { plotBearing, seesPlume } from '../src/watch-bearings.ts'
 import { closestWatch } from '../src/fire-watch.ts'
 import { seededRandom } from '../src/seeded-random.ts'
-import { daySeconds, dryHoursAt, hoursPerDay } from '../src/weather.ts'
+import { calendarRate, daySeconds, dryHoursAt, hoursPerDay } from '../src/weather.ts'
 import { windAt } from '../src/island-wind.ts'
 import { distance, type Point } from '../src/world.ts'
 import { starterFireSites } from '../src/worlds/starter/layout/fire-sites.ts'
@@ -203,7 +203,7 @@ export function createWildfire(
     }
     // A fire waits while nobody is awake to see it, so a crew that logs off or sleeps does not lose it unseen.
     if (!crewAwake(state)) {
-      fire.startedAt += tickSeconds
+      fire.startedAt += tickSeconds * calendarRate(state.dayMinutes)
       return
     }
     grow(fire, tickSeconds)

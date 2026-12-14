@@ -1,3 +1,6 @@
+import { lanternWater as pond } from '../assets/geometry/lantern-site.ts'
+import { millWorks } from '../assets/geometry/lantern-water.ts'
+import { poolDeck, waterAt } from '../lantern-water.ts'
 import { starterSolids } from '../worlds/starter/colliders.ts'
 import { Body, Box, Heightfield, Sphere, Vec3, World } from 'cannon-es'
 import { islandRockGeometry, islandTreeGeometry, northernRockGeometry, northernTreeGeometry } from '../assets/geometry/starter-scenery.ts'
@@ -10,7 +13,7 @@ import { barrowSolids } from '../barrow.ts'
 import { truckPoint, truckSurface } from '../truck-pose.ts'
 import type { Truck, TruckPose } from '../truck-pose.ts'
 import { islandRocks, islandTrees, northernProps } from '../scenery.ts'
-import { coastBounds, fireWatchBaseHeight, groundHeight, maxWadeDepth, shoreProfile, walkingHeight, waterDepth, waterLevel } from '../terrain.ts'
+import { coastBounds, fireWatchBaseHeight, groundHeight, maxWadeDepth, shoreProfile, walkingHeight, waterDepth } from '../terrain.ts'
 import { fireWatchColumns, fireWatches } from '../fire-watch.ts'
 import { createTruckPhysics } from './truck.ts'
 import { createLearnerPhysics } from './learner-vehicle.ts'
@@ -145,6 +148,21 @@ function addIslandColliders(world: World) {
     body.quaternion.setFromEuler(0, column.heading, 0)
     world.addBody(body)
   }
+  const board = millWorks.deck.height * half
+  for (const { x, y, z, w, d } of [pond.crossing, pond.deck]) {
+    world.addBody(new Body({
+      position: new Vec3(x, y - board, z),
+      shape: new Box(new Vec3(w * half, board, d * half)),
+    }))
+  }
+  for (const side of [-1, 1]) {
+    const { x, y, z, w, d } = pond.crossing
+    const { width, rail } = millWorks.trestle
+    world.addBody(new Body({
+      position: new Vec3(x, y + rail * half, z + side * (d + width) * half),
+      shape: new Box(new Vec3(w * half, rail * half, width * half)),
+    }))
+  }
   const plankHalfThickness = harborDock.plankThickness * half
   world.addBody(new Body({
     position: new Vec3(harborDock.x, harborDock.top - plankHalfThickness, (harborDock.firstZ + dockEndZ) * half),
@@ -195,7 +213,7 @@ export function createCargoPhysics() {
 
   const ferry = ferryBodies(world)
   // The flatbed's shore check reads the restored deck as solid ground, so it can drive out to the berth.
-  const driveHeight = (point: Point) => ferry.isOpen() ? Math.max(groundHeight(point), deckTop(point)) : groundHeight(point)
+  const driveHeight = (point: Point) => poolDeck(point) ?? (ferry.isOpen() ? Math.max(groundHeight(point), deckTop(point)) : groundHeight(point))
   const truck = createTruckPhysics(world, driveHeight)
   const learners = Object.fromEntries(learnerVehicleIds.map((id) => [id, createLearnerPhysics(world, id, driveHeight)])) as Record<LearnerVehicleId, ReturnType<typeof createLearnerPhysics>>
   // The last pose of each learner vehicle, for callers that step without a fleet.
@@ -216,7 +234,7 @@ export function createCargoPhysics() {
     item.onBed = false
   }
 
-  function release(item: Item, point: Point, y = groundHeight(point) + crateHalfSize + releaseClearance, onBed = false) {
+  function release(item: Item, point: Point, y = (poolDeck(point) ?? groundHeight(point)) + crateHalfSize + releaseClearance, onBed = false) {
     if (item.kind !== 'crate') return
     const body = crates[item.id]
     body.position.set(point.x, y, point.z)
@@ -285,7 +303,7 @@ export function createCargoPhysics() {
     for (const item of items) {
       if (item.kind !== 'crate' || item.holder !== null || item.delivered) continue
       const { position, quaternion, velocity } = crates[item.id]
-      if ((waterDepth(position) > maxWadeDepth && position.y < waterLevel) || position.y < cargoRecoveryDepth) {
+      if ((waterDepth(position) > maxWadeDepth && position.y < waterAt(position)) || position.y < cargoRecoveryDepth) {
         release(item, crateStarts[item.id])
         impacts.quiet(item.id)
         continue

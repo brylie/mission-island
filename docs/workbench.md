@@ -242,3 +242,15 @@ Open **Ecology → Habitats → Woodland listening places** (`workbench.html#lis
 ### The Weather Boat
 
 Open **Construction → Site furnishings → The Weather Boat** (`workbench.html#boat-loft`). Try all four **Passenger** settings, then move one end of the hull at a time. Check paws on the cabin, the two flag patterns, and the hangers against the brass guides. Compare **Button** under **Island calls and music** with the gull's longer mew. [The shared loft](mechanics/ferry-green.md#the-weather-boat) uses these models, notes and lights.
+
+A Weather Boat's cabin stays lit after its first crossing. The three beam lamps count catches in the current attempt. Moving the catch slider during a passenger visit brings the hull and kitten to that point in the descent. In the building study select the hall and change the clock hour. The same [clock hands](../src/hall-clock.ts) read the host's hour on the street.
+
+The local landscape presets `lantern-water`, `pool-turn`, `walking-circle`, `walking-above`, `mill-door`, `mill-supper` and `copper-pines` compare the Alder valley at water, walking and canopy heights. Use the landscape time and weather controls to see the light cross the clearing.
+
+### A return to Lantern Water
+
+In Landscape, change **Night of the almanac** from 1 to 5 to 9 at 20.05 island hours with no rain. Bookmark the camera to repeat the comparison. A link written before the almanac opens on night 1. In the repo, run `npm run capture -- --preset full-moon,new-moon,rose-moon --mode color` for exactly the same framing on each night. The clock is in decimal hours, so 20.05 means 20:03. Turn the rain up to test overcast skies independently of the live weather sequence.
+
+The `vespers` and `last-ferry` shots bracket the first departure over the pool. At a fixed twilight hour the preview timeline plays and repeats the short evening. The live game uses the host clock instead. Rain thins the preview flock. The current summer rain schedule clears before the real fly-out. The `mill-door`, `mill-sash` and `mill-inside` views let you inspect the same window opening, pendant and sill in different light.
+
+Use **Listen here** in Landscape or Woodland listening places. Rotate around the dock in the evening, then move toward one shore. The frogs and owl respond to the same simulated animals you are looking at. The preview has its own listening clock. A fixed hour lets you compare the same light while the conversation continues. Try full rain at the old mill, first outside and then with the camera below the roof. **Stop listening** silences that audition. Changing scenes disposes its local audio graph. No microphone or external recordings are involved.

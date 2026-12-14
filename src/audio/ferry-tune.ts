@@ -1,6 +1,8 @@
 import { calendarRate } from '../weather.ts'
 import { ferryTune as tune } from '../assets/audio/ferry-tune.ts'
 import { gathering } from '../assets/geometry/green-life.ts'
+import { loft as shed, loftLook } from '../assets/geometry/boat-loft.ts'
+import { groundHeight } from '../terrain.ts'
 import { cleats } from '../boat-loft.ts'
 import { rooms } from '../garden-sites.ts'
 import type { Snapshot } from '../protocol.ts'
@@ -10,8 +12,9 @@ import type { Rendered } from './recipes.ts'
 
 const bell = 2
 const replies = 5
-const lineHeight = 1.1
-const responders = [...rooms.map(({ piano }) => piano), gathering.bell, ...cleats.map((at) => ({ ...at, h: lineHeight })), { ...cleats[0], h: lineHeight }]
+const floor = groundHeight(shed)
+const lineHeight = floor + shed.line.h
+const responders = [...rooms.map(({ piano }) => piano), gathering.bell, ...cleats.map((at) => ({ ...at, h: lineHeight })), { x: shed.x, z: shed.z + loftLook.wall.eaves, h: floor + loftLook.wall.lampsY }]
 
 export function renderFerryTune(index: number) {
   const out = samples(tune.seconds)

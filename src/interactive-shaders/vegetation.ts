@@ -148,10 +148,10 @@ export function createFootprintTrail(meshes: MeshFactory, origin: Place, studio:
   let next = 0
   let previous: Pose | undefined
 
-  function stamp(at: Pose, y: number, time: number) {
+  function stamp(at: Pose, y: number, time: number, exact = false) {
     const entry = stamps[next]
     const side = next % sidePeriod ? footprintModel.halfTrack : -footprintModel.halfTrack
-    entry.print.root.position.set(at.x + Math.cos(at.heading) * side, y, at.z - Math.sin(at.heading) * side)
+    entry.print.root.position.set(exact ? at.x : at.x + Math.cos(at.heading) * side, y, exact ? at.z : at.z - Math.sin(at.heading) * side)
     const heading = at.heading + side * footprintModel.toeOut
     const across = Math.cos(heading), along = Math.sin(heading)
     const p = entry.print.root.position
@@ -174,6 +174,9 @@ export function createFootprintTrail(meshes: MeshFactory, origin: Place, studio:
     },
     visible(camera: Point, range: number, time: number) {
       return stamps.some((stamp) => time - stamp.time < minimumPrintLife + printLifeGain && distance(camera, stamp.print.root.position) < range)
+    },
+    impress(at: Pose, time: number) {
+      stamp(at, groundHeight(at), time, true)
     },
     step(at: Pose | undefined, time: number) {
       if (!at) {

@@ -1,0 +1,71 @@
+import { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import type { Scene } from '@babylonjs/core/scene'
+import { createAudioEngine } from '../audio/engine'
+import { countrysidePlayer, roofShare } from '../audio/countryside-player'
+import { createWindPlayer } from '../audio/wind-player'
+import { createBirdCalls } from '../audio/bird-calls'
+import { createSurfPlayer } from '../audio/surf-player'
+import { countryside } from '../assets/audio/countryside'
+import { afterDark } from '../audio/night-voices'
+import type { Weather, Snapshot } from '../protocol'
+import type { Entry } from './subject'
+
+let live: ReturnType<typeof setup> | undefined
+const { preview } = countryside
+
+// No context until an explicit audition. Panning is relative to this
+// Workbench camera. Closing the scene always disconnects its own graph.
+function setup(scene: Scene) {
+  const engine = createAudioEngine()
+  let voices = afterDark(engine)
+  const wind = createWindPlayer(engine)
+  const birds = createBirdCalls(engine)
+  const surf = createSurfPlayer(engine)
+  const country = countrysidePlayer(engine)
+  const visibility = () => engine.setHidden(document.hidden)
+  let playing = false
+  let clock = 0
+  document.addEventListener('visibilitychange', visibility)
+  scene.onDisposeObservable.addOnce(() => {
+    document.removeEventListener('visibilitychange', visibility)
+    country.dispose()
+    surf.dispose()
+    wind.dispose()
+    engine.dispose()
+    live = undefined
+  })
+  return {
+    start() {
+      playing = true
+      void engine.resumeFromGesture()
+    },
+    stop() {
+      playing = false
+      engine.stopAll()
+      country.reset()
+      voices = afterDark(engine)
+    },
+    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs'>) {
+      const cam = scene.activeCamera
+      if (!cam || !playing || engine.state() !== 'running') return
+      const listener = cam.globalPosition
+      const forward = cam.getDirection(Vector3.Forward())
+      clock += delta
+      engine.setListener(listener, forward)
+      voices(listener, { islandTime: clock, weather, ...animals })
+      country.frame(listener, clock, delta, weather)
+      wind.frame(listener, clock, weather.rain, delta, { shelter: roofShare(listener) })
+      birds.frame(listener, clock, weather)
+      surf.frame(listener, { strength: preview.clear + weather.rain * preview.gain, spacing: 1, cover: roofShare(listener) }, delta)
+    },
+  }
+}
+
+export const listeningActions: Entry['actions'] = [
+  { label: 'Listen here', enabled: () => true, run: () => live?.start() },
+  { label: 'Stop listening', enabled: () => true, run: () => live?.stop() },
+]
+export function landscapeSound(scene: Scene) {
+  live = setup(scene)
+  return live.frame
+}

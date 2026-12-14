@@ -1,3 +1,4 @@
+import { onFootOption } from './journal/sightings'
 import type { Interaction } from './interaction-options'
 import { interactions } from './interaction-options'
 import type { Player, Snapshot } from './protocol'
@@ -20,7 +21,7 @@ export function createReticleFocus(markers: HTMLElement, reticle: HTMLElement | 
     tip,
     focus: () => focus,
     update(state: Snapshot, player: Player | undefined, ray: AimRay | undefined) {
-      focus = player ? aimedInteraction(interactions(state, player), ray, focus) : undefined
+      focus = player ? aimedInteraction(interactions(state, player).filter((option) => onFootOption(player, option)), ray, focus) : undefined
       tip.hidden = !focus
       reticle?.toggleAttribute('data-on-target', Boolean(focus))
       if (focus) {

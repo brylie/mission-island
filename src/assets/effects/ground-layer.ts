@@ -8,14 +8,25 @@ export const groundLayerShader = {
     uniform float light, clock, rangeM;
     uniform vec3 observer;
     uniform vec2 hoof, guestA, guestB;
+    uniform vec4 sole0, sole1, sole2, sole3, sole4, sole5;
     varying vec3 pigment;
+    vec3 part(vec2 p, vec4 sole) {
+      vec2 away = p - sole.xy;
+      float r2 = dot(away,away);
+      float bent = sole.z * (1.-smoothstep(.007,.176,r2));
+      float recoil = 1. - .32 * sin(sole.w * 13.);
+      return vec3(away * inversesqrt(.015+r2)*recoil,1.) * bent;
+    }
     void main() {
       vec3 p = position;
       float tall = uv.x;
       float dist = length(observer - p);
       float show = 1. - smoothstep(rangeM*.49,rangeM,dist);
       float contact = min(length(p.xz-hoof), min(length(p.xz-guestA),length(p.xz-guestB)));
-      float upright = .28 + .72*smoothstep(.04,.44,contact);
+      vec3 trace = part(p.xz,sole0)+part(p.xz,sole1)+part(p.xz,sole2)
+                 + part(p.xz,sole3)+part(p.xz,sole4)+part(p.xz,sole5);
+      float upright = (.34 + .66*smoothstep(.06,.41,contact)) * (1.-min(.81,trace.z));
+      p.xz += trace.xy * tall * color.a * .84;
       float phase = clock * 1.69 + p.z * 1.47 - p.x*.45;
       vec2 wind = vec2(.11+.12*sin(phase)+.055*cos(p.z*6.4+clock),.08*sin(.63*phase));
       p.xz += wind * tall * color.a;

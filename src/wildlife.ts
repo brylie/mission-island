@@ -1,3 +1,4 @@
+import type { FootContacts } from './foot-contact'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { createSchoolFish } from './assets/fish'
 import { wingedAnimalGeometry } from './assets/geometry/winged-animal'
@@ -12,6 +13,7 @@ export interface WildlifeFrame {
   time: number
   delta: number
   seek?: boolean
+  steps?: FootContacts
   weather: Weather
   weatherAt?: (time: number) => Weather
   camera: { x: number, y: number, z: number }

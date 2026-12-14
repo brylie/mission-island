@@ -25,7 +25,7 @@ export const coastalDetails = {
   tower: { width: 1.39, height: 1.35, window: 0.89, post: 0.105, shade: '#355663', ridge: 0.8, overhang: 0.43, loft: 0.85, sides: 4, pinnacle: 0.18 },
   loft: { span: 2.6, rise: 0.88, depth: 1.87, lip: 0.24, trim: 0.09, pitch: -0.17, glazing: 0.61, bars: 4, mullion: 0.061 },
   bracket: { w: 0.17, pitch: 0.77, projection: 0.41, length: 1.02, y: 3.05, ring: 0.43, bore: 0.29, gauge: 0.075 },
-  clock: { hours: 12, minute: 0.39, hour: 0.26, stud: 0.075, ticks: 0.048, tickRadius: 0.46, tickHeight: 0.083 },
+  clock: { face: '#dfcfaa', hours: 12, minute: 0.39, hour: 0.26, longWidth: 0.04, shortWidth: 0.072, pinDepth: 2.69, stud: 0.086, ticks: 0.048, tickRadius: 0.46, tickHeight: 0.083 },
   palette: { blue: '#255675', amber: '#8f4932', gardener: '#476551', weaver: '#743f3e', baker: '#914535', keeper: '#47646e', boatwright: '#385564' },
   windowBox: { w: 1.31, h: 0.235, depth: 0.35, y: 0.79, setback: 0.155, leaves: 13, blossom: 0.096, blade: 0.25, sprig: 0.06, sway: 3.72, rise: 0.09, foliage: ['#486940', '#9caa4c', '#558656'], colours: ['#ffc266', '#faf3cf', '#c95b4c', '#9693c6'], sections: 4 },
 } as const

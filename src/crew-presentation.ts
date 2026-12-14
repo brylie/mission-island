@@ -1,3 +1,5 @@
+import { footContacts } from './foot-contact'
+import { waterAt } from './lantern-water'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { carryPose } from './rescue-gear'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -28,6 +30,7 @@ interface CrewFrame {
 }
 
 export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boat: TransformNode, posePilot: PosePilot, footsteps: Footsteps) {
+  const contacts = footContacts()
   const cycles = crew.map(() => 0)
   const farmTools = crew.map((character) => createFarmTools(meshes, character))
   const skiffGear = createFishingGear(meshes.scene, meshes, crew)
@@ -40,7 +43,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     node.rotation.z = 0
     const pushing = state.farmWork.barrow?.handler === id
     const { x, z } = node.position
-    moveTo(node, player, player.swimming ? swimmingHeight(time + id) : player.y + rendering.crewGroundClearance, factor)
+    moveTo(node, player, player.swimming ? swimmingHeight(time + id, waterAt(player)) : player.y + rendering.crewGroundClearance, factor)
     if (player.grounded && !player.onBed && !player.swimming) {
       const floor = pushing ? routeContactHeight(node.position) : walkingHeight(node.position)
       node.position.y = Math.max(node.position.y, floor + rendering.crewGroundClearance)
@@ -50,7 +53,9 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     const held = state.items.find((item) => item.holder === id)
     const gait = walkGait(step, delta, pushing)
     const footfalls = countFootfalls(cycles[id], cycles[id] += gait.cycles)
-    footsteps(footfalls, player, node.position, step / Math.max(delta, rendering.minimumSpeedSampleSeconds), id === viewer)
+    const pace = step / Math.max(delta, rendering.minimumSpeedSampleSeconds)
+    contacts.step(footfalls, player, node.position, pace)
+    footsteps(footfalls, player, node.position, pace, id === viewer)
     const winding = player.charge?.kind === 'throw' ? player.charge.power : 0
     if (player.swimming) poseSwimming(character, time + id, Math.min(1, step / Math.max(rendering.minimumSpeedSampleSeconds, delta * rendering.swimStrokeSpeed)), factor)
     else poseCrew(character, cycles[id], gait.stride, !player.grounded, (held && carryPose(held.kind)) ?? (pushing ? 'barrow' : player.equipped ? 'tool' : undefined), Number(Boolean(player.reaching || held?.spraying || player.casting)), wasVisible ? 1 - Math.exp(-delta * rendering.crewPoseResponse) : 1, winding, player.throwing, player.rightHandRaised)
@@ -100,5 +105,5 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     }
   }
 
-  return { farmTools, skiffGear, update }
+  return { contacts, farmTools, skiffGear, update }
 }

@@ -92,11 +92,12 @@ export const wakeFragment = `
 
 export const wadingFragment = `
     float radius = length(localPoint.xz);
-    float phase = fract(clock * (1.2 + response * .48));
-    float first = softBand(radius, mix(.18, 2.15, phase), mix(.06, .135, phase)) * (1. - phase);
+    float phase = detail >= 1. ? detail - 1. : fract(clock * 1.28);
+    float extent = detail >= 1. ? 1.08 : 2.15;
+    float first = softBand(radius, mix(.12, extent, phase), mix(.06, .135, phase)) * (1. - phase);
     float next = fract(phase + .5);
     float second = softBand(radius, mix(.18, 2.15, next), mix(.06, .135, next)) * (1. - next) * .55;
-    float ring = (first + second) * response;
+    float ring = (first + (detail >= 1. ? 0. : second)) * response;
     float broken = .72 + .28 * studyNoise(localPoint.xz * 4.2);
     ink = vec4(vec3(.72,.93,.88), ring * broken * .83);
   `

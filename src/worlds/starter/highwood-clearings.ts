@@ -1,3 +1,4 @@
+import { clearing } from '../../lantern-water.ts'
 import { nearFireWatch } from '../../fire-watch.ts'
 import { distanceToRoute, footpaths, roads, walkways } from '../../routes.ts'
 import { groundHeight } from '../../terrain.ts'
@@ -39,7 +40,7 @@ export const coverCanGrow = (point: Point) => clearOfEarthworks(point) || graded
 // solids and the granite outcrops read the same test (src/highwood-standing.ts) when a draft
 // road is previewed, so all of them agree on which plants stand.
 export function plantFits(point: Point, layer: PlantingLayer) {
-  return !nearFireWatch(point) && (layer === 'understory' ? coverCanGrow(point) : clearOfEarthworks(point)) && clearOfRoutes(point, highwoodRouteClearanceM)
+  return !clearing(point, highwoodRouteClearanceM) && !nearFireWatch(point) && (layer === 'understory' ? coverCanGrow(point) : clearOfEarthworks(point)) && clearOfRoutes(point, highwoodRouteClearanceM)
 }
 
 // How far along a kept-open sight line's corridor a point lies, or undefined outside every

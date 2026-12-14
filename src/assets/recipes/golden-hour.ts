@@ -21,8 +21,8 @@ export const goldenHourPreset = {
   goldShare: 0.6,
   // Low sun still carries most of its strength through clear air, so lift
   // the key above the plain elevation falloff while it is warm.
-  sunBoost: 1.5,
+  sunBoost: 2.42,
   // Warm haze toward which fog and the horizon lean.
   haze: [0.93, 0.7, 0.52] as Rgb, // #edb385
-  hazeStrength: 0.3,
+  hazeStrength: 0.58,
 } as const

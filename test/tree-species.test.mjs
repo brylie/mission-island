@@ -210,9 +210,9 @@ test('vertex alpha carries a sway weight from the ground to the top', () => {
 
 test('a pinned template keeps its shape, so placed trees never reroll unnoticed', () => {
   const geometry = generateTreeGeometry({ species: 'scots-pine', age: 'mature', exposure: 'sheltered', seed: 1, tier: 'near' })
-  // The near tier adds 126 double-sided sprays to this seed, plus one bare spur below the original crown.
+  // The near tier adds 126 double-sided sprays to this seed, plus one bare spur below the lower, fuller crown.
   assert.equal(geometry.triangles, 978 + 126 * 4 + 16)
-  assert.deepEqual(geometry.foliage.positions.slice(0, 3).map((value) => Number(value.toFixed(4))), [2.3209, 8.2428, 0.8778])
+  assert.deepEqual(geometry.foliage.positions.slice(0, 3).map((value) => Number(value.toFixed(4))), [2.3211, 7.3836, 0.9991])
   assert.equal(Number(geometry.collision.height.toFixed(4)), 11.6624)
   // Seeds are whole numbers: a fraction grows the same tree as its integer part.
   assert.deepEqual(generateTreeGeometry({ species: 'birch', age: 'young', exposure: 'exposed', seed: 4.6, tier: 'far' }), generateTreeGeometry({ species: 'birch', age: 'young', exposure: 'exposed', seed: 4, tier: 'far' }))

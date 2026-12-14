@@ -58,3 +58,9 @@ Catches, handprints for each end, completed crossings and flag choices travel wi
 After dawn following the first completed crossing, listen on the way home. Look up at the cabin. The middle prompt now offers a new trip. Collect the two lines and ease the boat down to three different pairs of marks. Once she lands, follow the little blue collar to the amber quilt. Ask Kit about it before sailing again. There's no deadline and no payment.
 
 The save records the first crossing on the island calendar and remembers whether the passenger is aboard, has just landed, or is home through a replay. Coming back halfway down restores the last downward catch, even after a disconnect. The final leap is a transient pose. A crew joining afterwards sees the kitten safely asleep. [Tests](../../test/boat-loft.test.mjs) cover a save at each catch and a subsequent crossing.
+
+### The clock over the post
+
+Stand south of the post and look back at the road. The long hand goes round once each game hour. The shorter one has already travelled half a division by half past. Both read the same fractional shared hour as the HUD, including after a rest. The dial in the earlier village also kept time. The larger contrast between hand lengths and the pale dial help from the pavement. See [the hand geometry test](../../test/hall-clock.test.mjs).
+
+Each catch changes the next physical action immediately. The live key and movement cue stay visible under the crew news. A disconnected owner's line ties automatically even after the host frees a seat and the remaining players change order.

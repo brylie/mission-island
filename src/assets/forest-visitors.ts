@@ -146,5 +146,6 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
       root.dispose()
       models.delete(id)
     }
+    return snapshot
   }
 }

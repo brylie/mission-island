@@ -1,3 +1,5 @@
+import { landscapeSound, listeningActions } from './listen-landscape'
+import { almanacLength, moonName } from '../lantern-moon'
 import { landscapeControls } from '../assets/recipes/workbench-landscape-views'
 import { studioCamera } from '../assets/recipes/workbench-stage'
 import { previewWoodland } from './woodland-study'
@@ -28,10 +30,12 @@ export const landscapeStudy: Entry = {
   landscape: true,
   duration: landscapeDuration,
   angle: -Math.PI / halves,
+  actions: listeningActions,
   controls: [
     { type: 'number', key: 'x', label: 'Focus X (m)', value: falls.x, ...landscapeControls.coordinateLimits },
     { type: 'number', key: 'z', label: 'Focus Z (m)', value: falls.z, ...landscapeControls.coordinateLimits },
     { type: 'number', key: 'focusHeight', label: 'Focus above ground (m)', value: studioCamera.landscapeFocusHeight, ...landscapeControls.focusLimits },
+    range('islandNight', 'Night of the almanac', 1, 1, almanacLength, 1),
     range('hour', 'Island hour', ...landscapeControls.hour),
     range('rain', 'Rain intensity', ...landscapeControls.rain),
     range('marketRainAge', 'Market · seconds since rain stopped', dryMarketRainAge, 0, dryMarketRainAge, marketAgeStepSeconds),
@@ -39,6 +43,7 @@ export const landscapeStudy: Entry = {
     range('shaftIntensity', 'Sun shaft intensity (%)', ...landscapeControls.shaftIntensity),
   ],
   create(meshes, _values, _reportError, observe) {
+    const hear = landscapeSound(meshes.scene)
     const preview = previewWoodland()
     const school = previewDriftwood()
     const world = createIslandWorld(meshes, { features: draftFeatures() })
@@ -58,12 +63,12 @@ export const landscapeStudy: Entry = {
       showStreams({ rain }, time, light, rain)
       const runoff = marketRunoffPreview(rain, Number(settings.marketRainAge ?? dryMarketRainAge))
       const wood = settings.policy ? preview(time, settings) : undefined
-      const tide = world.updateEnvironment(frame, light, true, runoff, { driftwood: school(time), woodland: wood?.frame })
+      const tide = world.updateEnvironment(frame, light, true, runoff, { driftwood: school(time), woodland: wood?.frame, observeAnimals: (visible) => hear(delta, weather, visible) })
       observe(wood
         ? wood.reason
         : Math.hypot(camera.x - tidePool.x, camera.z - tidePool.z) < tideReadoutRadius
           ? `${tide.phase} · ${Math.round(tide.fraction * percentScale)}% of cycle`
-          : '')
+          : moonName(Number(settings.islandNight ?? 1) - 1))
     }
   },
 }

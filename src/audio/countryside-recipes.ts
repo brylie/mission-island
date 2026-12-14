@@ -1,0 +1,94 @@
+import { countryside as a } from '../assets/audio/countryside.ts'
+import { fullTurnRadians } from '../math/angles.ts'
+import { addMode, addThump, lowpass, band, finish, mixInto, normalize, recipeRate, samples, seamlessNoise, shape, strike, whiteNoise } from './dsp.ts'
+import { jitter, variantRandom } from './recipe-kit.ts'
+import type { Rendered } from './recipes.ts'
+
+export type WaterBed = keyof typeof a.loops
+type Event = keyof typeof a.impulses
+export type CountrySound = WaterBed | Event | 'string'
+
+const lengthAt = (seconds: number) => Math.round(seconds * recipeRate)
+const isBed = (name: CountrySound): name is WaterBed => Object.hasOwn(a.loops, name)
+
+export function countryCue(name: CountrySound, seed: number): Rendered {
+  const shape = name === 'string' ? a.string : isBed(name) ? a.loops[name] : a.impulses[name]
+  return { key: 'country:' + name + ':' + seed, job: { family: 'country', traits: { name }, seed }, gain: shape.gain, rate: recipeRate }
+}
+
+function bed(name: WaterBed, seed: number) {
+  const r = a.loops[name], s = a.shimmer
+  const random = variantRandom(name, seed, 0)
+  const n = lengthAt(r.length)
+  const layer = (range: readonly [number, number]) => seamlessNoise(n, random, (white) => lowpass(band(white, range[0], range[1]), a.bed[name]), lengthAt(s.join))
+  const out = layer(r.low)
+  const crest = layer(r.high)
+  // Modulation is periodic over each bed, at unrelated lengths across beds.
+  for (let i = 0; i < n; i++) {
+    const t = i * fullTurnRadians / n
+    const wave = Math.sin(t + Math.cos(t * s.harmonics) * s.depth)
+    out[i] = out[i] * (s.base + s.drift * wave) + crest[i] * r.colour * (s.base + s.tone * Math.sin(s.harmonics * t + wave))
+  }
+  return normalize(out)
+}
+
+function string(seed: number) {
+  const r = a.string
+  const random = variantRandom('box', seed, 0)
+  const out = samples(r.length)
+  const hz = r.hz[seed % r.hz.length]
+  for (const [ratio, gain, decay] of r.partials) {
+    addMode(out, hz * ratio, decay, gain, random() * r.attack)
+  }
+  for (const f of r.body) addMode(out, f, r.resonance, r.resonantGain)
+  const scrape = band(whiteNoise(lengthAt(r.resonance), random), ...r.scrape)
+  mixInto(out, shape(scrape, strike(r.attack, r.tail)), r.noise)
+  return finish(out)
+}
+
+// The release is a scatter of short resonances below a sharper leading
+// lip. Keep the loudest bubbles close together but allow isolated tails.
+function waterTail(out: Float32Array, random: () => number, length: number) {
+  const b = a.beads
+  const centre = b.drift * random()
+  for (let i = 0; i < b.n; i++) {
+    const t = (centre + b.scatter * random() * random()) * length
+    const f = b.low + random() * random() * b.pitch
+    const level = b.gain * random() * (1 - t / length)
+    const ring = b.bubble * jitter(random, b.tail)
+    addMode(out, f, ring, level, t)
+    addMode(out, f * (1 + b.pop), ring, level * b.pop, t + ring)
+  }
+  return lowpass(out, b.cutoff)
+}
+
+export function countryBuffer(name: CountrySound, seed: number) {
+  if (name === 'string') return string(seed)
+  if (isBed(name)) return bed(name, seed)
+  const r = a.impulses[name]
+  const random = variantRandom(name, seed, 0)
+  const out = samples(r.length)
+  const pulse = (delay: number, gain: number) => {
+    const air = band(whiteNoise(out.length - lengthAt(delay), random), r.band[0], r.band[1])
+    mixInto(out, shape(air, strike(r.start, r.tail * jitter(random, a.shimmer.drift))), gain * r.noise, lengthAt(delay))
+    for (const f of r.hz) {
+      addMode(out, f * jitter(random, a.shimmer.drift), r.decay, gain * r.tone, delay + random() * r.start)
+    }
+  }
+  pulse(0, 1)
+  const c = a.chorus
+  if (name === 'wing' || name === 'grass') {
+    const count = name === 'wing' ? c.wingbeats : c.pulses
+    const gap = name === 'wing' ? c.flutter : c.gap
+    for (let i = 1; i < count; i++) pulse(gap * i, c.body * jitter(random, c.grain))
+  }
+  if (name === 'board') {
+    const heel = a.boot
+    addThump(out, heel.from * jitter(random, heel.flex), heel.to, heel.fall, heel.body)
+    const delay = heel.toe + random() * heel.drag
+    pulse(delay, heel.echo)
+    addMode(out, heel.rim * jitter(random, heel.grain), heel.rattle, heel.strike, delay)
+  }
+  if (name === 'plunge' || name === 'stroke' || name === 'mud' || name === 'laplet') return finish(waterTail(out, random, r.length))
+  return finish(out)
+}

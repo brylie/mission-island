@@ -1,8 +1,10 @@
 // Gull calls and woodland song: short generated phrases with a recognizable shape and bounded variation.
 export const birdRecipe = {
+  owl: { seconds: 2.92, voice: [[0, 0.53, 439, 414], [1.32, 0.153, 473, 488], [1.58, 0.86, 508, 392]], harmonics: [1, 0.184, 0.061], breath: 0.085, vibrato: 11.6, bend: 0.019, jitter: 0.059, shape: 0.54 },
+  night: { owlSeconds: 16.3, delay: 0.21, spread: 0.5, start: 17.95, dawn: 5.85, wind: 0.79, call: 0.54, away: 44, banks: 8.67, answer: 1.37, chirrup: 0.58, span: 21, high: 0.074, voice: 0.64, hush: 0.056, shift: 0.61, chance: 0.94 },
   kitten: { seconds: 0.63, turn: 0.165, fromHz: 532, highHz: 785, toHz: 497, harmonics: [1, 0.61, 0.63, 0.54, 0.134], breath: 0.031, wobbleHz: 9, wobbleDepth: 0.016, pitchJitter: 0.04 },
   jay: { seconds: 0.41, fromHz: 1960, toHz: 1030, harmonics: [1, 0.4, 0.39], breath: 0.62, wobbleHz: 86, wobbleDepth: 0.62, pitchJitter: 0.08 },
-  bark: { seconds: 0.044, fromHz: 780, toHz: 370, harmonics: [1, 0.29, 0.22], breath: 0.37, spacing: 0.262, knocks: 4, pitchJitter: 0.12 },
+  bark: { spacing: 0.176, knocks: 5, pitchJitter: 0.057, irregular: 0.29, scrape: [540, 3250], tip: [0.0007, 0.0021], wood: [[316, 0.022, 0.31], [427, 0.011, 0.19], [1412, 0.005, 0.18]], tail: 0.34 },
   croak: { seconds: 0.42, fromHz: 196, toHz: 142, harmonics: [1, 0.65, 0.43, 0.21], breath: 0.13, wobbleHz: 24, wobbleDepth: 0.88, pitchJitter: 0.11 },
   bell: { seconds: 1.16, fromHz: 523, toHz: 522, harmonics: [1, 0.31, 0.05, 0.1], breath: 0.006 },
 
@@ -21,18 +23,18 @@ export const birdRecipe = {
 export const birdLife = {
   harbor: {
     earshotMetres: 70,
-    level: 0.5,
+    level: 0.31,
     flapLevel: 0.4,
     restingCallSlotSeconds: 9,
     restingCallChance: 0.35,
     takeoffCallChance: 0.45,
     landingCallChance: 0.6,
   },
-  thermal: { earshotMetres: 160, level: 0.42, callSlotSeconds: 14, callChance: 0.3 },
+  thermal: { earshotMetres: 160, level: 0.25, callSlotSeconds: 14, callChance: 0.3 },
   // Songbirds in the wooded regions during the day; they fall quiet in heavy rain.
   song: {
     earshotMetres: 60,
-    level: 0.34,
+    level: 0.26,
     firstHour: 5.5,
     lastHour: 19.5,
     maxRain: 0.6,
@@ -42,5 +44,6 @@ export const birdLife = {
     slotSeconds: 6,
     chance: 0.45,
   },
+  quietAfter: 0.71,
   variants: 4,
 } as const

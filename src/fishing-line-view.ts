@@ -1,3 +1,4 @@
+import { waterAt } from './lantern-water'
 import type { Scene } from '@babylonjs/core/scene'
 import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
@@ -8,7 +9,6 @@ import type { createMeshFactory } from './island-meshes'
 import { castTravelSeconds } from './charged-actions'
 import type { Player } from './protocol'
 import { fishingFloatDip } from './starter-effect-cues'
-import { waterLevel } from './terrain'
 
 const rodTipOffset = -1.425
 const reelTravelScale = 0.88
@@ -48,7 +48,7 @@ export function updateFishingLine(player: Player, kit: FishingKit, gripIndex: nu
     const flight = Math.min(1, elapsed / castTravelSeconds)
     const progress = player.casting.fight?.progress ?? 0
     const pulling = player.casting.fight?.pulling
-    linePoints[2].set(target.x + (player.x - target.x) * progress * reelTravelScale, waterLevel + fishingFloatRestHeight - fishingFloatDip(player.casting) + Math.sin(time * (pulling ? pullingFrequency : calmFrequency)) * (pulling ? pullingAmplitude : calmAmplitude), target.z + (player.z - target.z) * progress * reelTravelScale)
+    linePoints[2].set(target.x + (player.x - target.x) * progress * reelTravelScale, waterAt(target) + fishingFloatRestHeight - fishingFloatDip(player.casting) + Math.sin(time * (pulling ? pullingFrequency : calmFrequency)) * (pulling ? pullingAmplitude : calmAmplitude), target.z + (player.z - target.z) * progress * reelTravelScale)
     Vector3.LerpToRef(linePoints[0], linePoints[2], flight, bobber.position)
     bobber.position.y += Math.sin(flight * Math.PI) * castArcHeight
     drawFishingLine(kit, flight)

@@ -1,3 +1,4 @@
+import { countryside } from '../assets/audio/countryside.ts'
 import { windMix } from '../assets/audio/wind.ts'
 import { groundHeight } from '../terrain.ts'
 import { gustAt } from '../wind.ts'
@@ -8,7 +9,7 @@ import { windCue, type WindLayer } from './wind-recipes.ts'
 import { canopyGain, nearestCanopies, windExposure, type CanopyTree } from './wind-model.ts'
 
 // A Workbench audition can fix the gust, the exposure and the crowns instead of reading them from the island.
-type WindScene = { gust?: number, exposure?: number, canopies?: CanopyTree[] }
+type WindScene = { shelter?: number, gust?: number, exposure?: number, canopies?: CanopyTree[] }
 
 type CanopySlot = { lane: Lane | null, voices: Partial<Record<WindLayer, LoopVoice | null>>, tree: CanopyTree | null, pending: CanopyTree | null, fading: number }
 
@@ -71,7 +72,8 @@ export function createWindPlayer(engine: AudioEngine, seed = 1) {
       bed ??= engine.lane('ambience', false)
       if (!bed) return
       const { open: mix, levelSeconds } = windMix
-      bed.setGain(1, levelSeconds)
+      const dry = 1 - (scene.shelter ?? 0) * countryside.soundscape.canopy
+      bed.setGain(dry, levelSeconds)
       const gustFrom = (offset: number) => scene.gust ?? gustAt(time - offset, rain)
       const gust = gustFrom(0)
       const exposure = scene.exposure ?? windExposure(listener)
@@ -82,7 +84,7 @@ export function createWindPlayer(engine: AudioEngine, seed = 1) {
         retargetIn = windMix.canopy.retargetSeconds
         retarget(listener, scene)
       }
-      slots.forEach((slot, index) => void canopyFrame(slot, index, listener, gustFrom, delta))
+      slots.forEach((slot, index) => void canopyFrame(slot, index, listener, (offset) => gustFrom(offset) * dry, delta))
     },
     exposure: windExposure,
     dispose() {

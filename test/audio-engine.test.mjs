@@ -157,16 +157,21 @@ test('a tree call cannot restart when crossing its hearing boundary, and a loft 
   const { treeCalls, loftCalls } = await import('../src/audio/island-audio.ts')
   const { loft } = await import('../src/assets/geometry/boat-loft.ts')
   const heard = []
-  const engine = { play: (cue) => heard.push(cue.job.traits.call) }
+  let unlocked = false
+  const engine = { play: (cue) => unlocked && Boolean(heard.push(cue.job.traits.call)) }
   const listen = treeCalls(engine)
   const visit = loftCalls(engine)
   const bird = { id: 'jay:1', activity: 'calling', x: loft.x, z: loft.z }
   const far = { ...loft, x: loft.x + 36 }
   const world = { islandTime: 500, forest: { animals: [bird] }, greenLife: { lantern: { first: 5, rung: 3 } } }
+  visit(loft, world)
+  unlocked = true
+  visit(loft, world)
+  assert.deepEqual(heard, ['kitten'])
   for (const listener of [loft, far, loft]) listen(listener, world)
   for (const listener of [loft, { ...loft, x: loft.x + 12 }, loft, far, loft]) visit(listener, world)
   world.greenLife.lantern.passenger = 'landed'
   visit(far, world)
   visit(loft, world)
-  assert.deepEqual(heard, ['jay', 'kitten', 'kitten'])
+  assert.deepEqual(heard, ['kitten', 'jay', 'kitten'])
 })

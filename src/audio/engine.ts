@@ -4,6 +4,7 @@ import type { Rendered } from './recipes.ts'
 import { startLoopVoice, type LoopVoice } from './loop-voice.ts'
 
 const spatialSmoothingSeconds = 0.03
+const jumpMetres = 12
 const pannerReferenceMetres = 3
 const pannerRolloff = 1.1
 const pannerMaximumMetres = 90
@@ -163,7 +164,7 @@ function createLane(context: BaseAudioContext, bus: AudioNode, positioned: boole
   }
 }
 
-function placeListener(context: BaseAudioContext, point: Point3, forward: Point3) {
+function placeListener(context: BaseAudioContext, point: Point3, forward: Point3, jump: boolean) {
   const listener = context.listener
   const at = context.currentTime
   if (!listener.positionX) {
@@ -171,9 +172,19 @@ function placeListener(context: BaseAudioContext, point: Point3, forward: Point3
     listener.setOrientation(forward.x, forward.y, -forward.z, 0, 1, 0)
     return
   }
-  listener.positionX.setTargetAtTime(point.x, at, spatialSmoothingSeconds)
-  listener.positionY.setTargetAtTime(point.y, at, spatialSmoothingSeconds)
-  listener.positionZ.setTargetAtTime(-point.z, at, spatialSmoothingSeconds)
+  if (jump) {
+    // Following an old listener hundreds of metres through the island can
+    // briefly bring unrelated emitters right up to a player's ear.
+    for (const [param, value] of [[listener.positionX, point.x], [listener.positionY, point.y], [listener.positionZ, -point.z]] as const) {
+      param.cancelScheduledValues(at)
+      param.setValueAtTime(value, at)
+    }
+  }
+  else {
+    listener.positionX.setTargetAtTime(point.x, at, spatialSmoothingSeconds)
+    listener.positionY.setTargetAtTime(point.y, at, spatialSmoothingSeconds)
+    listener.positionZ.setTargetAtTime(-point.z, at, spatialSmoothingSeconds)
+  }
   listener.forwardX.setTargetAtTime(forward.x, at, spatialSmoothingSeconds)
   listener.forwardY.setTargetAtTime(forward.y, at, spatialSmoothingSeconds)
   listener.forwardZ.setTargetAtTime(-forward.z, at, spatialSmoothingSeconds)
@@ -183,6 +194,7 @@ type EngineOptions = { cacheSize?: number, makeRenderer?: () => RecipeRenderer }
 
 export function createAudioEngine(makeContext: () => AudioContext = () => new AudioContext(), { cacheSize = defaultBufferCacheEntries, makeRenderer = workerRenderer }: EngineOptions = {}) {
   let context: AudioContext | null = null
+  let previous: Point3 | undefined
   let renderer: RecipeRenderer | null = null
   // Stopping or hiding starts a new generation, so a buffer that finishes later cannot start an old cue.
   let generation = 0
@@ -311,7 +323,10 @@ export function createAudioEngine(makeContext: () => AudioContext = () => new Au
     },
     lane: (bus: Bus, positioned: boolean) => context && buses ? createLane(context, buses[bus], positioned) : null,
     setListener(point: Point3, forward: Point3) {
-      if (context) placeListener(context, point, forward)
+      if (!context) return
+      const jump = !previous || Math.hypot(previous.x - point.x, previous.y - point.y, previous.z - point.z) > jumpMetres
+      placeListener(context, point, forward, jump)
+      previous = { x: point.x, y: point.y, z: point.z }
     },
     setSettings(next: SoundSettings) {
       settings = next

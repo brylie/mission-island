@@ -1,3 +1,5 @@
+import { copySky, moonUniforms } from './water-sky'
+import { reflectedSky } from './assets/effects/water-light'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -44,6 +46,7 @@ uniform float choppiness;
 uniform vec3 tint;
 uniform float daylight;
 uniform float rain;
+${reflectedSky}
 uniform float clarity;
 uniform float foamReach;
 uniform float quality;
@@ -153,6 +156,10 @@ void main() {
   color = mix(color, vec3(0.86, 0.96, 0.91), foam);
   color += (tint - vec3(0.1373, 0.4902, 0.5451)) * 0.72;
   color *= mix(vec3(0.22, 0.32, 0.49), vec3(1.0), daylight) * (1.0 - 0.28 * rain);
+  vec3 view = normalize(eye-point);
+  vec3 slope = vec3((swell-.5)*.11+.034*crossWave*detail,1.,ripples*.089);
+  vec3 reflected = reflect(-view,normalize(slope));
+  if (view.y > 0.) color += glimmer(reflected,chop,smoothstep(.001,.08,view.y)*(1.-foam));
   float distanceToEye = length(eye - point);
   float fog = smoothstep(fogStart, fogEnd, distanceToEye);
   float grazing = 1. - smoothstep(.018, .28, abs(normalize(eye - point).y));
@@ -167,7 +174,7 @@ export function createOceanMaterial(scene: Scene, mode: 'ocean' | 'preview' | 'w
   if (mode === 'wash') defines.push('#define SHELLGLASS_WASH')
   const material = new ShaderMaterial(mode === 'wash' ? 'Shellglass depth and foam' : 'Island water', scene, { vertexSource, fragmentSource }, {
     attributes: ['position'],
-    uniforms: ['world', 'worldViewProjection', 'islandRadii', 'eye', 'fogColor', 'fogStart', 'fogEnd', 'time', 'waveScale', 'choppiness', 'tint', 'daylight', 'rain', 'clarity', 'foamReach', 'quality', 'coastBounds', 'basinBounds', 'tideLift'],
+    uniforms: [...moonUniforms, 'world', 'worldViewProjection', 'islandRadii', 'eye', 'fogColor', 'fogStart', 'fogEnd', 'time', 'waveScale', 'choppiness', 'tint', 'daylight', 'rain', 'clarity', 'foamReach', 'quality', 'coastBounds', 'basinBounds', 'tideLift'],
     samplers: preview ? [] : ['coastDepth', 'basinDepth'],
     defines,
     needAlphaBlending: !preview,
@@ -195,6 +202,7 @@ export function createOceanMaterial(scene: Scene, mode: 'ocean' | 'preview' | 'w
       material.setFloat('choppiness', choppiness)
     },
     pose(this: void, time: number, daylight = 1, rain = 0, shore: ShoreSettings = shoreDefaults, localWaterLevel = waterLevel) {
+      copySky(scene, material)
       material.setFloat('tideLift', localWaterLevel - waterLevel)
       material.setFloat('clarity', shore.clarity)
       material.setFloat('foamReach', shore.foamReach)

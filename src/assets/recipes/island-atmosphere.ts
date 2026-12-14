@@ -18,16 +18,16 @@ export const islandAtmosphere = {
   tint: {
     dusk: '#e5a48b',
     day: '#c0dfe1',
-    night: '#172842',
+    night: '#0e172c',
     rain: '#657c88',
     twilightBlend: 0.73,
     horizonRainBlend: 0.76,
     zenithRainBlend: 0.64,
   },
-  zenith: { minimum: [0.035, 0.068, 0.16], lightGain: [0.25, 0.46, 0.57] },
+  zenith: { minimum: [0.014, 0.025, 0.076], lightGain: [0.25, 0.46, 0.57] },
   // Clear air carries across Highwood: far ridges step lighter rather than vanish, and rain closes the view.
   fog: { start: 45, end: 900, rainStartLoss: 25, rainEndLoss: 640 },
-  skyFill: { minimum: 0.29, daylightGain: 0.41, rainLoss: 0.05 },
+  skyFill: { minimum: 0.21, daylightGain: 0.49, rainLoss: 0.05 },
   visualLight: { minimum: 0.24, daylightGain: 0.76 },
   rain: {
     seed: 643311,

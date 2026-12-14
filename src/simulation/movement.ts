@@ -1,6 +1,7 @@
+import { waterAt, poolDeck } from '../lantern-water.ts'
 import type { Input, Player } from '../protocol.ts'
 import { overlapsProp, propTop } from '../scenery.ts'
-import { groundHeight, maxWadeDepth, walkingHeight, waterLevel, withinSkiffBoundary } from '../terrain.ts'
+import { groundHeight, maxWadeDepth, walkingHeight, withinSkiffBoundary } from '../terrain.ts'
 import { truckPoint, truckSurface } from '../truck-pose.ts'
 import type { TruckPose } from '../truck-pose.ts'
 import { buildings, chestSize, crewCarrySpeed, crewHomes, crewSprintMultiplier, crewWalkSpeed, jumpGravity, localPoint, offset, onDock, truckBed, truckHood, truckRoof, truckSideRails, truckTailLip } from '../world.ts'
@@ -44,7 +45,7 @@ export function canOccupyGround(point: Point, radius: number, minimumY: number) 
 }
 
 export function canWalkAt(point: Point, radius: number, minimumY: number) {
-  return canOccupyGround(point, radius, onDock(point) ? -Infinity : minimumY)
+  return canOccupyGround(point, radius, onDock(point) || poolDeck(point) !== undefined ? -Infinity : minimumY)
 }
 
 // A saved jump can land inside a moved building. Props also need recovery at ground level.
@@ -55,7 +56,7 @@ export function recoverSceneryOverlap(player: Player, extra: ExtraSurface = () =
   for (let radius = recoveryRingSpacingM; radius <= recoveryRadiusM; radius += recoveryRingSpacingM) {
     for (let direction = 0; direction < recoveryDirections; direction++) {
       const point = offset({ ...player, heading: Math.PI + direction * Math.PI / recoveryDirectionsPerHalfTurn }, 0, radius)
-      if (!canWalkAt(point, crewWallRadiusM, waterLevel - maxWadeDepth) || extra(point, crewWallRadiusM) > -Infinity) continue
+      if (!canWalkAt(point, crewWallRadiusM, waterAt(point) - maxWadeDepth) || extra(point, crewWallRadiusM) > -Infinity) continue
       Object.assign(player, point, { y: walkingHeight(point), grounded: true })
       return
     }
@@ -113,13 +114,13 @@ function moveHorizontally(
   if (!input.x && !input.z) return
   const { x, z, heading } = player
   player.heading = Math.atan2(input.x, input.z)
-  const depth = player.truckSurface ? 0 : Math.max(0, waterLevel - Math.max(walkingHeight(player), extra(player, 0)))
+  const depth = player.truckSurface ? 0 : Math.max(0, waterAt(player) - Math.max(walkingHeight(player), extra(player, 0)))
   const wading = 1 - maxWadeSlowdown * Math.min(1, depth / maxWadeDepth)
   const pace = player.swimming ? swimSpeedMps : (limit?.pace ?? (carrying ? crewCarrySpeed : crewWalkSpeed)) * (input.sprint ? crewSprintMultiplier : 1) * wading
   const walk = offset(player, 0, pace * dt)
   const canWalk = (point: Point) => {
     if (!withinSkiffBoundary(point) || !clearFixedWalls(point, crewWallRadiusM)) return false
-    const originHeight = player.swimming ? waterLevel - swimmerFeetDepthM : Math.max(player.y, walkingHeight(player))
+    const originHeight = player.swimming ? waterAt(player) - swimmerFeetDepthM : Math.max(player.y, walkingHeight(player))
     const rise = walkingHeight(point) - originHeight
     const maxRise = baseStepUpM + Math.hypot(point.x - player.x, point.z - player.z) * strideStepUpRatio
     if (player.grounded && !player.truckSurface && rise > maxRise) return false
@@ -181,6 +182,7 @@ export function stepPlayerOnTerrain(
   const object = Math.max(propTop(player, 0), extra(player, 0))
   const deck = platform?.height ?? -Infinity
   const floor = Math.max(ground, object <= clearance + propTopLeewayM ? object : -Infinity, deck)
+  const waterLevel = waterAt(player)
   player.swimming = !platform && floor < waterLevel - maxWadeDepth && (player.grounded || clearance <= waterLevel + swimEntryClearanceM)
   if (player.swimming) {
     player.y = waterLevel - swimmerFeetDepthM

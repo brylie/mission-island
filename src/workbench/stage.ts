@@ -273,7 +273,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
         const shaftIntensity = settings.sunShafts === false ? 0 : Number(settings.shaftIntensity ?? percentScale) / percentScale
         camera.getViewMatrix()
         const position = camera.globalPosition
-        const light = atmosphere?.update(time, weather, position, true, { shaftIntensity, fogScale: field?.saltwindSubject ? studioFieldAtmosphere.saltwindFogScale : 1 }) ?? 1
+        const light = atmosphere?.update(time, weather, position, true, { shaftIntensity, nightIndex: Number(settings.islandNight ?? 1) - 1, fogScale: field?.saltwindSubject ? studioFieldAtmosphere.saltwindFogScale : 1 }) ?? 1
         update?.({ time, rate, seek, lighting, camera: position, light, rain: weather.rain, delta }, settings)
         surroundings?.update({ time, delta: rate * delta, seek, weather: { hour: entry.weather ? weather.hour : studioFieldAtmosphere.defaultHour, rain: weather.rain }, camera: position, threats: [] }, light)
         layout?.update(delta, time)

@@ -50,7 +50,7 @@ const singing = ({ hour, rain }: Weather) => hour >= birdLife.song.firstHour && 
 export function createBirdCalls(engine: AudioEngine) {
   const phases = new Map<number, string>()
   const slots = new Map<string, number>()
-  let calls = 0
+  let calls = 0, prior: number | undefined
 
   function call(kind: BirdCall, at: Point3, level: number) {
     engine.play(birdCue({ call: kind }, ++calls % birdLife.variants), { bus: 'ambience', position: at, gain: level })
@@ -58,10 +58,13 @@ export function createBirdCalls(engine: AudioEngine) {
 
   // True once when an emitter enters a new slot and the seeded chance favors a call.
   function slotCall(key: string, family: number, bird: number, time: number, slotSeconds: number, odds: number) {
-    const slot = Math.floor(time / slotSeconds)
-    if (slots.get(key) === slot) return false
+    // Different perches have different beats. The first frame at a site is
+    // an observation, so arriving cannot start an entire chorus at once.
+    const phase = chance(family, bird, -1)
+    const slot = Math.floor(time / slotSeconds + phase)
+    const previous = slots.get(key)
     slots.set(key, slot)
-    return chance(family, bird, slot) < odds
+    return previous === slot - 1 && chance(family, bird, slot) < odds
   }
 
   function harbor(listener: Point, time: number, weather: Weather, weatherAt?: WeatherAt) {
@@ -108,6 +111,11 @@ export function createBirdCalls(engine: AudioEngine) {
     // weatherAt is given only for live weather, so a fixed review weather is not overridden by the island clock.
     frame(listener: Point, time: number, weather: Weather, weatherAt?: WeatherAt) {
       if (engine.state() !== 'running') return
+      if (prior === undefined || time < prior || time - prior > birdLife.quietAfter) {
+        slots.clear()
+        phases.clear()
+      }
+      prior = time
       harbor(listener, time, weather, weatherAt)
       thermals(listener, time, weather, weatherAt)
       songbirds(listener, time, weather)

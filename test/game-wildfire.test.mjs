@@ -342,3 +342,22 @@ test('one ridge cannot locate smoke twice, a second lookout crosses the shared l
   assert.deepEqual(a.state.events.fire.bearings, b.state.events.fire.bearings)
   assert.equal(Object.keys(a.state.events.fire.bearings).length, 2)
 })
+
+test('a summer fire waits on the calendar clock while the host is unattended', (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'mission-summer-'))
+  t.after(() => rmSync(folder, { recursive: true, force: true }))
+  const file = islandSaveFile(folder, 5173)
+  const h = setup(t, {
+    arrange(save) {
+      save.dayMinutes = 60
+      burning(save)
+    },
+  })
+  h.advance(120)
+  const save = h.game.snapshotForSave()
+  assert.equal(save.world.events.fire.startedAt, save.islandTime)
+  file.write(save)
+  const loaded = file.load()
+  assert.equal(loaded.dayMinutes, 60)
+  assert.equal(setup(t, { saved: loaded }).join(tokens[0]).state.events.fire.site, 'meadow-slope')
+})

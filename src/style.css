@@ -294,6 +294,8 @@ kbd {
   font-weight: 850;
   overflow-wrap: anywhere;
 }
+.prompt:has(#prompt-news:not([hidden])) { flex-wrap: wrap; justify-content: center; gap: 5px 9px; }
+#prompt-news { flex-basis: 100%; color: #35514f; text-align: center; font-weight: 650; }
 .prompt kbd { min-width: 23px; padding: 4px 6px; white-space: nowrap; }
 .notice {
   top: 48%;

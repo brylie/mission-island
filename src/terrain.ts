@@ -1,3 +1,4 @@
+import { poolDeck, waterAt, waterworks } from './lantern-water.ts'
 import { closestWatch, fireWatch, fireWatchFloor } from './fire-watch.ts'
 import { baseGroundHeight, coastBearing, coastRadiusAt, naturalGroundHeight } from './natural-ground.ts'
 import { roadDelta } from './roads.ts'
@@ -19,7 +20,7 @@ const generatedWetReachM = 0.35
 
 // The ground players, wheels and physics stand on: the natural ground with its roads graded in.
 export function groundHeight(point: Point) {
-  return naturalGroundHeight(point) + roadDelta(point)
+  return waterworks(point, naturalGroundHeight(point) + roadDelta(point))
 }
 
 function crossShoreSlope(point: Point, radius: number, rayLengthM: number) {
@@ -57,7 +58,7 @@ export function coastalSurface(point: Point, height?: number) {
 }
 
 export function waterDepth(point: Point) {
-  return Math.max(0, waterLevel - groundHeight(point))
+  return Math.max(0, waterAt(point) - groundHeight(point))
 }
 
 // Seat the first tread where the crew steps onto the tower.
@@ -68,6 +69,8 @@ export function fireWatchBaseHeight(site = fireWatch) {
 
 export function walkingHeight(point: Point) {
   if (onDock(point)) return harborDock.top
+  const deck = poolDeck(point)
+  if (deck !== undefined) return deck
   const tower = fireWatchFloor(point)
   return tower === undefined ? groundHeight(point) : Math.max(groundHeight(point), fireWatchBaseHeight(closestWatch(point)) + tower)
 }

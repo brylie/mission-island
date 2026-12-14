@@ -1,3 +1,5 @@
+import { inPool, millFloor } from '../lantern-water'
+import { lanternWater as pond } from './geometry/lantern-site'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { snapshotPose, type AnimalSnapshot } from '../animals/animal-behavior'
@@ -10,6 +12,7 @@ import { outletNear, reachFlowAt } from '../stream-flow'
 import { groundHeight, waterDepth } from '../terrain'
 import type { WildlifeFrame } from '../wildlife'
 import { distance, type Point } from '../world'
+import { createMarsh, frogBanks } from '../simulation/alder-marsh'
 import { alderMarsh, kelpCove } from '../worlds/starter/layout/wildlife'
 import { marshBands as recipe } from './geometry/water-gardens'
 import { waterGardenShader } from './effects/water-gardens'
@@ -21,7 +24,14 @@ const triangleStride = 2
 const { tones, reed, head, kelp, stations, radialSides, shelf, influence } = recipe
 type Ink = readonly [number, number, number]
 
-function gardenMesh(m: MeshFactory, below: boolean) {
+function growsHere(at: Point, ground: number, lake: boolean) {
+  const relative = ground - (lake ? pond.level : 0)
+  if (relative < shelf.bottom || relative > shelf.upper) return false
+  if (lake) return !alderMarsh.quietBanks.some((p) => distance(p, at) < shelf.setback) && inPool(at) && !millFloor(at) && Math.abs(at.x - pond.x) > shelf.channel
+  return Math.abs(at.x - alderMarsh.outlet.x) >= shelf.channel && !alderMarsh.refuges.some((p) => distance(p, at) < shelf.setback)
+}
+
+function gardenMesh(m: MeshFactory, below: boolean, lake = false) {
   const pos: number[] = [], colors: number[] = [], faces: number[] = [], uv: number[] = []
   const random = seededRandom(below ? influence.seed : alderMarsh.seed)
   function vertex(x: number, y: number, z: number, dye: Ink, flex: number, side: number, shade: number) {
@@ -73,10 +83,7 @@ function gardenMesh(m: MeshFactory, below: boolean) {
       const angle = random() * fullTurnRadians, r = Math.sqrt(random())
       const x = cx + Math.cos(angle) * w * r, z = cz + Math.sin(angle) * d * r
       const at = { x, z }, ground = groundHeight(at), depth = waterDepth(at)
-      if (below
-        ? depth < kelp.depth || depth > kelp.limit
-        : ground < shelf.bottom || ground > shelf.upper
-          || Math.abs(x - alderMarsh.outlet.x) < shelf.channel || alderMarsh.refuges.some((p) => distance(p, at) < shelf.setback)) continue
+      if (below ? depth < kelp.depth || depth > kelp.limit : !growsHere(at, ground, lake)) continue
       const base = ground - recipe.terrainSink
       const h = below ? depth * (kelp.baseHeight + random() * kelp.variation) : recipe.height.low + random() * recipe.height.spread
       for (let k = 0; k < (below ? kelp.blades : reed.count); k++) blade(at, base, h * (1 - random() * shelf.scatter), random() * fullTurnRadians, 1 - random() * shelf.scatter)
@@ -84,8 +91,11 @@ function gardenMesh(m: MeshFactory, below: boolean) {
     }
   }
   if (below) for (const [dx, dz, w, d, count] of kelp.patches) patch(kelpCove.x + dx, kelpCove.z + dz, w, d, count)
+  else if (lake) {
+    for (const [dx, dz, w, d, count] of recipe.margins) patch(pond.x + dx, pond.z + dz, w, d, count)
+  }
   else for (const [x, z, w, d, count] of recipe.banks) patch(x, z, w, d, count)
-  const name = below ? 'Driftwood kelp' : 'Alder reedbed'
+  const name = below ? 'Driftwood kelp' : lake ? 'Mill rushes' : 'Alder reedbed'
   const shader = new ShaderMaterial(name, m.scene, waterGardenShader, { attributes: ['position', 'color', 'uv'], uniforms: ['worldViewProjection', 'clock', 'light', 'motion'] })
   shader.backFaceCulling = false
   const mesh = m.surface(name, pos, faces, shader, undefined, uv)
@@ -98,10 +108,10 @@ function gardenMesh(m: MeshFactory, below: boolean) {
 }
 
 function marshFrogs(m: MeshFactory) {
-  const kit = alderMarsh.refuges.map(() => createAnimal(m, 'common-frog'))
+  const kit = frogBanks.map(() => createAnimal(m, 'common-frog'))
   return (camera: Point, time: number, frogs: AnimalSnapshot[] | undefined, studio: boolean) => {
     for (const [i, frog] of kit.entries()) {
-      const animal = frogs?.[i] ?? (studio ? { ...alderMarsh.refuges[i], heading: i, state: 'sitting', previous: 'sitting', sinceS: 1 } : undefined)
+      const animal = frogs?.[i] ?? (studio ? { ...frogBanks[i], heading: i, state: 'sitting', previous: 'sitting', sinceS: 1 } : undefined)
       const visible = animal && distance(camera, animal) < recipe.frogRange
       frog.root.setEnabled(Boolean(visible))
       if (!animal || !visible) continue
@@ -114,14 +124,20 @@ function marshFrogs(m: MeshFactory) {
 
 export function createWaterGardens(m: MeshFactory) {
   const reeds = gardenMesh(m, false), algae = gardenMesh(m, true)
+  const margins = gardenMesh(m, false, true)
   const showFrogs = marshFrogs(m)
-  return ({ time, camera, weather }: WildlifeFrame, light: number, state?: Snapshot) => {
+  let study: ReturnType<typeof createMarsh> | undefined
+  return ({ time, camera, weather, delta, seek }: WildlifeFrame, light: number, state?: Snapshot) => {
     const near = distance(camera, alderMarsh.outlet) < recipe.range
     const flow = near && state ? reachFlowAt(alderOutlet.index, Math.floor(state.islandTime)).depthM : weather.rain * influence.max
     const swell = Math.min(1, flow / influence.max)
     const motion = influence.flex + influence.active * swell
     reeds(time, light, motion, near)
+    margins(time, light, motion, distance(pond, camera) < recipe.range)
     algae(time, light, influence.active, distance(camera, kelpCove) < recipe.range)
-    showFrogs(camera, time, state?.frogs, !state)
+    if (!state && (!study || seek)) study = createMarsh()
+    const frogs = state ? state.frogs : study?.({ players: [{ ...camera, connected: true, sleeping: false }], weather }, delta)
+    showFrogs(camera, time, frogs, !state)
+    return frogs
   }
 }

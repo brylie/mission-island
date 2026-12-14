@@ -13,7 +13,7 @@ import type { InteractionChoice as Choice, InteractionOption } from './interacti
 import { homeActions, homeInteractions, welcomeNote } from './interactions/home.ts'
 import { practiceTourActions, practiceTourInteractions } from './interactions/practice-tour.ts'
 import { orderActions, orderInteractions, plotActions, plotInteractions } from './interactions/work.ts'
-import { besideRange, journalInteractions, sightingActions } from './journal/sightings.ts'
+import { besideRange, journalInteractions, onFootOption, sightingActions } from './journal/sightings.ts'
 import { materialsActions, materialsInteractions } from './materials-interactions.ts'
 import type { Player, Snapshot } from './protocol.ts'
 import { residentActions, residentInteractions } from './residents/interactions.ts'
@@ -122,7 +122,7 @@ export function defaultInteraction(state: Snapshot, player: Player) {
 
 // A journal subject the player is standing beside. It can be recorded without an aim when no other key has a use here.
 export function besideSubject(state: Snapshot, player: Player) {
-  return journalInteractions(state, player).find(({ at }) => at && distance(player, at) <= besideRange)
+  return journalInteractions(state, player).find((option) => option.at && onFootOption(player, option) && distance(player, option.at) <= besideRange)
 }
 
 export function sameChoice(a: InteractionChoice, b: InteractionChoice) {

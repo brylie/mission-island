@@ -1,5 +1,7 @@
+import { pressure, type Contact } from '../foot-contact'
+import { inPool, millFloor, onCircle, waterAt } from '../lantern-water'
 import { loftDeck } from '../boat-loft'
-import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector'
+import { Vector2, Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import type { Mesh } from '@babylonjs/core/Meshes/mesh'
@@ -9,7 +11,7 @@ import { nearGradedRoad, roadClearance } from '../roads'
 import { distanceToRoads, distanceToRoute, footpaths, walkways } from '../routes'
 import { seededRandom } from '../seeded-random'
 import type { ShaderQuality } from '../shader-studies'
-import { coastalSurface, groundHeight, waterLevel } from '../terrain'
+import { coastalSurface, groundHeight } from '../terrain'
 import type { WildlifeFrame } from '../wildlife'
 import { buildings, distance, type Point } from '../world'
 import { inFerryYard } from '../worlds/starter/ferry-terminal'
@@ -22,11 +24,16 @@ const positionSize = 3
 const bendVertex = 2
 const blades = [-1, 1]
 const nowhere = -9999
+const footprints = ['sole0', 'sole1', 'sole2', 'sole3', 'sole4', 'sole5']
+function compression(at?: Contact) {
+  return at ? new Vector4(at.x, at.z, pressure(at), at.age) : new Vector4(nowhere, nowhere, 0, 0)
+}
 const keepOff = [loftDeck, ...buildings, ...greenFootprints]
 const trails = [...footpaths, ...walkways]
 
 function canGrow(p: Point, hill: boolean) {
   if (nearGradedRoad(p) && roadClearance(p) < g.clearance) return false
+  if (millFloor(p) || onCircle(p, g.gutter)) return false
   if (hill) return true
   return distanceToRoads(p) > g.road && !inFerryYard(p, g.gap)
     && !trails.some(({ points, width }) => distanceToRoute(p, points) < width * half + g.clearance)
@@ -57,9 +64,9 @@ function carpet(m: MeshFactory, shader: ShaderMaterial, column: number, row: num
   for (let i = 0; i < g.count; i++) {
     const x = (column + rand()) * g.span, z = (row + rand()) * g.span
     const at = { x, z }, y = groundHeight(at), hill = z > g.rural || x < -g.rural
-    if (y < waterLevel || !canGrow(at, hill)) continue
+    if (y < waterAt(at) || !canGrow(at, hill)) continue
     const { moss, litter, bracken } = highwoodGroundCover(at)
-    const wet = y < g.upland && hill
+    const wet = (y < g.upland && hill) || inPool(at)
     const patch = half + half * Math.sin(x * g.clump + Math.sin(z)) * Math.cos(z * g.field + Math.sin(x * g.detail))
     if (rand() > patch + g.verge + moss || (!hill && coastalSurface(at, y).sand > g.sward)) continue
     const low = rand() < moss + g.moss.chance + litter * g.soft
@@ -88,7 +95,7 @@ function carpet(m: MeshFactory, shader: ShaderMaterial, column: number, row: num
 export function groundLayer(m: MeshFactory) {
   const shader = new ShaderMaterial('Woodland floor', m.scene, groundLayerShader, {
     attributes: ['position', 'color', 'uv'],
-    uniforms: ['worldViewProjection', 'light', 'clock', 'rangeM', 'observer', 'hoof', 'guestA', 'guestB'],
+    uniforms: ['worldViewProjection', 'light', 'clock', 'rangeM', 'observer', 'hoof', 'guestA', 'guestB', ...footprints],
   })
   shader.backFaceCulling = false
   const active = new Map<string, Mesh | undefined>()
@@ -112,7 +119,7 @@ export function groundLayer(m: MeshFactory) {
       active.delete(key)
     }
   }
-  return ({ time, camera, threats }: WildlifeFrame, light: number, quality: ShaderQuality, deer?: Point) => {
+  return ({ time, camera, threats, steps }: WildlifeFrame, light: number, quality: ShaderQuality, deer?: Point) => {
     const high = quality === 'full'
     const radius = quality === 'off' || camera.y - groundHeight(camera) > g.altitude ? -1 : high ? g.radius : 1
     const current = radius < 0 ? 'off' : [Math.floor(camera.x / g.span), Math.floor(camera.z / g.span), radius].join('/')
@@ -122,6 +129,9 @@ export function groundLayer(m: MeshFactory) {
     for (const { key, x, z } of queue.splice(0, g.perFrame)) active.set(key, carpet(m, shader, x, z))
     shader.setFloat('clock', time).setFloat('light', light).setFloat('rangeM', high ? g.range : g.low)
     shader.setVector3('observer', new Vector3(camera.x, camera.y, camera.z))
+    let index = 0
+    for (const trail of steps ?? []) for (const mark of trail) shader.setVector4(footprints[index++], compression(mark))
+    while (index < footprints.length) shader.setVector4(footprints[index++], compression())
     for (const [name, at] of [['hoof', deer], ['guestA', threats[0]], ['guestB', threats[1]]] as const) shader.setVector2(name, new Vector2(at?.x ?? nowhere, at?.z ?? nowhere))
   }
 }

@@ -4,6 +4,7 @@ import { bindCheckpointControls } from './live-checkpoint-ui'
 import { careerXpLabels } from './learner-vehicles'
 import './style.css'
 import { drawIslandMap } from './island-map'
+import { actionPrompt } from './action-prompt'
 import { actionHint, interactRequest } from './actions'
 import { heldItem } from './interactions/cargo'
 import { atClothingCounter } from './interactions/home'
@@ -108,9 +109,7 @@ const toolSlots = element('tool-slots')
 const chargeMeter = element('charge-meter')
 const chargeLabel = element('charge-label')
 const chargePower = element<HTMLProgressElement>('charge-power')
-const prompt = element('prompt')
-const promptKey = element('prompt-key')
-const promptAction = element('prompt-action')
+const showAction = actionPrompt(element('prompt'), element('prompt-key'), element('prompt-action'), element('prompt-news'))
 const ridgeHud = createRidgeHud(element('ridge-hud'))
 const map = element<HTMLCanvasElement>('map')
 // Playtest marks (M) exist only on the dev and playtest servers, which save them; a production build drops them.
@@ -217,7 +216,7 @@ function update(state: Snapshot) {
   renderer?.update(state, id, follow)
   drawIslandMap(map, id, state)
   const connected = state.players.filter((player) => player.connected)
-  showCrewRoster(crewRows, crewCount, connected, id)
+  showCrewRoster(crewRows, crewCount, connected, id, state.weather.hour)
 
   updateMission(state, id)
   const player = connected.find((entry) => entry.id === id)
@@ -242,16 +241,8 @@ function update(state: Snapshot) {
   const focus = reticle.update(state, player, renderer?.aimRay())
   renderer?.pinTip(reticle.tip, focus?.at)
   const ridgeHint = player && ridgeActionHint(state, player)
-  const [key, action] = ridgeHint ?? (player?.charge
-    ? ['', 'Release left click']
-    : actionFeedback && performance.now() < actionFeedback.until
-      ? [actionFeedback.key, actionFeedback.label]
-      : player ? actionHint(state, player, focus) : ['', ''])
-  const waiting = checkpointControls.waitingPrompt(state.playtest)
-  prompt.hidden = !action && !waiting
-  promptKey.hidden = !key || Boolean(waiting)
-  promptKey.textContent = key
-  promptAction.textContent = waiting ?? action
+  const binding = ridgeHint ?? (player?.charge ? ['', 'Release left click'] : player ? actionHint(state, player, focus) : ['', ''])
+  showAction(binding, checkpointControls.waitingPrompt(state.playtest), actionFeedback)
 }
 
 // A new connection starts a fresh listening run; shared crate impacts play from each viewer's position.

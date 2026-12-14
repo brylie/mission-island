@@ -28,7 +28,7 @@ import { createOceanMaterial } from './ocean'
 import { beachAttribute, beachAttributeSize, beachVertex, useBeachMaterial } from './beach-material'
 import { createMeadowBlades, createMeadowSurface } from './meadow-shaders'
 import { shoreDefaults, type ShoreSettings } from './shader-studies'
-import { tileMesh } from './terrain-tiles'
+import { tileDensity, tileMesh } from './terrain-tiles'
 import { roadSurfaceModel } from './assets/geometry/route-profiles'
 import { clipOutsideRoads } from './clip-under-roads'
 
@@ -178,9 +178,10 @@ function tintByForm(positions: number[], slopes: number[], colors: number[], bea
 function buildGeneratedGround(meshes: MeshFactory, material: Material, wear: number) {
   const map = highwoodHeightmap
   const east = map.west + (map.columns - 1) * map.cell, north = map.south + (map.rows - 1) * map.cell
-  const steps = Math.round(tileMetres / tileCell)
   for (let tz = map.south; tz < north; tz += tileMetres) {
     for (let tx = map.west; tx < east; tx += tileMetres) {
+      const density = tileDensity(tx, tz), cell = tileCell / density
+      const steps = Math.round(tileMetres / cell)
       const positions: number[] = [], normals: number[] = [], slopes: number[] = [], uvs: number[] = [], colors: number[] = [], beach: number[] = [], cover: number[] = [], field: number[] = []
       const keep: boolean[] = []
       let wet = false
@@ -189,11 +190,11 @@ function buildGeneratedGround(meshes: MeshFactory, material: Material, wear: num
       // The grid's nodes plus one beyond each edge.
       const padded = steps + 1 + paddingNodes + paddingNodes
       const heights = new Float64Array(padded * padded)
-      for (let j = -1; j <= steps + 1; j++) for (let i = -1; i <= steps + 1; i++) heights[(j + 1) * padded + i + 1] = groundHeight({ x: Math.min(east, tx + i * tileCell), z: Math.min(north, tz + j * tileCell) })
+      for (let j = -1; j <= steps + 1; j++) for (let i = -1; i <= steps + 1; i++) heights[(j + 1) * padded + i + 1] = groundHeight({ x: Math.min(east, tx + i * cell), z: Math.min(north, tz + j * cell) })
       const heightAt = (i: number, j: number) => heights[(j + 1) * padded + i + 1]
       for (let j = 0; j <= steps; j++) {
         for (let i = 0; i <= steps; i++) {
-          const point = { x: Math.min(east, tx + i * tileCell), z: Math.min(north, tz + j * tileCell) }
+          const point = { x: Math.min(east, tx + i * cell), z: Math.min(north, tz + j * cell) }
           const share = authoredShare(point, originalCoastRadius(point))
           const height = heightAt(i, j)
           keep.push(share < fullyAuthored)
@@ -201,8 +202,8 @@ function buildGeneratedGround(meshes: MeshFactory, material: Material, wear: num
           positions.push(point.x, height - (share > 0 ? seamDip : 0), point.z)
           field.push(roadFormation(point))
           // The slope and normal of the ground itself, the same on both sides of a tile's edge.
-          const dx = (heightAt(i + 1, j) - heightAt(i - 1, j)) / (tileCell + tileCell)
-          const dz = (heightAt(i, j + 1) - heightAt(i, j - 1)) / (tileCell + tileCell)
+          const dx = (heightAt(i + 1, j) - heightAt(i - 1, j)) / (cell + cell)
+          const dz = (heightAt(i, j + 1) - heightAt(i, j - 1)) / (cell + cell)
           const length = Math.hypot(dx, 1, dz)
           slopes.push(dx, dz)
           normals.push(-dx / length, 1 / length, -dz / length)
@@ -217,7 +218,7 @@ function buildGeneratedGround(meshes: MeshFactory, material: Material, wear: num
       if (!wet) continue
       const near = tileMesh(meshes, material, { positions, normals, uvs, colors, beach, cover, field }, keep, steps, 1)
       if (!near) continue
-      const far = tileMesh(meshes, material, { positions, normals, uvs, colors, beach, cover, field }, keep, steps, farStride)
+      const far = tileMesh(meshes, material, { positions, normals, uvs, colors, beach, cover, field }, keep, steps, farStride * density)
       if (far) near.addLODLevel(farTerrainM, far)
     }
   }

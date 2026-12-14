@@ -10,6 +10,7 @@ export const groundLayer = {
   altitude: 14,
   perFrame: 3,
   count: 760,
+  gutter: 0.079,
   sink: 0.016,
   clearance: 0.22,
   gap: 0.4,

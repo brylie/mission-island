@@ -206,3 +206,29 @@ Import checks keep browser modules out of `server/`. Host simulation, shared sim
 The boat loft has a second footprint marker. A Ferry Green save that predates this shelter is checked only at its new walls and berths. The adapter reserves all old and new footprints when finding an alternative place. It keeps the old fire stand in place for the rescue tour, whose named stops also identify saved progress.
 
 For spatial one-shots set all three panner coordinates before playback. At Westfell a new panner easing away from the origin would spend the attack of a knock far from its tree. Persistent moving lanes can smooth their later coordinates.
+
+### A step belongs to a moving body
+
+The Juniper renderer measures [steps](../src/crew-presentation.ts) on each interpolated character using the distance travelled relative to the carrier. The same landing triggers Foley, the material-specific particle response and a [bounded history](../src/foot-contact.ts) for the grass, soft prints and expanding rings. The shader receives at most three recent positions per crew slot. Movement changes the strength. The event stays on its patch of ground and expires on the rendering clock. Both cameras reconstruct contact from the shared motion. Different frame times can give slightly different impressions. Footfalls have no saved or authoritative outcome.
+
+Treat sound activation separately from arriving at an emitter. Button's single welcome is consumed when the local engine accepts playback. Entering the loft while audio is locked still allows the first gesture there to bring the room to life.
+
+### The upper race
+
+The local course through Lantern Water widens into a swimmable basin. The height queries for [the graded bank](../src/lantern-water.ts) have different jobs. The curved radius includes a sinusoidal displacement. Its largest envelope includes all of the grading and both ramps, even at the crest of a lobe. The near terrain tiles across the basin and walking circle double their sampling density. Gravel, footstep sound and the grass exclusion use one unbranched centreline and the gravel mesh also samples height down its middle.
+
+- `groundHeight` gives the bed. The landscape, vegetation, slope, cargo heightfield and reflection map read it.
+- `waterAt` gives the local surface elevation. Depth, the swimming pose, buoy, fishing float, cast cues, camera and the vehicle shore test use it. A flatbed's limit is relative to that surface.
+- `poolDeck` and `walkingHeight` give solid support. A float cannot land under a dry deck. Crew marks and the rangefinder compare the support with the surface. The planks also have static cargo bodies and the footbridge has side rails. Earlier saves pass the mill layout check once. Revisiting an existing swimmer preserves their place.
+
+[The mill](../src/assets/old-mill.ts) has open doors, cut window reveals, transparent panes outside the shadow batch and a warm local light limited to the room meshes. The [threshold shader](../src/assets/effects/mill-light.ts) projects the sash, crossbars and approximate crew silhouettes onto a ground-following patch. This is a soft, local approximation. It does not bounce light or trace the full room. At close range the High sun map covers 64 m and tracks the camera in light-space texels. Low has no sun shadow map.
+
+The pond samples one static 192 × 192 RGBA relief map made from the graded ground, planted canopy and crossing footprint. Its short reflected ray omits people and moving props. Low uses five samples in place of ten. Both modes use a shared sky direction and colour, with water normals varying in space and time. Streams keep a current following their route and the coast keeps its separate depth, foam, tide and immersion logic. There is no second scene render. The moon's phase follows the [shared calendar](mechanics/summer-day.md#the-loft-almanac).
+
+### Hearing the valley
+
+The [countryside player](../src/audio/countryside-player.ts) indexes the stream lines in hearing-sized cells once. Every quarter second it checks the listener's cell and its eight neighbours for the nearest exposed sample. That one position follows the bank. Current width and velocity colour its level. The lap at the dock is independent. Rain fades between open air and resonant shelter using the occupant's distance from the edge of the mill or sleeping loft. This avoids flipping between two sounds as the camera passes through a doorway. It approximates shelter at those two roofs only.
+
+Four possible continuous voices supplement wind and surf. Each uses a different loop length. When a lane falls quiet it fades out and releases its voice after 3.5 seconds. Foot, water and wing sounds use the ordinary limited pools. Each swimmer accumulates distance independently. Rejoining afloat, a playtest jump and a stationary tread produce no false entry splash. A hollow floor sound reinforces the boot on planks. Compare the [recording recipes](../src/assets/audio/countryside.ts) with the [noise, resonance and plucked-string code](../src/audio/countryside-recipes.ts). Each evening tune has a seat at the mill table and long rests between phrases. Its range ends before the pier.
+
+The [bank conversation](../src/audio/night-voices.ts) uses the synchronised motion clock and a repeatable choice per call. The two cameras can differ in mix, orientation and distance. They agree on the time, the bank and which variation to play. A frog that flees, freezes or hides falls silent. The owl has to be present, settled and out of heavy rain. These are fictional timing and sound design choices. There is no claim to a species-identification recording. No calls are queued during a rest. Calls, creek, wind and strings use the ambience slider. Feet and strokes use effects. [Regression tests](../test/countryside.test.mjs) compare two snapshot rates, two day lengths, silence, contact and shelter.

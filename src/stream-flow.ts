@@ -1,3 +1,4 @@
+import { inPool, overRace } from './lantern-water.ts'
 import { distance, type Point } from './world.ts'
 import { dawnHour, daySeconds, hoursPerDay, showerProgress, weatherAt } from './weather.ts'
 import { streamLines } from './stream-lines.ts'
@@ -228,6 +229,7 @@ export const streamsInFlood = (seconds: number) => channelState(seconds).closed.
 
 // How far inside the edge of a stream too deep and fast to wade a point stands, in metres; 0 outside.
 function intoFlood(point: Point, seconds: number) {
+  if (inPool(point) || overRace(point)) return 0
   const { halfWidths, closed } = channelState(seconds)
   let into = 0
   streamLines.forEach((line, k) => {

@@ -1,3 +1,4 @@
+import { waterAt } from './lantern-water'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
 import { Constants } from '@babylonjs/core/Engines/constants'
@@ -16,7 +17,7 @@ import { binocularEyeHeightM, binocularMagnification } from './spotting'
 import { distance, localPoint } from './world'
 import { closestWatch, onFireWatchDeck } from './fire-watch'
 import { fireWatchGeometry } from './assets/geometry/fire-watch'
-import { fireWatchBaseHeight, waterLevel } from './terrain'
+import { fireWatchBaseHeight } from './terrain'
 
 export interface BinocularLook {
   // Compass heading of the view in radians, clockwise from north (+z).
@@ -50,7 +51,7 @@ export function lookDirection({ yaw, pitch }: BinocularLook) {
 // The eye point the binoculars look out from, for a crewmate standing at `feet`.
 export function binocularEye(feet: { x: number, y: number, z: number }, view: BinocularLook) {
   const ahead = lookDirection(view)
-  return { x: feet.x + ahead.x * lensForwardM, y: view.mask ? waterLevel - maskDepth : feet.y + binocularEyeHeightM + ahead.y * lensForwardM, z: feet.z + ahead.z * lensForwardM }
+  return { x: feet.x + ahead.x * lensForwardM, y: view.mask ? waterAt(feet) - maskDepth : feet.y + binocularEyeHeightM + ahead.y * lensForwardM, z: feet.z + ahead.z * lensForwardM }
 }
 
 type ColumnLook = typeof look.core | typeof look.halo

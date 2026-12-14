@@ -1,0 +1,222 @@
+import { countryside as a } from '../assets/audio/countryside.ts'
+import { lanternWater as pond } from '../assets/geometry/lantern-site.ts'
+import { roost } from '../assets/geometry/roost.ts'
+import { loft } from '../assets/geometry/boat-loft.ts'
+import { alderMarsh } from '../worlds/starter/layout/wildlife.ts'
+import { reachFlowAt } from '../stream-flow.ts'
+import { streamLines } from '../stream-lines.ts'
+import { groundHeight } from '../terrain.ts'
+import { inPool, millFloor, waterAt } from '../lantern-water.ts'
+import { smoothstep } from '../math/smoothstep.ts'
+import { distance, type Point } from '../world.ts'
+import type { Snapshot, Weather } from '../protocol.ts'
+import { batFlight } from '../simulation/twilight.ts'
+import { millShelter } from '../mill-hall.ts'
+import type { AudioEngine, Lane, Point3 } from './engine.ts'
+import type { LoopVoice } from './loop-voice.ts'
+import { countryCue, type CountrySound, type WaterBed } from './countryside-recipes.ts'
+import { half, jitter, variantRandom } from './recipe-kit.ts'
+
+const s = a.soundscape
+const reach = s.reach
+const beds: WaterBed[] = ['outside', 'shelter', 'race', 'lap']
+const { hall, deck } = pond
+const porch = { x: loft.x, z: loft.z + loft.berth.z, w: loft.wall.w, d: loft.berth.d }
+const strings = a.string
+const fullTurn = Math.PI + Math.PI
+
+// At most one nearby reach. Index by a listening radius, never by a
+// stream id: a rebake can renumber every channel.
+interface Sample extends Point { index: number }
+const audiences = new Map<string, Sample[]>()
+const cell = (x: number, z: number) => x + '/' + z
+function indexWater() {
+  if (audiences.size) return
+  for (const [index, points] of streamLines.entries()) for (const point of points) {
+    if (inPool(point)) continue
+    const key = cell(Math.floor(point.x / reach), Math.floor(point.z / reach))
+    const list = audiences.get(key) ?? []
+    list.push({ ...point, index })
+    audiences.set(key, list)
+  }
+}
+
+export function runningWater(at: Point, clock: number) {
+  indexWater()
+  let closest: Sample | undefined
+  let gap: number = reach
+  const x = Math.floor(at.x / reach), z = Math.floor(at.z / reach)
+  for (let i = x - 1; i <= x + 1; i++) for (let j = z - 1; j <= z + 1; j++) {
+    for (const p of audiences.get(cell(i, j)) ?? []) {
+      const d = distance(p, at)
+      if (d >= gap) continue
+      closest = p
+      gap = d
+    }
+  }
+  if (!closest) return
+  const { velocityMps, widthM } = reachFlowAt(closest.index, clock)
+  const flow = Math.min(1, velocityMps * s.creek + widthM * s.opening)
+  return { position: { ...closest, y: groundHeight(closest) + s.lift }, gain: smoothstep(1 - gap / reach) * (s.bridge + flow) }
+}
+
+export function roofShare(actor: Point3) {
+  const under = (box: typeof hall | typeof porch) => {
+    const edge = Math.max(Math.abs(actor.x - box.x) - box.w * half, Math.abs(actor.z - box.z) - box.d * half)
+    return smoothstep(half - edge / s.apron)
+  }
+  return Math.max(actor.y < millShelter.y ? under(hall) : 0, actor.y < loft.wall.h ? under(porch) : 0)
+}
+
+function channel(engine: AudioEngine, name: WaterBed) {
+  let lane: Lane | null = null, voice: LoopVoice | null = null
+  let quiet = 0
+  const cue = countryCue(name, 0)
+  return {
+    sound(level: number, time: number, delta: number, point?: Point3) {
+      if (level < s.quiet) {
+        if (!voice) return
+        if (!quiet) lane?.setGain(0, s.fade)
+        quiet += delta
+        if (quiet > s.stop) {
+          voice.stop(s.fade)
+          voice = null
+        }
+        return
+      }
+      quiet = 0
+      lane ??= engine.lane('ambience', Boolean(point))
+      if (!lane) return
+      if (point) lane.setPosition(point)
+      if (!voice?.alive()) {
+        voice = engine.loop(cue, lane, time % a.loops[name].length)
+        voice?.setLevel(cue.gain, s.fade)
+      }
+      lane.setGain(level, s.level)
+    },
+    dispose() {
+      voice?.stop(s.fade)
+      lane?.dispose()
+    },
+  }
+}
+
+type Emit = (name: CountrySound, at: Point3, seed: number, gain?: number, effect?: boolean) => void
+
+// The water entry comes from a transition, never from joining mid-swim.
+// Stroke sounds accumulate real distance separately for each crew member.
+function swimming(emit: Emit) {
+  interface Swimmer extends Point { metres: number, count: number, wet: boolean }
+  const swimmers = new Map<number, Swimmer>()
+  return (players: Snapshot['players']) => {
+    for (const p of players) {
+      if (!p.connected || p.seat) {
+        swimmers.delete(p.id)
+        continue
+      }
+      const last = swimmers.get(p.id)
+      const delta = last ? distance(last, p) : 0
+      const next = { x: p.x, z: p.z, metres: 0, count: last?.count ?? 0, wet: Boolean(p.swimming) }
+      swimmers.set(p.id, next)
+      if (!last || !p.swimming || delta > s.maxStride) continue
+      const at = { x: p.x, z: p.z, y: waterAt(p) + s.lift }
+      next.metres = last.metres + delta
+      if (!last.wet) emit('plunge', at, p.id, 1, true)
+      else if (next.metres > s.splash * jitter(variantRandom('swim', next.count, p.id), s.skip)) {
+        const hand = variantRandom('shoulder', next.count, p.id)
+        emit('stroke', at, ++next.count % s.variants, s.stroke * jitter(hand, s.effort), true)
+        next.metres = 0
+      }
+    }
+  }
+}
+
+function phrases(emit: Emit) {
+  const heard = new Map<string, number>()
+  function due(name: string, tick: number) {
+    const last = heard.get(name)
+    heard.set(name, tick)
+    return last !== undefined && last !== tick
+  }
+  function supper(time: number, listener: Point3, weather: Weather) {
+    if (weather.hour < strings.start || weather.hour >= strings.end || distance(listener, hall) > strings.reach) return
+    const verse = Math.floor(time / strings.gap)
+    const melody = strings.melodies[verse % strings.melodies.length]
+    const beat = Math.floor((time % strings.gap) / strings.tempo)
+    if (!due('song', verse * strings.gap + beat)) return
+    const note = melody.find(([at]) => at === beat)
+    if (!note) return
+    const pos = { x: hall.x - strings.chair, y: hall.y + s.eave, z: hall.z }
+    emit('string', pos, note[1], 1)
+  }
+  return (time: number, weather: Weather, listener: Point3, cover: number, world?: Snapshot) => {
+    supper(time, listener, weather)
+    const slot = Math.floor(time / s.step)
+    const random = variantRandom('valley', slot, 0)
+    if (due('drop', slot) && random() < weather.rain * s.random) {
+      const angle = random() * fullTurn
+      const at = { x: listener.x + Math.cos(angle) * s.spread, y: listener.y + s.eave, z: listener.z + Math.sin(angle) * s.spread }
+      emit(cover > half ? 'roof' : 'dew', at, slot % s.variants, weather.rain)
+    }
+    const chirp = Math.floor(time / s.chirp)
+    if (due('dusk', chirp) && weather.hour >= s.dusk && weather.hour < s.midnight && weather.rain < s.damp && random() < s.listen) {
+      const bank = distance(listener, pond) < distance(listener, alderMarsh.reed) ? pond : alderMarsh.reed
+      const p = { x: bank.x + s.scatter * Math.sin(chirp), z: bank === pond ? deck.z : bank.z }
+      if (distance(p, listener) < s.drop) emit('grass', { ...p, y: groundHeight(p) + s.move }, chirp % s.variants)
+    }
+    if (due('wake', slot) && distance(listener, deck) < s.drop && random() < s.wake) {
+      const along = random() * deck.d
+      const x = deck.x + (random() < half ? -1 : 1) * deck.w * half
+      emit('laplet', { x, y: pond.level, z: deck.z + along * half }, slot % s.variants)
+    }
+    if (!world || distance(roost, listener) > s.drop || !due('evening', Math.floor(time / s.wing))) return
+    const leaving = batFlight(world).find((b) => b?.behavior === 'emerging')
+    if (leaving) emit('wing', leaving, slot % s.variants, s.visitor)
+  }
+}
+
+export function countrysidePlayer(engine: AudioEngine) {
+  const lanes = new Map(beds.map((name) => [name, channel(engine, name)]))
+  const emit: Emit = (name, position, seed, gain = 1, effect) => {
+    engine.play(countryCue(name, seed), { bus: effect ? 'effects' : 'ambience', position, gain, lateness: s.late })
+  }
+  let play = phrases(emit), swim = swimming(emit)
+  let water: ReturnType<typeof runningWater>
+  let next = 0, prior = -Infinity
+  function reset() {
+    play = phrases(emit)
+    swim = swimming(emit)
+    next = 0
+    prior = -Infinity
+  }
+  return {
+    reset,
+    foot(at: Point3, surface: string, wet: boolean, seed: number, gain: number) {
+      if (surface === 'boards' && millFloor(at)) emit('board', at, seed, gain, true)
+      else if (wet && (surface === 'litter' || surface === 'grass')) emit('mud', at, seed, gain, true)
+    },
+    frame(listener: Point3, time: number, delta: number, weather: Weather, world?: Snapshot, actor = listener) {
+      if (engine.state() !== 'running') return
+      if (time < prior || time - prior > s.maxJump) reset()
+      prior = time
+      const cover = roofShare(actor)
+      const rain = weather.rain
+      next -= delta
+      if (next <= 0) {
+        next = s.step
+        water = runningWater(listener, world?.islandTime ?? time)
+      }
+      const dry = 1 - s.under * cover
+      const lap = { x: deck.x, y: pond.level, z: deck.z + deck.d * half }
+      lanes.get('race')?.sound((water?.gain ?? 0) * dry, time, delta, water?.position)
+      lanes.get('lap')?.sound(smoothstep(1 - distance(lap, listener) / s.drop) * (s.lap + s.spray * rain), time, delta, lap)
+      lanes.get('outside')?.sound(rain * dry, time, delta)
+      lanes.get('shelter')?.sound(rain * cover, time, delta)
+      if (world) swim(world.players)
+      play(time, weather, listener, cover, world)
+    },
+    dispose() {
+      for (const lane of lanes.values()) lane.dispose()
+    },
+  }
+}
