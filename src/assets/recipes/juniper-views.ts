@@ -1,7 +1,7 @@
 export const juniperViews = {
   'community-above': { label: 'Crossing to Ferry Green', kind: 'landscape', eye: { x: 34.35, z: 25.3, height: 38 }, look: { x: 39.9, z: 44.37, height: 0.11 }, fov: 1.24, hour: 15.4, weather: 'clear' },
   'school-court': { label: 'After school', kind: 'landscape', eye: { x: 22.35, z: 31.23, height: 2.26 }, look: { x: 20.15, z: 37.3, height: 1.54 }, fov: 1.13, hour: 15.65, weather: 'clear' },
-  'green-bocce': { label: 'Last roll at Ferry Green', kind: 'landscape', eye: { x: 49, z: 51.28, height: 1.39 }, look: { x: 54.45, z: 52.75, height: 0.66 }, fov: 1.07, hour: 16.25, weather: 'clear' },
+  'green-bocce': { label: 'Last roll at Ferry Green', kind: 'landscape', eye: { x: 47.15, z: 51.25, height: 1.39 }, look: { x: 52.7, z: 52.39, height: 0.66 }, fov: 1.07, hour: 16.25, weather: 'clear' },
   'brass-shoes': { label: 'By the gathering hall', kind: 'landscape', eye: { x: -480.81, z: 250.85, height: 3.36 }, look: { x: -478.94, z: 256.79, height: 0.16 }, fov: 1.19, hour: 15.3, weather: 'clear' },
   'shore-volley': { label: 'A net at Driftwood', kind: 'landscape', eye: { x: 14.18, z: -34.06, height: 1.47 }, look: { x: 18.55, z: -37.15, height: 1.11 }, fov: 1.15, hour: 14.33, weather: 'clear' },
   'new-moon': { label: 'Only the stars', kind: 'landscape', eye: { x: -435.18, z: 256.05, height: 3.5 }, look: { x: -430.5, z: 277, height: 3.65 }, fov: 1.14, hour: 20.05, islandNight: 5, weather: 'clear' },

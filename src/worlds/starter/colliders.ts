@@ -1,4 +1,4 @@
-import { netPosts, post, bench, backstops } from '../../playgrounds.ts'
+import { playgroundSolids } from '../../playgrounds.ts'
 import { millWalls } from '../../mill-hall.ts'
 import { greenFootprints } from '../../garden-sites.ts'
 import { fireStationGeometry } from '../../assets/geometry/fire-station.ts'
@@ -42,7 +42,7 @@ function solidsAt({ x, z, geometry, heading = 0, scale = 1 }: SupportedProp) {
 }
 
 export const starterSolids = [
-  ...[bench, ...backstops, post, ...netPosts, ...millWalls, ...greenFootprints].flatMap(({ x, z, w, d, h }) => solidsAt({ x, z, geometry: { supportBoxes: [[w, d, h]] } })),
+  ...[...playgroundSolids, ...millWalls, ...greenFootprints].flatMap(({ x, z, w, d, h }) => solidsAt({ x, z, geometry: { supportBoxes: [[w, d, h]] } })),
   ...juniperSolids.flatMap((s) => solidsAt({ ...s, geometry: { supportBoxes: [[s.width, s.depth, s.height]] } })),
   ...starterFeatures.flatMap((feature) => solidsAt({ ...feature, geometry: sitePropGeometry[feature.model] })),
   ...solidsAt(jobBoard),

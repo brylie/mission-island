@@ -14,7 +14,7 @@ const spawnDepthAttempts = 12
 const spawnRadiusShrink = 0.75
 const snapshotPrecision = 1000
 
-export function createCoastalSchool(seed: number, origin: Point, waterDepth: (point: Point) => number) {
+export function createCoastalSchool(seed: number, origin: Point, waterDepth: (point: Point) => number, feed?: (time: number) => Point) {
   const toWorld = (p: Point) => ({ x: origin.x + p.x, z: origin.z + p.z })
   const depth = (p: Point) => waterDepth(toWorld(p))
   const habitat: SwimHabitat = {
@@ -40,9 +40,10 @@ export function createCoastalSchool(seed: number, origin: Point, waterDepth: (po
     }
   }
   function step(threats: readonly SchoolThreat[]) {
+    if (feed) habitat.feeding = feed(school.time)
     const nearby = threats.flatMap(({ x, z, range }) => {
       const dx = x - origin.x, dz = z - origin.z
-      return Math.hypot(dx, dz) < poolRadius + range + threatBuffer ? [{ x: dx, z: dz, range }] : []
+      return feed || Math.hypot(dx, dz) < poolRadius + range + threatBuffer ? [{ x: dx, z: dz, range }] : []
     })
     advanceSchool(school, nearby, habitat)
   }

@@ -41,6 +41,7 @@ export const starterBatFlock = {
   color: '#6f677e',
 } as const
 
+export const tidalShelfView = { x: -434.3, z: 216 }
 export const kelpCove = { x: 35, z: -43 }
 export const alderMarsh = {
   outlet: { x: -428, z: 230 },
@@ -149,4 +150,37 @@ export const woodlandNotes = {
   'sight:pecker': { species: 'woodpecker', height: 0.06, radius: 0.28 },
   'sight:jay': { species: 'jay', height: 0.09, radius: 0.31 },
   'sight:owl': { species: 'tawny-owl', height: 0.16, radius: 0.56 },
+} as const
+
+// Additional placed sites from the Travelling shoals study, in metres.
+// The two older sites retain their coast-relative anchors.
+export const placedShoals: readonly { x: number, z: number, roam: boolean }[] = []
+
+// The survey tests both sides of the actual mouth, favouring a shelf
+// with room for a school to turn and nearby shallower water for cover.
+export const shoalSurvey = {
+  seed: 96520,
+  density: 0.65,
+  step: 0.01,
+  rollLimit: 99999,
+  directions: 12,
+  distances: [4, 8, 12, 16, 20],
+  probes: 8,
+  probeRadius: 2.8,
+  edge: 0.52,
+  minimum: 0.85,
+  feeding: 1.25,
+  maximum: 3.8,
+  minimumClear: 0.75,
+  spacing: 118,
+  capacity: 4,
+  placedLimit: 4,
+  shelterBonus: 0.32,
+  slopeWeight: 0.41,
+  depthWeight: 0.34,
+  returnGap: 16,
+  travel: 0.39,
+  bankProbe: 0.66,
+  ramp: 7,
+  limits: { min: -1320, max: 1000, step: 0.1 },
 } as const

@@ -225,9 +225,17 @@ Each follower sees the leader's recent path with its own short delay. Seeded, me
 
 Approach one flank, then move away. Watch which fish turn first, follow their trails, and look for the gold ring around the fish they regroup on. Make a second pass from the opposite side. Rewind to replay your recorded route; steering after a rewind replaces subsequent moves. **Copy setup link** includes the route, actor, seed, view and timeline position. **Reset** restores the default crossing. The [Driftwood field playtest](https://github.com/brylie/mission-island/issues/68) follows this Composer trial.
 
+### Travelling shoals
+
+Open **Ecology → Habitats → Travelling shoals** (`workbench.html#shelf-survey`). Try **Next shelf** twice at the default survey seed 96520. You are over the sea outside the mouth of Alder Creek. Play through the fourth second, then pause and go back. Turn **Swimmer at 4 s** off for the same fish without the encounter. The disturbance is a simulated approach at the centre, with no swimmer model. The six individual responses, local depth checks, regrouping and fish models are the ones used by the game. Turn **Camera follows fish** off to pan freely or watch the group leave a square. The grid doesn't confine them.
+
+**Survey mouths** looks at terminal stream reaches and compares the seabed at several distances and angles. Change **Survey seed** or **Wild site density** to roll different sites. **Next shelf** steps through the accepted sites in order. Density zero leaves none. The readout shows the depth, fraction of wet probes, fraction near shallower water and a combined fit. The latter is a design weight. A flat shelf with turning room and a shallow edge can score well. It is not a prediction of fish numbers. **Place at centre** lets you try a location directly. Land, a pond above sea level and water beyond the offshore boundary give no school.
+
+**Export shoal recipe** downloads JSON in game metres. The file names the project, source licence, axes, version and [placement table](../src/worlds/starter/layout/wildlife.ts). For a source change, copy the authored `recipe` into `placedShoals`, or replace the survey seed and density in `shoalSurvey`. Keep the older radial sites and check the shore in play. The preview section records the motion seed and experiment. The game has its own motion seed for each session. Export does not write into a running island. See [the field survey](design/juniper-stewardship.md) and [living habitats](design/living-habitats.md#tidal-shelves).
+
 ### Two-player Driftwood field trial
 
-Open the same Starter Island game address on both computers. Walk to Driftwood Beach in daylight. One player stands on the sand beside the middle parasol and looks out over the wet sand toward the school. The other approaches one flank through the shallows, pauses, then backs away. Have the observer point out the first fish to turn and where the group reforms before comparing what each person saw.
+Open the same Juniper Island game address on both computers. Walk to Driftwood Beach in daylight. One player stands on the sand beside the middle parasol and looks out over the wet sand toward the school. The other approaches one flank through the shallows, pauses, then backs away. Have the observer point out the first fish to turn and where the group reforms before comparing what each person saw.
 
 Repeat with one player paddling the skiff from the small fishing dock along the southern shoreline. Cross the school, carry on past it, and give the fish room to settle. Try approaching from opposite sides on foot, then refreshing one browser while the other keeps watching. Look for fish showing through the hull, disappearing against the sand, or popping above the foam as the camera moves.
 
@@ -256,6 +264,8 @@ The `vespers` and `last-ferry` shots bracket the first departure over the pool. 
 Use **Listen here** in Landscape or Woodland listening places. Rotate around the dock in the evening, then move toward one shore. The frogs and owl respond to the same simulated animals you are looking at. The preview has its own listening clock. A fixed hour lets you compare the same light while the conversation continues. Try full rain at the old mill, first outside and then with the camera below the roof. **Stop listening** silences that audition. Changing scenes disposes its local audio graph. No microphone or external recordings are involved.
 
 ### A throw from either end
+
+The court study advances the same whole 30 Hz ticks as the host. A jump on the timeline reconstructs those ticks from the throw. Feeding arbitrary frame intervals to the contact solver can turn a rim miss into a basket. Stopping an audition forgets the sounds of impacts during the silent interval.
 
 Open **Mechanics → Physics → Summer courts** (`workbench.html#summer-courts`). Choose a **Place**. Each pitch opens at the actual site. Try the community court at 54% and straight ahead. Change **Throw power** or **Aim offset** and compare the shot in slow motion. Look for **Basket**, **Bank shot** or **Ringer** in the readout. Try a nearly full roll at Ferry Green. Rewinding rebuilds one throw from the same marks. A live catch or rally needs the [two-seat playtest](playtests/juniper-family.md).
 

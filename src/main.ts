@@ -125,7 +125,7 @@ let message = ''
 let snapshot: Snapshot | undefined
 let follow = readStorage('sessionStorage', 'mission-island-follow') !== 'false'
 const keys = new Set<string>()
-let primary = false
+let primary: 'mouse' | 'keyboard' | undefined
 let rightButtonHeld = false
 let wasPointerLocked = false
 const crewKey = import.meta.env.MODE === 'playtest' ? 'mission-playtest-crew' : 'mission-island-crew'
@@ -243,7 +243,7 @@ function update(state: Snapshot) {
   const focus = reticle.update(state, player, renderer?.aimRay())
   renderer?.pinTip(reticle.tip, focus?.at)
   const ridgeHint = player && ridgeActionHint(state, player)
-  const binding = ridgeHint ?? (player?.charge ? ['', keys.has('KeyG') ? 'Release G' : 'Release left click'] : player ? actionHint(state, player, focus) : ['', ''])
+  const binding = ridgeHint ?? (player?.charge ? ['', primary === 'keyboard' ? 'Release G' : 'Release left click'] : player ? actionHint(state, player, focus) : ['', ''])
   showAction(binding, checkpointControls.waitingPrompt(state.playtest), actionFeedback)
 }
 
@@ -333,7 +333,7 @@ function disconnected() {
   chargeMeter.hidden = true
   openWardrobe.disabled = true
   keys.clear()
-  primary = false
+  primary = undefined
   rightButtonHeld = false
   light.dataset.online = 'false'
   status.textContent = 'Reconnecting'
@@ -482,7 +482,7 @@ window.addEventListener('keydown', (event) => {
   sendInput()
   if (event.code === 'KeyC') toggleCamera()
   else if (follow && live && event.key !== 'Shift') renderer?.captureMouse()
-  if (event.code === 'KeyG') startPrimary()
+  if (event.code === 'KeyG') startPrimary('keyboard')
   if (event.code === 'KeyB' && live) send({ type: 'buy-seed' })
   if (live && event.code === 'KeyE') {
     const player = snapshot?.players.find((entry) => entry.id === id)
@@ -498,12 +498,12 @@ window.addEventListener('keydown', (event) => {
   }
 })
 window.addEventListener('keyup', (event) => {
-  if (event.code === 'KeyG' && keys.has(event.code)) finishPrimary('release')
+  if (event.code === 'KeyG' && primary === 'keyboard') finishPrimary('release')
   if (keys.delete(event.code)) sendInput()
 })
 function finishPrimary(phase: 'release' | 'cancel') {
   if (!primary) return
-  primary = false
+  primary = undefined
   if (live) send({ type: 'primary', phase, aim: aimHeading() })
 }
 
@@ -529,19 +529,19 @@ function beginMouseAction(event: MouseEvent) {
     setRightButton(true)
     return
   }
-  if (event.button === 0) startPrimary()
+  if (event.button === 0) startPrimary('mouse')
 }
 function trySeat() {
   if (live) send({ type: 'seat' })
 }
-function startPrimary() {
+function startPrimary(input: 'mouse' | 'keyboard') {
   if (!live || primary) return
-  primary = true
+  primary = input
   sendInput()
   send({ type: 'primary', phase: 'start' })
 }
 function endMouseAction(event: MouseEvent) {
-  if (event.button === 0) finishPrimary('release')
+  if (event.button === 0 && primary === 'mouse') finishPrimary('release')
   if (event.button === secondaryMouseButton) setRightButton(false)
 }
 window.addEventListener('pointerdown', beginMouseAction, true)

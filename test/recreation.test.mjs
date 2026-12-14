@@ -134,3 +134,31 @@ test('no basket from the underside or on a second crossing by an already scored 
   stepPlay(game, 0.33)
   assert.equal(game.baskets, 1)
 })
+
+test('one player preparing Blue still hears the other player’s Coral finish', (t) => {
+  const h = at(t, 'bowls', pitches.bowls), { a, b } = h
+  assert.equal(playPieces[take(h, a)].tint, 'red')
+  assert.equal(playPieces[take(h, b)].tint, 'blue')
+  launch(h, a, Math.PI / 2, 31)
+  h.advance(170)
+  assert.ok(carriedPiece(b.state, b.player))
+  for (const seat of [a, b]) assert.equal(seat.messages.filter((m) => m.type === 'green-news' && m.text.startsWith('Coral closest')).length, 1)
+})
+
+test('Workbench seek and continuous shots agree with host timing near the rim', async () => {
+  const { previewCourt } = await import('../src/workbench/free-play.ts')
+  const { tickSeconds } = await import('../server/game.ts')
+  const { walkingHeight } = await import('../src/terrain.ts')
+  for (const effort of [59, 71]) {
+    const values = { pitch: 'hoops', direction: 2, effort }
+    const host = newPlayground()
+    toss(host.pieces[0], { ...pitches.hoops, id: 0, y: walkingHeight(pitches.hoops) }, Math.PI / 90, effort / 100)
+    for (let tick = 0; tick < Math.floor(6.7 / tickSeconds); tick++) stepPlay(host, tickSeconds)
+    const preview = previewCourt()
+    assert.deepEqual(preview(8, values).game, host)
+    for (const speed of [30, 60, 120]) {
+      for (let i = 0; i < speed * 8; i++) preview(i / speed, values)
+      assert.deepEqual(preview(8, values).game, host)
+    }
+  }
+})

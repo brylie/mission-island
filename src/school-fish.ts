@@ -21,19 +21,25 @@ export function createCoastalFish(meshes: MeshFactory, origin: Point, waterLevel
   // Opaque fish write depth alongside the sand and hull before the translucent ocean draws.
   const paint = meshes.paint('#fffef6')
   paint.backFaceCulling = false
-  const bodies = Array.from({ length: schoolSize }, (_, id) => {
+  const spawn = () => Array.from({ length: schoolSize }, (_, id) => {
     const body = createSchoolFish(meshes, paint)
     body.setEnabled(false)
     body.scaling.setAll(scaleMinimum + id % scaleVariants * scaleIncrement)
     body.position.y = waterLevel - schoolDepth - depthIncrement * (id % depthVariants)
     return body
   })
-  const tails = bodies.map(tailStroke)
+  let bodies: ReturnType<typeof spawn> = []
+  let tails: ReturnType<typeof tailStroke>[] = []
   let visible = false
   return (frame: WildlifeFrame, school?: CoastalSchoolFrame) => {
+    const at = school?.fish[0] ?? origin
     const near = Boolean(school) && frame.camera.y - waterLevel < cameraHeightLimit
-      && Math.hypot(frame.camera.x - origin.x, frame.camera.z - origin.z) < drawRadius
+      && Math.hypot(frame.camera.x - at.x, frame.camera.z - at.z) < drawRadius
     if (near && school) {
+      if (!bodies.length) {
+        bodies = spawn()
+        tails = bodies.map(tailStroke)
+      }
       const blend = visible && !frame.seek ? 1 - Math.exp(-poseResponse * frame.delta) : 1
       for (const [id, fish] of school.fish.entries()) {
         const body = bodies[id]

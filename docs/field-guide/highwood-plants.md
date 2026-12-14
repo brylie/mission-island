@@ -1,6 +1,6 @@
 # Highwood plants
 
-The Highwood is the planned north-west backcountry of Starter Island. It is modelled on the native pinewoods, heaths and wet woodland of a cool-temperate maritime island, much like the Scottish Highlands and islands. Every plant here is grown by the [Highwood species generator](../workbench.md#compare-highwood-tree-species). For where each one grows, see [Highwood habitats](highwood-habitats.md). Terms in *italics* are in the [glossary](glossary.md).
+The Highwood is the north-west backcountry of [Juniper Island](../design/juniper-stewardship.md). It is modelled on the native pinewoods, heaths and wet woodland of a cool-temperate maritime island, much like the Scottish Highlands and islands. Every plant here is grown by the [Highwood species generator](../workbench.md#compare-highwood-tree-species). For where each one grows, see [Highwood habitats](highwood-habitats.md). Terms in *italics* are in the [glossary](glossary.md).
 
 Each species is a table in `src/assets/geometry/tree-species.ts` or `src/assets/geometry/shrub-species.ts`, and the [Highwood species references](../highwood-species.md) open it in the Workbench beside a licensed photo. The game grows each plant at three ages (young, mature and old), sheltered or exposed to the wind, and from a seed that varies its shape.
 

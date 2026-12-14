@@ -1,6 +1,8 @@
 import { lanternWater as pond } from '../src/assets/geometry/lantern-site.ts'
 import { inPool, overRace, onLanding } from '../src/lantern-water.ts'
 import { loftFootprints } from '../src/boat-loft.ts'
+import { approachBirch, gardens, junctionRowan } from '../src/assets/geometry/seabrook-gardens.ts'
+import { playgroundSolids } from '../src/playgrounds.ts'
 import { greenFootprints } from '../src/garden-sites.ts'
 import { fireWatches } from '../src/fire-watch.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
@@ -17,6 +19,7 @@ const looseRadius = 0.65
 const marchStep = 1
 const maxSearch = 46
 const directions = 16
+const newObstacles = [...playgroundSolids, ...[approachBirch, junctionRowan].map(([x, z]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth }))]
 const oldStairLength = 9
 const oldCabReach = 2.6
 const footprints = [
@@ -33,6 +36,7 @@ const footprints = [
 function needsRoom(point: Point, radius: number, layout?: IslandSave) {
   const close = ({ x, z, w, d }: { x: number, z: number, w: number, d: number }) =>
     Math.abs(point.x - x) <= w * half + radius && Math.abs(point.z - z) <= d * half + radius
+  if (!layout?.playgrounds && newObstacles.some(close)) return true
   if (!layout?.mill && (close(pond.hall) || inPool(point) || overRace(point) || onLanding(point))) return true
   return (!layout?.loft && loftFootprints.some(close)) || (!layout?.green && footprints.some(close))
 }
@@ -44,11 +48,12 @@ function oldSteps(point: Point) {
 // Only the first restore of an earlier layout can move a parked vehicle. Translate
 // seats and the complete bed stack with it. Avoid both the new walls and parked neighbours.
 export function prepareJuniperSave(original?: IslandSave) {
-  if (!original || (original.green && original.loft && original.mill)) return original
+  if (!original || (original.green && original.loft && original.mill && original.playgrounds)) return original
   const save = structuredClone(original)
   save.green = true
   save.loft = true
   save.mill = true
+  save.playgrounds = true
   const { truck, vehicles, items } = save.world
   const crew = save.crew.map(({ player }) => player)
   const fleet = [truck, ...Object.values(vehicles ?? {})]

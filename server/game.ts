@@ -32,10 +32,11 @@ import type { PlaytestEvent } from '../src/playtest-events.ts'
 import { playtestPlaces } from '../src/playtest-places.ts'
 import { walkingHeight } from '../src/terrain.ts'
 
-const hostTicksPerSecond = 30
+import { tickSeconds } from '../src/simulation/host-clock.ts'
+
 const juniperUpdateIntervalTicks = 3
 
-export const tickSeconds = 1 / hostTicksPerSecond
+export { tickSeconds }
 const barrowBlockedCommands = new Set<CrewCommand['type']>(['primary', 'equip', 'jump', 'seat', 'buy-seed', 'take-job', 'mark'])
 
 type GameOptions = {

@@ -21,6 +21,7 @@ interface Playback {
   seek: boolean
   lighting: LightingPreset
   camera: Point & { y: number }
+  track?: (point: Point) => void
   delta: number
   light: number
   rain: number

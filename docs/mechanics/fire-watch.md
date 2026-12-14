@@ -48,7 +48,7 @@ The binoculars are a first step toward shared map pins ([#7](https://github.com/
 
 ## Wildfires
 
-The host schedules each fire. The first comes 1 to 3 island days after the starter shift finishes, so a new crew meets one early. Each later fire comes 3 to 11 days after the previous one ends. An island day lasts 8 real minutes, so a crew playing steadily meets roughly one fire per island week and a brush blaze about once a month. A fire starts only between 08:00 and 17:00, at least two hours after the last shower, while at least one crewmate is connected and awake. Otherwise the start is retried every 30 seconds.
+The host schedules each fire. The first comes 1 to 3 island days after the starter shift finishes, so a new crew meets one early. Each later fire comes 3 to 11 days after the previous one ends. With [the summer clock](summer-day.md), a crew playing steadily meets roughly one fire per island week and a brush blaze about once a month. A fire starts only between 08:00 and 17:00, at least two hours after the last shower, while at least one crewmate is connected and awake. Otherwise the start is retried every 30 calendar units, or 3 min 45 s at the new default.
 
 | Size | Hotspots | Pay | Chance |
 | --- | --- | --- | --- |

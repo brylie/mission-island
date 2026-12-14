@@ -249,7 +249,7 @@ export function countrysidePlayer(engine: AudioEngine) {
   }
   return {
     reset,
-    court,
+    court: (...args: Parameters<typeof court>) => court(...args),
     foot(at: Point3, surface: string, wet: boolean, seed: number, gain: number) {
       if (surface === 'boards' && millFloor(at)) emit('board', at, seed, gain, true)
       else if (wet && (surface === 'litter' || surface === 'grass')) emit('mud', at, seed, gain, true)

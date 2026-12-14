@@ -1,5 +1,7 @@
 # Mission Island field guide
 
+For a walk through the game landscape with its maps, scientific names and places to watch for change, open the [Juniper field and stewardship plan](../design/juniper-stewardship.md).
+
 The field guide is the real-world part of the project's [knowledge base](../README.md#learn-from-mission-island). The [craft pages](../craft/README.md) explain how the game simulates these subjects. Design decisions, mechanics and architecture have their own pages in the handbook.
 
 The field guide records what we learn about the real world while building the island: species, habitats, landforms, weather, seasons, and the practical knowledge behind island work, such as first aid. Design docs say what we are building. This guide records **why the world looks and behaves the way it does**.
@@ -16,7 +18,7 @@ Different readers use it in different ways:
 | Page | Covers |
 | --- | --- |
 | [Highwood plants](highwood-plants.md) | Trees, shrubs, groundcover and deadwood from the Highwood species generator |
-| [Highwood animals](highwood-animals.md) | A roster of twenty-one Highwood animals, with entries for the fifteen built so far: roe deer, capercaillie, red squirrel, mountain hare, red fox, pine marten, common frog, crested tit, otter, common lizard, meadow pipit, tawny owl, whinchat, pearl-bordered fritillary and bank vole |
+| [Highwood animals](highwood-animals.md) | A roster of 22 Highwood animals with accounts of the jay, great spotted woodpecker, common pipistrelle and the original fifteen studies including roe deer, capercaillie, red squirrel, mountain hare, red fox, pine marten, common frog, crested tit, otter, common lizard, meadow pipit, tawny owl, whinchat, pearl-bordered fritillary and bank vole |
 | [Highwood habitats](highwood-habitats.md) | Pinewood, edges and gaps, heath and juniper scrub, the exposed ridge, wet woodland and bracken slopes |
 | [Night sky](processes/night-sky.md) | Moon phases, the hour of a sighting and reflections at Lantern Water |
 | [Wildfire](processes/wildfire.md) | Process: how fire starts, spreads and is fought, why some land is burned on purpose, and how ground recovers |

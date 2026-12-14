@@ -19,6 +19,8 @@ export const backstops = [
   { x: grounds.hoops.x + grounds.hoops.w * half, z: grounds.hoops.z, w: guard.depth, d: grounds.hoops.d, h: guard.height },
 ]
 
+export const playgroundSolids = [bench, ...backstops, post, ...netPosts]
+
 const quarterTurn = Math.PI * half
 export const pitches = {
   hoops: { x: grounds.hoops.x, z: grounds.hoops.z - marks.line, heading: 0 },

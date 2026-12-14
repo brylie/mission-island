@@ -141,3 +141,20 @@ test('crewmates hear each court contact once, with extra body only inside the ya
   for (let i = 0; i < 50; i++) frame()
   assert.equal(a.cues.length, hits)
 })
+
+test('stopping an audition forgets contacts in the silent interval, even with a retained callback', async () => {
+  const { newPlayground } = await import('../src/recreation.ts')
+  const { courtNoise } = await import('../src/simulation/playground.ts')
+  const game = newPlayground()
+  const ball = game.pieces[0]
+  const engine = record()
+  const { court, reset } = countrysidePlayer(engine)
+  court(game, ball, 0.02)
+  reset()
+  courtNoise(ball, 'rim')
+  court(game, ball, 0.02)
+  assert.deepEqual(engine.events, [])
+  courtNoise(ball, 'rim')
+  court(game, ball, 0.02)
+  assert.equal(engine.events.length, 1)
+})

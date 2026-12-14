@@ -1,4 +1,6 @@
 // Root coordinates are shared with collision, save migration and the town planting.
+export const approachBirch = [46.03, 49.94, 5.7, 'birch'] as const
+export const junctionRowan = [58.25, 25.25, 4.9, 'rowan'] as const
 export const greenTrees = [
   [39.9, 41.3, 5.6, 'birch'],
   [41.38, 40.1, 4.8, 'rowan'],
@@ -7,7 +9,7 @@ export const greenTrees = [
   [39.9, 51.2, 6.05, 'birch'],
   [42.1, 52.9, 4.4, 'rowan'],
   [58.36, 50.1, 5.3, 'rowan'],
-  [46.2, 53.1, 5.7, 'birch'],
+  approachBirch,
   [32.15, 65.2, 5.1, 'rowan'],
   [41.8, 66, 6.5, 'birch'],
   [51.8, 67, 5.2, 'rowan'],
@@ -17,7 +19,7 @@ export const greenTrees = [
   [28.2, 26.4, 5.8, 'birch'],
   [32.1, 26.8, 5.3, 'rowan'],
   [54.8, 22.8, 5.7, 'birch'],
-  [59.7, 26.6, 4.9, 'rowan'],
+  junctionRowan,
   [45.7, 26, 4.65, 'rowan'],
   [21.37, 19.8, 5.4, 'birch'],
   [-55.3, -1.6, 5.8, 'rowan'],

@@ -42,6 +42,21 @@ const indicesPerTriangle = 3
 const percentScale = 100
 const quarterTurn = Math.PI / halves
 
+function previewGrid(scene: Scene, center: Vector3, groundSize: number, step: number) {
+  const gridY = center.y
+  const directions = Array.from({ length: Math.floor(groundSize / step) + 1 }, (_, i) => (i * step) - groundSize / halves)
+  const half = groundSize / halves
+  const lines = directions.flatMap((offset) => [
+    [new Vector3(center.x + offset, gridY, center.z - half), new Vector3(center.x + offset, gridY, center.z + half)],
+    [new Vector3(center.x - half, gridY, center.z + offset), new Vector3(center.x + half, gridY, center.z + offset)],
+  ])
+  const grid = CreateLineSystem('Preview grid', { lines }, scene)
+  grid.color = Color3.FromHexString(studioGrid.color)
+  grid.alpha = studioGrid.opacity
+  grid.isPickable = false
+  return grid
+}
+
 function stageAtmosphere(scene: Scene, lighting: ReturnType<typeof createIslandLighting>, entry: Entry, field?: FieldSite) {
   if (entry.landscape || entry.weather) scene.fogMode = Scene.FOGMODE_LINEAR
   if (!entry.landscape && entry.id !== 'biome' && !entry.weather) return
@@ -181,7 +196,6 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
         }))
       : undefined
 
-    const directions = Array.from({ length: Math.floor(groundSize / step) + 1 }, (_, i) => (i * step) - groundSize / halves)
     if (!entry.landscape && !field) {
       const floor = createIslandMaterial(scene, 'Workbench floor', entry.ground?.color ?? '#374a48')
       const ground = meshes.box(center.x, groundHeight - studioGrid.ground.drop, center.z, groundSize, studioGrid.ground.thickness, groundSize, floor, undefined, false)
@@ -189,15 +203,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
     }
     const gridY = (entry.landscape ? Math.max(waterLevel, terrainHeight(center)) : groundHeight) + studioGrid.lift
     const gridOrigin = new Vector3(center.x, gridY, center.z)
-    const half = groundSize / halves
-    const lines = directions.flatMap((offset) => [
-      [new Vector3(center.x + offset, gridY, center.z - half), new Vector3(center.x + offset, gridY, center.z + half)],
-      [new Vector3(center.x - half, gridY, center.z + offset), new Vector3(center.x + half, gridY, center.z + offset)],
-    ])
-    const grid = CreateLineSystem('Preview grid', { lines }, scene)
-    grid.color = Color3.FromHexString(studioGrid.color)
-    grid.alpha = studioGrid.opacity
-    grid.isPickable = false
+    const grid = previewGrid(scene, gridOrigin, groundSize, step)
 
     const studioCrew = entry.id === 'crew' && !field
     sunlight.position.set(center.x + studioSunlight.x, Math.max(studioSunlight.minimumHeight, size), center.z + (studioCrew ? studioCrewLighting.lightZ : studioSunlight.z))
@@ -242,6 +248,8 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
       frame(alpha, beta)
     }
 
+    const track = (point: Point) => camera.target.set(point.x, center.y, point.z)
+
     function updateLandscapeFocus(settings: Values) {
       const point = { x: Number(settings.x), z: Number(settings.z) }
       const height = Number(settings.focusHeight ?? studioCamera.landscapeFocusHeight)
@@ -274,7 +282,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
         camera.getViewMatrix()
         const position = camera.globalPosition
         const light = atmosphere?.update(time, weather, position, true, { shaftIntensity, nightIndex: Number(settings.islandNight ?? 1) - 1, fogScale: field?.saltwindSubject ? studioFieldAtmosphere.saltwindFogScale : 1 }) ?? 1
-        update?.({ time, rate, seek, lighting, camera: position, light, rain: weather.rain, delta }, settings)
+        update?.({ time, rate, seek, lighting, camera: position, track, light, rain: weather.rain, delta }, settings)
         surroundings?.update({ time, delta: rate * delta, seek, weather: { hour: entry.weather ? weather.hour : studioFieldAtmosphere.defaultHour, rain: weather.rain }, camera: position, threats: [] }, light)
         layout?.update(delta, time)
         subject.forEach(applyWireframe)

@@ -212,6 +212,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for common juniper."
+      quote: "Juniperus communis"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "Juniper has declined across the UK."
       quote: "has been declining throughout the UK in range and abundance"
       quote-match: exact (2026-11-23)
@@ -248,6 +251,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for heather."
+      quote: "Calluna vulgaris"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "Heather attracts nectar-feeding insects."
       quote: "attract all kinds of nectar-loving insects"
       quote-match: unfetchable (2026-11-23)
@@ -2137,6 +2143,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for roe deer."
+      quote: "Capreolus capreolus"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "Roe deer are red-brown in summer and duller brown in winter."
       quote: "They have bright red-brown fur in summer, fading to a duller shade of brown in winter."
       quote-match: exact (2026-12-03)
@@ -2374,6 +2383,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for red fox."
+      quote: "Vulpes vulpes"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "A fox stands about 0.4 m at the shoulder."
       quote: "stand around 40cm at the shoulder"
       quote-match: exact (2026-12-03)
@@ -2504,6 +2516,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for common frog."
+      quote: "Rana temporaria"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "Most common frogs are brown, olive green or grey."
       quote: "most are brown, olive green or grey"
       quote-match: exact (2026-12-03)
@@ -3057,6 +3072,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for tawny owl."
+      quote: "Strix aluco"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "It has a rounded head, large dark eyes and a hooked beak."
       quote: "Tawny owls have classic owl features, with a rounded head, large dark eyes and a hooked beak."
       used-in: field-guide/highwood-animals.md#tawny-owl
@@ -3590,6 +3608,9 @@
   region: United Kingdom
   note: Says the bank vole's ears are large for a vole, where the Mammal Society says they are usually hidden in the fur.
   supports:
+    - claim: "Name used in the island register for bank vole."
+      quote: "Myodes glareolus"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "It is a small chestnut-brown rodent with a cream belly and a short hairy tail."
       quote: "Bank voles are small chestnut-brown rodents with a cream-coloured underbelly and a short hairy tail."
       used-in: field-guide/highwood-animals.md#bank-vole
@@ -3781,6 +3802,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for great spotted woodpecker."
+      quote: "Dendrocopos major"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: Great spotted woodpeckers can reach prey beneath bark.
       quote: "A powerful beak allows great spotted woodpeckers to reach insects below tree bark."
       used-in: field-guide/highwood-animals.md#great-spotted-woodpecker
@@ -3794,6 +3818,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for jay."
+      quote: "Garrulus glandarius"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: A jay has a bright blue wing panel.
       quote: "Its wings are black and white with a panel of distinctive electric-blue feathers."
       used-in: field-guide/highwood-animals.md#jay
@@ -3807,6 +3834,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for common pipistrelle."
+      quote: "Pipistrellus pipistrellus"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: A common pipistrelle may emerge about twenty minutes after sunset.
       quote: "They generally emerge from their roost around 20 minutes after sunset"
       used-in: field-guide/highwood-animals.md#common-pipistrelle
@@ -3829,3 +3859,120 @@
     - claim: At new Moon, moonrise broadly coincides with sunrise.
       quote: "The new Moon rises and sets with the Sun"
       used-in: field-guide/processes/night-sky.md#the-moon
+
+- id: woodtrust-scots-pine
+  title: "Scots pine"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/scots-pine/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for scots pine."
+      quote: "Pinus sylvestris"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: woodtrust-aspen
+  title: "Aspen"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/aspen/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for aspen."
+      quote: "Populus tremula"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: woodtrust-silver-birch
+  title: "Silver birch"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/silver-birch/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for silver birch."
+      quote: "Betula pendula"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: woodtrust-rowan
+  title: "Rowan"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/rowan/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for rowan."
+      quote: "Sorbus aucuparia"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: woodtrust-grey-willow
+  title: "Grey willow"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/grey-willow/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for grey willow."
+      quote: "Salix cinerea"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: rhs-typha-latifolia
+  title: "Bulrush"
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/plants/18566/typha-latifolia/details
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for bulrush."
+      quote: "Typha latifolia"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: rhs-pteridium-aquilinum
+  title: "Bracken"
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/plants/119104/pteridium-aquilinum/details
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for bracken."
+      quote: "Pteridium aquilinum"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: rhs-alnus-glutinosa
+  title: "Common alder"
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/plants/897/alnus-glutinosa/details
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for common alder."
+      quote: "Alnus glutinosa"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: trusts-bilberry
+  title: "Bilberry"
+  publisher: The Wildlife Trusts
+  url: https://www.wildlifetrusts.org/wildlife-explorer/trees-and-shrubs/bilberry
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for bilberry."
+      quote: "Vaccinium myrtillus"
+      used-in: design/juniper-stewardship.md#field-register

@@ -4,6 +4,8 @@
 
 What happens if I step into the shoal? Can you see where the fish went? A short walk from a familiar street should give one player a question and the other a way to answer it. A useful answer changes something back home. Keep discoveries shared, cottage choices personal and the ferry optional.
 
+Read the [field and stewardship plan](juniper-stewardship.md) beside the map. Its four plates show relief, water crossings, habitat and cover between the trunks. The [measured inventory](juniper-inventory.md) gives distances along the tracks, catchments and planting counts.
+
 ![Three scales of Juniper, the southern routes and Seabrook frontage](juniper-map.svg)
 
 North is up. Ochre traces the [road designer](../workbench.md#design-roads) alignments through Highwood, slate the paved spine, cream the foot routes, roof colours the actual shells and red dots the fire stations. Labels include **planned uses** of existing lots. Run `node --experimental-strip-types scripts/juniper-map.mjs` after layout changes and review the leaders. The map uses the game coastline, route widths, buildings and sampled designer bends. Minimum ink widths of 2 px for roads and 1.7 px for paths keep the overview legible. Streams and local relief are omitted. Use the designer for grades, culverts and water, and the [site survey](../living-world-qa.md) for close views. It edits tracks and fire roads. The paved village and walks remain authored in [routes](../../src/worlds/starter/layout/routes.ts).

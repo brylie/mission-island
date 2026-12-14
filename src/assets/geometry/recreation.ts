@@ -4,7 +4,7 @@
 export const grounds = {
   hoops: { title: 'Community basketball', x: 20.25, z: 36, w: 8.86, d: 10.4, paint: '#347472', lane: '#ae5939' },
   shoes: { title: 'Mill horseshoes', x: -479.5, z: 256.8, w: 2.85, d: 8.6, paint: '#af8058' },
-  bowls: { title: 'Ferry Green bocce', x: 54.93, z: 52.56, w: 9.05, d: 2.67, paint: '#d8b883' },
+  bowls: { title: 'Ferry Green bocce', x: 52.47, z: 52.35, w: 6.46, d: 2, paint: '#c19c72' },
   beach: { title: 'Driftwood volleyball', x: 18.55, z: -37.15, w: 9.84, d: 4.7, paint: '#bd9b78' },
 } as const
 
@@ -16,8 +16,8 @@ export const summerKit = {
   swing: { hoops: [1.01, 1.13], bowls: [0.36, -0.75], shoes: [0.38, -0.58], beach: [0.61, 0.96] },
   grip: { side: 0.48, shoulder: 1.19, toe: 0.03, reach: 0.68, back: 0.02 },
   contact: { dark: 0.58, edge: 1.93, reach: 1.49, rise: 0.029 },
-  marks: { line: 1.75, roll: 4.15, lob: 3.46 },
-  rim: { height: 2.71, end: 3.92, radius: 0.294, gauge: 0.023, stand: 0.87, post: 0.147, width: 1.83, setback: 0.404, bottom: 0.17, rise: 1.12, depth: 0.086, bounce: 0.62, board: 0.68, key: 3.25, stripe: 4.58, drop: 0.43, net: 12, endRadius: 0.206, cord: 0.011 },
+  marks: { line: 1.75, roll: 2.86, lob: 3.46 },
+  rim: { height: 2.71, end: 3.92, radius: 0.312, gauge: 0.023, stand: 0.87, post: 0.147, width: 1.83, setback: 0.404, bottom: 0.17, rise: 1.12, depth: 0.086, bounce: 0.62, board: 0.68, key: 3.25, stripe: 4.58, drop: 0.43, net: 12, endRadius: 0.206, cord: 0.011 },
   peg: { stop: 2.86, line: -2.91, height: 0.44, radius: 0.022, opening: 0.103, face: 0.027, length: 0.17, thickness: 0.046, bend: 10, flat: 0.026 },
   volley: { top: 2.18, depth: 0.77, gauge: 0.029, tape: 0.054, mesh: 24, rows: 4, post: 0.092, cord: 0.012, lift: 0.33, flutter: 0.79 },
   stripe: { width: 0.065, rise: 0.016, coat: 0.007, arc: 32, shell: 0.093, pin: 0.09, segments: 14, grain: 0.07 },
@@ -92,13 +92,13 @@ export const summerKit = {
 } as const
 
 export const playPieces = [
-  { site: 'hoops', name: 'Basketball', x: 0, z: -0.66, r: 0.133, bounce: 0.76, tint: 'leather' },
+  { site: 'hoops', name: 'Basketball', x: 0, z: -0.66, r: 0.151, bounce: 0.76, tint: 'leather' },
   { site: 'beach', name: 'Volleyball', x: -2.5, z: 0, r: 0.144, bounce: 0.66, tint: 'light' },
   { site: 'shoes', name: 'Brass shoe', x: -0.44, z: -3.1, r: 0.155, bounce: 0.07, tint: 'gold' },
   { site: 'shoes', name: 'Blue shoe', x: 0.44, z: -3.1, r: 0.155, bounce: 0.07, tint: 'blue' },
-  { site: 'bowls', name: 'Pallino', x: 3.08, z: 0, r: 0.083, bounce: 0.24, tint: 'light' },
-  { site: 'bowls', name: 'Coral', x: -3.87, z: -0.64, r: 0.119, bounce: 0.22, tint: 'red' },
-  { site: 'bowls', name: 'Blue', x: -3.87, z: 0.64, r: 0.119, bounce: 0.22, tint: 'blue' },
-  { site: 'bowls', name: 'Coral', x: -3.51, z: -0.64, r: 0.119, bounce: 0.22, tint: 'red' },
-  { site: 'bowls', name: 'Blue', x: -3.51, z: 0.64, r: 0.119, bounce: 0.22, tint: 'blue' },
+  { site: 'bowls', name: 'Pallino', x: 2.06, z: 0, r: 0.083, bounce: 0.24, tint: 'light' },
+  { site: 'bowls', name: 'Coral', x: -2.57, z: -0.64, r: 0.119, bounce: 0.22, tint: 'red' },
+  { site: 'bowls', name: 'Blue', x: -2.57, z: 0.64, r: 0.119, bounce: 0.22, tint: 'blue' },
+  { site: 'bowls', name: 'Coral', x: -2.21, z: -0.64, r: 0.119, bounce: 0.22, tint: 'red' },
+  { site: 'bowls', name: 'Blue', x: -2.21, z: 0.64, r: 0.119, bounce: 0.22, tint: 'blue' },
 ] as const

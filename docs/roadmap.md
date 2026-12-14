@@ -24,7 +24,7 @@ The [Starter Island milestone](https://github.com/brylie/mission-island/mileston
 | Movement | Sprint, jump, wade, and swim. Low rocks and crates support jumps. Reach the cab roof from the bed or hood. Respawn at home if stuck. |
 | Skiff | Both seats can paddle. Buoys mark the 75 m offshore limit. A reconnect reservation follows the moving skiff. |
 | Island | Explore towns, forest, beach, northern hills, wetlands, ridge, stream, and waterfall. Discoveries persist and their labels fade with distance. The overview and simplified minimap show landmarks and biomes. |
-| Camera and weather | Mouse orbit, reticle, inversion options, close third-person and toy-scale island view. Shared eight-minute days bring rain, sunset rays, stars, and occasional meteors. Turn in at the cottages to reach dawn together. |
+| Camera and weather | Mouse orbit, reticle, inversion options, close third-person and toy-scale island view. Shared [summer days](mechanics/summer-day.md) bring rain, sunset rays, stars, and occasional meteors. Turn in at the cottages to reach dawn together. |
 | Scenery and QA | Contoured roads and footpaths, gravel and pavement, coastline surf, naturally described material settings, fire and spray particles, and model previews. The Workbench checks overlapping geometry. The Landscape Workbench uses the real scenery and saves placement drafts. |
 
 ## Captured for later

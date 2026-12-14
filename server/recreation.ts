@@ -56,9 +56,9 @@ function report(crew: readonly CrewMember[], key: Ground, text: string) {
 function measure(game: Playground) {
   const balls = game.pieces.filter((p) => playPieces[p.id].site === 'bowls')
   const target = balls.find((p) => playPieces[p.id].tint === 'light')
-  if (!target || balls.some((p) => p.owner !== undefined || !p.asleep)) return
+  if (!target || target.owner !== undefined || balls.some((p) => !p.asleep)) return
   const gap = (p: Piece) => distance(p, target)
-  const rank = balls.filter((p) => p !== target && p.thrownBy !== undefined).sort((a, b) => gap(a) - gap(b))
+  const rank = balls.filter((p) => p !== target && p.owner === undefined && p.thrownBy !== undefined).sort((a, b) => gap(a) - gap(b))
   if (!rank.length) return
   const lead = gap(rank[0])
   if (rank.some((p) => playPieces[p.id].tint !== playPieces[rank[0].id].tint && gap(p) < lead + tie)) return 'Both colours share the lead!'

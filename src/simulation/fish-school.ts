@@ -11,6 +11,7 @@ export const threatBuffer = 1.25
 
 export interface SchoolThreat extends Point { range: number }
 export interface SwimHabitat {
+  feeding?: Point
   steer(fish: Point, vx: number, vz: number): Point
   navigable(point: Point): boolean
 }
@@ -215,6 +216,34 @@ const maximumBurstSpeedMps = 2.9
 const maximumSchoolSpeedMps = 2.1
 const speedResponsePerSecond = 2
 
+function followShore(fish: Fish, neighbors: Point, vx: number, vz: number, alarm: number, habitat?: SwimHabitat) {
+  const dx = fish.x - (habitat?.feeding?.x ?? 0)
+  const dz = fish.z - (habitat?.feeding?.z ?? 0)
+  const radius = Math.hypot(dx, dz)
+  const bank = Math.max(0, radius - (poolRadius - bankBufferM)) / Math.max(1, radius)
+  const neighborWeight = alarm > 0 ? alarmNeighborWeight : cruiseNeighborWeight
+  let aimX = vx + neighbors.x * neighborWeight - dx * bank * bankResponse
+  let aimZ = vz + neighbors.z * neighborWeight - dz * bank * bankResponse
+  const shore = habitat?.steer(fish, fish.vx, fish.vz)
+  if (shore) {
+    const strength = Math.hypot(shore.x, shore.z)
+    if (strength > minimumShoreRepulsion) {
+      const nx = shore.x / strength, nz = shore.z / strength
+      const towardBank = Math.min(0, aimX * nx + aimZ * nz)
+      aimX -= towardBank * nx
+      aimZ -= towardBank * nz
+      if (towardBank < 0 && Math.hypot(aimX, aimZ) < minimumClearingSpeedMps) {
+        const side = Math.sign(fish.vx * -nz + fish.vz * nx || fish.bias || 1)
+        aimX -= nz * bankSidestepMps * side
+        aimZ += nx * bankSidestepMps * side
+      }
+    }
+    aimX += shore.x
+    aimZ += shore.z
+  }
+  return { x: aimX, z: aimZ }
+}
+
 function swim(fish: Fish, school: School, threats: readonly SchoolThreat[], habitat?: SwimHabitat): Fish {
   const away = disturbance(fish, threats)
   const warningTicks = away === undefined ? 0 : Math.min(fish.warningTicks + 1, fish.responseTicks)
@@ -243,29 +272,7 @@ function swim(fish: Fish, school: School, threats: readonly SchoolThreat[], habi
     vz = Math.sin(heading) * speed
   }
   const neighbors = neighborForce(fish, school)
-  const radius = Math.hypot(fish.x, fish.z)
-  const bank = Math.max(0, radius - (poolRadius - bankBufferM)) / Math.max(1, radius)
-  const neighborWeight = alarm > 0 ? alarmNeighborWeight : cruiseNeighborWeight
-  let aimX = vx + neighbors.x * neighborWeight - fish.x * bank * bankResponse
-  let aimZ = vz + neighbors.z * neighborWeight - fish.z * bank * bankResponse
-  const shore = habitat?.steer(fish, fish.vx, fish.vz)
-  if (shore) {
-    const strength = Math.hypot(shore.x, shore.z)
-    if (strength > minimumShoreRepulsion) {
-      const nx = shore.x / strength, nz = shore.z / strength
-      const towardBank = Math.min(0, aimX * nx + aimZ * nz)
-      aimX -= towardBank * nx
-      aimZ -= towardBank * nz
-      if (towardBank < 0 && Math.hypot(aimX, aimZ) < minimumClearingSpeedMps) {
-        const side = Math.sign(fish.vx * -nz + fish.vz * nx || fish.bias || 1)
-        aimX -= nz * bankSidestepMps * side
-        aimZ += nx * bankSidestepMps * side
-      }
-    }
-    aimX += shore.x
-    aimZ += shore.z
-  }
-  const aim = { x: aimX, z: aimZ }
+  const aim = followShore(fish, neighbors, vx, vz, alarm, habitat)
   steerClear(fish, aim, threats)
   const turn = turnToward(fish, aim.x, aim.z, alarm > 0)
   const speed = Math.hypot(fish.vx, fish.vz)
@@ -275,7 +282,7 @@ function swim(fish: Fish, school: School, threats: readonly SchoolThreat[], habi
   const x = fish.x + nextVx * schoolStep, z = fish.z + nextVz * schoolStep
   const next = { x, z }
   // A moving threat can reach the fish first. Let the fish finish its turn without entering from outside.
-  const blocked = Math.hypot(x, z) >= poolRadius || (habitat && !habitat.navigable(next)) || crossesThreatRange(fish, next, threats)
+  const blocked = (!habitat?.feeding && Math.hypot(x, z) >= poolRadius) || (habitat && !habitat.navigable(next)) || crossesThreatRange(fish, next, threats)
   const position = blocked ? fish : next
   return { ...fish, ...turn, escapeAngle, alarm, warningTicks, wander, x: position.x, z: position.z, vx: nextVx, vz: nextVz }
 }

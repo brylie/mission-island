@@ -1,3 +1,4 @@
+import { previewShelf } from './shelf-preview'
 import { previewCourt } from './free-play'
 import { landscapeSound, listeningActions } from './listen-landscape'
 import { almanacLength, moonName } from '../lantern-moon'
@@ -47,13 +48,14 @@ export const landscapeStudy: Entry = {
     const hear = landscapeSound(meshes.scene)
     const preview = previewWoodland()
     const school = previewDriftwood()
+    const offshore = previewShelf()
     const court = previewCourt()
     const world = createIslandWorld(meshes, { features: draftFeatures() })
     // Highwood's streams as a steady storm at the rain slider's share of a cloudburst.
     const showStreams = createStreamView(meshes.scene)
     let habitat = createJuniperHabitat()
     let previousSky = ''
-    return ({ time, delta, rate, camera, light, rain, seek }, settings) => {
+    return ({ time, delta, rate, camera, track, light, rain, seek }, settings) => {
       poseFloating(world.boat, time)
       world.buoys.forEach((buoy, index) => void poseFloating(buoy, time, index * buoyPhaseStride))
       const weather = { hour: Number(settings.hour), rain }
@@ -66,7 +68,12 @@ export const landscapeStudy: Entry = {
       const runoff = marketRunoffPreview(rain, Number(settings.marketRainAge ?? dryMarketRainAge))
       const wood = settings.policy ? preview(time, settings) : undefined
       const match = settings.pitch ? court(time, settings) : undefined
-      const tide = world.updateEnvironment(frame, light, true, runoff, { driftwood: school(time), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, visible, match?.game) })
+      const shelf = settings.shelf ? offshore(time, settings) : undefined
+      const tide = world.updateEnvironment(frame, light, true, runoff, { driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, visible, match?.game) })
+      if (shelf) {
+        if (settings.followFish && shelf.centre) track?.(shelf.centre)
+        return observe(shelf.label)
+      }
       if (match) return observe(match.label)
       observe(wood
         ? wood.reason

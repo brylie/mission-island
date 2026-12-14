@@ -164,7 +164,18 @@ void main() {
   float fog = smoothstep(fogStart, fogEnd, distanceToEye);
   float grazing = 1. - smoothstep(.018, .28, abs(normalize(eye - point).y));
   fog = max(fog, grazing * .55 * smoothstep(13., 150., distanceToEye));
-  gl_FragColor = vec4(mix(color, fogColor, fog), max(max(1.0 - shallow * 0.73, foam + 0.19), fog) * opacity);
+  // The seabed can be several metres down while fish and swimmers are
+  // immediately below the surface. Keep their silhouettes through the
+  // first layer of water. Fade the window out at grazing angles, in storms
+  // or well before the far edge of the submerged terrain.
+  float transmission = shallow * .73;
+#ifdef SHORE_DEPTH
+  float nearby = 1. - smoothstep(13., 28., distanceToEye);
+  float through = smoothstep(.05, .6, dot(view, normalize(slope)));
+  float window = nearby * through * smoothstep(.0, 1.35, clarity) * (1.-.35*rain);
+  transmission = mix(transmission, max(transmission, .54 + .10*through), window);
+#endif
+  gl_FragColor = vec4(mix(color, fogColor, fog), max(max(1. - transmission, foam + .19), fog) * opacity);
 }
 `
 

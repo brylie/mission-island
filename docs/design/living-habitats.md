@@ -58,7 +58,7 @@ Each animal carries a short reason for what it is doing ("hungry", "heavy rain",
 
 ## Time
 
-An island day is 480 seconds, eight minutes ([conventions](../conventions.md)). The model works on three time scales.
+An island day spans 480 calendar units. Those take eight minutes in a quick run and an hour on a new host ([conventions](../conventions.md)). The model works on three time scales.
 
 | Scale | What changes |
 | --- | --- |
@@ -79,6 +79,14 @@ The simulation is deterministic: the same seed and the same surroundings give th
 **At different scales.** The same terrain-driven ground cover supplies the near grass. A moving window keeps up to 25 eight-metre tiles at full detail. It adds at most three per frame and bends near feet. Long views and low settings reduce that work. Wildlife has its own visibility range so binoculars can still pick out a deer. Wings and legs animate from a shared action. The phase of an individual wingbeat can differ on two screens.
 
 **The host owns animal state.** Decided on 2026-12-05. In co-op, every screen must show the same animals doing the same things, so two players can point at the same owl and share the discovery. The host steps the simulation and sends each animal's place, heading and activity; each screen poses the kit model from that. This is how Juniper Hollow's hares and fox already work. The alternative, replaying each animal from a seed on every screen, only reproduces while nothing the animal senses has changed, and a walker is always changing it.
+
+## Tidal shelves
+
+**In play · 14 December 2026.** Driftwood and two older coastal sites keep a reliable encounter. All use the same [individual school simulation](../../src/simulation/fish-school.ts) as the trial. A second source of life is the [shelf survey](../../src/simulation/feeding-grounds.ts). At each terminal reach, the survey tests 60 probes. Eight surrounding depths measure turning room, shelter and the strongest downward slope. A separate random draw orders suitable mouths. At most four win, separated by at least 118 m. A designer can also reserve up to four additional fixed sites. [Try both in the Workbench](../workbench.md#travelling-shoals).
+
+A moving school can cross a survey boundary as it follows a changing feeding centre. Ahead of it the survey chooses one course of up to 16 m with water beneath it, favouring the contour. The steering pulls gently back towards this centre. Each fish still has its own speed, neighbours, turn, alarm and route around a bank. A paddled or occupied skiff is one disturbance. Two people in the water are two. The journal earns a behaviour line only while the host actually reports a regroup. The grid is a measuring aid.
+
+**What persists.** The host keeps current positions through a rejoin. A restarted host retains discovery notes and regenerates sites from the same world data. It starts new fish motion. Driftwood keeps running. The others sleep with no connected player inside 115 m of their origin. A camera draws a school inside 75 m of its first fish. The extra space allows for travel and the follow camera. A school has six bodies created on first approach. The foraging route does not model tides, plankton growth or migration. The separate isolated trial can replay a drawn skiff route. The game uses its actual skiff and players. Saltwind retains its earlier fish presentation.
 
 ## Scope and order of work
 
@@ -104,6 +112,8 @@ Later steps, in a likely order:
 
 - **Should a hunt end in a catch?** Decided on 2026-12-05: yes. The owl can catch a vole: the vole is gone, with no blood and no animation of the kill, and the owl sits for a while. That is honest about how a wood works, and it is what makes vole numbers respond to the owl. Juniper Hollow counts escapes and close encounters and never shows a catch. The sandbox keeps a setting that turns every strike into a near miss, to compare.
 - **Do the tawny owl and the pearl-bordered fritillary belong on a small island?** Still open; see [open questions](../open-questions.md).
+
+On both banks of Lantern Water a frog can wander within its refuge. Compare every position with the local water height. A dry centre can still let the next hop put the head below the surface. The two upper refuges sit far enough up the bank to keep even the outer edges dry.
 
 At the ford, each frog uses a much smaller pocket. The animal kit stops at the wet lip and folds the legs. It can retreat again if a second walker approaches from the other side. The nearest threat is measured from the frog the family sees. Projecting the drawing back onto the bank after the simulation had left it once caused leaps in place and missed approaches.
 

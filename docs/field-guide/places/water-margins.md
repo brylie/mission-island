@@ -1,8 +1,10 @@
 # The two water gardens
 
+**Sourced · 14 December 2026.** Plant shapes and habitats guide the shore models.
+
 ## The edge of a reedbed
 
-**Recognise it.** From a bridge, a reedbed can look like a thin, feathery border. Come closer. Common reed sends up many shoots from stems running underground. A different plant, great reedmace or cattail, has broad, flat leaves and a brown cylinder with a slimmer spike above it.
+**Recognise it.** From a bridge, a reedbed can look like a thin, feathery border. Come closer. Common reed sends up many shoots from stems running underground. A different plant, great reedmace or cattail, has broad, flat leaves and a brown cylinder.
 
 **Where it lives.** Look for reedmace at a freshwater margin. Reeds can fill broad, low, wet areas or run along a ditch. Patches of drier ground, open pools and dense growth make different places for animals to live.
 

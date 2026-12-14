@@ -121,3 +121,33 @@ test('Alder reeds follow the forest catchment down to the sea after a terrain ba
   assert.ok(distance(reach.points.at(-1), alderMarsh.outlet) <= 4)
   assert.ok(reach.outletAreaM2 > 100_000)
 })
+
+test('a court post, backstop and net poles leave room for an old loaded truck, its driver and a learner', async () => {
+  const { post, netPosts, backstops } = await import('../src/playgrounds.ts')
+  for (const old of [true, false]) {
+    const legacy = createGame().snapshotForSave()
+    delete legacy.playgrounds
+    if (old) {
+      delete legacy.green
+      delete legacy.loft
+      delete legacy.mill
+    }
+    const { x, z } = old ? post : backstops[1]
+    Object.assign(legacy.world.truck, { x, z, heading: 0 })
+    legacy.world.vehicles = { pickup: { x: netPosts[0].x, z: netPosts[0].z, heading: 0 } }
+    const driver = player(0, { x, z }, { seat: 'driver' })
+    const learner = player(1, netPosts[0], { seat: 'driver', vehicle: 'pickup' })
+    legacy.crew = [driver, learner].map((p) => ({ token: tokens[p.id], player: p, reserved: true }))
+    Object.assign(legacy.world.items[0], { x, z, y: 1.6, onBed: true })
+    Object.assign(legacy.world.items[1], { x, z, y: 1.6 + crateSize })
+    const saved = prepareJuniperSave(legacy)
+    const { truck, vehicles, items } = saved.world
+    assert.ok(saved.playgrounds && canOccupyGround(truck, 3.3, 0))
+    assert.ok(canOccupyGround(vehicles.pickup, 2.8, 0))
+    assert.ok(distance(truck, { x, z }) > 3.3 && distance(vehicles.pickup, netPosts[0]) > 2.8)
+    for (const body of [saved.crew[0].player, items[0], items[1]]) assert.equal(distance(body, truck), 0)
+    assert.equal(distance(saved.crew[1].player, vehicles.pickup), 0)
+    assert.equal(legacy.world.truck.x, x)
+    assert.equal(prepareJuniperSave(saved), saved)
+  }
+})

@@ -1,3 +1,4 @@
+import { shelfStudy } from './shelf-study'
 import { recreationStudy } from './recreation-study'
 import { audioStudy } from './audio-study'
 import { islandSoundStudy } from './island-sound-study'
@@ -41,6 +42,7 @@ export const entries: Entry[] = [
   compactTractorStudy,
   biomeEntry,
   habitatSandboxEntry,
+  shelfStudy,
   schoolStudy,
   ...natureEntries,
   ...coastalModelStudies,

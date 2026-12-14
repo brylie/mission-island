@@ -1,11 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { roadFormation } from '../src/roads.ts'
 import { greenRoad, distanceToRoads, distanceToRoute, walkways, footpaths } from '../src/routes.ts'
 import { bench, backstops, pitches } from '../src/playgrounds.ts'
 import { grounds } from '../src/assets/geometry/recreation.ts'
 import { roadSurface } from '../src/assets/geometry/route-profiles.ts'
 import { groundHeight, waterDepth } from '../src/terrain.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
+import { greenTrees } from '../src/assets/geometry/seabrook-gardens.ts'
 import { coastalCanopy } from '../src/green-planting.ts'
 import { distance } from '../src/world.ts'
 import { beachUmbrellas } from '../src/worlds/starter/sites.ts'
@@ -13,12 +15,14 @@ import { canOccupyGround } from '../src/simulation/movement.ts'
 
 test('both whole courts, backstops, seating and run-ups clear the loop and the walks', () => {
   const trees = coastalCanopy()
+  for (const [x, z] of greenTrees) assert.ok(roadFormation({ x, z }) > 0.3)
   for (const b of [grounds.hoops, grounds.bowls, bench, ...backstops, grounds.shoes, grounds.beach]) {
     const halfW = b.w / 2 + 0.1, halfD = b.d / 2 + 0.1
-    let clearance = Infinity, path = Infinity, slope = 0
+    let formation = Infinity, clearance = Infinity, path = Infinity, slope = 0
     for (let i = 0; i <= 80; i++) {
       for (let j = 0; j <= 80; j++) {
         const p = { x: b.x + halfW * (i / 40 - 1), z: b.z + halfD * (j / 40 - 1) }
+        formation = Math.min(formation, roadFormation(p))
         clearance = Math.min(clearance, distanceToRoads(p) - (roadSurface.width + roadSurface.shoulderWidth) / 2)
         const paths = [...walkways, ...footpaths]
         // The school shortcut is intended to touch the south baseline.
@@ -34,6 +38,7 @@ test('both whole courts, backstops, seating and run-ups clear the loop and the w
     assert.ok(trees.every((p) => distanceToEdge(p) > 0.65))
     assert.ok(beachUmbrellas.every((p) => distanceToEdge(p) > p.geometry.canopy.baseDiameter / 2))
     assert.ok(clearance > (b === grounds.bowls ? 0.25 : 3.6))
+    assert.ok(formation > 0.1, JSON.stringify({ b, formation }))
     assert.ok(path > 0)
     if (b !== grounds.beach && b !== grounds.shoes) assert.equal(slope, 0)
   }

@@ -223,6 +223,10 @@ The local course through Lantern Water widens into a swimmable basin. The height
 
 [The mill](../src/assets/old-mill.ts) has open doors, cut window reveals, transparent panes outside the shadow batch and a warm local light limited to the room meshes. The [threshold shader](../src/assets/effects/mill-light.ts) projects the sash, crossbars and approximate crew silhouettes onto a ground-following patch. This is a soft, local approximation. It does not bounce light or trace the full room. At close range the High sun map covers 64 m and tracks the camera in light-space texels. Low has no sun shadow map.
 
+The coastal shader opens a short, angle-dependent view below the surface for nearby swimmers and fish. The seabed alone is a poor measure of visibility for an animal a handspan below the surface. The effect fades with rain, distance, foam and a low eye angle. There is no separate underwater render pass.
+
+The northern rock silhouette keeps every third jointed stone as the camera recedes. Both views use the same vertices, with skirts extending below the downhill side. Replacing the stones with spheres at distance left gaps under the ridge.
+
 The pond samples one static 192 × 192 RGBA relief map made from the graded ground, planted canopy and crossing footprint. Its short reflected ray omits people and moving props. Low uses five samples in place of ten. Both modes use a shared sky direction and colour, with water normals varying in space and time. Streams keep a current following their route and the coast keeps its separate depth, foam, tide and immersion logic. There is no second scene render. The moon's phase follows the [shared calendar](mechanics/summer-day.md#the-loft-almanac).
 
 ### Hearing the valley
@@ -236,6 +240,10 @@ The [bank conversation](../src/audio/night-voices.ts) uses the synchronised moti
 ### A shared court
 
 The [recreation host](../server/recreation.ts) owns the set. A press binds the throw to the piece, and the same interaction resolver checks that nobody else holds it. The host steps [contacts](../src/simulation/playground.ts) in slices of at most 6 ms. Sleeping pieces cost no integration. Charge, flight, rebounds, measured results and possession belong to the live island. A visitor can reconnect in the middle of a rally. A new play session starts at the racks. The live state falls out of the snapshot once both players have been away for 20 seconds. The Workbench simulates one bounded throw locally.
+
+Check each whole pitch against [roadFormation](../src/roads.ts), including the buffer around its rails. Subtracting a lane width from the nearest centreline missed a slice of the rounded junction on Ferry Green. Keep the throwing sightline clear for the camera behind the player.
+
+The optional `playgrounds` layout flag covers the net poles, basketball post, bench, backstops and transplanted birch and rowan. On the first load from before this layout, [prepareJuniperSave](../server/juniper-save.ts) checks their solid footprints and relocates overlapping vehicles together with their riders and loads. It leaves the original save untouched and records the new layout on the next save.
 
 The [spatial mix](../src/audio/countryside-player.ts) reads the last contact on each object. It skips that contact on first sight, then uses a sequence number to avoid hearing an impact twice. Very fast collisions can coalesce. A short pressure drop and higher ringing mode give a basketball its body. The net has two pulses and a scatter of short cord sounds. Allow for the follow camera behind the player when balancing close contacts. Beyond 16.5 m the extra lift has tapered to zero. At 21 m the court falls silent. [Listening tests](../test/countryside.test.mjs) cover level, direction source, repeated contacts and stopping a roll.
 

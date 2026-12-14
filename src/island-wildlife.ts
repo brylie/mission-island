@@ -6,8 +6,8 @@ import { createGullFlock, createThermalGulls } from './gull-flock'
 import { starterGullPerches } from './gull-sites'
 import { createCoastalFish } from './school-fish'
 import { createSandpipers } from './sandpipers'
-import { driftwoodShallows, offshoreSites, type DriftwoodFrame } from './simulation/driftwood-school'
-import { starterBatFlock, starterUnderstorySites, starterWildflowerMeadows } from './worlds/starter/layout/wildlife'
+import { driftwoodShallows, offshoreSites, surveyedSchools, type DriftwoodFrame } from './simulation/driftwood-school'
+import { shoalSurvey, starterBatFlock, starterUnderstorySites, starterWildflowerMeadows } from './worlds/starter/layout/wildlife'
 import { onBeachTowel } from './worlds/starter/sites'
 import { liftSites } from './worlds/starter/lift'
 import type { Point } from './world'
@@ -110,7 +110,8 @@ export function createUnderstory(meshes: MeshFactory) {
 
 export function createStarterWildlife(meshes: MeshFactory) {
   const driftwood = createCoastalFish(meshes, driftwoodShallows, waterLevel)
-  const schools = offshoreSites.map((point) => createCoastalFish(meshes, point, waterLevel))
+  const slots = offshoreSites.length - surveyedSchools.length + shoalSurvey.capacity
+  const schools = Array.from({ length: slots }, (_, i) => createCoastalFish(meshes, offshoreSites[i] ?? driftwoodShallows, waterLevel))
   const { center, range, count, color, treeHeightRatio, fallbackRoost, treeSearch } = starterBatFlock
   const tree = islandTrees().find(({ variant, x, z }) =>
     variant % islandTreeGeometry.canopy.broadleafEvery === 0 && x > treeSearch.westX && x < treeSearch.eastX && z > treeSearch.southZ)
