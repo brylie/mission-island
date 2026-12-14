@@ -223,10 +223,11 @@
     </dialog>
 
     <dialog id="journal-dialog" class="options-dialog journal-dialog" aria-labelledby="journal-title">
+      <form method="dialog"><button type="submit" autofocus>Close</button></form>
       <h2 id="journal-title">Field journal</h2>
       <p id="journal-tally" role="status"></p>
       <div class="journal-pages" role="group" aria-label="Journal pages">
-        <button type="button" data-page="fish" aria-pressed="true">Fish <span></span></button>
+        <button type="button" data-page="fish" aria-pressed="true">Catches <span></span></button>
         <button type="button" data-page="places" aria-pressed="false">Places <span></span></button>
         <button type="button" data-page="nature" aria-pressed="false">Nature <span></span></button>
         <button type="button" data-page="outing" aria-pressed="false">Mara’s outing <span></span></button>
@@ -234,7 +235,6 @@
       <ul id="journal-clues" aria-label="Clues from Mara" hidden></ul>
       <ul id="journal-list"></ul>
       <p id="journal-help">The journal notes a fish when you land it and a place when you walk there. Aim at an animal, a plant or a landmark and press E to record it. Both of you share one journal.</p>
-      <form method="dialog"><button type="submit" autofocus>Close</button></form>
     </dialog>
 
     <dialog id="job-board-dialog" class="options-dialog job-board-dialog" aria-labelledby="board-title">

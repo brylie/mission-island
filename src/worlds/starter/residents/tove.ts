@@ -51,7 +51,7 @@ export const tove: ResidentDefinition = {
   conversation: {
     lines({ kept }) {
       if (kept.includes('tove-chorus')) return ['“Your frog page is the most borrowed book in Seabrook.”', '“Go back in rain. Does the valley sound different?”']
-      if (kept.includes('tove-return')) return ['“I drew your fish all turning back together. The schoolroom has the picture now.”', '“My oldest field book ends with a sound, somewhere past the fire road.”']
+      if (kept.includes('tove-return')) return ['“The children drew a forest under the sea. They put your little silver fish between the fronds.”', '“My oldest field book ends with a sound, somewhere past the fire road.”']
       if (kept.includes('tove-silver')) return ['“So that silver patch was a whole school! I’ve put your sketch in the library.”', '“Borrow our snorkel mask. Press V when swimming off the middle umbrella.”']
       return ['“I’m Tove. We lend books here. Some pages are still blank.”', '“Take the path opposite the hall past the farm to the beach. The middle umbrella is my favourite lookout.”']
     },
@@ -60,9 +60,8 @@ export const tove: ResidentDefinition = {
     fieldStudy('tove-silver', 'The silver page', '“What keeps changing shape off Driftwood? Bring me a journal note and you can borrow our mask.”', {
       'sight:school': 'Look into the water from Driftwood’s middle umbrella. Aim at the silver fish and press E. V raises binoculars.',
     }, notebookFee),
-    fieldStudy('tove-return', 'When the silver scatters', '“Where do the fish shelter? What happens after a splash?”', {
+    fieldStudy('tove-return', 'A forest underwater', '“What grows beneath the shoal? I promised the school a picture.”', {
       'sight:kelp': 'Swim off the middle umbrella. Press V for the mask and E near the waving kelp.',
-      'sight:school/regrouping': 'Wade into the fish, then back away. Press E as they regroup. A friend can watch from the sand. Try again if you miss.',
     }, surveyFee),
     fieldStudy('tove-chorus', 'The missing sound', '“My grandfather wrote ‘the valley sings when I stand still’. What did he hear?”', {
       'sight:reed': 'Follow Highwood’s fire road to the west track. Near the ford, look downstream for brown spires. Walk close and press E.',

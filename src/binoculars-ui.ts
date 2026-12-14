@@ -36,6 +36,7 @@ const millisecondsPerSecond = 1000
 const longestFrameSeconds = 0.1
 // The rangefinder updates its readout ten times a second, like a scanning laser rangefinder.
 const readoutIntervalMs = 100
+const missedNote = 'No new note here'
 const statusDurationMs = 2400
 // The view tilts no further than this above or below the horizon.
 const pitchLimit = 1.555
@@ -119,20 +120,21 @@ function bindMouse(playfield: HTMLElement, look: () => LookSettings, { view, mar
   })
 }
 
-function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, crewmate: () => { state: Snapshot, player: Snapshot['players'][number] } | undefined, setTarget: (target?: { x: number, z: number }) => void) {
+function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTMLElement, crewmate: () => { state: Snapshot, player: Snapshot['players'][number] } | undefined, setTarget: (target?: { x: number, z: number }) => void) {
   return (feet: { x: number, y: number, z: number }, current: BinocularLook) => {
     const eye = binocularEye(feet, current)
     const ahead = lookDirection(current)
     const person = crewmate()
     const hit = current.mask ? undefined : rangeFind(eye, ahead)
-    const notes = person ? interactions(person.state, person.player).filter(({ action }) => action === 'record') : []
+    const notes = person ? interactions(person.state, person.player).filter(({ action }) => action === 'record' || action === 'inspect-field') : []
     const note = current.mask ? notes[0] : aimedInteraction(notes, { origin: eye, direction: ahead, reach: (hit?.metres ?? rangefinderReachM) + 1 })
+    if (note && status.textContent === missedNote) status.textContent = ''
     setTarget(hit && { x: hit.x, z: hit.z })
     // The compass reads the bearing of the ranged point, or of the line of sight when nothing is in range.
     const degrees = bearingDegrees(feet, hit ?? { x: feet.x + ahead.x, z: feet.z + ahead.z })
     // Written only when it changes; the readout is not a live region, so a screen reader reads it on request.
     const summary = current.mask ? 'Mask · V to surface' : rangeReadout(hit?.metres, degrees)
-    const text = note ? `E · ${note.name} · ${summary}` : summary
+    const text = note ? `E Record · ${note.name} · ${summary}` : summary
     if (readout.textContent !== text) readout.textContent = text
     overlay.dataset.ranged = String(Boolean(hit || note))
     return note
@@ -188,7 +190,7 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
     delete document.body.dataset.binoculars
   }
 
-  const range = bindRange(overlay, readout, crewmate, (point) => {
+  const range = bindRange(overlay, readout, status, crewmate, (point) => {
     target = point
   })
 
@@ -276,7 +278,7 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
       const person = crewmate()
       const note = person && range(feet ?? person.player, view)
       if (note) send({ type: 'interact', choice: interactionChoice(note) })
-      else say('No new note here')
+      else say(missedNote)
     }
     else if (event.code === 'KeyX' && !view.mask) clearMark()
   }, true)

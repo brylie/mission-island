@@ -4,6 +4,22 @@
 
 What happens if I step into the shoal? Can you see where the fish went? A short walk from a familiar street should give one player a question and the other a way to answer it. A useful answer changes something back home. Keep discoveries shared, cottage choices personal and the ferry optional.
 
+## Two promises to a crew
+
+**Depth of Play** is the immediate priority. What happened today that we’ll be telling each other about tomorrow? Who noticed something that changed the other person’s plan? A child can lead on a hunch. A parent can do the fiddly bit or the reverse. Either can leave, come back and find the other’s contribution still there. Give the pair reasons to stay within earshot and a way to make progress alone.
+
+**Living Island** means one continuously inhabited place from the cottage steps to the seabed and the backcountry. Wander out without a job, see who else uses a place and notice what has changed since last summer evening. Let the ground, light, water, sound and the way each creature moves tell a consistent story.
+
+| Stage | Depth of Play | Living Island |
+| --- | --- | --- |
+| Playable on this branch | Lead a shore outing for Tove, borrow the mask, raise the Weather Boat together, earn a kitten’s trust, change a garden room, deliver post or help restore the ferry. | Look for a feeding shoal off Alder, listen to the woodland at Westfell, find the bats at dusk or compare the same swim from the dock under different moons. |
+| In progress | A welcome at home, a neighbour remembering how the crew helped, introductions across jobs and lasting reasons to take a vehicle out after the ferry. | Richer forest layers and recovery across catchments, connected anatomy and weight in motion for wildlife and people, more personal homes and a varied horizon. |
+| Later | More routes through careers, family-authored adventures and optional travel beyond Juniper. | Longer seasonal changes and additional species where a habitat supports them. |
+
+**Family checks.** Start without a guide. Find something to try together near home. Trade who leads part way through, spend an evening away and return the next day. Name one person or place you want to revisit. Try another outing with no mission at all. The [family route](../playtests/juniper-family.md) includes more specific checks. Neither collecting every species nor winning a game on the Green is a condition for going further. Juniper must stand on its own.
+
+**Production checks.** Compare near, moving, binocular and landscape views. Check grazing, turns, flight and planted feet over a sequence, including slopes. Carry the same test to a pair of distinguishable walkers carrying things, turning to one another and moving between land and water. Keep the models, habitats, recipes and clocks shared with Workbench. A saved study should survive a camera move and a reload.
+
 Read the [field and stewardship plan](juniper-stewardship.md) beside the map. Its four plates show relief, water crossings, habitat and cover between the trunks. The [measured inventory](juniper-inventory.md) gives distances along the tracks, catchments and planting counts.
 
 ![Three scales of Juniper, the southern routes and Seabrook frontage](juniper-map.svg)
@@ -43,7 +59,7 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 | Plot centre and shell | Use and route | What to keep clear |
 | --- | --- | --- |
 | 20.25,36 · 8.86 × 10.4 | Community basketball. Take the short cut north from school, or walk west from the crossing to the spectator bench. | Low end and east rails keep most loose balls away from the street. Open baseline for arrivals. |
-| 54.93,52.56 · 9.05 × 2.67 | Bocce between the workshop and north leg of the loop. | Keep seats, planting and delivery points outside both ends of the lane. |
+| 52.47,52.35 · 6.46 × 2 | Bocce between the workshop and north leg of the loop. | Keep seats, planting and delivery points outside both ends of the lane. |
 | 25,18 · 4 × 4 | Schoolhouse. Share the hall library for nature lessons and rotating field notes. | Fire Supplies at 21,22 and pickup at 20,14.5 |
 | 35,22 · 6 × 5 | Village hall, library and post. Tove walks from the tea room upstairs flat via x 50, z 15.76 to x 35 then north to the hatch, clear of the lamp at (34,17.45). Leave an address for after-hours parcels. | Door at x 35, station at 32.5,18, bench shifted to 41,17.65 to open the cut |
 | 43,22 · 6 × 5 | Ines’s coral house. Follow her across to market. | Her porch and square corner |

@@ -30,7 +30,7 @@ import { bindLanInvite } from './lan-invite'
 import { bindPlaytestCopy } from './playtest-link'
 import { createIslandConnection } from './island-connection'
 import { starterNoticeFeedback } from './starter-notice-feedback'
-import { isNight } from './weather'
+import { clockTime, isNight } from './weather'
 import { createClothingCounter, createWardrobe } from './wardrobe-ui'
 import { showCrewRoster } from './crew-roster-ui'
 import { bindBinoculars } from './binoculars-ui'
@@ -41,8 +41,6 @@ const tokenHexRadix = 16
 const tokenHexDigitsPerByte = 2
 const residentNewsDurationMs = 4200
 const percentScale = 100
-const minutesPerHour = 60
-const clockDigits = 2
 const hudRainThreshold = 0.3
 const dawnNoticeMinHourJump = 2
 const dawnNoticeDurationMs = 2400
@@ -210,8 +208,7 @@ function update(state: Snapshot) {
   snapshot = state
   checkpointControls.update(state.playtest)
   const hours = Math.floor(state.weather.hour)
-  const minutes = Math.floor((state.weather.hour - hours) * minutesPerHour)
-  clock.textContent = `${String(hours).padStart(clockDigits, '0')}:${String(minutes).padStart(clockDigits, '0')} · ${state.weather.rain > hudRainThreshold ? 'Rain' : isNight(hours) ? 'Night' : 'Daylight'}`
+  clock.textContent = `${clockTime(state.weather.hour)} · ${state.weather.rain > hudRainThreshold ? 'Rain' : isNight(hours) ? 'Night' : 'Daylight'}`
   if (previousHour !== undefined && isNight(previousHour) && !isNight(hours) && Math.abs(previousHour - hours) > dawnNoticeMinHourJump) {
     actionFeedback = { key: '', label: 'Morning on the island', until: performance.now() + dawnNoticeDurationMs }
   }

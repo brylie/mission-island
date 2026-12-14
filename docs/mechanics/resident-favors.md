@@ -1,10 +1,12 @@
 # Residents and favors
 
-Four residents live on Starter Island. Each one has a home, a walk to work, working hours, a conversation with varied small talk, and at least one favor. Both players see the same routines on the shared island clock. Trust is shared by the crew and kept separately for each resident.
+**Player guide · Playable on Juniper · Last tended 2026-12-14**
+
+Six residents live on Juniper Island. Each one has a home, a walk to work, working hours, a conversation with varied small talk, and at least one favor. Both players see the same routines on the shared island clock. Trust is shared by the crew and kept separately for each resident.
 
 | Resident | Home | Work | Hours | Favor | Pays |
 | --- | --- | --- | --- | --- | --- |
-| **Tove**, librarian | Teal tea room | Village hall | 07:00–18:00 with travel time | A silver shoal, the kelp and regrouping, then the frog and reeds | 3, 6, 6 coins, a shared mask after the first visit and +1 Trust per favor |
+| **Tove**, librarian | Teal tea room | Village hall | 07:00–18:00 with travel time | A silver shoal, the kelp garden, then the frog and reeds | 3, 6, 6 coins, a shared mask after the first visit and +1 Trust per favor |
 | **Kit**, boatbuilder | Cottage Row | Ferry Green | 08:00–17:00 with travel time | Deliver a crate to the brass square | 6 coins, a sail above the stall and +1 Trust |
 | **Mara**, fisher | Porch of the teal-roofed house by the depot trail | Small fishing dock | 06:00–18:00 | **Carrots for Mara’s supper:** give 2 carrots | +5 coins, Mara trust +1 |
 | **Wren**, neighbor | Lilac-roofed cottage east of the Blue cottage | Mending bench by the ferry approach | 07:00–17:00 | Mend the [gate hinge](neighbor-repairs.md), supply the [ferry approach edging](repair-materials.md), and bring one carrot for lunch. Then [plane the swollen gate](#reporting-back-and-broken-promises), bring two fish for pie and bring two carrots for soup. | +5 coins per favor (+3 for lunch) and Wren Trust +1 when kept |

@@ -29,7 +29,7 @@ Open the local address in two browser profiles. The clock waits for both. With o
 
 1. Try **E** on the pavement under the clock. Ask Tove about her missing page. Let the other player decide where to look.
 2. Walk south past the farm to the beach. Try standing in the shallows in line with the middle umbrella. Watch for silver and try **E**. **V** raises or lowers binoculars. Under **O → Playtest events**, **Go to** can skip a walk during a review.
-3. Return with the note. On a second trip let one person swim with the borrowed mask (**V**, then **E**) and the other watch the surface. Alone, try swimming into the shoal, backing up to standing depth and waiting a moment. When fish start coming together, press **E**. The behaviour comes and goes. Try again if you miss it.
+3. Return with the note. On a second trip let one person swim with the borrowed mask (**V**, then **E**) and the other watch the surface. Alone, try swimming into the shoal, backing up to standing depth and waiting a moment. Watch the fish find one another. Only the kelp note matters for the second trip.
 4. Either person can turn in the notes. Walk north between the hall and the tea room to Ferry Green. Buy something at the samples and visit your cottage's back garden. Who chooses the tune?
 5. Look for an envelope to the right of Tove's door. Can you hand off the post without meeting? For a longer outing follow the fire road to the west track. Listen downstream of the ford. **O → Respawn at home** is the quick route back.
 
@@ -41,7 +41,7 @@ Who leads at each stop? Was there an unplanned discovery or a stretch without an
 
 These are development checks. A family has yet to review the route.
 
-Two independent Chromium contexts reached Tove from opposite sides, one accepted and the other recorded the shoal, mask view and regrouping. The crew bank reached nine coins after the two hand-ins. The first run exposed an unintended extinguisher pickup beside the librarian. After changing proximity selection, both could talk on the first press. Walking left took and returned the extinguisher. Walking right picked up the weather book. A separate run spent nine coins at Kit's stall, returned to Blue's garden and triggered the piano. Test shortcuts skipped longer walks.
+In the earlier behaviour-note build, two independent Chromium contexts reached Tove from opposite sides, one accepted and the other recorded the shoal, mask view and regrouping. The crew bank reached nine coins after the two hand-ins. The first run exposed an unintended extinguisher pickup beside the librarian. After changing proximity selection, both could talk on the first press. Walking left took and returned the extinguisher. Walking right picked up the weather book. A separate run spent nine coins at Kit's stall, returned to Blue's garden and triggered the piano. Test shortcuts skipped longer walks.
 
 A sample of 60 browser frames per stop on this machine with two pages open at 1250 × 810 and Chromium Metal gave 48.47 fps at Alder ford and 26.66 in overview from there, 46.49 at Ferry Green and 55.22 behind the mask. High was selected for the observer at the ford. The other page used Automatic. These short measurements show the relative cost of overview and are not minimum frame rates. Follow view and binoculars both reached the sky at the top of a mouse sweep, without showing the body or ground.
 
@@ -51,7 +51,7 @@ For a lighting comparison, use **High** and **Low** under **Options**. On High, 
 
 ### A longer, quieter outing
 
-In playtest, use the Westfell glade shortcut to start on the edge of a clearing. In the regular game, explore on foot beyond the west track. Stay still and scan just above the grass through **V**. On a fresh morning the shortcut faces roughly 310°. Look for ears moving through the stems. Try **E** on a behaviour. Ask the other player to approach while the observer watches. Can they work out where the animal went by looking at the ground? At dusk look up as well.
+In playtest, use the Westfell glade shortcut to start on the edge of a clearing. In the regular game, explore on foot beyond the west track. Stay still and scan just above the grass through **V**. On a fresh morning the shortcut faces roughly 310°. Look for ears moving through the stems. Press **E** for a first sighting. Ask the other player to approach while the observer watches. Can they work out where the animal went by looking at the ground? At dusk look up as well.
 
 Two Chromium pages on High at 1250 × 810 saw the same grazing deer through **V**, recorded one observation with **E** and saw it run when the second player advanced. The observer averaged 60.13 fps across 60 browser frames. A test instrument read the aim angles for steering. The actual controls were keyboard and mouse. A separate simulation followed the deer beyond 105 m, while a pose check sampled 150 locations per clip on Westfell slopes. Planted feet landed within 4 mm of the sampled terrain and the feeding muzzle stayed about 3–9 cm above the grass bed. These tests cover a sample of the terrain, not every possible pose or light.
 

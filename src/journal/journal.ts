@@ -1,7 +1,10 @@
+import { lanternWater } from '../assets/geometry/lantern-site.ts'
+import { alderMarsh, listeningPlaces } from '../worlds/starter/layout/wildlife.ts'
+import { waterDepth } from '../terrain.ts'
 import { farm } from '../farm.ts'
 import { shellglassPoint, splitstone } from '../routes.ts'
 import { northernRegions } from '../scenery.ts'
-import { daySeconds, isNight, weatherAt } from '../weather.ts'
+import { clockTime, daySeconds, isNight, weatherAt } from '../weather.ts'
 import { beach, distance, ferryTerminal, forest, harbor, harborDock, lookout, town, type Point } from '../world.ts'
 import { journalCatalog, type JournalPage } from './catalog.ts'
 
@@ -49,15 +52,39 @@ export function journalTally(journal: Journal) {
     places: { recorded: 0, total: 0 },
     nature: { recorded: 0, total: 0 },
   }
-  for (const { id, page } of journalCatalog) {
+  for (const { id, page, parent } of journalCatalog) {
+    if (parent) continue
     pages[page].total++
     if (journal.entries[id]) pages[page].recorded++
   }
   const all = Object.values(pages)
-  return { pages, recorded: all.reduce((sum, page) => sum + page.recorded, 0), total: journalCatalog.length }
+  return { pages, recorded: all.reduce((sum, page) => sum + page.recorded, 0), total: all.reduce((sum, page) => sum + page.total, 0) }
 }
 
+const westfellRange = 62
+const alderRange = 12
+const poolRange = 24
+const estuaryRange = 22
+const lowerCreekRange = 35
+const highwoodStart = 180
+const westernRange = -640
+const farNorth = 580
+const regions = new Map([
+  ['highwood', 'Highwood'],
+  ['west-wood', 'Western Highwood'],
+  ['north-wood', 'Northern Highwood'],
+  ['west-sea', 'West coast'],
+  ['north-sea', 'North coast'],
+  ['south-sea', 'South coast'],
+  ['east-sea', 'East coast'],
+  ['juniper-island', 'Juniper Island'],
+])
 const namedPlaces: readonly { key: string, name: string, point: Point, range: number }[] = [
+  { key: 'alder-mouth', name: 'Alder Marsh', point: alderMarsh.outlet, range: alderRange },
+  { key: 'alder-shelf', name: 'Alder tidal shelf', point: alderMarsh.shelf, range: estuaryRange },
+  { key: 'lantern', name: 'Lantern Water', point: lanternWater, range: poolRange },
+  { key: 'westfell', name: 'Westfell', point: listeningPlaces[0], range: westfellRange },
+  { key: 'alder-creek', name: 'Alder Creek', point: listeningPlaces[1], range: lowerCreekRange },
   // A region's signpost can stand just past its scatter of trees and stones, so its name reaches a little further.
   ...northernRegions.map(({ id, name, at, spread }) => ({ key: id, name, point: at, range: spread + northernRegionDiscoveryMarginM })),
   { key: 'shellglass', name: 'Shellglass Tide Pool', point: shellglassPoint, range: smallSiteDiscoveryRangeM },
@@ -86,8 +113,26 @@ export function placeNear(point: Point) {
   return best
 }
 
+// Fall back to the wider landscape for a travelling animal beyond the named places.
+export function fieldPlace(point: Point) {
+  const name = placeNear(point)
+  if (name) return name
+  if (waterDepth(point) > 0) {
+    if (point.z > farNorth) return 'north-sea'
+    if (point.x < westernRange) return 'west-sea'
+    return point.z < highwoodStart ? 'south-sea' : 'east-sea'
+  }
+  if (point.z > farNorth) return 'north-wood'
+  if (point.x < westernRange) return 'west-wood'
+  return point.z > highwoodStart ? 'highwood' : 'juniper-island'
+}
+
+export function sightingDetail({ t, at }: JournalNote) {
+  return [placeName(at), `Day ${Math.floor(t / daySeconds) + 1}`, clockTime(weatherAt(t).hour)].filter(Boolean).join(' · ')
+}
+
 export function placeName(key: string | undefined) {
-  return namedPlaces.find((place) => place.key === key)?.name
+  return namedPlaces.find((place) => place.key === key)?.name ?? (key ? regions.get(key) : undefined)
 }
 
 // The pencil note under a recorded entry, for example "Day 3 · afternoon · rain".

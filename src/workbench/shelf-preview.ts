@@ -23,6 +23,9 @@ export function nextShelf(v: Values) {
   if (next) Object.assign(v, { x: next.x, z: next.z, shelf: 'survey' })
 }
 
+const sitesLabel = (count: number) => count + (count === 1 ? ' wild site' : ' wild sites')
+const surveyHint = (count: number) => count ? 'Try Next shelf' : 'Increase density or change seed'
+
 export function previewShelf() {
   let key = '', reason = '', tick = 0
   let school: ReturnType<typeof createCoastalSchool> | undefined
@@ -38,8 +41,8 @@ export function previewShelf() {
       const site = sites.find((place) => distance(place, probe) < s.limits.step)
       const water = site ?? weighShelf(probe)
       const accepted = natural ? Boolean(site) : accessibleShelf(water)
-      const mode = natural ? sites.length + ' wild sites' : 'Authored'
-      const description = accepted ? (values.roam ? 'Travelling' : 'Resident') : natural ? 'Try Next shelf' : 'Needs open water'
+      const mode = natural ? sitesLabel(sites.length) : 'Authored'
+      const description = accepted ? (values.roam ? 'Travelling' : 'Resident') : natural ? surveyHint(sites.length) : 'Needs open water'
       reason = mode + ' · ' + description + ' · depth ' + water.depth.toFixed(decimals) + ' m · turning room ' + share(water.shelf)
         + ' · shelter ' + share(water.shelter) + ' · fit ' + share(water.score)
       school = accepted ? createCoastalSchool(Number(values.motionSeed), water, waterDepth, values.roam ? feedingRun(water) : undefined) : undefined

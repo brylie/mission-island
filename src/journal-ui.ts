@@ -1,5 +1,5 @@
 import { journalCatalog, journalEntry, type JournalEntry, type JournalPage } from './journal/catalog'
-import { journalTally, noteConditions, placeName, type Journal } from './journal/journal'
+import { journalTally, sightingDetail, noteConditions, placeName, type Journal } from './journal/journal'
 import { fieldLeads, isOutingId, outingCount, outingIds, outingSubjects, rainLead } from './journal/outing'
 import type { Player, Snapshot } from './protocol'
 import { starterDiscoveries } from './scenery'
@@ -21,7 +21,7 @@ function row(state: Snapshot, entry: JournalEntry, outing: boolean) {
   const recorded = outing ? Boolean(note) : Boolean(record)
   const subject = outing && isOutingId(entry.id) ? outingSubjects[entry.id] : undefined
   const item = document.createElement('li')
-  item.className = entry.parent && !outing ? 'journal-row journal-behavior' : 'journal-row'
+  item.className = 'journal-row'
   item.toggleAttribute('data-recorded', recorded)
   const box = document.createElement('span')
   box.className = 'journal-box'
@@ -36,10 +36,11 @@ function row(state: Snapshot, entry: JournalEntry, outing: boolean) {
   if (recorded) {
     const detail = document.createElement('small')
     const phase = outing && entry.id === 'place:shellglass' && note ? shellglassTideAt(note.t).phase : undefined
-    detail.textContent = note
-      ? [noteConditions(note), placeName(note.at), phase, crewName(state, note.by)]
-          .filter(Boolean).join(' · ')
-      : 'Earlier discovery'
+    detail.textContent = !outing && entry.page === 'nature' && note
+      ? sightingDetail(note)
+      : note
+        ? [noteConditions(note), placeName(note.at), phase, crewName(state, note.by)].filter(Boolean).join(' · ')
+        : 'Earlier discovery'
     text.append(detail)
     if (subject) {
       const description = document.createElement('small')
@@ -93,7 +94,14 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
     const entries = outing
       ? outingIds.map((id) => journalEntry(id)!)
       : journalCatalog.filter((entry) =>
-          entry.page === page && (!entry.parent || state.journal.entries[entry.parent] || state.journal.entries[entry.id]))
+          entry.page === page && !entry.parent)
+    if (page === 'nature') {
+      const time = (entry: JournalEntry) => {
+        const record = state.journal.entries[entry.id]
+        return record?.first?.t ?? record?.outing?.t ?? -1
+      }
+      entries.sort((a, b) => time(b) - time(a))
+    }
     list.replaceChildren(...entries.map((entry) => row(state, entry, outing)))
   }
 
@@ -101,6 +109,7 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
     if (dialog.open || !canOpen()) return
     pause()
     dialog.showModal()
+    dialog.scrollTop = 0
     render()
   }
 
@@ -138,8 +147,9 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
       }
       const added = before && Object.keys(state.journal.entries).find((id) => !before.entries[id])
       const entry = added ? journalEntry(added) : undefined
-      if (!added || !entry) return undefined
-      const subject = entry.parent ? `${journalEntry(entry.parent)?.name} · ${entry.name.toLowerCase()}` : entry.name
+      if (!added || !entry || entry.parent) return undefined
+      if (!dialog.open) page = entry.page
+      const subject = entry.name
       const by = state.journal.entries[added].first?.by
       return by === undefined || by === player.id ? `Journal · ${subject} recorded` : `${crewName(state, by)} recorded ${subject} in the journal`
     },

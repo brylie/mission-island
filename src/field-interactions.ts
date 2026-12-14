@@ -63,7 +63,7 @@ function visibleFrom(player: Player, target: Anchor, metres: number) {
   return true
 }
 
-type World = Pick<Snapshot, 'farmWork' | 'journal' | 'juniper' | 'weather'>
+type World = Pick<Snapshot, 'playtest' | 'farmWork' | 'journal' | 'juniper' | 'weather'>
 
 // An inspection can go out of reach before it is handled. Its choice still names the same subject.
 export function fieldSubject(state: Pick<World, 'juniper'>, subject: number): OutingId | undefined {
@@ -73,6 +73,8 @@ export function fieldSubject(state: Pick<World, 'juniper'>, subject: number): Ou
   if (Math.floor(slot / hareRecordSlots) >= state.juniper.hares.length) return undefined
   return slot % hareRecordSlots ? 'sight:hare/sheltering' : 'sight:hare/grazing'
 }
+
+const followingMara = (state: World) => state.journal.heardMara || state.playtest?.checkpoint === 'field-outing'
 
 export function fieldInteractions(state: World, player: Player): FieldInteraction[] {
   if (!player.grounded || player.onBed || player.truckSurface || player.seat || player.sleeping || player.swimming
@@ -90,16 +92,17 @@ export function fieldInteractions(state: World, player: Player): FieldInteractio
     const metres = distance(player, point)
     if (metres <= fixedSubjectReach) offer(subject, record, { ...point, y: groundHeight(point) + height }, metres, label, fixedSubjectAimRadius)
   }
-  if (distance(player, juniperCenter) < juniperOutingReach) {
+  if (followingMara(state) && distance(player, juniperCenter) < juniperOutingReach) {
     for (const [index, hare] of state.juniper.hares.entries()) {
       const grazing = hare.behavior === 'grazing'
       const sheltering = hare.behavior === 'sheltering' && state.weather.rain >= hareShelterRain
       if (!grazing && !sheltering) continue
+      if (state.journal.entries[grazing ? 'sight:hare/grazing' : 'sight:hare/sheltering']?.outing) continue
       const point = { x: juniperCenter.x + hare.x, z: juniperCenter.z + hare.z }
       const metres = distance(player, point)
       if (metres > hareObservationReach) continue
       // A stale grazing selection cannot turn into a sheltering record for the same hare.
-      offer(fixed.length + index * hareRecordSlots + Number(sheltering), grazing ? 'sight:hare/grazing' : 'sight:hare/sheltering', { ...point, y: groundHeight(point) + navigation.lift(hare) + hareAimHeight }, metres, grazing ? 'Record a grazing hare' : 'Record a sheltering hare', hareAimRadius)
+      offer(fixed.length + index * hareRecordSlots + Number(sheltering), grazing ? 'sight:hare/grazing' : 'sight:hare/sheltering', { ...point, y: groundHeight(point) + navigation.lift(hare) + hareAimHeight }, metres, grazing ? 'Mara · Record a grazing hare' : 'Mara · Record a sheltering hare', hareAimRadius)
     }
   }
   return options.sort((a, b) => Number(a.recorded) - Number(b.recorded) || a.metres - b.metres).map(({ interaction }) => interaction)

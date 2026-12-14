@@ -458,6 +458,8 @@ kbd {
   border-left: 5px double #d99b8c;
   font-family: "Bradley Hand", "Segoe Print", "Marker Felt", "Comic Sans MS", cursive;
 }
+.journal-dialog form { float: right; position: sticky; top: 0; }
+.journal-dialog form button { margin: 0; }
 .journal-dialog h2 { margin-bottom: 4px; }
 .journal-dialog p { margin: 0; font-size: 14px; line-height: 1.45; }
 .journal-dialog #journal-help { margin-top: 12px; color: #55524b; }
@@ -469,7 +471,6 @@ kbd {
 #journal-clues li + li { margin-top: 6px; }
 #journal-list { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
 .journal-row { display: flex; gap: 10px; align-items: flex-start; padding: 7px 2px; border-bottom: 1px solid var(--rule); }
-.journal-behavior { padding-left: 28px; }
 .journal-box { flex: none; width: 17px; height: 17px; margin-top: 2px; border: 1.5px solid #6d685d; border-radius: 2px 4px 3px 4px; transform: rotate(-2deg); font-size: 19px; line-height: 12px; text-align: center; }
 .journal-row strong { display: block; font-size: 15px; font-weight: 400; color: #55524b; }
 .journal-row[data-recorded] strong { font-weight: 700; color: var(--pencil); }

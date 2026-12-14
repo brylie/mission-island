@@ -5,7 +5,7 @@ import { outingSubjects } from './outing.ts'
 export type JournalPage = 'fish' | 'places' | 'nature'
 
 // One line of the journal. `clue` is what the page shows until the crew records it.
-// A behavior belongs to the animal named by `parent` and is listed under it.
+// Keep parent links for Mara and old saves. Only top-level entries appear in the field log.
 export interface JournalEntry {
   id: string
   page: JournalPage
@@ -41,6 +41,8 @@ export const journalSubjects = [
   { id: 'sight:jay', page: 'nature', name: 'Jay', clue: 'A blue wing in the lower branches.', behaviors: { calling: 'Calling', flying: 'Crossing a gap' } },
   { id: 'sight:owl', page: 'nature', name: 'Tawny owl', clue: 'Wait for dusk at a woodland edge.', behaviors: { gliding: 'Silent flight', peering: 'Listening for prey' } },
   { id: 'sight:bat', page: 'nature', name: 'Pipistrelle', clue: 'A dark flicker at last light, above a wooded pool.', behaviors: { emerging: 'Leaving the roost', hunting: 'Turning above the water' } },
+  { id: 'sight:fritillary', page: 'nature', name: 'Pearl-bordered fritillary', clue: 'Little orange wings in sunny woodland clearings.', behaviors: {} },
+  { id: 'sight:pine', page: 'nature', name: 'Scots pine', clue: 'Train your binoculars on a tall pine trunk in Highwood.', behaviors: {} },
 ] as const satisfies readonly (JournalEntry & { behaviors: Record<string, string> })[]
 
 export type SubjectId = typeof journalSubjects[number]['id']

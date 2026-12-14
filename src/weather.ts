@@ -1,5 +1,13 @@
 import type { Weather } from './protocol'
 
+const minutesPerHour = 60
+const clockDigits = 2
+export function clockTime(hour: number) {
+  const hours = Math.floor(hour)
+  const minutes = Math.floor((hour - hours) * minutesPerHour)
+  return `${String(hours).padStart(clockDigits, '0')}:${String(minutes).padStart(clockDigits, '0')}`
+}
+
 export const daySeconds = 480
 export const dawnHour = 6
 export const hoursPerHalfDay = 12

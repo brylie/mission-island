@@ -11,7 +11,8 @@ import { walkingHeight, waterLevel } from '../terrain.ts'
 import { motionTime, motionWeather } from '../weather.ts'
 import { distance, ferryTerminal, lookout, type Point } from '../world.ts'
 import { mirrorPoolWillow } from '../worlds/starter/sites.ts'
-import { behaviorId, journalSubjects, type SubjectId } from './catalog.ts'
+import { standingPlants } from '../highwood-standing.ts'
+import { journalSubjects, type SubjectId } from './catalog.ts'
 
 const frogRadius = 0.22
 const frogHead = 0.04
@@ -34,8 +35,8 @@ const ferryAimRadiusM = 3
 
 // The pier is a quiet spot. Offer wildlife notes only when a player
 // intentionally raises binoculars. Nothing changes the host's validation.
-export const onFootOption = (player: Point, option: { action: string }) =>
-  option.action !== 'record' || !onLanding(player)
+export const onFootOption = (player: Point, option: { action: string, subject?: number }) =>
+  option.action !== 'record' || (!onLanding(player) && (option.subject ?? 0) < pineBase)
 
 export const sightingActions = {
   record: 'explicit',
@@ -44,8 +45,8 @@ export type SightingAction = keyof typeof sightingActions
 
 const watchingDistance = 41
 type World = Pick<Snapshot, 'forest' | 'driftwood' | 'frogs' | 'juniper' | 'islandTime' | 'dayMinutes' | 'weather' | 'journal'>
-// Where one animal, plant or landmark is right now, and what it is visibly doing.
-interface Instance { at: Point & { y: number }, radius: number, range?: number, behavior?: string }
+// Where one animal, plant or landmark is right now.
+interface Instance { at: Point & { y: number }, radius: number, range?: number, choice?: number }
 
 // How far a walker can be from something and still record it. Closer than `besideRange`, no aim is needed.
 export const sightingRange = 14
@@ -55,41 +56,82 @@ const instanceSlots = 16
 const raised = (point: Point, height: number) => ({ x: point.x, y: walkingHeight(point) + height, z: point.z })
 const inHollow = (point: Point) => ({ x: juniperCenter.x + point.x, z: juniperCenter.z + point.z })
 const cloverPatches = juniperLayout.patches.filter(({ kind }) => kind === 'clover').map(inHollow)
-const gullBehavior: Partial<Record<ReturnType<typeof gullAt>['phase'], string>> = { Resting: 'resting', Settling: 'resting', Glide: 'gliding' }
+// Only offer standing pines through the glass. Resolve against the same
+// road-cleared planting as the renderer, indexed once per planting.
+const patchSize = sightingRange
+const pineAimHeight = 1.65
+const pineRadius = 0.53
+const butterflyAim = 0.16
+const butterflyRadius = 0.19
+const butterflyRange = 7
+// Reserve a disjoint wire range for stable indices into the planting.
+const pineBase = 65536
+const pineKind = journalSubjects.findIndex(({ id }) => id === 'sight:pine')
+type Pine = Point & { choice: number }
+const index = new WeakMap<readonly Point[], Map<string, Pine[]>>()
+function pinesNear(player: Point) {
+  const plants = standingPlants()
+  let patches = index.get(plants)
+  if (!patches) {
+    patches = new Map()
+    for (const [slot, p] of plants.entries()) {
+      if (p.species !== 'scots-pine' || p.age === 'young' || p.layer !== 'canopy') continue
+      const key = Math.floor(p.x / patchSize) + '/' + Math.floor(p.z / patchSize)
+      const group = patches.get(key) ?? []
+      group.push({ x: p.x, z: p.z, choice: pineBase + slot })
+      patches.set(key, group)
+    }
+    index.set(plants, patches)
+  }
+  const nearby: Pine[] = []
+  const cx = Math.floor(player.x / patchSize), cz = Math.floor(player.z / patchSize)
+  for (let x = cx - 1; x <= cx + 1; x++) {
+    for (let z = cz - 1; z <= cz + 1; z++) {
+      for (const plant of patches.get(x + '/' + z) ?? []) if (distance(player, plant) <= sightingRange) nearby.push(plant)
+    }
+  }
+  return nearby
+}
 
-function instances(state: World, subject: SubjectId): (Instance | undefined)[] {
+const woodAnimals = (state: World) => state.forest?.animals ?? []
+
+function instances(state: World, subject: SubjectId, player: Point): (Instance | undefined)[] {
   switch (subject) {
+    case 'sight:pine': return pinesNear(player).map((plant) => ({ at: raised(plant, pineAimHeight), radius: pineRadius, choice: plant.choice }))
+    case 'sight:fritillary':
+      return woodAnimals(state).filter((animal) => animal.species === 'pearl-bordered-fritillary')
+        .map(({ x, y, z }) => ({ at: { x, y: y + butterflyAim, z }, radius: butterflyRadius, range: butterflyRange }))
     case 'sight:bat':
-      return batFlight(state).map((at) => at && { at, radius: roost.aim, range: roost.range, behavior: at.behavior })
+      return batFlight(state).map((at) => at && { at, radius: roost.aim, range: roost.range })
     case 'sight:doe':
     case 'sight:pecker':
     case 'sight:jay':
     case 'sight:owl': {
       const { species, height, radius } = woodlandNotes[subject]
-      return (state.forest?.animals ?? []).filter((animal) => animal.species === species)
-        .map(({ x, y, z, activity }) => ({ at: { x, y: y + height, z }, radius, behavior: activity, range: watchingDistance }))
+      return woodAnimals(state).filter((animal) => animal.species === species)
+        .map(({ x, y, z }) => ({ at: { x, y: y + height, z }, radius, range: watchingDistance }))
     }
     case 'sight:kelp': return [{ at: { ...kelpCove, y: waterLevel }, radius: maskReach }]
     case 'sight:reed': return [{ at: raised(alderMarsh.reed, reedHeight), radius: reedRadius }]
-    case 'sight:frog': return (state.frogs ?? []).map((frog) => ({ at: raised(frog, frogHead), radius: frogRadius, behavior: frog.state }))
+    case 'sight:frog': return (state.frogs ?? []).map((frog) => ({ at: raised(frog, frogHead), radius: frogRadius }))
     case 'sight:school': {
       // Keep the target centered on the school as it selects a new leader.
       return [state.driftwood, ...state.driftwood.offshore ?? []].map((school) => {
         if (!school?.fish.length) return undefined
-        const { fish, regrouping } = school
+        const { fish } = school
         const x = fish.reduce((sum, one) => sum + one.x, 0) / fish.length
         const z = fish.reduce((sum, one) => sum + one.z, 0) / fish.length
-        return { at: { x, y: waterLevel, z }, radius: schoolAimRadiusM, behavior: regrouping ? 'regrouping' : undefined }
+        return { at: { x, y: waterLevel, z }, radius: schoolAimRadiusM }
       })
     }
     case 'sight:hare':
     case 'sight:fox':
       return state.juniper[subject === 'sight:hare' ? 'hares' : 'foxes']
-        .map((animal) => ({ at: raised(inHollow(animal), hollowAnimalAimHeightM), radius: hollowAnimalAimRadiusM, behavior: animal.behavior }))
+        .map((animal) => ({ at: raised(inHollow(animal), hollowAnimalAimHeightM), radius: hollowAnimalAimRadiusM }))
     case 'sight:gull':
       return starterGullPerches.map((perch, index) => {
-        const { x, y, z, phase } = gullAt(motionTime(state), index, perch, state.weather, motionWeather(state.dayMinutes))
-        return { at: { x, y: y + gullAimHeightM, z }, radius: gullAimRadiusM, behavior: gullBehavior[phase] }
+        const { x, y, z } = gullAt(motionTime(state), index, perch, state.weather, motionWeather(state.dayMinutes))
+        return { at: { x, y: y + gullAimHeightM, z }, radius: gullAimRadiusM }
       })
     case 'sight:willow': return [{ at: raised(mirrorPoolWillow, willowAimHeightM), radius: willowAimRadiusM }]
     case 'sight:clover': return cloverPatches.map((patch) => ({ at: raised(patch, cloverAimHeightM), radius: cloverAimRadiusM }))
@@ -98,23 +140,14 @@ function instances(state: World, subject: SubjectId): (Instance | undefined)[] {
   }
 }
 
-// The entries one instance would add: the subject on its first record, and whatever listed behavior it shows.
-function newEntries(state: World, kind: number, instance: Instance) {
-  const subject = journalSubjects[kind]
-  const ids: string[] = state.journal.entries[subject.id] ? [] : [subject.id]
-  const behaviors: Record<string, string> = subject.behaviors
-  const behavior = instance.behavior && behaviors[instance.behavior] ? behaviorId(subject.id, instance.behavior) : undefined
-  if (behavior && !state.journal.entries[behavior]) ids.push(behavior)
-  return ids
-}
-
 // What the host writes when a player records the subject an interaction names. Empty once it is out of range or already noted.
 export function sightingEntries(state: World, player: Point, choice: number) {
-  const kind = Math.floor(choice / instanceSlots)
+  const kind = choice >= pineBase ? pineKind : Math.floor(choice / instanceSlots)
   const subject = journalSubjects[kind]
-  const instance = subject && instances(state, subject.id)[choice % instanceSlots]
+  const targets = subject && instances(state, subject.id, player)
+  const instance = kind === pineKind ? targets.find((p) => p?.choice === choice) : targets?.[choice % instanceSlots]
   if (!instance || distance(player, instance.at) > (instance.range ?? sightingRange)) return { ids: [], at: undefined }
-  return { ids: newEntries(state, kind, instance), at: instance.at }
+  return { ids: state.journal.entries[subject.id] ? [] : [subject.id], at: instance.at }
 }
 
 // Offer a note for everything in range that would add a line. The reticle picks one by aiming at it.
@@ -125,24 +158,21 @@ export function hasMask(state: Pick<Snapshot, 'residents'>) {
 export function journalInteractions(state: World & Partial<Pick<Snapshot, 'residents'>>, player: Player): InteractionOption<SightingAction>[] {
   const options: InteractionOption<SightingAction>[] = []
   for (const [kind, subject] of journalSubjects.entries()) {
+    if (state.journal.entries[subject.id]) continue
     if (subject.id === 'sight:kelp') {
       if (!player.swimming || !state.residents || !hasMask({ residents: state.residents }) || distance(player, kelpCove) > maskReach) continue
     }
     else if (player.swimming) continue
-    for (const [slot, instance] of instances(state, subject.id).entries()) {
-      if (!instance || slot >= instanceSlots || distance(player, instance.at) > (instance.range ?? sightingRange)) continue
-      const ids = newEntries(state, kind, instance)
-      if (!ids.length) continue
-      const behaviors: Record<string, string> = subject.behaviors
-      const doing = instance.behavior ? behaviors[instance.behavior] : undefined
+    for (const [slot, instance] of instances(state, subject.id, player).entries()) {
+      if (!instance || (slot >= instanceSlots && !instance.choice) || distance(player, instance.at) > (instance.range ?? sightingRange)) continue
       options.push({
         action: 'record',
-        subject: kind * instanceSlots + slot,
+        subject: instance.choice ?? kind * instanceSlots + slot,
         key: 'E',
         at: instance.at,
         radius: instance.radius,
-        name: doing ? `${subject.name} · ${doing.toLowerCase()}` : subject.name,
-        label: ids[0] === subject.id ? 'Jot a note' : 'Jot a behavior note',
+        name: subject.name,
+        label: 'Jot a note',
       })
     }
   }

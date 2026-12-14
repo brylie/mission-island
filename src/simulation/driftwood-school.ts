@@ -34,6 +34,22 @@ export function createDriftwoodSchool(seed: number, preview = false, survey: Fis
     const shelf = place?.roam ? place : survey[index - anchors.length]
     return createCoastalSchool(seed + index + 1, point, waterDepth, shelf && feedingRun(shelf))
   })
+  // The host sleeps distant groups. A landscape seek must instead recover the
+  // same positions however the camera got there, even while time is paused.
+  const ticks = new Map<typeof school, number>()
+  function previewAt(target: number, camera?: Point): DriftwoodFrame {
+    function advance(group: typeof school) {
+      let tick = ticks.get(group) ?? 0
+      while (tick < target) {
+        group.step([])
+        tick++
+      }
+      ticks.set(group, tick)
+      return group.frame()
+    }
+    const groups = offshore.map((other, index) => !camera || distance(camera, sites[index]) < offshoreWakeM ? advance(other) : null)
+    return { ...advance(school), offshore: groups.some(Boolean) ? groups : undefined }
+  }
   const frame = (): DriftwoodFrame => ({ ...school.frame(), offshore: preview ? offshore.map((other) => other.frame()) : undefined })
   function step(players: readonly Player[], skiff?: Skiff, camera?: Point) {
     const threats: SchoolThreat[] = []
@@ -55,6 +71,6 @@ export function createDriftwoodSchool(seed: number, preview = false, survey: Fis
     })
     return { ...school.frame(), offshore: groups.some(Boolean) ? groups : undefined }
   }
-  return { step, frame }
+  return { step, frame, previewAt }
 }
 export type DriftwoodFrame = CoastalSchoolFrame & { offshore?: (CoastalSchoolFrame | null)[] }

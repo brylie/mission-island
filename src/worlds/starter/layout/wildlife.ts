@@ -44,6 +44,7 @@ export const starterBatFlock = {
 export const tidalShelfView = { x: -434.3, z: 216 }
 export const kelpCove = { x: 35, z: -43 }
 export const alderMarsh = {
+  shelf: { x: -434, z: 211 },
   outlet: { x: -428, z: 230 },
   reed: { x: -425.6, z: 227.3 },
   refuges: [{ x: -424, z: 227.5 }, { x: -429.7, z: 228.9 }, { x: -422.4, z: 227.4 }],

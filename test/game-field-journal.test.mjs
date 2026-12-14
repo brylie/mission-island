@@ -96,6 +96,7 @@ test('racing observations credit the crew once and survive reconnect and a disk 
 test('the Juniper lookout records distinct live hare behavior, with stale and long-range requests refused', (t) => {
   const dry = setup(t, { players: [player(0, lookout), player(1)], arrange: (save) => {
     save.islandTime = 30
+    save.world.journal.heardMara = true
   } })
   const a = dry.join(tokens[0]), b = dry.join(tokens[1])
   const grazing = 'sight:hare/grazing', sheltering = 'sight:hare/sheltering'

@@ -94,33 +94,34 @@ test('recording by reticle needs the subject in reach, and two records on one ti
   assert.equal(a.state.journal.entries['sight:willow']?.first, undefined)
   assert.equal(a.state.journal.entries['sight:gull']?.first, undefined)
 
+  const observed = b.state.islandTime
   record(b, willow)
   record(a, willow)
   h.advance()
-  assert.deepEqual(a.state.journal.entries['sight:willow']?.first, { t: 0, by: 1, at: 'pool' })
-  assert.ok(!interactions(a.state, a.player).some(({ action }) => action === 'record'))
+  assert.deepEqual(a.state.journal.entries['sight:willow']?.first, { t: observed, by: 1, at: 'pool' })
+  assert.ok(!interactions(a.state, a.player).some(({ action, subject }) => action === 'record' && subject === willow))
   record(a, willow)
   h.advance()
   assert.equal(a.state.journal.entries['sight:willow']?.first.by, 1)
 })
 
-test('a resting gull is noted with what it was doing, and a later watcher adds only the behavior', (t) => {
+test('a resting gull is noted once and another watcher keeps the earlier note', (t) => {
   const h = setup(t, { players: [player(0, pile)] })
   const a = h.join(tokens[0])
   record(a, gull)
   h.advance()
-  assert.deepEqual(Object.keys(a.state.journal.entries), ['sight:gull', 'sight:gull/resting'])
-  assert.equal(a.state.journal.entries['sight:gull/resting']?.first.at, 'dock')
+  assert.deepEqual(Object.keys(a.state.journal.entries), ['sight:gull'])
+  assert.equal(a.state.journal.entries['sight:gull']?.first.at, 'dock')
 
   const seen = setup(t, { players: [player(0, pile)], arrange: (save) => {
     save.world.journal = journalWith({ 'sight:gull': { t: 0, by: 1 } })
   } })
   const c = seen.join(tokens[0])
-  assert.ok(interactions(c.state, c.player).some(({ label }) => label === 'Jot a behavior note'))
+  assert.ok(!interactions(c.state, c.player).some(({ name }) => name?.includes('Dock gull')))
   record(c, gull)
   seen.advance()
   assert.deepEqual(c.state.journal.entries['sight:gull']?.first, { t: 0, by: 1 })
-  assert.equal(c.state.journal.entries['sight:gull/resting']?.first.by, 0)
+  assert.equal(c.state.journal.entries['sight:gull/resting'], undefined)
 })
 
 test('the journal survives a host restart and reaches a late crewmate', (t) => {
@@ -199,7 +200,11 @@ test('both PR save formats load and rewrite as the same journal version', (t) =>
     assert.deepEqual(migrated.world.ferryRepair, ferryRepair)
     assert.deepEqual(migrated.world.journal, expected)
     file.write(createGame({ save: migrated }).snapshotForSave())
-    assert.deepEqual(file.load().world.journal, expected)
+    const old = expected.entries['sight:hare/sheltering']
+    const restored = { ...expected, entries: { ...expected.entries, 'sight:hare': { first: old.first ?? old.outing } } }
+    assert.deepEqual(file.load().world.journal, restored)
+    file.write(createGame({ save: file.load() }).snapshotForSave())
+    assert.deepEqual(file.load().world.journal, restored)
   }
 })
 

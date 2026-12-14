@@ -58,7 +58,7 @@ for (const pass of ['wade', 'paddle']) {
         game.advance()
         assert.deepEqual(observer.state.journal, active.state.journal)
         assert.ok(observer.state.journal.entries['sight:school']?.first)
-        assert.equal(observer.state.journal.entries['sight:school/regrouping']?.first.by, 0)
+        assert.equal(observer.state.journal.entries['sight:school/regrouping'], undefined)
         regrouped = true
       }
       if (regrouped && school.leader >= 0 && !school.regrouping) quietAgain = true
@@ -151,3 +151,14 @@ for (const [index, origin] of offshoreSites.entries()) {
     }
   })
 }
+
+test('a paused landscape pan, advance and rewind reproduce a fresh Alder seek', () => {
+  const view = previewDriftwood()
+  const alder = offshoreSites[4]
+  view(4, offshoreSites[5])
+  for (const time of [4, 4.5, 1, 0]) {
+    const group = view(time, alder).offshore[4]
+    assert.ok(group?.fish.length)
+    assert.deepEqual(group, previewDriftwood()(time, alder).offshore[4])
+  }
+})

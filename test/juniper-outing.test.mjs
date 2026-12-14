@@ -73,6 +73,13 @@ test('the shore observer can answer the librarian for the crew, once, and both c
   assert.equal(dive.a.state.journal.entries['sight:kelp'].first.by, 1)
   assert.equal(dive.b.state.residents.tove.active, 'tove-return')
   assert.equal(dive.a.state.crewCoins, bank + 3)
+  const second = returnTo(t, dive.h.game.snapshotForSave(), library)
+  use(second.b, 'hand-over', /Tove/)
+  use(second.a, 'hand-over', /Tove/)
+  second.h.advance()
+  assert.equal(second.a.state.crewCoins, bank + 9)
+  assert.deepEqual(second.b.state.residents.tove.kept, ['tove-silver', 'tove-return'])
+  assert.equal(second.b.state.journal.entries['sight:school/regrouping'], undefined)
 })
 
 test('the new street moves an old cab, rider, loose gear and bed stack once, leaving the neighbouring crew alone', () => {
