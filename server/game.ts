@@ -166,7 +166,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
   const journal = createJournal(state, checkpoint, metrics?.gameplay)
   const equipment = createEquipment(state, physics, tickSeconds, random, journal.landed, checkpoint, metrics?.gameplay, fleet.gear)
-  const { interactions, gate, residents, farm, wildfire, marks, loft, mail, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
+  const { interactions, gate, residents, farm, wildfire, marks, loft, mail, music, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
   const aviation = createAviation(state, crew.notifyAll, checkpoint, metrics?.gameplay)
 
   function tick(): Readonly<Snapshot> {
@@ -198,8 +198,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
       walkCrew(state, member, before, connected, now, tickSeconds, { completeFire: orders.completeFire, wildfire: wildfire.spray }, journal.explore)
       farm.tick(player)
     }
-    loft.tick(tickSeconds)
-    mail.tick(tickSeconds)
+    for (const story of [loft, mail, music]) story.tick(tickSeconds)
     bells.tick()
     play.tick(tickSeconds, members)
     wildfire.tick(tickSeconds)
@@ -262,7 +261,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
 
   function dispatch(member: CrewMember, message: CrewCommand) {
     const pushing = state.farmWork.barrow?.handler === member.player.id
-    if (pushing && barrowBlockedCommands.has(message.type)) return
+    if ((pushing || state.handcart?.grips.includes(member.player.id)) && barrowBlockedCommands.has(message.type)) return
     if (aviation.hasFlight(member)) {
       if (message.type === 'respawn') aviation.interrupt(member)
       if (message.type !== 'input' && message.type !== 'appearance' && message.type !== 'crew-name') return

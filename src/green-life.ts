@@ -20,7 +20,7 @@ const peakAfterDawn = 0.325
 const cloudburstAt = cloudburstDay + peakAfterDawn
 const firstGrowth = 2
 const youngGrowth = 5
-export const phraseLength = 1.8
+const phraseLength = 1.8
 export const greenActions = {
   'green-shop': 'default',
   'choose-finish': 'explicit',
@@ -39,6 +39,7 @@ export interface Room {
 }
 
 export interface GreenLife {
+  song?: import('./goldfinch.ts').RoadSong
   penny?: import('./penny-post.ts').PennyPost
   lantern?: import('./boat-loft.ts').Lantern
   rooms: Room[]

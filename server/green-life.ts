@@ -1,3 +1,4 @@
+import { validSong } from './road-song.ts'
 import { validPenny } from './penny-post.ts'
 import { validLantern } from './boat-loft.ts'
 import { validPost } from '../src/island-post.ts'
@@ -29,7 +30,7 @@ function validRooms(value: unknown) {
 
 function validLetters(life: Record<string, unknown>, now: number) {
   const hasPrint = record(life.penny) && life.penny.print !== undefined
-  return validPenny(life.penny, now) && validPost(life.post, now, hasPrint)
+  return validSong(life.song, now) && validPenny(life.penny, now) && validPost(life.post, now, hasPrint)
 }
 
 export function validGreenLife(life: unknown, now: number) {

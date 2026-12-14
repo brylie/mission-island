@@ -1,3 +1,4 @@
+import { goldfinch as g } from './assets/geometry/goldfinch.ts'
 import { penny } from './assets/geometry/penny-post.ts'
 import { tidalShelfView } from './worlds/starter/layout/wildlife.ts'
 import { pitches } from './playgrounds.ts'
@@ -21,6 +22,7 @@ export const playtestPlaces: readonly { id: string, label: string, point: Point,
   { id: 'fire-watch-deck', label: 'Fire Watch deck', point: { x: fireFinder.x + deckStandM, z: fireFinder.z } },
   ...juniperStops,
   ...(Object.keys(pitches) as (keyof typeof pitches)[]).map((id) => ({ id, label: grounds[id].title, point: pitches[id], heading: pitches[id].heading })),
+  { id: 'culvert', label: 'First culvert · Fire Road', point: g.verge, heading: g.hollow.heading + Math.PI },
   { id: 'alder-school', label: 'Alder · tidal shelf', point: tidalShelfView, heading: Math.PI },
   { id: 'old-mill', label: 'Meeting room', point: millApproach, heading: 0 },
   { id: 'screen', label: 'Lantern Water · grate', point: penny.sight, heading: 0 },

@@ -31,7 +31,12 @@ const feedbackText: Record<FishingResult, [string, string]> = {
   'boat-moving': ['', 'Let the skiff settle before casting'],
 }
 
-export function starterNoticeFeedback(incoming: ServerMessage, localId: number, snapshot: Snapshot | undefined) {
+export function starterNoticeFeedback(incoming: ServerMessage, localId: number, snapshot: Snapshot | undefined, freeDrive = false) {
+  if (freeDrive && incoming.type === 'practice-tour' && incoming.event === 'intro') return
+  return describeNotice(incoming, localId, snapshot)
+}
+
+function describeNotice(incoming: ServerMessage, localId: number, snapshot: Snapshot | undefined) {
   const neighborly = neighborFeedback(incoming, localId, performance.now())
   switch (incoming.type) {
     case 'green-news':

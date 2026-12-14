@@ -25,7 +25,7 @@ import { createBinocularView, type BinocularLook } from './binocular-view'
 import { createDevTools } from './dev-tools'
 import { createMarkView } from './playtest-mark-view'
 import type { OverlayContext } from './debug-overlays/registry'
-import { createIslandAudio, type CrateImpactNotice } from './audio/island-audio'
+import { createIslandAudio } from './audio/island-audio'
 import type { SoundSettings } from './audio/mix'
 import { createPlaceLabels } from './place-labels'
 import type { LookSettings } from './look-options-ui'
@@ -44,7 +44,7 @@ import { createObjectiveMarker } from './objective-marker'
 import { createLearnerFleetView } from './learner-fleet-view'
 import { itemScale } from './rescue-gear'
 import { createFlashlightBeams } from './rescue-gear-view'
-import type { Player, Snapshot } from './protocol'
+import type { Player, ServerMessage, Snapshot } from './protocol'
 import { groundHeight, waterLevel } from './terrain'
 import { flatbedGroundDrive } from './vehicles/flatbed'
 import { createStarterActionEffects } from './starter-action-effects'
@@ -169,7 +169,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   let last: Snapshot | undefined
   let tip: { element: HTMLElement, at: { x: number, y: number, z: number } } | undefined
   let viewer = -1
-  let follow = false
+  let follow = false, freeDrive = false
   let time = 0, ambientTime = 0
   function updateScenery(state: Snapshot, factor: number, delta: number) {
     showFarm(state.farm)
@@ -189,7 +189,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     truck.rotation.z += (pose.roll - truck.rotation.z) * blend
     if (!snap) wheelRotation += pose.speed * delta / flatbedGroundDrive.wheels.radius
     poseFlatbed(flatbed, wheelRotation, pose.steering, pose.suspension, blend)
-    learnerFleet.update(state, state.players.find((player) => player.id === viewer), factor, delta)
+    learnerFleet.update(state, freeDrive ? undefined : state.players.find((player) => player.id === viewer), factor, delta)
   }
 
   function updateEquipment(state: Snapshot, factor: number) {
@@ -338,11 +338,12 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   resize.observe(canvas)
 
   return {
-    update(snapshot: Snapshot, id: number, trackPlayer: boolean) {
+    update(snapshot: Snapshot, id: number, trackPlayer: boolean, noTour = false) {
       actionFx.snapshot(last, snapshot)
       audio.snapshot(snapshot)
       last = snapshot
       viewer = id
+      freeDrive = noTour
       follow = trackPlayer
     },
     frameSpeaker(id: string | false) { portrait = portraitFor(id) },
@@ -357,8 +358,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     releaseMouse: islandCamera.releaseMouse,
     setLook: (settings: LookSettings) => islandCamera.setLook(settings),
     setSound: (settings: SoundSettings) => audio.setSound(settings),
-    hearImpact: (notice: CrateImpactNotice) => audio.impact(notice),
-    resetSound: () => audio.resetRun(),
+    hearNotice: (message: ServerMessage) => audio.hearNotice(message),
     dispose() {
       audio.dispose()
       review?.dispose()

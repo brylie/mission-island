@@ -1,3 +1,5 @@
+import { cartHandle, playingAt } from '../src/goldfinch.ts'
+import { goldfinch as g } from '../src/assets/geometry/goldfinch.ts'
 import { chargePower } from '../src/charged-actions.ts'
 import { canSpray } from '../src/actions.ts'
 import { extinguisherCharge } from '../src/wildfire.ts'
@@ -56,17 +58,30 @@ export function jump(member: CrewMember) {
 // no wading into it, though anyone caught in one may wade back to the nearer bank. `turnedBack` says whether the
 // flood stopped a step.
 function walkLimit(state: Snapshot, { player }: CrewMember, pushing: boolean) {
+  const grip = state.handcart?.grips.indexOf(player.id) ?? -1
+  const nearby = (distance(g.hollow, player) < g.whisper || distance(g.market, player) < g.whisper) && playingAt(state)
+  const cord = grip >= 0 && cartHandle(state.greenLife!.song!, grip)
   const flood = streamsInFlood(state.islandTime)
   let stopped = false
+  // Slide along the arc of a taut rope. Rejecting X and Z separately
+  // used to jam the walker at an angle when steering around a root.
+  function constrain(target: Point) {
+    if (!cord) return target
+    const radius = distance(cord, target)
+    if (radius <= g.tether) return target
+    const scale = Math.min(1, Math.max(g.tether, distance(cord, player)) / radius)
+    return { x: cord.x + (target.x - cord.x) * scale, z: cord.z + (target.z - cord.z) * scale }
+  }
   const wading = (pose: Point) => {
     const deep = flood && wadesIntoFlood(player, pose, state.islandTime)
     stopped ||= deep
+    if (nearby && distance(pose, nearby) < g.space && distance(pose, nearby) < distance(player, nearby)) return false
     return !deep
   }
   const { progress } = state.farmWork
   const limit: WalkLimit | undefined = pushing
     ? { pace: progress.load ? barrowWalk.loadedSpeed : barrowWalk.emptySpeed, allows: (pose) => canPushBarrow(state, player, pose) && wading(pose) }
-    : flood ? { allows: wading } : undefined
+    : cord ? { pace: g.walking, constrain, allows: wading } : flood || nearby ? { allows: wading } : undefined
   return { limit, turnedBack: () => stopped }
 }
 
@@ -86,7 +101,7 @@ export function walkCrew(
   const solids = [...gateBlockers(state), ...ferrySolids(state), ...learnerSolids(state.vehicles)]
   const { barrow } = state.farmWork
   const pushing = barrow?.handler === player.id
-  const walkingInput = pushing ? { ...input, sprint: false } : input
+  const walkingInput = pushing || state.handcart?.grips.includes(player.id) ? { ...input, sprint: false } : input
   const extraSurface = (point: Point, margin: number) =>
     Math.max(looseCargoTop(state.items, point, margin), solidTop(solids, point, margin), barrow && !pushing ? barrowTop(barrow, point, margin) : -Infinity)
   const { limit, turnedBack } = walkLimit(state, member, pushing)

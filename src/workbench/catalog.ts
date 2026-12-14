@@ -1,3 +1,4 @@
+import { organStudy } from './organ-study'
 import { bayStudy } from './bay-study'
 import { letterStudy } from './penny-study'
 import { shelfStudy } from './shelf-study'
@@ -46,6 +47,7 @@ export const entries: Entry[] = [
   habitatSandboxEntry,
   letterStudy,
   bayStudy,
+  organStudy,
   shelfStudy,
   schoolStudy,
   ...natureEntries,

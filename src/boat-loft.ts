@@ -8,7 +8,7 @@ const { x, z, line, berth, marks, davit: d } = loft
 const half = 0.5
 export const sides = [-1, 1] as const
 export const loftDeck = { ...loftFloor.ground, x, z: z + loftFloor.ground.z }
-export const loftWall = { x, z, ...loft.wall }
+const loftWall = { x, z, ...loft.wall }
 export const berths = sides.map((sign) => ({ ...berth, x: x + sign * berth.offset, z: z + berth.z }))
 export const cleats = sides.map((sign) => ({ x: x + sign * line.x, z: z + line.z }))
 export const loftFootprints = [loftWall, ...berths]

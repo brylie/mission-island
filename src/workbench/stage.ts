@@ -248,7 +248,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
       frame(alpha, beta)
     }
 
-    const track = (point: Point) => camera.target.set(point.x, center.y, point.z)
+    const track = (point: Point, ground = false) => camera.target.set(point.x, ground ? terrainHeight(point) + focusHeight : center.y, point.z)
 
     function updateLandscapeFocus(settings: Values) {
       const point = { x: Number(settings.x), z: Number(settings.z) }

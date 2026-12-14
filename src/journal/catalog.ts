@@ -47,7 +47,7 @@ export const journalSubjects = [
 
 export type SubjectId = typeof journalSubjects[number]['id']
 
-export function behaviorId(subject: string, behavior: string) {
+function behaviorId(subject: string, behavior: string) {
   return `${subject}/${behavior}`
 }
 

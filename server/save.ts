@@ -1,4 +1,5 @@
 import { validPace } from '../src/weather.ts'
+import { concertPaid } from './road-song.ts'
 import { postagePaid } from './penny-post.ts'
 import { validGreenLife } from './green-life.ts'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
@@ -206,7 +207,8 @@ function isSavedCrewMember(entry: unknown): entry is IslandSave['crew'][number] 
 // Shared repair work and island events: Wren's materials checkout, the ferry terminal and any wildfire.
 function isSavedProjects(world: Record<string, unknown>, islandTime: number) {
   const life = world.greenLife as Snapshot['greenLife']
-  return validGreenLife(life, islandTime) && postagePaid(world.residents as Snapshot['residents'], life?.penny)
+  return validGreenLife(life, islandTime) && concertPaid(world.residents as Snapshot['residents'], life?.song)
+    && postagePaid(world.residents as Snapshot['residents'], life?.penny)
     && isSavedMaterials(world, islandTime) && isFerryRepair(world.ferryRepair, islandTime) && isSavedEvents(world.events, islandTime)
 }
 

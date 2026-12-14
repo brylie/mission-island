@@ -1,6 +1,6 @@
 # Juniper Island • from your doorstep to Highwood
 
-**Type: design explanation · Status: master plan · Last tended 2026-12-14**
+**Type: design explanation · Status: master plan · Last tended 2026-12-15**
 
 What happens if I step into the shoal? Can you see where the fish went? A short walk from a familiar street should give one player a question and the other a way to answer it. A useful answer changes something back home. Keep discoveries shared, cottage choices personal and the ferry optional.
 
@@ -12,7 +12,7 @@ What happens if I step into the shoal? Can you see where the fish went? A short 
 
 | Stage | Depth of Play | Living Island |
 | --- | --- | --- |
-| Playable on this branch | Follow [Penny Post](../mechanics/ferry-green.md#penny-post) from the cottages to Alder Ford and bring a first crossing home to two old friends. Lead a shore outing for Tove, borrow the mask, raise the Weather Boat together, earn a kitten’s trust, change a garden room, deliver post, earn signatures from neighbours, fit local parts or haul freight, restore the ferry and make a [song across the bay](../mechanics/ferry-terminal.md#three-bells-home). | Look for a feeding shoal off Alder, listen to the woodland at Westfell, find the bats at dusk or compare the same swim from the dock under different moons. |
+| Playable on this branch | Follow [Penny Post](../mechanics/ferry-green.md#penny-post) from the cottages to Alder Ford and bring a first crossing home to two old friends. Take the pickup to [look for Nell](../mechanics/learner-driving.md#two-left-boots) and play together at the market the next day. Lead a shore outing for Tove, borrow the mask, raise the Weather Boat together, earn a kitten’s trust, change a garden room, deliver post, earn signatures from neighbours, fit local parts or haul freight, restore the ferry and make a [song across the bay](../mechanics/ferry-terminal.md#three-bells-home). | Look for a feeding shoal off Alder, listen to the woodland at Westfell, find the bats at dusk or compare the same swim from the dock under different moons. |
 | In progress | Introductions across jobs and lasting reasons to take a vehicle out after the ferry. | Richer forest layers and recovery across catchments, connected anatomy and weight in motion for wildlife and people, more personal homes and a varied horizon. |
 | Later | More routes through careers, family-authored adventures and optional travel beyond Juniper. | Longer seasonal changes and additional species where a habitat supports them. |
 

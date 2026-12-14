@@ -1,5 +1,7 @@
 # Juniper Island · family review
 
+**Playtest guide · Ready for family review · Last tended 2026-12-15**
+
 ## Eight minutes with no job
 
 With dependencies installed, start this separate local playtest. It keeps no campaign save.
@@ -92,3 +94,18 @@ The two **Ferry** checkpoints are independent snapshots. They can also be starte
 3. Swap or both go out. Try a different order. The player on the ramp can also swim out, with no expiry on the call. Try circling a single bell. Can you tell that you still need the other two? When you return home, walk behind the cottages into the Weather Boat loft and listen. Who remembers the first order? Did either of you see something the other missed?
 
 Two automated browser profiles in a save-free live playtest used the ramp and skiff controls. The shore player made three calls. The skiff passed Kite, Star and Sun. Both clients received the same three notes with both players credited. After the answer, 60-frame samples yielded 60.2 and 57.9 fps at 1250 × 810 in a repeat run. The tally reader kept Close focused while two incoming contributions changed the parts count, then committed five coins from the board. The other screen showed the same 22 remaining. The skiff faced back towards town after Sun, so the best view of the flags was from the ramp. Host tests separately cover playing without a caller, rejoining in a bell circle, a later tune, both paddlers, and retaining the first song. Family feedback remains open.
+
+## Two Left Boots
+
+To hear the result first, try **Two Left Boots · One handle each** (`encore`). Both players start at the market. Try **E** at the red crank, then the blue while the first part plays. Turn sound off in Options. Can you tell which part is playing by watching the little wooden birds?
+
+On an ordinary morning, meet Ines at the yellow shop across from the clock hall. She starts for the market at 07:30. Ask about her sister, then offer to help. **Crew guide → Follow the music** pins the clue on the other screen. For a shorter test, start the **Two Left Boots** checkpoint (`goldfinch`).
+
+1. Who wants to drive? Head up Fire Road in the red pickup. Let the passenger watch for the scarf and listen for a tune. At a stop, step out with **F**. Try **E** by the back of the cab on the driver’s side for a whistle. The passenger can try the other side for a throw bag. **G** sounds the whistle or charges a throw. If you miss, walk over, take the bag with **E** and try again. Or skip the gear and follow the pages.
+2. Let one person start pulling with **E**, then walk toward the boards. Can the other person tell which wheel needs help? Try walking sideways or swapping ropes. Compare the tracks. Release movement keys while the other person catches up. **E** lets go. Even after someone finds Nell, the guide still says where to find her.
+3. Return to Ines. Listen to what she remembers. Ask about her favorite tune. Spend a night at the loft, then find two cranks by the market boxes. Play the red and blue parts at the same time, or let one start ahead.
+4. Each tell a story about something the other person noticed or did. What changed? What would you like to try next time?
+
+**Automated route.** Two Chromium contexts at 1250 × 810 started a fresh 15-minute day, opened their cottage chests and walked east to the market. They heard Ines separately and drove roughly 200 m in the pickup on the road, including a turn in town. Only the driver earned 10 XP. A whistle near the scarf drew a caption and three audible notes on both screens. On a first run a throw missed. The second player picked the bag up, moved sideways, tried again and doubled the lines. On a repeat run the pair went around opposite roots. The second camera averaged 60 fps over 60 frames after the pull. The last few metres of the approach and the sideways corrections are sensitive to a walker's bearing.
+
+Both players used **Options → Respawn at home** after the pull, walked to Ines and later returned home the same way to sleep at the loft. Two conversations credited seven coins and one trust gain in all. Both heard the same names for the throw and shared pull. The following morning both pressed **E** on opposite sides of the organ. The high and low parts began on the same host tick. This checked an ordinary outward trip and the return invitation. It did not test a downhill drive or whether a family could find the way without knowing the route.

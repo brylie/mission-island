@@ -6,6 +6,8 @@ import { alderMarsh } from '../worlds/starter/layout/wildlife.ts'
 import { motionTime } from '../weather.ts'
 import { onCabin } from '../boat-loft.ts'
 import { loft } from '../assets/geometry/boat-loft.ts'
+import { songFrame } from '../goldfinch.ts'
+import { roadSong, musicSpace, whistleCue, whistleHeight, whistleLevel, whistleRange } from './road-song.ts'
 import { baySounds, harbourMix } from './bay-bells.ts'
 import { createFerryMusic, ferryCue } from './ferry-tune.ts'
 import { distance } from '../world.ts'
@@ -40,7 +42,7 @@ const { clear: clearWeatherSurfStrength, gain: rainSurfStrengthGain } = countrys
 const footfallEmitterLiftMetres = 0.1
 const localFootstepGain = 0.7
 
-export type CrateImpactNotice = Extract<ServerMessage, { type: 'crate-impact' }>
+type CrateImpactNotice = Extract<ServerMessage, { type: 'crate-impact' }>
 
 // What the renderer hands the mix each frame. Time is the smoothed island clock the visible effects use,
 // so wind and wildlife sounds stay in step with what players see.
@@ -71,7 +73,7 @@ const surfStrength = (rain: number) => clearWeatherSurfStrength + Math.min(1, Ma
 // Every footstep, crate and current surf variant, rendered in the background once audio starts,
 // so no cue in play waits on a buffer.
 function islandVariants(rain: number) {
-  const cues: Rendered[] = []
+  const cues: Rendered[] = [whistleCue()]
   for (const layer of ['low', 'high', 'leaves', 'needles'] as const) cues.push(windCue({ layer }, 1))
   for (const call of ['owl', 'kitten', 'kek', 'mew', 'flap', 'song', 'croak', 'bell', 'jay', 'bark'] as const) for (let seed = 0; seed < variants; seed++) cues.push(birdCue({ call }, seed))
   for (const layer of ['idle', 'load'] as const) cues.push(motorCue({ layer, roughness: flatbedEngineDrive.roughness }, 1))
@@ -112,6 +114,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
   const engine = createAudioEngine()
   const guarded = guardAudio()
   const inbox = createImpactInbox(() => performance.now())
+  let ear: Point3 | undefined
   let revision: number | undefined
   const steps = new Map<number, number>()
   const lastStep = new Map<number, number>()
@@ -143,6 +146,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
     engine,
     // A reconnect or checkpoint restart begins a new listening run and silences what came before.
     resetRun() {
+      ear = undefined
       engine.stopAll()
       country.reset()
       neighbourhood = localCalls(engine)
@@ -156,6 +160,14 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
         revision = current
       }
     },
+    hearNotice(message: ServerMessage) {
+      if (message.type === 'welcome') this.resetRun()
+      else if (message.type === 'crew-signal' && message.signal === 'whistle') this.whistle(message)
+      else if (message.type === 'crate-impact') this.impact(message)
+    },
+    whistle: guarded(({ x, z }: { x: number, z: number }) => {
+      if (ear && distance(ear, { x, z }) <= whistleRange && engine.state() === 'running') engine.play(whistleCue(), { position: { x, y: groundHeight({ x, z }) + whistleHeight, z }, gain: whistleLevel })
+    }),
     impact: guarded((notice: CrateImpactNotice) => {
       if (!inbox.accept(notice.id, engine.state() === 'running')) return
       const seed = Number.parseInt(notice.id.split(':').pop() ?? '0', 10) % variants
@@ -180,6 +192,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
     }),
     // Per frame: the listener follows the camera, rain raises the surf, and the truck's motion drives its engine.
     frame: guarded(({ actor, listener, forward, weather, weatherAt, time, delta, state, truckAt }: AudioFrame) => {
+      ear = listener
       engine.setListener(listener, forward)
       rain = weather.rain
       const cover = roofShare(actor ?? listener)
@@ -187,7 +200,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       surf.frame(listener, { strength: surfStrength(rain), spacing: 1, cover: lee }, delta)
       wind.frame(listener, time, rain, delta, { shelter: cover })
       country.frame(listener, time, delta, weather, state, actor)
-      birds.frame(listener, time, weather, weatherAt, level)
+      birds.frame(listener, time, weather, weatherAt, level * musicSpace(listener, songFrame(state)))
       if (state) neighbourhood(listener, state, actor)
       if (state && truckAt && delta > 0) {
         const speed = Math.abs(state.truck.speed)
@@ -249,6 +262,7 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   const night = afterDark(engine)
   const music = createFerryMusic(engine)
   const bay = baySounds(engine, ferryCue)
+  const organ = roadSong(engine)
   const kitten = loftCalls(engine)
   const chorus = treeCalls(engine)
   const bellHeight = 5
@@ -263,6 +277,8 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   let lastSlot: number | undefined, lastHour: number | undefined
   return (listener: Point3, state: Snapshot, actor?: Point3) => {
     music(state)
+    const duo = songFrame(state)
+    if (duo) organ(listener, duo)
     bay(listener, state, actor)
     chorus(listener, state)
     night(listener, state)

@@ -1,3 +1,4 @@
+import { createGoldfinch } from './goldfinch.ts'
 import { createMailboat } from './penny-post.ts'
 import { createRecreation } from './recreation.ts'
 import { createLoft } from './boat-loft.ts'
@@ -52,10 +53,12 @@ export function createGameInteractions(
         journal.hearMara()
         mail.fisher(member)
       },
+      ines: (member) => music.market(member),
       kit: (member) => mail.builder(member),
     },
     ...swell.hooks,
   }, checkpoint)
+  const music = createGoldfinch(state, notifyCrew, residents.keep, checkpoint)
   const mail = createMailboat(state, notifyCrew, residents.keep, checkpoint)
   const farm = createFarmOrders(state, notifyCrew, clock, checkpoint, metrics)
   const wildfire = createWildfire(state, notifyCrew, checkpoint)
@@ -70,6 +73,7 @@ export function createGameInteractions(
   const play = createRecreation(state)
   const loft = createLoft(state, notifyCrew, checkpoint)
   const interactions = createInteractions(state, mergeDisjoint(
+    music.interactions,
     mail.interactions,
     loft.interactions,
     play.interactions,
@@ -93,6 +97,7 @@ export function createGameInteractions(
     interactions,
     loft,
     mail,
+    music,
     bells: ferry.bells,
     play,
     gate,

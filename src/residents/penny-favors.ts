@@ -2,7 +2,7 @@ import type { FavorDefinition } from './definition.ts'
 
 const letterPay = 5
 const makerPay = 4
-function storyFavor(id: string, title: string, coins: number, detail: string, next: string): FavorDefinition {
+export function storyFavor(id: string, title: string, coins: number, detail: string, next: string): FavorDefinition {
   return { id, title, coins, trust: 1, kind: { custom: true }, available: () => false, offer: detail, reminder: next, detail, next }
 }
 

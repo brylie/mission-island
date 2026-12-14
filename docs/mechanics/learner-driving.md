@@ -1,6 +1,6 @@
 # Learner driving: practice tours
 
-**Playable. Last tended 2026-12-02.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
+**Playable. Last tended 2026-12-15.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
 
 ## Driving a stop
 
@@ -9,6 +9,24 @@ Walk up to a stopped vehicle and press **F** to take the wheel. A crewmate can r
 While you ride, the prompt, the mission card and the map name the next stop. The card reads `Stop 3 of 12: Harbor Depot. Stop inside the ring of cones; the driver earns 10 Emergency driving XP.` A gold ring with orange cones marks the stop on the ground, and the map shows it as a hollow gold ring. The card names only the stop, because it is read while driving.
 
 Pull up within 4 m of the ring's centre and brake to a full stop with **Space**. The prompt says when to pull forward into the ring or finish stopping. The driver earns 10 career XP and the next stop comes up for the whole crew, so partners can take turns at the wheel. Only the driver earns driving XP. Once the vehicle has stopped, the stop's lesson shows as a notice for 9 seconds: the driver reads `Harbor Depot: The depot’s fire station stands…`, and everyone else reads `Ana stopped at Harbor Depot: … · +10 Emergency driving`.
+
+## Two Left Boots
+
+One way to meet Ines is to sell the crew’s catch. Another is to notice who is missing from her market. **Something else…** keeps the fish and farm conversations available during the search. Follow the music from the conversation or the crew guide. Each player can put the reminder away independently. This choice hides the practice ring, lesson directions and tour introduction on that screen. The host still counts a practice stop if the driver happens to make one.
+
+Take the Highwood road from Fire Supplies. The first stream passes under the road near the west watch. Try looking for a yellow scarf, then up the bank for scraps of music. Listen for a few false starts from a small wheeled organ. Any of these clues can lead a crew to Nell. Whistle nearby and listen for a three-note answer. Both players get a caption giving the direction of the reply from the caller. Players within earshot can also hear it. A radio can bring back Ines’s clue from farther away. The path is always open to a walker who simply comes across it.
+
+### A hand each
+
+Nell is fine. Goldfinch’s cart has sunk into the track. Press **E** to ask Nell or take either trace. Walk toward the boards. The view looks along the track unless you turn it. One crewmate can keep pulling while the other moves sideways to guide a wheel around a root. Try taking turns, dropping a line or swapping sides. A rope goes slack as you move back. Let go with **E** and the chocks hold after a short roll. Both hands help even with uneven timing.
+
+The crew remembers who steered the axle clear, even if someone else did all the forward pulling. When you first take a rope it stays slack until you move. A single player can work either rope and change direction at each root. A straight pull still climbs over, more slowly. A throw bag landed beside the cart lets Nell double the lines. The bag stays where it lands and can be retrieved. No order of operations, purchase, whistle or second player is required. There is no failure clock. These are invented game rules for a toy cart.
+
+### Another market morning
+
+A driver who brings the red pickup to a stop within 8.6 m of the scarf’s road position while the search is known earns 10 emergency driving XP once. The field credit belongs to the individual, independently of the tour summary. It neither claims a stop nor resets a finished run. This and the cart can both be done before or after restoring the ferry.
+
+After freeing the cart, talk to Ines. She remembers the help and offers seven coins and one point of shared trust, once. From the following dawn the instrument stands by the market boxes. The two sides play different parts of an original tune. Try coming in late with the high part. On each note one of the toy finches pops up. With both parts playing, the caption says “Low and high together”. Nell keeps market hours there but leaves the instrument out. The crew can play it after dark, too.
 
 ## The rescue tour
 

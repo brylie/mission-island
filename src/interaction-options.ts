@@ -1,3 +1,4 @@
+import { musicActions, songOptions } from './goldfinch.ts'
 import { mailOptions, postalActions } from './penny-post.ts'
 import { carriedPiece, sportsActions, sportsOptions } from './recreation.ts'
 import { lineInHand, rigActions, rigInteractions } from './boat-loft.ts'
@@ -27,6 +28,7 @@ const actionPolicies = mergeDisjoint(
   rigActions,
   greenActions,
   postalActions,
+  musicActions,
   posting,
   gateActions,
   swellActions,
@@ -72,6 +74,8 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
   if (lineInHand(state.rig, player.id) >= 0) return rig
   const play = held ? [] : sportsOptions(state, player)
   if (carriedPiece(state, player)) return play
+  const music = held ? [] : songOptions(state, player)
+  if (state.handcart?.grips.includes(player.id)) return music
   const gate = gateInteractions(state, player)
   const residents = residentInteractions(starterResidents, state, player)
   const field = fieldInteractions(state, player)
@@ -88,6 +92,7 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     ...orderInteractions(state, player),
     ...plotInteractions(state, player),
     ...tour.first,
+    ...music,
     ...(held ? [] : pickupOptions(state, player)),
     ...ferryInteractions(state, player),
     ...welcomeNote(state, player),

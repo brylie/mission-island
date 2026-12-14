@@ -56,7 +56,7 @@ export function workSurface(at: Point) {
     || distance(at, lanternWater.grate) < p.screenRadius || distance(at, p.broken) < p.screenRadius
 }
 
-export const nearSlip = (at: Point) => distance(at, p.start) <= p.landing
+const nearSlip = (at: Point) => distance(at, p.start) <= p.landing
 
 export function postLaunch(by: number, x: number): Mailboat {
   return { ...p.start, by, vx: 0, course: x < p.start.x ? -1 : 1, elapsed: 0, heading: Math.PI, moored: false }
@@ -99,7 +99,7 @@ export function driftLetter(boat: Mailboat, kind: Craft, dt: number, rain: numbe
   boat.moored = boat.z === p.finish.z
 }
 
-export function receivesLetter(player: Player, boat: Mailboat) {
+function receivesLetter(player: Player, boat: Mailboat) {
   return distance(player, boat) < (boat.moored ? p.landing : p.intercept) && (boat.moored || !nearSlip(boat))
 }
 

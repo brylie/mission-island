@@ -12,7 +12,7 @@ import { Scene } from '@babylonjs/core/scene'
 import { nearFireWatch } from './fire-watch'
 import { binocularEyeHeightM } from './spotting'
 import { coastBounds, groundHeight } from './terrain'
-import { distance, spawns } from './world'
+import { distance, spawns, type Pose } from './world'
 import type { LookSettings } from './look-options-ui'
 import { ridgeHeading } from './worlds/starter/ridge-scout'
 
@@ -190,12 +190,15 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
     orbitYaw = subject.rotation.y
     orbitPitch = landing ? landingPitch : 0
   }
+  function lineHeading(onLine: boolean | Pose) {
+    return typeof onLine === 'object' ? onLine.heading : 0
+  }
   function aimHeading() {
     return Math.atan2(target.x - follow.position.x, target.z - follow.position.z)
   }
 
   return {
-    update(subject: TransformNode | undefined, aboardVehicle: boolean, aspect: number, delta: number, ridge?: RidgeView, onLine = false, speaker?: TransformNode, truck?: TransformNode) {
+    update(subject: TransformNode | undefined, aboardVehicle: boolean, aspect: number, delta: number, ridge?: RidgeView, onLine: boolean | Pose = false, speaker?: TransformNode, truck?: TransformNode) {
       if (!subject) {
         if (tracking) {
           tracking = false
@@ -221,7 +224,10 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
       if (snap && !seated) settleAfterTravel(subject)
       if (ridge === 'preflight' && ridge !== ridgeView) orbitYaw = ridgeHeading
       ridgeView = ridge
-      if (loft.begin(onLine)) orbitPitch = orbitYaw = 0
+      if (loft.begin(onLine)) {
+        orbitPitch = 0
+        orbitYaw = lineHeading(onLine)
+      }
       const wantedHeading = (seated ? subject.rotation.y : 0) + orbitYaw
       const turn = wantedHeading - heading
       heading += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend

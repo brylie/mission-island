@@ -78,6 +78,7 @@ const guide = createCrewGuide(guideDialog, (dismissed) => {
 const respawn = element<HTMLButtonElement>('respawn')
 bindControlsToggle(element<HTMLButtonElement>('controls-toggle'), element('game-controls'))
 const spray = element('spray-control')
+let listening = false
 const updateMission = createMissionHud(element, boardButton, spray)
 const cameraButton = element<HTMLButtonElement>('camera')
 const orbitControl = element('orbit-control')
@@ -213,12 +214,12 @@ function update(state: Snapshot) {
   if (previousHour !== undefined && isNight(previousHour) && !isNight(hours) && Math.abs(previousHour - hours) > dawnNoticeMinHourJump) {
     actionFeedback = { key: '', label: 'Morning on the island', until: performance.now() + dawnNoticeDurationMs }
   }
-  renderer?.update(state, id, follow)
-  drawIslandMap(map, id, state)
+  listening = updateMission(state, id, follow)
+  renderer?.update(state, id, follow, listening)
+  drawIslandMap(map, id, state, listening)
   const connected = state.players.filter((player) => player.connected)
   showCrewRoster(crewRows, crewCount, connected, id, state.weather.hour)
 
-  updateMission(state, id, follow)
   const player = connected.find((entry) => entry.id === id)
   ridgeHud.update(state, player)
   if (player) {
@@ -241,19 +242,13 @@ function update(state: Snapshot) {
   const focus = reticle.update(state, player, renderer?.aimRay())
   renderer?.pinTip(reticle.tip, focus?.at)
   const ridgeHint = player && ridgeActionHint(state, player)
-  const binding = ridgeHint ?? (player?.charge ? ['', primary === 'keyboard' ? 'Release G' : 'Release left click'] : player ? actionHint(state, player, focus) : ['', ''])
+  const binding = ridgeHint ?? (player?.charge ? ['', primary === 'keyboard' ? 'Release G' : 'Release left click'] : player ? actionHint(state, player, focus, listening) : ['', ''])
   showAction(binding, checkpointControls.waitingPrompt(state.playtest), actionFeedback)
 }
 
-// A new connection starts a fresh listening run; shared crate impacts play from each viewer's position.
-function hearNotice(message: ServerMessage) {
-  if (message.type === 'welcome') renderer?.resetSound()
-  else if (message.type === 'crate-impact') renderer?.hearImpact(message)
-}
-
 function receive(incoming: ServerMessage) {
-  hearNotice(incoming)
-  const feedback = starterNoticeFeedback(incoming, id, snapshot)
+  renderer?.hearNotice(incoming)
+  const feedback = starterNoticeFeedback(incoming, id, snapshot, listening)
   if (feedback) actionFeedback = binoculars.echo(feedback)
   switch (incoming.type) {
     case 'welcome':
@@ -495,7 +490,7 @@ window.addEventListener('keydown', (event) => {
   if (event.code === 'KeyB' && live) send({ type: 'buy-seed' })
   if (live && event.code === 'KeyE') {
     const player = snapshot?.players.find((entry) => entry.id === id)
-    const request = snapshot && player ? interactRequest(snapshot, player, reticle.focus()) : { type: 'interact' as const }
+    const request = snapshot && player ? interactRequest(snapshot, player, reticle.focus(), listening) : { type: 'interact' as const }
     if (request === 'open-job-board') openJobBoard()
     else send(request)
   }

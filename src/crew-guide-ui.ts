@@ -1,4 +1,5 @@
 import { rounds } from './worlds/starter/residents/rounds'
+import { songGuide } from './road-music'
 import { pennyGuide } from './penny-story'
 import { postGuide } from './island-post'
 import { crateDriverXp, haulerUnlockXp } from './ore-contracts'
@@ -89,6 +90,8 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
     if (post) entries.unshift(post)
     const letter = pennyGuide(state)
     if (letter) entries.unshift(letter)
+    const music = songGuide(state)
+    if (music) entries.unshift(music)
     const key = JSON.stringify(entries)
     if (key === shownFavors) return
     shownFavors = key

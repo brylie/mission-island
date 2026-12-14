@@ -1,6 +1,5 @@
 import { mill } from './assets/geometry/old-mill.ts'
 import { lanternWater } from './assets/geometry/lantern-site.ts'
-import type { Point } from './world.ts'
 
 const half = 0.5
 const { bay, heights, fixtures } = mill
@@ -35,4 +34,3 @@ export function millBounds(pad: number) {
     box(wall(0, 0, h.w + bay.overhang, h.d + bay.overhang, heights.ridge), heights.eaves),
   ]
 }
-export const millInside = (p: Point) => Math.abs(p.x - h.x) < span && Math.abs(p.z - h.z) < rear

@@ -25,7 +25,7 @@ const wingInset = 0.72
 const slant = 0.32
 const maxPreviewSteps = 3
 
-export function birdModel(m: MeshFactory, species: TreeBird) {
+function birdModel(m: MeshFactory, species: TreeBird) {
   const climbing = species === 'woodpecker'
   const { root, nodes } = articulateAnimal(m, climbing ? spottedWoodpecker : jay)
   const head = nodes.get('head')!, body = nodes.get('body')!

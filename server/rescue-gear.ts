@@ -1,3 +1,4 @@
+import { drawLine, signalNell } from './goldfinch.ts'
 import { placeName, placeNear } from '../src/journal/journal.ts'
 import type { Item, Snapshot } from '../src/protocol.ts'
 import { firstAidPatient, floats, isRescueGear, rescueGear, signalCooldownMs, throwDistance } from '../src/rescue-gear.ts'
@@ -38,6 +39,7 @@ export function createRescueGearUse(state: Snapshot, notifyAll: (notice: CrewNot
       if (use === 'signal') {
         const place = placeName(placeNear(player))
         notifyAll({ type: 'crew-signal', signal: item.kind === 'radio' ? 'radio' : 'whistle', playerId: player.id, x: player.x, z: player.z, ...(place && { place }) })
+        signalNell(state, player, item.kind, notifyAll)
       }
       else {
         const patient = firstAidPatient(state, player)
@@ -76,6 +78,7 @@ export function createRescueGearUse(state: Snapshot, notifyAll: (notice: CrewNot
     item.holder = null
     Object.assign(item, landing, { heading, rotation: null })
     item.y = restingHeight(item)
+    if (item.kind === 'throw-bag') drawLine(state, player, landing, notifyAll)
     member.throwUntil = now + throwGestureMs
     player.throwing = true
     return true

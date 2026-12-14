@@ -5,7 +5,7 @@ import { crewHomes } from './world.ts'
 
 const half = 0.5
 
-export function gardenRoom({ building: { x, z, d } }: typeof crewHomes[number]) {
+function gardenRoom({ building: { x, z, d } }: typeof crewHomes[number]) {
   const back = z + d * half
   const place = (part: typeof gathering.piano | typeof gathering.settle | typeof gathering.floor) =>
     ({ ...part, x: x + part.x, z: back + part.z })

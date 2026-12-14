@@ -1,3 +1,5 @@
+import { goldfinch } from '../../src/assets/geometry/goldfinch.ts'
+import { ines, firstConcert } from '../../src/worlds/starter/residents/ines.ts'
 import { firstPassage } from '../../src/residents/penny-favors.ts'
 import { keepFavor } from '../../src/residents/trust.ts'
 import { kit } from '../../src/worlds/starter/residents/kit.ts'
@@ -44,6 +46,44 @@ export const juniperScenario: Scenario = {
   placePlayer(player) {
     const { work } = tove.schedule
     standAt(player, { x: work.x + (player.id === 0 ? firstCrewLateralM : secondCrewLateralM), z: work.z - librarySetback })
+  },
+}
+
+export const marketSong: Scenario = {
+  id: 'goldfinch',
+  title: 'Two Left Boots · Music for market day',
+  island: 'Juniper Island',
+  prepareWorld(state) {
+    state.islandTime = readingHour
+    state.mission = 'complete'
+    state.fire = 0
+  },
+  placePlayer(player) {
+    const { work } = ines.schedule
+    standAt(player, { x: work.x + (player.id === 0 ? firstCrewLateralM : secondCrewLateralM), z: work.z + librarySetback })
+    player.heading = Math.PI
+  },
+}
+
+const crankSide = 0.79
+const musicSetback = 1.36
+export const encore: Scenario = {
+  id: 'encore',
+  title: 'Two Left Boots · One handle each',
+  island: 'Juniper Island',
+  prepareWorld(state) {
+    state.islandTime = daySeconds + readingHour
+    state.mission = 'complete'
+    state.fire = 0
+    const life = state.greenLife ??= firstGreen()
+    const hand = { id: 0, name: 'Lou' }
+    life.song = { told: 0, found: hand, hands: [hand], along: goldfinch.stage, across: 0, free: fieldOutingSeconds, home: readingHour }
+    keepFavor(state, ines, firstConcert)
+  },
+  placePlayer(player) {
+    const { x, z } = goldfinch.market
+    standAt(player, { x: x + (player.id ? crankSide : -crankSide), z: z + musicSetback })
+    player.heading = Math.PI
   },
 }
 

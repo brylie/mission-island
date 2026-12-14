@@ -1,5 +1,7 @@
 # Asset Workbench
 
+**Developer guide · Working tool · Last tended 2026-12-15**
+
 Choose a workspace to narrow the library to one job. Search matches words in subject names, descriptions, groups and workspace names across the whole catalog. Enter opens the first result and Escape clears the search. A subject’s URL works directly, including the original landscape, biome and material bookmarks.
 
 | Workspace | What to inspect or change |
@@ -280,3 +282,9 @@ Open **Island → Penny Post** (`#penny-post`). Watch the little repair arrive a
 In **Island → Three bells home** (`#three-bells`), choose a ringing order. With **Follow Kestrel** on, watch her saloon, flags and wake from close by. Switch it off for the bell field. Turn on **Listen here** before the first crossing and play the first 14 seconds. Repeat with **Someone at the ramp** off to hear which part the caller adds. For the near view, a shore bell can fall out of earshot as the ship passes. Each rewind reconstructs the score from the same crossing times. The control simulates the callers. In the [game](mechanics/ferry-terminal.md#three-bells-home) you make the crossings yourself.
 
 For lighting, try the same passage at noon, dusk, and after dark. Compare the three marks on the last plank with the signs offshore. Check a silhouette against glass, the warm trails under the hull, foam at the shoulders and the wake thinning out behind the boat. These are local light and wave approximations. The ship is a moving landmark outside playable water.
+
+## Two Left Boots
+
+Find **Island → Two Left Boots** (`#goldfinch`). **Listen here** for the three-note answer to a call. At four seconds the selected walkers take up slack. Try one rope, both, or double the lines. Pause and compare the distance at the same time. A positive angle pulls the axle to the right. One angle will help at the first root and cost time at the second. Changing a setting replays from the start at the host tick rate. The game lets the walkers change direction during a pull.
+
+Turn off **Follow Goldfinch** to frame the track using Focus X and Z. Select **Market day** to hear how the two cranks fit together. Seek to zero, then try the lower part with and without the high voice. Watch each toy finch bob on the strikes of its own part. Change the hour to see when Nell leaves the instrument to the crew. This study uses the real track, weather, axle, crank, score and listener. The walkers are virtual sources of tension. To see the ropes in hands, use the [live checkpoint](playtests/juniper-family.md#two-left-boots).

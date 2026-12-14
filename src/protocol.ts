@@ -109,6 +109,7 @@ export interface CultivationCue {
 
 export interface Snapshot {
   play?: import('./recreation').Playground
+  handcart?: import('./goldfinch').Handcart
   mailboat?: import('./penny-post').Mailboat
   rig?: import('./boat-loft').Rig
   greenLife?: import('./green-life').GreenLife

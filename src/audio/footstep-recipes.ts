@@ -45,14 +45,25 @@ function pavementStep(out: Float32Array, random: () => number, strength: number)
   mixInto(out, rub, scuff.gain + strength * scuff.strengthGain)
 }
 
+// Heel load followed by a much lighter release at the toe. In long grass
+// and litter the same boot is audible beneath a different surface layer.
+function turf(out: Float32Array, random: () => number, strength: number) {
+  const b = footstepRecipe.turf
+  const pitch = b.pitch * jitter(random, b.shift)
+  addMode(out, pitch, b.decay, b.weight + strength * b.strength)
+  addMode(out, pitch * b.bend, b.decay, b.toe, b.delay * jitter(random, b.rub))
+}
+
 function grassStep(out: Float32Array, random: () => number, strength: number) {
+  turf(out, random, strength)
   const { swish, body } = footstepRecipe.grass
   const [attack, decay] = swish.envelopeSeconds
-  mixInto(out, shape(band(whiteNoise(out.length, random), ...swish.bandHz), strike(attack, decay + strength * swish.strengthDecaySeconds)), swish.gain)
+  mixInto(out, shape(band(whiteNoise(out.length, random), ...swish.bandHz), strike(attack, decay * jitter(random, footstepRecipe.turf.rub) + strength * swish.strengthDecaySeconds)), swish.gain)
   mixInto(out, shape(lowpass(whiteNoise(out.length, random), body.cutoffHz), strike(...body.envelopeSeconds)), body.gain)
 }
 
 function litterStep(out: Float32Array, random: () => number, strength: number) {
+  turf(out, random, strength)
   const { hush, crackles } = footstepRecipe.litter
   mixInto(out, shape(band(whiteNoise(out.length, random), ...hush.bandHz), strike(...hush.envelopeSeconds)), hush.gain)
   const count = crackles.baseCount + Math.floor(random() * crackles.strengthCount * strength)

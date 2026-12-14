@@ -22,6 +22,8 @@ import { distance } from '../world'
 import { poolPost } from './penny-post'
 import { createFerryGreen } from './ferry-green'
 import { gardenRoomModel } from './garden-room'
+import { songFrame, type MusicFrame } from '../goldfinch'
+import { roadMusic } from './road-music'
 import { gathering } from './geometry/green-life'
 import { stormGrove, westStone } from './storm-grove'
 
@@ -55,6 +57,10 @@ export interface LetterPreview {
   cloth: number
 }
 
+function musicView(state?: Snapshot, sample?: MusicFrame) {
+  return sample ?? songFrame(state)
+}
+
 function crossing(state?: Snapshot, study?: LetterPreview) {
   return study ? study.boat : state?.mailboat
 }
@@ -73,6 +79,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
   const roost = duskFlight(m)
   const pond = millPond(m)
   const letters = poolPost(m)
+  const concert = roadMusic(m, contact)
   const theatre = boatLoft(m)
   theatre.root.position.set(loft.x, groundHeight(loft), loft.z)
   const resting = createRig(0), plain = newLantern()
@@ -83,7 +90,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
   const stone = westStone(m)
   const fallback = firstGreen()
   trunk.place(blowdown.x, groundHeight(blowdown), blowdown.z)
-  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[], preview?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState) => {
+  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[], preview?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: MusicFrame) => {
     const { camera, time, weather } = frame
     posts(camera)
     bells(camera, light, welcome ?? state)
@@ -94,6 +101,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
     post(state)
     const life = state?.greenLife ?? fallback
     showLetters(letters, frame, state, letter)
+    concert(frame, musicView(state, song), grips)
     const nearby = distance(camera, loft) < close
     theatre.root.setEnabled(nearby)
     if (nearby) theatre.update(state?.rig ?? resting, life.lantern ?? plain, time, state?.islandTime ?? time, grips)

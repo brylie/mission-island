@@ -72,7 +72,7 @@ const platforms = { roof: truckRoof, hood: truckHood, bed: truckBed } as const
 type Platform = keyof typeof platforms
 type Motor = { player: Pick<Player, 'x' | 'z' | 'y' | 'heading' | 'grounded' | 'onBed' | 'swimming' | 'truckSurface'>, verticalSpeed: number }
 type ExtraSurface = (point: Point, padding: number) => number
-export interface WalkLimit { pace?: number, allows(point: Pose): boolean }
+export interface WalkLimit { pace?: number, constrain?(target: Point): Point, allows(point: Pose): boolean }
 
 function truckPlatform(truck: TruckPose, point: Point, clearance: number) {
   for (const surface of Object.keys(platforms) as Platform[]) {
@@ -117,7 +117,8 @@ function moveHorizontally(
   const depth = player.truckSurface ? 0 : Math.max(0, waterAt(player) - Math.max(walkingHeight(player), extra(player, 0)))
   const wading = 1 - maxWadeSlowdown * Math.min(1, depth / maxWadeDepth)
   const pace = player.swimming ? swimSpeedMps : (limit?.pace ?? (carrying ? crewCarrySpeed : crewWalkSpeed)) * (input.sprint ? crewSprintMultiplier : 1) * wading
-  const walk = offset(player, 0, pace * dt)
+  const goal = offset(player, 0, pace * dt)
+  const walk = limit?.constrain?.(goal) ?? goal
   const canWalk = (point: Point) => {
     if (!withinSkiffBoundary(point) || !clearFixedWalls(point, crewWallRadiusM)) return false
     const originHeight = player.swimming ? waterAt(player) - swimmerFeetDepthM : Math.max(player.y, walkingHeight(player))

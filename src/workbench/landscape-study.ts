@@ -1,3 +1,4 @@
+import { previewOrgan } from './organ-preview'
 import { previewBells } from './bay-preview'
 import { previewLetter } from './penny-preview'
 import { previewShelf } from './shelf-preview'
@@ -53,6 +54,7 @@ export const landscapeStudy: Entry = {
     const offshore = previewShelf()
     const court = previewCourt()
     const post = previewLetter()
+    const organ = previewOrgan()
     const world = createIslandWorld(meshes, { features: draftFeatures() })
     // Highwood's streams as a steady storm at the rain slider's share of a cloudburst.
     const showStreams = createStreamView(meshes.scene)
@@ -74,12 +76,17 @@ export const landscapeStudy: Entry = {
       const match = settings.pitch ? court(time, settings) : undefined
       const shelf = settings.shelf ? offshore(time, settings) : undefined
       const letter = settings.penny ? post(time, settings, rain) : undefined
+      const song = settings.musicBox ? organ(time, settings) : undefined
       const welcome = settings.refrain ? previewBells(time, settings) : undefined
       if (welcome) world.ferry.update(welcome.state)
-      const tide = world.updateEnvironment(frame, light, true, runoff, { letter, welcome: welcome?.state, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, visible, match?.game, letter, welcome?.state) })
+      const tide = world.updateEnvironment(frame, light, true, runoff, { song: song?.sample, letter, welcome: welcome?.state, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, visible, match?.game, letter, welcome?.state, song?.sample) })
       // Each focussed study can own the framing and the readout.
       describe()
       function describe() {
+        if (song) {
+          track?.(settings.followOrgan ? song.centre : { x: Number(settings.x), z: Number(settings.z) }, true)
+          return observe(song.label)
+        }
         if (welcome) {
           if (settings.followKestrel) track?.(welcome.vessel)
           else if (trackedFerry) track?.({ x: Number(settings.x), z: Number(settings.z) })

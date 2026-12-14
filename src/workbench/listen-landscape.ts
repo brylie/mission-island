@@ -1,3 +1,4 @@
+import { roadSong, musicSpace } from '../audio/road-song'
 import { baySounds, harbourMix } from '../audio/bay-bells'
 import { ferryCue } from '../audio/ferry-tune'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -21,6 +22,7 @@ const { preview } = countryside
 function setup(scene: Scene) {
   const engine = createAudioEngine()
   let bells = baySounds(engine, ferryCue)
+  let organ = roadSong(engine)
   let voices = afterDark(engine)
   const wind = createWindPlayer(engine)
   const birds = createBirdCalls(engine)
@@ -48,9 +50,10 @@ function setup(scene: Scene) {
       engine.stopAll()
       country.reset()
       bells = baySounds(engine, ferryCue)
+      organ = roadSong(engine)
       voices = afterDark(engine)
     },
-    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs'>, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState) {
+    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs'>, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
       const cam = scene.activeCamera
       if (!cam || !playing || engine.state() !== 'running') return
       const listener = cam.globalPosition
@@ -61,10 +64,11 @@ function setup(scene: Scene) {
       country.frame(listener, clock, delta, weather)
       country.court(play, listener, delta)
       if (welcome) bells(listener, welcome)
+      if (song) organ(listener, song)
       if (letter) country.letter(listener, letter.story, letter.boat)
       wind.frame(listener, clock, weather.rain, delta, { shelter: roofShare(listener) })
       const mix = harbourMix(listener, welcome, roofShare(listener))
-      birds.frame(listener, clock, weather, undefined, mix.birds)
+      birds.frame(listener, clock, weather, undefined, mix.birds * musicSpace(listener, song))
       surf.frame(listener, { strength: preview.clear + weather.rain * preview.gain, spacing: 1, cover: mix.lee }, delta)
     },
   }

@@ -1,3 +1,4 @@
+import { marketExchange } from './road-music'
 import { letterExchange, type Exchange } from './letter-exchange'
 import { interactions, type InteractionChoice } from './interaction-options'
 import { interactionChoice } from './interactions/definition'
@@ -50,16 +51,18 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
   change.addEventListener('click', () => select(0, !visiting))
 
   function letterTurn(id: string, state: Snapshot) {
-    const next = letterExchange(id, state)
+    const market = id === 'ines'
+    const next = market ? marketExchange(state) : letterExchange(id, state)
     if (chain[0]?.line !== next[0]?.line) page = 0
     chain = next
     topics.hidden = !chain.length
     const turn = visiting && chain[page]
     const question = turn && turn.question
     more.hidden = !question
-    help.hidden = !turn || Boolean(question) || Boolean(state.greenLife?.penny?.first)
+    help.hidden = !turn || Boolean(question) || (market ? state.greenLife?.song?.home !== undefined : Boolean(state.greenLife?.penny?.first))
+    help.dataset.story = market ? 'music' : 'penny'
     if (question && more.textContent !== question) more.textContent = question
-    const caption = turn ? 'Something else…' : 'Ask about Penny'
+    const caption = turn ? 'Something else…' : market ? 'Ask about Nell' : 'Ask about Penny'
     if (change.textContent !== caption) change.textContent = caption
     advice.hidden = Boolean(turn)
     remark.hidden = Boolean(turn) || !aside
@@ -126,7 +129,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     // Fills the conversation and returns the title, or undefined when the id is not a resident.
     show(state: Snapshot, player: Player, id: string) {
       clues.open = false
-      visiting = !state.greenLife?.post?.stamped
+      visiting = id === 'ines' ? !talks.has(id) || state.greenLife?.song?.free !== undefined : !state.greenLife?.post?.stamped
       page = 0
       chain = []
       speaker = starterResidents.findIndex((resident) => resident.id === id)

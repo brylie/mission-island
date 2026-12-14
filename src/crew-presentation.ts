@@ -1,3 +1,4 @@
+import { organKit } from './assets/geometry/goldfinch'
 import { armSwing, carriedPiece } from './recreation'
 import { footContacts } from './foot-contact'
 import { waterAt } from './lantern-water'
@@ -61,6 +62,11 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     const winding = player.charge?.kind === 'throw' ? player.charge.power : 0
     if (player.swimming) poseSwimming(character, time + id, Math.min(1, step / Math.max(rendering.minimumSpeedSampleSeconds, delta * rendering.swimStrokeSpeed)), factor)
     else poseCrew(character, cycles[id], gait.stride, !player.grounded, (held && carryPose(held.kind)) ?? (pushing ? 'barrow' : player.equipped ? 'tool' : undefined), Number(Boolean(player.reaching || held?.spraying || player.casting)), wasVisible ? 1 - Math.exp(-delta * rendering.crewPoseResponse) : 1, winding, player.throwing, player.rightHandRaised)
+    if (state.handcart?.grips.includes(id)) {
+      const t = organKit.tow
+      character.arms[0].rotation.x = t.pitch + t.lift * gait.stride * Math.sin(cycles[id] * t.tempo)
+      character.arms[0].rotation.z = -t.lateral
+    }
     if (game) character.arms[1].rotation.x = -armSwing(game.id, winding)
   }
 

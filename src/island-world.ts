@@ -124,6 +124,7 @@ type Environment = {
   welcome?: import('./bay-bells').BayState
   letter?: import('./assets/juniper-life').LetterPreview
   playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[]
+  song?: import('./goldfinch').MusicFrame
   grips?: readonly import('@babylonjs/core/Meshes/transformNode').TransformNode[]
   observeAnimals?: (animals: Pick<Snapshot, 'forest' | 'frogs'>) => void
   play?: Snapshot['play']
@@ -247,14 +248,14 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   meshes.finishScenery()
   const shore = { ...shoreDefaults }
   const calm = { gust: 0, grassDistance: 0, patchContrast: 0 }
-  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, play, letter, welcome, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, actors }: Environment = {}) {
+  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, play, letter, welcome, song, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, actors }: Environment = {}) {
     northernScenery.update(frame.camera, close)
     highwoodForest.update(frame.camera, close)
     const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
     evening(households, frame.weather.hour)
     for (const lightPorch of porches) lightPorch(frame.camera, frame.weather.hour)
     ferry.illuminate(light, frame.camera)
-    life(frame, light, actors?.snapshot, grips, playersAtMill, play, letter, welcome)
+    life(frame, light, actors?.snapshot, grips, playersAtMill, play, letter, welcome, song)
     const forest = visitors(frame, light, quality, actors?.snapshot, woodland)
     const frogs = gardens(frame, light, actors?.snapshot)
     observeAnimals?.({ forest, frogs })

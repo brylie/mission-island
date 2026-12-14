@@ -1,6 +1,6 @@
 # Residents and favors
 
-**Player guide · Playable on Juniper · Last tended 2026-12-14**
+**Player guide · Playable on Juniper · Last tended 2026-12-15**
 
 Six residents live on Juniper Island. Each one has a home, a walk to work, working hours, a conversation with varied small talk, and at least one favor. Both players see the same routines on the shared island clock. Trust is shared by the crew and kept separately for each resident.
 
@@ -60,6 +60,10 @@ Wren lends the toolbox freely to either crewmate after the hinge, edging and lun
 **Making amends.** Wren stops lending the toolbox freely. The next swing that catches lets either player borrow it from the bench for this repair. Either crewmate can plane the gate, swing it clear and tell Wren. The work pays and Trust stays where it was. Wren thanks the crew and says they will check the next job in person.
 
 **Rebuilding.** Any two more kept favors with Wren, such as the pie and the soup, or the ferry path edging, restore Wren's reliance on the crew. The second adds a point of trust, the receipt says `Wren relies on the crew again`, Wren says they have stopped checking the crew's work, and the toolbox on the bench is the crew's to borrow. A failed swing, a disconnect mid-job or a declined favor never costs trust. See [Shared crew Trust](../design/residents-and-destinations.md#shared-crew-trust).
+
+### Music for market day
+
+Ines keeps a separate memory of [Two Left Boots](learner-driving.md#two-left-boots). She can introduce Nell without putting the fish display on hold. After the cart comes free, either player can carry the news. The first conversation keeps the story favor even if the crew found Nell without hearing the lead. Ines distinguishes a lone pull, a relay or two people pulling together and remembers the thrower or caller. The news opens up a shared instrument at her shop after dawn and the family’s signature counts toward the ferry charter.
 
 ## Small talk
 

@@ -1,6 +1,6 @@
 import type { brassPockets } from '../../../assets/geometry/seabrook-post.ts'
 
-export interface PostRound {
+interface PostRound {
   title: string
   letter: string
   stops: readonly [keyof typeof brassPockets, keyof typeof brassPockets]

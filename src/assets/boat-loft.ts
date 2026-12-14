@@ -121,8 +121,8 @@ function launch(m: MeshFactory, root: TransformNode) {
   }
 }
 
-function rope(m: MeshFactory, root: TransformNode) {
-  const mesh = m.cylinder(0, 0, 0, r.line, r.line, 1, r.lineN, f.rope, root, false)
+export function rope(m: MeshFactory, root: TransformNode, dye: string = f.rope, width: number = r.line) {
+  const mesh = m.cylinder(0, 0, 0, width, width, 1, r.lineN, dye, root, false)
   const direction = new Vector3()
   const up = Vector3.Up()
   mesh.rotationQuaternion = Quaternion.Identity()

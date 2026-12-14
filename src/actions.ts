@@ -1,9 +1,10 @@
+import { musicCaption } from './goldfinch.ts'
 import { hasMask } from './journal/sightings.ts'
 import type { Item, Player, Snapshot } from './protocol'
 import { extinguisherCharge } from './wildfire.ts'
 import { market, marketTradeReach, nearbyPlot, seedPrice } from './farm.ts'
 import { distance, truckSeatSpeed } from './world.ts'
-import { heldItem } from './interactions/cargo.ts'
+import { heldItem, pickupOptions } from './interactions/cargo.ts'
 import { interactionChoice } from './interactions/definition.ts'
 import { besideSubject, defaultInteraction } from './interaction-options.ts'
 import type { Interaction, InteractionChoice } from './interaction-options.ts'
@@ -88,7 +89,11 @@ function learnerHint(state: Snapshot, player: Player): [string, string] {
   return stopped ? ['F', `Exit ${noun} · or drive to ${stop.name}`] : ['WASD', `Drive to ${stop.name} · Space to stop in the ring`]
 }
 
-function ridingHint(state: Snapshot, player: Player): [string, string] {
+function ridingHint(state: Snapshot, player: Player, freeDrive: boolean): [string, string] {
+  if (player.vehicle && freeDrive) {
+    if (Math.abs(state.vehicles[player.vehicle].speed) <= truckSeatSpeed) return ['F', 'Step out']
+    return player.seat === 'driver' ? ['Space', 'Brake'] : ['C', 'Scout for a yellow scarf']
+  }
   if (player.vehicle) return learnerHint(state, player)
   if (inSkiff(player.seat)) {
     if (canCast(state, player)) return ['Left click', 'Hold and release to cast']
@@ -102,13 +107,26 @@ function ridingHint(state: Snapshot, player: Player): [string, string] {
 
 // What E acts on: the interaction under the reticle, else the best one in reach. With nothing else to
 // prompt for, a journal subject within arm's reach counts, so recording does not depend on mouse aim.
-function chosenInteraction(state: Snapshot, player: Player, focus?: Interaction) {
+// A shelf full of tiny tools is hard to aim at. Only while following
+// Nell's lead, offer the whistle from the driver's side and the bag from
+// the passenger's. A deliberate aim can still take any other tool.
+function searchGear(state: Snapshot, player: Player, first?: Interaction) {
+  if (state.greenLife?.song?.found || first?.action !== 'pick-up' || !state.items.find((i) => i.id === first.subject)?.stowed) return first
+  const t = state.vehicles.pickup
+  const side = Math.cos(t.heading) * (player.x - t.x) - Math.sin(t.heading) * (player.z - t.z)
+  const kind = side > 0 ? 'throw-bag' : 'whistle'
+  return pickupOptions(state, player).find((o) => state.items.some((i) => i.id === o.subject && i.kind === kind && i.stowed)) ?? first
+}
+
+function chosenInteraction(state: Snapshot, player: Player, focus?: Interaction, freeDrive = false) {
   if (player.swimming) return defaultInteraction(state, player)
-  return focus ?? defaultInteraction(state, player) ?? (fallbackHint(state, player)[1] ? undefined : besideSubject(state, player))
+  if (focus) return focus
+  const first = defaultInteraction(state, player)
+  return (freeDrive ? searchGear(state, player, first) : first) ?? (fallbackHint(state, player)[1] ? undefined : besideSubject(state, player))
 }
 
 // The prompt names the interaction under the reticle, or the best one in reach.
-export function actionHint(state: Snapshot, player: Player, focus?: Interaction): [string, string] {
+export function actionHint(state: Snapshot, player: Player, focus?: Interaction, freeDrive = false): [string, string] {
   if (player.sleeping) return ['E', 'Waiting for your crewmate · Cancel']
   if (player.swimming && state.mailboat) {
     const letter = defaultInteraction(state, player)
@@ -118,16 +136,19 @@ export function actionHint(state: Snapshot, player: Player, focus?: Interaction)
   const fight = player.casting?.fight
   if (fight) return ['Left click', fight.pulling ? 'Fish pulling · release to ease tension' : 'Fish hooked · hold to reel']
   if (player.casting) return ['', 'Watching the bobber']
-  if (player.seat) return ridingHint(state, player)
-  const option = chosenInteraction(state, player, focus)
-  if (!option) return fallbackHint(state, player)
+  if (player.seat) return ridingHint(state, player, freeDrive)
+  const option = chosenInteraction(state, player, focus, freeDrive)
+  if (!option) {
+    const part = musicCaption(state, player)
+    return part ? ['', part] : fallbackHint(state, player)
+  }
   return [option.key, option.action === 'record' ? `${option.label} · ${option.name}` : option.label]
 }
 
 // What E sends: the interaction the player chose, so the host can refuse one that is no longer open.
-export function interactRequest(state: Snapshot, player: Player, focus?: Interaction):
+export function interactRequest(state: Snapshot, player: Player, focus?: Interaction, freeDrive = false):
   { type: 'interact', choice?: InteractionChoice } | 'open-job-board' {
-  const option = chosenInteraction(state, player, focus)
+  const option = chosenInteraction(state, player, focus, freeDrive)
   if (!option) return { type: 'interact' }
   if (option.action === 'job-board') return 'open-job-board'
   return { type: 'interact', choice: interactionChoice(option) }

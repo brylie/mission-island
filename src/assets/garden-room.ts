@@ -123,7 +123,7 @@ function finishes(m: MeshFactory, root: TransformNode, room: Room) {
   m.box(0, b.shade - b.rafter, floor.d, floor.w + b.edge, b.rafter, b.rafter, f.spruce, root)
 }
 
-export function memento(m: MeshFactory, root: TransformNode, boat: boolean) {
+function memento(m: MeshFactory, root: TransformNode, boat: boolean) {
   const { height, depth, sizes, mast, chimney, sail, width, tilt, plane, fin } = greenModel.keepsake
   const x = boat ? -width : width
   m.box(x, height, depth, ...sizes, boat ? f.gold : f.silver, root)

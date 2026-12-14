@@ -28,7 +28,7 @@ function colours(m: MeshFactory, root: TransformNode, cloth: number) {
   }
 }
 
-export function pennyModel(m: MeshFactory, kind: Craft | 'wreck', cloth = 0) {
+function pennyModel(m: MeshFactory, kind: Craft | 'wreck', cloth = 0) {
   return assembly(m, 'Penny · ' + kind, (root) => {
     plankHull(m, root, f.hull, f.lap)
     fittings(m, root)
