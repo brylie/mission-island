@@ -1,4 +1,4 @@
-import { donationAmount, emptyLedger, ferryStages, stageNeeds } from '../src/ferry-repair.ts'
+import { donationAmount, emptyLedger, ferryProjectOpen, ferryStages, stageNeeds } from '../src/ferry-repair.ts'
 import type { FerryAction } from '../src/ferry-repair.ts'
 import type { Item, Snapshot } from '../src/protocol.ts'
 import type { createCargoPhysics } from '../src/simulation/cargo.ts'
@@ -70,5 +70,18 @@ export function createFerryRepair(
     advanceIfComplete()
   }
 
-  return { interactions, deliverCrate }
+  // A postal round funds the current stage only. Excess returns to the crew
+  // so a surprise sponsor cannot consume tomorrow's credit or overfill the ledger.
+  function sponsor(slot: number, coins: number) {
+    const needs = ferryProjectOpen(state) && stageNeeds(state)
+    if (!needs || !needs.coinsLeft) return 0
+    const amount = Math.min(coins, needs.coinsLeft)
+    const ledger = repair().ledger[repair().stage]
+    ledger.coins[slot] += amount
+    ledger.post = (ledger.post ?? 0) + amount
+    advanceIfComplete()
+    return amount
+  }
+
+  return { interactions, deliverCrate, sponsor }
 }

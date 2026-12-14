@@ -206,6 +206,7 @@ Each species is a table in `src/assets/geometry/tree-species.ts` or `src/assets/
 **Life around it.** Beetles, fungi, mosses, slime moulds, slugs, wrens and wood mice all use deadfall.
 
 **In the game**
+- At Alder Creek the [storm grove](../../src/assets/storm-grove.ts) shows a broken trunk, fungi and a new shoot. The one removable bough represents salvage for repairs. The visible stages take days in play. This compresses slow decay and growth and places the new shoot beside the fallen tree.
 - `deadfallLog` in `shrub-species.ts`. It lies along +x with the root plate at the origin.
 - Young logs are long, stout and bark-covered. Mature logs are shorter, sunken and mossy.
 - Placement lays each log along the contour, either way along it, and tilts it to follow the ground from its root to its far end. Ground that bulges or dips more than 0.13 m from that line under a 7 m log is rejected, so logs rest on the ground rather than bridge hollows. There is no root pit yet.

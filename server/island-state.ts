@@ -1,3 +1,4 @@
+import { firstGreen } from '../src/green-life.ts'
 import type { DriftwoodFrame } from '../src/simulation/driftwood-school.ts'
 import { restoreFarmWork } from '../src/farm-orders.ts'
 import { farmPlots } from '../src/farm.ts'
@@ -71,6 +72,7 @@ export function restoreIsland(
     // A resident added since the save starts as a stranger.
     residents: { ...initialResidents(starterResidents), ...structuredClone(save?.world.residents) },
     aviation: restoreAviation(save?.world.aviation),
+    greenLife: structuredClone(save?.world.greenLife ?? firstGreen()),
     journal: restoreJournal(save),
     farmWork: restoreFarmWork(save?.world.produce),
     materialsWork: structuredClone(save?.world.materialsWork ?? initialMaterialsWork()),
@@ -160,7 +162,7 @@ export function saveIsland(state: Snapshot, growth: number[], crew: IslandSave['
     islandTime: state.islandTime,
     growth: growth.slice(),
     ...(state.lastStarterPay && { lastStarterPay: state.lastStarterPay }),
-    world: structuredClone({ truck: { x, z, heading }, vehicles, practice: state.practice, practiceTours: state.practiceTours, skiff, items, mission, fire, events, farm, jobs, aviation: { qualified, surveyed, aerial }, gate, gateRepair, residents, journal, materialsWork, ferryRepair, produce: state.farmWork.progress, ...(lookoutFireClearedAt !== undefined && { lookoutFireClearedAt }), ...(lastFavorPay && { lastFavorPay }) }),
+    world: structuredClone({ greenLife: state.greenLife, truck: { x, z, heading }, vehicles, practice: state.practice, practiceTours: state.practiceTours, skiff, items, mission, fire, events, farm, jobs, aviation: { qualified, surveyed, aerial }, gate, gateRepair, residents, journal, materialsWork, ferryRepair, produce: state.farmWork.progress, ...(lookoutFireClearedAt !== undefined && { lookoutFireClearedAt }), ...(lastFavorPay && { lastFavorPay }) }),
     crew,
   }
 }

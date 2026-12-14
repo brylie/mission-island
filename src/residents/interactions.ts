@@ -5,8 +5,8 @@ import type { ResidentDefinition } from './definition.ts'
 import { activeFavor, isCustom, openOffer, pendingReport } from './favors.ts'
 import { atResident, residentAt } from './schedule.ts'
 
-const residentAimHeightM = 1.1
-const residentAimRadiusM = 0.55
+const residentAimHeightM = 1.31
+const residentAimRadiusM = 0.69
 
 export const residentActions = {
   'talk': 'explicit',

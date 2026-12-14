@@ -14,7 +14,7 @@ const frogRadius = 0.22
 const frogHead = 0.04
 const reedHeight = 1.15
 const reedRadius = 0.85
-const maskReach = 3.6
+export const maskReach = 3.6
 const schoolAimRadiusM = 1.3
 const hollowAnimalAimHeightM = 0.3
 const hollowAnimalAimRadiusM = 0.7
@@ -48,19 +48,19 @@ const inHollow = (point: Point) => ({ x: juniperCenter.x + point.x, z: juniperCe
 const cloverPatches = juniperLayout.patches.filter(({ kind }) => kind === 'clover').map(inHollow)
 const gullBehavior: Partial<Record<ReturnType<typeof gullAt>['phase'], string>> = { Resting: 'resting', Settling: 'resting', Glide: 'gliding' }
 
-function instances(state: World, subject: SubjectId): Instance[] {
+function instances(state: World, subject: SubjectId): (Instance | undefined)[] {
   switch (subject) {
     case 'sight:kelp': return [{ at: { ...kelpCove, y: waterLevel }, radius: maskReach }]
     case 'sight:reed': return [{ at: raised(alderMarsh.reed, reedHeight), radius: reedRadius }]
     case 'sight:frog': return (state.frogs ?? []).map((frog) => ({ at: raised(frog, frogHead), radius: frogRadius, behavior: frog.state }))
     case 'sight:school': {
       // Keep the target centered on the school as it selects a new leader.
-      return [state.driftwood, ...state.driftwood.offshore ?? []].flatMap((school) => {
-        if (!school?.fish.length) return []
+      return [state.driftwood, ...state.driftwood.offshore ?? []].map((school) => {
+        if (!school?.fish.length) return undefined
         const { fish, regrouping } = school
         const x = fish.reduce((sum, one) => sum + one.x, 0) / fish.length
         const z = fish.reduce((sum, one) => sum + one.z, 0) / fish.length
-        return [{ at: { x, y: waterLevel, z }, radius: schoolAimRadiusM, behavior: regrouping ? 'regrouping' : undefined }]
+        return { at: { x, y: waterLevel, z }, radius: schoolAimRadiusM, behavior: regrouping ? 'regrouping' : undefined }
       })
     }
     case 'sight:hare':
@@ -111,7 +111,7 @@ export function journalInteractions(state: World & Partial<Pick<Snapshot, 'resid
     }
     else if (player.swimming) continue
     for (const [slot, instance] of instances(state, subject.id).entries()) {
-      if (slot >= instanceSlots || distance(player, instance.at) > sightingRange) continue
+      if (!instance || slot >= instanceSlots || distance(player, instance.at) > sightingRange) continue
       const ids = newEntries(state, kind, instance)
       if (!ids.length) continue
       const behaviors: Record<string, string> = subject.behaviors

@@ -70,7 +70,7 @@ export function favorGuides(registry: Registry, state: Snapshot, player: Player)
 
 // Cargo favors wait while a crew delivery order has the crates.
 function cargoFavors(registry: Registry, state: Snapshot) {
-  if (activeJob(state)?.kind === 'delivery') return []
+  if (state.mission !== 'complete' || state.ferryRepair?.haul || activeJob(state)?.kind === 'delivery') return []
   return registry.flatMap((resident) => {
     const favor = activeFavor(resident, state)
     return favor && 'cargo' in favor.kind ? [{ resident, favor, kind: favor.kind }] : []

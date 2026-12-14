@@ -1,3 +1,4 @@
+import { postGuide } from './island-post'
 import { crateDriverXp, haulerUnlockXp } from './ore-contracts'
 import { careerProgressText } from './learner-vehicles'
 import { tallyLines } from './ferry-repair'
@@ -46,6 +47,8 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
 
   function showFavors(state: Snapshot, player: Player) {
     const entries = favorGuides(starterResidents, state, player)
+    const post = postGuide(state)
+    if (post) entries.unshift(post)
     const key = JSON.stringify(entries)
     if (key === shownFavors) return
     shownFavors = key

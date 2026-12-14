@@ -1,4 +1,5 @@
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { rooms } from './garden-sites'
 import { hideLandmark, landmarks } from './island-landmarks'
 import { activeJob, deliveryDrop } from './jobs'
 import { repairQuantity, sourceOpen } from './materials-work'
@@ -15,6 +16,8 @@ const labelFadeDistance = 80
 const labelFadeSpan = 38
 const closeAvatarLabelReach = 18
 const avatarLabelHeight = 2.1
+const gardenQuietM = 3.8
+const regionalLabels = ['town', 'biome', 'harbor', 'discovery']
 
 type Locate = (element: HTMLElement, x: number, y: number, z: number) => void
 
@@ -57,10 +60,13 @@ export function createPlaceLabels(markers: HTMLElement, residentRoots: { root: T
 
   return {
     update(last: Snapshot | undefined, local: Player | undefined, close: boolean, locate: Locate) {
+      const behindHouse = local && close && rooms.some(({ floor }) => local.z > floor.z - floor.d && distance(floor, local) < gardenQuietM)
       for (const place of places) {
         const range = close && local ? distance(place.point, local) : 0
         const opacity = Math.min(1, Math.max(0, (labelFadeDistance - range) / labelFadeSpan))
-        place.label.hidden = opacity === 0 || hidden(place, last, local, close, range)
+        const focus = active(place, last)
+        const quiet = behindHouse || (!close && !focus && !regionalLabels.includes(place.kind))
+        place.label.hidden = Boolean(quiet) || opacity === 0 || hidden(place, last, local, close, range)
         if (place.kind === 'materials-repair') {
           const request = last?.materialsWork.request
           const remaining = request ? repairQuantity - request.delivered : 0
@@ -68,11 +74,11 @@ export function createPlaceLabels(markers: HTMLElement, residentRoots: { root: T
           if (place.label.textContent !== title) place.label.textContent = title
         }
         place.label.style.opacity = String(opacity)
-        place.label.classList.toggle('place--active', active(place, last))
+        place.label.classList.toggle('place--active', focus)
         locate(place.label, place.point.x, groundHeight(place.point) + place.height, place.point.z)
       }
       for (const { root, root: { position }, tag } of residents) {
-        tag.hidden = !local || !root.isEnabled() || (close && distance(position, local) > closeAvatarLabelReach)
+        tag.hidden = !local || !root.isEnabled() || !close || distance(position, local) > closeAvatarLabelReach
         if (!tag.hidden) locate(tag, position.x, position.y + avatarLabelHeight, position.z)
       }
     },

@@ -8,6 +8,7 @@ import { binocularEyeHeightM } from './spotting'
 import { coastBounds, fireWatchBaseHeight, groundHeight, waterLevel } from './terrain'
 import { buildings, houseRoofRise } from './world'
 import type { LookSettings } from './look-options-ui'
+import { beachUmbrellas } from './worlds/starter/sites'
 import { ridgeHeading } from './worlds/starter/ridge-scout'
 
 const halfWidthDivisor = 2
@@ -86,6 +87,11 @@ const cameraObstacles = [
     min: [x - w / halfWidthDivisor - wallOrbitPadding, buildingFloor, z - d / halfWidthDivisor - wallOrbitPadding],
     max: [x + w / halfWidthDivisor + wallOrbitPadding, h + houseRoofRise + roofOrbitPadding, z + d / halfWidthDivisor + wallOrbitPadding],
   })),
+  ...beachUmbrellas.map(({ x, z, geometry: { canopy } }) => {
+    const radius = canopy.baseDiameter / halfWidthDivisor
+    const base = groundHeight({ x, z }) + canopy.centreY - canopy.height / halfWidthDivisor
+    return { min: [x - radius, base - roofOrbitPadding, z - radius], max: [x + radius, base + canopy.height + roofOrbitPadding, z + radius] }
+  }),
   ...fireWatches.map((site) => fireWatchRoofBounds(fireWatchBaseHeight(site), roofOrbitPadding, site)),
 ]
 
@@ -166,6 +172,17 @@ function shoulderRig(vehicleBlend: number, pitch: number) {
   return { radius, elevation, shoulder: shoulderOffset * (1 - vehicleBlend), pivotHeight: vehiclePivotHeight + standingPivotLift * (1 - vehicleBlend) }
 }
 
+function requestMouse(canvas: HTMLCanvasElement) {
+  try {
+    // Some browsers and embedded previews limit pointer lock. Mouse look
+    // still works while the cursor is over the canvas in those environments.
+    void canvas.requestPointerLock()?.catch(() => {})
+  }
+  catch {
+    // Older implementations can report the restriction synchronously.
+  }
+}
+
 export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
   const lift = overviewScale / overviewSetback
   const overview = new FreeCamera('Island overview', new Vector3(overviewFocus.x, overviewElevation * lift, overviewFocus.z - overviewSetback * lift), scene)
@@ -219,14 +236,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
     }
     if (attemptedLock || doc.pointerLockElement || !canvas.requestPointerLock) return
     attemptedLock = true
-    try {
-      // Some browsers and embedded previews limit pointer lock. Mouse look
-      // still works while the cursor is over the canvas in those environments.
-      void canvas.requestPointerLock()?.catch(() => {})
-    }
-    catch {
-      // Older implementations can report the restriction synchronously.
-    }
+    requestMouse(canvas)
   }
 
   function releaseMouse() {
@@ -290,6 +300,10 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
       if (seated !== wasSeated) {
         orbitYaw = seated ? 0 : heading
         wasSeated = seated
+      }
+      if (tracking && snap && !seated) {
+        orbitYaw = subject.rotation.y
+        orbitPitch = 0
       }
       if (ridge === 'preflight' && ridge !== ridgeView) orbitYaw = ridgeHeading
       ridgeView = ridge

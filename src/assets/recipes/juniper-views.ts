@@ -1,4 +1,8 @@
 export const juniperViews = {
+  'garden-room': { label: 'Behind Amber cottage', kind: 'landscape', eye: { x: -49.8, z: 3.8, height: 1.77 }, look: { x: -52, z: -2, height: 1.41 }, fov: 0.91, hour: 10, weather: 'clear' },
+  'green-bell': { label: 'The old ferry bell', kind: 'landscape', eye: { x: 48.5, z: 42, height: 1.55 }, look: { x: 44, z: 50, height: 1.62 }, fov: 0.85, hour: 15, weather: 'clear' },
+  'fallen-alder': { label: 'Storm wood past the ford', kind: 'landscape', eye: { x: -452, z: 244.5, height: 1.6 }, look: { x: -455, z: 241, height: 0.31 }, fov: 0.91, hour: 10, weather: 'clear' },
+  'westfell-clearing': { label: 'Westfell clearing', kind: 'landscape', eye: { x: -783, z: 437, height: 1.7 }, look: { x: -787, z: 444, height: 0.8 }, fov: 1, hour: 13, weather: 'clear' },
   'cottages-dusk': {
     label: 'Depot Lane homecoming',
     kind: 'landscape',

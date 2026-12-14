@@ -21,7 +21,7 @@ const tallyRadius = 2.6
 const timberStackRadius = 8
 
 // One ledger per started stage. Each array is indexed by crew slot, so the tally can name who gave what.
-export interface FerryLedger { coins: number[], crates: number[] }
+export interface FerryLedger { coins: number[], crates: number[], post?: number }
 export interface FerryRepair { stage: number, ledger: FerryLedger[], haul: number, restoredAt?: number }
 
 export const ferryActions = {
@@ -144,6 +144,7 @@ export function ferryInteractions(state: ProjectState & Pick<Snapshot, 'crewCoin
 function contributors(state: Pick<Snapshot, 'players'>, ledger: FerryLedger) {
   const given = spawns.map((_, slot) => slot).filter((slot) => ledger.coins[slot] || ledger.crates[slot])
     .map((slot) => `${crewName(state, slot)}: ${plural(ledger.coins[slot], 'coin')}, ${plural(ledger.crates[slot], 'timber crate')}`)
+  if (ledger.post) given.push(`Includes ${ledger.post} from the village post`)
   return given.length ? given.join(' · ') : 'Nothing given yet'
 }
 
@@ -193,6 +194,7 @@ export function tallyLines(state: ProjectState & Pick<Snapshot, 'players' | 'ite
   return { title: `Ferry repair · Stage ${needs.number} of ${ferryStages.length}: ${needs.title}`, lines: [
     `Coins ${needs.coinsGiven}/${needs.coins} · Timber ${needs.cratesGiven}/${needs.crates}${ferryRepair.haul ? ` · ${ferryRepair.haul} on the way` : ''}`,
     contributors(state, ledger),
+    'The brass pocket on the clock hall starts a village post round. Reply letters pay towards this stage.',
     `Next: ${ferryNextStep(state)}`,
     ...done,
   ] }
@@ -204,7 +206,8 @@ function isCount(value: unknown, max = Infinity): value is number {
 
 function isLedger(value: unknown): value is FerryLedger {
   if (typeof value !== 'object' || value === null) return false
-  const { coins, crates } = value as Record<string, unknown>
+  const { coins, crates, post } = value as Record<string, unknown>
+  if (post !== undefined && !isCount(post, coinsPerStage)) return false
   return [coins, crates].every((list) => Array.isArray(list) && list.length === spawns.length && list.every((entry) => isCount(entry)))
 }
 
@@ -217,6 +220,7 @@ export function isFerryRepair(value: unknown, islandTime: number): value is Ferr
   if (ledger.length !== (restored ? stage : stage + 1)) return false
   const met = ledger.every((entry, i) => {
     const coins = sum(entry.coins), crates = sum(entry.crates), needs = ferryStages[i]
+    if ((entry.post ?? 0) > coins) return false
     return i < stage ? coins === needs.coins && crates === needs.crates : coins <= needs.coins && crates + haul <= needs.crates
   })
   const timed = restored ? typeof restoredAt === 'number' && restoredAt >= 0 && restoredAt <= islandTime : restoredAt === undefined

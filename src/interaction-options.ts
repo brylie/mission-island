@@ -1,3 +1,5 @@
+import { postInteractions, posting } from './island-post.ts'
+import { greenActions, greenInteractions } from './green-life.ts'
 import { farmActions, farmInteractions } from './farm-orders.ts'
 import { ferryActions, ferryInteractions } from './ferry-repair.ts'
 import { fieldActions, fieldInteractions } from './field-interactions.ts'
@@ -18,6 +20,8 @@ import { distance } from './world.ts'
 import { starterResidents } from './worlds/starter/residents.ts'
 
 const actionPolicies = mergeDisjoint(
+  greenActions,
+  posting,
   gateActions,
   swellActions,
   ferryActions,
@@ -80,6 +84,8 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     ...materialsInteractions(state, player),
     ...gate.secondary,
     ...residents.talk,
+    ...greenInteractions(state, player),
+    ...postInteractions(state, player),
     ...residents.accept,
     ...field,
     ...sightings,
@@ -89,7 +95,24 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
 
 // What E does with nothing under the reticle. A journal record needs an aim, so it is never the default.
 export function defaultInteraction(state: Snapshot, player: Player) {
-  return interactions(state, player).find(({ action }) => action !== 'record')
+  const options = interactions(state, player)
+  const first = options.find(({ action }) => action !== 'record' && action !== 'choose-finish')
+  // Adjacent doors and a fire stand share a pavement. A deliberate aim always wins.
+  // For a bare press keep services and cargo handling in charge, then use the nearest
+  // person, letter pocket or extinguisher. Preserve hand-in before talk on a tie.
+  if (!first?.at || (first.action !== 'talk' && first.action !== 'hand-over'
+    && !(first.action === 'pick-up' && state.items.some((item) => item.id === first.subject && item.kind === 'extinguisher')))) return first
+  let nearest = first
+  let reach = distance(player, first.at)
+  for (const option of options) {
+    if (!option.at || !['talk', 'hand-over', 'start-round', 'carry-letter'].includes(option.action)) continue
+    const range = distance(player, option.at)
+    if (range < reach) {
+      nearest = option
+      reach = range
+    }
+  }
+  return nearest
 }
 
 // A journal subject the player is standing beside. It can be recorded without an aim when no other key has a use here.

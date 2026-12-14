@@ -3,11 +3,14 @@ import { isRescueGear, type ItemKind } from '../rescue-gear'
 import { createRescueGear } from './rescue-gear'
 import type { MeshFactory } from '../island-meshes'
 import { shoreStone } from './shore-stone'
-import { surfaces } from '../materials'
+import { vergeTree } from '../green-planting'
+import { buildTreeTemplate } from './trees/tree-template'
+import type { TreeTemplateOptions } from './trees/tree-catalog'
+import { plantTemplateOptions } from '../worlds/starter/highwood-planting'
 import type { Point } from '../world'
 import { beachUmbrellaGeometry } from './geometry/site-props'
 import { clothingCounterModel, homeChestModel, wardrobeModel } from './geometry/starter-furniture'
-import { islandRockGeometry, islandTreeGeometry } from './geometry/starter-scenery'
+import { islandRockGeometry } from './geometry/starter-scenery'
 import { cargoCrateModel, extinguisherModel, loanToolboxModel } from './geometry/supply-props'
 
 const half = 0.5
@@ -100,34 +103,13 @@ export function createUmbrella({ cylinder, surface }: MeshFactory, x: number, z:
   }
 }
 
-const treeColors = [...islandTreeGeometry.canopy.colors, surfaces.leaves.color]
-
-export function createTree({ cylinder, sphere, paintSurface }: MeshFactory, x: number, z: number, height: number, variant: number, ground = 0) {
-  const { trunk, trunkHeightRatio, canopy } = islandTreeGeometry
-  const trunkHeight = height * trunkHeightRatio
-  cylinder(x, ground + trunkHeight * half - trunk.embedDepth * half, z, trunk.tipDiameter, trunk.baseDiameter, trunkHeight + trunk.embedDepth, trunk.sides, paintSurface('wood'))
-  const leaves = paintSurface('leaves', treeColors[variant % treeColors.length])
-  if (variant % canopy.broadleafEvery === 0) {
-    const { crown, branch } = canopy.broadleaf
-    const [width, rise, depth] = crown.sizeRatios
-    sphere(x, ground + height * crown.yRatio, z, height * width, height * rise, height * depth, leaves)
-    const [branchWidth, branchRise, branchDepth] = branch.sizeRatios
-    sphere(
-      x + height * branch.xRatio,
-      ground + height * branch.yRatio,
-      z + branch.z,
-      height * branchWidth,
-      height * branchRise,
-      height * branchDepth,
-      paintSurface('leaves', branch.color),
-    )
-  }
-  else {
-    const { lower, upper, sides: segments } = canopy.conifer
-    cylinder(x, ground + height * lower.yRatio, z, lower.tipDiameter, height * lower.baseRatio, height * lower.heightRatio, segments, leaves)
-    const finish = upper.colors[variant % upper.colors.length ? 1 : 0]
-    cylinder(x, ground + height * upper.yRatio, z, upper.tipDiameter, height * upper.baseRatio, height * upper.heightRatio, segments, paintSurface('leaves', finish))
-  }
+export function createTree(m: MeshFactory, x: number, z: number, height: number, variant: number, ground = 0) {
+  const tree = vergeTree(x, z, height, variant)
+  const { root } = buildTreeTemplate(m, plantTemplateOptions(tree, 'near') as TreeTemplateOptions)
+  root.position.set(x, ground, z)
+  root.rotation.y = tree.heading
+  root.scaling.setAll(tree.scale)
+  m.batchModel(root)
 }
 
 export function createRock(meshes: MeshFactory, x: number, z: number, size: number, angle: number, light: boolean, ground = 0) {

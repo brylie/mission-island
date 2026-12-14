@@ -10,6 +10,7 @@ import { buildTreeTemplate, type TreeTemplate } from './assets/trees/tree-templa
 import type { MeshFactory } from './island-meshes'
 import { plantMatrix, plantNormalMatrix } from './plant-matrix'
 import { shearedNormalsMaterial } from './sheared-normals'
+import { coastalCanopy } from './green-planting'
 import { standingPlants } from './highwood-standing'
 import type { Point } from './world'
 import { plantTemplateOptions, type Planting } from './worlds/starter/highwood-planting'
@@ -137,7 +138,7 @@ export function createHighwoodForest(meshes: MeshFactory) {
   const tiles = new Map<string, Tile>()
   // The plants standing with the island's roads: the bake's, or with a previewed draft road
   // cleared the same way the bake clears (src/highwood-standing.ts).
-  for (const plant of standingPlants()) {
+  for (const plant of [...standingPlants(), ...coastalCanopy()]) {
     const key = tileKey(plant.x, plant.z)
     let tile = tiles.get(key)
     if (!tile) {

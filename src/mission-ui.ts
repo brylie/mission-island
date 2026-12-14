@@ -13,10 +13,27 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
   const segments = Array.from(progress.children)
   const progressLabel = element('progress-label')
   const missionStep = element('mission-step')
+  const toggle = element('mission-toggle')
+  const info = element('mission-info')
+  let previousLabel = ''
+  let folded = false
+  function fold(next: boolean) {
+    folded = next
+    info.hidden = folded
+    toggle.setAttribute('aria-expanded', String(!folded))
+    toggle.textContent = folded ? 'Details' : 'Less'
+  }
+  toggle.addEventListener('click', () => fold(!folded))
   const farmHud = element('farm-hud')
   return (state: Snapshot, id: number) => {
     updateFarmHud(farmHud, state.farmWork)
     const card = missionCard(state, id)
+    if (card.label !== previousLabel) {
+      previousLabel = card.label
+      fold(['ISLAND SERVICE', 'NEIGHBOR FAVOR', 'VILLAGE POST'].includes(card.label))
+    }
+    missionStep.hidden = folded && card.label === 'ISLAND SERVICE'
+    missionTitle.hidden = missionStep.hidden
     missionLabel.textContent = card.label
     missionTitle.textContent = card.title
     missionDescription.textContent = card.detail

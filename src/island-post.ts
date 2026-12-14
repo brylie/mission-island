@@ -1,0 +1,80 @@
+import { brassModel, brassPockets } from './assets/geometry/seabrook-post.ts'
+import { ferryServiceRestored } from './ferry-repair.ts'
+import { heldItem } from './interactions/cargo.ts'
+import { aimedAt, type InteractionOption, type InteractionPolicies } from './interactions/definition.ts'
+import type { Player, Snapshot } from './protocol.ts'
+import { daySeconds } from './weather.ts'
+import { distance } from './world.ts'
+import { rounds } from './worlds/starter/residents/rounds.ts'
+
+const radius = 0.51
+const reach = 2.5
+export const handoffLimit = 2
+const first = 'weather'
+const reunion = 'reunion'
+const ordinary = ['tea', 'garden', 'sail', first] as const
+export const postPay = 6
+
+export interface Postbook {
+  count: number
+  completedDay?: number
+  last?: keyof typeof rounds
+  active?: { id: keyof typeof rounds, collected: number[] }
+}
+
+export const posting = {
+  'start-round': 'default',
+  'carry-letter': 'default',
+} as const satisfies InteractionPolicies
+export type PostAction = keyof typeof posting
+
+export function postDay(state: Pick<Snapshot, 'islandTime'>) {
+  return Math.floor(state.islandTime / daySeconds)
+}
+
+export function nextRound(state: Snapshot) {
+  const post = state.greenLife?.post
+  if (post?.active) return post.active.id
+  if (post?.completedDay === postDay(state)) return
+  if (ferryServiceRestored(state) && post?.last !== reunion) return reunion
+  if (!post?.count) return first
+  const index = (postDay(state) + post.count) % ordinary.length
+  return ordinary[index] === post.last ? ordinary[(index + 1) % ordinary.length] : ordinary[index]
+}
+
+export function postGuide(state: Snapshot) {
+  const active = state.greenLife?.post?.active
+  if (!active) return
+  const route = rounds[active.id]
+  const step = active.collected.length
+  const previous = step ? route.replies[step - 1] + ' ' : ''
+  const target = route.stops[step] ?? 'post'
+  const next = step >= handoffLimit ? 'File the reply at the clock hall.' : `Find the brass pocket at ${brassPockets[target].name}.`
+  return { title: route.title, detail: route.letter, next: previous + next, target }
+}
+
+export function postInteractions(state: Snapshot, player: Player): InteractionOption<PostAction>[] {
+  if (!state.greenLife || !player.grounded || player.truckSurface || player.onBed || heldItem(state, player)) return []
+  const active = postGuide(state)
+  const target = active?.target ?? 'post'
+  const pocket = brassPockets[target]
+  if (distance(player, pocket) > reach) return []
+  const id = nextRound(state)
+  if (!id) return []
+  const index = state.greenLife.post?.active?.collected.length ?? 0
+  const label = active ? (index >= handoffLimit ? 'File the reply' : 'Exchange letters') : `Take the post · ${rounds[id].title}`
+  const subject = (state.greenLife.post?.count ?? 0) * (handoffLimit + 1) + index
+  return [{ action: active ? 'carry-letter' : 'start-round', key: 'E', subject, favor: id, label, name: 'Village post', at: aimedAt(pocket, brassModel.y), radius }]
+}
+
+export function validPost(value: unknown, now: number) {
+  if (value === undefined) return true
+  if (!value || typeof value !== 'object') return false
+  const { count, completedDay, active, last } = value as Postbook
+  if (!Number.isSafeInteger(count) || count < 0 || count > postDay({ islandTime: now }) + 1) return false
+  if (count === 0 && (completedDay !== undefined || last !== undefined)) return false
+  if (count && (typeof last !== 'string' || !Object.hasOwn(rounds, last) || typeof completedDay !== 'number'
+    || !Number.isInteger(completedDay) || completedDay < count - 1 || completedDay > postDay({ islandTime: now }))) return false
+  return active === undefined || Boolean(active && typeof active.id === 'string' && Object.hasOwn(rounds, active.id)
+    && Array.isArray(active.collected) && active.collected.length <= handoffLimit && active.collected.every((id) => id === 0 || id === 1))
+}

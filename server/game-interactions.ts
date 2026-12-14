@@ -1,3 +1,5 @@
+import { createPost } from './island-post.ts'
+import { createGreenLife } from './green-life.ts'
 import type { Snapshot } from '../src/protocol.ts'
 import type { createCargoPhysics } from '../src/simulation/cargo.ts'
 import { mergeDisjoint } from '../src/interactions/definition.ts'
@@ -55,6 +57,8 @@ export function createGameInteractions(
     resident: residents.stageCrate,
   })
   const interactions = createInteractions(state, mergeDisjoint(
+    createGreenLife(state, notifyCrew, checkpoint),
+    createPost(state, notifyCrew, ferry.sponsor, checkpoint),
     gate.interactions,
     swell.interactions,
     ferry.interactions,

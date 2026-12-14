@@ -1,3 +1,4 @@
+import { renderFerryTune } from './ferry-tune.ts'
 import { crateImpactRecipe } from '../assets/audio/crate-impact.ts'
 import { surfRecipe } from '../assets/audio/surf.ts'
 import { addMode, addThump, band, finish, lowpass, mixInto, recipeRate, samples, shape, strike, whiteNoise } from './dsp.ts'
@@ -25,6 +26,7 @@ export type RecipeJob =
   | { family: 'motor', traits: MotorTraits, seed: number }
   | { family: 'wind', traits: WindTraits, seed: number }
   | { family: 'foliage', traits: FoliageTraits, seed: number }
+  | { family: 'tune', traits: { index: number }, seed: number }
   | { family: 'bird', traits: BirdTraits, seed: number }
 
 export type Rendered = { key: string, job: RecipeJob, gain: number, rate: number }
@@ -35,6 +37,7 @@ export function renderJob(job: RecipeJob): Float32Array {
   if (job.family === 'motor') return renderMotor(job.traits, job.seed)
   if (job.family === 'wind') return renderWind(job.traits, job.seed)
   if (job.family === 'foliage') return renderFoliage(job.traits, job.seed)
+  if (job.family === 'tune') return renderFerryTune(job.traits.index)
   if (job.family === 'bird') return renderBird(job.traits, job.seed)
   return renderSwell(job.traits, job.seed)
 }

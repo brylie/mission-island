@@ -1,3 +1,5 @@
+import { villageGardens } from './assets/seabrook-gardens'
+import { createJuniperLife } from './assets/juniper-life'
 import { createWaterGardens } from './assets/water-gardens'
 import type { Material } from '@babylonjs/core/Materials/material'
 import { createFieldOutingScenery } from './assets/field-outing'
@@ -5,7 +7,7 @@ import { shellRockCap, tidePoolDressing } from './assets/geometry/tide-pool-dres
 import { starterDecorationOffsets } from './worlds/starter/layout/sites'
 import { fernfallSpray, mirrorPoolMist } from './assets/recipes/starter-phenomena'
 import { createBuoy, createDock, createHarborBoat } from './assets/waterfront'
-import { createClothingCounter, createHomeChest, createRock, createTree, createUmbrella, createWardrobe, umbrellaColors } from './assets/props'
+import { createClothingCounter, createHomeChest, createRock, createUmbrella, createWardrobe, umbrellaColors } from './assets/props'
 import { createHouse } from './assets/buildings'
 import { createGardenGate } from './gate-scene'
 import { createResidentFigures } from './resident-scene'
@@ -35,7 +37,7 @@ import { createStarterWildlife, createUnderstory, createWildflowers } from './is
 import { jobBoard } from './jobs'
 import { depotJunction, depotLane, footpaths, harborRoad, walkways } from './routes'
 import { createShellglassTide } from './shellglass-art'
-import { islandRocks, islandTrees } from './scenery'
+import { islandRocks } from './scenery'
 import { createGraniteOutcrops } from './assets/granite-outcrops'
 import { highwoodGraniteRocks } from './highwood-outcrops'
 import type { SiteFeature } from './worlds/site-feature'
@@ -177,7 +179,6 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   const boat = createHarborBoat(meshes)
   const buoys = boundaryBuoys.map(({ x, z }) => createBuoy(meshes, x, z))
 
-  for (const tree of islandTrees()) createTree(meshes, tree.x, tree.z, tree.height, tree.variant, groundHeight(tree))
   for (const { x, z, size, angle, light, ground } of islandRocks()) {
     createRock(meshes, x, z, size, angle, light, ground)
   }
@@ -188,6 +189,8 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   const blades = createGrassTufts(meshes)
   createWildflowers(meshes)
   const { ferns, plants } = createUnderstory(meshes)
+  villageGardens(meshes)
+  const life = createJuniperLife(meshes)
   const gardens = createWaterGardens(meshes)
   const wildlife = createStarterWildlife(meshes)
   const phenomena = createPhenomena(meshes.scene, [
@@ -222,6 +225,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     highwoodForest.update(frame.camera, close)
     const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
     evening(households, frame.weather.hour)
+    life(frame, actors?.snapshot)
     gardens(frame, light, actors?.snapshot)
     wildlife(frame, driftwood, walkers ?? [])
     updateFieldScenery(frame.time)

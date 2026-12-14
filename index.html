@@ -104,6 +104,8 @@
       <section class="mission" aria-label="Shared mission">
         <div class="eyebrow"><span class="mission-mark" aria-hidden="true"></span><span id="mission-label">MISSION 01 / 02</span></div>
         <h1 id="mission-title">Harbor delivery</h1>
+        <button id="mission-toggle" type="button" aria-controls="mission-info" aria-expanded="true">Less detail</button>
+        <div id="mission-info">
         <p id="mission-description">Bring three supply crates from Harbor Depot to Seabrook.</p>
         <div id="mission-progress" class="progress">
           <div id="progress-track" class="progress-track" role="progressbar" aria-label="Crates delivered" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
@@ -111,6 +113,7 @@
             <i hidden></i>
           </div>
           <span id="progress-label">0 / 3 delivered</span>
+        </div>
         </div>
         <p id="mission-step" class="mission-step">Pick up crates and load the flatbed.</p>
         <div class="mission-actions">
@@ -181,6 +184,7 @@
         <section>
           <h3 id="guide-home"></h3>
           <p>From Seabrook, follow the main road west to Harbor Depot. Look for “Your home” at the cottages on the north side. Press E at your tool chest to take or store tools, or at your wardrobe to change clothes. Your first visit to the chest includes a carrot seed.</p>
+          <p>Look for Tove at the clock hall in Seabrook. She lends out a snorkel mask. The path beside the hall leads to Ferry Green, where Kit sells furniture for the garden room behind your cottage. Try the brass pocket on the right of the hall door to take the village post.</p>
           <p>At night, press E at your own door. Dawn starts when every connected crewmate turns in. Press E again or walk away to cancel.</p>
         </section>
         <section>
@@ -313,6 +317,8 @@
         <button type="submit">Done</button>
       </form>
     </dialog>
+
+    <dialog id="workshop-dialog" class="options-dialog" aria-labelledby="workshop-name"></dialog>
 
     <dialog id="wardrobe-dialog" class="options-dialog wardrobe-dialog" aria-labelledby="wardrobe-title">
       <h2 id="wardrobe-title">Crew wardrobe</h2>

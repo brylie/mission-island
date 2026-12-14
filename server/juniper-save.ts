@@ -1,3 +1,4 @@
+import { greenFootprints } from '../src/garden-sites.ts'
 import { fireWatches } from '../src/fire-watch.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
 import { groundHeight, walkingHeight } from '../src/terrain.ts'
@@ -17,6 +18,7 @@ const oldStairLength = 9
 const oldCabReach = 2.6
 const footprints = [
   ...greenHomes,
+  ...greenFootprints,
   ...fireWatches.map(({ x, z, geometry: { stairOuter, deck } }) => ({
     x,
     z: z + (stairOuter[2] + deck.area[3]) * half,

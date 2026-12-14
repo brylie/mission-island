@@ -16,8 +16,8 @@ export const islandLightingPreset = {
     minZ: 1,
     maxZ: 220,
     mapSize: 1536,
-    bias: 0.0008,
-    normalBias: 0.045,
+    bias: 0.00026,
+    normalBias: 0.024,
     darkness: 0.22,
   },
 } as const

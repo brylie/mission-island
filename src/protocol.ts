@@ -108,6 +108,9 @@ export interface CultivationCue {
 }
 
 export interface Snapshot {
+  greenLife?: import('./green-life').GreenLife
+  music?: Record<number, number>
+  bellAt?: number
   playtest?: LiveTrial
   frogs?: import('./animals/animal-behavior').AnimalSnapshot[]
   driftwood: DriftwoodFrame
@@ -169,6 +172,8 @@ export type ServerMessage =
   | { type: 'job-pay', coins: number, job: keyof typeof starterPay }
   | { type: 'order-pay', coins: number, id: JobId }
   | { type: 'order-unavailable' | 'starter-seed' | 'crew-note' | 'ferry-tally' | 'open-wardrobe' | 'open-clothing-counter' }
+  | { type: 'green-shop' }
+  | { type: 'green-news', text: string }
   | { type: 'resident-chat', resident: string }
   | { type: 'tide-staff', time: number }
   | { type: 'field-unavailable' }

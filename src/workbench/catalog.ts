@@ -14,6 +14,7 @@ import { effectStudies } from './effect-studies'
 import { farmStudy } from './farm-study'
 import { animalStudies } from './animal-study'
 import { gullStudy } from './gull-study'
+import { greenStudies } from './green-studies'
 import { furnishingStudies } from './furnishing-studies'
 import { landscapeStudy } from './landscape-study'
 import { roadDesignerStudy } from './road-designer-study'
@@ -48,6 +49,7 @@ export const entries: Entry[] = [
   ...mechanicStudies,
   residentRoutinesStudy,
   ...furnishingStudies,
+  ...greenStudies,
   landscapeStudy,
   roadDesignerStudy,
   ridgeScoutStudy,

@@ -1,7 +1,9 @@
 import { aimedInteraction } from './reticle-target'
 import { interactions } from './interaction-options'
 import { interactionChoice } from './interactions/definition'
-import { hasMask } from './journal/sightings'
+import { distance } from './world'
+import { kelpCove } from './worlds/starter/layout/wildlife'
+import { hasMask, maskReach } from './journal/sightings'
 import { binocularEye, binocularFieldOfView, lookDirection, type BinocularLook } from './binocular-view'
 import { lookPitchSensitivity, lookYawSensitivity } from './island-camera'
 import type { LookSettings } from './look-options-ui'
@@ -21,7 +23,15 @@ interface Options {
   raise: () => void
 }
 
-const snorkelPitch = -0.5
+const snorkelPitch = -0.31
+const kelpFocus = 2.45
+function maskLook(player: Snapshot['players'][number]) {
+  const close = distance(player, kelpCove) <= maskReach
+  // Look across the open lane to the far bed, leaving space for passing fish.
+  const goal = kelpCove.x + (player.x < kelpCove.x ? kelpFocus : -kelpFocus)
+  const yaw = close ? Math.atan2(goal - player.x, kelpCove.z - player.z) : player.heading
+  return { mask: true, yaw, pitch: snorkelPitch }
+}
 const millisecondsPerSecond = 1000
 const longestFrameSeconds = 0.1
 // The rangefinder updates its readout ten times a second, like a scanning laser rangefinder.
@@ -155,7 +165,7 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
   function raise() {
     const current = crewmate()
     if (!current) return
-    view = current.player.swimming ? { mask: true, yaw: current.player.heading, pitch: snorkelPitch } : aimedView(current.player, aim())
+    view = current.player.swimming ? maskLook(current.player) : aimedView(current.player, aim())
     overlay.classList.toggle('snorkel', Boolean(view.mask))
     overlay.setAttribute('aria-label', view.mask ? 'Snorkel mask' : 'Binoculars')
     panning.clear()

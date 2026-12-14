@@ -17,6 +17,7 @@ import { createSunShafts } from './island-sun-shafts'
 import { seededRandom } from './scenery'
 import { dawnHour, solarAngle, weatherAt } from './weather'
 import { skyFragment, skyVertex } from './assets/effects/island-atmosphere'
+import { waterLevel } from './terrain'
 import { islandAtmosphere } from './assets/recipes/island-atmosphere'
 
 export function sceneWeather(fixed?: Weather, live?: Weather) {
@@ -27,6 +28,17 @@ const halfSpan = 0.5
 
 interface RainRoof { x: number, y: number, z: number, width: number, depth: number }
 
+function placeShadow(camera: Vector3, close: boolean, sunlight: DirectionalLight, sun: Vector3, rainRoof?: RainRoof) {
+  const solar = islandAtmosphere.sun
+  // A town-sized receiver needs a few centimetres per shadow texel, even
+  // when the caster list also contains terrain a kilometre away. Re-centre
+  // along the light vector so this still works at dusk and on a high ridge.
+  const local = close && !rainRoof
+  const extent = local ? solar.nearShadowWidth : 0
+  if (sunlight.shadowFrustumSize !== extent) sunlight.shadowFrustumSize = extent
+  if (local) sunlight.direction.scaleToRef(-solar.shadowDistance, sunlight.position).addInPlace(camera)
+  else sunlight.position.set(camera.x + sun.x * solar.shadowDistance, solar.shadowHeight, camera.z + sun.z * solar.shadowDistance)
+}
 export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: DirectionalLight, shadows: ShadowGenerator, diameter: number = islandAtmosphere.dome.diameter, rainRoof?: RainRoof) {
   const { dome: skyDome, scatteringMinimum, sun: solar, tint, zenith: zenithTint, fog, skyFill, visualLight, rain: rainfall } = islandAtmosphere
   const engine = scene.getEngine()
@@ -67,7 +79,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
   dome.alphaIndex = -1
   const material = new ShaderMaterial('Island atmosphere', scene, { vertexSource: skyVertex, fragmentSource: skyFragment }, {
     attributes: ['position'],
-    uniforms: ['worldViewProjection', 'sunDir', 'horizon', 'zenith', 'time', 'rain', 'light', 'physicalSky'],
+    uniforms: ['worldViewProjection', 'sunDir', 'horizon', 'zenith', 'time', 'rain', 'light', 'physicalSky', 'submerged'],
     needAlphaBlending: true,
   })
   material.backFaceCulling = false
@@ -89,6 +101,18 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
   const night = Color3.FromHexString(tint.night)
   const rainTint = Color3.FromHexString(tint.rain)
   const haze = Color3.FromArray(goldenHourPreset.haze)
+  function waterHaze(submerged: boolean, light: number) {
+    material.setFloat('submerged', Number(submerged))
+    if (submerged) {
+      const { start, reach, rgb, night } = islandAtmosphere.submerged
+      scene.fogStart = start
+      scene.fogEnd = reach
+      horizon.set(...rgb).scaleInPlace(night + (1 - night) * light)
+      scene.fogColor.copyFrom(horizon)
+      scene.clearColor.set(horizon.r, horizon.g, horizon.b, 1)
+    }
+  }
+
   return {
     supportsSunShafts: Boolean(updateSunShafts),
     update(time: number, weather: Weather, camera: Vector3, close: boolean, { shaftIntensity = 1, fogScale = 1 }: { shaftIntensity?: number, fogScale?: number } = {}) {
@@ -107,7 +131,8 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
       zenith.set(red + light * redGain, green + light * greenGain, blue + light * blueGain)
       Color3.LerpToRef(zenith, rainTint, weather.rain * tint.zenithRainBlend, zenith)
       physicalReady ||= physical?.isReady() ?? false
-      drawPhysicalSky = physicalReady && scene.activeCamera?.mode === Camera.PERSPECTIVE_CAMERA
+      const submerged = camera.y < waterLevel
+      drawPhysicalSky = !submerged && physicalReady && scene.activeCamera?.mode === Camera.PERSPECTIVE_CAMERA
       scene.fogColor.copyFrom(horizon)
       if (drawPhysicalSky) scene.clearColor.set(0, 0, 0, 1)
       else scene.clearColor.set(horizon.r, horizon.g, horizon.b, 1)
@@ -115,6 +140,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
         scene.fogStart = (fog.start - weather.rain * fog.rainStartLoss) * fogScale
         scene.fogEnd = (fog.end - weather.rain * fog.rainEndLoss) * fogScale
       }
+      waterHaze(submerged, light)
       dome.position.copyFrom(camera)
       material.setVector3('sunDir', sun)
       material.setColor3('horizon', horizon)
@@ -133,9 +159,9 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
       sunlight.intensity = groundSunIntensity
       sunlight.direction.copyFrom(sun).scaleInPlace(-1)
       if (!physical) sunlight.direction.y = -Math.max(solar.minimumGroundElevation, sun.y)
-      sunlight.position.set(camera.x + sun.x * solar.shadowDistance, solar.shadowHeight, camera.z + sun.z * solar.shadowDistance)
+      placeShadow(camera, close, sunlight, sun, rainRoof)
       updateSunShafts?.(drawPhysicalSky ? sun.y : 0, weather, groundSunColor, shaftIntensity)
-      rain.setEnabled(close && weather.rain > rainfall.activation)
+      rain.setEnabled(!submerged && close && weather.rain > rainfall.activation)
       if (rain.isEnabled()) {
         rain.alpha = weather.rain * rainfall.opacity
         for (let i = 0; i < drops.length; i++) {

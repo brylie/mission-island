@@ -1,5 +1,5 @@
 :root {
-  font-family: "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  font-family: system-ui, "Avenir Next", "Trebuchet MS", sans-serif;
   color: #f8edd3;
   background: #1a393b;
   font-synthesis: none;
@@ -164,7 +164,7 @@ button:focus-visible { outline: 2px solid #ffc560; outline-offset: 4px; }
 .mission {
   left: clamp(12px, 2.7vw, 38px);
   width: min(281px, calc(100% - 24px));
-  padding: 16px 19px 17px;
+  padding: 11px 14px;
   color: var(--ink);
   background: var(--cream);
   border: 1px solid #fff9e8;
@@ -175,18 +175,20 @@ button:focus-visible { outline: 2px solid #ffc560; outline-offset: 4px; }
 .eyebrow, .crew-heading { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 850; letter-spacing: 0.13em; }
 .eyebrow { color: #6d664f; }
 .mission-mark { width: 9px; height: 9px; border: 2px solid #a0692c; border-radius: 2px; transform: rotate(45deg); }
-.mission h1 { margin: 8px 0 7px; font-weight: 850; font-size: 25px; letter-spacing: -0.055em; line-height: 1; }
-.mission p { margin: 0; line-height: 1.38; font-size: 12px; font-weight: 620; color: var(--muted); }
+.mission h1 { margin: 8px 0 7px; font-weight: 720; font-size: 20px; letter-spacing: -0.025em; line-height: 1.12; }
+.mission p { margin: 0; line-height: 1.38; font-size: 13px; font-weight: 495; color: var(--muted); }
 .progress { display: grid; grid-template-columns: 1fr auto; gap: 9px; align-items: center; margin: 14px 0 12px; }
 .progress-track { display: flex; height: 6px; gap: 4px; }
 .progress-track i { flex: 1; background: #e6dcc0; border-radius: 3px; }
 .progress-track i.active { background: #39836a; }
 .progress span { font-size: 10px; font-weight: 800; color: #49695b; }
-.mission p.mission-step { border-top: 1px solid #dbcfaf; padding-top: 9px; font-size: 11px; font-weight: 780; color: #365d50; }
+.mission p.mission-step { border-top: 1px solid #dbcfaf; padding-top: 7px; font-size: 13px; font-weight: 560; color: #365d50; }
 .mission button { margin-top: 13px; padding: 7px 10px; background: #31584c; color: #fff5db; font-size: 12px; font-weight: 750; border: 0; border-radius: 4px; }
 .mission button span { margin-left: 5px; }
 .mission-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
-.mission-actions button { margin-top: 0; }
+.mission-actions button { margin-top: 0; padding: 6px 8px; font-weight: 600; }
+#mission-toggle { position: absolute; top: 5px; right: 7px; margin: 0; color: #305448; font-weight: 600; text-decoration: underline; background: transparent; padding: 5px 7px; }
+.mission .eyebrow { min-height: 17px; padding-right: 54px; }
 .mission-actions button:disabled { opacity: .55; }
 .farm-hud { margin-top: 8px; border-top: 1px solid #dbcfaf; padding-top: 6px; }
 .ridge-hud { margin-top: 11px; border-top: 1px solid #dbcfaf; padding-top: 8px; }
@@ -687,8 +689,45 @@ body.dev-capture .debug-overlay-panel {
 }
 
 .snorkel .binoculars-field {
-  background: radial-gradient(ellipse at center, #148a940b 20%, #07657244 65%, #103737ee 83%);
+  background: radial-gradient(ellipse at center, #148a941c 20%, #07657244 65%, #103737ee 83%);
   mask: none;
   border-radius: 12%;
 }
+.snorkel .binoculars-field { box-shadow: 0 0 0 25vw #103737; }
 .snorkel .binoculars-help, .snorkel .binoculars-reticle { display: none; }
+
+#workshop-dialog { width: min(568px, calc(100% - 28px)); max-height: calc(100% - 28px); }
+@media (min-width: 930px) {
+  #crew-guide-dialog:has(#resident-conversation:not([hidden])) {
+    width: min(37vw, 430px);
+    margin-right: 3vw;
+    margin-bottom: 5vh;
+  }
+}
+.snorkel .binoculars-readout { top: auto; bottom: 8%; max-width: 85%; white-space: normal; text-align: center; }
+.green-stock {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+.green-stock button {
+  text-align: left;
+  margin: 0;
+  width: 100%;
+  position: relative;
+  font-size: 13px;
+  font-weight: 580;
+  border-left: 1.2rem solid var(--sample);
+  white-space: normal;
+  height: auto;
+  padding: 0.65rem;
+}
+.green-stock button:disabled { opacity: 0.7; }
+.green-stock button.installed { opacity: 1; background: #e8dfc7; color: var(--ink); }
+.green-stock button.checked-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0 100% 0 -1.2rem;
+  background: conic-gradient(from 90deg, #f3ddb0 25%, transparent 0 50%, #f3ddb0 0 75%, transparent 0) 0 0 / 1.2rem 1.2rem;
+}

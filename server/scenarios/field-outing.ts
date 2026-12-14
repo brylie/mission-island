@@ -25,7 +25,7 @@ const readingHour = 80
 const librarySetback = 1.25
 export const juniperScenario: Scenario = {
   id: 'juniper',
-  title: 'The silver page · Ask Tove at Seabrook Hall',
+  title: 'Juniper · The silver page',
   island: 'Juniper Island',
   prepareWorld(state) {
     state.islandTime = readingHour

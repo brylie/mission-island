@@ -22,6 +22,7 @@ Different readers use it in different ways:
 | [Watersheds and storm flow](processes/watersheds.md) | Process: where rain goes, why a bigger catchment makes a bigger stream, how streams rise in a storm, flash floods, and why moving water over a road is dangerous |
 | [Bracken slopes](places/bracken-slopes.md) | Place: how one fern takes over a hillside, and what that means for people and wildlife |
 | [Granite uplands](places/granite-uplands.md) | Place: how granite cracks along joints into blocks, tors and crags, weathers to grus gravel, and grows lichen |
+| [Water margins](places/water-margins.md) | The reedbed and cattails at Alder Creek, and kelp at Driftwood |
 | [Wet woodland](places/wet-woodland.md) | Place: alder and willow carr, trees that live with their roots in water |
 | [Forest roads](practices/forest-roads.md) | Practice: how a road is fitted to a hill: grade, switchbacks, cut and fill, drainage and fords |
 | [Spotting and ranging](practices/spotting-and-ranging.md) | Practice: how binoculars, laser rangefinders and compass bearings work, and how fire lookouts report a smoke |

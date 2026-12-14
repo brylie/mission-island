@@ -1,8 +1,10 @@
+import { bindToolSlots } from './tool-slots'
+import { createGreenShop } from './green-shop'
 import { bindCheckpointControls } from './live-checkpoint-ui'
 import { careerXpLabels } from './learner-vehicles'
 import './style.css'
 import { drawIslandMap } from './island-map'
-import { actionHint, inSkiff, interactRequest } from './actions'
+import { actionHint, interactRequest } from './actions'
 import { heldItem } from './interactions/cargo'
 import { atClothingCounter } from './interactions/home'
 import { createRidgeHud, flightInput, ridgeActionHint } from './ridge-ui'
@@ -19,7 +21,7 @@ import { createReticleFocus } from './reticle-ui'
 import { createJobBoard } from './job-board-ui'
 import { createJournalPage } from './journal-ui'
 import { atJobBoard } from './jobs'
-import { starterTools, toolNames, type InventoryItem } from './inventory'
+import { starterTools, type InventoryItem } from './inventory'
 import type { ClientMessage, Input, Player, ServerMessage, Snapshot } from './protocol'
 import { createRenderer } from './scene'
 import { bindLanInvite } from './lan-invite'
@@ -94,6 +96,8 @@ const binoculars = bindBinoculars({ playfield, send, look: lookSettings, ready: 
 } })
 const soundSettings = bindSoundOptions((settings) => renderer?.setSound(settings))
 const reticle = createReticleFocus(playfield, document.querySelector('.reticle'))
+const greenDialog = element<HTMLDialogElement>('workshop-dialog')
+const greenShop = createGreenShop(greenDialog, (subject) => send({ type: 'interact', choice: { action: 'choose-finish', subject } }))
 const openWardrobe = element<HTMLButtonElement>('open-wardrobe')
 const wardrobeDialog = element<HTMLDialogElement>('wardrobe-dialog')
 const counterDialog = element<HTMLDialogElement>('clothing-counter-dialog')
@@ -138,20 +142,7 @@ const checkpointControls = bindCheckpointControls(optionsDialog, () => token)
 let offerJoinName = false
 let editingName: { id: number, token: string, name: string } | undefined
 let actionFeedback: { key: string, label: string, until: number } | undefined
-const toolButtons = starterTools.map((item, index) => {
-  const button = document.createElement('button')
-  const key = document.createElement('kbd')
-  button.type = 'button'
-  button.setAttribute('aria-pressed', 'false')
-  key.textContent = String(index + 1)
-  button.append(key, ` ${toolNames[item]}`)
-  button.addEventListener('click', () => {
-    equip(item)
-    button.blur()
-  })
-  toolSlots.append(button)
-  return button
-})
+const updateSlots = bindToolSlots(toolSlots, equip)
 function newToken() {
   return Array.from(crypto.getRandomValues(new Uint8Array(clientTokenBytes)), (byte) => byte.toString(tokenHexRadix).padStart(tokenHexDigitsPerByte, '0')).join('')
 }
@@ -181,6 +172,7 @@ drawIslandMap(map, id)
 function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player | undefined) {
   const news = journal.update(state, player, earlier)
   if (news) actionFeedback = { key: '', label: news, until: performance.now() + residentNewsDurationMs }
+  greenShop.update(state, player)
   wardrobe.update(state, player)
   if (counterDialog.open) counter.update(state, player, atClothingCounter(player) && !heldItem(state, player))
   const coins = state.crewCoins
@@ -194,13 +186,7 @@ function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player 
     .filter(Boolean).join(' · ')
   if (fishingWallet.textContent !== contents) fishingWallet.textContent = contents
   fishingWallet.hidden = false
-  toolSlots.hidden = !player.inventory.length
-  const handsFull = Boolean(heldItem(state, player) || (player.seat && !inSkiff(player.seat)))
-  for (const [index, button] of toolButtons.entries()) {
-    button.hidden = !player.inventory.includes(starterTools[index])
-    button.disabled = handsFull
-    button.setAttribute('aria-pressed', String(player.equipped === starterTools[index]))
-  }
+  updateSlots(state, player)
   const fight = player.casting?.fight
   chargeMeter.hidden = !player.charge && !fight
   if (fight) {
@@ -309,6 +295,14 @@ function receive(incoming: ServerMessage) {
       writeStorage('sessionStorage', crewKey, token)
       leadDismissed = readStorage('localStorage', leadKey()) === 'yes'
       break
+    case 'green-shop':
+      if (live && snapshot && !modalOpen()) {
+        pauseControls()
+        greenDialog.showModal()
+        const player = snapshot.players.find((p) => p.id === id)
+        if (player) greenShop.update(snapshot, player)
+      }
+      break
     case 'crew-note':
       openGuide()
       break
@@ -337,6 +331,7 @@ function disconnected() {
   live = false
   offerJoinName = false
   if (joinNameDialog.open) joinNameDialog.close()
+  if (greenDialog.open) greenDialog.close()
   if (wardrobeDialog.open) wardrobeDialog.close()
   if (counterDialog.open) counterDialog.close()
   respawn.disabled = true
@@ -433,7 +428,7 @@ function openJobBoard() {
 
 function modalOpen() {
   return optionsDialog.open || boardDialog.open || guideDialog.open || joinNameDialog.open
-    || wardrobeDialog.open || counterDialog.open || journal.dialog.open || Boolean(marks?.dialog.open)
+    || greenDialog.open || wardrobeDialog.open || counterDialog.open || journal.dialog.open || Boolean(marks?.dialog.open)
 }
 
 function openClothing(fromWardrobe: boolean) {

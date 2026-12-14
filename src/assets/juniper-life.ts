@@ -1,0 +1,63 @@
+import { villagePost } from './brass-pockets'
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { ferryServiceRestored } from '../ferry-repair'
+import { repairQuantity } from '../materials-work'
+import { rooms } from '../garden-sites'
+import { firstGreen } from '../green-life'
+import type { MeshFactory } from '../island-meshes'
+import type { Snapshot } from '../protocol'
+import { groundHeight } from '../terrain'
+import type { WildlifeFrame } from '../wildlife'
+import { distance } from '../world'
+import { createFerryGreen } from './ferry-green'
+import { gardenRoomModel } from './garden-room'
+import { gathering } from './geometry/green-life'
+import { stormGrove, westStone } from './storm-grove'
+
+const close = 78
+const valleyReach = 123
+
+function cottages(m: MeshFactory) {
+  return rooms.map((site, index) => {
+    let model: TransformNode | undefined, previous = ''
+    return (life: ReturnType<typeof firstGreen>, visible: boolean, silver: boolean) => {
+      if (!visible) {
+        model?.setEnabled(false)
+        return
+      }
+      const room = life.rooms[index]
+      const key = [room.floor, room.wall, room.owned.length, silver, life.answered].join('/')
+      if (!model || key !== previous) {
+        model?.dispose()
+        model = gardenRoomModel(m, room, silver, life.answered !== undefined)
+        model.position.set(site.x, groundHeight(site), site.z)
+        previous = key
+      }
+      model.setEnabled(true)
+    }
+  })
+}
+
+export function createJuniperLife(m: MeshFactory) {
+  const { blowdown, archive, bell } = gathering
+  const post = villagePost(m)
+  const homes = cottages(m)
+  const green = createFerryGreen(m)
+  const trunk = stormGrove(m)
+  const stone = westStone(m)
+  const fallback = firstGreen()
+  trunk.place(blowdown.x, groundHeight(blowdown), blowdown.z)
+  return ({ camera, time }: WildlifeFrame, state?: Snapshot) => {
+    post(state)
+    const life = state?.greenLife ?? fallback
+    const clock = state?.islandTime ?? time
+    const silver = Boolean(state?.residents.tove?.kept.includes('tove-silver'))
+    const sail = Boolean(state?.residents.kit?.kept.includes('kit-sail'))
+    homes.forEach((show, i) => {
+      show(life, distance(camera, rooms[i]) < close, silver)
+    })
+    green(distance(camera, bell) < valleyReach, life, sail, state?.bellAt === undefined ? -1 : clock - state.bellAt, Boolean(state && life.verse !== undefined && life.repairs.length === repairQuantity && ferryServiceRestored(state)))
+    trunk.update(distance(camera, blowdown) < valleyReach, clock, life.gathered)
+    stone.setEnabled(distance(camera, archive) < valleyReach)
+  }
+}

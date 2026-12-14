@@ -1,3 +1,4 @@
+import { handoffLimit, postGuide } from './island-post'
 import { ferryCard } from './ferry-repair-ui'
 import { favorProgress, gateRepairGuide, gateRepairStepCount } from './gate-repair'
 import { jobDescription, secondIslandProgress } from './job-board-ui'
@@ -21,7 +22,10 @@ function residentFavorCard(state: Snapshot, local: Player) {
     const favor = activeFavor(resident, state)
     if (!favor || isCustom(favor)) continue
     const guide = residentFavorGuide(resident, favor, state, local)
-    return { label: 'NEIGHBOR FAVOR', title: guide.title, detail: guide.detail, progress: `${resident.identity.name} is waiting`, value: 0, max: 1, text: 'Not yet done', instruction: guide.next }
+    const notes = 'notes' in favor.kind ? favor.kind.notes : []
+    const value = notes.filter((key) => state.journal.entries[key]?.first).length
+    const text = notes.length ? (value === notes.length ? 'Ready to show' : `${value} / ${notes.length} field notes`) : 'In progress'
+    return { label: 'NEIGHBOR FAVOR', title: guide.title, detail: guide.detail, progress: `${resident.identity.name} is waiting`, value, max: notes.length || 1, text, instruction: guide.next }
   }
 }
 
@@ -135,6 +139,12 @@ function serviceCard(state: Snapshot, id: number) {
   if (local && state.gateRepair.stage !== 'sagging' && !materialsOpen(state)) {
     const favor = gateRepairGuide(state, local), value = favorProgress(state.gateRepair)
     return { label: 'NEIGHBOR FAVOR', title: favor.title, detail: favor.detail, progress: 'Repair steps', value, max: gateRepairStepCount, text: `${value} / ${gateRepairStepCount} steps`, instruction: favor.next }
+  }
+  const post = postGuide(state)
+  if (post) {
+    const value = state.greenLife!.post!.active!.collected.length
+    const max = handoffLimit
+    return { label: 'VILLAGE POST', title: post.title, detail: post.detail, progress: 'Replies', value, max, text: `${value} / ${max} replies`, instruction: post.next }
   }
   const asked = local && residentFavorCard(state, local)
   if (asked) return asked

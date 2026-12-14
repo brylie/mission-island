@@ -1,0 +1,31 @@
+# The silver page · family review
+
+Start a separate, temporary game from the project directory with dependencies installed.
+
+```sh
+MISSION_ISLAND_CHECKPOINT=juniper MISSION_ISLAND_CREW_SIZE=2 ./node_modules/.bin/vite --mode playtest --host 127.0.0.1 --port 5329 --strictPort
+```
+
+Open the local address in two browser profiles. The clock waits for both. With one profile, choose **O → Live playtest → Crew → Solo → Start checkpoint**. Wait for the player to reconnect. Use **Restart checkpoint** in that same panel for a fresh morning. A checkpoint replaces the test session for the whole crew. The normal island save is separate.
+
+1. Try **E** on the pavement under the clock. Ask Tove about her missing page. Let the other player decide where to look.
+2. Walk south past the farm to the beach. Try standing in the shallows in line with the middle umbrella. Watch for silver and try **E**. **V** raises or lowers binoculars. Under **O → Playtest events**, **Go to** can skip a walk during a review.
+3. Return with the note. On a second trip let one person swim with the borrowed mask (**V**, then **E**) and the other watch the surface. Alone, try swimming into the shoal, backing up to standing depth and waiting a moment. When fish start coming together, press **E**. The behaviour comes and goes. Try again if you miss it.
+4. Either person can turn in the notes. Walk north between the hall and the tea room to Ferry Green. Buy something at the samples and visit your cottage's back garden. Who chooses the tune?
+5. Look for an envelope to the right of Tove's door. Can you hand off the post without meeting? For a longer outing follow the fire road to the west track. Listen downstream of the ford. **O → Respawn at home** is the quick route back.
+
+## What to notice
+
+Who leads at each stop? Was there an unplanned discovery or a stretch without anything to do? Could both players tell what their partner had changed? Did anyone lose the fish, get stuck on the route or need to read a lot to progress?
+
+## Automated observations, 14 December 2026
+
+These are development checks. A family has yet to review the route.
+
+Two independent Chromium contexts reached Tove from opposite sides, one accepted and the other recorded the shoal, mask view and regrouping. The crew bank reached nine coins after the two hand-ins. The first run exposed an unintended extinguisher pickup beside the librarian. After changing proximity selection, both could talk on the first press. Walking left took and returned the extinguisher. Walking right picked up the weather book. A separate run spent nine coins at Kit's stall, returned to Blue's garden and triggered the piano. Test shortcuts skipped longer walks.
+
+A sample of 60 browser frames per stop on this machine with two pages open at 1250 × 810 and Chromium Metal gave 48.47 fps at Alder ford and 26.66 in overview from there, 46.49 at Ferry Green and 55.22 behind the mask. High was selected for the observer at the ford. The other page used Automatic. These short measurements show the relative cost of overview and are not minimum frame rates. Follow view and binoculars both reached the sky at the top of a mouse sweep, without showing the body or ground.
+
+Two rapid checks after the first snapshot addressed the obscured librarian and a misleading wardrobe choice. The `lagoon` top is a swimsuit and overrides trousers. Tove now wears a cardigan and Kit a work jacket. At a wide viewport conversations sit beside the speakers. Overhead, only regional and active destinations retain labels, with crew positions kept. Check the shoal's pale shoulder from shore as well as through the mask.
+
+For a lighting comparison, use **High** and **Low** under **Options**. On High, the perspective camera centres the sun's shadow map on 64 m of nearby ground. At the 1536-pixel setting each texel spans about 4 cm in the light's plane. Island overview and Saltwind retain scene bounds. Inspect the eaves and road surface near the clock in daylight, after rain and in the evening.

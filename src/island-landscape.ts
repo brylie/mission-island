@@ -1,3 +1,4 @@
+import { greenFootprints } from './garden-sites'
 import { highwoodGroundCover } from './worlds/starter/highwood-planting'
 import type { Material } from '@babylonjs/core/Materials/material'
 import { fernfallSheet, highwoodGroundFinish, starterMeadowFinish, starterOcean, terrainTile } from './assets/geometry/starter-landscape'
@@ -369,6 +370,7 @@ export function createGrassTufts(meshes: MeshFactory) {
       || distance(point, lookout) < grassLookoutClearance || distanceToRoads(point) < grassRoadClearance || roadClearance(point) < grassRoadClearance || inFerryYard(point, grassYardClearance)
       || footpaths.some(({ points, width }) => distanceToRoute(point, points) < width / halves + grassPathClearance)
       || walkways.some(({ points, width }) => distanceToRoute(point, points) < width / halves + grassPathClearance)
+      || greenFootprints.some((entry) => Math.abs(entry.x - x) < entry.w / halves + grassBuildingClearance && Math.abs(entry.z - z) < entry.d / halves + grassBuildingClearance)
       || buildings.some((entry) => Math.abs(entry.x - x) < entry.w / halves + grassBuildingClearance && Math.abs(entry.z - z) < entry.d / halves + grassBuildingClearance)) continue
     const height = groundHeight(point)
     if (height <= waterLevel + grassWaterClearance) continue

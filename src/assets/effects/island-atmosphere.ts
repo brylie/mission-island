@@ -18,7 +18,7 @@ uniform vec3 zenith;
 uniform float time;
 uniform float rain;
 uniform float light;
-uniform float physicalSky;
+uniform float physicalSky, submerged;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -36,6 +36,14 @@ float cloudDensity(vec3 direction) {
 }
 void main() {
   vec3 d = normalize(ray);
+  if (submerged > .5) {
+    vec2 wave = d.xz / (abs(d.y)+.42);
+    float ribs = sin(wave.x*22. + time + 2.1*cos(wave.y*13.-time*.72));
+    float lace = pow(.5+.5*cos(wave.y*38.+time*1.6+ribs*2.), 4.);
+    float shaft = smoothstep(-.36,.97,d.y);
+    gl_FragColor = vec4(horizon * (1. + shaft*.85) + vec3(.45,.32,.28)*shaft*(.6+.4*lace)*light,1.);
+    return;
+  }
   float haze = 1.-smoothstep(-.02,.17,d.y);
   float opacity = mix(1., mix(max(.06,rain*.36),1.,haze), physicalSky);
   vec3 color = mix(mix(horizon, zenith, pow(max(d.y,0.),.56)), horizon, physicalSky) * opacity;

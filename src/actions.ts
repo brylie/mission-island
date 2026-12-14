@@ -99,6 +99,7 @@ function ridingHint(state: Snapshot, player: Player): [string, string] {
 // What E acts on: the interaction under the reticle, else the best one in reach. With nothing else to
 // prompt for, a journal subject within arm's reach counts, so recording does not depend on mouse aim.
 function chosenInteraction(state: Snapshot, player: Player, focus?: Interaction) {
+  if (player.swimming) return defaultInteraction(state, player)
   return focus ?? defaultInteraction(state, player) ?? (fallbackHint(state, player)[1] ? undefined : besideSubject(state, player))
 }
 

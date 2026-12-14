@@ -16,7 +16,7 @@ export const skiffSeatMidpoint = 0.5
 export const skiffLabelSpread = 5
 export const skiffLabelHeight = 2.35
 export const truckLabelHeight = 3.9
-export const standingLabelHeight = 2.8
+export const standingLabelHeight = 1.92
 
 export const millisecondsPerSecond = 1000
 export const maxFrameSeconds = 0.06

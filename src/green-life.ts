@@ -1,0 +1,105 @@
+import type { Postbook } from './island-post.ts'
+import { rooms } from './garden-sites.ts'
+import { gathering, houseStock } from './assets/geometry/green-life.ts'
+import { ferryServiceRestored } from './ferry-repair.ts'
+import { heldItem } from './interactions/cargo.ts'
+import { aimedAt, type InteractionOption, type InteractionPolicies } from './interactions/definition.ts'
+import { carriedMaterial, repairQuantity } from './materials-work.ts'
+import type { Player, Snapshot } from './protocol.ts'
+import { daySeconds } from './weather.ts'
+import { crewHomes, distance } from './world.ts'
+import { highwoodStormFlow } from './worlds/starter/layout/storm-flow.ts'
+
+const reach = 2.55
+const pianoReach = 1.65
+const aimRadius = 0.8
+const displayHeight = 1
+const benchHeight = 0.47
+const cloudburstDay = highwoodStormFlow.storms.findIndex((storm) => storm?.name === 'cloudburst')
+const peakAfterDawn = 0.325
+const cloudburstAt = cloudburstDay + peakAfterDawn
+const firstGrowth = 2
+const youngGrowth = 5
+export const phraseLength = 1.8
+export const greenActions = {
+  'green-shop': 'default',
+  'choose-finish': 'explicit',
+  'play-piano': 'default',
+  'take-bough': 'default',
+  'mend-settle': 'default',
+  'read-bell': 'default',
+  'read-stone': 'default',
+} as const satisfies InteractionPolicies
+export type GreenAction = keyof typeof greenActions
+export type HouseItem = typeof houseStock[number]['id']
+export interface Room {
+  owned: HouseItem[]
+  wall: HouseItem
+  floor: HouseItem
+}
+
+export interface GreenLife {
+  rooms: Room[]
+  repairs: number[]
+  post?: Postbook
+  gathered?: number
+  verse?: number
+  answered?: number
+}
+
+export function firstGreen(): GreenLife {
+  return { rooms: crewHomes.map(() => ({ owned: [], wall: 'cream', floor: 'pine' })), repairs: [] }
+}
+
+// The first storm predates arrival. Each subsequent cloudburst breaks a fresh
+// bough above the same slowly decaying trunk. Jumping nights needs no catch-up loop.
+export function succession(seconds: number, gathered?: number) {
+  const day = seconds / daySeconds
+  const cycle = highwoodStormFlow.storms.length
+  const epoch = Math.max(0, 1 + Math.floor((day - cloudburstAt) / cycle))
+  const age = epoch === 0 ? day : day - cloudburstAt - (epoch - 1) * cycle
+  const branch = gathered !== epoch
+  return { epoch, age, branch, mushrooms: age >= firstGrowth, sapling: age >= youngGrowth, shelter: age >= (branch ? firstGrowth : youngGrowth) }
+}
+
+export function canFit(room: Room, item: typeof houseStock[number], coins: number) {
+  const installed = item.category === 'wall' || item.category === 'floor'
+    ? room[item.category] === item.id
+    : room.owned.includes(item.id)
+  const price = room.owned.includes(item.id) ? 0 : item.cost
+  return { installed, price, allowed: !installed && price <= coins }
+}
+
+export function greenInteractions(state: Snapshot, player: Player): InteractionOption<GreenAction>[] {
+  if (!player.grounded || player.onBed || player.truckSurface || player.swimming || player.sleeping || player.seat || heldItem(state, player)) return []
+  const { stall, bell, bench, blowdown, archive } = gathering
+  const life = state.greenLife
+  if (!life) return []
+  const options: InteractionOption<GreenAction>[] = []
+  function option(action: GreenAction, name: string, label: string, at: ReturnType<typeof aimedAt>, subject?: number) {
+    options.push({ action, key: 'E', name, label, subject, at, radius: aimRadius })
+  }
+  if (distance(player, stall) <= reach) {
+    option('green-shop', 'Ferry Green workshop', 'Browse garden room furniture', aimedAt(stall, displayHeight))
+    houseStock.forEach((item, subject) => {
+      if (canFit(life.rooms[player.id], item, state.crewCoins).allowed) options.push({ action: 'choose-finish', subject, name: item.id, label: item.label, key: '' })
+    })
+  }
+  rooms.forEach(({ piano }, index) => {
+    if (life.rooms[index].owned.includes('piano') && distance(player, piano) <= pianoReach
+      && state.islandTime - (state.music?.[index] ?? -Infinity) >= phraseLength)
+      option('play-piano', 'Piano', 'Play the ferry tune', aimedAt(piano, displayHeight), index)
+  })
+  if (distance(player, blowdown) <= reach && carriedMaterial(player, 'timber') < repairQuantity) {
+    const { branch, epoch } = succession(state.islandTime, life.gathered)
+    if (branch) option('take-bough', 'Storm wood', 'Take a loose bough for repairs', aimedAt(blowdown, benchHeight), epoch)
+  }
+  const done = life.repairs.length
+  if (distance(player, bench) <= reach && done < repairQuantity && carriedMaterial(player, 'timber'))
+    option('mend-settle', 'Ferry bench', `Fit one timber · ${done + 1} of ${repairQuantity}`, aimedAt(bench, benchHeight), done)
+  if (distance(player, bell) <= reach && state.islandTime - (state.bellAt ?? -Infinity) >= phraseLength)
+    option('read-bell', 'Ferry bell', life.verse !== undefined && done === repairQuantity && ferryServiceRestored(state) ? 'Ring the old ferry bell' : 'Read the old ferry bell', aimedAt(bell, displayHeight))
+  if (distance(player, archive) <= reach)
+    option('read-stone', 'A scratched stone', 'Trace the worn letters', aimedAt(archive, displayHeight))
+  return options
+}

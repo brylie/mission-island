@@ -1,0 +1,50 @@
+import { joinerRoute } from '../../../assets/geometry/green-life.ts'
+import type { ResidentDefinition } from '../../../residents/definition.ts'
+import { greenHomes } from '../layout/places.ts'
+
+const departure = 8
+const returns = 17
+const pace = 54
+const cash = 6
+const radius = 1.85
+const { house, row, crossing, corner, workshop, drop, hours } = joinerRoute
+const boatwright = greenHomes.find((home) => home.frontage === 'boatwright')!
+
+export const kit: ResidentDefinition = {
+  id: 'kit',
+  identity: { name: 'Kit', role: 'Boatbuilder' },
+  appearance: { look: { uniform: 'default', skin: 'medium', hair: 'short', hairColor: 'black', hat: 'dock-flatcap', shirt: 'dock-jacket', shoes: 'kelp-boots', trousers: 'slate' } },
+  schedule: {
+    home: { ...house, heading: Math.PI, name: 'blue loft on Cottage Row' },
+    work: { ...workshop, heading: Math.PI, name: 'Ferry Green workshop' },
+    household: { building: boatwright, ...hours },
+    departs: departure,
+    returns,
+    pace,
+    route: () => [house, row, crossing, corner, workshop].map((point) => ({ point })),
+  },
+  remarks: [
+    { text: 'I can hear a piano all the way from the depot on a still night.' },
+    { text: 'That old bell was hanging on the ferry when I was little.' },
+    { text: 'Seen the high water at the ford? Wait it out with me.', rain: true },
+  ],
+  conversation: {
+    lines({ state, kept }) {
+      if (state.greenLife?.answered !== undefined) return ['“I knew the tune the moment you played it.”', '“My mother used to hum that same tune while she mended her nets.”']
+      if (kept.includes('kit-sail')) return ['“There’s your sailcloth over the workshop! I saved the old brass rings.”', '“I used to sit under the bell. Wren has timber for the seat. There’s fallen wood uphill past the ford too.”']
+      return ['“I make small things between boats. Try a piano in the garden room behind your cottage.”', '“My mother walked home all the way from Westfell. She left a mark in a clearing up there.”']
+    },
+  },
+  favors: [{
+    id: 'kit-sail',
+    title: 'A sail for Ferry Green',
+    coins: cash,
+    trust: 1,
+    kind: { cargo: 'crate', drop, radius, place: 'the brass square beside the workshop' },
+    available: (state) => state.mission === 'complete' && !state.ferryRepair.haul,
+    offer: '“Could you bring one crate up from the depot? There’s an old sail in there that’ll keep the rain off our work.”',
+    reminder: '“Put the crate down on the brass square east of my stall on Ferry Green.”',
+    detail: 'Kit needs sailcloth from the depot to shelter the workshop.',
+    next: 'Finish any timber haul or delivery. Take a depot crate along Harbor Road, turn north and set it down on the brass square by the workshop.',
+  }],
+}

@@ -11,6 +11,7 @@ import { starterPay } from './world'
 import { wildfireFeedback } from './wildfire-card'
 import { crewMarkFeedback } from './crew-mark-notices'
 
+const greenDurationMs = 7900
 const fishingFeedbackDurationMs = 1900
 const farmFeedbackDurationMs = 4200
 const marketSaleDurationMs = 2100
@@ -33,6 +34,8 @@ const feedbackText: Record<FishingResult, [string, string]> = {
 export function starterNoticeFeedback(incoming: ServerMessage, localId: number, snapshot: Snapshot | undefined) {
   const neighborly = neighborFeedback(incoming, localId, performance.now())
   switch (incoming.type) {
+    case 'green-news':
+      return { key: 'Juniper', label: incoming.text, until: performance.now() + greenDurationMs }
     case 'fishing-result': {
       const [key, label] = feedbackText[incoming.result]
       return { key, label: catchLabel(incoming.fish) ?? label, until: performance.now() + fishingFeedbackDurationMs }

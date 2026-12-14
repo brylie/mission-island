@@ -206,7 +206,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   function updateCrewTags(close: boolean, viewport: Viewport) {
     for (const [id, tag] of tags.entries()) {
       const actor = last?.players.find((player) => player.id === id)
-      const visible = actor?.connected
+      const visible = actor?.connected && (!close || id !== viewer)
       tag.hidden = !visible
       if (!visible) continue
       tag.textContent = actor.name || `Crew ${id + 1}`

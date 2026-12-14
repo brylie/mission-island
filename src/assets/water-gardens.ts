@@ -33,11 +33,14 @@ function gardenMesh(m: MeshFactory, below: boolean) {
     const width = below ? kelp.width : reed.width
     const bend = random() * (below ? kelp.lean : reed.bend)
     const dye = below ? tones.kelp : random() > half ? tones.reed : tones.leaf
-    for (let i = 0; i <= stations; i++) {
-      const t = i / stations, k = pos.length / coordinates
-      const w = width * Math.sin(Math.PI * (t + half) / (1 + half))
+    const slices = below ? kelp.segments : stations
+    for (let i = 0; i <= slices; i++) {
+      const t = i / slices, k = pos.length / coordinates
+      const w = below
+        ? width * (kelp.waist + Math.sin(Math.PI * Math.max(0, t - kelp.stipe) / (1 - kelp.stipe))) * (1 - t ** kelp.segments)
+        : width * Math.sin(Math.PI * (t + half) / (1 + half))
       const arc = h * t * t * bend
-      const turn = below ? Math.sin(t * fullTurnRadians + angle) * width : 0
+      const turn = below ? Math.sin(t * fullTurnRadians * kelp.twist + angle) * width * t : 0
       for (const sign of [-1, 1]) {
         const shift = sign * w + turn
         vertex(at.x + arc * dx - shift * dz, base + h * t * (1 - bend * half * t), at.z + arc * dz + shift * dx, dye, t, sign, shade)
@@ -79,7 +82,7 @@ function gardenMesh(m: MeshFactory, below: boolean) {
       if (!below && random() < reed.seedChance) cattail(at, base, h)
     }
   }
-  if (below) patch(kelpCove.x, kelpCove.z, kelp.radius, kelp.radius, kelp.count)
+  if (below) for (const [dx, dz, w, d, count] of kelp.patches) patch(kelpCove.x + dx, kelpCove.z + dz, w, d, count)
   else for (const [x, z, w, d, count] of recipe.banks) patch(x, z, w, d, count)
   const name = below ? 'Driftwood kelp' : 'Alder reedbed'
   const shader = new ShaderMaterial(name, m.scene, waterGardenShader, { attributes: ['position', 'color', 'uv'], uniforms: ['worldViewProjection', 'clock', 'light', 'motion'] })

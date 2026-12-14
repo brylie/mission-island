@@ -29,9 +29,14 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 | 35,22 · 6 × 5 | Village hall, library and post. Tove walks from the tea room upstairs flat via x 50, z 15.76 to x 35 then north to the hatch, clear of the lamp at (34,17.45). Leave an address for after-hours parcels. | Door at x 35, station at 32.5,18, bench shifted to 41,17.65 to open the cut |
 | 43,22 · 6 × 5 | Ines’s coral house. Follow her across to market. | Her porch and square corner |
 | 50,21.4 · 4 × 4 | Tea room with a home upstairs. A morning delivery gives the east end a reason to exist. | East walk and vehicle turnaround |
-| 39,2.6 · 6 × 5 | Covered market, produce, clothing, general goods and cottage samples. | Counter faces north, preserve runoff and barrow access |
+| 39,2.6 · 6 × 5 | Covered market, produce, clothing, general goods and directions to the green. | Counter faces north, preserve runoff and barrow access |
 | 48,2.6 · 5 × 5 | Clinic, cupboard and a quiet evening drop for supplies. | Approach from south pavement, keep through access |
 | 28.75,−10.9 | Farm barrels. Reserve the garden side for a tap, seat and dusk lamp. | Tractor at 24,−7 and fire stand at 26.4,−8.6 |
+| 37,68 · 47,68.5 · 57,68 | Gardener, weaver and Kit’s loft on Cottage Row. | North walk, porch steps and the crossing at x 48 |
+| 74,38 · 74,52 | Baker and keeper overlooking the east walk. | Face west with separate stone paths |
+| 43.8,50.3 | Bell, damaged bench, oral history. Repeat its brass ferry emblem on stone and at home. | Approach from the south or west. Leave space behind the bench |
+| 53.8,49.35 | Kit’s workshop and furniture samples. | Keep the load square at 57,49.35 and the walk from the north clear |
+| −52,−2.7 · −45,−2.7 | Back walls of the open garden rooms. | Keep both side approaches and the path between homes open |
 
 The schoolhouse has only a metre of verge west of the north walk. Check the grassy approach past the pickup. Other north fronts sit 4.4–4.5 m from the asphalt edge, south fronts 3.9 m. Use recessed doors and overhanging signs. Frame doors with tended plants, leaving the full walks usable. [Services and hours to trial](seabrook-village-services.md) · [Planned week](starter-island-play-plan.md). The table reserves space. Only the [player guide](../player-guide.md) describes live interactions.
 

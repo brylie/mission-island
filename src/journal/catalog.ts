@@ -25,7 +25,7 @@ const placeClues: Record<string, string> = {
 
 // What the reticle can record, in a fixed order: an interaction names its subject by this index.
 export const journalSubjects = [
-  { id: 'sight:school', page: 'nature', name: 'Driftwood fish school', clue: 'Something silver moves in the Driftwood shallows.', behaviors: { regrouping: 'Regrouping after a scare' } },
+  { id: 'sight:school', page: 'nature', name: 'Silver fish school', clue: 'Something silver moves in the Driftwood shallows.', behaviors: { regrouping: 'Regrouping after a scare' } },
   { id: 'sight:hare', page: 'nature', name: 'Brown hare', clue: 'Long ears among the Juniper Hollow clover.', behaviors: { grazing: 'Grazing', fleeing: 'Fleeing', sheltering: 'Sheltering' } },
   { id: 'sight:fox', page: 'nature', name: 'Juniper fox', clue: 'A red coat on the edge of the Juniper Hollow clearing.', behaviors: { patrolling: 'Patrolling', watching: 'Watching' } },
   { id: 'sight:gull', page: 'nature', name: 'Dock gull', clue: 'White birds keep to the harbor dock piles.', behaviors: { resting: 'Resting on a pile', gliding: 'Gliding over the water' } },

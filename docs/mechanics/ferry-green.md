@@ -1,0 +1,41 @@
+# Ferry Green and the garden rooms
+
+**Type · mechanic and save contract · Juniper Island**
+
+Kit lives in the blue loft on Cottage Row. From 08:00 Kit walks down the north crossing to the furniture workshop and starts back at 17:00. The samples stay outside. Anyone can browse them even when Kit is at home. No order has to be running.
+
+## A home that changes
+
+Each cottage has a three-metre-deep open room behind it. The canopy and front posts frame views into a neighbour's garden without switching scenes. A plain cupboard and a bare settle keep the furniture footprints occupied from the start. The purchaser can add cushions, trade the cupboard for an upright piano, paint the panelling and change the floor. Try the room in [Workbench](../workbench.md) under Site furnishings. The list and the room both use [the stock and shapes](../../src/assets/geometry/green-life.ts).
+
+Every item is priced in crew coins. The workshop identifies the buyer from the connection and uses their own cottage, even if they last visited the neighbour's. Installed items cannot be bought again. A new finish stays available after switching away. Trying on something already owned never spends money. Only an explicit choice in the catalogue can spend coins. A bare E cannot.
+
+Press E at either piano to play. Amber and Blue share two opening notes, then answer differently. The bell knows a third arrangement. The [recipe](../../src/assets/audio/ferry-tune.ts) layers slightly detuned piano partials or more widely spaced bell partials. The host timestamps each instrument separately. The mix plays one phrase per new timestamp at the instrument, so you can play together. Old timestamps and notes do not queue up at reconnect.
+
+A silver fish on the shelf remembers the first outing with Tove. A brass ferry remembers completing the bell's story. Both are shared memories. Pressing E at a cottage's street door still offers the guide by day and sleep by night.
+
+## Three traces of an earlier crew
+
+1. Read the bell on the common. Its emblem also appears on a scratched stone beyond the road. Look for an opening in the wood. Reading the stone first works too. One player's discovery is enough.
+2. Fit two pieces of timber to the bench. One player can fit both, or share the job. The source Wren teaches and a storm-broken bough above the ford both work. Each use fits one plank in the order shown. Once the bench stands again it stays whole.
+3. Return when the [ferry terminal](ferry-terminal.md) is open. Ringing the bell adds a brass boat at both homes. You can play again whenever you visit.
+
+Kit also has an errand after the starter shift. Agree to bring a depot crate to the brass square beside the workshop. The old sail goes up on delivery. The host reserves the depot crates for an active delivery or ferry timber haul. A waiting favour resumes when they are free again. The late crew member sees the sail from Kit's kept favour, independent of the order in which the village loads.
+
+## The reply in the brass pocket
+
+An envelope sticks out of the hall pocket when a letter is waiting. The post takes two replies from different doors. Return the last one to the clock hall. Carry it in the shared postbook so either partner can finish the next leg. A crew with its hands full needs to set the item down first. Stand beside the door you mean or aim directly at it. The nearest of an extinguisher, letter and conversation wins a bare **E** on the hall pavement. Aimed choices take precedence.
+
+The first letter visits the east walk and school. Later rounds vary by the day and the last delivery. A ferry reunion joins the rounds after restoration. The [rounds](../../src/worlds/starter/residents/rounds.ts) name a pair of existing [pockets](../../src/assets/geometry/seabrook-post.ts), the sender's story and the two answers. A new round comes at dawn after completion. An active letter survives any number of dawns.
+
+The island pays six coins. While the ferry project is open the post sponsors the current stage up to its outstanding cost and gives the crew any change. The contribution counts in the returning player's column, with the postal share identified in the tally. The bank never gets debited. A round carries a sequence number and a route ID. The host checks both against the next legal step, so two simultaneous arrivals cannot repeat a stamp or double the payout.
+
+## A broken branch
+
+A trunk on the high side of the west track has a loose branch. Taking one piece fills one space in the same timber pocket as Wren's material. The trunk stays. Fungi and moss appear after two island days and a new shoot after five. The model marks the extra shelter earlier if the crew leaves the branch. This is a compressed storytelling clock for [deadfall](../field-guide/highwood-plants.md#deadwood). The weather model's repeating cloudburst resets the loose material and the local growth stages. It does not erase the bench, reset friendships or regrow the old tree. In Workbench compare **Fallen wood at the ford** before and after the bough is taken.
+
+## Persistence and checks
+
+The optional world field `greenLife` holds a room per crew slot, repair contributors in board order, the last gathered storm number, and times for the stone and bell. Missing data gives two empty rooms with the free wall and floor. A room stores stable stock keys. Reject a paid finish without a matching purchase, duplicate stock, a future storm or a completed tune without the required verse and bench. The socket dispatcher recalculates reach, money and availability on every request. Board and storm indices make retransmissions harmless even when a partner just acted. Music and ringing are session only.
+
+See [shared interaction rules](../../src/green-life.ts), [host transitions](../../server/green-life.ts), [placement](../../src/garden-sites.ts) and [two-client regression cases](../../test/green-life.test.mjs).

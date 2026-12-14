@@ -1,3 +1,4 @@
+import { createFerryMusic } from './ferry-tune.ts'
 import { distance } from '../world.ts'
 import { groundHeight } from '../terrain.ts'
 import { starterResidentSites } from '../worlds/starter/layout/sites.ts'
@@ -193,6 +194,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
 }
 
 function localCalls(engine: ReturnType<typeof createAudioEngine>) {
+  const music = createFerryMusic(engine)
   const bellHeight = 5
   const bellGain = 0.29
   const frogGain = 0.35
@@ -204,6 +206,7 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   const darkHour = 20
   let lastSlot: number | undefined, lastHour: number | undefined
   return (listener: Point3, state: Snapshot) => {
+    music(state)
     const { islandTime, weather, frogs } = state
     const slot = Math.floor(islandTime / callInterval), hour = Math.floor(weather.hour)
     const at = starterResidentSites.tove.hatch

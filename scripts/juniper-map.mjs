@@ -9,6 +9,8 @@ import { starterRoads } from '../src/worlds/starter/layout/roads.ts'
 import { roadSurface } from '../src/assets/geometry/route-profiles.ts'
 
 import { watchSites } from '../src/worlds/starter/layout/places.ts'
+import { gathering } from '../src/assets/geometry/green-life.ts'
+import { greenTrees } from '../src/assets/geometry/seabrook-gardens.ts'
 import { juniperPanels } from '../src/assets/recipes/juniper-map.ts'
 
 const precision = 2
@@ -35,6 +37,8 @@ function panel(left, top, width, height, west, north, scale, bar, title, labels)
       ${[...walkways, ...footpaths].map(({ points, width }) => strokes(points, '#859a7d', Math.max(pathInk / scale, width) + casing / scale)).join('')}
       ${[...walkways, ...footpaths].map(({ points, width }) => strokes(points, '#fff8e6', Math.max(pathInk / scale, width))).join('')}
       ${buildings.map(({ x, z, w, d, roof }) => `<rect x="${x - w * half}" y="${-z - d * half}" width="${w}" height="${d}" fill="${roof}"/>`).join('')}
+      ${greenTrees.map(([x, z]) => `<circle cx="${x}" cy="${-z}" r="1.2" fill="#728c54"/>`).join('')}
+      ${[gathering.stall, gathering.bench, gathering.bell].map(({ x, z, w, d }) => `<rect x="${x - w * half}" y="${-z - d * half}" width="${w}" height="${d}" fill="#b46935"/>`).join('')}
       ${watchSites.map(({ x, z }) => `<path d="M${x} ${-z}l-2 4h4Z" fill="#20454b"/>`).join('')}
       ${extinguisherStations.map(({ x, z }) => `<circle cx="${x}" cy="${-z}" r=".5" fill="#bb3726"/>`).join('')}
     </g>

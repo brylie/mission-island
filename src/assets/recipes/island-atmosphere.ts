@@ -1,4 +1,5 @@
 export const islandAtmosphere = {
+  submerged: { start: 0.35, reach: 10, rgb: [0.037, 0.365, 0.41], night: 0.24 },
   dome: { diameter: 1050, segments: 24 },
   scatteringMinimum: 0.003,
   sun: {
@@ -10,6 +11,7 @@ export const islandAtmosphere = {
     groundFalloff: 0.48,
     groundRainLoss: 0.83,
     minimumGroundElevation: 0.22,
+    nearShadowWidth: 64,
     shadowDistance: 65,
     shadowHeight: 82,
   },

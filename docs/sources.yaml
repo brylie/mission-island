@@ -3726,3 +3726,48 @@
     - claim: Pittenweem has distinct market and harbour centres linked by a lane, with houses at plot fronts.
       quote: "The historic village had two centres ... Houses were built to the front of standard burgage plots"
       used-in: design/juniper-island.md#frontage-and-movement
+
+- id: trusts-reedbeds
+  title: Reedbed
+  publisher: The Wildlife Trusts
+  url: https://www.wildlifetrusts.org/habitats/wetlands/reedbed
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: Common reed spreads through underground stems at wet margins.
+      quote: "Reeds have modified stems that run horizontally underground and grow multiple, densely spaced upright shoots each year."
+      used-in: field-guide/places/water-margins.md#the-edge-of-a-reedbed
+    - claim: Plant litter can gradually dry a bed.
+      quote: "gradually dry out through the build-up of litter"
+      used-in: field-guide/places/water-margins.md#the-edge-of-a-reedbed
+
+- id: trusts-reedmace
+  title: Great reedmace
+  publisher: The Wildlife Trusts
+  url: https://www.wildlifetrusts.org/wildlife-explorer/grasses-sedges-and-rushes/great-reedmace
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: Great reedmace has a distinctive upright head and wide, flat leaves near water.
+      quote: "tall stems, sausage-like, brown flower heads and green, flat leaves at the water's edge"
+      used-in: field-guide/places/water-margins.md#the-edge-of-a-reedbed
+
+- id: trusts-kelp
+  title: Kelp forests
+  publisher: The Wildlife Trusts
+  url: https://www.wildlifetrusts.org/habitats/marine/kelp-forests
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: Kelp can shelter small sea creatures and young fish.
+      quote: "offering shelter to a host of sea life from tiny worms to juvenile fish"
+      used-in: field-guide/places/water-margins.md#a-forest-under-the-surface
+    - claim: The holdfast anchors kelp.
+      quote: "a branching holdfast that roots it to the seabed"
+      used-in: field-guide/places/water-margins.md#a-forest-under-the-surface
