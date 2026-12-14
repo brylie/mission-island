@@ -177,6 +177,9 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
     const landing = onLanding(subject.position)
     if (firstView) {
       firstView = false
+      // A returning crew and a staged playtest start facing their actual
+      // destination. Cottage arrivals look in towards their neighbour.
+      if (!landing) orbitYaw = subject.rotation.y
       const slot = spawns.findIndex((point) => distance(subject.position, point) < welcomeRange)
       if (slot !== -1) {
         orbitYaw = slot === 0 ? welcomeYaw : -welcomeYaw

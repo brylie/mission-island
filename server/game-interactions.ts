@@ -61,7 +61,7 @@ export function createGameInteractions(
   const wildfire = createWildfire(state, notifyCrew, checkpoint)
   const marks = createCrewMarks(state, clock, notifyCrew, wildfire.sightMark)
   const materials = createMaterialsWork(state, notifyCrew, () => residents.keep(wren, repairSupplyFavor))
-  const ferry = createFerryRepair(state, physics, notifyCrew, freight.creditCrate)
+  const ferry = createFerryRepair(state, physics, notifyCrew, freight.creditCrate, checkpoint)
   const cargo = cargoInteractions(state, physics, {
     ferry: ferry.deliverCrate,
     delivery: orders.deliverCrate,
@@ -93,6 +93,7 @@ export function createGameInteractions(
     interactions,
     loft,
     mail,
+    bells: ferry.bells,
     play,
     gate,
     residents,

@@ -57,6 +57,13 @@ void main() {
   float rim = pow(1.-smoothstep(.0,.68,max(0.,d.y)),2.);
   vec3 late = mix(zenith, horizon, rim) + vec3(.108,.138,.222)*twilight;
   late += vec3(.59,.19,.09)*pow(max(0.,dot(d,sunDir)),4.)*twilight*rim;
+  // Residual colour low over the water. A slow separate layer below
+  // the high cloud bank reveals narrow breaks along the horizon.
+  float afterglow = (1.-smoothstep(.0,.48,abs(sunDir.y)))*(1.-rain*.7);
+  float lower = 1.-smoothstep(.0,.16,max(0.,d.y));
+  float streak = noise(d.xz*12.+vec2(time*.013,d.y*39.+time*.003));
+  late += vec3(.24,.119,.067)*afterglow*lower*(.41+.6*streak);
+  late += vec3(.047,.054,.084)*lower*(.28+streak)*night;
   float veil = max(night,.68*twilight);
   color = mix(color,late,veil);
   opacity = mix(opacity,1.,veil);
@@ -114,7 +121,8 @@ void main() {
   float halo = pow(alignment,12.)*.28 + pow(alignment,128.)*.47;
   float sun = smoothstep(.99984,.99993,alignment);
   color += (gold * halo * (1.-physicalSky) + vec3(1.,.87,.62)*sun)*visible;
-  float mask = cloudDensity(d)*smoothstep(.015,.18,d.y);
+  float mask = cloudDensity(d)*smoothstep(.008,.139,d.y);
+  mask = max(mask, .51*smoothstep(.55,.79,streak)*lower*smoothstep(.008,.045,d.y));
   vec3 body = mix(vec3(.049,.067,.117) + moonTint*.068*moonLight, vec3(.84,.89,.92),light);
   body += vec3(.14,.117,.154)*twilight;
   body *= .88 + .19 * noise(d.xz * 7. + time*.012);

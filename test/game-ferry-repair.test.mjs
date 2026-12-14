@@ -3,10 +3,11 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { charterCount, ferrySignatures } from '../src/ferry-charter.ts'
 import { createGame } from '../server/game.ts'
 import { islandSaveFile } from '../server/save.ts'
 import { actionHint } from '../src/actions.ts'
-import { deckTop, ferryStages, initialFerryRepair, tallyLines } from '../src/ferry-repair.ts'
+import { deckTop, isFerryRepair, ferryStages, initialFerryRepair, tallyLines } from '../src/ferry-repair.ts'
 import { interactions } from '../src/interaction-options.ts'
 import { distance } from '../src/world.ts'
 import { tallyBoard, timberPickups, yardDrop } from '../src/worlds/starter/ferry-terminal.ts'
@@ -17,7 +18,8 @@ const inYard = { x: yardDrop.x, z: yardDrop.z + 1 }
 const atTimber = { x: timberPickups[1].x, z: timberPickups[1].z - 1.6 }
 const full = (i) => ({ coins: [ferryStages[i].coins - 4, 4], crates: [1, ferryStages[i].crates - 1] })
 
-const choose = (client, action, subject) => client.request('interact', { choice: { action, subject } })
+const offer = (client, id) => interactions(client.state, client.player).find(({ action }) => action === id)?.subject
+const choose = (client, action, subject = offer(client, action)) => client.request('interact', { choice: { action, subject } })
 const offered = (client) => interactions(client.state, client.player).map(({ action }) => action)
 const count = (client, type) => client.messages.filter((message) => message.type === type).length
 
@@ -38,7 +40,7 @@ test('the tally board introduces the repair at four orders, and E alone never sp
   const early = setup(t, { players: [player(0, atTally)], arrange: ready({ completed: 3 }) })
   const a = early.join(tokens[0])
   assert.deepEqual(offered(a), ['ferry-tally', 'record'])
-  assert.match(tallyLines(a.state).lines[0], /finished 4 harbor orders \(3\/4\)/)
+  assert.match(tallyLines(a.state).lines[0], /Ferry charter · 3 \/ 4/)
   a.request('interact')
   early.advance()
   assert.equal(count(a, 'ferry-tally'), 1)
@@ -180,4 +182,95 @@ test('older saves start the repair untouched, and progress that does not add up 
   const restored = { stage: 3, ledger: [full(0), full(1), full(2)], haul: 0, restoredAt: 0 }
   file.write({ ...current, world: { ...current.world, ferryRepair: restored } })
   assert.deepEqual(file.load().world.ferryRepair, restored)
+})
+
+test('one signature per neighbour and the post office can open the repair without repeating a single order', (t) => {
+  const h = setup(t, { players: [player(0, atTally)], arrange: ready({ completed: 0, arrange(save) {
+    for (const [id, kept] of Object.entries({ mara: ['mara-supper'], tove: ['tove-silver', 'tove-return'], ines: ['ines-display'] })) {
+      Object.assign(save.world.residents[id], { kept, trust: kept.length })
+    }
+    save.world.greenLife.post = { count: 1, last: 'weather', completedDay: 0 }
+  } }) })
+  const a = h.join(tokens[0])
+  assert.equal(a.state.jobs.completed, 0)
+  assert.deepEqual(ferrySignatures(a.state), ['Mara', 'Tove', 'Ines', 'Post office'])
+  assert.equal(charterCount(a.state), 4)
+  assert.match(tallyLines(a.state).lines.join(' '), /Mara, Tove, Ines, Post office/)
+  choose(a, 'ferry-order')
+  h.advance()
+  assert.equal(a.state.ferryRepair.haul, 2)
+  const back = setup(t, { saved: h.game.snapshotForSave() }).join(tokens[0])
+  assert.equal(charterCount(back.state), 4)
+  assert.equal(back.state.ferryRepair.haul, 2)
+})
+
+test('fit local parts, mix one with one shipped crate, and reject stale fits and forged tallies', (t) => {
+  const h = setup(t, {
+    players: [player(0, inYard), player(1, atTally)],
+    arrange: ready({ arrange(save) { save.crew[0].player.materials = { timber: 1, stone: 1 } } }),
+  })
+  const a = h.join(tokens[0]), b = h.join(tokens[1])
+  const part = interactions(a.state, a.player).find(({ action }) => action === 'ferry-fit')
+  assert.match(part.label, /stone footing/)
+  a.request('interact')
+  h.advance()
+  assert.equal(a.player.materials.stone, 1)
+  choose(a, 'ferry-fit', part.subject)
+  choose(a, 'ferry-fit', part.subject)
+  h.advance()
+  assert.deepEqual(a.player.materials, { timber: 1, stone: 0 })
+  assert.equal(b.state.ferryRepair.ledger[0].crates[0], 1)
+  const progress = h.game.snapshotForSave()
+  const next = setup(t, { saved: progress })
+  const c = next.join(tokens[0]), d = next.join(tokens[1])
+  const plank = interactions(c.state, c.player).find(({ action }) => action === 'ferry-fit')
+  assert.match(plank.label, /timber brace/)
+  choose(d, 'ferry-order')
+  next.advance()
+  choose(c, 'ferry-fit', plank.subject)
+  next.advance()
+  assert.equal(d.state.ferryRepair.haul, 1)
+  assert.equal(c.player.materials.timber, 1)
+  assert.match(tallyLines(d.state).lines.join(' '), /fitted stone/)
+  const forged = JSON.parse(JSON.stringify(d.state.ferryRepair))
+  assert.ok(isFerryRepair(forged, d.state.islandTime))
+  forged.ledger[0].fitted[0].slot = 1
+  assert.ok(!isFerryRepair(forged, d.state.islandTime))
+  forged.ledger[0].fitted = [{ slot: 0, material: 'paper' }]
+  assert.ok(!isFerryRepair(forged, d.state.islandTime))
+})
+
+test('a stale coin or crate offer cannot spend the crew’s next stage', (t) => {
+  const funded = full(0)
+  const repair = { stage: 0, ledger: [funded], haul: 0 }
+  assert.equal(isFerryRepair(repair, 0), false, 'a completed current ledger must already have advanced')
+  funded.coins[0]--
+  const h = setup(t, { players: [player(0, atTally), player(1, atTally)], arrange: ready({ coins: 12, repair }) })
+  const a = h.join(tokens[0]), b = h.join(tokens[1])
+  const receipt = offer(a, 'ferry-donate')
+  choose(a, 'ferry-donate', receipt)
+  choose(b, 'ferry-donate', receipt)
+  h.advance()
+  assert.equal(b.state.ferryRepair.stage, 1)
+  assert.equal(b.state.crewCoins, 11)
+  assert.deepEqual(b.state.ferryRepair.ledger[1].coins, [0, 0])
+  choose(a, 'ferry-donate')
+  h.advance()
+  assert.equal(a.state.crewCoins, 6)
+
+  const second = { stage: 0, ledger: [{ coins: [12, 0], crates: [1, 0] }], haul: 0 }
+  const j = setup(t, {
+    players: [player(0, inYard), player(1, atTally)],
+    arrange: ready({ repair: second, arrange(save) { save.crew[0].player.materials = { timber: 1, stone: 0 } } }),
+  })
+  const c = j.join(tokens[0]), d = j.join(tokens[1])
+  const slip = offer(d, 'ferry-order')
+  choose(c, 'ferry-fit')
+  choose(d, 'ferry-order', slip)
+  j.advance()
+  assert.equal(d.state.ferryRepair.stage, 1)
+  assert.equal(d.state.ferryRepair.haul, 0)
+  choose(d, 'ferry-order')
+  j.advance()
+  assert.equal(c.state.ferryRepair.haul, 2)
 })

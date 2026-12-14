@@ -50,10 +50,11 @@ const singing = ({ hour, rain }: Weather) => hour >= birdLife.song.firstHour && 
 export function createBirdCalls(engine: AudioEngine) {
   const phases = new Map<number, string>()
   const slots = new Map<string, number>()
+  let perspective = 1
   let calls = 0, prior: number | undefined
 
   function call(kind: BirdCall, at: Point3, level: number) {
-    engine.play(birdCue({ call: kind }, ++calls % birdLife.variants), { bus: 'ambience', position: at, gain: level })
+    engine.play(birdCue({ call: kind }, ++calls % birdLife.variants), { bus: 'ambience', position: at, gain: level * perspective })
   }
 
   // True once when an emitter enters a new slot and the seeded chance favors a call.
@@ -109,7 +110,8 @@ export function createBirdCalls(engine: AudioEngine) {
 
   return {
     // weatherAt is given only for live weather, so a fixed review weather is not overridden by the island clock.
-    frame(listener: Point, time: number, weather: Weather, weatherAt?: WeatherAt) {
+    frame(listener: Point, time: number, weather: Weather, weatherAt?: WeatherAt, mix = 1) {
+      perspective = mix
       if (engine.state() !== 'running') return
       if (prior === undefined || time < prior || time - prior > birdLife.quietAfter) {
         slots.clear()

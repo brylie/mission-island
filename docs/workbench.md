@@ -274,3 +274,9 @@ Open **Mechanics → Physics → Summer courts** (`workbench.html#summer-courts`
 ## Penny Post
 
 Open **Island → Penny Post** (`#penny-post`). Watch the little repair arrive at the end of Lantern Water. At two seconds the toy leaves the upper slip. Compare a wooden keel and a mended sail using the same launch bank and rain. Rewind, change banks or release the camera to watch the turn beside the dock. The sight line for **On the grate** puts the broken boat at the lower end of the pool. Try a pennant colour on the wooden version. In play it comes from the bow line at the Weather Boat. The scene uses the real banks, water and host drift rule. Use **Listen here** before the slip releases to hear the hollow knock and the splash. The trailing ripple follows the moving keel. Live swimmers can also change the boat’s course. See [the story and save behaviour](mechanics/ferry-green.md#penny-post).
+
+## Three bells home
+
+In **Island → Three bells home** (`#three-bells`), choose a ringing order. With **Follow Kestrel** on, watch her saloon, flags and wake from close by. Switch it off for the bell field. Turn on **Listen here** before the first crossing and play the first 14 seconds. Repeat with **Someone at the ramp** off to hear which part the caller adds. For the near view, a shore bell can fall out of earshot as the ship passes. Each rewind reconstructs the score from the same crossing times. The control simulates the callers. In the [game](mechanics/ferry-terminal.md#three-bells-home) you make the crossings yourself.
+
+For lighting, try the same passage at noon, dusk, and after dark. Compare the three marks on the last plank with the signs offshore. Check a silhouette against glass, the warm trails under the hull, foam at the shoulders and the wake thinning out behind the boat. These are local light and wave approximations. The ship is a moving landmark outside playable water.

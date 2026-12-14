@@ -166,7 +166,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
   const journal = createJournal(state, checkpoint, metrics?.gameplay)
   const equipment = createEquipment(state, physics, tickSeconds, random, journal.landed, checkpoint, metrics?.gameplay, fleet.gear)
-  const { interactions, gate, residents, farm, wildfire, marks, loft, mail, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
+  const { interactions, gate, residents, farm, wildfire, marks, loft, mail, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
   const aviation = createAviation(state, crew.notifyAll, checkpoint, metrics?.gameplay)
 
   function tick(): Readonly<Snapshot> {
@@ -200,6 +200,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
     }
     loft.tick(tickSeconds)
     mail.tick(tickSeconds)
+    bells.tick()
     play.tick(tickSeconds, members)
     wildfire.tick(tickSeconds)
     updateHeldItems(state)

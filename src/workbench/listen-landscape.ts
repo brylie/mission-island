@@ -1,3 +1,5 @@
+import { baySounds, harbourMix } from '../audio/bay-bells'
+import { ferryCue } from '../audio/ferry-tune'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { Scene } from '@babylonjs/core/scene'
 import { createAudioEngine } from '../audio/engine'
@@ -18,6 +20,7 @@ const { preview } = countryside
 // Workbench camera. Closing the scene always disconnects its own graph.
 function setup(scene: Scene) {
   const engine = createAudioEngine()
+  let bells = baySounds(engine, ferryCue)
   let voices = afterDark(engine)
   const wind = createWindPlayer(engine)
   const birds = createBirdCalls(engine)
@@ -44,9 +47,10 @@ function setup(scene: Scene) {
       playing = false
       engine.stopAll()
       country.reset()
+      bells = baySounds(engine, ferryCue)
       voices = afterDark(engine)
     },
-    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs'>, play?: Snapshot['play'], letter?: LetterPreview) {
+    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs'>, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState) {
       const cam = scene.activeCamera
       if (!cam || !playing || engine.state() !== 'running') return
       const listener = cam.globalPosition
@@ -56,10 +60,12 @@ function setup(scene: Scene) {
       voices(listener, { islandTime: clock, weather, ...animals })
       country.frame(listener, clock, delta, weather)
       country.court(play, listener, delta)
+      if (welcome) bells(listener, welcome)
       if (letter) country.letter(listener, letter.story, letter.boat)
       wind.frame(listener, clock, weather.rain, delta, { shelter: roofShare(listener) })
-      birds.frame(listener, clock, weather)
-      surf.frame(listener, { strength: preview.clear + weather.rain * preview.gain, spacing: 1, cover: roofShare(listener) }, delta)
+      const mix = harbourMix(listener, welcome, roofShare(listener))
+      birds.frame(listener, clock, weather, undefined, mix.birds)
+      surf.frame(listener, { strength: preview.clear + weather.rain * preview.gain, spacing: 1, cover: mix.lee }, delta)
     },
   }
 }

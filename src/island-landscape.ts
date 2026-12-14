@@ -15,15 +15,14 @@ import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { seededRandom } from './seeded-random'
 import { distanceToRoads, distanceToRoute, footpaths, walkways } from './routes'
-import { inFerryYard } from './worlds/starter/ferry-terminal'
+import { inFerryYard, rampDeck } from './worlds/starter/ferry-terminal'
 import { driftwoodStrand, fernfallChannel, shoreStations } from './worlds/starter/layout/terrain'
 import { coastPoint, coastRadius, coastSegments, coastalSurface, falls, fernfallProfile, fernfallSection, grove, groundHeight, headland, meadowHill, originalCoastPoint, originalCoastRadius, pool, shoreProfile, streamX, waterLevel } from './terrain'
 import { roadClearance, roadFormation } from './roads'
 import { authoredShare } from './worlds/starter/generation/protection'
 import { highwoodHeightmap } from './assets/geometry/highwood-heightmap'
 import { bakedSurface } from './worlds/starter/highwood-terrain'
-import { buildings, distance, harbor, island, lookout, town } from './world'
-import type { Point } from './world'
+import { buildings, distance, ferryTerminal, harbor, island, lookout, town, type Point } from './world'
 import type { MeshFactory } from './island-meshes'
 import { createOceanMaterial } from './ocean'
 import { beachAttribute, beachAttributeSize, beachVertex, useBeachMaterial } from './beach-material'
@@ -262,8 +261,8 @@ export function createIslandTerrain(meshes: MeshFactory, finish: { material: Mat
   const poseCascade = createFernfallSurface(meshes)
   return {
     meadow,
-    pose(time: number, light: number, rain: number, shore: ShoreSettings = shoreDefaults, localWaterLevel = waterLevel) {
-      water.pose(time, light, rain, shore, localWaterLevel)
+    pose(time: number, light: number, rain: number, shore: ShoreSettings = shoreDefaults, localWaterLevel = waterLevel, bay?: import('./bay-bells').BayState) {
+      water.pose(time, light, rain, shore, localWaterLevel, bay)
       poseCascade(time)
     },
   }
@@ -370,6 +369,7 @@ export function createGrassTufts(meshes: MeshFactory) {
     const point = { x, z }
     if (onBeachTowel(point) || distance(point, harbor) < grassHarborClearance || distance(point, town) < grassTownClearance
       || distance(point, lookout) < grassLookoutClearance || distanceToRoads(point) < grassRoadClearance || roadClearance(point) < grassRoadClearance || inFerryYard(point, grassYardClearance)
+      || (z <= ferryTerminal.z && z > rampDeck.far && Math.abs(x - ferryTerminal.x) < ferryTerminal.width / halves + grassYardClearance)
       || footpaths.some(({ points, width }) => distanceToRoute(point, points) < width / halves + grassPathClearance)
       || walkways.some(({ points, width }) => distanceToRoute(point, points) < width / halves + grassPathClearance)
       || [loftDeck, ...greenFootprints, ...Object.values(grounds)].some((entry) => Math.abs(entry.x - x) < entry.w / halves + grassBuildingClearance && Math.abs(entry.z - z) < entry.d / halves + grassBuildingClearance)

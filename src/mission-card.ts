@@ -1,7 +1,8 @@
 import { handoffLimit, postGuide } from './island-post'
 import { ferryCard } from './ferry-repair-ui'
 import { favorProgress, gateRepairGuide, gateRepairStepCount } from './gate-repair'
-import { jobDescription, secondIslandProgress } from './job-board-ui'
+import { charterCount, charterText } from './ferry-charter'
+import { jobDescription } from './job-board-ui'
 import { activeJob, deliveryDrop, secondIslandGoal } from './jobs'
 import { materialsGuide, materialsOpen, repairQuantity } from './materials-work'
 import type { Player, Snapshot } from './protocol'
@@ -152,15 +153,15 @@ function serviceCard(state: Snapshot, id: number) {
   if (materials) return materials
   const ferry = ferryCard(state)
   if (ferry) return ferry
-  const completed = Math.min(state.jobs.completed, secondIslandGoal)
+  const completed = charterCount(state)
   return {
     label: 'ISLAND SERVICE',
     title: 'Choose your next job',
     detail: 'Visit the job board at Harbor Depot. Between orders you can fish, farm, explore, or learn to drive the farm tractor and the Fire and Rescue pickup by Fire Supplies, whose bed carries rescue gear.',
-    progress: 'Second island progress',
+    progress: 'Ferry charter signatures',
     value: completed,
     max: secondIslandGoal,
     text: `${completed} / ${secondIslandGoal}`,
-    instruction: completed === secondIslandGoal ? secondIslandProgress(completed) : 'Complete four orders to open the ferry terminal repair.',
+    instruction: charterText(state),
   }
 }

@@ -6,7 +6,8 @@ import { alderMarsh } from '../worlds/starter/layout/wildlife.ts'
 import { motionTime } from '../weather.ts'
 import { onCabin } from '../boat-loft.ts'
 import { loft } from '../assets/geometry/boat-loft.ts'
-import { createFerryMusic } from './ferry-tune.ts'
+import { baySounds, harbourMix } from './bay-bells.ts'
+import { createFerryMusic, ferryCue } from './ferry-tune.ts'
 import { distance } from '../world.ts'
 import { groundHeight } from '../terrain.ts'
 import { starterResidentSites } from '../worlds/starter/layout/sites.ts'
@@ -182,11 +183,12 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       engine.setListener(listener, forward)
       rain = weather.rain
       const cover = roofShare(actor ?? listener)
-      surf.frame(listener, { strength: surfStrength(rain), spacing: 1, cover }, delta)
+      const { lee, birds: level } = harbourMix(listener, state, cover)
+      surf.frame(listener, { strength: surfStrength(rain), spacing: 1, cover: lee }, delta)
       wind.frame(listener, time, rain, delta, { shelter: cover })
       country.frame(listener, time, delta, weather, state, actor)
-      birds.frame(listener, time, weather, weatherAt)
-      if (state) neighbourhood(listener, state)
+      birds.frame(listener, time, weather, weatherAt, level)
+      if (state) neighbourhood(listener, state, actor)
       if (state && truckAt && delta > 0) {
         const speed = Math.abs(state.truck.speed)
         const acceleration = truckSpeed === undefined ? 0 : (speed - truckSpeed) / delta
@@ -246,6 +248,7 @@ export function loftCalls(engine: ReturnType<typeof createAudioEngine>) {
 function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   const night = afterDark(engine)
   const music = createFerryMusic(engine)
+  const bay = baySounds(engine, ferryCue)
   const kitten = loftCalls(engine)
   const chorus = treeCalls(engine)
   const bellHeight = 5
@@ -258,8 +261,9 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   const vocalRain = 0.3
   const darkHour = 20
   let lastSlot: number | undefined, lastHour: number | undefined
-  return (listener: Point3, state: Snapshot) => {
+  return (listener: Point3, state: Snapshot, actor?: Point3) => {
     music(state)
+    bay(listener, state, actor)
     chorus(listener, state)
     night(listener, state)
     kitten(listener, state)

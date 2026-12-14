@@ -1,3 +1,5 @@
+import { kestrelSound } from '../assets/audio/bay-bells.ts'
+import { harbourVoice } from './bay-bells.ts'
 import { calendarRate } from '../weather.ts'
 import { ferryTune as tune } from '../assets/audio/ferry-tune.ts'
 import { gathering } from '../assets/geometry/green-life.ts'
@@ -17,6 +19,7 @@ const lineHeight = floor + shed.line.h
 const responders = [...rooms.map(({ piano }) => piano), gathering.bell, ...cleats.map((at) => ({ ...at, h: lineHeight })), { x: shed.x, z: shed.z + loftLook.wall.eaves, h: floor + loftLook.wall.lampsY }]
 
 export function renderFerryTune(index: number) {
+  if (index >= kestrelSound.first) return harbourVoice(index)
   const out = samples(tune.seconds)
   for (const [at, hz] of tune.phrases[index]) {
     for (const [ratio, decay, gain] of index >= bell ? tune.brass : tune.piano) {

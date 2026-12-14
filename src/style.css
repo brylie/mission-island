@@ -172,6 +172,15 @@ button:focus-visible { outline: 2px solid #ffc560; outline-offset: 4px; }
   z-index: -1;
 }
 
+/* A shore answer lasts only a phrase. Pointer and keyboard focus can
+   always bring back either panel, and the action caption stays visible. */
+body[data-ferry-welcome] .crew-tag,
+body[data-ferry-welcome]:not(:has(dialog[open])) :is(.mission, .crew):not(:hover, :focus-within) { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .mission, .crew { transition: opacity 460ms ease; }
+  .mission:focus-within, .crew:focus-within, .mission:hover, .crew:hover { transition-duration: 70ms; }
+}
+
 .mission, .crew { position: absolute; top: clamp(12px, 2vw, 29px); }
 .mission {
   left: clamp(12px, 2.7vw, 38px);
@@ -689,6 +698,8 @@ body[data-binoculars] .prompt { display: none; }
 #shader-site { max-width: 240px; }
 
 /* The ferry tally board lists one stage or contribution per line. */
+#resident-advice { white-space: pre-line; }
+
 #fisher-advice {
   white-space: pre-line;
 }

@@ -1,3 +1,4 @@
+import { welcoming } from './bay-bells'
 import { updateFarmHud } from './farm-order-ui'
 import { followLetter, homeLetter } from './home-letter'
 import { missionCard } from './mission-card'
@@ -51,7 +52,8 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
   }
   toggle.addEventListener('click', () => fold(!folded))
   const farmHud = element('farm-hud')
-  return (state: Snapshot, id: number) => {
+  return (state: Snapshot, id: number, followingCamera = true) => {
+    document.body.toggleAttribute('data-ferry-welcome', followingCamera && welcoming(state, state.players.find((p) => p.id === id)))
     updateFarmHud(farmHud, state.farmWork)
     const story = state.greenLife?.penny
     const book = state.greenLife?.post
@@ -79,7 +81,7 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     progress.setAttribute('aria-valuemax', String(card.max))
     progress.setAttribute('aria-valuenow', String(card.value))
     progressLabel.textContent = card.text
-    const count = card.max === percentProgressMax ? percentProgressSegments : card.max
+    const count = card.max === percentProgressMax ? percentProgressSegments : Math.min(card.max, segments.length)
     segments.forEach((segment, index) => {
       segment.toggleAttribute('hidden', index >= count)
       segment.classList.toggle('active', card.value >= (index + 1) * card.max / count)

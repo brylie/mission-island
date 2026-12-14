@@ -15,8 +15,8 @@ import { seededRandom } from '../seeded-random'
 import type { ShaderQuality } from '../shader-studies'
 import { coastalSurface, groundHeight } from '../terrain'
 import type { WildlifeFrame } from '../wildlife'
-import { buildings, distance, type Point } from '../world'
-import { inFerryYard } from '../worlds/starter/ferry-terminal'
+import { buildings, ferryTerminal, distance, type Point } from '../world'
+import { inFerryYard, rampDeck } from '../worlds/starter/ferry-terminal'
 import { highwoodGroundCover } from '../worlds/starter/highwood-planting'
 import { groundLayerShader } from './effects/ground-layer'
 import { groundLayer as g } from './geometry/ground-layer'
@@ -36,6 +36,7 @@ const trails = [...footpaths, ...walkways]
 
 function canGrow(p: Point, hill: boolean) {
   if (nearGradedRoad(p) && roadClearance(p) < g.clearance) return false
+  if (p.z < ferryTerminal.z && p.z > rampDeck.far && Math.abs(p.x - ferryTerminal.x) < ferryTerminal.width * half + g.gap) return false
   if (millFloor(p) || onCircle(p, g.gutter) || workSurface(p)) return false
   if (pitches.some((b) => Math.abs(b.x - p.x) < b.w * half && Math.abs(b.z - p.z) < b.d * half)) return false
   if (hill) return true

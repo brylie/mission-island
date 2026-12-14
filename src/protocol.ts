@@ -129,6 +129,7 @@ export interface Snapshot {
   practice: Record<LearnerVehicleId, number>
   // The tour each index belongs to, and what its drivers have earned on it so far.
   practiceTours: Record<LearnerVehicleId, PracticeTourRecord>
+  bellFloats?: Point[]
   skiff: Skiff
   items: Item[]
   mission: Mission
@@ -190,7 +191,7 @@ export type ServerMessage =
   | { type: 'gate-step', step: GateStep }
   | { type: 'materials-step', step: 'gathered' | 'inspected' | 'timber-checked' | 'qualified', material: RepairMaterial }
   | { type: 'materials-step', step: 'delivered', material: RepairMaterial, remaining: number }
-  | { type: 'ferry-progress', kind: 'coins' | 'timber', player: number, amount: number }
+  | { type: 'ferry-progress', kind: 'coins' | 'timber' | 'stone' | 'board', player: number, amount: number }
   | { type: 'ferry-order', crates: number }
   | { type: 'ferry-stage', stage: number }
   | { type: 'angler-purchase', result: ClothingPurchaseResult }

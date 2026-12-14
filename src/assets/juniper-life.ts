@@ -1,3 +1,4 @@
+import { bayBells } from './bay-bells'
 import { vergePosts } from './wayfinding'
 import { playFields } from './recreation'
 import { duskFlight } from './twilight'
@@ -66,6 +67,7 @@ function showLetters(show: ReturnType<typeof poolPost>, { camera, time }: Wildli
 export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/core/Materials/shaderMaterial').ShaderMaterial) {
   const { blowdown, archive, bell } = gathering
   const posts = vergePosts(m)
+  const bells = bayBells(m)
   const play = playFields(m, contact)
   const mill = oldMill(m)
   const roost = duskFlight(m)
@@ -81,9 +83,10 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
   const stone = westStone(m)
   const fallback = firstGreen()
   trunk.place(blowdown.x, groundHeight(blowdown), blowdown.z)
-  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[], preview?: Snapshot['play'], letter?: LetterPreview) => {
+  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[], preview?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState) => {
     const { camera, time, weather } = frame
     posts(camera)
+    bells(camera, light, welcome ?? state)
     play(camera, state?.play ?? preview)
     roost(frame, state)
     mill(camera, weather.hour, state?.players, playersAtMill)

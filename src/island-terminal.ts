@@ -52,13 +52,19 @@ export function createFerryTerminal(meshes: MeshFactory) {
     stages.decked.setEnabled(stage >= deckedStage)
     signs.soon.setEnabled(stage === deckedStage)
     signs.open.setEnabled(restored)
+    stages.lights.setEnabled(restored)
     signs.lit.setEnabled(restored)
     signs.dark.setEnabled(!restored)
     updateTally(state)
     const stacked = stageNeeds(state)?.cratesGiven ?? 0
-    stackedTimber.forEach((mesh, i) => void mesh.setEnabled(i < stacked))
+    stackedTimber.forEach(({ freight, timberWork, stoneWork }, i) => {
+      const part = ledger[stage]?.fitted?.[i]?.material
+      freight.setEnabled(i < stacked && !part)
+      timberWork.setEnabled(part === 'timber')
+      stoneWork.setEnabled(part === 'stone')
+    })
   }
 
   update(initialFerryRepair())
-  return { update }
+  return { update, illuminate: stages.illuminate }
 }

@@ -3,7 +3,8 @@ import { pennyGuide } from './penny-story'
 import { postGuide } from './island-post'
 import { crateDriverXp, haulerUnlockXp } from './ore-contracts'
 import { careerProgressText } from './learner-vehicles'
-import { tallyLines } from './ferry-repair'
+import { charterText } from './ferry-charter'
+import { ferryInteractions, ferryNextStep, ferryProjectOpen, ferryServiceRestored, tallyLines } from './ferry-repair'
 import { jobs } from './jobs'
 import type { Player, Snapshot } from './protocol'
 import { createResidentConversation } from './resident-conversation-ui'
@@ -29,6 +30,35 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
   const pay = dialog.querySelector<HTMLElement>('#guide-pay')!
   const lead = dialog.querySelector<HTMLElement>('#guide-lead')!
   const toggle = dialog.querySelector<HTMLButtonElement>('#toggle-fisher-lead')!
+  const slips = dialog.querySelector<HTMLElement>('#ferry-slips')!
+  let readingTally = false
+  let renderedTally = ''
+
+  function refreshTally(state: Snapshot, player: Player) {
+    const board = tallyLines(state)
+    const options = ferryInteractions(state, player)
+    const entries = options.filter(({ action }) => action === 'ferry-order' || action === 'ferry-donate')
+    const key = JSON.stringify([board, entries])
+    if (renderedTally === key) return
+    renderedTally = key
+    title.textContent = board.title
+    talk.board(board.lines)
+    for (const id of ['ferry-donate', 'ferry-order'] as const) {
+      const button = slips.querySelector<HTMLButtonElement>('#' + id)!
+      const option = entries.find(({ action }) => id === action)
+      button.hidden = !option
+      if (option) {
+        button.textContent = option.label
+        button.onclick = () => {
+          act({ action: id, subject: option.subject })
+          dialog.close()
+        }
+      }
+      else button.onclick = null
+    }
+    slips.hidden = !entries.length
+  }
+
   let shownFavors = ''
   neighbors.replaceChildren(...starterResidents.map(({ identity, schedule }) => {
     const entry = document.createElement('li')
@@ -76,16 +106,21 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
   function update(state: Snapshot, player: Player) {
     if (!dialog.open) return
     // A conversation follows shared progress, so a finding from a crewmate's swing appears while it is open.
+    if (readingTally) return refreshTally(state, player)
     if (note.hidden) return talk.refresh(state, player)
     const order = state.jobs.active
-    const heading = order ? jobs[order.id].title : state.mission === 'complete' ? 'Your next job' : 'Your first shift'
+    const restored = ferryServiceRestored(state)
+    const project = restored || ferryProjectOpen(state)
+    const heading = !order && restored ? 'Three bells home' : order ? jobs[order.id].title : state.mission === 'complete' ? 'Your next job' : 'Your first shift'
     const direction = order
       ? 'Your crew already has an order. Follow the progress and destination on the mission card.'
-      : state.mission === 'complete'
-        ? 'The Harbor Job Board is open beside Harbor Depot. Walk up and press E to choose an order with your crewmate. Four finished orders open the ferry repair.'
-        : state.mission === 'fire'
-          ? 'Pick up the extinguishers at Fire Supplies and head to Forest Lookout. Putting out the fire opens the Harbor Job Board back at the depot.'
-          : 'Cross the depot lane to the Harbor Depot crate stack south of the cottages. One crewmate can load the flatbed from the back with E while the other boards with F. Once loaded, follow the road east to Seabrook. Next comes the lookout fire, then the job board beside the depot.'
+      : project
+        ? ferryNextStep(state)
+        : state.mission === 'complete'
+          ? 'Pick an order at Harbor Depot or call on a neighbour. Each order and each neighbour helped count towards reopening the landing. ' + charterText(state)
+          : state.mission === 'fire'
+            ? 'Pick up the extinguishers at Fire Supplies and head to Forest Lookout. Putting out the fire opens the Harbor Job Board back at the depot.'
+            : 'Cross the depot lane to the Harbor Depot crate stack south of the cottages. One crewmate can load the flatbed from the back with E while the other boards with F. Once loaded, follow the road east to Seabrook. Next comes the lookout fire, then the job board beside the depot.'
     const balance = `Crew bank · ${state.crewCoins} ${state.crewCoins === 1 ? 'coin' : 'coins'}`
     const latest = state.lastStarterPay && starterPay[state.lastStarterPay]
     const receipt = latest
@@ -112,7 +147,10 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
     update,
     open(state: Snapshot, player: Player, talking: string | false, dismissed: boolean) {
       // The ferry tally board opens in the same dialog as a conversation, without a resident to answer.
-      const board = talking === 'tally' ? tallyLines(state) : undefined
+      readingTally = talking === 'tally'
+      renderedTally = ''
+      slips.hidden = true
+      const board = readingTally ? tallyLines(state) : undefined
       const speaking = board ? talk.board(board.lines) && board.title : talking ? talk.show(state, player, talking) : undefined
       title.textContent = speaking || 'Crew guide'
       conversation.hidden = !speaking

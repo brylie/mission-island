@@ -33,6 +33,8 @@ To show a code agent what you see, put the reticle on it and press **M** (the **
 | Scenario ID | Starting condition |
 | --- | --- |
 | `dock-fishing` | Each angler stands at the end of the fishing dock, facing open water with a rod equipped. Cast immediately to test the current fishing mechanic. |
+| `ferry-bells` | At dusk on the restored ramp. Light the Kite and swim out or have the second person beside the skiff press F to board and paddle. |
+| `ferry-charter` | Three friends and the post office have signed. Fit parts at the pallet, read the tally or order freight. |
 | `ferry-approach` | The ferry repair is open and the crew stands by the flatbed on the return road from Seabrook. Drive to the ferry without the map to try the approach. |
 | `ferry-restored` | The ferry ramp is open. The flatbed waits on Harbor Depot road, facing the terminal. |
 | `ferry-yard` | The flatbed is parked in the ferry freight yard with two timber crates behind it. Stack them by the yard pallet. |

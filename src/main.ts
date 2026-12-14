@@ -218,7 +218,7 @@ function update(state: Snapshot) {
   const connected = state.players.filter((player) => player.connected)
   showCrewRoster(crewRows, crewCount, connected, id, state.weather.hour)
 
-  updateMission(state, id)
+  updateMission(state, id, follow)
   const player = connected.find((entry) => entry.id === id)
   ridgeHud.update(state, player)
   if (player) {
@@ -407,7 +407,7 @@ function pauseControls() {
 }
 
 function updateBoard(state: Snapshot, player = state.players.find((entry) => entry.id === id)) {
-  board.update(state.jobs, Boolean(player && atJobBoard(player) && !player.sleeping && !heldItem(state, player)), live)
+  board.update(state, Boolean(player && atJobBoard(player) && !player.sleeping && !heldItem(state, player)), live)
 }
 
 function openJobBoard() {

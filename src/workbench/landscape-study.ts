@@ -1,3 +1,4 @@
+import { previewBells } from './bay-preview'
 import { previewLetter } from './penny-preview'
 import { previewShelf } from './shelf-preview'
 import { previewCourt } from './free-play'
@@ -56,6 +57,7 @@ export const landscapeStudy: Entry = {
     // Highwood's streams as a steady storm at the rain slider's share of a cloudburst.
     const showStreams = createStreamView(meshes.scene)
     let habitat = createJuniperHabitat()
+    let trackedFerry = false
     let previousSky = ''
     return ({ time, delta, rate, camera, track, light, rain, seek }, settings) => {
       poseFloating(world.boat, time)
@@ -72,21 +74,33 @@ export const landscapeStudy: Entry = {
       const match = settings.pitch ? court(time, settings) : undefined
       const shelf = settings.shelf ? offshore(time, settings) : undefined
       const letter = settings.penny ? post(time, settings, rain) : undefined
-      const tide = world.updateEnvironment(frame, light, true, runoff, { letter, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, visible, match?.game, letter) })
-      if (letter) {
-        if (settings.followLetter) track?.(letter.centre)
-        return observe(letter.label)
+      const welcome = settings.refrain ? previewBells(time, settings) : undefined
+      if (welcome) world.ferry.update(welcome.state)
+      const tide = world.updateEnvironment(frame, light, true, runoff, { letter, welcome: welcome?.state, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, visible, match?.game, letter, welcome?.state) })
+      // Each focussed study can own the framing and the readout.
+      describe()
+      function describe() {
+        if (welcome) {
+          if (settings.followKestrel) track?.(welcome.vessel)
+          else if (trackedFerry) track?.({ x: Number(settings.x), z: Number(settings.z) })
+          trackedFerry = Boolean(settings.followKestrel)
+          return observe(welcome.label)
+        }
+        if (letter) {
+          if (settings.followLetter) track?.(letter.centre)
+          return observe(letter.label)
+        }
+        if (shelf) {
+          if (settings.followFish && shelf.centre) track?.(shelf.centre)
+          return observe(shelf.label)
+        }
+        if (match) return observe(match.label)
+        observe(wood
+          ? wood.reason
+          : Math.hypot(camera.x - tidePool.x, camera.z - tidePool.z) < tideReadoutRadius
+            ? `${tide.phase} · ${Math.round(tide.fraction * percentScale)}% of cycle`
+            : moonName(Number(settings.islandNight ?? 1) - 1))
       }
-      if (shelf) {
-        if (settings.followFish && shelf.centre) track?.(shelf.centre)
-        return observe(shelf.label)
-      }
-      if (match) return observe(match.label)
-      observe(wood
-        ? wood.reason
-        : Math.hypot(camera.x - tidePool.x, camera.z - tidePool.z) < tideReadoutRadius
-          ? `${tide.phase} · ${Math.round(tide.fraction * percentScale)}% of cycle`
-          : moonName(Number(settings.islandNight ?? 1) - 1))
     }
   },
 }

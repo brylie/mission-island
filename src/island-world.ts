@@ -121,6 +121,7 @@ const reducedMist = { ...shaderPresets.dawnSilver, reduced: true }
 const unlitMist = { mistDensity: 1, scattering: 0 }
 
 type Environment = {
+  welcome?: import('./bay-bells').BayState
   letter?: import('./assets/juniper-life').LetterPreview
   playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[]
   grips?: readonly import('@babylonjs/core/Meshes/transformNode').TransformNode[]
@@ -246,13 +247,14 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   meshes.finishScenery()
   const shore = { ...shoreDefaults }
   const calm = { gust: 0, grassDistance: 0, patchContrast: 0 }
-  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, play, letter, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, actors }: Environment = {}) {
+  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, play, letter, welcome, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, actors }: Environment = {}) {
     northernScenery.update(frame.camera, close)
     highwoodForest.update(frame.camera, close)
     const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
     evening(households, frame.weather.hour)
     for (const lightPorch of porches) lightPorch(frame.camera, frame.weather.hour)
-    life(frame, light, actors?.snapshot, grips, playersAtMill, play, letter)
+    ferry.illuminate(light, frame.camera)
+    life(frame, light, actors?.snapshot, grips, playersAtMill, play, letter, welcome)
     const forest = visitors(frame, light, quality, actors?.snapshot, woodland)
     const frogs = gardens(frame, light, actors?.snapshot)
     observeAnimals?.({ forest, frogs })
@@ -263,7 +265,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     shore.quality = quality
     const { tide, near } = shellglass(frame, light, tideTime, shore)
     const enabled = quality !== 'off'
-    water.pose(frame.time, light, frame.weather.rain, shore, near ? tide.level : waterLevel)
+    water.pose(frame.time, light, frame.weather.rain, shore, near ? tide.level : waterLevel, welcome ?? actors?.snapshot)
     const meadow = enabled ? meadowDefaults : calm
     water.meadow(frame.time, frame.camera, meadow)
     blades(frame.time, frame.camera, meadow)

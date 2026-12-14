@@ -1,4 +1,5 @@
 import type { Remark, RemarkContext } from '../../residents/definition.ts'
+import { charterCount } from '../../ferry-charter.ts'
 import { secondIslandGoal } from '../../jobs.ts'
 import { dawnHour, dawnsBetween } from '../../weather.ts'
 
@@ -40,7 +41,7 @@ export const islandRemarks: readonly Remark[] = [
   { text: 'If you’re heading east, there’s room for two in the flatbed.', when: ({ state }) => state.mission === 'delivery', weight: featuredProgressWeight },
   { text: 'The lookout still smells of ash, but the green is coming back.', when: ({ state }) => state.lookoutFireClearedAt !== undefined && dawnsBetween(state.lookoutFireClearedAt, state.islandTime) < fireRecoveryDawns },
   { text: 'People say the harbor crew gets things done.', when: ({ state }) => state.jobs.completed >= 1 },
-  { text: 'Word is the crew’s nearly ready for the second island. We’ll miss you.', when: ({ state }) => state.jobs.completed >= nearFerryReadinessOrders, weight: featuredProgressWeight },
+  { text: 'One more signature on the landing petition. I can almost hear the ferry.', when: ({ state }) => charterCount(state) === nearFerryReadinessOrders, weight: featuredProgressWeight },
   { text: 'Busy day for the flatbed, I see.', when: ({ state }) => state.jobs.active !== null },
   { text: 'Was that you gliding off Windstone Ridge? Braver than me.', when: ({ state }) => state.aviation.qualified },
   { text: 'Someone said you can see the whole island from up on the ridge, wings and all.', when: ({ state }) => (state.aviation.aerial?.length ?? 0) >= notableAerialSurveyCount },
