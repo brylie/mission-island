@@ -9,7 +9,7 @@ export const leafFringe = {
   branchlets: 27,
   low: -0.62,
   high: 0.71,
-  root: 0.82,
+  root: 0.63,
   length: [0.33, 0.51],
   turn: 0.41,
   lean: 0.16,

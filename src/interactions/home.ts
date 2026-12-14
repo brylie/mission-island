@@ -1,6 +1,7 @@
+import { berths } from '../boat-loft.ts'
 import { clothingCounter, market } from '../farm.ts'
 import type { Player, Snapshot } from '../protocol.ts'
-import { isNight } from '../weather.ts'
+import { canWaitForEvening, isNight } from '../weather.ts'
 import { cottageDoor, crewHomes, distance } from '../world.ts'
 import { aimedAt, type InteractionOption, type InteractionPolicies } from './definition.ts'
 
@@ -19,6 +20,7 @@ export const homeActions = {
   'open-wardrobe': 'default',
   'open-clothing-counter': 'default',
   'sleep': 'default',
+  'wait-for-dusk': 'default',
   'chest': 'default',
   'welcome-note': 'default',
 } as const satisfies InteractionPolicies
@@ -65,6 +67,11 @@ export function homeInteractions(state: Snapshot, player: Player): InteractionOp
   }
   else if (clothing) {
     options.push({ action: clothing, key: 'E', label: 'Browse the clothing counter', name: 'Clothing counter', at: aimedAt(clothingCounter, 1), radius: clothingCounterTargetRadius })
+  }
+  const bunk = berths[player.id]
+  const dusk = canWaitForEvening(state.weather.hour)
+  if (bunk && (dusk || isNight(state.weather.hour)) && canBrowseClothing(player) && distance(player, bunk) < bunk.reach) {
+    options.push({ action: dusk ? 'wait-for-dusk' : 'sleep', key: 'E', label: dusk ? 'Rest until evening' : 'Bed down together in the loft', name: home.name + ' berth', at: aimedAt(bunk, bunk.h), radius: doorTargetRadius })
   }
   const ownDoor = atHomeDoor(player)
   if (ownDoor && isNight(state.weather.hour)) {

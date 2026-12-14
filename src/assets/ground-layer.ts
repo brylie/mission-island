@@ -1,3 +1,4 @@
+import { loftDeck } from '../boat-loft'
 import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
@@ -21,7 +22,7 @@ const positionSize = 3
 const bendVertex = 2
 const blades = [-1, 1]
 const nowhere = -9999
-const keepOff = [...buildings, ...greenFootprints]
+const keepOff = [loftDeck, ...buildings, ...greenFootprints]
 const trails = [...footpaths, ...walkways]
 
 function canGrow(p: Point, hill: boolean) {

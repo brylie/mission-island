@@ -128,6 +128,14 @@ function renderWithDev(scene: Scene, dev: ReturnType<typeof createDevTools>, isl
   scene.render()
 }
 
+// Give distant terrain enough depth precision to stay above the sea.
+function setNearPlane(camera: ArcRotateCamera, landscape?: boolean, field?: FieldSite) {
+  const { fieldNear, near, lookoutNear, fieldNearDivisor } = studioCamera.clipping
+  const arm = camera.radius / fieldNearDivisor
+  if (field?.surface) camera.minZ = Math.max(fieldNear, arm)
+  else if (landscape) camera.minZ = Math.max(near, Math.min(lookoutNear, arm))
+}
+
 export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: Entry, values: Values, reportError: (error: string) => void, draft: ReturnType<typeof createLandscapeDraft>, field?: FieldSite, showFigure = false) {
   const scene = useSceneFog(new Scene(engine))
   const dev = createDevTools(scene, canvas)
@@ -260,7 +268,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
       draw(time: number, rate: number, seek: boolean, settings: Values, turntable: boolean, delta: number) {
         if (turntable) camera.alpha += delta * studioCamera.orbit.turntableRate
         if (entry.landscape) updateLandscapeFocus(settings)
-        if (field?.surface) camera.minZ = Math.max(studioCamera.clipping.fieldNear, camera.radius / studioCamera.clipping.fieldNearDivisor)
+        setNearPlane(camera, entry.landscape, field)
         const weather = stageWeather(entry, time, settings)
         const shaftIntensity = settings.sunShafts === false ? 0 : Number(settings.shaftIntensity ?? percentScale) / percentScale
         camera.getViewMatrix()

@@ -122,10 +122,9 @@ export function deerSign(m: MeshFactory, material: ShaderMaterial) {
     }
   }
 
-  return (camera: Point, snapshot?: ForestFrame) => {
+  return (camera: Point, snapshot?: ForestFrame, deer?: ForestFrame['animals'][number]) => {
     cursor = 0
-    const deer = snapshot?.animals.find((a) => a.species === 'roe-deer' && distance(a, camera) < walk.range)
-    if (deer) mark(deer, hoof.width, hoof.body, hoof.blur, hoof.dim)
+    if (deer && distance(deer, camera) < walk.range) mark(deer, hoof.width, hoof.body, hoof.blur, hoof.dim)
     for (const track of snapshot?.tracks ?? []) {
       if (distance(track, camera) > hoof.range || cursor > (budget - toeCount) * quad.length) continue
       const fade = 1 - track.time / woodland.roe.trackSeconds

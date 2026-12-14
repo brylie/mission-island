@@ -1,6 +1,6 @@
 import type { Player } from '../protocol.ts'
 import { walkingHeight } from '../terrain.ts'
-import { dawnHour, daySeconds, hoursPerDay, weatherAt } from '../weather.ts'
+import { calendarRate, dawnHour, daySeconds, hoursPerDay, weatherAt } from '../weather.ts'
 import { distance, offset } from '../world.ts'
 import type { Leg, ResidentDefinition, ResidentWorld, ScheduleTrait } from './definition.ts'
 
@@ -40,7 +40,8 @@ function walking(spot: ReturnType<typeof along>) {
 // The porch stays available after work. The front or rear door is the start of the morning walk
 // and, after porch time, the end of the evening walk. Indoor activity follows the same clock.
 export function residentAt(schedule: ScheduleTrait, state: ResidentWorld) {
-  const { home, work, household, departs, returns, pace } = schedule
+  const { home, work, household, departs, returns } = schedule
+  const pace = schedule.pace / calendarRate(state.dayMinutes)
   const { hour } = weatherAt(state.islandTime)
   const door = entranceOf(schedule)
   const stepsOut = household.stepsOut ?? departs

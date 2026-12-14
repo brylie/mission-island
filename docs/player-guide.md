@@ -132,7 +132,7 @@ The delivery and lookout fire missions unlock work outfits for both crewmates. E
 
 In a cloudburst Alder Creek floods its ford. Wait for it to drop.
 
-The island clock runs one day every eight real minutes. At night, press **E** at your cottage door. Dawn begins when every connected player turns in. Press **E** again or walk away to cancel while waiting.
+A [summer day](mechanics/summer-day.md) in a new game takes an hour. Older islands keep their eight-minute days. To rest until evening press **E** beside your berth in the shared loft behind Amber cottage. At night press **E** there or at your cottage door. Dawn begins when every connected player turns in. Press **E** again or walk away to cancel while waiting.
 
 Both of you share one field notebook, opened with **J**. It notes a fish when you land it and a place when you discover it. Aim at an animal, a plant, or a landmark and press **E** to jot a note. New subjects and behaviors earn shared observation XP. See [field journal](mechanics/field-journal.md).
 

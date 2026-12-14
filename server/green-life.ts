@@ -1,3 +1,4 @@
+import { validLantern } from './boat-loft.ts'
 import { validPost } from '../src/island-post.ts'
 import { rooms } from '../src/garden-sites.ts'
 import { houseStock } from '../src/assets/geometry/green-life.ts'
@@ -21,9 +22,13 @@ function isRoom(value: unknown) {
       item.category === part && item.id === value[part] && (!item.cost || owned.includes(item.id))))
 }
 
+function validRooms(value: unknown) {
+  return Array.isArray(value) && value.length === rooms.length && value.every(isRoom)
+}
+
 export function validGreenLife(life: unknown, now: number) {
   if (life === undefined) return true
-  if (!record(life) || !validPost(life.post, now) || !Array.isArray(life.rooms) || life.rooms.length !== rooms.length || !life.rooms.every(isRoom)
+  if (!record(life) || !validLantern(life.lantern, now) || !validPost(life.post, now) || !validRooms(life.rooms)
     || !Array.isArray(life.repairs) || life.repairs.length > repairQuantity || !life.repairs.every((id) => typeof id === 'number' && Number.isInteger(id) && Boolean(rooms[id]))) return false
   const { gathered, verse, answered } = life
   return (gathered === undefined || (typeof gathered === 'number' && Number.isInteger(gathered) && gathered >= 0 && gathered <= succession(now).epoch))
@@ -61,7 +66,7 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
     'mend-settle'({ player }) {
       player.materials!.timber--
       life.repairs.push(player.id)
-      message(life.repairs.length === repairQuantity ? 'The ferry bench is back together. There’s a line of music under the seat.' : 'One more timber for the seat. Try Wren’s woodpile or the far side of the ford.')
+      message(life.repairs.length === repairQuantity ? 'The ferry bench is back together. There’s a line of music under the seat.' : 'One more timber for the seat. After testing Wren’s repaired gate, try the marked windfall by Meadow Slope Path.')
       checkpoint?.()
     },
     'read-stone'(member) {

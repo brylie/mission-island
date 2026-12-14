@@ -39,3 +39,22 @@ A trunk on the high side of the west track has a loose branch. Taking one piece 
 The optional world field `greenLife` holds a room per crew slot, repair contributors in board order, the last gathered storm number, and times for the stone and bell. Missing data gives two empty rooms with the free wall and floor. A room stores stable stock keys. Reject a paid finish without a matching purchase, duplicate stock, a future storm or a completed tune without the required verse and bench. The socket dispatcher recalculates reach, money and availability on every request. Board and storm indices make retransmissions harmless even when a partner just acted. Music and ringing are session only.
 
 See [shared interaction rules](../../src/green-life.ts), [host transitions](../../server/green-life.ts), [placement](../../src/garden-sites.ts) and [two-client regression cases](../../test/green-life.test.mjs).
+
+## The Weather Boat
+
+There’s a shelter behind Amber’s cottage. Between the two berths hangs a model ferry. It starts at the bottom with all the windows dark. Try it before taking a job, or on the way home.
+
+1. Choose a line and press **E**. Walk away to raise your end and closer to let it down. The little brass bead follows the end of the hull. Aim for the height of the diamond beside it. Near the right spot the diamond shines and changes shape. Each side has its own pitch.
+2. Ask your partner to take the other line. A sharp tug rolls the boat and dips the opposite end. Hold it steady together until you hear a short reply and see the next light on the beam.
+3. Swap ends if you like. **E** ties the line where it is. One player can set both ends in turn. Stand at a mark and let the boat settle before tying.
+4. After three catches the cabin lights up. Each line now changes one of the flags. From the middle, sail it again. The lamps stay lit. During the day both players can [rest until evening](summer-day.md) at the berths. Visit at night to turn in. Either player can get up again while waiting.
+
+The [host](../../server/boat-loft.ts) measures the walks against two [cleats](../../src/boat-loft.ts) and integrates two coupled, damped springs. The visible boat is rigid. The two line heights determine centre height and roll. The lines meet the actual tool grips on the animated crew. The model exaggerates coupling for play. A narrow capture band and separate sound, shape and text cues help with small movements. A crew sharing both lines needs a shorter hold. If a partner drops out or walks out of reach, the line ties itself. Seated or sleeping crew cannot operate the lines.
+
+Catches, handprints for each end, completed crossings and flag choices travel with the island. Saving between catches retains the last secured height. On reload both lines start free. The first completed crossing lights the windows permanently. Replays pay no money. The launch works without any earlier favor. The room choices stay personal.
+
+### A little passenger
+
+After dawn following the first completed crossing, listen on the way home. Look up at the cabin. The middle prompt now offers a new trip. Collect the two lines and ease the boat down to three different pairs of marks. Once she lands, follow the little blue collar to the amber quilt. Ask Kit about it before sailing again. There's no deadline and no payment.
+
+The save records the first crossing on the island calendar and remembers whether the passenger is aboard, has just landed, or is home through a replay. Coming back halfway down restores the last downward catch, even after a disconnect. The final leap is a transient pose. A crew joining afterwards sees the kitten safely asleep. [Tests](../../test/boat-loft.test.mjs) cover a save at each catch and a subsequent crossing.

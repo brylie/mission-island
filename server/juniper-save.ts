@@ -1,3 +1,4 @@
+import { loftFootprints } from '../src/boat-loft.ts'
 import { greenFootprints } from '../src/garden-sites.ts'
 import { fireWatches } from '../src/fire-watch.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
@@ -27,8 +28,8 @@ const footprints = [
   })),
 ]
 
-function needsRoom(point: Point, radius: number) {
-  return footprints.some(({ x, z, w, d }) => Math.abs(point.x - x) <= w * half + radius && Math.abs(point.z - z) <= d * half + radius)
+function needsRoom(point: Point, radius: number, green: boolean) {
+  return (green ? loftFootprints : footprints).some(({ x, z, w, d }) => Math.abs(point.x - x) <= w * half + radius && Math.abs(point.z - z) <= d * half + radius)
 }
 
 function oldSteps(point: Point) {
@@ -38,9 +39,10 @@ function oldSteps(point: Point) {
 // Only the first restore of a pre-green island can move a parked vehicle. Translate
 // seats and the complete bed stack with it. Avoid both the new walls and parked neighbours.
 export function prepareJuniperSave(original?: IslandSave) {
-  if (!original || original.green) return original
+  if (!original || (original.green && original.loft)) return original
   const save = structuredClone(original)
   save.green = true
+  save.loft = true
   const { truck, vehicles, items } = save.world
   const crew = save.crew.map(({ player }) => player)
   const fleet = [truck, ...Object.values(vehicles ?? {})]
@@ -53,13 +55,13 @@ export function prepareJuniperSave(original?: IslandSave) {
   for (const point of [...loose, ...crew]) pads.push({ point, radius: looseRadius })
 
   function clear(point: Point, radius: number, together: (Point & { y?: number })[]) {
-    if (!needsRoom(point, radius)) return
+    if (!needsRoom(point, radius, Boolean(original?.green))) return
     const group = new Set<Point>(together)
     for (let gap = marchStep; gap <= maxSearch; gap += marchStep) {
       for (let i = 0; i < directions; i++) {
         const heading = Math.PI + i * (Math.PI + Math.PI) / directions
         const at = offset({ ...point, heading }, 0, gap)
-        if (needsRoom(at, radius) || !canOccupyGround(at, radius, 0)
+        if (needsRoom(at, radius, false) || !canOccupyGround(at, radius, 0)
           || pads.some((pad) => !group.has(pad.point) && distance(pad.point, at) < pad.radius + radius)) continue
         const dx = at.x - point.x, dz = at.z - point.z, dy = groundHeight(at) - groundHeight(point)
         for (const body of together) {
@@ -79,7 +81,7 @@ export function prepareJuniperSave(original?: IslandSave) {
   }
   for (const body of [...loose, ...crew]) {
     if (moved.has(body) || ('kind' in body && riding.has(body))) continue
-    if (oldSteps(body)) body.y = walkingHeight(body) + ('kind' in body ? looseRadius : 0)
+    if (!original.green && oldSteps(body)) body.y = walkingHeight(body) + ('kind' in body ? looseRadius : 0)
     if ('seat' in body && body.seat) continue
     if ('kind' in body && body.kind === 'crate') clear(body, looseRadius, [...stackedOn([body], crates)])
     else clear(body, looseRadius, [body])

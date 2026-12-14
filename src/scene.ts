@@ -1,3 +1,4 @@
+import { tendingLine } from './loft-camera'
 import { groundWalkers } from './assets/contact-shade'
 import { createGraphicsQuality } from './graphics-quality'
 import type { Camera } from '@babylonjs/core/Cameras/camera'
@@ -46,7 +47,7 @@ import { groundHeight, waterLevel } from './terrain'
 import { flatbedGroundDrive } from './vehicles/flatbed'
 import { createStarterActionEffects } from './starter-action-effects'
 import { createStarterPlaces } from './starter-place-effects'
-import { nightLighting } from './weather'
+import { motionTime, motionWeather, nightLighting } from './weather'
 import { createShaderReview } from './shader-review'
 import { dryMarketRainAge, marketRunoffAt, marketRunoffPreview } from './market-runoff'
 import { harbor, itemStarts, lookout, town } from './world'
@@ -89,6 +90,13 @@ function crewFigures(meshes: ReturnType<typeof createMeshFactory>) {
     character.root.setEnabled(false)
     return character
   })
+}
+
+function ambience(last: Snapshot | undefined, time: number, previous: number, delta: number, live: boolean) {
+  const motion = last ? motionTime(last) : time
+  const error = motion - previous
+  const next = Math.abs(error) > rendering.ambientClockSnapSeconds ? motion : previous + delta * (1 + error * rendering.ambientClockCorrectionRate)
+  return { next, clock: last?.islandTime ?? time, weatherAt: live ? motionWeather(last?.dayMinutes) : undefined }
 }
 
 export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, binoculars?: (drawn?: Vector3) => BinocularLook | undefined) {
@@ -136,6 +144,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const showWildfire = createWildfireView(meshes, scene)
   const showStreams = createStreamView(scene)
   const placesFx = createStarterPlaces(meshes)
+  const grips = farmTools.map(({ hoe }) => hoe)
   const actionFx = createStarterActionEffects(scene, { boat, crew, farmTools, paddles: skiffGear.map(({ gear }) => gear), ferns })
 
   const tags = playerColors.map((_, id) => {
@@ -259,12 +268,11 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     shadeFeet(camera.position)
     const climate = sceneWeather(field?.weather ?? dev?.weather, last?.weather)
     const { weather } = climate
-    const clock = last?.islandTime ?? time
-    const timeError = clock - ambientTime
-    ambientTime = Math.abs(timeError) > rendering.ambientClockSnapSeconds ? clock : ambientTime + delta * (1 + timeError * rendering.ambientClockCorrectionRate)
+    const { clock, next, weatherAt } = ambience(last, time, ambientTime, delta, Boolean(climate.weatherAt))
+    ambientTime = next
     const crewInWater = waterActors(last)
     const threats = last ? [...crewInWater, last.skiff] : crewInWater
-    const frame = { time: field?.time ?? ambientTime, delta, ...climate, camera: camera.position, threats, seek: Boolean(field) }
+    const frame = { time: field?.time ?? ambientTime, delta, weather, weatherAt, camera: camera.position, threats, seek: Boolean(field) }
     if (last?.juniper) juniper(last.juniper, time, factor)
     const runoff = field ? marketRunoffPreview(weather.rain, dryMarketRainAge) : marketRunoffAt(clock)
     placesFx(frame, !livePlayer, runoff)
@@ -280,6 +288,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       driftwood: last?.driftwood,
       quality: review?.quality(),
       tideTime: field ? field.tideTime : clock,
+      grips,
       actors: { snapshot: last, waterCrew: crewInWater, inspection: field?.inspection, skiffPose: { x: boat.position.x, z: boat.position.z, heading: boat.rotation.y } },
     })
   }
@@ -304,7 +313,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const ride = local?.vehicle ? learnerFleet.node(local.vehicle) : truck
     const subject = follow && local ? (inSkiff(local.seat) ? boat : local.seat ? ride : crew[local.id].root) : undefined
     const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight())
-    const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local))
+    const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local), tendingLine(last, viewer))
     const field = review?.view(time)
     const camera = binocularView.frame({ local, subject, review: field }, binoculars) ?? field?.camera ?? pinned(normalCamera)
     const close = Boolean(field || subject)

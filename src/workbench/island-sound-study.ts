@@ -3,6 +3,7 @@ import { flatbedEngineDrive } from '../assets/audio/flatbed-engine'
 import { foliageContact } from '../assets/audio/foliage'
 import { audioStage } from '../assets/geometry/workbench-audio-stage'
 import { islandSoundControls as c } from '../assets/recipes/workbench-audio-study'
+import { ferryCue } from '../audio/ferry-tune'
 import { birdCue, type BirdCall } from '../audio/bird-recipes'
 import { createAudioEngine, type AudioEngine, type Point3 } from '../audio/engine'
 import { foliageCue, type FoliageKind } from '../audio/foliage-recipes'
@@ -47,9 +48,12 @@ function createIslandAudition() {
   let variant = 0
   let last = 'Nothing played yet'
 
+  function voice(call: string, seed: number) {
+    return call.startsWith('tune-') ? ferryCue(Number(call.split('-')[1])) : birdCue({ call: call as BirdCall }, seed)
+  }
   function oneShot(values: Values, at?: number) {
     const seed = number(values, 'seed', c.seed.value) * cueVariants + variant++ % cueVariants
-    const rendered = family === 'birds' ? birdCue({ call: String(values.call) as BirdCall }, seed) : brushCue(values, seed)
+    const rendered = family === 'birds' ? voice(String(values.call), seed) : brushCue(values, seed)
     const position = values.spatial === false ? undefined : source(number(values, 'distance', c.distance[0]))
     if (engine.play(rendered, { bus: family === 'birds' ? 'ambience' : 'effects', at, position, lateness: c.lateness })) {
       last = `${rendered.key} · gain ${rendered.gain.toFixed(gainDigits)}`
@@ -115,7 +119,7 @@ export const islandSoundStudy: Entry = {
   angle: audioStage.angle,
   ground: { height: 0, color: '#8e9b84' },
   controls: [
-    control('family', 'Sound family', 'engine', { engine: 'Flatbed engine', wind: 'Wind and canopy', foliage: 'Plant and bark contact', birds: 'Gulls and songbirds' }),
+    control('family', 'Sound family', 'engine', { engine: 'Flatbed engine', wind: 'Wind and canopy', foliage: 'Plant and bark contact', birds: 'Island calls and music' }),
     { type: 'number', key: 'seed', label: 'Seed', ...c.seed },
     range('distance', 'Listener distance (m)', ...c.distance),
     { type: 'checkbox', key: 'spatial', label: 'Spatial audition', value: true },
@@ -129,7 +133,23 @@ export const islandSoundStudy: Entry = {
     control('canopy', 'Canopy', 'leaves', { leaves: 'Broadleaf', needles: 'Conifer' }),
     control('plant', 'Plant', 'fern', { fern: 'Juniper fern', rushes: 'Mirror Pool rushes', marram: 'Driftwood marram', trunk: 'Tree bark' }),
     range('contactSpeed', 'Contact speed (m/s)', ...c.contactSpeed),
-    control('call', 'Call', 'kek', { kek: 'Gull kek', mew: 'Gull mew', flap: 'Gull wings', song: 'Songbird phrase' }),
+    control('call', 'Call or tune', 'kek', {
+      'kek': 'Gull kek',
+      'mew': 'Gull mew',
+      'flap': 'Gull wings',
+      'song': 'Songbird phrase',
+      'bark': 'Woodpecker on bark',
+      'jay': 'Jay calls',
+      'kitten': 'Button',
+      'croak': 'Alder frogs',
+      'bell': 'Hall clock',
+      'tune-0': 'Amber piano',
+      'tune-1': 'Blue piano',
+      'tune-2': 'Green bell',
+      'tune-3': 'Bow line',
+      'tune-4': 'Stern line',
+      'tune-5': 'Weather Boat catch',
+    }),
     { type: 'checkbox', key: 'mute', label: 'Mute', value: false },
   ],
   actions: [

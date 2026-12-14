@@ -1,3 +1,4 @@
+import { createLoft } from './boat-loft.ts'
 import { createPost } from './island-post.ts'
 import { createGreenLife } from './green-life.ts'
 import type { Snapshot } from '../src/protocol.ts'
@@ -56,7 +57,9 @@ export function createGameInteractions(
     delivery: orders.deliverCrate,
     resident: residents.stageCrate,
   })
+  const loft = createLoft(state, notifyCrew, checkpoint)
   const interactions = createInteractions(state, mergeDisjoint(
+    loft.interactions,
     createGreenLife(state, notifyCrew, checkpoint),
     createPost(state, notifyCrew, ferry.sponsor, checkpoint),
     gate.interactions,
@@ -75,6 +78,7 @@ export function createGameInteractions(
   ), physics, checkpoint, metrics)
   return {
     interactions,
+    loft,
     gate,
     residents,
     farm,

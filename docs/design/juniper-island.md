@@ -51,7 +51,7 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 | 74,38 · 74,52 | Baker and keeper overlooking the east walk. | Face west with separate stone paths |
 | 43.8,50.3 | Bell, damaged bench, oral history. Repeat its brass ferry emblem on stone and at home. | Approach from the south or west. Leave space behind the bench |
 | 53.8,49.35 | Kit’s workshop and furniture samples. | Keep the load square at 57,49.35 and the walk from the north clear |
-| −53.5,6.6 | Shared boat loft. A low stone wall behind the mobile and side berths under a gable. | Approach from the garden side. Preserve the walking route at x −49. |
+| −54.28,10.05 | Shared boat loft. A low stone wall behind the mobile and side berths under a gable. | Approach from the garden side. Preserve the walking route at x −49. |
 | −52,−2.7 · −45,−2.7 | Back walls of the open garden rooms. | Keep both side approaches and the path between homes open |
 
 The schoolhouse has only a metre of verge west of the north walk. Check the grassy approach past the pickup. Other north fronts sit 4.4–4.5 m from the asphalt edge, south fronts 3.9 m. Use recessed doors and overhanging signs. Frame doors with tended plants, leaving the full walks usable. [Services and hours to trial](seabrook-village-services.md) · [Planned week](starter-island-play-plan.md). The table reserves space. Only the [player guide](../player-guide.md) describes live interactions.
@@ -84,3 +84,7 @@ This is the working order. Treat these as design targets until the verification 
 5. Turn useful salvage into repairs, and discoveries and coins into a place of one’s own. Tie a working village, local services, skills and a longer shared ferry effort to what changes on a later visit. Keep big industry overseas.
 6. Build and revisit the same tree, stone and settlement recipes in Workbench. Keep the authoring file editable and local, apart from a family save. Shared editing and presence need a later collaboration pass.
 7. Compare views, movement, costs and play at the door, in the cab, in the air and through the lenses. Check untouched legacy progress, reconnects and simultaneous rewards. Record automated results separately from family feedback.
+
+### A day with room to linger
+
+The new [summer day](../mechanics/summer-day.md) lasts an hour on a fresh host. A crew can share a rest at home before sunset. Island time governs dated events, keeping the same units as older saves. The actual work of raising a line, fishing, driving, growing vegetables or walking to a neighbour keeps its familiar pace. The guide invites players to meet, notice and change roles. Trips through the woods, restoring the ferry, medical and fire calls, flying the ridge, improving a home and maintaining friendships can each shape a different visit.

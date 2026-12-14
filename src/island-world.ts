@@ -224,7 +224,8 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   const calm = { gust: 0, grassDistance: 0, patchContrast: 0 }
   const reducedMist = { ...shaderPresets.dawnSilver, reduced: true }
   const unlitMist = { mistDensity: 1, scattering: 0 }
-  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, quality = 'full', tideTime = frame.time, actors }: {
+  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, grips, quality = 'full', tideTime = frame.time, actors }: {
+    grips?: readonly import('@babylonjs/core/Meshes/transformNode').TransformNode[]
     woodland?: ForestFrame
     driftwood?: Parameters<typeof wildlife>[1]
     quality?: ShaderQuality
@@ -235,7 +236,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     highwoodForest.update(frame.camera, close)
     const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
     evening(households, frame.weather.hour)
-    life(frame, actors?.snapshot)
+    life(frame, actors?.snapshot, grips)
     visitors(frame, light, quality, actors?.snapshot, woodland)
     gardens(frame, light, actors?.snapshot)
     wildlife(frame, driftwood, walkers ?? [])

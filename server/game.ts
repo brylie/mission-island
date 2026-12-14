@@ -39,6 +39,7 @@ export const tickSeconds = 1 / hostTicksPerSecond
 const barrowBlockedCommands = new Set<CrewCommand['type']>(['primary', 'equip', 'jump', 'seat', 'buy-seed', 'take-job', 'mark'])
 
 type GameOptions = {
+  dayMinutes?: number
   clock?: () => number
   random?: () => number
   playtest?: TrialRun
@@ -147,9 +148,9 @@ function observeCrewNotices(state: Snapshot, notifyCrew: CrewBroadcast, metrics?
   }
 }
 
-export function createGame({ clock = Date.now, random = Math.random, save: original, checkpoint, playtest, metrics, prepare }: GameOptions = {}) {
+export function createGame({ dayMinutes, clock = Date.now, random = Math.random, save: original, checkpoint, playtest, metrics, prepare }: GameOptions = {}) {
   const save = prepareJuniperSave(original), physics = createCargoPhysics(), marsh = createMarsh(), forest = createForestLife(), juniper = createJuniperHabitat(), driftwood = createDriftwoodSchool(clock() >>> 0)
-  const { state, growth } = restoreIsland(physics, juniper, driftwood.frame(), save, random)
+  const { state, growth } = restoreIsland(physics, juniper, driftwood.frame(), save, random, dayMinutes)
   const fleet = createLearnerFleet(state, physics, (notice) => crew.notifyAll(notice), checkpoint)
   const trial = playtest && settleTrial(state, physics, fleet, prepareTrial(state, playtest), prepare)
   let wildlifeTick = 0
@@ -158,7 +159,7 @@ export function createGame({ clock = Date.now, random = Math.random, save: origi
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
   const journal = createJournal(state, checkpoint, metrics?.gameplay)
   const equipment = createEquipment(state, physics, tickSeconds, random, journal.landed, checkpoint, metrics?.gameplay, fleet.gear)
-  const { interactions, gate, residents, farm, wildfire, marks }
+  const { interactions, gate, residents, farm, wildfire, marks, loft }
     = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
   const aviation = createAviation(state, crew.notifyAll, checkpoint, metrics?.gameplay)
 
@@ -191,6 +192,7 @@ export function createGame({ clock = Date.now, random = Math.random, save: origi
       walkCrew(state, member, before, connected, now, tickSeconds, { completeFire: orders.completeFire, wildfire: wildfire.spray }, journal.explore)
       farm.tick(player)
     }
+    loft.tick(tickSeconds)
     wildfire.tick(tickSeconds)
     updateHeldItems(state)
     stepWildlife(state, driftwood, juniper, marsh, forest, ++wildlifeTick)

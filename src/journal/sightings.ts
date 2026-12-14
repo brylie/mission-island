@@ -5,7 +5,7 @@ import type { InteractionOption, InteractionPolicies } from '../interactions/def
 import { juniperCenter, juniperLayout } from '../juniper-habitat.ts'
 import type { Player, Snapshot } from '../protocol.ts'
 import { walkingHeight, waterLevel } from '../terrain.ts'
-import { weatherAt } from '../weather.ts'
+import { motionTime, motionWeather } from '../weather.ts'
 import { distance, ferryTerminal, lookout, type Point } from '../world.ts'
 import { mirrorPoolWillow } from '../worlds/starter/sites.ts'
 import { behaviorId, journalSubjects, type SubjectId } from './catalog.ts'
@@ -35,7 +35,7 @@ export const sightingActions = {
 export type SightingAction = keyof typeof sightingActions
 
 const watchingDistance = 41
-type World = Pick<Snapshot, 'forest' | 'driftwood' | 'frogs' | 'juniper' | 'islandTime' | 'weather' | 'journal'>
+type World = Pick<Snapshot, 'forest' | 'driftwood' | 'frogs' | 'juniper' | 'islandTime' | 'dayMinutes' | 'weather' | 'journal'>
 // Where one animal, plant or landmark is right now, and what it is visibly doing.
 interface Instance { at: Point & { y: number }, radius: number, range?: number, behavior?: string }
 
@@ -78,7 +78,7 @@ function instances(state: World, subject: SubjectId): (Instance | undefined)[] {
         .map((animal) => ({ at: raised(inHollow(animal), hollowAnimalAimHeightM), radius: hollowAnimalAimRadiusM, behavior: animal.behavior }))
     case 'sight:gull':
       return starterGullPerches.map((perch, index) => {
-        const { x, y, z, phase } = gullAt(state.islandTime, index, perch, state.weather, weatherAt)
+        const { x, y, z, phase } = gullAt(motionTime(state), index, perch, state.weather, motionWeather(state.dayMinutes))
         return { at: { x, y: y + gullAimHeightM, z }, radius: gullAimRadiusM, behavior: gullBehavior[phase] }
       })
     case 'sight:willow': return [{ at: raised(mirrorPoolWillow, willowAimHeightM), radius: willowAimRadiusM }]

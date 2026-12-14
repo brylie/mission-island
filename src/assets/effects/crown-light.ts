@@ -26,7 +26,7 @@ export const crownLight = {
       vec2 blade = leafPair(grove.zxy*vec3(2.4,1.9,1.7)+coarse.x);
       float holes = coarse.x * .58 + blade.x * .42;
       float edge = 1. - abs(dot(normalize(vEyePosition.xyz-vPositionW),normalW));
-      if (holes < (.33+.15*edge)*crisp && blade.y < .57) discard;
+      if (holes < (.287+.094*edge)*crisp && blade.y < .57) discard;
       float value = .49 + .50*blade.x + .26*coarse.x + .5*blade.y;
       surfaceAlbedo *= mix(vec3(1.),vec3(value * .96,value, .92*value) + vec3(.015,.006,0.)*coarse.y,crisp);
     }`,

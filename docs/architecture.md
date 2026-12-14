@@ -202,3 +202,7 @@ Import checks keep browser modules out of `server/`. Host simulation, shared sim
 ### Loading an island from before Ferry Green
 
 [The Juniper adapter](../server/juniper-save.ts) runs before the first restore of an unmarked save. It clones the save and checks new foundations and the retired lookout. The search for a clear landing reserves stationary items, players and vehicles, excluding only the group in motion. A lorry takes its seats, bed cargo and anything stacked on top with it. Other loose stacks travel together. The next save records the layout marker so the adapter leaves a returning crew where it parked. The internal world identifier remains `starter`.
+
+The boat loft has a second footprint marker. A Ferry Green save that predates this shelter is checked only at its new walls and berths. The adapter reserves all old and new footprints when finding an alternative place. It keeps the old fire stand in place for the rescue tour, whose named stops also identify saved progress.
+
+For spatial one-shots set all three panner coordinates before playback. At Westfell a new panner easing away from the origin would spend the attack of a knock far from its tree. Persistent moving lanes can smooth their later coordinates.

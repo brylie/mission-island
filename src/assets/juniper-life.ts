@@ -1,3 +1,7 @@
+import { calendarRate } from '../weather'
+import { loft } from './geometry/boat-loft'
+import { boatLoft } from './boat-loft'
+import { createRig, newLantern } from '../boat-loft'
 import { villagePost } from './brass-pockets'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { ferryServiceRestored } from '../ferry-repair'
@@ -40,6 +44,9 @@ function cottages(m: MeshFactory) {
 
 export function createJuniperLife(m: MeshFactory) {
   const { blowdown, archive, bell } = gathering
+  const theatre = boatLoft(m)
+  theatre.root.position.set(loft.x, groundHeight(loft), loft.z)
+  const resting = createRig(0), plain = newLantern()
   const post = villagePost(m)
   const homes = cottages(m)
   const green = createFerryGreen(m)
@@ -47,16 +54,19 @@ export function createJuniperLife(m: MeshFactory) {
   const stone = westStone(m)
   const fallback = firstGreen()
   trunk.place(blowdown.x, groundHeight(blowdown), blowdown.z)
-  return ({ camera, time }: WildlifeFrame, state?: Snapshot) => {
+  return ({ camera, time }: WildlifeFrame, state?: Snapshot, grips?: readonly TransformNode[]) => {
     post(state)
     const life = state?.greenLife ?? fallback
+    const nearby = distance(camera, loft) < close
+    theatre.root.setEnabled(nearby)
+    if (nearby) theatre.update(state?.rig ?? resting, life.lantern ?? plain, time, state?.islandTime ?? time, grips)
     const clock = state?.islandTime ?? time
     const silver = Boolean(state?.residents.tove?.kept.includes('tove-silver'))
     const sail = Boolean(state?.residents.kit?.kept.includes('kit-sail'))
     homes.forEach((show, i) => {
       show(life, distance(camera, rooms[i]) < close, silver)
     })
-    green(distance(camera, bell) < valleyReach, life, sail, state?.bellAt === undefined ? -1 : clock - state.bellAt, Boolean(state && life.verse !== undefined && life.repairs.length === repairQuantity && ferryServiceRestored(state)))
+    green(distance(camera, bell) < valleyReach, life, sail, state?.bellAt === undefined ? -1 : (clock - state.bellAt) / calendarRate(state.dayMinutes), Boolean(state && life.verse !== undefined && life.repairs.length === repairQuantity && ferryServiceRestored(state)))
     trunk.update(distance(camera, blowdown) < valleyReach, clock, life.gathered)
     stone.setEnabled(distance(camera, archive) < valleyReach)
   }

@@ -1,31 +1,54 @@
+import { repairMaterials } from '../src/materials-work.ts'
 import { growthSeconds } from '../src/farm.ts'
 import type { Snapshot } from '../src/protocol.ts'
-import { daylight, isNight, nextDawn, weatherAt } from '../src/weather.ts'
+import { calendarRate, canWaitForEvening, daylight, isNight, nextDawn, quickDay, summerDay, thisEvening, validPace, weatherAt } from '../src/weather.ts'
 import { restockExtinguishers } from './extinguishers.ts'
 
 const plantingRainThreshold = 0.35
 
+export function hostPace(input: string | undefined, savedOrTrial: boolean) {
+  if (!input) return savedOrTrial ? undefined : summerDay
+  const minutes = Number(input)
+  if (!validPace(minutes)) throw new Error(`MISSION_ISLAND_DAY_MINUTES needs a whole number from ${quickDay} to ${summerDay}.`)
+  return minutes
+}
+
+export function setPace(state: Snapshot, former = quickDay, minutes = former) {
+  if (!validPace(minutes)) throw new Error('Invalid day length')
+  state.dayMinutes = minutes
+  if (former === minutes) return
+  const { readyAt } = state.materialsWork
+  for (const material of repairMaterials) {
+    const left = readyAt[material] - state.islandTime
+    if (left > 0) readyAt[material] = state.islandTime + left * calendarRate(minutes) / calendarRate(former)
+  }
+}
+
 export function advanceIsland(
-  state: Pick<Snapshot, 'farm' | 'islandTime' | 'players' | 'weather' | 'items'>,
+  state: Pick<Snapshot, 'farm' | 'islandTime' | 'dayMinutes' | 'players' | 'weather' | 'items'>,
   growth: number[],
   tickSeconds: number,
   checkpoint?: () => void,
 ) {
   const before = state.islandTime
-  state.islandTime += tickSeconds
+  const wasNight = isNight(state.weather.hour)
+  state.islandTime += tickSeconds * calendarRate(state.dayMinutes)
   state.weather = weatherAt(state.islandTime)
   let skippedFrom: number | undefined
   const connectedCrew = state.players.filter((player) => player.connected)
-  if (isNight(state.weather.hour) && connectedCrew.length && connectedCrew.every((player) => player.sleeping)) {
+  const night = isNight(state.weather.hour)
+  const dusk = canWaitForEvening(state.weather.hour)
+  const windowChanged = wasNight !== night
+  if (!windowChanged && (night || dusk) && connectedCrew.length && connectedCrew.every((player) => player.sleeping)) {
     skippedFrom = state.islandTime
-    state.islandTime = nextDawn(state.islandTime)
+    state.islandTime = night ? nextDawn(state.islandTime) : thisEvening(state.islandTime)
     state.weather = weatherAt(state.islandTime)
-    checkpoint?.()
   }
   restockExtinguishers(state, before)
-  if (!isNight(state.weather.hour)) {
+  if (windowChanged || skippedFrom !== undefined || (!night && !dusk)) {
     for (const player of connectedCrew) player.sleeping = false
   }
+  if (skippedFrom !== undefined) checkpoint?.()
   const sun = daylight(state.weather.hour)
   for (const [plot, stage] of state.farm.entries()) {
     if (stage === 'planted' && state.weather.rain > plantingRainThreshold) state.farm[plot] = 'watered'

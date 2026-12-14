@@ -1,3 +1,6 @@
+import { motionTime } from '../weather.ts'
+import { onCabin } from '../boat-loft.ts'
+import { loft } from '../assets/geometry/boat-loft.ts'
 import { createFerryMusic } from './ferry-tune.ts'
 import { distance } from '../world.ts'
 import { groundHeight } from '../terrain.ts'
@@ -64,7 +67,7 @@ const surfStrength = (rain: number) => clearWeatherSurfStrength + Math.min(1, Ma
 function islandVariants(rain: number) {
   const cues: Rendered[] = []
   for (const layer of ['low', 'high', 'leaves', 'needles'] as const) cues.push(windCue({ layer }, 1))
-  for (const call of ['kek', 'mew', 'flap', 'song', 'croak', 'bell', 'jay', 'bark'] as const) for (let seed = 0; seed < variants; seed++) cues.push(birdCue({ call }, seed))
+  for (const call of ['kek', 'mew', 'flap', 'song', 'croak', 'bell', 'jay', 'bark', 'kitten'] as const) for (let seed = 0; seed < variants; seed++) cues.push(birdCue({ call }, seed))
   for (const layer of ['idle', 'load'] as const) cues.push(motorCue({ layer, roughness: flatbedEngineDrive.roughness }, 1))
   for (let voice = 0; voice < surfVoices; voice++) {
     for (let count = 0; count < swellVariants; count++) cues.push(swellCue({ strength: surfStrength(rain) }, swellSeed(count, voice)))
@@ -193,7 +196,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
   }
 }
 
-function treeCalls(engine: ReturnType<typeof createAudioEngine>) {
+export function treeCalls(engine: ReturnType<typeof createAudioEngine>) {
   const volume = 0.48
   const falloff = 32
   let previous = new Set<string>()
@@ -202,16 +205,34 @@ function treeCalls(engine: ReturnType<typeof createAudioEngine>) {
     const voices = new Set<string>()
     for (const animal of state.forest?.animals ?? []) {
       const call = animal.activity === 'probing' ? 'bark' : animal.activity === 'calling' ? 'jay' : undefined
-      if (!call || distance(listener, animal) > falloff) continue
+      if (!call) continue
       voices.add(animal.id)
-      if (!previous.has(animal.id)) engine.play(birdCue({ call }, Math.floor(state.islandTime) % variants), { bus: 'ambience', position: animal, gain: volume })
+      if (!previous.has(animal.id) && distance(listener, animal) <= falloff) engine.play(birdCue({ call }, Math.floor(state.islandTime) % variants), { bus: 'ambience', position: animal, gain: volume })
     }
     previous = voices
   }
 }
 
+export function loftCalls(engine: ReturnType<typeof createAudioEngine>) {
+  const hear = 11
+  const beyond = 18
+  const volume = 0.41
+  const height = 3.2
+  let heard = false
+  return (listener: Point3, state: Snapshot) => {
+    const lantern = state.greenLife?.lantern
+    const gap = distance(listener, loft)
+    if (gap > beyond || !lantern || !onCabin(lantern, state.islandTime)) heard = false
+    else if (!heard && gap < hear) {
+      heard = true
+      engine.play(birdCue({ call: 'kitten' }, Math.floor(state.islandTime) % variants), { bus: 'ambience', position: { x: loft.x, y: groundHeight(loft) + height, z: loft.z }, gain: volume })
+    }
+  }
+}
+
 function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   const music = createFerryMusic(engine)
+  const kitten = loftCalls(engine)
   const chorus = treeCalls(engine)
   const bellHeight = 5
   const bellGain = 0.29
@@ -226,8 +247,9 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   return (listener: Point3, state: Snapshot) => {
     music(state)
     chorus(listener, state)
-    const { islandTime, weather, frogs } = state
-    const slot = Math.floor(islandTime / callInterval), hour = Math.floor(weather.hour)
+    kitten(listener, state)
+    const { weather, frogs } = state
+    const slot = Math.floor(motionTime(state) / callInterval), hour = Math.floor(weather.hour)
     const at = starterResidentSites.tove.hatch
     if (hour !== lastHour && lastHour !== undefined && hour >= opening && hour <= closing && distance(listener, at) < hearing) {
       engine.play(birdCue({ call: 'bell' }, 0), { bus: 'ambience', position: { ...at, y: bellHeight }, gain: bellGain })

@@ -111,8 +111,12 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
   return (frame: WildlifeFrame, light: number, quality: ShaderQuality, world?: Snapshot, previewFrame?: ForestFrame) => {
     const { camera, time, delta } = frame
     const snapshot = world ? world.forest : previewFrame ?? study(frame)
-    floor(world ? { ...frame, threats: world.players.filter((p) => p.connected && p.grounded && !p.seat) } : frame, light, quality, snapshot?.animals.find((a) => a.species === 'roe-deer'))
-    signs(camera, snapshot)
+    let nearest: WoodAnimal | undefined
+    for (const animal of snapshot?.animals ?? []) {
+      if (animal.species === 'roe-deer' && (!nearest || distance(camera, animal) < distance(camera, nearest))) nearest = animal
+    }
+    floor(world ? { ...frame, threats: world.players.filter((p) => p.connected && p.grounded && !p.seat) } : frame, light, quality, nearest)
+    signs(camera, snapshot, nearest)
     if (!snapshot && !models.size) return
     const keep = new Set<string>()
     for (const animal of snapshot?.animals ?? []) {

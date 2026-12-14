@@ -88,7 +88,11 @@ export function applyRelatedOptions(inspector: HTMLElement, entry: Entry, values
     values[key] = next
     const input = inspector.querySelector<HTMLInputElement | HTMLSelectElement>(`[aria-labelledby="asset-setting-${key}"]`)
     if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = Boolean(next)
-    else if (input) input.value = String(next)
+    else if (input) {
+      input.value = String(next)
+      const readout = input.parentElement?.querySelector('output')
+      if (readout) readout.textContent = input.value
+    }
   }
   for (const control of entry.controls ?? []) {
     if (control.type !== 'select' || !control.displayValue) continue

@@ -1,3 +1,6 @@
+import { cleats } from '../../src/boat-loft.ts'
+import { firstGreen } from '../../src/green-life.ts'
+import { daySeconds } from '../../src/weather.ts'
 import { tove } from '../../src/worlds/starter/residents/tove.ts'
 import { mara } from '../../src/worlds/starter/residents/mara.ts'
 import { standAt, type Scenario } from './scenario.ts'
@@ -35,5 +38,23 @@ export const juniperScenario: Scenario = {
   placePlayer(player) {
     const { work } = tove.schedule
     standAt(player, { x: work.x + (player.id === 0 ? firstCrewLateralM : secondCrewLateralM), z: work.z - librarySetback })
+  },
+}
+
+const loftSetback = 3.37
+const catches = 3
+export const loftScenario: Scenario = {
+  id: 'loft',
+  title: 'The Weather Boat · A little passenger',
+  island: 'Juniper Island',
+  prepareWorld(state) {
+    juniperScenario.prepareWorld!(state)
+    state.islandTime += daySeconds
+    const life = state.greenLife ??= firstGreen()
+    life.lantern = { rung: catches, flags: [0, 1], hands: [[1, 0], [1, 0], [0, 1]], voyages: 1, first: readingHour }
+  },
+  placePlayer(player) {
+    const { x, z } = cleats[player.id]
+    standAt(player, { x, z: z - loftSetback })
   },
 }

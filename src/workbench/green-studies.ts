@@ -1,3 +1,4 @@
+import { boatStudy } from './boat-study'
 import { gardenRoomModel } from '../assets/garden-room'
 import { houseStock } from '../assets/geometry/green-life'
 import { stormGrove } from '../assets/storm-grove'
@@ -10,6 +11,7 @@ const tick = 0.1
 const choices = (category: string) => Object.fromEntries(houseStock.filter((item) => item.category === category).map((item) => [item.id, item.label]))
 const finish = (value: string | number | boolean): HouseItem => houseStock.find(({ id }) => id === value)!.id
 export const greenStudies: Entry[] = [
+  boatStudy,
   {
     id: 'garden-room',
     group: 'Site furnishings',

@@ -1,3 +1,4 @@
+import { setPace } from './island-clock.ts'
 import { firstGreen } from '../src/green-life.ts'
 import type { DriftwoodFrame } from '../src/simulation/driftwood-school.ts'
 import { restoreFarmWork } from '../src/farm-orders.ts'
@@ -42,6 +43,7 @@ export function restoreIsland(
   driftwood: DriftwoodFrame,
   save?: IslandSave,
   random?: () => number,
+  dayMinutes?: number,
 ) {
   const islandTime = save?.islandTime ?? 0
   // Place the barrier or the restored deck before parking, so a truck saved on the ramp parks on it.
@@ -84,6 +86,7 @@ export function restoreIsland(
   state.gateRepair.pinHolder = null
   const growth = save?.growth.slice() ?? farmPlots.map(() => 0)
   restoreItems(state, physics, Boolean(save))
+  setPace(state, save?.dayMinutes, dayMinutes)
   return { state, growth }
 }
 
@@ -158,8 +161,10 @@ export function saveIsland(state: Snapshot, growth: number[], crew: IslandSave['
   return {
     version: currentSaveVersion,
     green: true,
+    loft: true,
     crewCoins: state.crewCoins,
     islandTime: state.islandTime,
+    dayMinutes: state.dayMinutes,
     growth: growth.slice(),
     ...(state.lastStarterPay && { lastStarterPay: state.lastStarterPay }),
     world: structuredClone({ greenLife: state.greenLife, truck: { x, z, heading }, vehicles, practice: state.practice, practiceTours: state.practiceTours, skiff, items, mission, fire, events, farm, jobs, aviation: { qualified, surveyed, aerial }, gate, gateRepair, residents, journal, materialsWork, ferryRepair, produce: state.farmWork.progress, ...(lookoutFireClearedAt !== undefined && { lookoutFireClearedAt }), ...(lastFavorPay && { lastFavorPay }) }),

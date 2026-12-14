@@ -18,7 +18,7 @@ Every stop is read from the island's own data: a fire station's position on Harb
 
 | # | Stop | Where it comes from | What it teaches |
 | --- | --- | --- | --- |
-| 1 | Fire Watch | The point on Harbor Depot road nearest the Fire Watch fire station, 6 m from the parking spot | The [Fire Watch tower](fire-watch.md#the-fire-watch-tower), its fire finder, and the station at the foot of its stairs |
+| 1 | Fire Watch | The point on Harbor Depot road nearest the Fire Watch fire station, 6 m from the parking spot | The former lookout, the [three ridge stations](fire-watch.md) and how two bearings cross |
 | 2 | Island Farm | The drop for the farm supplies delivery, reached by the beach trail | Dry fields and the Long Acre hedgerow are where [grass fires](fire-watch.md#wildfires) start; the farm has its own station |
 | 3 | Harbor Depot | The point on Harbor Depot road nearest the depot's fire station | Any red station refills an extinguisher with **E** |
 | 4 | Fire road trailhead | The first dot of the Highwood fire road, where the village paving ends | The [fire road](../backcountry.md#fire-road) is packed earth, one lane, 4 m wide |

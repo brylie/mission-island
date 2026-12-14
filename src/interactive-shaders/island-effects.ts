@@ -9,7 +9,7 @@ import type { ShaderQuality } from '../shader-studies'
 import { coastalSurface, groundHeight, tidePool, waterDepth, waterLevel } from '../terrain'
 import { beachHasSand } from '../worlds/starter/beach-landforms'
 import { onBeachTowel } from '../worlds/starter/sites'
-import { daylight, nightLighting } from '../weather'
+import { daylight, motionTime, nightLighting } from '../weather'
 import { roadSurfaceAt } from '../road-surface-at'
 import { distanceToRoads, distanceToRoute, walkways } from '../routes'
 import { harborDock, onDock } from '../world'
@@ -196,7 +196,7 @@ export function createIslandShaderEffects(meshes: MeshFactory, includeCottage: b
       setSurfaceOrigin(ripple.root, actor, level + look.interfaceLift.liveWader)
       let strength = signals.inspection?.value ?? 0
       if (swimmer && !scripted) {
-        const time = signals.snapshot?.islandTime ?? frame.time
+        const time = signals.snapshot ? motionTime(signals.snapshot) : frame.time
         const previous = lastWaders.get(index)
         strength = previous?.strength ?? wadingStartStrength
         if (previous && time > previous.time) {

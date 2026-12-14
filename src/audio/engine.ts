@@ -121,7 +121,9 @@ function createVoicePool() {
       if (lane) gain.connect(lane.input)
       else if (position) {
         const panner = spatial(context)
-        place(panner, position, context.currentTime)
+        panner.positionX.value = position.x
+        panner.positionY.value = position.y
+        panner.positionZ.value = -position.z
         gain.connect(panner)
         panner.connect(output)
         source.addEventListener('ended', () => panner.disconnect())

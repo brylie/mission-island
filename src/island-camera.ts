@@ -1,3 +1,4 @@
+import { loftCamera } from './loft-camera'
 import { Camera } from '@babylonjs/core/Cameras/camera'
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -183,6 +184,13 @@ function requestMouse(canvas: HTMLCanvasElement) {
   }
 }
 
+function headingInput(x: number, z: number, yaw: number) {
+  const cosine = Math.cos(yaw)
+  const sine = Math.sin(yaw)
+  const length = Math.hypot(x, z)
+  return { x: (x * cosine + z * sine) / length, z: (z * cosine - x * sine) / length }
+}
+
 export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
   const lift = overviewScale / overviewSetback
   const overview = new FreeCamera('Island overview', new Vector3(overviewFocus.x, overviewElevation * lift, overviewFocus.z - overviewSetback * lift), scene)
@@ -212,8 +220,106 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
   let wasSeated = false
   let ridgeView: RidgeView | undefined
   let vehicleBlend = 0
+  const loft = loftCamera(follow, target, anchor)
   let arm = 1
 
+  const mouse = followMouse(canvas, () => tracking, loft.pan, (yaw, up) => {
+    orbitYaw += yaw
+    orbitPitch = clampPitch(orbitPitch + up, lookout)
+  })
+  function aimHeading() {
+    return Math.atan2(target.x - follow.position.x, target.z - follow.position.z)
+  }
+
+  return {
+    update(subject: TransformNode | undefined, aboardVehicle: boolean, aspect: number, delta: number, ridge?: RidgeView, onLine = false) {
+      if (!subject) {
+        if (tracking) {
+          tracking = false
+          mouse.releaseMouse()
+        }
+        loft.release()
+        ridgeView = undefined
+        scene.activeCamera = overview
+        scene.fogStart = overviewScale * overviewFogStartReach
+        scene.fogEnd = overviewScale * overviewFogEndReach
+        frameOverview(overview, aspect)
+        return overview
+      }
+
+      if (ridge && ridge !== ridgeView) orbitPitch = ridgePitch
+      const snap = !tracking || Vector3.DistanceSquared(anchor, subject.position) > trackingSnapDistanceSquared
+      const blend = snap ? 1 : 1 - Math.exp(-delta * trackingBlendPerSecond)
+      const seated = aboardVehicle || ridge === 'flight'
+      if (seated !== wasSeated) {
+        orbitYaw = seated ? 0 : heading
+        wasSeated = seated
+      }
+      if (tracking && snap && !seated) {
+        orbitYaw = subject.rotation.y
+        orbitPitch = 0
+      }
+      if (ridge === 'preflight' && ridge !== ridgeView) orbitYaw = ridgeHeading
+      ridgeView = ridge
+      if (loft.begin(onLine)) orbitPitch = orbitYaw = 0
+      const wantedHeading = (seated ? subject.rotation.y : 0) + orbitYaw
+      const turn = wantedHeading - heading
+      heading += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend
+      pitch += (orbitPitch - pitch) * blend
+      vehicleBlend += (Number(seated) - vehicleBlend) * blend
+      Vector3.LerpToRef(anchor, subject.position, blend, anchor)
+
+      lookout = !seated && climbingTower(subject.position)
+      orbitPitch = clampPitch(orbitPitch, lookout)
+      if (lookout) placeLookout(follow, target, anchor, heading, pitch)
+      else {
+        const forwardX = Math.sin(heading)
+        const forwardZ = Math.cos(heading)
+        const { radius, elevation, shoulder, pivotHeight } = shoulderRig(vehicleBlend, pitch)
+        pivot.set(anchor.x + forwardZ * shoulder, anchor.y + pivotHeight, anchor.z - forwardX * shoulder)
+        desired.set(pivot.x - forwardX * radius * Math.cos(elevation), pivot.y + radius * Math.sin(elevation), pivot.z - forwardZ * radius * Math.cos(elevation))
+        const clear = terrainClearance(pivot, desired, visibleArm(pivot, desired))
+        arm = snap ? clear : Math.min(clear, arm + (clear - arm) * blend)
+        Vector3.LerpToRef(pivot, desired, arm, follow.position)
+        follow.position.y = Math.max(Math.max(groundHeight(follow.position), waterLevel) + followTerrainClearance, follow.position.y)
+        // Aim through the pivot from wherever the camera ended up, even when the ground lifted it.
+        pivot.subtractToRef(follow.position, target)
+        if (target.lengthSquared() < aimFallbackLengthSquared) target.set(forwardX * Math.cos(elevation), -Math.sin(elevation), forwardZ * Math.cos(elevation))
+        target.normalize().scaleInPlace(aimDepth + vehicleBlend * vehicleAimDepthIncrease).addInPlace(pivot)
+        follow.setTarget(target)
+      }
+      loft.update(delta, seated || snap)
+      if (!tracking) {
+        tracking = true
+        mouse.syncMouseLook()
+      }
+      scene.activeCamera = follow
+      scene.fogStart = followFogStart
+      scene.fogEnd = followFogEnd
+      return follow
+    },
+    inspectionCamera() {
+      if (!tracking) return
+      const offset = follow.position.subtract(target)
+      const radius = offset.length()
+      return { target: target.asArray(), alpha: Math.atan2(offset.z, offset.x), beta: Math.acos(offset.y / radius), radius, fov: follow.fov }
+    },
+    walkInput(x: number, z: number) {
+      if (!tracking || wasSeated || (!x && !z)) return { x, z }
+      return headingInput(x, z, aimHeading())
+    },
+    aimHeading: () => tracking ? aimHeading() : undefined,
+    // The reticle's ray from the follow camera, cut short where it meets a building.
+    aimRay: () => tracking && mouse.enabled() ? reticleRay(follow.position, target) : undefined,
+    viewRay: () => tracking ? { origin: follow.position.clone(), direction: target.subtract(follow.position).normalize() } : undefined,
+    captureMouse: mouse.captureMouse,
+    releaseMouse: mouse.releaseMouse,
+    setLook: (settings: LookSettings) => mouse.setLook(settings),
+    dispose: () => mouse.dispose(),
+  }
+}
+
+function followMouse(canvas: HTMLCanvasElement, tracking: () => boolean, pan: (x: number, y: number) => void, turn: (yaw: number, up: number) => void) {
   const doc = canvas.ownerDocument
   const pointerEvents = new AbortController()
   const options = { signal: pointerEvents.signal }
@@ -225,7 +331,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
 
   function syncMouseLook() {
     const locked = doc.pointerLockElement === canvas
-    canvas.dataset.mouseLook = !tracking ? 'off' : !mouseLook ? 'paused' : locked ? 'locked' : 'free'
+    canvas.dataset.mouseLook = !tracking() ? 'off' : !mouseLook ? 'paused' : locked ? 'locked' : 'free'
   }
   syncMouseLook()
 
@@ -263,105 +369,23 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
   }, options)
 
   canvas.addEventListener('mousemove', (event) => {
-    if (!tracking || !mouseLook) return
+    if (!tracking() || !mouseLook) return
     const locked = doc.pointerLockElement === canvas
     const dx = locked ? event.movementX : event.clientX - (previousMouse?.x ?? event.clientX)
     const dy = locked ? event.movementY : event.clientY - (previousMouse?.y ?? event.clientY)
     previousMouse = { x: event.clientX, y: event.clientY }
+    pan(dx, dy)
     // Standard look turns right with the mouse and looks down as it moves down. The invert options flip
     // each axis. A gentler base rate than before; the Options slider scales it.
-    orbitYaw += dx * lookYawSensitivity * look.speed * (look.invertHorizontal ? -1 : 1)
-    orbitPitch = clampPitch(orbitPitch + dy * lookPitchSensitivity * look.speed * (look.invertVertical ? -1 : 1), lookout)
+    const yaw = dx * lookYawSensitivity * look.speed * (look.invertHorizontal ? -1 : 1)
+    turn(yaw, dy * lookPitchSensitivity * look.speed * (look.invertVertical ? -1 : 1))
   }, options)
 
-  function aimHeading() {
-    return Math.atan2(target.x - follow.position.x, target.z - follow.position.z)
-  }
-
   return {
-    update(subject: TransformNode | undefined, aboardVehicle: boolean, aspect: number, delta: number, ridge?: RidgeView) {
-      if (!subject) {
-        if (tracking) {
-          tracking = false
-          releaseMouse()
-        }
-        ridgeView = undefined
-        scene.activeCamera = overview
-        scene.fogStart = overviewScale * overviewFogStartReach
-        scene.fogEnd = overviewScale * overviewFogEndReach
-        frameOverview(overview, aspect)
-        return overview
-      }
-
-      if (ridge && ridge !== ridgeView) orbitPitch = ridgePitch
-      const snap = !tracking || Vector3.DistanceSquared(anchor, subject.position) > trackingSnapDistanceSquared
-      const blend = snap ? 1 : 1 - Math.exp(-delta * trackingBlendPerSecond)
-      const seated = aboardVehicle || ridge === 'flight'
-      if (seated !== wasSeated) {
-        orbitYaw = seated ? 0 : heading
-        wasSeated = seated
-      }
-      if (tracking && snap && !seated) {
-        orbitYaw = subject.rotation.y
-        orbitPitch = 0
-      }
-      if (ridge === 'preflight' && ridge !== ridgeView) orbitYaw = ridgeHeading
-      ridgeView = ridge
-      const wantedHeading = (seated ? subject.rotation.y : 0) + orbitYaw
-      const turn = wantedHeading - heading
-      heading += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend
-      pitch += (orbitPitch - pitch) * blend
-      vehicleBlend += (Number(seated) - vehicleBlend) * blend
-      Vector3.LerpToRef(anchor, subject.position, blend, anchor)
-
-      lookout = !seated && climbingTower(subject.position)
-      orbitPitch = clampPitch(orbitPitch, lookout)
-      if (lookout) placeLookout(follow, target, anchor, heading, pitch)
-      else {
-        const forwardX = Math.sin(heading)
-        const forwardZ = Math.cos(heading)
-        const { radius, elevation, shoulder, pivotHeight } = shoulderRig(vehicleBlend, pitch)
-        pivot.set(anchor.x + forwardZ * shoulder, anchor.y + pivotHeight, anchor.z - forwardX * shoulder)
-        desired.set(pivot.x - forwardX * radius * Math.cos(elevation), pivot.y + radius * Math.sin(elevation), pivot.z - forwardZ * radius * Math.cos(elevation))
-        const clear = terrainClearance(pivot, desired, visibleArm(pivot, desired))
-        arm = snap ? clear : Math.min(clear, arm + (clear - arm) * blend)
-        Vector3.LerpToRef(pivot, desired, arm, follow.position)
-        follow.position.y = Math.max(Math.max(groundHeight(follow.position), waterLevel) + followTerrainClearance, follow.position.y)
-        // Aim through the pivot from wherever the camera ended up, even when the ground lifted it.
-        pivot.subtractToRef(follow.position, target)
-        if (target.lengthSquared() < aimFallbackLengthSquared) target.set(forwardX * Math.cos(elevation), -Math.sin(elevation), forwardZ * Math.cos(elevation))
-        target.normalize().scaleInPlace(aimDepth + vehicleBlend * vehicleAimDepthIncrease).addInPlace(pivot)
-        follow.setTarget(target)
-      }
-      if (!tracking) {
-        tracking = true
-        syncMouseLook()
-      }
-      scene.activeCamera = follow
-      scene.fogStart = followFogStart
-      scene.fogEnd = followFogEnd
-      return follow
-    },
-    inspectionCamera() {
-      if (!tracking) return
-      const offset = follow.position.subtract(target)
-      const radius = offset.length()
-      return { target: target.asArray(), alpha: Math.atan2(offset.z, offset.x), beta: Math.acos(offset.y / radius), radius, fov: follow.fov }
-    },
-    walkInput(x: number, z: number) {
-      if (!tracking || wasSeated || (!x && !z)) return { x, z }
-      const yaw = aimHeading()
-      const cosine = Math.cos(yaw)
-      const sine = Math.sin(yaw)
-      const length = Math.hypot(x, z)
-      return { x: (x * cosine + z * sine) / length, z: (z * cosine - x * sine) / length }
-    },
-    aimHeading: () => tracking ? aimHeading() : undefined,
-    // The reticle's ray from the follow camera, cut short where it meets a building.
-    aimRay: () => tracking && mouseLook ? reticleRay(follow.position, target) : undefined,
-    viewRay: () => tracking ? { origin: follow.position.clone(), direction: target.subtract(follow.position).normalize() } : undefined,
     captureMouse,
     releaseMouse,
+    syncMouseLook,
+    enabled: () => mouseLook,
     setLook(settings: LookSettings) { look = settings },
     dispose() {
       releaseMouse()

@@ -1,3 +1,4 @@
+import { lineInHand, rigActions, rigInteractions } from './boat-loft.ts'
 import { postInteractions, posting } from './island-post.ts'
 import { greenActions, greenInteractions } from './green-life.ts'
 import { farmActions, farmInteractions } from './farm-orders.ts'
@@ -20,6 +21,7 @@ import { distance } from './world.ts'
 import { starterResidents } from './worlds/starter/residents.ts'
 
 const actionPolicies = mergeDisjoint(
+  rigActions,
   greenActions,
   posting,
   gateActions,
@@ -62,6 +64,8 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
   const held = heldItem(state, player)
   const farm = farmInteractions(state.farmWork, player, Boolean(held))
   if (state.farmWork.barrow?.handler === player.id) return farm
+  const rig = held ? [] : rigInteractions(state, player)
+  if (lineInHand(state.rig, player.id) >= 0) return rig
   const gate = gateInteractions(state, player)
   const residents = residentInteractions(starterResidents, state, player)
   const field = fieldInteractions(state, player)
@@ -84,6 +88,7 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     ...materialsInteractions(state, player),
     ...gate.secondary,
     ...residents.talk,
+    ...rig,
     ...greenInteractions(state, player),
     ...postInteractions(state, player),
     ...residents.accept,

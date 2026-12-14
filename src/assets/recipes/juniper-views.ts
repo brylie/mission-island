@@ -1,4 +1,6 @@
 export const juniperViews = {
+  'weather-boat': { label: 'The Weather Boat', kind: 'landscape', eye: { x: -53.88, z: 2.52, height: 1.65 }, look: { x: -54.28, z: 10.05, height: 1.97 }, fov: 0.859, hour: 17, weather: 'clear' },
+  'loft-trail': { label: 'Home from the trail', kind: 'landscape', eye: { x: -48.6, z: 0.81, height: 1.6 }, look: { x: -51.45, z: 9.3, height: 1.85 }, fov: 0.82, hour: 21, weather: 'clear' },
   'moss-meadow': { label: 'Between the pines', kind: 'landscape', eye: { x: -777, z: 412, height: 1.65 }, look: { x: -789, z: 416, height: 0.6 }, fov: 0.34, hour: 10, weather: 'clear' },
   'trunk-side': { label: 'A red cap at the pine', kind: 'landscape', eye: { x: -781.7, z: 411.1, height: 1.45 }, look: { x: -784.96, z: 407.72, height: 1.58 }, fov: 0.19, hour: 10, weather: 'clear' },
   'jay-perch': { label: 'Listening in the rowan', kind: 'landscape', eye: { x: -780.4, z: 424, height: 1.65 }, look: { x: -784.23, z: 427.51, height: 3.88 }, fov: 0.18, hour: 10, weather: 'clear' },

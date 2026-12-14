@@ -108,6 +108,7 @@ export interface CultivationCue {
 }
 
 export interface Snapshot {
+  rig?: import('./boat-loft').Rig
   greenLife?: import('./green-life').GreenLife
   music?: Record<number, number>
   bellAt?: number
@@ -137,6 +138,7 @@ export interface Snapshot {
   cultivation?: CultivationCue[]
   weather: Weather
   islandTime: number
+  dayMinutes?: number
   jobs: JobBoardState
   gate: GardenGate
   gateRepair: GateRepair

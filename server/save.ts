@@ -1,3 +1,4 @@
+import { validPace } from '../src/weather.ts'
 import { validGreenLife } from './green-life.ts'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -27,6 +28,8 @@ const privateDirectoryMode = 0o700
 const privateSaveFileMode = 0o600
 
 export type IslandSave = {
+  dayMinutes?: number
+  loft?: true
   green?: true
   version: typeof currentSaveVersion
   crewCoins: number
@@ -203,7 +206,7 @@ function isSavedProjects(world: Record<string, unknown>, islandTime: number) {
 
 type SaveFields = Omit<IslandSave, 'world'> & { world: Omit<IslandSave['world'], 'journal'> & { journal?: unknown } }
 
-const knownLayout = (value: Record<string, unknown>) => value.version === currentSaveVersion && (value.green === undefined || value.green === true)
+const knownLayout = (value: Record<string, unknown>) => value.version === currentSaveVersion && (value.dayMinutes === undefined || validPace(value.dayMinutes)) && (value.loft === undefined || value.loft === true) && (value.green === undefined || value.green === true)
 
 function isSave(value: unknown): value is SaveFields {
   if (!isRecord(value) || !knownLayout(value) || !isCoinBalance(value.crewCoins)

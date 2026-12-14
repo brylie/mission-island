@@ -6,7 +6,7 @@ import { heldItem } from './interactions/cargo.ts'
 import { aimedAt, type InteractionOption, type InteractionPolicies } from './interactions/definition.ts'
 import { carriedMaterial, repairQuantity } from './materials-work.ts'
 import type { Player, Snapshot } from './protocol.ts'
-import { daySeconds } from './weather.ts'
+import { calendarRate, daySeconds } from './weather.ts'
 import { crewHomes, distance } from './world.ts'
 import { highwoodStormFlow } from './worlds/starter/layout/storm-flow.ts'
 
@@ -39,6 +39,7 @@ export interface Room {
 }
 
 export interface GreenLife {
+  lantern?: import('./boat-loft.ts').Lantern
   rooms: Room[]
   repairs: number[]
   post?: Postbook
@@ -87,7 +88,7 @@ export function greenInteractions(state: Snapshot, player: Player): InteractionO
   }
   rooms.forEach(({ piano }, index) => {
     if (life.rooms[index].owned.includes('piano') && distance(player, piano) <= pianoReach
-      && state.islandTime - (state.music?.[index] ?? -Infinity) >= phraseLength)
+      && state.islandTime - (state.music?.[index] ?? -Infinity) >= phraseLength * calendarRate(state.dayMinutes))
       option('play-piano', 'Piano', 'Play the ferry tune', aimedAt(piano, displayHeight), index)
   })
   if (distance(player, blowdown) <= reach && carriedMaterial(player, 'timber') < repairQuantity) {
@@ -97,7 +98,7 @@ export function greenInteractions(state: Snapshot, player: Player): InteractionO
   const done = life.repairs.length
   if (distance(player, bench) <= reach && done < repairQuantity && carriedMaterial(player, 'timber'))
     option('mend-settle', 'Ferry bench', `Fit one timber · ${done + 1} of ${repairQuantity}`, aimedAt(bench, benchHeight), done)
-  if (distance(player, bell) <= reach && state.islandTime - (state.bellAt ?? -Infinity) >= phraseLength)
+  if (distance(player, bell) <= reach && state.islandTime - (state.bellAt ?? -Infinity) >= phraseLength * calendarRate(state.dayMinutes))
     option('read-bell', 'Ferry bell', life.verse !== undefined && done === repairQuantity && ferryServiceRestored(state) ? 'Ring the old ferry bell' : 'Read the old ferry bell', aimedAt(bell, displayHeight))
   if (distance(player, archive) <= reach)
     option('read-stone', 'A scratched stone', 'Trace the worn letters', aimedAt(archive, displayHeight))

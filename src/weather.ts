@@ -4,6 +4,12 @@ export const daySeconds = 480
 export const dawnHour = 6
 export const hoursPerHalfDay = 12
 
+// Saves, event histories, hydrology and daylight share one calendar. Changing
+// the host pace only changes how many calendar seconds pass per real second.
+const secondsPerMinute = 60
+export const quickDay = daySeconds / secondsPerMinute
+export const summerDay = 60
+export const eveningHour = 17.45
 const duskHour = 18
 export const hoursPerDay = 24
 const nightLightFade = 3.6
@@ -13,6 +19,35 @@ const showerStartPhase = 0.43
 const showerDailyOffset = 0.07
 const showerDurationPhase = 0.15
 const showerRamp = 55
+
+type Timed = { islandTime: number, dayMinutes?: number }
+
+export function validPace(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= quickDay && value <= summerDay
+}
+
+export function calendarRate(minutes = quickDay) {
+  return quickDay / minutes
+}
+
+// For synchronised gull poses, waves and short-lived cues. A rest advances
+// this phase too, but never fast-forwards the physical simulation.
+export function motionTime(state: Timed) {
+  return state.islandTime / calendarRate(state.dayMinutes)
+}
+
+export function motionWeather(minutes?: number) {
+  const scale = calendarRate(minutes)
+  return scale === 1 ? weatherAt : (time: number) => weatherAt(time * scale)
+}
+
+export function canWaitForEvening(hour: number) {
+  return hour >= dawnHour && hour < eveningHour
+}
+
+export function thisEvening(seconds: number) {
+  return nextDawn(seconds) - daySeconds + (eveningHour - dawnHour) * daySeconds / hoursPerDay
+}
 
 export function isNight(hour: number) {
   return hour < dawnHour || hour >= duskHour

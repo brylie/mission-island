@@ -1,3 +1,4 @@
+import { hostPace } from './island-clock.ts'
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -137,7 +138,9 @@ function attachGame(server: NonNullable<ViteDevServer['httpServer']>, middleware
     }
   }
   let playtest = trialMode ? initialTrial() : undefined
-  let game = createGame({ save: archive?.load(), checkpoint, playtest, metrics: metrics?.(playtest) })
+  const saved = archive?.load()
+  const dayMinutes = hostPace(process.env.MISSION_ISLAND_DAY_MINUTES, Boolean(saved || trialMode))
+  let game = createGame({ save: saved, dayMinutes, checkpoint, playtest, metrics: metrics?.(playtest) })
   // Saltwind's survey can read the same bank without reserving a Juniper Island crew slot.
   middlewares.use('/api/crew-bank', (request, response) => {
     response.setHeader('Cache-Control', 'no-store')
@@ -183,7 +186,7 @@ function attachGame(server: NonNullable<ViteDevServer['httpServer']>, middleware
     if (String(playtest!.revision) !== args.get('revision')) return stop(httpConflict, 'Another player already restarted the checkpoint.')
     if (settings.seats === 1 && seats.length > 1) return stop(httpConflict, 'Both seats are occupied. Leave one game before starting solo.')
     playtest = { ...settings, revision: playtest!.revision + 1 }
-    game = createGame({ playtest, metrics: metrics?.(playtest) })
+    game = createGame({ playtest, dayMinutes, metrics: metrics?.(playtest) })
     // Reserve the connected players’ roles in their existing order while both browsers reconnect.
     for (const seat of seats) {
       const reserved = game.join(seat.token, () => {})

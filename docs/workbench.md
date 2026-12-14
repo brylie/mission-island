@@ -103,7 +103,7 @@ Open **Effects → Sound → Island sound families** for the continuous and wild
 - **Flatbed engine:** **Engine running**, **Road speed**, **Engine effort** and **Idle roughness**. Effort is heard as the pull that would produce it, so you can compare a straining engine with plain speed at the same road speed.
 - **Wind and canopy:** **Gust strength**, or **Follow island gusts** to hear the same envelope that lifts the windblown leaves, plus **Exposure** and a broadleaf or conifer **Canopy** at the listening distance.
 - **Plant and bark contact:** the **Plant** (juniper fern, Mirror Pool rushes, Driftwood marram or tree bark) and **Contact speed**.
-- **Gulls and songbirds:** a gull kek, gull mew, gull wings or songbird phrase.
+- **Island calls and music** plays gull calls and wings, songbird phrases, jay, woodpecker, frog, the clock, the two pianos, the ferry bell and the three loft cues. Compare the rope pitches and the answering phrase. In **Site furnishings → The Weather Boat** set the two line heights independently and try the catches and flag dyes.
 
 Recipe tuning lives in `src/assets/audio/`, one file per family.
 
@@ -238,3 +238,7 @@ The host advances six fish at 30 steps per second and broadcasts their positions
 Open **Ecology → Habitats → Woodland listening places** (`workbench.html#listening-places`). Move the centre to a real patch of Highwood, choose a seed and enable deer if appropriate. An authored site lets an author place the encounter. The renderer still needs actual mature trees for occupied branches. Scrub in daylight and after dark. Try rain or **Simulate one walker**. Changing the conditions replays from the seed. Compare the log shelter switch at Alder.
 
 **Next wild site** visits a location selected from actual terrain. Change the survey seed or density to test the number, position and suitability of sites. Zero density retains the guaranteed places. **Export site recipe** saves either a centre and site seed or the survey parameters used by [the game survey](../src/woodland-sites.ts). Review the JSON alongside [the island recipe](../src/worlds/starter/layout/wildlife.ts) and give a new authored site a unique ID before adding it. The download leaves the local world and any saved game alone.
+
+### The Weather Boat
+
+Open **Construction → Site furnishings → The Weather Boat** (`workbench.html#boat-loft`). Try all four **Passenger** settings, then move one end of the hull at a time. Check paws on the cabin, the two flag patterns, and the hangers against the brass guides. Compare **Button** under **Island calls and music** with the gull's longer mew. [The shared loft](mechanics/ferry-green.md#the-weather-boat) uses these models, notes and lights.

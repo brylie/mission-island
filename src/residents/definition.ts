@@ -13,7 +13,7 @@ export interface Stop extends Point { heading: number }
 export interface Leg { point: Point, indoors?: boolean }
 
 // The part of the shared snapshot a resident's day can depend on. Wren's route changes once the gate is mended.
-export type ResidentWorld = Pick<Snapshot, 'islandTime' | 'gateRepair'>
+export type ResidentWorld = Pick<Snapshot, 'islandTime' | 'dayMinutes' | 'gateRepair'>
 
 export interface ScheduleTrait {
   home: Stop & { name: string }

@@ -136,3 +136,37 @@ test('surf restarts from the present after the tab returns, without a backlog of
   for (const { at } of resumed) assert.ok(at >= context.currentTime)
   surf.dispose()
 })
+
+test('a woodland one-shot starts at its tree even when hundreds of metres from the origin', async () => {
+  const context = new FakeContext()
+  const make = context.createPanner.bind(context)
+  let panner
+  context.createPanner = () => {
+    panner = make()
+    for (const axis of ['positionX', 'positionY', 'positionZ']) panner[axis].setTargetAtTime = () => assert.fail('a new one-shot must not glide from zero')
+    return panner
+  }
+  const engine = engineWith(context)
+  await engine.resumeFromGesture()
+  engine.play(cue, { position: { x: -785, y: 42, z: 412 } })
+  await settle()
+  assert.deepEqual([panner.positionX.value, panner.positionY.value, panner.positionZ.value], [-785, 42, -412])
+})
+
+test('a tree call cannot restart when crossing its hearing boundary, and a loft visit has one greeting', async () => {
+  const { treeCalls, loftCalls } = await import('../src/audio/island-audio.ts')
+  const { loft } = await import('../src/assets/geometry/boat-loft.ts')
+  const heard = []
+  const engine = { play: (cue) => heard.push(cue.job.traits.call) }
+  const listen = treeCalls(engine)
+  const visit = loftCalls(engine)
+  const bird = { id: 'jay:1', activity: 'calling', x: loft.x, z: loft.z }
+  const far = { ...loft, x: loft.x + 36 }
+  const world = { islandTime: 500, forest: { animals: [bird] }, greenLife: { lantern: { first: 5, rung: 3 } } }
+  for (const listener of [loft, far, loft]) listen(listener, world)
+  for (const listener of [loft, { ...loft, x: loft.x + 12 }, loft, far, loft]) visit(listener, world)
+  world.greenLife.lantern.passenger = 'landed'
+  visit(far, world)
+  visit(loft, world)
+  assert.deepEqual(heard, ['jay', 'kitten', 'kitten'])
+})

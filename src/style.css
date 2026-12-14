@@ -607,7 +607,9 @@ kbd {
 .binoculars-readout {
   position: absolute;
   left: 50%;
-  top: calc(50% + 34px);
+  bottom: 13%;
+  max-width: 85%;
+  text-align: center;
   transform: translateX(-50%);
   padding: 3px 9px;
   border-radius: 4px;
@@ -615,7 +617,7 @@ kbd {
   color: #ffd98a;
   font: 800 15px/1.2 ui-monospace, "SF Mono", Menlo, monospace;
   letter-spacing: 0.03em;
-  white-space: nowrap;
+  white-space: normal;
 }
 .binoculars[data-ranged="false"] .binoculars-readout { color: #d3dccf; }
 .binoculars-status:empty { padding: 0; background: none; }
