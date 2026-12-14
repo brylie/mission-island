@@ -1,4 +1,4 @@
-import { alderMarsh, kelpCove } from '../worlds/starter/layout/wildlife.ts'
+import { alderMarsh, kelpCove, woodlandNotes } from '../worlds/starter/layout/wildlife.ts'
 import { gullAt } from '../gull-flight.ts'
 import { starterGullPerches } from '../gull-sites.ts'
 import type { InteractionOption, InteractionPolicies } from '../interactions/definition.ts'
@@ -34,9 +34,10 @@ export const sightingActions = {
 } as const satisfies InteractionPolicies
 export type SightingAction = keyof typeof sightingActions
 
-type World = Pick<Snapshot, 'driftwood' | 'frogs' | 'juniper' | 'islandTime' | 'weather' | 'journal'>
+const watchingDistance = 41
+type World = Pick<Snapshot, 'forest' | 'driftwood' | 'frogs' | 'juniper' | 'islandTime' | 'weather' | 'journal'>
 // Where one animal, plant or landmark is right now, and what it is visibly doing.
-interface Instance { at: Point & { y: number }, radius: number, behavior?: string }
+interface Instance { at: Point & { y: number }, radius: number, range?: number, behavior?: string }
 
 // How far a walker can be from something and still record it. Closer than `besideRange`, no aim is needed.
 export const sightingRange = 14
@@ -50,6 +51,14 @@ const gullBehavior: Partial<Record<ReturnType<typeof gullAt>['phase'], string>> 
 
 function instances(state: World, subject: SubjectId): (Instance | undefined)[] {
   switch (subject) {
+    case 'sight:doe':
+    case 'sight:pecker':
+    case 'sight:jay':
+    case 'sight:owl': {
+      const { species, height, radius } = woodlandNotes[subject]
+      return (state.forest?.animals ?? []).filter((animal) => animal.species === species)
+        .map(({ x, y, z, activity }) => ({ at: { x, y: y + height, z }, radius, behavior: activity, range: watchingDistance }))
+    }
     case 'sight:kelp': return [{ at: { ...kelpCove, y: waterLevel }, radius: maskReach }]
     case 'sight:reed': return [{ at: raised(alderMarsh.reed, reedHeight), radius: reedRadius }]
     case 'sight:frog': return (state.frogs ?? []).map((frog) => ({ at: raised(frog, frogHead), radius: frogRadius, behavior: frog.state }))
@@ -94,7 +103,7 @@ export function sightingEntries(state: World, player: Point, choice: number) {
   const kind = Math.floor(choice / instanceSlots)
   const subject = journalSubjects[kind]
   const instance = subject && instances(state, subject.id)[choice % instanceSlots]
-  if (!instance || distance(player, instance.at) > sightingRange) return { ids: [], at: undefined }
+  if (!instance || distance(player, instance.at) > (instance.range ?? sightingRange)) return { ids: [], at: undefined }
   return { ids: newEntries(state, kind, instance), at: instance.at }
 }
 
@@ -111,7 +120,7 @@ export function journalInteractions(state: World & Partial<Pick<Snapshot, 'resid
     }
     else if (player.swimming) continue
     for (const [slot, instance] of instances(state, subject.id).entries()) {
-      if (!instance || slot >= instanceSlots || distance(player, instance.at) > sightingRange) continue
+      if (!instance || slot >= instanceSlots || distance(player, instance.at) > (instance.range ?? sightingRange)) continue
       const ids = newEntries(state, kind, instance)
       if (!ids.length) continue
       const behaviors: Record<string, string> = subject.behaviors

@@ -1,6 +1,8 @@
+import { addSprays } from './leaf-fringe.ts'
+import { leafFringe } from '../geometry/leaflet.ts'
 import { shrubGrowth, type FrondForm, type MoundForm } from '../geometry/shrub-species.ts'
-import { treeDetail, treeGrowth } from '../geometry/tree-species.ts'
-import { add, addFrond, addTube, emptyMesh, normalize, type FrondPoint, type Vec3 } from './tree-mesh.ts'
+import { templateBudgets, treeDetail, treeGrowth } from '../geometry/tree-species.ts'
+import { triangleCount, add, addFrond, addTube, emptyMesh, normalize, type FrondPoint, type Vec3 } from './tree-mesh.ts'
 import { blendColor, emitPad, limbMasses, tint, type FoliageLook, type FoliagePad } from './tree-kit.ts'
 import { authoredAge, between, centered, mix, noiseKey, type Streams, type TreeTemplateOptions } from './tree-catalog.ts'
 import { frondSize, moundSize } from './tree-collision.ts'
@@ -24,9 +26,10 @@ export function growMound(form: MoundForm, options: TreeTemplateOptions, streams
   const { exposure, clump } = form
   const { vase, height, spread, collision } = moundSize(form, options, random)
   const lean = exposed ? exposure.lean * spread : 0
-  const size = spread * clump.size
+  const spiked = options.species === 'juniper' && !exposed && options.tier === 'near'
+  const size = spread * clump.size * (spiked ? leafFringe.juniper.fill : 1)
   const rise = Math.min(size * clump.stretch * (exposed ? exposure.stretch : vase?.stretch ?? 1), height * half)
-  const detail = treeDetail[options.tier]
+  const detail = spiked ? leafFringe.juniper : treeDetail[options.tier]
   const colors = form.leaves.colors.map((hex) => tint(form.foliage, hex))
   const flowering = form.accent && form.accent.cover > 0 && options.age !== 'young'
     ? { color: tint(form.foliage, form.accent.color), cover: form.accent.cover }
@@ -73,6 +76,16 @@ export function growMound(form: MoundForm, options: TreeTemplateOptions, streams
       }
     }
     addBerries(form, options, pads, foliage, look, streams)
+    const room = templateBudgets.shrub.near[1] - triangleCount(bark) - triangleCount(foliage)
+    const start = foliage.positions.length
+    addSprays(foliage, pads, room, streams(leafFringe.key), form.foliage === 'needles', spiked)
+    const stride = 3
+    if (spiked) {
+      let low = Infinity
+      for (let i = 1; i < foliage.positions.length; i += stride) low = Math.min(low, foliage.positions[i])
+      for (let i = 1; i < foliage.positions.length; i += stride) foliage.positions[i] -= low
+    }
+    for (let i = start + 1; i < foliage.positions.length; i += stride) foliage.positions[i] = Math.max(0, foliage.positions[i])
   }
   return { bark, foliage, collision, clumps: pads.length }
 }

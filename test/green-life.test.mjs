@@ -5,6 +5,8 @@ import { gathering, houseStock, joinerRoute } from '../src/assets/geometry/green
 import { rooms } from '../src/garden-sites.ts'
 import { firstGreen, succession } from '../src/green-life.ts'
 import { validGreenLife } from '../server/green-life.ts'
+import { nextRound } from '../src/island-post.ts'
+import { ferryStages, initialFerryRepair } from '../src/ferry-repair.ts'
 import { daySeconds } from '../src/weather.ts'
 import { walkingHeight } from '../src/terrain.ts'
 import { defaultInteraction } from '../src/interaction-options.ts'
@@ -147,6 +149,7 @@ test('the weather book crosses a save and a second pair of hands, with one payme
     return saved
   }
   const opened = visit(clock, 'a', 'start-round')
+  opened.islandTime += daySeconds
   const keeper = at(t, { x: 69.8, z: 53.55 }, undefined, opened)
   const reply = visit(keeper, 'b', 'carry-letter')
   const school = at(t, { x: 23.61, z: 14.4 }, undefined, reply)
@@ -157,4 +160,39 @@ test('the weather book crosses a save and a second pair of hands, with one payme
   assert.equal(final.crewCoins, bank + 6)
   assert.equal(final.world.greenLife.post.count, 1)
   assert.notEqual(defaultInteraction(returned.a.state, returned.a.player)?.action, 'start-round')
+})
+
+test('daily callers hear every story both before and after the crossing opens', () => {
+  for (const restored of [false, true]) {
+    const post = { count: 0 }
+    const routes = new Set()
+    const state = { ferryRepair: { stage: restored ? ferryStages.length : 0 }, greenLife: { post } }
+    for (let day = 0; day < 12; day++) {
+      state.islandTime = day * daySeconds
+      const letter = nextRound(state)
+      assert.ok(letter && post.last !== letter)
+      routes.add(letter)
+      Object.assign(post, { last: letter, count: post.count + 1, completedDay: day })
+      assert.equal(nextRound(state), undefined)
+    }
+    assert.deepEqual(routes, new Set(['tea', 'garden', 'sail', 'weather', ...(restored ? ['reunion'] : [])]))
+  }
+})
+
+test('the post gives change when only two coins are needed at this stage', (t) => {
+  const clock = at(t, { x: 37.23, z: 17.45 }, (save) => {
+    const { ferryRepair } = initialFerryRepair()
+    ferryRepair.ledger[0].coins[0] = ferryStages[0].coins - 2
+    const greenLife = { ...firstGreen(), post: { count: 0, active: { id: 'weather', collected: [0, 1] } } }
+    Object.assign(save.world, { mission: 'complete', jobs: { active: null, completed: 4 }, greenLife, ferryRepair })
+  })
+  const bank = clock.a.state.crewCoins
+  const { action, subject, favor } = defaultInteraction(clock.b.state, clock.b.player)
+  assert.equal(action, 'carry-letter')
+  clock.b.request('interact', { choice: { action, subject, favor } })
+  clock.h.advance()
+  const save = clock.h.game.snapshotForSave()
+  assert.equal(save.crewCoins, bank + 4)
+  assert.equal(save.world.ferryRepair.ledger[0].post, 2)
+  assert.equal(save.world.ferryRepair.ledger[0].coins[1], 2)
 })

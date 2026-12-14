@@ -27,7 +27,7 @@ The kit has three layers. Each can be used without the one above it.
 
 ### The model: joints and shapes
 
-A model is a tree of **joints**. Each joint has a pivot, a parent, and a few simple shapes: stretched spheres for muscle and fur, tapered cylinders for shins and antlers, and flat fans for feathers. A joint marked `mirrored` is written once for the animal's right side and built on both.
+A model is a tree of **joints**. Each joint has a pivot, a parent, and a few simple shapes: stretched spheres for muscle and fur, tapered cylinders for shins and antlers, and flat fans for feathers. A loft joins elliptical rings along the body or a leg. Each row gives the distance along the axis, centre offset, half width and depth. The roebuck’s shoulder, belly, jaw and hocks use this shape. Solid colours are baked into the vertices of each joint so moving an ear does not cost a draw per marking. A joint marked `mirrored` is written once for the animal's right side and built on both.
 
 Models are in real metres with the feet on the ground at zero, so a 20 cm squirrel and a 70 cm deer stand correctly beside the crew.
 
@@ -66,6 +66,12 @@ Gaits differ only in timing:
 
 A clip with no planted legs poses the legs with waves instead. That is how an animal lies down, or tucks its feet to fly. The tawny owl has no gait at all: it stands with both feet planted, or flies. The pearl-bordered fritillary has no legs, so all its clips are waves.
 
+### Forest contact
+
+[The slope solver](../../src/animals/roe-stance.ts) takes the clip's steps and swing height, pitches the shoulders with the hill and lowers the hips until all four legs can reach. It then solves each knee against the height at that hoof. The resting pose already folds the legs. A regression test compares 750 poses on actual Westfell ground with the same clips on the level.
+
+For a tree bird, use the actual rings under its toes. The tree generator returns the spine of the trunk and each drawn limb. [Bird seats](../../src/woodland-sites.ts) turn them with the planted tree, apply its size and sink the root to the same footing. The woodpecker braces against the interpolated radius, hopping in small increments and drawing its head back before probing. The jay folds its wing against its side and the owl roosts above a weathered lower limb. The birds share the joint builder. The two tree birds take movement from the host instead of the standalone animal catalogue.
+
 ### The behaviour: states, dwell times and reactions
 
 Each animal has a handful of **states**. A state names its clip, how the animal moves (stays put, wanders its range, turns to face a threat, or runs from it), how long it lasts, and what may follow with what odds.
@@ -87,7 +93,7 @@ When the state changes, the pose cross-fades from the old clip to the new one ov
 
 - **Recognition comes from proportion and joint direction**, which data holds well. Smooth skin does not matter at the distances players see wildlife.
 - **Solving the legs removes the commonest fault in simple animal animation**: feet that slide or float. A waved leg slides by about a third of each step. A solved one cannot, as long as the animal travels at the clip's own stride speed, which the kit's behaviour always does.
-- **Everything is a function of time, a seed and what the animal senses.** The same seed with the same settings held throughout gives the same animal, so a setup link reproduces a behaviour and scrubbing backward works: the run replays from the start, at about 0.02 ms per simulated second. This holds for a Workbench study, where the walker, hour and rain are constants. It does not yet make two players agree in the game. A replay applies *today's* stimuli to the whole past, so a player who joins late, after a walker has come and gone, would compute a different animal. That is decided: the host owns each animal's state and sends it to every screen ([living habitats](../design/living-habitats.md#never-the-same-twice-and-still-the-same-for-both-players)). The [living habitat simulation](../../src/habitat/habitat-sim.ts) is built that way; it is not yet wired to the host.
+- **Everything is a function of time, a seed and what the animal senses.** The same seed with the same settings held throughout gives the same animal, so a setup link reproduces a behaviour and scrubbing backward works: the run replays from the start, at about 0.02 ms per simulated second. This holds for a Workbench study, where the walker, hour and rain are constants. It does not yet make two players agree in the game. A replay applies *today's* stimuli to the whole past, so a player who joins late, after a walker has come and gone, would compute a different animal. That is decided: the host owns each animal's state and sends it to every screen ([living habitats](../design/living-habitats.md#never-the-same-twice-and-still-the-same-for-both-players)). The [living habitat simulation](../../src/habitat/habitat-sim.ts) is built that way; Juniper runs it on the host near either player. A reload retains the journal while the living patch starts again.
 
 ## What failed
 
@@ -164,3 +170,7 @@ Then look at it. In the Workbench, open the animal under **Ecology → Animals**
 4. Add both to the catalog. The Workbench study and the tests pick the animal up from there.
 5. Run `npm test`. If a foot floats, the body is too high for the step: lower the clip's `root.lift` or shorten `stepM`.
 6. Write the animal's [field guide](../field-guide/highwood-animals.md) entry, and say there what the model leaves out.
+
+The two tree visitors are joint assemblies controlled by the listening place. Tree rings give the climber a surface to grip, a paired set of toes and the folded tail steady it against the stem. The owl uses a separate set of branches throughout departure and landing so the jay cannot arrive on a sleeping owl. An individual bird can still pass behind leaves. Look across the clearing before moving closer.
+
+The [deer stance solver](../../src/animals/roe-stance.ts) keeps stride targets while moving and staggers the feet at rest. It samples slope under four separate marks, tips the spine and solves for the lift all four legs can reach. A second check follows the patch of ground under the grazing muzzle. In a moving view the client solves after interpolating the body, which avoids chasing the previous sample on a slope. Static parts of a joint share vertex paint and a draw call wherever the material allows.

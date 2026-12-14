@@ -1,3 +1,4 @@
+import { groundWalkers } from './assets/contact-shade'
 import { createGraphicsQuality } from './graphics-quality'
 import type { Camera } from '@babylonjs/core/Cameras/camera'
 import { Engine } from '@babylonjs/core/Engines/engine'
@@ -82,6 +83,14 @@ function renderView(scene: Scene, review: ReturnType<typeof createShaderReview>,
   scene.render()
 }
 
+function crewFigures(meshes: ReturnType<typeof createMeshFactory>) {
+  return playerColors.map((_, id) => {
+    const character = createCrew(meshes, id)
+    character.root.setEnabled(false)
+    return character
+  })
+}
+
 export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, binoculars?: (drawn?: Vector3) => BinocularLook | undefined) {
   const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true })
   const scene = useSceneFog(new Scene(engine))
@@ -94,7 +103,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const lighting = createIslandLighting(scene)
   const atmosphere = createAtmosphere(scene, lighting.sky, lighting.sunlight, lighting.shadows)
   const meshes = createMeshFactory(scene, lighting.shadows)
-  const { juniper, forest, updateEnvironment, homeChests, showFarm, showHouseholds, boat, buoys, ferns, plants, garden, residents, ferry } = createIslandWorld(meshes, { liveParticles: true })
+  const { contact, juniper, forest, updateEnvironment, homeChests, showFarm, showHouseholds, boat, buoys, ferns, plants, garden, residents, ferry } = createIslandWorld(meshes, { liveParticles: true })
   const audio = createIslandAudio(window, plants)
   const showMaterialsWork = createMaterialsWorkView(meshes)
 
@@ -111,12 +120,9 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   let wheelRotation = 0
   const learnerFleet = createLearnerFleetView(meshes)
 
-  const crew = playerColors.map((_, id) => {
-    const character = createCrew(meshes, id)
-    character.root.setEnabled(false)
-    return character
-  })
+  const crew = crewFigures(meshes)
   const truckStep = { x: 0, z: 0 }
+  const shadeFeet = groundWalkers(meshes, contact, [...crew, ...residents.labels])
   const aviation = createRidgeAviationView(meshes, crew)
   const showDeliveryRoute = createDeliveryWayfindingView(meshes)
   createGraphicsQuality(engine, lighting.sunlight, forest)
@@ -250,6 +256,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   }
 
   function drawEnvironment(delta: number, factor: number, { camera, close, field, livePlayer }: EnvironmentView) {
+    shadeFeet(camera.position)
     const climate = sceneWeather(field?.weather ?? dev?.weather, last?.weather)
     const { weather } = climate
     const clock = last?.islandTime ?? time

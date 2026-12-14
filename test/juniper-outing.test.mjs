@@ -10,7 +10,8 @@ import { canOccupyGround } from '../src/simulation/movement.ts'
 import { walkingHeight } from '../src/terrain.ts'
 import { crateSize, distance } from '../src/world.ts'
 import { greenHomes } from '../src/worlds/starter/layout/places.ts'
-import { kelpCove } from '../src/worlds/starter/layout/wildlife.ts'
+import { outletNear } from '../src/stream-flow.ts'
+import { alderMarsh, kelpCove } from '../src/worlds/starter/layout/wildlife.ts'
 import { tove } from '../src/worlds/starter/residents/tove.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
 
@@ -96,4 +97,27 @@ test('the new street moves an old cab, rider, loose gear and bed stack once, lea
   assert.deepEqual(saved.crew[1].player, other)
   assert.equal(saved, prepareJuniperSave(saved))
   assert.equal(legacy.world.truck.z, z)
+})
+
+test('the legacy truck avoids a stationary crate and walker on the first two landing pads', () => {
+  const legacy = createGame().snapshotForSave()
+  delete legacy.green
+  Object.assign(legacy.world.truck, { x: 37, z: 68, heading: 0 })
+  const crate = Object.assign(legacy.world.items[0], { x: 37, z: 62, delivered: false, onBed: false, holder: null })
+  const walker = player(0, { x: 43, z: 62 })
+  legacy.crew = [{ token: tokens[0], player: walker, reserved: true }]
+  const save = prepareJuniperSave(legacy)
+  assert.ok(distance(save.world.truck, crate) >= 3.95)
+  assert.ok(distance(save.world.truck, walker) >= 3.95)
+  assert.ok(distance(save.world.truck, legacy.world.truck) > 0)
+  assert.deepEqual(save.world.items[0], crate)
+  assert.deepEqual(save.crew[0].player, walker)
+  assert.equal(prepareJuniperSave(save), save)
+})
+
+test('Alder reeds follow the forest catchment down to the sea after a terrain bake', () => {
+  const reach = outletNear(alderMarsh.outlet)
+  assert.equal(reach.down, -1)
+  assert.ok(distance(reach.points.at(-1), alderMarsh.outlet) <= 4)
+  assert.ok(reach.outletAreaM2 > 100_000)
 })

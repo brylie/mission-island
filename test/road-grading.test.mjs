@@ -125,7 +125,7 @@ test('the shipped roads keep to their grades and bends, never stand in a wall, a
 const maxCentreCutM = 4.5
 const maxCentreFillM = 4
 // The shipped roads' culverts, and how many of them have an outlet.
-const shippedCulverts = { all: 17, withOutlet: 16 }
+const shippedCulverts = { all: 20, withOutlet: 19 }
 
 test('the shipped roads keep their centreline cuts and fills within limits', () => {
   const shipped = createRoadGrading(starterRoads, naturalGroundHeight)

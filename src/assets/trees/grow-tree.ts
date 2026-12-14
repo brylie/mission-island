@@ -1,6 +1,8 @@
 import { smoothstep } from '../../math/smoothstep.ts'
-import { treeDetail, treeGrowth, type TreeForm } from '../geometry/tree-species.ts'
-import { add, addPad, addTube, emptyMesh, normalize, scale, type MeshData, type Rgb, type SpinePoint, type Vec3 } from './tree-mesh.ts'
+import { leafFringe } from '../geometry/leaflet.ts'
+import { addSprays } from './leaf-fringe.ts'
+import { templateBudgets, treeDetail, treeGrowth, type TreeForm } from '../geometry/tree-species.ts'
+import { add, addPad, addTube, triangleCount, emptyMesh, normalize, scale, type MeshData, type Rgb, type SpinePoint, type Vec3 } from './tree-mesh.ts'
 import { blendColor, emitPad, limbMasses, shade, tint, type FoliageLook, type FoliagePad } from './tree-kit.ts'
 import {
   authoredAge,
@@ -123,6 +125,7 @@ function emitStem(grower: Grower, stem: Stem, main: boolean) {
     color: (ring, _along, side) => grower.barkColor(spine[ring].point[1], ring, side),
     cap: main && grower.age.broken && grower.options.tier === 'near' ? { rise: (side) => (jag(0, side) + half) * treeGrowth.old.jag, color: tint('bark', grower.form.bark.lower) } : undefined,
   })
+  return spine
 }
 
 interface Limb { origin: Vec3, direction: Vec3, length: number, radius: number, rise: number, droop: number, lift: number, key: number, limb: number }
@@ -300,9 +303,11 @@ export function growTree(form: TreeForm, options: TreeTemplateOptions, streams: 
     barkColor: barkPainter(form, height, streams),
     limbs: [],
   }
+  let trunk: SpinePoint[] = []
   for (let index = 0; index < stems; index++) {
     const stem = makeStem(grower, index, stems, height, baseRadius)
-    emitStem(grower, stem, index === mainStem)
+    const spine = emitStem(grower, stem, index === mainStem)
+    if (index === mainStem) trunk = spine
     layoutCrown(grower, stem, index, perStem)
   }
   if (age.humps && options.tier === 'near') addRootHumps(grower, baseRadius)
@@ -310,6 +315,31 @@ export function growTree(form: TreeForm, options: TreeTemplateOptions, streams: 
   for (const { spine } of drawn) {
     const sides = options.tier === 'near' && spine[0].radius > treeGrowth.minimumBranchRadius * treeGrowth.roundLimbRatio ? detail.branchSides : detail.twigSides
     addTube(grower.bark, spine, { sides, color: (ring, _along, side) => grower.barkColor(spine[ring].point[1], ring, side) })
+  }
+  // The weathered remains of a shed bough below the living crown. A
+  // separate seed leaves the existing canopy, silhouette and solids alone.
+  const spur = leafFringe.snag
+  const bare: SpinePoint[][] = []
+  if (options.tier === 'near' && height > spur.minimum && options.age !== 'young') {
+    const random = streams(spur.key)
+    const up = spur.height + random() * spur.jitter
+    const ring = Math.max(1, trunk.findIndex(({ point }) => point[1] >= up))
+    const { point: a } = trunk[ring - 1], { point: b } = trunk[ring]
+    const t = (up - a[1]) / (b[1] - a[1])
+    const origin: Vec3 = [a[0] + (b[0] - a[0]) * t, up, a[2] + (b[2] - a[2]) * t]
+    const bearing = fullTurn * random()
+    const length = spur.reach * (1 + centered(random, spur.bend))
+    const branch = (reach: number, rise: number, turn: number, radius: number) => ({
+      point: add(origin, [Math.cos(bearing + turn) * reach, rise, Math.sin(bearing + turn) * reach]),
+      radius,
+    })
+    const spine = [
+      { point: origin, radius: spur.thickness },
+      branch(length - spur.bend, spur.bend, 0, spur.seat),
+      branch(length, spur.bend + centered(random, spur.fork), spur.fork, spur.end),
+    ]
+    addTube(grower.bark, spine, { sides: spur.sides, color: (ring, _along, side) => grower.barkColor(up, ring, side) })
+    bare.push(spine)
   }
   const foliage = emptyMesh()
   const crownMid = form.crown.base[authored] + (1 - form.crown.base[authored]) * half
@@ -323,5 +353,11 @@ export function growTree(form: TreeForm, options: TreeTemplateOptions, streams: 
       ]
   for (const pad of pads) emitPad(foliage, pad, detail, look)
   emitAccents(grower, foliage, look)
-  return { bark: grower.bark, foliage, collision, clumps: grower.pads.length }
+  if (options.tier === 'near' && form.budget === 'tree') {
+    const room = templateBudgets.tree.near[1] - triangleCount(grower.bark) - triangleCount(foliage)
+    addSprays(foliage, pads, room, streams(leafFringe.key), form.foliage === 'needles')
+  }
+  // The climb and landing surfaces come from the same tube rings as the mesh.
+  const anchors = { trunk, limbs: [...bare, ...drawn.map(({ spine }) => spine)] }
+  return { bark: grower.bark, foliage, collision, clumps: grower.pads.length, anchors }
 }

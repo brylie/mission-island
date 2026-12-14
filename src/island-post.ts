@@ -12,7 +12,8 @@ const reach = 2.5
 export const handoffLimit = 2
 const first = 'weather'
 const reunion = 'reunion'
-const ordinary = ['tea', 'garden', 'sail', first] as const
+const ordinary = [first, 'tea', 'garden', 'sail'] as const
+const restored = [reunion, 'garden', 'tea', first, 'sail'] as const
 export const postPay = 6
 
 export interface Postbook {
@@ -36,10 +37,9 @@ export function nextRound(state: Snapshot) {
   const post = state.greenLife?.post
   if (post?.active) return post.active.id
   if (post?.completedDay === postDay(state)) return
-  if (ferryServiceRestored(state) && post?.last !== reunion) return reunion
-  if (!post?.count) return first
-  const index = (postDay(state) + post.count) % ordinary.length
-  return ordinary[index] === post.last ? ordinary[(index + 1) % ordinary.length] : ordinary[index]
+  const routes = ferryServiceRestored(state) ? restored : ordinary
+  const index = (post?.count ?? 0) % routes.length
+  return routes[index] === post?.last ? routes[(index + 1) % routes.length] : routes[index]
 }
 
 export function postGuide(state: Snapshot) {

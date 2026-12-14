@@ -11,7 +11,7 @@ import { highwoodSample } from '../src/worlds/starter/highwood-habitat-source.ts
 import { highwoodHabitatIds } from '../src/worlds/starter/layout/highwood-habitats.ts'
 
 const brackenSlope = { x: -255, z: 330 }
-const classifierFingerprint = '92652beb50df671e7eea6139929c9547c3de30bd3131961809d75d215037c930'
+const classifierFingerprint = '58ec68ca35a540472dff71218f591ea3e6a8ff3497135338357ddd4226c0dd82'
 const patch = (edit) => buildHabitatGrid(brackenSlope, 96, 8, (point) => highwoodSample(point, edit))
 const island = (time) => weatherAt(time)
 const run = (grid, seed, seconds, environment = island, options) => advanceHabitat(grid, createHabitat(grid, seed), seconds, environment, options)
@@ -33,7 +33,7 @@ test('the ecology tables cover every Highwood habitat and name real kit states',
 })
 
 test('habitat is a pure function of the ground drivers, and an edit moves it the way the driver should', () => {
-  // Pinned when the classifier was split into drivers and rules: its output must not move, because
+  // Pinned after broadening the Cairn ridge and replanting. A new landscape needs a new check because
   // the baked planting was grown from it. Shares are rounded to six places, since the last bits of a
   // float differ between machines.
   const hash = createHash('sha256')

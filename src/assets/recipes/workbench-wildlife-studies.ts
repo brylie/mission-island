@@ -28,12 +28,12 @@ export const animalKitReview = {
   // Where on Highwood each habitat's animals are shown at player scale: a gently sloping spot of dry land, clear of
   // the roads, where the island's habitat model (highwood-habitat.ts) gives that habitat the strongest claim. A test holds each one to it.
   habitatSites: {
-    pinewood: { x: -219, z: 457, name: 'Pine Draw' },
+    pinewood: { x: -220, z: 457, name: 'Pine Draw' },
     edge: { x: -275, z: 345, name: 'a gap in the wood by Alder Creek' },
     birch: { x: -435, z: 306, name: 'Birch Flats' },
     heath: { x: -185, z: 380, name: 'the heath on Fallow Ridge' },
     ridge: { x: -145, z: 270, name: 'the ridge below Cairn Summit' },
-    bracken: { x: -255, z: 330, name: 'the bracken slope above Alder Creek' },
+    bracken: { x: -254, z: 328, name: 'the bracken slope above Alder Creek' },
     wet: { x: -340, z: 260, name: 'the wet woodland above West Cove' },
     shore: { x: -338, z: 222, name: 'West Cove' },
   } as Readonly<Record<string, { x: number, z: number, name: string }>>,

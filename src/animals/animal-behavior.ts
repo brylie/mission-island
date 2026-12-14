@@ -81,7 +81,12 @@ const turnToward = (heading: number, target: number, limit: number) => {
   return heading + Math.max(-limit, Math.min(limit, turn))
 }
 
-export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0, z: 0 }) {
+interface Refuge {
+  radius: number
+  settle: string
+}
+
+export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0, z: 0 }, refuge?: Refuge) {
   const behavior = animalBehavior(id)
   const states: Readonly<Record<string, BehaviorState>> = behavior.states
   const reactions: readonly Reaction[] = behavior.reactions
@@ -90,6 +95,7 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
   let dwellS = 0
   let drift = 0
   let now: AnimalSnapshot
+  let cornered = false
 
   function enter(state: string, cue?: string) {
     const [shortest, longest] = states[state].dwellS
@@ -99,6 +105,7 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
   function reset() {
     random = seededRandom(seed)
     clock = 0
+    cornered = false
     now = { state: behavior.start, previous: behavior.start, sinceS: 0, x: home.x, z: home.z, heading: random() * fullTurn }
     enter(behavior.start)
     drift = 0
@@ -107,6 +114,14 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
     // A state lasts at least one blend, which doubles as a reaction time and keeps poses from snapping.
     if (now.sinceS < behavior.blendS) return
     const reactionFrom = (name: string) => reactions.find(({ when, from }) => (!from || from.includes(name)) && holds(when, now, stimuli))
+    if (cornered) {
+      // A walker between us and home blocks the retreat. If they
+      // approach from the bank instead, leap back into the pocket.
+      const p = stimuli.threat
+      const inward = p && (p.x - now.x) * (home.x - now.x) + (p.z - now.z) * (home.z - now.z)
+      if (inward && inward > 0 && reactionFrom(now.state)) return
+      cornered = false
+    }
     const reaction = reactionFrom(now.state)
     if (reaction && reaction.to !== now.state) return enter(reaction.to, reaction.cue)
     const state = states[now.state]
@@ -145,10 +160,18 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
     const speed = clipSpeed(animalClips(id)[state.clip]) * settled
     now.x += Math.sin(now.heading) * speed * stepS
     now.z += Math.cos(now.heading) * speed * stepS
+    if (refuge && Math.hypot(now.x - home.x, now.z - home.z) > refuge.radius) {
+      now.x -= Math.sin(now.heading) * speed * stepS
+      now.z -= Math.cos(now.heading) * speed * stepS
+      now.heading = Math.atan2(home.x - now.x, home.z - now.z)
+      cornered = true
+      enter(refuge.settle, 'reached cover')
+    }
   }
   reset()
 
   return {
+    position: (): Point => ({ x: now.x, z: now.z }),
     // Advances to `time`. Asking for an earlier time replays from the start, so scrubbing stays exact.
     at(time: number, stimuli: AnimalStimuli): AnimalSnapshot {
       if (time < clock) reset()

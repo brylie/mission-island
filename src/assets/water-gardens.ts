@@ -6,7 +6,7 @@ import type { MeshFactory } from '../island-meshes'
 import { fullTurnRadians } from '../math/angles'
 import type { Snapshot } from '../protocol'
 import { seededRandom } from '../seeded-random'
-import { reachFlowAt } from '../stream-flow'
+import { outletNear, reachFlowAt } from '../stream-flow'
 import { groundHeight, waterDepth } from '../terrain'
 import type { WildlifeFrame } from '../wildlife'
 import { distance, type Point } from '../world'
@@ -14,6 +14,7 @@ import { alderMarsh, kelpCove } from '../worlds/starter/layout/wildlife'
 import { marshBands as recipe } from './geometry/water-gardens'
 import { waterGardenShader } from './effects/water-gardens'
 
+const alderOutlet = outletNear(alderMarsh.outlet)
 const half = 0.5
 const coordinates = 3
 const triangleStride = 2
@@ -116,7 +117,7 @@ export function createWaterGardens(m: MeshFactory) {
   const showFrogs = marshFrogs(m)
   return ({ time, camera, weather }: WildlifeFrame, light: number, state?: Snapshot) => {
     const near = distance(camera, alderMarsh.outlet) < recipe.range
-    const flow = near && state ? reachFlowAt(alderMarsh.reach, Math.floor(state.islandTime)).depthM : weather.rain * influence.max
+    const flow = near && state ? reachFlowAt(alderOutlet.index, Math.floor(state.islandTime)).depthM : weather.rain * influence.max
     const swell = Math.min(1, flow / influence.max)
     const motion = influence.flex + influence.active * swell
     reeds(time, light, motion, near)

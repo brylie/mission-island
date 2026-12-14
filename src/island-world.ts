@@ -1,4 +1,7 @@
 import { villageGardens } from './assets/seabrook-gardens'
+import { createContactShade } from './assets/contact-shade'
+import type { ForestFrame } from './simulation/forest-life'
+import { forestVisitors } from './assets/forest-visitors'
 import { createJuniperLife } from './assets/juniper-life'
 import { createWaterGardens } from './assets/water-gardens'
 import type { Material } from '@babylonjs/core/Materials/material'
@@ -102,14 +105,18 @@ function evening(houses: { schedule?: unknown, house: ReturnType<typeof createHo
   }
 }
 
-export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubstitutions = {}) {
-  const study = substitutions.surfaceStudy
-  const water = createIslandTerrain(meshes, study?.target === 'meadow' ? study : undefined)
+function layPaths(meshes: MeshFactory, study: WorldSubstitutions['surfaceStudy']) {
   const harborFinish = study?.target === 'harbor-trail' ? study.material : meshes.paintRecipe('path-gravel')
   for (const { name, points, width, surface } of footpaths) {
     const finish = name === 'Harbor trail' ? harborFinish : undefined
     createTrail(meshes, name, points, width, surface, groundHeight, finish)
   }
+}
+
+export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubstitutions = {}) {
+  const study = substitutions.surfaceStudy
+  const water = createIslandTerrain(meshes, study?.target === 'meadow' ? study : undefined)
+  layPaths(meshes, study)
   const paving = createSurfaceMaterial(meshes.scene, 'concrete')
   const wetPaving = createWetPaving(paving)
   for (const path of walkways) createSidewalk(meshes, path, paving)
@@ -190,7 +197,9 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   createWildflowers(meshes)
   const { ferns, plants } = createUnderstory(meshes)
   villageGardens(meshes)
+  const contact = createContactShade(meshes)
   const life = createJuniperLife(meshes)
+  const visitors = forestVisitors(meshes, contact)
   const gardens = createWaterGardens(meshes)
   const wildlife = createStarterWildlife(meshes)
   const phenomena = createPhenomena(meshes.scene, [
@@ -215,7 +224,8 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   const calm = { gust: 0, grassDistance: 0, patchContrast: 0 }
   const reducedMist = { ...shaderPresets.dawnSilver, reduced: true }
   const unlitMist = { mistDensity: 1, scattering: 0 }
-  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, quality = 'full', tideTime = frame.time, actors }: {
+  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, quality = 'full', tideTime = frame.time, actors }: {
+    woodland?: ForestFrame
     driftwood?: Parameters<typeof wildlife>[1]
     quality?: ShaderQuality
     tideTime?: number
@@ -226,6 +236,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
     evening(households, frame.weather.hour)
     life(frame, actors?.snapshot)
+    visitors(frame, light, quality, actors?.snapshot, woodland)
     gardens(frame, light, actors?.snapshot)
     wildlife(frame, driftwood, walkers ?? [])
     updateFieldScenery(frame.time)
@@ -245,5 +256,5 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     return tide
   }
 
-  return { juniper, forest: highwoodForest, updateEnvironment, homeChests, showFarm, showHouseholds, boat, buoys, ferns, plants, garden, residents, ferry }
+  return { contact, juniper, forest: highwoodForest, updateEnvironment, homeChests, showFarm, showHouseholds, boat, buoys, ferns, plants, garden, residents, ferry }
 }

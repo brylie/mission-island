@@ -125,5 +125,6 @@ export const juniperStops = [
   { id: 'library', label: 'Library steps', point: { x: 35, z: 16.8 }, heading: 0 },
   { id: 'umbrella', label: 'Driftwood wading edge', point: { x: 33.5, z: -38.5 }, heading: Math.PI },
   { id: 'green', label: 'Ferry Green', point: { x: 49, z: 38 }, heading: 0 },
+  { id: 'glade', label: 'Westfell edge', point: { x: -775.9, z: 405.16 }, heading: -0.88 },
   { id: 'ford', label: 'Alder ford', point: { x: -425.5, z: 232.6 }, heading: Math.PI },
 ] as const

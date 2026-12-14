@@ -36,6 +36,10 @@ export const journalSubjects = [
   { id: 'sight:kelp', page: 'nature', name: 'Driftwood kelp garden', clue: 'Borrow the hall mask and look below the shoal.', behaviors: {} },
   { id: 'sight:reed', page: 'nature', name: 'Alder reedbed', clue: 'Brown spires where the creek meets the sea.', behaviors: {} },
   { id: 'sight:frog', page: 'nature', name: 'Common frog', clue: 'A sound among the reeds. Wait for a movement.', behaviors: { fleeing: 'Leaping away', alert: 'Freezing in cover' } },
+  { id: 'sight:doe', page: 'nature', name: 'Roe deer', clue: 'A flash of white beyond the last bend of the west track.', behaviors: { grazing: 'Grazing', alert: 'Ears pricked', resting: 'Resting in cover' } },
+  { id: 'sight:pecker', page: 'nature', name: 'Great spotted woodpecker', clue: 'A tap on a trunk above the ford.', behaviors: { probing: 'Probing under bark', climbing: 'Climbing' } },
+  { id: 'sight:jay', page: 'nature', name: 'Jay', clue: 'A blue wing in the lower branches.', behaviors: { calling: 'Calling', flying: 'Crossing a gap' } },
+  { id: 'sight:owl', page: 'nature', name: 'Tawny owl', clue: 'Wait for dusk at a woodland edge.', behaviors: { gliding: 'Silent flight', peering: 'Listening for prey' } },
 ] as const satisfies readonly (JournalEntry & { behaviors: Record<string, string> })[]
 
 export type SubjectId = typeof journalSubjects[number]['id']

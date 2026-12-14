@@ -1,5 +1,6 @@
 import { landscapeControls } from '../assets/recipes/workbench-landscape-views'
 import { studioCamera } from '../assets/recipes/workbench-stage'
+import { previewWoodland } from './woodland-study'
 import { previewDriftwood } from './driftwood-preview'
 import { landscapeDuration } from '../playtest-link'
 import { createJuniperHabitat } from '../juniper-habitat'
@@ -38,6 +39,7 @@ export const landscapeStudy: Entry = {
     range('shaftIntensity', 'Sun shaft intensity (%)', ...landscapeControls.shaftIntensity),
   ],
   create(meshes, _values, _reportError, observe) {
+    const preview = previewWoodland()
     const school = previewDriftwood()
     const world = createIslandWorld(meshes, { features: draftFeatures() })
     // Highwood's streams as a steady storm at the rain slider's share of a cloudburst.
@@ -54,11 +56,14 @@ export const landscapeStudy: Entry = {
       previousSky = sky
       world.juniper(habitat(time, weather, []), time)
       showStreams({ rain }, time, light, rain)
-      const runoff = marketRunoffPreview(rain, Number(settings.marketRainAge))
-      const tide = world.updateEnvironment(frame, light, true, runoff, { driftwood: school(time) })
-      observe(Math.hypot(camera.x - tidePool.x, camera.z - tidePool.z) < tideReadoutRadius
-        ? `${tide.phase} · ${Math.round(tide.fraction * percentScale)}% of cycle`
-        : '')
+      const runoff = marketRunoffPreview(rain, Number(settings.marketRainAge ?? dryMarketRainAge))
+      const wood = settings.policy ? preview(time, settings) : undefined
+      const tide = world.updateEnvironment(frame, light, true, runoff, { driftwood: school(time), woodland: wood?.frame })
+      observe(wood
+        ? wood.reason
+        : Math.hypot(camera.x - tidePool.x, camera.z - tidePool.z) < tideReadoutRadius
+          ? `${tide.phase} · ${Math.round(tide.fraction * percentScale)}% of cycle`
+          : '')
     }
   },
 }

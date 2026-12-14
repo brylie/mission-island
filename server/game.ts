@@ -1,5 +1,6 @@
 import type { TrialRun } from '../src/live-checkpoints.ts'
 import { prepareTrial } from './live-checkpoints.ts'
+import { createForestLife } from '../src/simulation/forest-life.ts'
 import { createMarsh } from '../src/simulation/alder-marsh.ts'
 import { createDriftwoodSchool } from '../src/simulation/driftwood-school.ts'
 import { createAviation } from './aviation.ts'
@@ -81,10 +82,11 @@ function stepVehicles(
   return { before, still }
 }
 
-function stepWildlife(state: Snapshot, driftwood: ReturnType<typeof createDriftwoodSchool>, juniper: ReturnType<typeof createJuniperHabitat>, marsh: ReturnType<typeof createMarsh>, tick: number) {
+function stepWildlife(state: Snapshot, driftwood: ReturnType<typeof createDriftwoodSchool>, juniper: ReturnType<typeof createJuniperHabitat>, marsh: ReturnType<typeof createMarsh>, forest: ReturnType<typeof createForestLife>, tick: number) {
   state.driftwood = driftwood.step(state.players, state.skiff)
   // Animal motion follows real simulation ticks, even when the crew sleeps through the night.
   if (tick % juniperUpdateIntervalTicks === 0) {
+    state.forest = forest(state, tickSeconds * juniperUpdateIntervalTicks)
     state.frogs = marsh(state, tickSeconds * juniperUpdateIntervalTicks)
     state.juniper = juniper(tick * tickSeconds, state.weather, state.players.filter((p) => p.connected && !p.sleeping), burningHotspots(state.events.fire))
   }
@@ -146,7 +148,7 @@ function observeCrewNotices(state: Snapshot, notifyCrew: CrewBroadcast, metrics?
 }
 
 export function createGame({ clock = Date.now, random = Math.random, save: original, checkpoint, playtest, metrics, prepare }: GameOptions = {}) {
-  const save = prepareJuniperSave(original), physics = createCargoPhysics(), marsh = createMarsh(), juniper = createJuniperHabitat(), driftwood = createDriftwoodSchool(clock() >>> 0)
+  const save = prepareJuniperSave(original), physics = createCargoPhysics(), marsh = createMarsh(), forest = createForestLife(), juniper = createJuniperHabitat(), driftwood = createDriftwoodSchool(clock() >>> 0)
   const { state, growth } = restoreIsland(physics, juniper, driftwood.frame(), save, random)
   const fleet = createLearnerFleet(state, physics, (notice) => crew.notifyAll(notice), checkpoint)
   const trial = playtest && settleTrial(state, physics, fleet, prepareTrial(state, playtest), prepare)
@@ -191,7 +193,7 @@ export function createGame({ clock = Date.now, random = Math.random, save: origi
     }
     wildfire.tick(tickSeconds)
     updateHeldItems(state)
-    stepWildlife(state, driftwood, juniper, marsh, ++wildlifeTick)
+    stepWildlife(state, driftwood, juniper, marsh, forest, ++wildlifeTick)
     metrics?.sample(state, skippedFrom, { members, now })
     return state
   }

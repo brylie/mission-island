@@ -15,7 +15,7 @@ const priority = environmentalMaterialPriority + 1
 
 class ShearedNormals extends MaterialPluginBase {
   constructor(material: Material) {
-    super(material, 'Sheared thin-instance normals', priority)
+    super(material, 'Sheared thin-instance normals', priority, { SHEARED_NORMALS: true })
     this._enable(true)
   }
 

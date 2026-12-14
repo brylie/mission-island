@@ -49,7 +49,7 @@ function footAt(gait: GaitClip, phase: number) {
 }
 
 // Two-bone leg in the animal's side view: turns a hip and a foot position into upper and lower rotations.
-function solveLeg(leg: AnimalLeg, hip: { y: number, z: number }, foot: { y: number, z: number }, bodyPitch: number) {
+export function solveLeg(leg: AnimalLeg, hip: { y: number, z: number }, foot: { y: number, z: number }, bodyPitch: number) {
   const { upperM, lowerM, bend } = leg
   const dy = hip.y - foot.y, dz = foot.z - hip.z
   const longest = (upperM + lowerM) * reachMargin, ease = (upperM + lowerM) * reachSoftness

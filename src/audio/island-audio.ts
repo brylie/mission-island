@@ -64,7 +64,7 @@ const surfStrength = (rain: number) => clearWeatherSurfStrength + Math.min(1, Ma
 function islandVariants(rain: number) {
   const cues: Rendered[] = []
   for (const layer of ['low', 'high', 'leaves', 'needles'] as const) cues.push(windCue({ layer }, 1))
-  for (const call of ['kek', 'mew', 'flap', 'song', 'croak', 'bell'] as const) for (let seed = 0; seed < variants; seed++) cues.push(birdCue({ call }, seed))
+  for (const call of ['kek', 'mew', 'flap', 'song', 'croak', 'bell', 'jay', 'bark'] as const) for (let seed = 0; seed < variants; seed++) cues.push(birdCue({ call }, seed))
   for (const layer of ['idle', 'load'] as const) cues.push(motorCue({ layer, roughness: flatbedEngineDrive.roughness }, 1))
   for (let voice = 0; voice < surfVoices; voice++) {
     for (let count = 0; count < swellVariants; count++) cues.push(swellCue({ strength: surfStrength(rain) }, swellSeed(count, voice)))
@@ -193,8 +193,26 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
   }
 }
 
+function treeCalls(engine: ReturnType<typeof createAudioEngine>) {
+  const volume = 0.48
+  const falloff = 32
+  let previous = new Set<string>()
+  return (listener: Point3, state: Snapshot) => {
+    if (!state.forest && !previous.size) return
+    const voices = new Set<string>()
+    for (const animal of state.forest?.animals ?? []) {
+      const call = animal.activity === 'probing' ? 'bark' : animal.activity === 'calling' ? 'jay' : undefined
+      if (!call || distance(listener, animal) > falloff) continue
+      voices.add(animal.id)
+      if (!previous.has(animal.id)) engine.play(birdCue({ call }, Math.floor(state.islandTime) % variants), { bus: 'ambience', position: animal, gain: volume })
+    }
+    previous = voices
+  }
+}
+
 function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   const music = createFerryMusic(engine)
+  const chorus = treeCalls(engine)
   const bellHeight = 5
   const bellGain = 0.29
   const frogGain = 0.35
@@ -207,6 +225,7 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   let lastSlot: number | undefined, lastHour: number | undefined
   return (listener: Point3, state: Snapshot) => {
     music(state)
+    chorus(listener, state)
     const { islandTime, weather, frogs } = state
     const slot = Math.floor(islandTime / callInterval), hour = Math.floor(weather.hour)
     const at = starterResidentSites.tove.hatch

@@ -1,4 +1,6 @@
 import type { Material } from '@babylonjs/core/Materials/material'
+import { batchJoint } from './joint-batch'
+import { garment } from '../assets/crew-shapes'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { animalModels, type AnimalId, type AnimalJoint, type AnimalModel, type AnimalShape } from './animal-catalog'
 import type { MeshFactory } from '../island-meshes'
@@ -23,6 +25,14 @@ function twoSided(material: Material) {
 function addShape(meshes: MeshFactory, model: AnimalModel, shape: AnimalShape, parent: TransformNode, side: number) {
   const color = model.paint[shape.paint]
   const [tiltX, tiltY, tiltZ] = shape.tilt ?? [0, 0, 0]
+  if (shape.kind === 'loft') {
+    const forward = shape.axis === 'z'
+    const contour = shape.rings.map(([along, centre, width, depth]) => [along, 0, forward ? -centre : centre, width, depth] as const)
+    const shell = garment(meshes, parent, model.name + ' contour', color, contour, 1, model.segments)
+    const quarterTurn = Math.PI / (1 + 1)
+    if (forward) shell.rotation.x = quarterTurn
+    return
+  }
   if (shape.kind === 'fan') {
     const material = twoSided(meshes.paint(color))
     const positions = shape.points.flatMap(([x, y, z]) => [side * x, y, z])
@@ -40,20 +50,24 @@ function addShape(meshes: MeshFactory, model: AnimalModel, shape: AnimalShape, p
 }
 
 export function createAnimal(meshes: MeshFactory, id: AnimalId) {
-  const model: AnimalModel = animalModels[id]
+  return articulateAnimal(meshes, animalModels[id])
+}
+
+export function articulateAnimal(meshes: MeshFactory, model: AnimalModel) {
   const root = new TransformNode(model.name, meshes.scene)
   const nodes = new Map<string, TransformNode>()
   const rest = new Map<string, number>()
 
   function build(joint: AnimalJoint, side: number, key: string, parentKey: string | undefined) {
     const node = new TransformNode(model.name + ' ' + key, meshes.scene)
-    node.parent = (parentKey && nodes.get(parentKey)) || root
     const [x, y, z] = joint.pivot
-    node.position.set(side * x, y, z)
     for (const shape of joint.shapes) {
       addShape(meshes, model, shape, node, side)
       if (shape.bothSides) addShape(meshes, model, shape, node, -side)
     }
+    batchJoint(meshes, node)
+    node.parent = (parentKey && nodes.get(parentKey)) || root
+    node.position.set(side * x, y, z)
     nodes.set(key, node)
     rest.set(key, y)
   }

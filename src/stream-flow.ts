@@ -1,4 +1,4 @@
-import type { Point } from './world.ts'
+import { distance, type Point } from './world.ts'
 import { dawnHour, daySeconds, hoursPerDay, showerProgress, weatherAt } from './weather.ts'
 import { streamLines } from './stream-lines.ts'
 import { streamReaches, type StreamReach } from './worlds/starter/highwood-streams.ts'
@@ -11,6 +11,13 @@ import { highwoodStormFlow as flow } from './worlds/starter/layout/storm-flow.ts
 // rational method (Q = C i A) spread over time by the SCS triangular unit hydrograph, with the
 // rise lasting the reach's time of concentration (Kirpich), so a storm's swell travels down
 // the network and the stream stays high for a while after the rain stops.
+
+// Reach numbers change when a new ridge splits a catchment. Tie a wetland
+// to the actual mouth instead of relying on the order of the bake.
+export function outletNear(point: Point) {
+  const gap = (reach: StreamReach) => distance(reach.points[reach.points.length - 1], point)
+  return streamReaches.filter((reach) => reach.down < 0).sort((a, b) => gap(a) - gap(b))[0]
+}
 
 const minutesPerHour = 60
 const secondsPerHour = 3600

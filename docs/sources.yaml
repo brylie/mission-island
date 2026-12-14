@@ -3771,3 +3771,29 @@
     - claim: The holdfast anchors kelp.
       quote: "a branching holdfast that roots it to the seabed"
       used-in: field-guide/places/water-margins.md#a-forest-under-the-surface
+
+- id: woodland-trust-great-spotted
+  title: Great spotted woodpecker
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/birds/great-spotted-woodpecker/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: Great spotted woodpeckers can reach prey beneath bark.
+      quote: "A powerful beak allows great spotted woodpeckers to reach insects below tree bark."
+      used-in: field-guide/highwood-animals.md#great-spotted-woodpecker
+
+- id: woodland-trust-jay
+  title: Jay
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/birds/jay/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: A jay has a bright blue wing panel.
+      quote: "Its wings are black and white with a panel of distinctive electric-blue feathers."
+      used-in: field-guide/highwood-animals.md#jay

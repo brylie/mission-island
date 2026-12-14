@@ -1,3 +1,4 @@
+import { highwoodGroundCover } from '../worlds/starter/highwood-planting'
 import { interactiveWorldLook as look } from '../assets/recipes/interactive-world-effects'
 import { starterShaderSites } from '../worlds/starter/layout/places'
 import { streetLampGeometry } from '../assets/geometry/site-props'
@@ -112,7 +113,8 @@ function stampCandidate(player: Player) {
   const road = roadSurfaceAt(player)
   if (road === 'asphalt') return false
   const shore = coastalSurface(player)
-  return road === 'earth' || beachHasSand(shore) || (groundHeight(player) < softBank && shore.rock < halfWidth)
+  const floor = highwoodGroundCover(player)
+  return floor.moss + floor.litter + floor.bracken > halfWidth || road === 'earth' || beachHasSand(shore) || (groundHeight(player) < softBank && shore.rock < halfWidth)
 }
 
 function activeHeadlamp(snapshot: Snapshot | undefined): EffectFrame['lamp'] {

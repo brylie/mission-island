@@ -92,8 +92,8 @@ function logHeading(point: Point, roll: number, scale: number) {
 
 // Whether a log would run through a canopy tree already planted, both as the bake stores them.
 function logHitsTrunk(log: Planting, planted: readonly Planting[]) {
-  const { scaleStep, turnSteps } = plantingEncoding
-  const scale = 1 + Math.round((log.scale - 1) / scaleStep) * scaleStep
+  const { turnSteps } = plantingEncoding
+  const scale = log.scale
   const heading = Math.round(log.heading / fullTurn * turnSteps) / turnSteps * fullTurn
   const lengthM = highwoodLogLie.lengthM * scale
   const end = { x: log.x + Math.cos(heading) * lengthM, z: log.z - Math.sin(heading) * lengthM }
@@ -122,7 +122,9 @@ function plantLayer(layer: PlantingLayer, out: Planting[]) {
       if (rolls.cover >= Math.min(highwoodMaximumCover, stand.cover * clumpCover(layer, point)) || !stand.mix.length || !clearForPlant(point, layer, habitat)) continue
       const choice = stand.mix[Number(pick(() => rolls.species, Object.fromEntries(stand.mix.map((entry, index) => [index, entry.weight]))))]
       const exposed = highwoodExposure(point) > highwoodExposedAbove
-      const scale = 1 + (rolls.scale - half) * (scaleSpread(layer) + scaleSpread(layer))
+      // Check footing with the radius the packed plant will actually have.
+      const { scaleStep } = plantingEncoding
+      const scale = 1 + Math.round((rolls.scale - half) * (scaleSpread(layer) + scaleSpread(layer)) / scaleStep) * scaleStep
       const lying = choice.species === highwoodLogLie.species ? logHeading(point, rolls.heading, scale) : undefined
       if (choice.species === highwoodLogLie.species && lying === undefined) continue
       const plant: Planting = {

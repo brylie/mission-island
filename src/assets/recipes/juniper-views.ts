@@ -1,4 +1,8 @@
 export const juniperViews = {
+  'moss-meadow': { label: 'Between the pines', kind: 'landscape', eye: { x: -777, z: 412, height: 1.65 }, look: { x: -789, z: 416, height: 0.6 }, fov: 0.34, hour: 10, weather: 'clear' },
+  'trunk-side': { label: 'A red cap at the pine', kind: 'landscape', eye: { x: -781.7, z: 411.1, height: 1.45 }, look: { x: -784.96, z: 407.72, height: 1.58 }, fov: 0.19, hour: 10, weather: 'clear' },
+  'jay-perch': { label: 'Listening in the rowan', kind: 'landscape', eye: { x: -780.4, z: 424, height: 1.65 }, look: { x: -784.23, z: 427.51, height: 3.88 }, fov: 0.18, hour: 10, weather: 'clear' },
+  'green-tree': { label: 'Birch at the bell', kind: 'landscape', eye: { x: 43.1, z: 42, height: 1.6 }, look: { x: 39.9, z: 41.3, height: 3.17 }, fov: 1.04, hour: 12, weather: 'clear' },
   'garden-room': { label: 'Behind Amber cottage', kind: 'landscape', eye: { x: -49.8, z: 3.8, height: 1.77 }, look: { x: -52, z: -2, height: 1.41 }, fov: 0.91, hour: 10, weather: 'clear' },
   'green-bell': { label: 'The old ferry bell', kind: 'landscape', eye: { x: 48.5, z: 42, height: 1.55 }, look: { x: 44, z: 50, height: 1.62 }, fov: 0.85, hour: 15, weather: 'clear' },
   'fallen-alder': { label: 'Storm wood past the ford', kind: 'landscape', eye: { x: -452, z: 244.5, height: 1.6 }, look: { x: -455, z: 241, height: 0.31 }, fov: 0.91, hour: 10, weather: 'clear' },

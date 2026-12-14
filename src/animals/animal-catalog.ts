@@ -37,6 +37,7 @@ type Vec = readonly [x: number, y: number, z: number]
 export type AnimalShape = { paint: string, tilt?: Vec, bothSides?: boolean } & (
   | { kind: 'ellipsoid', at: Vec, size: Vec }
   | { kind: 'cone', at: Vec, top: number, bottom: number, height: number, sides: number }
+  | { kind: 'loft', axis: 'y' | 'z', rings: readonly (readonly [along: number, centre: number, halfWidth: number, radius: number])[] }
   | { kind: 'fan', points: readonly Vec[] }
 )
 

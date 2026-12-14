@@ -1,5 +1,7 @@
 // Gull calls and woodland song: short generated phrases with a recognizable shape and bounded variation.
 export const birdRecipe = {
+  jay: { seconds: 0.41, fromHz: 1960, toHz: 1030, harmonics: [1, 0.4, 0.39], breath: 0.62, wobbleHz: 86, wobbleDepth: 0.62, pitchJitter: 0.08 },
+  bark: { seconds: 0.044, fromHz: 780, toHz: 370, harmonics: [1, 0.29, 0.22], breath: 0.37, spacing: 0.262, knocks: 4, pitchJitter: 0.12 },
   croak: { seconds: 0.42, fromHz: 196, toHz: 142, harmonics: [1, 0.65, 0.43, 0.21], breath: 0.13, wobbleHz: 24, wobbleDepth: 0.88, pitchJitter: 0.11 },
   bell: { seconds: 1.16, fromHz: 523, toHz: 522, harmonics: [1, 0.31, 0.05, 0.1], breath: 0.006 },
 

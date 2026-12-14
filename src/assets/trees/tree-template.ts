@@ -1,3 +1,4 @@
+import { canopyMaterial } from './crown-light'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -7,6 +8,7 @@ import type { TreeCollision, TreeTemplateOptions } from './tree-catalog'
 import type { MeshData } from './tree-mesh'
 
 const colorStride = 4
+const openingHeight = 0.63
 
 type TreePart = 'trunk' | 'crown'
 type TreeRecipe = 'bark' | 'needles' | 'broadleaf'
@@ -35,7 +37,9 @@ export interface TreeTemplate {
 // sway shader should give trees their own material then, rather than change these shared ones.
 function upload(meshes: MeshFactory, name: string, data: MeshData, recipe: TreeRecipe, root: TransformNode, tag: TreePartTag) {
   // Faceted geometry carries one normal per face, so the factory skips its smoothing pass.
-  const mesh = meshes.surface(name, data.positions, data.indices, meshes.paintRecipe(recipe), root, data.uvs, data.normals)
+  const source = meshes.paintRecipe(recipe)
+  const material = tag.treePart === 'crown' && tag.sway.height > openingHeight ? canopyMaterial(source) : source
+  const mesh = meshes.surface(name, data.positions, data.indices, material, root, data.uvs, data.normals)
   mesh.setVerticesData(VertexBuffer.ColorKind, data.colors, false, colorStride)
   mesh.metadata = tag
   return mesh

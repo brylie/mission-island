@@ -50,14 +50,17 @@ export function prepareJuniperSave(original?: IslandSave) {
   const moved = new Set<Point>()
   const pads: { point: Point, radius: number }[] = fleet.map((point) => ({ point, radius: point === truck ? truckRadius : learnerRadius }))
 
+  for (const point of [...loose, ...crew]) pads.push({ point, radius: looseRadius })
+
   function clear(point: Point, radius: number, together: (Point & { y?: number })[]) {
     if (!needsRoom(point, radius)) return
+    const group = new Set<Point>(together)
     for (let gap = marchStep; gap <= maxSearch; gap += marchStep) {
       for (let i = 0; i < directions; i++) {
         const heading = Math.PI + i * (Math.PI + Math.PI) / directions
         const at = offset({ ...point, heading }, 0, gap)
         if (needsRoom(at, radius) || !canOccupyGround(at, radius, 0)
-          || pads.some((pad) => pad.point !== point && distance(pad.point, at) < pad.radius + radius)) continue
+          || pads.some((pad) => !group.has(pad.point) && distance(pad.point, at) < pad.radius + radius)) continue
         const dx = at.x - point.x, dz = at.z - point.z, dy = groundHeight(at) - groundHeight(point)
         for (const body of together) {
           body.x += dx
@@ -65,7 +68,6 @@ export function prepareJuniperSave(original?: IslandSave) {
           if (body.y !== undefined) body.y += dy
           moved.add(body)
         }
-        pads.push({ point, radius })
         return
       }
     }

@@ -8,9 +8,24 @@ What happens if I step into the shoal? Can you see where the fish went? A short 
 
 North is up. Ochre traces the [road designer](../workbench.md#design-roads) alignments through Highwood, slate the paved spine, cream the foot routes, roof colours the actual shells and red dots the fire stations. Labels include **planned uses** of existing lots. Run `node --experimental-strip-types scripts/juniper-map.mjs` after layout changes and review the leaders. The map uses the game coastline, route widths, buildings and sampled designer bends. Minimum ink widths of 2 px for roads and 1.7 px for paths keep the overview legible. Streams and local relief are omitted. Use the designer for grades, culverts and water, and the [site survey](../living-world-qa.md) for close views. It edits tracks and fire roads. The paved village and walks remain authored in [routes](../../src/worlds/starter/layout/routes.ts).
 
+## Our north star
+
+A family should remember **what we tried together**. Picture a child spotting a moving shadow, asking an adult to stop the truck, then showing them the owl. Or a parent easing one rope and discovering that their child's end of the little ferry has risen. Each can change the same situation in front of the other. The ordinary day matters as much as the adventure. Give them somewhere to wake up together, a reason to compare discoveries and somewhere to put them.
+
+Use these tests when adding an outing.
+
+- Could either person notice the answer first, show their partner and try a different idea?
+- Can they see or hear what the other is doing, close enough to talk about it? A bank balance alone cannot carry that story.
+- Can they swap jobs or pick up the slack when one player has to leave? Keep the crew's progress on the island.
+- Is the next visit different because they came? Look for a new sound, a working repair, a familiar neighbour or a sign of what has been there since.
+
+**At home.** Follow the trail between the personal cottage rooms. A little open boat loft sits behind Amber's garden, with two sleeping berths under one roof. The Weather Boat is a moving lantern that a family balances by walking with the two lines. One end rises as the other dips. Line up both ends with the two lights, hold still for a moment and listen for the tune. Each catch changes the challenge. A cleat lets a solo player move between lines without losing height. Keep the rig out of the trail, let the crew choose the two flags and bring discoveries back to the same shelter. The first week should not require special equipment or coins to play here.
+
 ## Keep one continuous landscape
 
 [Coordinates and time](../conventions.md) · [Terrain](island-generation.md) · [Habitat plan](starter-island-biomes.md) · [Roads and streams](../backcountry.md)
+
+Westfell now has a quiet glade beyond the track. The Cairn saddle and western ribs broaden the high skyline. Actual creek mouths, slope and planted branch locations guide encounters. Leave the far headlands roadless. Use the Workbench survey to compare likely woods and deliberate encounters before adding a service route.
 
 The sampled coastline at f529dcf spans x −1208 to 109 and z −55 to 810. The original 134 × 92 island parameters only seed part of that outline. Treat that footprint as provisional. Measure isolation on the west track before extending the bake. The contrast between a short trip across town and the long bends of the fire road makes a trip into Highwood a decision.
 
@@ -36,6 +51,7 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 | 74,38 · 74,52 | Baker and keeper overlooking the east walk. | Face west with separate stone paths |
 | 43.8,50.3 | Bell, damaged bench, oral history. Repeat its brass ferry emblem on stone and at home. | Approach from the south or west. Leave space behind the bench |
 | 53.8,49.35 | Kit’s workshop and furniture samples. | Keep the load square at 57,49.35 and the walk from the north clear |
+| −53.5,6.6 | Shared boat loft. A low stone wall behind the mobile and side berths under a gable. | Approach from the garden side. Preserve the walking route at x −49. |
 | −52,−2.7 · −45,−2.7 | Back walls of the open garden rooms. | Keep both side approaches and the path between homes open |
 
 The schoolhouse has only a metre of verge west of the north walk. Check the grassy approach past the pickup. Other north fronts sit 4.4–4.5 m from the asphalt edge, south fronts 3.9 m. Use recessed doors and overhanging signs. Frame doors with tended plants, leaving the full walks usable. [Services and hours to trial](seabrook-village-services.md) · [Planned week](starter-island-play-plan.md). The table reserves space. Only the [player guide](../player-guide.md) describes live interactions.

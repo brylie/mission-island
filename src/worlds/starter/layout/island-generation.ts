@@ -3,7 +3,7 @@
 // Distances are metres, heights are metres on the island's datum, and bearings
 // are the original coast's angles in degrees, counterclockwise from east.
 
-// Named places the generator pins or carves. The Fire Watch moves to Cairn Summit later.
+// Named places the generator pins or carves. Cairn carries the highest Fire Watch.
 export const highwoodPlaces = {
   // The summit pin's centre, and the crown the bake raises there (the pin is warped with the land).
   cairnSummit: { x: -95, z: 215 },
@@ -102,7 +102,7 @@ export const highwoodGeneration = {
   // north-east sea (`faceRadius`), a shorter shoulder the other way (`shoulderRadius`) where it
   // meets its ridge, and `radius` across. `plateau` is the share of the crag that stays near the
   // top. `shield` is how much of the crown erosion leaves alone.
-  pins: [{ ...highwoodPlaces.cairnSummit, height: 80, toward: { x: -45, z: 265 }, faceRadius: 24, shoulderRadius: 55, radius: 36, plateau: 0.2, shield: 0.2 }],
+  pins: [{ ...highwoodPlaces.cairnSummit, height: 80, toward: { x: -45, z: 265 }, faceRadius: 39, shoulderRadius: 72, radius: 34, plateau: 0.23, shield: 0.2 }],
 
   // Granite ridges: each crest runs through its points at their heights, and its flanks fall to
   // the land around over each point's `leftWidth` and `rightWidth` (left and right looking along
@@ -121,6 +121,23 @@ export const highwoodGeneration = {
       ],
       round: 0.3,
       shield: 0.4,
+    },
+    // From Ferry Green the main ridge is end-on. Two weathered ribs run
+    // across it, separated by a saddle. Leave the switchback to the north.
+    {
+      crest: [
+        { x: -204, z: 191, height: 25, leftWidth: 46, rightWidth: 43 },
+        { x: -175, z: 198, height: 47, leftWidth: 65, rightWidth: 55 },
+        { x: -161, z: 192, height: 43, leftWidth: 58, rightWidth: 49 },
+        { x: -139, z: 204, height: 61, leftWidth: 60, rightWidth: 51 },
+        { x: -114, z: 210, height: 58, leftWidth: 47, rightWidth: 58 },
+        { x: -92, z: 224, height: 71, leftWidth: 56, rightWidth: 49 },
+        { x: -72, z: 238, height: 62, leftWidth: 49, rightWidth: 55 },
+        { x: -61, z: 254, height: 53, leftWidth: 58, rightWidth: 37 },
+        { x: -52, z: 255, height: 34, leftWidth: 41, rightWidth: 31 },
+      ],
+      round: 0.57,
+      shield: 0.26,
     },
     // The granite neck joining Westfell to Fallow Ridge: the divide between Alder Creek and Pine Draw.
     {
