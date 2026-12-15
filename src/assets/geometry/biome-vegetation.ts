@@ -20,6 +20,13 @@ export const biomeGroundCover = {
 } as const
 
 export const juniperSupport = {
+  approach: 5.2,
+  shadow: {
+    rise: 0.014,
+    hare: { depth: 0.076, edge: 0.171, dark: 0.26 },
+    fox: { depth: 0.18, edge: 0.276, dark: 0.21 },
+  },
+  visibility: 148,
   logs: { offsets: [-0.8, 0, 0.8], width: 0.8, depth: 0.45, height: 0.42 },
   trees: { width: 0.5, depth: 0.5 },
   stones: { widthRatio: 0.84, depthRatio: 0.92 },

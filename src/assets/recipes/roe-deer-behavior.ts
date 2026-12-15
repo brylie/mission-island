@@ -11,12 +11,12 @@ export const roeDeerBehavior = {
   clips: {
     graze: {
       cycleS: 2.4,
-      root: { lift: [-0.119], pitch: [0.255] },
-      legs: { fore: { ...deerSquare.fore, restZM: 0.06 }, hind: deerSquare.hind },
+      root: { lift: [-0.053, 0.003], pitch: [0.098, 0.011] },
+      legs: { fore: { ...deerSquare.fore, restZM: 0.01, staggerM: 0.11 }, hind: { ...deerSquare.hind, staggerM: -0.044 } },
       joints: {
-        neck: { x: [1.84, 0.066, 0, 2] },
-        head: { x: [-0.79, 0.09, 0.1, 4] },
-        ear: { z: [-0.25, 0.2, 0.3], y: [0.2, 0.3, 0.55] },
+        neck: { x: [2.025, 0.041, 0, 2] },
+        head: { x: [-0.84, 0.093, 0.1, 4], y: [0, 0.155, 0.2] },
+        ear: { sidePhaseTurns: 0.41, z: [-0.25, 0.2, 0.3], y: [0.2, 0.3, 0.55] },
         tail: { x: [0, 0.25, 0, 3] },
       },
     },
@@ -38,7 +38,7 @@ export const roeDeerBehavior = {
       joints: {
         neck: { x: [-0.18], y: [0, 0.5, 0] },
         head: { x: [0.12], y: [0, 0.35, 0.05] },
-        ear: { y: [0, 0.45, 0.2, 3], z: [0.05] },
+        ear: { sidePhaseTurns: 0.23, y: [0, 0.45, 0.2, 3], z: [0.05] },
       },
     },
     alert: {
@@ -66,12 +66,9 @@ export const roeDeerBehavior = {
     },
     bedded: {
       cycleS: 4,
-      root: { lift: [-0.44, 0.006, 0] },
+      root: { lift: [-0.471, 0.005, 0] },
+      legs: { fore: { ...deerSquare.fore, restZM: -0.183 }, hind: { ...deerSquare.hind, restZM: 0.2 } },
       joints: {
-        foreUpper: { x: [-1.1] },
-        foreLower: { x: [2.5] },
-        hindUpper: { x: [-1.35] },
-        hindLower: { x: [2.6] },
         neck: { x: [-0.25, 0.03, 0] },
         head: { x: [0.3], y: [0, 0.25, 0.3] },
         ear: { y: [0, 0.4, 0.1, 3] },

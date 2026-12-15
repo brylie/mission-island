@@ -1,4 +1,4 @@
-import { habitatNavigation } from './biome-navigation.ts'
+import { hollowTarget } from './journal/sightings.ts'
 import { outingSubjects, type OutingId } from './journal/outing.ts'
 import type { InteractionOption, InteractionPolicies } from './interactions/definition.ts'
 import { juniperCenter, juniperLayout } from './juniper-habitat.ts'
@@ -25,7 +25,6 @@ const juniperOutingReach = 19
 const hareShelterRain = 0.65
 const hareObservationReach = 11
 const hareRecordSlots = 2
-const hareAimHeight = 0.31
 const hareAimRadius = 0.48
 
 export const fieldActions = {
@@ -36,7 +35,6 @@ export type FieldAction = keyof typeof fieldActions
 type FieldInteraction = InteractionOption<FieldAction> & { subject: number, record: OutingId, at: Anchor }
 type Anchor = Point & { y: number }
 
-const navigation = habitatNavigation(juniperLayout.patches)
 const trailEnd = juniperTrail.points.at(-1)!
 const clover = juniperLayout.patches.filter((p) => p.kind === 'clover')
   .map((p) => ({ x: juniperCenter.x + p.x, z: juniperCenter.z + p.z }))
@@ -101,8 +99,10 @@ export function fieldInteractions(state: World, player: Player): FieldInteractio
       const point = { x: juniperCenter.x + hare.x, z: juniperCenter.z + hare.z }
       const metres = distance(player, point)
       if (metres > hareObservationReach) continue
+      const hareTarget = hollowTarget(player, hare, 'sight:hare')
+      if (!hareTarget) continue
       // A stale grazing selection cannot turn into a sheltering record for the same hare.
-      offer(fixed.length + index * hareRecordSlots + Number(sheltering), grazing ? 'sight:hare/grazing' : 'sight:hare/sheltering', { ...point, y: groundHeight(point) + navigation.lift(hare) + hareAimHeight }, metres, grazing ? 'Mara · Record a grazing hare' : 'Mara · Record a sheltering hare', hareAimRadius)
+      offer(fixed.length + index * hareRecordSlots + Number(sheltering), grazing ? 'sight:hare/grazing' : 'sight:hare/sheltering', hareTarget.at, metres, grazing ? 'Mara · Record a grazing hare' : 'Mara · Record a sheltering hare', hareAimRadius)
     }
   }
   return options.sort((a, b) => Number(a.recorded) - Number(b.recorded) || a.metres - b.metres).map(({ interaction }) => interaction)

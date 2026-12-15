@@ -284,7 +284,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const crewInWater = waterActors(last)
     const threats = last ? [...crewInWater, last.skiff] : crewInWater
     const frame = { steps: contacts.marks, time: field?.time ?? ambientTime, delta, weather, weatherAt, camera: camera.position, threats, seek: Boolean(field) }
-    if (last?.juniper) juniper(last.juniper, time, factor)
+    if (last?.juniper) juniper(last.juniper, time, factor, camera.position)
     const runoff = field ? marketRunoffPreview(weather.rain, dryMarketRainAge) : marketRunoffAt(clock)
     placesFx(frame, !livePlayer, runoff)
     actionFx.draw(time, camera.position, livePlayer, last, contacts.marks)

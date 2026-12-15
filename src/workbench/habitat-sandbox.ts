@@ -14,6 +14,7 @@ import { buildHabitatGrid, cellAt, cellCentre, resourceIds, speciesIds, type Hab
 import { advanceHabitat, createHabitat, habitatPose, habitatSummary, type HabitatAnimal, type HabitatState } from '../habitat/habitat-sim'
 import type { MeshFactory } from '../island-meshes'
 import type { Weather } from '../protocol'
+import { bankAngles } from '../animals/bank-angles'
 import { groundHeight } from '../terrain'
 import { daySeconds, weatherAt } from '../weather'
 import type { Point } from '../world'
@@ -178,6 +179,11 @@ function createBodies(meshes: MeshFactory, parent: TransformNode, origin: Origin
         body.rig.pose(body.poseFor(habitatPose(animal), clock, animal.speed))
         body.rig.root.position.set(body.at.x, body.at.y, body.at.z)
         body.rig.root.rotation.y = body.heading
+        if (animal.species === 'bank-vole') {
+          const { pitch, roll } = bankAngles({ x, z }, body.heading, relief)
+          body.rig.root.rotation.x = pitch
+          body.rig.root.rotation.z = roll
+        }
         body.marker.position.set(body.at.x, body.at.y, body.at.z)
         body.marker.setEnabled(pinSize > 0)
         body.marker.scaling.setAll(pinSize)

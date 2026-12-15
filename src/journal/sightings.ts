@@ -5,6 +5,8 @@ import { alderMarsh, kelpCove, woodlandNotes } from '../worlds/starter/layout/wi
 import { gullAt } from '../gull-flight.ts'
 import { starterGullPerches } from '../gull-sites.ts'
 import type { InteractionOption, InteractionPolicies } from '../interactions/definition.ts'
+import { habitatNavigation } from '../biome-navigation.ts'
+import { binocularEyeHeightM } from '../spotting.ts'
 import { juniperCenter, juniperLayout } from '../juniper-habitat.ts'
 import type { Player, Snapshot } from '../protocol.ts'
 import { walkingHeight, waterLevel } from '../terrain.ts'
@@ -20,7 +22,8 @@ const reedHeight = 1.15
 const reedRadius = 0.85
 export const maskReach = 3.6
 const schoolAimRadiusM = 1.3
-const hollowAnimalAimHeightM = 0.3
+const hareHeight = 0.17
+const foxHeight = 0.37
 const hollowAnimalAimRadiusM = 0.7
 const gullAimHeightM = 0.15
 const gullAimRadiusM = 0.7
@@ -55,6 +58,22 @@ const instanceSlots = 16
 
 const raised = (point: Point, height: number) => ({ x: point.x, y: walkingHeight(point) + height, z: point.z })
 const inHollow = (point: Point) => ({ x: juniperCenter.x + point.x, z: juniperCenter.z + point.z })
+const hollow = habitatNavigation(juniperLayout.patches)
+const hollowFloor = (point: Point) => walkingHeight(inHollow(point))
+
+type Observer = Point & { y?: number }
+export function hollowTarget(player: Observer, animal: Point, kind: 'sight:hare' | 'sight:fox') {
+  const pos = inHollow(animal)
+  if (distance(player, pos) > sightingRange) return
+  const eye = {
+    x: player.x - juniperCenter.x,
+    z: player.z - juniperCenter.z,
+    y: (player.y ?? walkingHeight(player)) + binocularEyeHeightM,
+  }
+  const at = raised(pos, (kind === 'sight:hare' ? hareHeight : foxHeight) + hollow.lift(animal))
+  if (!hollow.concealed(eye, { ...animal, y: at.y }, hollowFloor)) return { at, radius: hollowAnimalAimRadiusM }
+}
+
 const cloverPatches = juniperLayout.patches.filter(({ kind }) => kind === 'clover').map(inHollow)
 // Only offer standing pines through the glass. Resolve against the same
 // road-cleared planting as the renderer, indexed once per planting.
@@ -95,7 +114,7 @@ function pinesNear(player: Point) {
 
 const woodAnimals = (state: World) => state.forest?.animals ?? []
 
-function instances(state: World, subject: SubjectId, player: Point): (Instance | undefined)[] {
+function instances(state: World, subject: SubjectId, player: Observer): (Instance | undefined)[] {
   switch (subject) {
     case 'sight:pine': return pinesNear(player).map((plant) => ({ at: raised(plant, pineAimHeight), radius: pineRadius, choice: plant.choice }))
     case 'sight:fritillary':
@@ -127,7 +146,7 @@ function instances(state: World, subject: SubjectId, player: Point): (Instance |
     case 'sight:hare':
     case 'sight:fox':
       return state.juniper[subject === 'sight:hare' ? 'hares' : 'foxes']
-        .map((animal) => ({ at: raised(inHollow(animal), hollowAnimalAimHeightM), radius: hollowAnimalAimRadiusM }))
+        .map((animal) => hollowTarget(player, animal, subject))
     case 'sight:gull':
       return starterGullPerches.map((perch, index) => {
         const { x, y, z } = gullAt(motionTime(state), index, perch, state.weather, motionWeather(state.dayMinutes))
@@ -141,7 +160,7 @@ function instances(state: World, subject: SubjectId, player: Point): (Instance |
 }
 
 // What the host writes when a player records the subject an interaction names. Empty once it is out of range or already noted.
-export function sightingEntries(state: World, player: Point, choice: number) {
+export function sightingEntries(state: World, player: Observer, choice: number) {
   const kind = choice >= pineBase ? pineKind : Math.floor(choice / instanceSlots)
   const subject = journalSubjects[kind]
   const targets = subject && instances(state, subject.id, player)
@@ -155,10 +174,10 @@ export function hasMask(state: Pick<Snapshot, 'residents'>) {
   return state.residents?.tove?.kept.includes('tove-silver') ?? false
 }
 
-export function journalInteractions(state: World & Partial<Pick<Snapshot, 'residents'>>, player: Player): InteractionOption<SightingAction>[] {
+export function journalInteractions(state: World & Partial<Pick<Snapshot, 'residents'>>, player: Player, visibility: 'new' | 'recorded' = 'new'): InteractionOption<SightingAction>[] {
   const options: InteractionOption<SightingAction>[] = []
   for (const [kind, subject] of journalSubjects.entries()) {
-    if (state.journal.entries[subject.id]) continue
+    if (Boolean(state.journal.entries[subject.id]) !== (visibility === 'recorded')) continue
     if (subject.id === 'sight:kelp') {
       if (!player.swimming || !state.residents || !hasMask({ residents: state.residents }) || distance(player, kelpCove) > maskReach) continue
     }

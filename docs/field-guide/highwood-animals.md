@@ -1,6 +1,6 @@
 # Highwood animals
 
-**Reference · Updated 14 December 2026.** The roster includes playable animals, standalone Workbench studies and proposals.
+**Reference · Updated 15 December 2026.** The roster includes playable animals, standalone Workbench studies and proposals.
 
 The Highwood is modelled on the native pinewoods of the Scottish Highlands ([habitats](highwood-habitats.md)). This page lists the animals that would live in a forest like that on an island, and describes the ones the game has built. The [animal kit](../craft/animal-kit.md) provides the joints. The [animal studies](../workbench.md#model-and-animate-animals) show the original fifteen. Watch the two tree birds in a living wood. The [field register](../design/juniper-stewardship.md#field-register) pairs common and scientific names with places to look.
 
@@ -63,9 +63,9 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **Where it lives.** Woodland, especially its edges, coming out into fields to feed. Deer browse young trees and can kill or deform them.
 - **How it changes.** The summer coat is red-brown and the winter coat grey-brown. Bucks shed and regrow their antlers each year. *Unsourced: when the antlers are shed, and that it is most active at dawn and dusk.*
 - **Life around it.** Where deer are many, overgrazing stops woodland regenerating.
-- **In the game.** A buck in summer coat. It grazes, walks, lifts its head to watch, and beds down at night or in heavy rain. A walker within 40 m makes it stand alert and face them; within 18 m it bounds away. It lives in the Workbench only.
-- **Divergence.** The model bounds at about 4 m/s, far slower than a real deer. Real roe deer keep to cover by day and are likelier to come into the open at night and twilight (*source: wikipedia-roe-deer*); the model grazes by day and beds down all night. A surprised roe deer bounds away with its white rump flashing and may bark (*source: woodtrust-roe-deer*); the model does neither. It reacts to distance alone: real deer react to scent, sound and movement, and learn which people are harmless *(unsourced)*. It never browses a tree, so the game does not yet show the deer's effect on the forest. There are no does, fawns or winter coats.
-- **Notice this.** When the deer lifts its head, which way do its ears point?
+- **In the game.** Look for a buck at the woodland edge in Westfell. Watch its white rump as it slips between the trees. The [live encounter](../../src/simulation/roe-trail.ts) responds to the crew and conditions. The separate Workbench study uses a walker at 40 m to bring the head up and 18 m to send it bounding away.
+- **Divergence.** The coat stays red-brown all year. The standalone study beds the buck down at night, while real roe deer are likelier to come into the open at night and twilight (*source: wikipedia-roe-deer*). A surprised roe deer may bark (*source: woodtrust-roe-deer*). Here the visual cue is the pale rump. The buck does not browse a tree. There are no does, fawns or winter coats.
+- **Notice this.** Which hoof is forward while it feeds? When the deer lifts its head, do its ears always point the same way?
 - **A resident might say.** "You'll see the white rump before you see the deer."
 - **Sources.** woodtrust-roe-deer, mammalsoc-roe-deer, fls-deer-management, wikipedia-roe-deer.
 
@@ -99,7 +99,7 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **Where it lives.** Heather moorland. It rests by day in a *form*, a shallow scrape that gives shelter. *Unsourced: that the form is often backed by a rock or bank.*
 - **How it changes.** Its coat turns white for winter. It is most active at night. *Unsourced: that the ear tips stay black in winter.*
 - **Life around it.** It eats heather, grasses, rushes and sedges. Eagles take adults. *Unsourced: foxes taking the young.*
-- **In the game.** It grazes, hops, sits up to look, and crouches flat in heavy rain. A walker within 20 m makes it sit up and face them; within 8 m it sprints away. The same body is used for Juniper Hollow's hares, where the [biome simulation](../../src/biome-model.ts) decides what they do and foxes hunt them.
+- **In the game.** It grazes, hops, sits up to look, and crouches flat in heavy rain. In the standalone Workbench study the hare faces a walker at 20 m and breaks into a sprint at 8 m. Juniper Hollow’s **Brown hare** borrows the Mountain hare study’s [summer model](../craft/animal-kit.md#one-skin-over-many-joints). Its movements come from the [Hollow simulation](../../src/biome-model.ts), where foxes hunt hares.
 - **Divergence.** The model is always in summer coat. It is out by day in the Workbench so it can be watched; real mountain hares feed mostly from dusk to dawn and sit tight by day.
 - **Notice this.** When the hare sprints, which pair of feet lands first?
 - **A resident might say.** "In winter you'd walk right past one. White on white, bar the ear tips."
@@ -111,7 +111,7 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **Where it lives.** Almost any habitat.
 - **How it changes.** Most active around dawn and dusk. *Unsourced: often seen by day, and listening for voles and pouncing.*
 - **Life around it.** Rabbits and voles are common prey. *Unsourced: insects, fruit, hares and carrion.*
-- **In the game.** It trots a round, noses along the ground, and stops to watch. A walker within 30 m makes it stop and face them; within 12 m it slips away at a run. In Juniper Hollow it patrols, chases hares and gives a nearby player space.
+- **In the game.** It trots a round, noses along the ground, and stops to watch. In the standalone Workbench study the fox faces a walker at 30 m and runs at 12 m. Try the curled pose in the Workbench. Look for the pale tip of the brush under the nose. In Juniper Hollow it patrols, chases hares and gives a nearby player space.
 - **Divergence.** The model has no pounce, which is the fox's best-known hunting move. It behaves the same by day and by night, although real foxes are most active around dawn and dusk. Its *chasing* state is only used in Juniper Hollow, where the habitat simulation gives it hares to chase. Whether an island this size would hold foxes at all is an open design question: many small islands have none, and ground-nesting birds do better without them *(unsourced)*.
 - **Notice this.** At a trot, which feet touch the ground together?
 - **A resident might say.** "If it stops and looks back at you, stand still. It'll decide you're dull and carry on."

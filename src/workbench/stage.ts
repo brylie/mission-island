@@ -7,7 +7,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { CreateLineSystem } from '@babylonjs/core/Meshes/Builders/linesBuilder'
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
 import { Scene } from '@babylonjs/core/scene'
-import { studioCamera, studioCrewLighting, studioFieldAtmosphere, studioGrid, studioSunlight } from '../assets/recipes/workbench-stage'
+import { studioAnimals, studioCamera, studioCrewLighting, studioFieldAtmosphere, studioGrid, studioSunlight } from '../assets/recipes/workbench-stage'
 import { createIslandLighting, createMeshFactory } from '../island-meshes'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { brinewickRainRoof } from '../second-island/brinewick-market-art'
@@ -69,6 +69,14 @@ function stageWeather(entry: Entry, time: number, settings: Values) {
     hour: Number(settings.hour),
     rain: entry.id === 'biome' ? Number(settings.rain) / percentScale : entry.landscape ? Number(settings.rain) : 0,
   }
+}
+
+function floorDrop(entry: Entry, shadows: ReturnType<typeof createIslandLighting>['shadows']) {
+  if (entry.group !== 'Animals') return studioGrid.ground.drop
+  shadows.bias = studioAnimals.bias
+  shadows.normalBias = studioAnimals.normalBias
+  shadows.setDarkness(studioAnimals.darkness)
+  return studioAnimals.drop
 }
 
 function applyStageLighting(sceneLighting: ReturnType<typeof createIslandLighting>, preset: LightingPreset, crew: boolean) {
@@ -198,7 +206,8 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
 
     if (!entry.landscape && !field) {
       const floor = createIslandMaterial(scene, 'Workbench floor', entry.ground?.color ?? '#374a48')
-      const ground = meshes.box(center.x, groundHeight - studioGrid.ground.drop, center.z, groundSize, studioGrid.ground.thickness, groundSize, floor, undefined, false)
+      const drop = floorDrop(entry, shadows)
+      const ground = meshes.box(center.x, groundHeight - drop, center.z, groundSize, studioGrid.ground.thickness, groundSize, floor, undefined, false)
       ground.receiveShadows = true
     }
     const gridY = (entry.landscape ? Math.max(waterLevel, terrainHeight(center)) : groundHeight) + studioGrid.lift

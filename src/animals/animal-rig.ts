@@ -1,4 +1,5 @@
 import type { Material } from '@babylonjs/core/Materials/material'
+import { bindCoat } from './coat-mesh'
 import { batchJoint } from './joint-batch'
 import { garment } from '../assets/crew-shapes'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -8,6 +9,7 @@ import { animalSides, sideKey, type AnimalPose } from './animal-pose'
 
 // Builds a jointed animal from its model data and poses it from a sampled pose (docs/craft/animal-kit.md).
 
+const lidTravel = 0.893
 const fanStartIndex = 2
 // Feather fans show both faces. The paint is shared by colour across the scene, so a fan takes its own
 // two-sided copy rather than changing everyone's.
@@ -77,6 +79,8 @@ export function articulateAnimal(meshes: MeshFactory, model: AnimalModel) {
     if (!joint.mirrored) build(joint, 1, name, joint.parent)
     else for (const [side, sign] of animalSides) build(joint, sign, sideKey(name, side), parent?.mirrored ? sideKey(joint.parent ?? '', side) : joint.parent)
   }
+  if (model.coat) bindCoat(meshes, model, model.coat, nodes, root)
+  const eyes = nodes.get('eyes')
   const body = nodes.get('body') ?? root
 
   return {
@@ -87,6 +91,7 @@ export function articulateAnimal(meshes: MeshFactory, model: AnimalModel) {
       body.position.y = (rest.get('body') ?? 0) + sample.lift
       body.rotation.x += sample.pitch
       body.rotation.z += sample.roll
+      if (eyes) eyes.scaling.y = 1 - lidTravel * (sample.lid ?? 0)
     },
   }
 }

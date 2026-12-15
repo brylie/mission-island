@@ -2,8 +2,9 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { createPoseBlender, createSpeedMeter } from './animals/animal-behavior'
 import { biomeAnimalStates } from './biome-animal-states'
 import { createAnimal } from './animals/animal-rig'
-import type { AnimalId } from './animals/animal-catalog'
-import { biomeGroundCover } from './assets/geometry/biome-vegetation'
+import { contactMaterial, patches } from './assets/contact-shade'
+import { bankAngles } from './animals/bank-angles'
+import { biomeGroundCover, juniperSupport } from './assets/geometry/biome-vegetation'
 import { createTree, createRock } from './assets/props'
 import { placeSiteFeatures } from './assets/site-props'
 import { biomeFrame, type BiomeFrame, type populate } from './biome-model'
@@ -82,12 +83,26 @@ export function createBiomeScenery(meshes: MeshFactory, initial: ReturnType<type
     }
   })
   // The simulation decides where each animal is and what it is doing; the animal kit poses the body.
-  const createBody = (id: AnimalId) => ({ animal: createAnimal(meshes, id), poseFor: createPoseBlender(id), speed: createSpeedMeter(), time: undefined as number | undefined })
+  const shade = contactMaterial(meshes)
+  function createBody(id: 'mountain-hare' | 'red-fox') {
+    const animal = createAnimal(meshes, id)
+    const { shadow } = juniperSupport
+    const brush = id === 'mountain-hare' ? shadow.hare : shadow.fox
+    const batch = patches()
+    batch.add(0, shadow.rise, 0, 0, brush.depth, brush)
+    const contact = batch.draw(meshes, shade, 'Hollow contact')
+    contact.parent = animal.root
+    return { animal, contact, poseFor: createPoseBlender(id), speed: createSpeedMeter(), time: undefined as number | undefined }
+  }
   const hares = initial.hares.map(() => createBody('mountain-hare'))
   const foxes = initial.foxes.map(() => createBody('red-fox'))
   function place(body: ReturnType<typeof createBody>, animal: BiomeFrame['hares'][number], time: number, blend: number) {
     const { animal: rig, poseFor } = body
     const { position, rotation } = rig.root
+    if (body.time === undefined) {
+      position.set(center.x + animal.x, 0, center.z + animal.z)
+      rotation.y = animal.heading
+    }
     const from = { x: position.x, z: position.z }
     position.x += (center.x + animal.x - position.x) * blend
     position.z += (center.z + animal.z - position.z) * blend
@@ -95,11 +110,27 @@ export function createBiomeScenery(meshes: MeshFactory, initial: ReturnType<type
     const speed = body.time === undefined ? undefined : body.speed(Math.hypot(position.x - from.x, position.z - from.z), time - body.time)
     body.time = time
     rig.pose(poseFor(biomeAnimalStates[animal.behavior], time, speed))
-    position.y = heightAt(position) + navigation.lift({ x: position.x - center.x, z: position.z - center.z })
+    const lift = navigation.lift({ x: position.x - center.x, z: position.z - center.z })
+    position.y = heightAt(position) + lift
+    body.contact.position.y = -lift
     const turn = animal.heading - rotation.y
     rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * blend
+    const { pitch, roll } = bankAngles(position, rotation.y, heightAt)
+    rotation.x = pitch
+    rotation.z = roll
   }
-  function update(frame: BiomeFrame, time: number, blend = 1) {
+  const mammals = [...hares, ...foxes]
+  let visible = true
+  function update(frame: BiomeFrame, time: number, blend = 1, camera?: Point) {
+    const near = !camera || Math.hypot(center.x - camera.x, center.z - camera.z) < juniperSupport.visibility
+    if (visible !== near) {
+      visible = near
+      for (const body of mammals) {
+        body.animal.root.setEnabled(near)
+        body.time = undefined
+      }
+    }
+    if (!near) return
     plants.forEach((plant, i) => void plant.scaling.setAll(cloverStubbleScale + cloverGrowthScale * frame.clover[i]))
     frame.hares.forEach((hare, i) => void place(hares[i], hare, time + i * herdPhaseStepS, blend))
     frame.foxes.forEach((fox, i) => void place(foxes[i], fox, time + i * herdPhaseStepS, blend))

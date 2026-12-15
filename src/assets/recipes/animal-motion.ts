@@ -9,10 +9,11 @@ export interface JointClip { x?: Channel, y?: Channel, z?: Channel, sidePhaseTur
 
 // A planted leg's foot is held on the ground through `duty` of its cycle while the body travels
 // `stepM`, then lifted `liftM` and swung forward. Travel speed follows: stepM / (duty × cycleS).
-export interface LegClip { phaseTurns: number, sidePhaseTurns: number, restZM?: number }
+export interface LegClip { phaseTurns: number, sidePhaseTurns: number, restZM?: number, staggerM?: number }
 export interface GaitClip { stepM: number, duty: number, liftM: number }
 
 export interface AnimalClip {
+  restEyes?: number
   cycleS: number
   // Travel speed for clips with no gait, such as flight.
   speedMps?: number

@@ -61,7 +61,7 @@ function village(m: MeshFactory, material: ShaderMaterial) {
   batch.draw(m, material, 'Pavement contact').freezeWorldMatrix()
 }
 
-export function createContactShade(m: MeshFactory) {
+export function contactMaterial(m: MeshFactory) {
   const material = new ShaderMaterial('Soft contact', m.scene, contactShader, {
     attributes: ['position', 'color', 'uv'],
     uniforms: ['worldViewProjection'],
@@ -69,6 +69,11 @@ export function createContactShade(m: MeshFactory) {
   })
   material.backFaceCulling = false
   material.disableDepthWrite = true
+  return material
+}
+
+export function createContactShade(m: MeshFactory) {
+  const material = contactMaterial(m)
   village(m, material)
   return material
 }

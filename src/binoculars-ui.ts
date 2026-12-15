@@ -3,12 +3,12 @@ import { interactions } from './interaction-options'
 import { interactionChoice } from './interactions/definition'
 import { distance } from './world'
 import { kelpCove } from './worlds/starter/layout/wildlife'
-import { hasMask, maskReach } from './journal/sightings'
+import { hasMask, maskReach, journalInteractions } from './journal/sightings'
 import { binocularEye, binocularFieldOfView, lookDirection, type BinocularLook } from './binocular-view'
 import { lookPitchSensitivity, lookYawSensitivity } from './island-camera'
 import type { LookSettings } from './look-options-ui'
 import type { ClientMessage, Snapshot } from './protocol'
-import { bearingDegrees, binocularEyeHeightM, binocularMagnification, canUseBinoculars, markCooldownMs, rangeFind, rangefinderReachM, rangeReadout } from './spotting'
+import { bearingDegrees, binocularEyeHeightM, binocularMagnification, canUseBinoculars, markCooldownMs, rangeFind, rangefinderReachM, rangeReadout, sightPosition } from './spotting'
 
 interface Options {
   playfield: HTMLElement
@@ -127,16 +127,23 @@ function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTM
     const person = crewmate()
     const hit = current.mask ? undefined : rangeFind(eye, ahead)
     const notes = person ? interactions(person.state, person.player).filter(({ action }) => action === 'record' || action === 'inspect-field') : []
-    const note = current.mask ? notes[0] : aimedInteraction(notes, { origin: eye, direction: ahead, reach: (hit?.metres ?? rangefinderReachM) + 1 })
+    const ray = { origin: eye, direction: ahead, reach: (hit?.metres ?? rangefinderReachM) + 1 }
+    const note = current.mask ? notes[0] : aimedInteraction(notes, ray)
+    // Keep an identified animal in range after either member records it.
+    // Previously known subjects never generate an E action here.
+    const known = !current.mask && !note && person
+      ? aimedInteraction(journalInteractions(person.state, person.player, 'recorded'), ray)
+      : undefined
     if (note && status.textContent === missedNote) status.textContent = ''
-    setTarget(hit && { x: hit.x, z: hit.z })
+    const point = current.mask ? undefined : sightPosition(eye, hit, note?.at ?? known?.at)
+    setTarget(point && { x: point.x, z: point.z })
     // The compass reads the bearing of the ranged point, or of the line of sight when nothing is in range.
-    const degrees = bearingDegrees(feet, hit ?? { x: feet.x + ahead.x, z: feet.z + ahead.z })
+    const degrees = bearingDegrees(feet, point ?? { x: feet.x + ahead.x, z: feet.z + ahead.z })
     // Written only when it changes; the readout is not a live region, so a screen reader reads it on request.
-    const summary = current.mask ? 'Mask · V to surface' : rangeReadout(hit?.metres, degrees)
-    const text = note ? `E Record · ${note.name} · ${summary}` : summary
+    const summary = current.mask ? 'Mask · V to surface' : rangeReadout(point?.metres, degrees)
+    const text = note ? `E Record · ${note.name} · ${summary}` : known ? `${known.name} · ${summary}` : summary
     if (readout.textContent !== text) readout.textContent = text
-    overlay.dataset.ranged = String(Boolean(hit || note))
+    overlay.dataset.ranged = String(Boolean(point || note))
     return note
   }
 }

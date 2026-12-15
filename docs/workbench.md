@@ -162,6 +162,8 @@ Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red sq
 
 The observations line reads, in order: the behaviour and how long it has lasted, with what set it off; the travel speed; what it may do next; and what it would react to.
 
+For a close movement study, choose **Red fox**, follow it as it trots, then try **Curled up** and look over the shoulder at the tip of the brush. Compare the feeding hare, then orbit the roe deer at the height of its knees. One forefoot should lead while it feeds. Pause at toe-off and compare both sides. The studio floor meets the soles at zero and the animal studies use a smaller shadow bias to keep the feet attached to their shadows. Use a forest visit to check the actual slope. See [the coat and leg recipes](craft/animal-kit.md#one-skin-over-many-joints).
+
 **Show joints** marks every pivot, drawn over the body. Use it with the kit's notes on [which way a leg bends](craft/animal-kit.md#the-model-joints-and-shapes).
 
 **Show side-profile photo** and **Show behaviour photo** open a licensed Wikimedia Commons photograph in the [reference pane](#compare-an-asset-with-a-reference-photo). Choose **Side** and compare proportions first: leg length against body depth, where the leg joints sit, and how the neck and tail are carried. The photos, with licence and author, are in `src/assets/geometry/animal-references.ts`.

@@ -186,7 +186,7 @@ export function snapshotPose(id: AnimalId, snapshot: AnimalSnapshot, time: numbe
   const { states, blendS } = animalBehavior(id)
   const target = clipPose(id, states[snapshot.state].clip, time)
   if (snapshot.sinceS >= blendS || snapshot.previous === snapshot.state) return target
-  return blendPose(clipPose(id, states[snapshot.previous].clip, time), target, smoothstep(snapshot.sinceS / blendS))
+  return blendPose(id, clipPose(id, states[snapshot.previous].clip, time), target, smoothstep(snapshot.sinceS / blendS))
 }
 
 // Poses an animal whose behaviour is decided elsewhere, such as by a habitat simulation. It remembers the

@@ -11,6 +11,7 @@ import {
   compassName,
   rangeFind,
   rangeReadout,
+  sightPosition,
   rangefinderReachM,
   withinMarkReach,
 } from '../src/spotting.ts'
@@ -34,6 +35,20 @@ test('the fire finder still reads its bearings through the shared helpers', () =
   assert.equal(reading.direction, compassName(reading.degrees))
   assert.ok(reading.degrees >= 0 && reading.degrees < 360)
   assert.ok(Number.isFinite(fireFinder.x))
+})
+
+test('the reading and crew mark follow the animal in front of the hillside', () => {
+  const eye = { x: -55, y: 10, z: 76 }
+  const bank = { x: -55, y: 3, z: 107, metres: 32, surface: 'ground' }
+  const fox = { x: -55, y: 7, z: 87 }
+  assert.equal(sightPosition(eye, bank), bank)
+  assert.equal(sightPosition(eye), undefined)
+  for (const behind of [undefined, bank]) {
+    const seen = sightPosition(eye, behind, fox)
+    assert.equal(seen.z, fox.z)
+    assert.equal(Math.round(seen.metres), 11)
+    assert.equal(bearingDegrees(eye, seen), 0)
+  }
 })
 
 test('the rangefinder meets the ground where a downward beam reaches it', () => {

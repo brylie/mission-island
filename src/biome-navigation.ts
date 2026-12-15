@@ -68,10 +68,10 @@ export function habitatNavigation(patches: readonly HabitatPatch[]) {
   }
 
   // Clip the segment against the animal-sized footprint in the prop's local axes.
-  function crosses(from: Point, to: Point, o: Obstacle, length: number) {
+  function clipped(from: Point, to: Point, o: Obstacle, inset: number) {
     const a = local(from, o), b = local(to, o)
     let enter = 0, exit = 1
-    for (const [start, end, half] of [[a.x, b.x, o.halfX], [a.z, b.z, o.halfZ]]) {
+    for (const [start, end, half] of [[a.x, b.x, o.halfX - inset], [a.z, b.z, o.halfZ - inset]]) {
       const delta = end - start
       if (Math.abs(delta) < segmentAxisEpsilon) {
         if (Math.abs(start) >= half) return false
@@ -83,6 +83,28 @@ export function habitatNavigation(patches: readonly HabitatPatch[]) {
         if (enter >= exit) return false
       }
     }
+    return { enter, exit }
+  }
+
+  // A low trunk may be crossed, and still hide an animal on the far
+  // bank. Clip the sightline against the wood, without walking clearance.
+  function concealed(from: Point & { y: number }, to: Point & { y: number }, ground: (point: Point) => number) {
+    return obstacles.some((o) => {
+      const hit = clipped(from, to, o, footprintMarginM)
+      if (!hit) return false
+      const t = (hit.enter + hit.exit) * half
+      const above = from.y + (to.y - from.y) * t - ground({
+        x: from.x + (to.x - from.x) * t,
+        z: from.z + (to.z - from.z) * t,
+      })
+      return above < o.height
+    })
+  }
+
+  function crosses(from: Point, to: Point, o: Obstacle, length: number) {
+    const hit = clipped(from, to, o, 0)
+    if (!hit) return false
+    const { enter, exit } = hit
     // An overlapping spawn in an edited recipe can still walk out.
     if (enter === 0 && exit < 1) return false
     return !o.low || (o.kind === 'logs' && (exit - enter) * length > longestLogCrossingM)
@@ -156,5 +178,5 @@ export function habitatNavigation(patches: readonly HabitatPatch[]) {
     }
     return height
   }
-  return { clear, waypoint, lift, open }
+  return { clear, waypoint, lift, open, concealed }
 }

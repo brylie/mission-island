@@ -1,6 +1,6 @@
 # Field journal
 
-**Player guide · Playable on Juniper · Last tended 2026-12-14**
+**Player guide · Playable on Juniper · Last tended 2026-12-15**
 
 The field journal is the crew’s shared notebook. Press **J** or the **Field journal** button to open it. It has pages for fish, places, nature, and Mara’s outing.
 
@@ -22,6 +22,8 @@ Aiming works from up to 14 metres. The reticle tip names the subject and offers 
 Bring up **V** at the swimming dock or to look closely at a Scots pine trunk in Highwood. Pine targets follow the standing trees that survived road clearance. Watch for a pearl-bordered fritillary near the woodland floor within 7 m. The woodland birds and roe deer can be recorded up to 41 m away. A moving animal carries its location with it. A distant observer on the bank can record the Alder tidal shelf even if they are standing in the marsh.
 
 ## Mara’s outing
+
+In Juniper Hollow a fallen trunk can hide a hare. Try two steps to the side or stand on the log. The general note and Mara’s special observation use the same check through the solid parts of the clearing. Each member of the crew has their own view. Leaves can still hide an animal visually. Through the binoculars the distance and **Enter** mark use the subject while its name is visible. A mark stays where the animal was seen. Once either player makes the note, the name and range can still appear without the record prompt.
 
 Talk to Mara at the fishing dock. Both players can reread her landmark directions under **Mara’s outing**. One player can head toward Shellglass while the other visits Juniper Hollow. Once either player records an outing observation, Mara recognizes the crew’s work and suggests returning in a downpour to watch a hare shelter.
 

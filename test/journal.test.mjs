@@ -163,6 +163,25 @@ test('the reticle offers each subject in range once, including if its behaviour 
   assert.deepEqual(sightingEntries(island(), watcher, 16 * 40).ids, [])
 })
 
+test('the fallen trunk hides a sheltering hare until the observer moves sideways', () => {
+  const state = island()
+  Object.assign(state.juniper.hares[0], { x: 1.969, z: 5.694, behavior: 'sheltering' })
+  const watcher = player(0, { x: -55, z: 75.8 })
+  assert.deepEqual(sightingEntries(state, watcher, 16).ids, [])
+  assert.equal(journalInteractions(state, watcher).some(({ subject }) => subject === 16), false)
+  assert.deepEqual(sightingEntries(state, { ...watcher, y: watcher.y + 0.9 }, 16).ids, ['sight:hare'])
+  watcher.x -= 2
+  assert.deepEqual(sightingEntries(state, watcher, 16).ids, ['sight:hare'])
+  const fresh = journalInteractions(state, watcher).find(({ subject }) => subject === 16)
+  assert.ok(fresh)
+  recordEntry(state.journal, 'sight:hare', { t: 4, by: 1 })
+  assert.equal(journalInteractions(state, watcher).some(({ subject }) => subject === 16), false)
+  const known = () => journalInteractions(state, watcher, 'recorded').find(({ subject }) => subject === 16)
+  assert.deepEqual(known().at, fresh.at)
+  watcher.x += 2
+  assert.equal(known(), undefined)
+})
+
 test('general hare records include grazing and sheltering in dry weather', () => {
   const state = island()
   const watcher = player(0, juniperCenter)

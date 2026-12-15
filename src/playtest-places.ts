@@ -1,3 +1,5 @@
+import { juniperSupport } from './assets/geometry/biome-vegetation.ts'
+import { juniperCenter } from './juniper-habitat.ts'
 import { goldfinch as g } from './assets/geometry/goldfinch.ts'
 import { penny } from './assets/geometry/penny-post.ts'
 import { tidalShelfView } from './worlds/starter/layout/wildlife.ts'
@@ -21,6 +23,7 @@ export const playtestPlaces: readonly { id: string, label: string, point: Point,
   { id: 'fire-watch-stairs', label: 'Fire Watch stairs', point: fireWatchEntrance },
   { id: 'fire-watch-deck', label: 'Fire Watch deck', point: { x: fireFinder.x + deckStandM, z: fireFinder.z } },
   ...juniperStops,
+  { id: 'hollow', label: 'Juniper Hollow · feeding ground', point: { x: juniperCenter.x, z: juniperCenter.z - juniperSupport.approach }, heading: 0 },
   ...(Object.keys(pitches) as (keyof typeof pitches)[]).map((id) => ({ id, label: grounds[id].title, point: pitches[id], heading: pitches[id].heading })),
   { id: 'culvert', label: 'First culvert · Fire Road', point: g.verge, heading: g.hollow.heading + Math.PI },
   { id: 'alder-school', label: 'Alder · tidal shelf', point: tidalShelfView, heading: Math.PI },

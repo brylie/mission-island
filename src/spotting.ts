@@ -136,6 +136,12 @@ export function rangeFind(origin: Spot, direction: Spot, reach = rangefinderReac
 }
 
 // What shows under the reticle: the line-of-sight distance and the compass bearing, or a dash past reach.
+// The crew share the position they saw, even when the subject moves on.
+// Ranging a bird against the sky or a fox on a slope should not mark the hill behind it.
+export function sightPosition(eye: Spot, hit?: ReturnType<typeof rangeFind>, subject?: Spot) {
+  return subject ? { ...subject, metres: Math.hypot(subject.x - eye.x, subject.y - eye.y, subject.z - eye.z) } : hit
+}
+
 export function rangeReadout(metres: number | undefined, degrees: number) {
   const range = metres === undefined ? '—' : `${Math.round(metres)} m`
   return `${range} · ${degrees}° ${compassName(degrees)}`

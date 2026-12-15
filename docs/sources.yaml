@@ -3976,3 +3976,17 @@
     - claim: "Name used in the island register for bilberry."
       quote: "Vaccinium myrtillus"
       used-in: design/juniper-stewardship.md#field-register
+
+- id: illinois-subdivision
+  title: Subdivision Surfaces
+  publisher: University of Illinois Urbana-Champaign, CS 418
+  url: https://courses.grainger.illinois.edu/cs418/sp2018/slides/Subdivision.pdf#page=53
+  accessed: 2026-12-15
+  opened: true
+  tier: 2
+  region: United States
+  note: Slide 53. Our implementation uses closed cages and one pass.
+  supports:
+    - claim: "The vertex rule uses adjacent face points, edge points and the old vertex, weighted by valence."
+      quote: "Average of neighboring face points"
+      used-in: craft/animal-kit.md#one-skin-over-many-joints

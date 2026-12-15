@@ -57,6 +57,12 @@ In playtest, use the Westfell glade shortcut to start on the edge of a clearing.
 
 Two Chromium pages on High at 1250 × 810 saw the same grazing deer through **V**, recorded one observation with **E** and saw it run when the second player advanced. The observer averaged 60.13 fps across 60 browser frames. A test instrument read the aim angles for steering. The actual controls were keyboard and mouse. A separate simulation followed the deer beyond 105 m, while a pose check sampled 150 locations per clip on Westfell slopes. Planted feet landed within 4 mm of the sampled terrain and the feeding muzzle stayed about 3–9 cm above the grass bed. These tests cover a sample of the terrain, not every possible pose or light.
 
+### Two views of a clearing
+
+From the Juniper Hollow feeding ground, take a few steps sideways if a trunk hides the hares. Can one person describe a movement the other hasn’t noticed? When the binoculars offer a record, use **E** to enter it. With the subject still in view, try **Enter** to point it out and **X** to clear. The mark stays at the spot. A living animal can slip away from it.
+
+In two local Chromium profiles on High, the trunk blocked the note on the first approach. From about two metres to the left the observer could see the sheltering hare behind a second hare. The fox trotted across the view. Both players finished with the same three ordinary records for the roe deer, hare and fox. Sixty-frame samples on the observing client gave 59.97 fps in Westfell and 59.98 in the Hollow. This automated run used playtest travel and a read-only instrument to guide the binocular keys. A second check ranged a grazing deer 17 m away. When the observer pressed **Enter**, the partner received a mark at its exact horizontal position, (−789, 416). The heavier woodland layers still need a repeat.
+
 ### Start together at the cottages
 
 Walk up the path between the two homes and look left for a hanging boat between twin beds. Take one line each with **E**. Try a big pull, then smaller ones. Can either player show the other how to steady it? Let go with **E** and trade places. Can someone manage both ends if the other goes inside? On the next visit, check the two flags.
