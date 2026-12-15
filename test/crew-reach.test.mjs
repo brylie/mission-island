@@ -1,3 +1,7 @@
+import { playArm, cradle } from '../src/assets/crew-play.ts'
+import { playPieces } from '../src/assets/geometry/recreation.ts'
+import { surface } from '../src/assets/geometry/crew-surface.ts'
+import { breaststroke } from '../src/assets/crew-surface.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js'
@@ -136,6 +140,62 @@ test('the two palms follow the back edge of the shared crate across personal fit
           assert.ok(Math.abs(local.x - sign * crateGrip.x) < 0.001)
           assert.ok(Math.abs(local.z + crateGrip.pad - (crateMount.z - crateSize / 2)) < 0.001)
           assert.ok(Math.abs(local.y + crateGrip.down - (crateMount.y + wind * crateMount.windupLift)) < 0.001)
+        }
+      }
+    }
+  }
+})
+
+test('surface kick draws both heels up, opens late, closes together and holds a glide', () => {
+  const wait = breaststroke(0)
+  const pull = breaststroke(0.43 * surface.seconds)
+  const gather = breaststroke(0.54 * surface.seconds)
+  const drive = breaststroke(0.64 * surface.seconds)
+  assert.ok(pull.elbow > 1 && pull.lean < wait.lean)
+  assert.ok(gather.bend > 1.7 && gather.hip < 0.3)
+  assert.ok(drive.spread > 0.5 && drive.turn < 0 && drive.bend < gather.bend)
+  assert.ok(drive.arm < -2 && drive.elbow < 0.4)
+  assert.deepEqual(breaststroke(0.95 * surface.seconds), wait)
+  assert.deepEqual(breaststroke(surface.seconds), wait)
+})
+
+test('the palm reaches the same moving ball as the visible socket across heights and builds', (t) => {
+  const engine = new NullEngine()
+  const scene = new Scene(engine)
+  t.after(() => {
+    scene.dispose()
+    engine.dispose()
+  })
+  const root = new TransformNode('Carrier', scene)
+  root.rotation.y = -0.57
+  const body = new TransformNode('Back', scene)
+  body.parent = root
+  body.setPivotPoint(new Vector3(0, patternHip, 0))
+  const arm = new TransformNode('Sleeve', scene)
+  arm.parent = body
+  const hand = new TransformNode('Glove', scene)
+  hand.parent = arm
+  const socket = new TransformNode('Play', scene)
+  socket.parent = root
+  const { offsetX, y, z } = crewToolGrip
+  const { elbow } = crewArmClothing
+  body.position.y = rise
+  for (const build of ['lean', 'medium', 'broad']) {
+    for (const stature of Object.values(salon.stature)) {
+      body.scaling.set(cut.width * salon.build[build], stature, cut.depth * salon.chest[build])
+      for (const id of [0, 1, 4, 5]) {
+        for (const power of [0, 0.25, 0.45, 0.6, 1]) {
+          const grip = { id, power }
+          cradle(socket, stature, grip)
+          for (const sign of power >= 0.45 && id < 2 ? [-1, 1] : [1]) {
+            hand.setPivotPoint(new Vector3(sign * elbow.x, elbow.y, elbow.z))
+            const pose = playArm(arm, socket, sign, grip)
+            arm.rotation.set(pose.arm, 0, pose.side * sign)
+            hand.rotation.x = -pose.elbow
+            const palm = Vector3.TransformCoordinates(new Vector3(sign * offsetX, y, z), hand.computeWorldMatrix(true))
+            const gap = Vector3.Distance(palm, socket.getAbsolutePosition()) - playPieces[id].r
+            assert.ok(Math.abs(gap) < 0.003, JSON.stringify({ build, stature, id, power, gap }))
+          }
         }
       }
     }

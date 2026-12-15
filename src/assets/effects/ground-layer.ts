@@ -10,6 +10,7 @@ export const groundLayerShader = {
     #endif
     uniform mat4 viewProjection;
     uniform float light, clock, rangeM, rain;
+    uniform vec2 fieldCentre;
     uniform vec3 observer, door, moonTint;
     uniform float lowSun;
     #ifdef MAP_SHADE
@@ -44,8 +45,14 @@ export const groundLayerShader = {
         vec3 root = p - vec3(0.,tall,0.);
         float motion = step(0.,uv.y);
       #endif
-      float dist = length(observer - root);
-      float show = (1.-smoothstep(rangeM*.68,rangeM,dist))*smoothstep(.28,.92,dist);
+      float dist = length(fieldCentre - root.xz);
+      #ifdef INSTANCES
+        if (dist >= rangeM) {
+          gl_Position = vec4(2.,2.,2.,1.);
+          return;
+        }
+      #endif
+      float show = (1.-smoothstep(rangeM*.68,rangeM,dist))*smoothstep(.28,.92,length(observer - root));
       vec3 trace = vec3(0.);
       float contact = min(length(root.xz-hoof), min(length(root.xz-guestA),length(root.xz-guestB)));
       if (motion > 0. && (contact < 2.8 || sole0.z + sole3.z > 0.)) {

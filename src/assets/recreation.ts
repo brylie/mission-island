@@ -1,3 +1,4 @@
+import { ballSocketName } from './crew-play'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { patches } from './contact-shade'
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
@@ -268,7 +269,7 @@ export function playFields(m: MeshFactory, material: ShaderMaterial) {
       shadow.add(0, 0, 0, 0, 0, { edge: contact.edge * item.r, dark: contact.dark })
       const shade = shadow.draw(m, material, 'Bounce shadow')
       shade.setEnabled(false)
-      return (state: Playground) => {
+      return (state: Playground, hide = false) => {
         if (!model) {
           model = assembly(m, item.name, (root) => {
             if (item.site === 'shoes') shoe(m, root, c[item.tint])
@@ -277,8 +278,16 @@ export function playFields(m: MeshFactory, material: ShaderMaterial) {
           model.parent = yard!
           shade.parent = yard!
         }
+        if (hide) {
+          model.parent = yard!
+          return
+        }
         const piece = state.pieces[index]
-        model.position.set(piece.x - site.x, piece.y - walkingHeight(site) + stripe.rise, piece.z - site.z)
+        const name = piece.owner === undefined ? undefined : ballSocketName(piece.owner)
+        const grip = name && (model.parent?.name === name ? model.parent : m.scene.getTransformNodeByName(name))
+        model.parent = grip || yard!
+        if (grip) model.position.setAll(0)
+        else model.position.set(piece.x - site.x, piece.y - walkingHeight(site) + stripe.rise, piece.z - site.z)
         const floor = walkingHeight(piece)
         const strength = Math.min(1, 1 - (piece.y - floor - item.r) / contact.reach)
         shade.setEnabled(strength > 0 && piece.owner === undefined)
@@ -290,6 +299,7 @@ export function playFields(m: MeshFactory, material: ShaderMaterial) {
     })
     return (at: Point, state: Playground) => {
       if (distance(at, site) > a.range) {
+        if (yard?.isEnabled()) for (const place of pieces) place(state, true)
         yard?.setEnabled(false)
         return
       }

@@ -9,7 +9,9 @@ import { poseListener } from './assets/crew-poses'
 import { balance } from './assets/geometry/crew-balance'
 import { crewHipHeight } from './assets/geometry/crew-clothing'
 import { salon } from './assets/geometry/salon'
-import { armSwing, carriedPiece } from './recreation'
+import { surface } from './assets/geometry/crew-surface'
+import type { PlayGrip } from './assets/crew-play'
+import { carriedPiece } from './recreation'
 import { windingPart } from './goldfinch'
 import { footContacts } from './foot-contact'
 import { waterAt } from './lantern-water'
@@ -102,14 +104,23 @@ function sit(state: Snapshot, player: Player, rig: CrewRig, place: Cushion, blen
   poseListener(rig, blend, close ? Math.sign(gaze) : 0)
 }
 
-function stroke(character: CrewRig, time: number, step: number, { factor, delta }: CrewFrame, state: Snapshot, player: Player) {
+function playing(state: Snapshot, player: Player, last: PlayGrip | undefined, game: ReturnType<typeof carriedPiece>, power: number): PlayGrip | undefined {
+  if (game) return { id: game.id, power }
+  if (player.throwing && last && state.play?.pieces[last.id]?.thrownBy === player.id) return { ...last, released: true }
+}
+
+function stroke(character: CrewRig, last: number, time: number, step: number, { factor, delta }: CrewFrame, state: Snapshot, player: Player) {
   const mode = player.under === undefined ? undefined : finsReady(state) ? 'fins' : 'snorkel'
-  const speed = Math.min(1, step / Math.max(rendering.minimumSpeedSampleSeconds, delta * rendering.swimStrokeSpeed))
-  poseSwimming(character, time, speed, factor, mode, state.sheets?.some((grip) => grip?.by === player.id))
+  const speed = Math.min(1, step / Math.max(rendering.minimumSpeedSampleSeconds, delta * rendering.swimStrokeSpeed * surface.pace))
+  const pace = last + (speed - last) * (1 - Math.exp(-delta * surface.follow))
+  poseSwimming(character, time, pace, factor, mode, state.sheets?.some((grip) => grip?.by === player.id))
+  return pace
 }
 
 export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boat: TransformNode, ride: (model: RoadModel) => TransformNode, posePilot: PosePilot, footsteps: Footsteps) {
   const contacts = footContacts()
+  const grips: (PlayGrip | undefined)[] = []
+  const strokes: number[] = crew.map(() => 0)
   const strides = crew.map(walkingStride)
   const riding = crew.map(() => false)
   const seated = crew.map(() => false)
@@ -142,17 +153,18 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     footsteps(footfalls, player, node.position, pace, id === viewer, ferryOpen)
     const game = carriedPiece(state, player)
     const winding = player.charge?.kind === 'throw' ? player.charge.power : 0
-    if (player.swimming) stroke(character, time + id, step, frame, state, player)
+    if (player.swimming) strokes[id] = stroke(character, strokes[id], time + id, step, frame, state, player)
     else {
+      strokes[id] = 0
       const load = loadPose(state, player, pushing, held && carryPose(held.kind))
       const reaching = Number(Boolean(player.reaching || held?.spraying || player.casting))
       const response = wasVisible ? 1 - Math.exp(-delta * rendering.crewPoseResponse) : 1
       const ground = walkingOnLand(player, pushing) ? shoesAt(node, { y: player.y, ferryOpen, state }) : undefined
       const crank = load || game ? undefined : windingPart(state, player)
       const focus = lookingAt(frame, state, id, node, Boolean(load || game))
-      const lift = game ? armSwing(game.id, winding) : undefined
+      grips[id] = playing(state, player, grips[id], game, winding)
       const stoop = pullBranch(state, player, node, [load, game, crank].some(Boolean))
-      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, player.rightHandRaised, { ...ground, ...focus, crank, lift, stoop })
+      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, player.rightHandRaised, { ...ground, ...focus, crank, game: grips[id], stoop })
     }
   }
 
@@ -208,6 +220,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const player = state.players.find((entry) => entry.id === id)
       const { gear, bobber, line } = skiffGear[id]
       bobber.isVisible = line.isVisible = Boolean(player?.connected && player.casting)
+      if (!player?.connected || player.seat || player.swimming || player.sitting !== undefined) grips[id] = undefined
       if (!player?.connected) {
         node.setEnabled(false)
         continue

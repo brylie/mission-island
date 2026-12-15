@@ -40,8 +40,8 @@ export function newPlayground(): Playground {
   return { pieces: playPieces.map((_, i) => freshPiece(i)), baskets: 0, ringers: 0 }
 }
 
-// Both the renderer and simulation use the same release point.
-export function armSwing(id: number, power: number) {
+// Coarse possession point on the host. Toss chooses the actual launch point.
+function armSwing(id: number, power: number) {
   const [pose, lift] = summerKit.swing[playPieces[id].site]
   return pose + power * lift
 }

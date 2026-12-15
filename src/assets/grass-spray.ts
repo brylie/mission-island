@@ -1,4 +1,5 @@
 import { groundLayer as g } from './geometry/ground-layer.ts'
+import type { Point } from '../world.ts'
 import type { Plant } from './floor-community.ts'
 
 const tau = Math.PI + Math.PI
@@ -8,6 +9,11 @@ const stride = 2
 const blades = [-1, 1]
 const bendRows = [0, g.tuftShape.mid, g.tuftShape.edge]
 const shade = 0.72
+
+// Keep pitch in the direction vector. Looking straight down needs no lead.
+export function grassFocus(eye: Point, forward?: Point) {
+  return forward ? { x: eye.x + forward.x * g.ahead, z: eye.z + forward.z * g.ahead } : eye
+}
 
 // One fan serves the entire island. Angle, rake, height, bank slope and tint change at
 // each root. The root and blade tips carry different wind and contact weights.

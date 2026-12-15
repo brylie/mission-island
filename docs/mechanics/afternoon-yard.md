@@ -1,5 +1,7 @@
 # The afternoon yard
 
+**Mechanic · Playable · 15 December 2026**
+
 A throw belongs to the two people who made it work. Try inventing a rule together. Can you get the ball through the net after one bounce pass, or land a shoe on the right side of the peg? Your partner might find another way.
 
 Nothing costs a coin. You can come and go during a job. Only the people nearby hear the result.
@@ -21,6 +23,7 @@ You can also press **E** to catch something close enough to reach. Try to be in 
 
 These are house rules for Juniper. The [site and equipment data](../../src/assets/geometry/recreation.ts) use metres and seconds. The island host owns each piece, [accepts a throw](../../server/recreation.ts) with the same clock as [cargo](throwing.md) and broadcasts motion to both seats. A friend nearby can see and hear a miss. Visitors further away can keep doing their own thing. A player leaving, sitting in a vehicle or swimming gives the equipment back. A reconnect sees the current play if the court is still active. Loading a saved island starts with equipment in place. The pieces never enter the saved inventory.
 
+- **Hands.** Both cameras attach the ball to a socket on the moving player. A carrying palm supports it at the hip. The other hand joins as you lift. A tap pushes forward, a basketball shot reaches high and a volleyball lob follows through with one hand. The host still decides possession, launch and scoring. [Arm and ball tests](../../test/crew-reach.test.mjs) compare palm distance with the radius for different builds.
 - **Aim.** A narrow angle near the target and a broad centre of the power bar help a first shot. The [solver](../../src/simulation/playground.ts) adjusts the launch. All outcomes still require contact or actual passage. The ball must cross the plane of the hoop from above, moving downward inside the rim. It counts only once per throw. The 30.2 cm game ball and 62.4 cm ring centreline preserve a 16.1 cm radial allowance before the rim tube. The sizes favour visibility and are specific to Juniper.
 - **Physical limits.** The ball meets the face of the board, the ring and the support. The hanging net is visual. The volleyball net has a rectangular contact area. Bocce uses circular plan contacts with a height check. Throws compress the last part of the arm swing into one launch pose. Shoes settle flat with their open ends pointing up the lane. A ringer needs the peg in the opening at rest. The free play simulation uses the local ground and yard boundaries. It does not simulate collisions with the whole vehicle fleet, players' bodies or distant buildings.
 - **Feedback.** A contact carries a material, strength and sequence number. Each listener uses their own camera. A new connection skips sounds from before it arrived. A moving bowl adds small irregular friction sounds over the dry lane. They cease when the piece sleeps. Contact sequences identify the latest impact per piece, so very rapid rattles may merge before the next snapshot.

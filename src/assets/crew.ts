@@ -7,6 +7,7 @@ import { rigCrewKnee } from './crew-knee'
 import { borrowMask, type SwimMode } from './crew-dive'
 import { createCrewClothes } from './crew-clothes'
 import { createCrewHead } from './crew-head'
+import { ballSocketName } from './crew-play'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import { appearancePartKeys, defaultAppearance, everydayColors, hairColors, isEveryday, shirtColor, skinTones, uniformPalette, uniforms, wearsSwimsuit } from '../crew-appearance'
@@ -69,7 +70,7 @@ function crewBrowColor(hairColor: CrewAppearance['hairColor']) {
 export const crewNodeName = (id: number) => `Crew ${id + 1}`
 
 export function createCrew(meshes: MeshFactory, id: number) {
-  const { root, pelvis, body } = crewCore(meshes, id)
+  const { root, socket, pelvis, body } = crewCore(meshes, id)
   const kit = createCrewClothes(meshes, body, pelvis)
   const tailor = createTailor(meshes, body, kit)
   const knees = kit.legs.map(rigCrewKnee)
@@ -232,7 +233,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     for (const arm of kit.swimArms) arm.fitPose()
   }
   setAppearance()
-  return { root, pelvis, body, beat, head, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitSwimwear, knees: knees.map((knee) => knee.bend), look }
+  return { root, socket, pelvis, body, beat, head, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitSwimwear, knees: knees.map((knee) => knee.bend), look }
 }
 
 // The default look follows a returning profile's original palette, even after
@@ -252,5 +253,7 @@ function crewCore(meshes: MeshFactory, id: number) {
   body.parent = pelvis
   body.position.y = rise
   body.setPivotPoint(new Vector3(0, patternHip, 0))
-  return { root, pelvis, body }
+  const socket = new TransformNode(ballSocketName(id), meshes.scene)
+  socket.parent = root
+  return { root, socket, pelvis, body }
 }

@@ -5,7 +5,7 @@ import { sitePropGeometry } from '../src/assets/geometry/site-props.ts'
 import { meadowPatch, grazePatch } from '../src/assets/hollow-meadow.ts'
 import { blades, juniperFern, sampleUnderstoryBlade } from '../src/assets/understory.ts'
 import { seededRandom } from '../src/seeded-random.ts'
-import { grassSpray, instance } from '../src/assets/grass-spray.ts'
+import { grassFocus, grassSpray, instance } from '../src/assets/grass-spray.ts'
 import { herbs } from '../src/assets/ground-herbs.ts'
 import { groundLayer as g } from '../src/assets/geometry/ground-layer.ts'
 import { canGrow, plantRows, groundCommunity } from '../src/assets/floor-community.ts'
@@ -166,5 +166,16 @@ test('tufts leave both rounded shoulders clear where Ferry Green meets High Stre
         if (roadFormation(point) <= 0.16) assert.equal(canGrow(point), false, JSON.stringify(point))
       }
     }
+  }
+})
+
+test('turning the trailing camera keeps the grass ahead and the walker in the low tier', () => {
+  const feet = { x: -71, z: 92 }
+  for (const [x, z] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+    const eye = { x: feet.x - x * 5.62, z: feet.z - z * 5.62 }
+    const focus = grassFocus(eye, { x: x * 0.95, z: z * 0.95 })
+    const ahead = (focus.x - feet.x) * x + (focus.z - feet.z) * z
+    assert.ok(ahead > 0 && ahead < g.low / 2)
+    assert.deepEqual(grassFocus(eye, { x: 0, z: 0 }), eye)
   }
 })

@@ -1,6 +1,6 @@
 # Living habitats
 
-**Design · Active in the game and Workbench · 14 December 2026**
+**Design · Active in the game and Workbench · 15 December 2026**
 
 The island's wildlife should feel like a natural system that players explore, not a set of animals standing at marked spots. This page says how the game models that system, what the first slice builds, and what is still to decide. Try it in the [living habitat sandbox](../workbench.md#run-a-living-habitat).
 
@@ -127,3 +127,9 @@ At the ford, each frog uses a much smaller pocket. The animal kit stops at the w
 - Animals that leave go to "the wider island", which does not exist yet as a model. Newcomers arrive whenever the patch has room and food, as if the land beyond were always full.
 - Food is two numbers per cell, "seeds" and "nectar", not plants. The fritillary's real need, violets in sparse vegetation with leaf litter (*source: bc-pearl-bordered-fritillary*), is stood in for by how well bracken and edge suit it.
 - Animals choose among whole cells and walk straight to them. They do not follow runways, avoid roads or path around trees.
+
+### Walking through tall pasture
+
+Grass streaming and the outer fade share a centre 7.5 metres along the camera's forward vector, projected onto the horizontal plane. With the usual trailing camera that puts the centre just ahead of the walker. Turning around someone keeps the plants at their feet in range. Looking straight down centres the patch under the lens. Close clipping still uses the eye itself.
+
+The [ground layer](../../src/assets/ground-layer.ts) budgets 1.65 ms per frame for planting, yielding between pairs of rows. A single batch or mesh upload can take longer. A tile stays resident when its last grass roots pass beyond the fade, but its grass draw sleeps. On return it picks up the latest grazed heights. Within a visible tile, distant tufts skip wind and contact calculations. Leaf litter and blossoms keep their own geometry.
