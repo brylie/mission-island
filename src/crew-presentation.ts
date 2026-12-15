@@ -216,7 +216,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const { rod, gripIndex } = showGear(character, player, road, boating, seatIndex)
       const wasVisible = node.isEnabled()
       character.setAppearance(player.appearance, { base: player.appearanceBase, swimming: player.swimming })
-      character.blink(time)
+      character.blink(time, road ? 0 : state.weather.rain)
       if (posePilot(state, player, character, factor)) continue
       if (road) {
         onRoad(state, player, character)

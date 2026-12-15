@@ -12,6 +12,7 @@ import type { MeshFactory } from '../island-meshes'
 import { appearancePartKeys, defaultAppearance, everydayColors, hairColors, isEveryday, shirtColor, skinTones, uniformPalette, uniforms, wearsSwimsuit } from '../crew-appearance'
 import type { CrewAppearance } from '../crew-appearance'
 import { portraitPaint } from './portrait-paint'
+import { fittingsFor } from './salon'
 import { expression } from './crew-expression'
 
 export { createFarmTools, createSkiffGear, paddleBladeOffset, skiffCrewSeats, wateringRoseOffset } from './crew-equipment'
@@ -38,8 +39,6 @@ const lipBlueScale = 0.56
 const hemLight = 1.16
 const collarShade = 0.795
 const browShade = 0.78
-const smallNoseScale = 0.76
-const noseHeightRatio = 0.83
 
 function legPalette(appearance: CrewAppearance) {
   const job = appearance.uniform === 'courier' || appearance.uniform === 'rescue' || appearance.uniform === 'angler' ? workwear[appearance.uniform] : undefined
@@ -77,6 +76,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
   const kit = createCrewClothes(meshes, body, pelvis)
   const knees = kit.legs.map(rigCrewKnee)
   const head = createCrewHead(meshes, body, kit.skin)
+  const salonFit = fittingsFor(meshes, head, body)
   const shop = createShopAttachments(meshes, { root: body, head: head.pivot, arms: kit.arms, hands: kit.hands, sleeves: [], legs: kit.legs, knees: knees.map((knee) => knee.skeleton) })
   const { paint } = meshes
   let masked = false, inWater = false
@@ -85,6 +85,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
   let lastBase = id, lastDye: string | undefined
 
   function fitHat() {
+    salonFit.hide(masked)
     const visible = showCap && hatEquipped && !masked
     const stockHat = shop.setHatVisible(visible)
     head.cap.setEnabled(visible && !stockHat)
@@ -198,18 +199,21 @@ export function createCrew(meshes: MeshFactory, id: number) {
     const palette = (hat === 'blue' || hat === 'amber') ? everydayColors[hat] : uniformPalette(appearance.uniform, base)
     head.cap.material = paint(dye ?? palette.color)
     head.brim.material = paint(dyeTrim ?? palette.trim)
+    salonFit.fit(appearance)
     hatEquipped = hat !== 'none'
     fitHat()
     const brow = paint(crewBrowColor(appearance.hairColor))
     for (const mesh of head.brows) mesh.material = brow
-    const noseSize = appearance.nose === 'small' ? smallNoseScale : 1
-    head.nose.scaling.set(noseSize, noseSize * noseHeightRatio, noseSize)
     const wideSmile = appearance.mouth === 'wide'
     head.smile.setEnabled(!wideSmile)
     head.grin.setEnabled(wideSmile)
     fitSwimwear()
   }
-  const { beat, look, blink } = expression(head, body, id, () => worn)
+  const { beat, look, blink: express } = expression(head, body, id, () => worn)
+  function blink(time: number, rain = 0) {
+    express(time)
+    salonFit.air(time, Math.min(1, Math.abs(kit.legs[0].rotation.x - kit.legs[1].rotation.x)), inWater ? 1 : rain)
+  }
   const wearMask = borrowMask(meshes, head.pivot, kit.legs, knees)
   function fitSwimwear(listening = false, mode?: SwimMode) {
     if (masked !== Boolean(mode)) {

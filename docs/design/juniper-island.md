@@ -4,6 +4,22 @@
 
 What happens if I step into the shoal? Can you see where the fish went? A short walk from a familiar street should give one player a question and the other a way to answer it. A useful answer changes something back home. Keep discoveries shared, cottage choices personal and the ferry optional.
 
+## Door and room reserves
+
+The [surveyed shells](../../src/worlds/starter/layout/places.ts) stay put. Keep the existing exterior interaction available even after a room opens. The [wardrobe](../player-guide.md) works on either cottage porch today for its own player, with a second route through Options. The yard and the music room at the mill are shared spaces today. Windows, Inky’s recess, tea service and market stalls give depth at the threshold. They do not promise fully walkable rooms.
+
+| Frontage and present footprint in metres | Access to protect | Future room behind the threshold |
+| --- | --- | --- |
+| Amber and Blue, each 4.5 × 3.9 | Door centres at (−52, −6.6) and (−45, −6.6). Keep the centre strip clear between each chest and mirror. Reserve paired exits at centre X ±0.48 and Z −7.15. | 7 × 6 per home, two independent occupants, mirror and lighting on the side wall, two bays for free furniture, one clear route through the middle to the yard. Reuse the garden’s move, turn, store and occupancy rules. |
+| Market 6 × 5 and clinic 5 × 5 | Market faces north (+Z), centre X 39, edge Z 5.1. Preserve the counter and approach from the green. Keep the clinic side entrance off the service hatch. | 8 × 6 shared showroom with dress mirror and Kit’s furniture to try. Reserve a separate quiet consulting room for the clinic. |
+| Hall and post 6 × 5, school and tea each 4 × 4 | South-facing doors. Keep the atlas opening, schoolyard and terrace free. | Reading tables, classroom, sitting room, each with a separate arrival bay. |
+| Bram 8 × 5, Mara and Ines 6 × 5, Wren 4.5 × 3.9 and all loop homes | Follow each lot’s actual heading and stoop. Keep the shared walk continuous. | Link a room by stable household ID. Reserve room for two visitors at a table. |
+| Farm and outbuildings, mill, loft, old cabins and shelters, harbour, terminal, highland and future buildings | Keep the current floor for walk-in spaces. Use the existing landing or a side door outside cargo, vehicle, ladder and wildlife routes for additions. | Retain working sheds, loft and open shelters in the landscape. Extend enclosed rooms behind an explicit doorway where headroom, camera or slope prevents walking in. |
+
+Future doorway contract for every lot, including small remote buildings: use local forward (−Z at heading zero) from the surveyed door, rotate with the building, offset outward by the 0.55 m approach and reserve a 2 × 1.5 m common landing, including two distinct standing points. Check the actual side door where present. Keep the first 2 × 2 m inside free and a continuous 1.2 m path past furniture. Validate grade, camera, collision and both exits before enabling any link. An occupied door needs a second clear standing point, never a forced move of the other player. Keep one shared outdoor clock, allow partners to enter separately and restore at a clear exterior landing if a room is unavailable. These are design reserves. No new interior transition, exterior resize or save coordinate change is active.
+
+**Next, after the family character build.** Walk-in cottage decorating and shop interiors, tandem soaring and additional transport stories, general mission authoring, shared editing and wider interface work remain future work.
+
 ## Two promises to a crew
 
 **Depth of Play** is the immediate priority. What happened today that we’ll be telling each other about tomorrow? Who noticed something that changed the other person’s plan? A child can lead on a hunch. A parent can do the fiddly bit or the reverse. Either can leave, come back and find the other’s contribution still there. Give the pair reasons to stay within earshot and a way to make progress alone.

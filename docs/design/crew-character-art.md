@@ -93,3 +93,9 @@ The upright body is stylised. Heel and toe placement approximate the support pla
 4. At normal play distance, compare the existing crew and the first fitting. Ask each player which feels more at home by the ferry and which details helped them decide. Choose the head size and shoulder shape together before fitting shop clothing or career uniforms.
 
 Use the same base and attachment points for everyday clothes, work uniforms and swim gear. The shirt, hair and skin tone in the sheet are one possible combination. A player should still look like themselves when a raincoat or rescue vest covers most of their outfit.
+
+## The fittings belong to the person
+
+Glasses, ears, facial hair, nose and gathered locks share the moving head fitting. Braid and tail roots stay on the skull while the ends respond to movement. Ear scale stays centred near the attachment. Shoulder and face widths are visual choices. Speed, floor, collision, camera and the host’s interaction distances stay fixed. A dive mask temporarily hides the frames. A uniform can replace the clothes while leaving the person identifiable.
+
+The same rig serves the two crew slots, the residents, the mirror and the Workbench. Keep old looks readable by leaving missing fields at their original defaults. Check new combinations in profile and from behind with both a cap and bare head, then looking at a partner through the mask and after surfacing.

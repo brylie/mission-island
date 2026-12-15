@@ -51,11 +51,14 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
   const nose = coastalProfile(meshes, head, 'Nose', base, noseShape.sections, noseShape.sides)
   nose.position.set(...noseShape.position)
   skin.push(nose)
-  const eyes: { pivot: TransformNode, fill: TransformNode, pupil: TransformNode }[] = [], brows: Mesh[] = []
+  const ears: Mesh[] = []
+  const eyes: { pivot: TransformNode, fill: TransformNode, pupil: TransformNode, iris: Mesh }[] = [], brows: Mesh[] = []
   const { position, heading, gazeOffsetX, white, iris, pupil, glint, upperLid } = eyeShape
   const { brow, mouth } = features
   for (const side of [-1, 1]) {
-    skin.push(createCrewEar(meshes, head, side, base))
+    const ear = createCrewEar(meshes, head, side, base)
+    skin.push(ear)
+    ears.push(ear)
     const eye = new TransformNode('Blink at lash line', meshes.scene)
     eye.parent = head
     eye.position.set(side * position.x, position.y, position.z)
@@ -64,9 +67,10 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
     fill.parent = eye
     const gaze = new TransformNode('Moving iris', meshes.scene)
     gaze.parent = fill
-    eyes.push({ pivot: eye, fill, pupil: gaze })
+
     meshes.sphere(...white.center, ...white.size, white.color, fill, false, white.segments).material = portraitPaint(meshes, white.color)
-    meshes.sphere(side * gazeOffsetX, iris.y, iris.z, ...iris.size, iris.color, gaze, false, iris.segments)
+    const color = meshes.sphere(side * gazeOffsetX, iris.y, iris.z, ...iris.size, iris.color, gaze, false, iris.segments)
+    eyes.push({ pivot: eye, fill, pupil: gaze, iris: color })
     meshes.sphere(side * gazeOffsetX, pupil.y, pupil.z, ...pupil.size, pupil.color, gaze, false, pupil.segments)
     meshes.sphere(...glint.center, ...glint.size, glint.color, gaze, false, glint.segments).material = portraitPaint(meshes, glint.color)
     sweptDetail(meshes, eye, 'Upper lid', upperLid.color, upperLid.path, upperLid.normal)
@@ -105,5 +109,5 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
   // At face scale the island shadow map aliases lashes and the smile onto the cheeks.
   // Keep direct shape lighting and cast the head's silhouette onto the scene.
   for (const part of head.getChildMeshes()) part.receiveShadows = false
-  return { pivot: head, lip, nose, eyes, brows, smile, grin, hair, cap, brim }
+  return { pivot: head, lip, nose, ears, eyes, brows, smile, grin, hair, cap, brim }
 }

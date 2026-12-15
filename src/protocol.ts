@@ -227,6 +227,8 @@ export type WildfireNotice =
 
 export type ClothingPurchaseResult = 'bought' | 'already-owned' | 'insufficient-funds' | 'away'
 
+// Includes the appearance command envelope and every allowed fitting. Never send the file itself.
+export const maxSocketPayloadBytes = 512
 export type ClientMessage =
   | { type: 'sailbloom', move: import('./sailbloom').PetalMove }
   | { type: 'arrange', decision: import('./yard').Decision }

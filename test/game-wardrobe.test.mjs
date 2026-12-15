@@ -3,8 +3,11 @@ import { test } from 'node:test'
 import { readdirSync } from 'node:fs'
 import { URL } from 'node:url'
 import { actionHint } from '../src/actions.ts'
+import { Buffer } from 'node:buffer'
+import { maxSocketPayloadBytes } from '../src/protocol.ts'
+import { frameFile, readFrameFile, opticalDefaults } from '../src/frames.ts'
 import { clothingCatalog } from '../src/clothing-catalog.ts'
-import { anglerCost } from '../src/crew-appearance.ts'
+import { appearanceParts, skinTones, uniforms, anglerCost } from '../src/crew-appearance.ts'
 import { clothingCounter } from '../src/farm.ts'
 import { lockerSolids } from '../src/oilskin-locker.ts'
 import { prepareJuniperSave } from '../server/juniper-save.ts'
@@ -31,7 +34,7 @@ test('players find their own wardrobe, see applied pieces, and recover them afte
     client.request('interact')
     assert.equal(client.messages.at(-1).type, 'open-wardrobe')
   }
-  const first = { uniform: 'default', skin: 'warm', shirt: 'blue', hat: 'none', hair: 'coils', hairColor: 'black' }
+  const first = { ...readFrameFile(frameFile({ ...opticalDefaults, glasses: 'wing', lens: 'teal' })), face: 'long', build: 'broad', iris: 'sea', whiskers: 'beard', ears: 'large', uniform: 'default', skin: 'warm', shirt: 'blue', hat: 'none', hair: 'coils', hairColor: 'black' }
   const second = { uniform: 'default', skin: 'deep', hair: 'bun', hat: 'amber', trousers: 'sand-shorts', shoes: 'brown', eyes: 'narrow' }
   a.request('appearance', { appearance: { ...first, shoes: 'constructor', trousers: 42 } })
   b.request('appearance', { appearance: second })
@@ -306,4 +309,21 @@ test('a load on the former market cases moves as a stack before physics and stay
     assert.ok(Math.hypot(item.x - bottom.x, item.z - bottom.z) < 0.15)
     assert.ok(item.y < 2.1)
   }
+})
+
+test('optician files round trip by value and reject incomplete or unknown fittings before use', () => {
+  const design = { ...opticalDefaults, glasses: 'mono', enamel: 'gold', bridge: 'low' }
+  const file = frameFile({ ...design, uniform: 'rescue' })
+  assert.deepEqual(readFrameFile(JSON.parse(JSON.stringify(file))), design)
+  for (const invalid of [null, {}, { ...file, version: 2 }, { ...file, design: { ...design, enamel: 'constructor' } }, { ...file, design: { ...design, extra: true } }, { ...file, design: { ...design, glasses: 'none' } }]) {
+    assert.equal(readFrameFile(invalid), undefined)
+  }
+})
+
+test('the most verbose dressed appearance fits the real socket limit', () => {
+  const longest = (options) => Object.keys(options).sort((a, b) => b.length - a.length)[0]
+  const appearance = { uniform: longest(uniforms), skin: longest(skinTones) }
+  for (const [part, { choices }] of Object.entries(appearanceParts)) appearance[part] = longest(choices)
+  const size = Buffer.byteLength(JSON.stringify({ type: 'appearance', appearance }))
+  assert.ok(size <= maxSocketPayloadBytes, String(size))
 })

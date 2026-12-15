@@ -1,3 +1,4 @@
+import { maxSocketPayloadBytes } from '../src/protocol.ts'
 import { hostPace } from './island-clock.ts'
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -29,7 +30,6 @@ const httpContentTooLarge = 413
 
 const maxFreightChoiceLength = 40
 const maxFreightBodyLength = 4096
-const maxSocketPayloadBytes = 256
 const saveIntervalMs = 2000
 const heartbeatIntervalMs = 10_000
 export const defaultIslandPort = 5173

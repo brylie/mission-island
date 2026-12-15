@@ -159,3 +159,7 @@ MISSION_ISLAND_SAVE=weekend npm run dev
 ```
 
 Run one host per save. Use `MISSION_ISLAND_SAVE=off` for a temporary playtest. Open tabs keep the last rendered scene during reconnect and a styled loading screen shows the current phase when the page reloads. Skiff seats are reserved for two minutes during a reconnect and move with the skiff. Use **WASD** to swim if you land in deep water, or choose **Options → Respawn at home**. Respawning brings your inventory and safely releases loose cargo.
+
+### Make a pair of looks together
+
+Open **Options → Open wardrobe** or press **E** by your own cottage wardrobe. Try a starting look, then mix your own. Face, hair, build and glasses are free. Use **Face** below the mirror for details, **Back** for your travelling silhouette and **Walk** for movement. Drag to turn. **Undo all** returns to the outfit you came in with. **Save favourite** keeps one extra draft on this browser for this crew slot. **Apply** changes only your own character. Cancel leaves the outfit you wore in. Try [designing glasses](workbench.md#make-a-wearable-pair-of-glasses) together. Ask your partner to turn around and check that they recognize you from the road.

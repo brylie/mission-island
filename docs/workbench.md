@@ -374,3 +374,9 @@ In **Crew character** compare **Tread water**, **Swim**, **Mask** and **Dive wit
 In **Landscape** choose **Driftwood · the wind fish** (`wind-fish`). Move **Wind fish · blue loop (%)** and **Wind fish · gold float (%)** independently. Look for opposite tilts and the pale turn of the winding on each drum. With both at 100, orbit above the waterline. Try **Raise from time zero with both drums full**, rewind and play. **Listen here** follows this camera. Change the sun and rain together to test how easily you can pick out the float from a distance.
 
 Select **Set the school sail on the harbour skiff** and visit the boat at the dock. Check the fleck of paint above the hem. In **Crew character** compare **Pull the blue loop** with **Dive with fins**. The study shows the pose. Try the hand on the line, two different camera positions, the working sail and Tove's response in [the running game](mechanics/swimming.md#two-ends-of-a-story).
+
+### Make a wearable pair of glasses
+
+Open **Crew character** in Workbench (#crew). Pick a frame shape, finish, lens, rim, width and bridge fit. Zoom in, walk or turn the figure and try a different face. **Save glasses** writes a small JSON design to your own device. **Open design** reopens it for editing. In the game choose **Open wardrobe → Glasses → Open design** and then **Apply**. The second player sees the fitted result without installing the file. They can open the same design to wear it too.
+
+The version 1 `mission-island/frames` recipe contains six named settings in the head attachment space. [The reader](../src/frames.ts) accepts up to 4096 bytes and reconstructs just those names from the shared catalogue. The file carries no external model, script, account, personal appearance, ownership or world state. The original source geometry remains part of this project under its existing terms. No publication or changes to a save happen during editing.

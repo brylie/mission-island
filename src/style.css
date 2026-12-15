@@ -773,3 +773,21 @@ body.dev-capture .debug-overlay-panel {
   inset: 0 100% 0 -1.2rem;
   background: conic-gradient(from 90deg, #f3ddb0 25%, transparent 0 50%, #f3ddb0 0 75%, transparent 0) 0 0 / 1.2rem 1.2rem;
 }
+
+/* The fitting room keeps a live mirror next to one short group of choices. */
+.wardrobe-dialog :is(.tailor-tabs,.look-row,.wardrobe-views,#wear-design) { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+.wardrobe-dialog :is(.tailor-tabs,.look-row,.wardrobe-views,#wear-design) button { margin:0; padding:7px 10px; font-size:14px; }
+.wardrobe-dialog .tailor-tabs button[aria-pressed=false],.wardrobe-dialog .look-row button { color:#28463f; background:#ebe1c9; }
+.wardrobe-dialog .tailor-tabs { margin-bottom:10px; }
+.wardrobe-dialog .look-row { margin-top:10px; }
+.wardrobe-dialog .look-row label { margin:0 auto 0 0; gap:6px; }
+.wardrobe-dialog .look-row select { padding:5px; font:inherit; }
+#wear-design { margin-top:8px; }
+#wear-design a { color:#215849; font-size:14px; }
+#file-result { margin:0; font-size:13px; }
+.wardrobe-dialog [hidden] { display:none !important; }
+@media (max-width:640px) {
+  .wardrobe-dialog .wardrobe-layout { grid-template-columns:1fr; gap:8px; }
+  .wardrobe-dialog .wardrobe-stage canvas {height:clamp(150px,27vh,225px)}
+  .wardrobe-dialog .wardrobe-controls label { margin:4px 0; }
+}

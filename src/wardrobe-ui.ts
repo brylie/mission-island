@@ -19,6 +19,14 @@ import { createWardrobePreview } from './wardrobe-preview'
 import { farmingQualified } from './farm-orders'
 import { pieceSlots } from './wardrobe-stock'
 
+import { fittings, openFrames } from './frames'
+
+const looks: Record<string, CrewAppearance> = {
+  Sunbeam: { uniform: 'amber', skin: 'cocoa', face: 'round', hair: 'puff', hairColor: 'black', mouth: 'wide', hat: 'none', glasses: 'wing', enamel: 'rose', iris: 'amber', trousers: 'sand-shorts', shoes: 'brown' },
+  Poet: { uniform: 'blue', skin: 'ivory', build: 'lean', hair: 'plaits', hairColor: 'copper', iris: 'moss', ears: 'large', nose: 'small', glasses: 'round', enamel: 'jade', hat: 'none', trousers: 'sand' },
+  Skipper: { uniform: 'blue', skin: 'sienna', build: 'broad', face: 'long', nose: 'broad', whiskers: 'beard', hairColor: 'frost', hair: 'coils', hat: 'amber', glasses: 'mono', enamel: 'gold', trousers: 'slate' },
+  Plum: { uniform: 'amber', skin: 'olive', face: 'oval', hair: 'tail', hairColor: 'plum', iris: 'sea', glasses: 'square', gauge: 'chunky', enamel: 'pearl', lens: 'smoke', hat: 'none', shirt: 'blue', trousers: 'slate-shorts' },
+}
 const swatchPreviewSize = 88
 
 function control<T extends HTMLElement>(dialog: HTMLDialogElement, selector: string) {
@@ -27,6 +35,86 @@ function control<T extends HTMLElement>(dialog: HTMLDialogElement, selector: str
 
 function optionList(choices: Readonly<Record<string, string>>) {
   return Object.entries(choices).map(([value, label]) => new Option(label, value))
+}
+
+function bindMirror(dialog: HTMLDialogElement, form: HTMLFormElement, mirror: () => ReturnType<typeof createWardrobePreview> | undefined, current: () => CrewAppearance, refreshDraft: () => void) {
+  const tabs = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-section]'))
+  const status = control(dialog, '#file-result')
+  const walk = control<HTMLButtonElement>(dialog, '[data-walk]')
+  const picker = control<HTMLSelectElement>(dialog, '#style-picker')
+  const favourite = control<HTMLButtonElement>(dialog, '#load-look')
+  const pin = control<HTMLButtonElement>(dialog, '#pin-look')
+  const upload = control<HTMLInputElement>(dialog, '#read-design')
+  let saved = defaultAppearance
+  let storageKey = ''
+  function section(id: string) {
+    for (const tab of tabs) {
+      const on = tab.dataset.section === id
+      tab.setAttribute('aria-pressed', String(on))
+      control(dialog, '#' + tab.dataset.section).hidden = !on
+    }
+    const close = id !== 'everyday-pieces'
+    control(dialog, '#uniform-line').hidden = close
+    mirror()?.view(false, close)
+  }
+  for (const tab of tabs)tab.onclick = () => section(tab.dataset.section!)
+  function tryOn(a: CrewAppearance) {
+    for (const field of form.querySelectorAll<HTMLSelectElement>('select[name]')) {
+      field.value = a[field.name as keyof CrewAppearance] ?? 'default'
+    }
+    refreshDraft()
+  }
+  picker.onchange = () => {
+    if (looks[picker.value])tryOn(looks[picker.value])
+    picker.value = ''
+  }
+  pin.onclick = () => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(current()))
+      favourite.disabled = false
+      pin.textContent = '★ Saved here'
+    }
+    catch { pin.textContent = 'Storage unavailable' }
+  }
+  favourite.onclick = () => {
+    try {
+      tryOn(readAppearance(JSON.parse(localStorage.getItem(storageKey) ?? 'null')))
+    }
+    catch { favourite.disabled = true }
+  }
+  control(dialog, '#reset-look').onclick = () => tryOn(saved)
+  control(dialog, '#wear-frames').onclick = () => upload.click()
+  upload.onchange = async () => {
+    const file = upload.files?.[0]
+    upload.value = ''
+    if (!file) return
+    const key = storageKey
+    const frames = await openFrames(file)
+    if (!dialog.open || key !== storageKey) return
+    if (frames)tryOn({ ...current(), ...frames })
+    status.textContent = frames ? 'Try them on. Apply to wear.' : 'Choose a glasses design from the Workbench.'
+  }
+  walk.onclick = () => {
+    const on = walk.getAttribute('aria-pressed') !== 'true'
+    walk.setAttribute('aria-pressed', String(on))
+    walk.textContent = on ? 'Stand' : 'Walk'
+    mirror()?.walk(on)
+  }
+  control(dialog, '[data-view=close]').onclick = () => mirror()?.view(false, true)
+  function open(player: Player) {
+    saved = player.appearance ?? defaultAppearance
+    storageKey = 'juniper:favourite:' + player.id
+    try {
+      favourite.disabled = !localStorage.getItem(storageKey)
+    }
+    catch { favourite.disabled = true }
+    status.textContent = ''
+    walk.textContent = 'Walk'
+    walk.setAttribute('aria-pressed', 'false')
+    section('everyday-pieces')
+    tryOn(saved)
+  }
+  return { pin, open }
 }
 
 export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: CrewAppearance) => void) {
@@ -48,6 +136,7 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
   uniform.append(...optionList(Object.fromEntries(Object.entries(uniforms).map(([id, outfit]) => [id, outfit.name]))))
   skin.append(...optionList(Object.fromEntries(Object.entries(skinTones).map(([id, tone]) => [id, tone.name]))))
 
+  const fitting = bindMirror(dialog, form, () => preview, () => draft, refreshDraft)
   for (const key of appearancePartKeys) {
     const { label, choices } = appearanceParts[key]
     const row = document.createElement('label')
@@ -57,8 +146,10 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
     select.name = key
     select.append(...optionList({ default: 'Crew default', ...choices }))
     row.append(caption, select)
-    control(dialog, key === 'shirt' || key === 'hat' || key === 'trousers' || key === 'shoes' ? '#everyday-pieces' : '#personal-parts').append(row)
+    const group = Object.hasOwn(fittings, key) ? '#lens-parts' : ['hair', 'hairColor', 'whiskers'].includes(key) ? '#hair-parts' : pieceSlots.some((slot) => slot === key) ? '#everyday-pieces' : '#personal-parts'
+    control(dialog, group).append(row)
   }
+  control(dialog, '#lens-parts').append(control(dialog, '#wear-design'))
   const pieceSelects = pieceSlots.map((slot) => ({ slot, field: control<HTMLSelectElement>(dialog, `[name=${slot}]`) }))
   const trousers = control<HTMLSelectElement>(dialog, '[name=trousers]')
 
@@ -92,6 +183,7 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
   function refreshDraft() {
     // Disabled everyday selects still hold the pieces to restore after wearing a work outfit.
     draft = readAppearance(Object.fromEntries(Array.from(form.querySelectorAll('select'), (select) => [select.name, select.value])))
+    fitting.pin.textContent = '★ Save favourite'
     everyday.disabled = !isEveryday(draft.uniform)
     trousers.disabled = wearsSwimsuit(draft)
     refreshAccess()
@@ -110,11 +202,7 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
 
   function open(state: Snapshot, player: Player) {
     update(state, player)
-    const saved = player.appearance ?? defaultAppearance
-    for (const select of form.querySelectorAll<HTMLSelectElement>('select')) {
-      select.value = saved[select.name as keyof CrewAppearance] ?? 'default'
-    }
-    refreshDraft()
+    fitting.open(player)
     previewStatus.hidden = true
     front.disabled = back.disabled = false
     dialog.showModal()

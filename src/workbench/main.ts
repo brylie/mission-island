@@ -5,6 +5,8 @@ import { createVariationLibrary } from './variations'
 import { readSubjectLink, subjectLink } from './subject-link'
 import { starterFeatures } from '../worlds/starter/sites'
 import { editedFeature, readSiteDrafts, saveSiteDraft } from './site-drafts'
+import { bindFurnishingList } from './furnishing-list'
+import { bindOptician } from './optician'
 import { exportDraftJson } from './file-download'
 import { seaLens } from '../assets/recipes/workbench-landscape-views'
 import { landscapeFurnishingControls } from '../assets/recipes/workbench-place-studies'
@@ -251,6 +253,7 @@ function loadAsset(camera?: CameraState) {
   if (furnishing) element<HTMLAnchorElement>('return-to-landscape').href = '#landscape?site=' + furnishing.site
   values = restoreOptions(asset.controls, previous)
   if (asset.id === 'fish-school' && typeof previous?.route === 'string') values.route = previous.route
+  element('optician').hidden = asset.id !== 'crew'
   element('return-to-biome').hidden = asset.id !== 'fish-school'
   if (asset.landscape && typeof previous?.clockStart === 'number' && Number.isFinite(previous.clockStart)) {
     values.clockStart = previous.clockStart
@@ -400,12 +403,7 @@ function openLandscapeView(id: string) {
   remember()
 }
 
-const furnishSelect = element<HTMLSelectElement>('edit-furnishing')
-furnishSelect.append(...starterFeatures.map((f) => new Option(f.name, f.site)))
-furnishSelect.addEventListener('change', () => {
-  if (furnishSelect.value) location.hash = 'site-' + furnishSelect.value + '?stage=island'
-  furnishSelect.value = ''
-})
+bindFurnishingList(element<HTMLSelectElement>('edit-furnishing'))
 element('save-furnishing').addEventListener('click', () => {
   const site = starterFeatures.find((f) => 'site-' + f.site === asset.id)
   if (site) element('furnishing-status').textContent = saveSiteDraft(site.site, values)
@@ -512,6 +510,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-angle]'
     remember()
   })
 }
+bindOptician(() => asset.id === 'crew' ? values : undefined, () => inspector.render(), remember)
 element('reset').addEventListener('click', () => {
   const oldSite = fieldSite()
   const clockStart = values.clockStart

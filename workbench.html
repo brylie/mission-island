@@ -163,6 +163,14 @@
           <input id="biome-file" type="file" accept=".json,application/json" hidden />
           <p id="biome-file-status" class="codex-note" role="status"></p>
         </section>
+        <section id="optician" hidden>
+          <h2>Make glasses</h2>
+          <p>Pick frames, fit and finish below. Drag to turn, scroll to zoom.</p>
+          <button type="button" id="save-frames">Save glasses</button>
+          <button type="button" id="import-frames">Open design</button>
+          <input type="file" id="file-frames" accept=".json" hidden>
+          <p role="status" id="lens-note"></p>
+        </section>
         <section id="asset-inspector" hidden>
           <div class="section-heading"><h2 id="settings-heading">Asset settings</h2><button type="button" id="reset" class="reset">Reset</button></div>
           <div id="asset-controls"></div>
