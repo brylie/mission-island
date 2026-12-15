@@ -127,7 +127,7 @@ Further work can add collision updates for edited scenery and a versioned catalo
 
 ## Compare Highwood tree species
 
-Open **Ecology → Plants → Highwood species** to review the procedural trees, shrubs and deadwood planned for the Highwood backcountry. Choose a **Species**, an **Age** (young, mature or old), an **Exposure** and a **Detail tier**. Exposed forms lean and stream toward +x, as though the wind blows from −x. **First seed** and **Seeds side by side** set the seeds the study shows.
+Open **Ecology → Plants → Highwood species** to review the procedural trees, shrubs and deadwood used in the Highwood backcountry. Choose a **Species**, an **Age** (young, mature or old), an **Exposure** and a **Detail tier**. Exposed forms lean and stream toward +x, as though the wind blows from −x. **First seed** and **Seeds side by side** set the seeds the study shows.
 
 **Compare** changes what stands in the row:
 
@@ -137,6 +137,12 @@ Open **Ecology → Plants → Highwood species** to review the procedural trees,
 - **Near beside far** pairs each seed's near model with its distant silhouette.
 - **Tier switch by camera distance** stands both tiers on one spot and shows whichever **Tier switch distance** calls for. Zoom out past the switch to judge the change.
 - **Every species** shows every species in one row.
+
+Use **Wind in the leaves** to adjust the wind strength on a single study. Run time to see the bent shoots flutter. Set strength to zero for a shape comparison. The unlit silhouette holds the resting shape. In the landscape the island wind sets direction and strength. See [how the plates work](craft/procedural-flora.md#from-branch-to-spray).
+
+**Leaf PNG** and **Bark PNG** save the two 1,024 pixel square texture sheets locally. **Selected tree JSON** describes the single species, age, exposure, seed and tier in the settings, even if a comparison shows several plants. It records the project, source licence, generator, metres, coordinate system, material roles and alpha cutoff. Press Enter to save a file and Tab to move to the next export. Copy the study link separately if you want to recall the camera and lighting.
+
+For a reproducible tree, keep the JSON beside the matching source revision and maps. Pass its `recipe` to `generateTreeGeometry` in `src/assets/trees/tree-geometry.ts` in that revision, for example in a Node script with TypeScript stripping. The result has bark and foliage arrays of positions, normals, UVs, colours and triangle indices. Use the top of the PNG for v=0. Leaf alpha cuts the openings. The fourth vertex channel is a **wind weight**. Treating it as opacity would make the trunk disappear at the ground. The two sheets cover living trees. Shrub stems and deadwood still use the standard bark recipe. Export is local. It omits reference photographs, saves and player information. This recipe requires the generator and does not embed a 3D model.
 
 **Look** switches between colour, a greyscale value check and flat black silhouettes against a pale sky. Use **Front** for silhouettes, and **Overcast** to check that the crowns still read without direct sun. The observations line lists the triangles in each tier against the budget, and the first template's trunk radius and height.
 

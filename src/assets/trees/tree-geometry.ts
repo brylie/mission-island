@@ -1,5 +1,5 @@
 import { clamp } from '../../math/noise.ts'
-import { leafFringe } from '../geometry/leaflet.ts'
+import { barkStudy } from '../geometry/stem-plate.ts'
 import { templateBudgets } from '../geometry/tree-species.ts'
 import { growLog, growSnag } from './grow-deadwood.ts'
 import { growFronds, growMound } from './grow-shrub.ts'
@@ -71,21 +71,18 @@ function reachOf(mesh: MeshData) {
 export function generateTreeGeometry(options: TreeTemplateOptions): TreeGeometry {
   const grown = grow(options)
   const bark = facet(grown.bark), foliage = facet(grown.foliage)
-  if (grown.budget === 'tree') {
-    // Unwrap each split facet on its strongest plane. This removes pinched UVs
-    // at a crown pole and gives scaled saplings a fine, non-striped texture.
-    const { positions, normals, uvs } = foliage
-    let at = 0
-    for (let i = 0; i < positions.length; i += vertexStride) {
-      const side = Math.abs(normals[i])
-      const up = Math.abs(normals[i + 1])
-      const back = Math.abs(normals[i + zComponent])
-      const useSide = side > up && side > back
-      const useTop = !useSide && up > back
-      uvs[at++] = positions[useSide ? i + zComponent : i] * leafFringe.crownRepeat
-      uvs[at++] = positions[useTop ? i + zComponent : i + 1] * leafFringe.crownRepeat
+  if (treeSpecies[options.species].habit === 'tree') {
+    // One wrap at every ring, irrespective of radius. The other axis runs
+    // along the wood in metres. Shift adjacent trees so knots rarely line up.
+    const { metre, pad } = barkStudy
+    const silver = options.species.startsWith('birch') || options.species === 'aspen'
+    const offset = (silver ? half : 0) + pad
+    const uvStride = 2
+    const seedPhase = Math.trunc(options.seed) * barkStudy.warp.phase % 1
+    for (let i = 0; i < bark.uvs.length; i += uvStride) {
+      bark.uvs[i] = offset + clamp(bark.uvs[i]) * (half - pad - pad)
+      bark.uvs[i + 1] = seedPhase + bark.uvs[i + 1] / metre
     }
-    for (let i = 0; i < bark.uvs.length; i++) bark.uvs[i] *= leafFringe.barkRepeat
   }
   const collision = grown.collision
   const height = collision.shape === 'upright' ? collision.height : collision.axisHeight + collision.radius

@@ -3,6 +3,7 @@ import { RegisterClass } from '@babylonjs/core/Misc/typeStore'
 import type { Material } from '@babylonjs/core/Materials/material'
 import type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer'
 import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture'
+import { materialVariant } from './material-variant'
 import { groundNoise } from './assets/effects/ground-noise'
 import { roadNetwork } from './assets/geometry/road-kinds'
 import { dirtRoadModel, roadSurfaceModel } from './assets/geometry/route-profiles'
@@ -94,9 +95,9 @@ class RoadMaterial extends MaterialPluginBase {
 // Registered, so a clone of the road material keeps its plugin.
 RegisterClass('BABYLON.RoadMaterial', RoadMaterial)
 
-// A road material: the gravel recipe's own material, cloned so footpaths sharing it are untouched.
+// A road material: the gravel recipe's own material, with its own shader so footpaths sharing it are untouched.
 export function createRoadMaterial(gravel: Material & { albedoTexture?: BaseTexture | null }) {
-  const material = gravel.clone('Road network') as Material & { albedoTexture?: BaseTexture | null }
+  const material = materialVariant(gravel, 'Road network') as Material & { albedoTexture?: BaseTexture | null }
   new RoadMaterial(material, material.albedoTexture ?? null)
   // The skirt is seen from either side.
   material.backFaceCulling = false

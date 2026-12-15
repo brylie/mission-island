@@ -1,9 +1,10 @@
+import { boughs, leafTiles } from '../geometry/boughs.ts'
 import { addSprays } from './leaf-fringe.ts'
 import { leafFringe } from '../geometry/leaflet.ts'
 import { shrubGrowth, type FrondForm, type MoundForm } from '../geometry/shrub-species.ts'
 import { templateBudgets, treeDetail, treeGrowth } from '../geometry/tree-species.ts'
 import { triangleCount, add, addFrond, addTube, emptyMesh, normalize, type FrondPoint, type Vec3 } from './tree-mesh.ts'
-import { blendColor, emitPad, limbMasses, tint, type FoliageLook, type FoliagePad } from './tree-kit.ts'
+import { blendColor, emitPad, limbMasses, solid, stalk, tint, type FoliageLook, type FoliagePad } from './tree-kit.ts'
 import { authoredAge, between, centered, mix, noiseKey, type Streams, type TreeTemplateOptions } from './tree-catalog.ts'
 import { frondSize, moundSize } from './tree-collision.ts'
 
@@ -29,7 +30,6 @@ export function growMound(form: MoundForm, options: TreeTemplateOptions, streams
   const spiked = options.species === 'juniper' && !exposed && options.tier === 'near'
   const size = spread * clump.size * (spiked ? leafFringe.juniper.fill : 1)
   const rise = Math.min(size * clump.stretch * (exposed ? exposure.stretch : vase?.stretch ?? 1), height * half)
-  const detail = spiked ? leafFringe.juniper : treeDetail[options.tier]
   const colors = form.leaves.colors.map((hex) => tint(form.foliage, hex))
   const flowering = form.accent && form.accent.cover > 0 && options.age !== 'young'
     ? { color: tint(form.foliage, form.accent.color), cover: form.accent.cover }
@@ -56,9 +56,8 @@ export function growMound(form: MoundForm, options: TreeTemplateOptions, streams
     })
   }
   const bark = emptyMesh(), foliage = emptyMesh()
-  const look: FoliageLook = { underside: form.leaves.underside, inner: form.leaves.inner, softCenter: [lean * half, height * half, 0], reach: spread }
+  const look: FoliageLook = { underside: form.leaves.underside, inner: form.leaves.inner, softCenter: [lean * half, height * half, 0], reach: spread, far: options.tier === 'far' }
   const shown = options.tier === 'near' ? pads : limbMasses(pads, form.far.masses, form.far.mass)
-  for (const pad of shown) emitPad(foliage, pad, detail, look, shrubGrowth.clumpJitter)
   if (options.tier === 'near') {
     growStems(form, bark, height, lean, streams)
     if (options.species === 'heather' && flowering) {
@@ -76,17 +75,11 @@ export function growMound(form: MoundForm, options: TreeTemplateOptions, streams
       }
     }
     addBerries(form, options, pads, foliage, look, streams)
-    const room = templateBudgets.shrub.near[1] - triangleCount(bark) - triangleCount(foliage)
-    const start = foliage.positions.length
-    addSprays(foliage, pads, room, streams(leafFringe.key), form.foliage === 'needles', spiked)
-    const stride = 3
-    if (spiked) {
-      let low = Infinity
-      for (let i = 1; i < foliage.positions.length; i += stride) low = Math.min(low, foliage.positions[i])
-      for (let i = 1; i < foliage.positions.length; i += stride) foliage.positions[i] -= low
-    }
-    for (let i = start + 1; i < foliage.positions.length; i += stride) foliage.positions[i] = Math.max(0, foliage.positions[i])
   }
+  const room = templateBudgets.shrub[options.tier][1] - triangleCount(bark) - triangleCount(foliage)
+  addSprays(foliage, shown, room, streams(leafFringe.key), form.foliage === 'needles', options.species, options.tier === 'far', true)
+  const stride = 3
+  for (let i = 1; i < foliage.positions.length; i += stride) foliage.positions[i] = Math.min(height, Math.max(0, foliage.positions[i]))
   return { bark, foliage, collision, clumps: pads.length }
 }
 
@@ -115,6 +108,7 @@ function addBerries(form: MoundForm, options: TreeTemplateOptions, pads: Foliage
     const angle = random() * fullTurn
     const r = accent.size * between(random, shrubGrowth.berrySize)
     const center = add(pad.center, [Math.cos(angle) * pad.radius[0], pad.radius[1] * shrubGrowth.accentCover, Math.sin(angle) * pad.radius[2]])
+    stalk(foliage, [pad.center[0] * half, 0, pad.center[2] * half], center, r)
     emitPad(foliage, { center, radius: [r, r, r], color, flatten: 0, key: noiseKey(streams, accentKeys + i), limb: 0 }, detail, { ...look, inner: 1 })
   }
 }
@@ -126,7 +120,8 @@ export function growFronds(form: FrondForm, options: TreeTemplateOptions, stream
   const exposed = options.exposure === 'exposed'
   const near = options.tier === 'near'
   const count = near ? form.fronds[age] : form.far.fronds
-  const segments = near ? form.blade.segments : form.far.segments
+  const bendRings = 2
+  const segments = near ? form.blade.segments + bendRings : form.far.segments
   const colors = form.leaves.colors.map((hex) => tint('broadleaf', hex))
   const tip = tint('broadleaf', form.leaves.tip)
   const foliage = emptyMesh()
@@ -141,21 +136,32 @@ export function growFronds(form: FrondForm, options: TreeTemplateOptions, stream
     const along = random() * fullTurn, apart = between(random, form.patch)
     const base: Vec3 = [Math.cos(along) * apart, 0, Math.sin(along) * apart]
     const spine: FrondPoint[] = []
+    const { clear, bend, side, thickness, sides, sink } = boughs.fern
+    const arc = streams(frondKeys + i)
+    const stretch = clear + (1 - clear) * arc()
+    const crook = centered(arc, side)
     // The base and the top of the bare stipe, then the blade out to its tip.
     for (let k = 0; k <= segments; k++) {
       const stipe = k < stipePoints
       const t = k === 0 ? 0 : mix(form.blade.start, 1, (k - 1) / (segments - 1))
       const stipeT = Math.min(t, form.blade.start), bladeT = Math.max(0, t - form.blade.start)
-      const y = length * (form.arc.stipe * stipeT + form.arc.rise * bladeT - form.arc.droop * bladeT * bladeT)
-      const out = length * reach * (form.arc.lean * stipeT + bladeT)
+      const y = k === 0 ? -sink : length * stretch * (form.arc.stipe * stipeT + form.arc.rise * bladeT - form.arc.droop * bladeT * bladeT)
+      const out = length * reach * ((form.arc.lean + bend) * stipeT + bladeT)
       const blade = (1 - (t - form.blade.start) / (1 - form.blade.start)) ** shrubGrowth.bladeTaper
       const lobe = 1 - form.blade.lobeDepth * (k % lobePeriod)
-      const width = stipe ? shrubGrowth.stipeWidth : Math.max(shrubGrowth.stipeWidth, form.blade.width * length * blade * (near ? lobe : 1))
-      spine.push({ point: add(base, [direction[0] * out, y, direction[2] * out]), width })
+      const width = stipe ? shrubGrowth.stipeWidth * thickness : Math.max(shrubGrowth.stipeWidth, form.blade.width * length * blade * (near ? lobe : 1))
+      const sweep = crook * out * t
+      spine.push({ point: add(base, [direction[0] * out + sweep * direction[2], y, direction[2] * out - sweep * direction[0]]), width })
     }
     const green = colors[Math.floor(random() * colors.length)]
     const bronze = mix(shrubGrowth.frondBronze[0], shrubGrowth.frondBronze[1], random()) * (age === 'mature' ? 1 : half)
-    addFrond(foliage, spine, across, (along) => blendColor(green, tip, bronze * along * along))
+    // A solid stipe continues around the first bend. A single ribbon
+    // disappears edge-on, leaving its whole blade apparently in the air.
+    const start = foliage.uvs.length
+    const radius = spine[0].width * half
+    addTube(foliage, spine.slice(0, stipePoints + 1).map(({ point }) => ({ point, radius })), { sides, color: () => green })
+    solid(foliage, start)
+    addFrond(foliage, spine, across, (along) => blendColor(green, tip, bronze * along * along), leafTiles.bracken)
   }
   return { bark: emptyMesh(), foliage, collision: frondSize(form, options) }
 }

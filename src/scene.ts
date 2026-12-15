@@ -292,7 +292,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     flatbed.setLights(truck.isEnabled() ? strength : 0, last?.truck.braking)
     learnerFleet.setLights(strength, last)
     flashlights(last, strength)
-    const light = atmosphere.update(field?.time ?? time, weather, camera.position, close, { fogScale: binocularView.fogScale(), nightIndex: islandNight(clock) })
+    const light = atmosphere.update(field?.time ?? time, weather, camera.position, close, { fogScale: binocularView.fogScale(), nightIndex: islandNight(clock), wind: frame.time, clock })
     showStreams(climate.weatherAt ? { clock } : { rain: weather.rain }, time, light, weather.rain)
     audio.frame({ actor: livePlayer, listener: camera.position, forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, truckAt: truck.isEnabled() ? truck.position : undefined })
     updateEnvironment(frame, light, close, runoff, {

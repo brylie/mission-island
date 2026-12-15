@@ -175,7 +175,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
 
   return {
     supportsSunShafts: Boolean(updateSunShafts),
-    update(time: number, weather: Weather, camera: Vector3, close: boolean, { shaftIntensity = 1, fogScale = 1, nightIndex }: { nightIndex?: number, shaftIntensity?: number, fogScale?: number } = {}) {
+    update(time: number, weather: Weather, camera: Vector3, close: boolean, { shaftIntensity = 1, fogScale = 1, nightIndex, wind, clock }: { wind?: number, clock?: number, nightIndex?: number, shaftIntensity?: number, fogScale?: number } = {}) {
       const theta = solarAngle(weather.hour)
       sun.set(-Math.cos(theta), Math.sin(theta), solar.azimuthOffset).normalize()
       const light = Math.max(0, Math.min(1, (sun.y + solar.lightBias) * solar.lightGain))
@@ -191,7 +191,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
       zenith.set(red + light * redGain, green + light * greenGain, blue + light * blueGain)
       Color3.LerpToRef(zenith, rainTint, weather.rain * tint.zenithRainBlend, zenith)
       const moon = skyFrame(scene, material, nightIndex, weather, sun, horizon)
-      forestSun(scene, sun, golden.amount, light, moon)
+      forestSun(scene, sun, golden.amount, light, moon, time, wind, clock)
       physicalReady ||= physical?.isReady() ?? false
       const submerged = camera.y < waterAt(camera)
       drawPhysicalSky = !submerged && physicalReady && scene.activeCamera?.mode === Camera.PERSPECTIVE_CAMERA

@@ -1,6 +1,6 @@
 # Rendering, distance and level of detail
 
-**Type: explanation (craft). Status: preview.** **Last tended 2026-11-24.**
+**Type: explanation (craft). Status: in use.** **Last tended 2026-12-15.**
 
 How to draw thousands of trees, rocks and plants without the game slowing down, and why detail should follow distance. The examples come from the Highwood species work. The ideas apply to any scenery that repeats: shrubs, rocks, fences or crowds. For how the trees themselves are grown, see [Procedural flora](procedural-flora.md).
 
@@ -10,30 +10,29 @@ A 13-metre pine 10 metres away fills the screen; 100 metres away it is a small m
 
 | Tier | Triangles (trees) | What it keeps |
 | --- | --- | --- |
-| **Near** | 600–1,500 | Branch arcs, lobed clumps, bark colour bands, forks and gaps |
-| **Far** | 60–160 | Trunk, the two longest limbs, one mass per limb group, main sky gaps |
+| **Near** | 600–1,500 | Branch arcs, bent sprays, bark colour bands, forks and gaps |
+| **Far** | 60–160 | Trunk, tapered supports and two-triangle sprays per limb group |
 
 Shrubs (100–800 near, 24–120 far) and deadwood (150–800 near, 24–120 far) have smaller budgets because there are many more of them. The numbers live in `templateBudgets` in `src/assets/geometry/tree-species.ts`, and a test checks every species against them for every age, exposure and twelve seeds.
 
 ## Hiding the switch
 
-Swapping a near model for a far one is called a *level-of-detail* (LOD) switch. Done badly, players notice a tree "pop" as they walk. What made the Highwood switch hard to notice:
+Swapping a near model for a far one is called a *level-of-detail* (LOD) switch. Done badly, players notice a tree "pop" as they walk. Here is how we check that transition in Highwood.
 
-- **Keep the silhouette, not the detail.** The far model is built from the same seeded skeleton as the near one, so it has the same trunk lean and limb directions. Dropping limbs made distant crowns visibly thinner. Merging them into the nearest kept mass fixed it.
-- **Match the outline precisely.** Far masses are fitted to the true top and bottom of the clumps they replace, including flat undersides, so the tree neither grows nor floats when it switches.
-- **Avoid shapes that read differently.** Masses with one ring of vertices looked like diamonds; two rings read as soft lumps. The extra 40 or so triangles were worth raising the far budget from 120 to 160.
-- **Switch where the change is below notice.** In the Workbench's distance layout, the switch on a 13 m pine was still visible at about 75 m and invisible at about 100–110 m. The study defaults to 100 m. A game camera with a wider field of view makes objects smaller on screen, so check the distance again with the real camera. The game switches whole 64 m tiles, not single trees: a tile turns near at 80 m from the camera to the tile's nearest point, and turns far again only beyond 96 m. That 16 m *dead band* stops a tile flickering between tiers as the camera hovers near the line. Whether 80 m is invisible in the game camera is an [open question](../open-questions.md#questions-to-answer).
+- **Keep the habit.** Generate both tiers from the same seed. Group the smaller limbs with a main one, keep a support from the trunk to each group and spread a few broad sprays at its tip. The silver birch at sheltered seed 5 in its mature form uses 1,498 triangles up close and 130 at a distance.
+- **Measure the change.** Gaps and edges move. The [silhouette test](../../test/tree-species.test.mjs) checks the mature model of each species at seed 5, in both exposures. It limits the relative change in height to under 15% and in spread to under 30%. Compare the fine outline by eye too, especially against a bright sky.
+- **Use a band.** On High the game switches a whole 64 m tile to close detail at 80 m from the camera to its nearest point, then back only beyond 96 m. That 16 m band stops flickering as the camera hovers near the line. Low brings the close tier in at 40 m. Whether a change is visible depends on the lens, speed, lighting and species. The study's 100 m setting is a comparison distance, not a measured visibility threshold.
 - **Test at a fixed camera.** The **Tier switch by camera distance** layout stands both tiers on one spot and flips between them as the camera crosses the slider's distance. Flipping the slider without moving the camera is the most honest test.
 
 ## Triangles are not the only cost
 
 A graphics card is fast at drawing many triangles in one batch, and slower at starting many separate batches. Each separate *draw call* (a mesh with its own material) carries overhead on the main processor. For a forest, the number of draw calls often matters more than the number of triangles.
 
-- **Share materials.** Every Highwood species uses one of three materials: bark, needles or broadleaf. Species differ through vertex colour, not separate materials, so a whole forest can be drawn in a handful of batches.
+- **Share materials.** Highwood uses a common leaf atlas and two wood surfaces. A separate copy of each active material supports each rendering tier. Species share the surfaces through texture coordinates and vertex colour.
 - **Thin instances.** A *template* is one tree baked into a mesh once. *Thin instancing* then draws that same mesh many times, each copy given only a position, rotation and scale. Thousands of copies cost little more than one. `src/second-island/plant-scenery.ts` shows the island's pattern: group instances into tiles, give each tile its own instance buffer, and switch tiles on and off by distance.
 - **Highwood's pattern is different.** `src/highwood-forest.ts` keeps one thin-instance batch per template across all near tiles, rebuilt only when the set of near tiles changes. That keeps near trees to a few draw calls, but a batch can't be culled per tile, so off-screen near trees still draw. The far tier is merged instead: one mesh per 64 m tile and material, culled whole when the tile is off screen.
 - **Cap the variants.** Each template is a separate mesh, so 14 species × 3 ages × 2 exposures × several seeds × 2 tiers multiplies quickly. Use a few seeds per combination, and scale and rotate each instance a little so repeats don't line up.
-- **Merge per material.** Each template merges all its bark into one mesh and all its foliage into another, rather than keeping a mesh per branch.
+- **Merge per material.** Each template merges all its bark into one mesh and all its foliage into another, instead of keeping a mesh per branch. Near and distant batches use separate material variants, with a single bark sheet and a single foliage sheet shared across them. Copying a raw texture in Babylon 9.37 can allocate a temporary GPU texture that survives a scene rebuild. The tree variants and road gravel share texture references with their respective base materials from the start. In Workbench we also finish shader links synchronously because a rapid change can dispose of a preview with link queries still pending. This trades an occasional pause on first use for reliable switching. Play keeps parallel compilation.
 
 ## Flat shading costs vertices, not triangles
 

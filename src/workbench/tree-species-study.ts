@@ -1,3 +1,6 @@
+import { downloadTreeRecipe, downloadTreeSheet } from './tree-files'
+import { atlas } from '../assets/geometry/boughs'
+import { canopyMaterial, forestBreeze } from '../assets/trees/crown-light'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import { Color3, Color4 } from '@babylonjs/core/Maths/math.color'
 import { BlackAndWhitePostProcess } from '@babylonjs/core/PostProcesses/blackAndWhitePostProcess'
@@ -101,11 +104,27 @@ function applyLook(meshes: MeshFactory, placed: Placed[], look: Look) {
   const shape = new StandardMaterial('Highwood silhouette', meshes.scene)
   shape.disableLighting = true
   shape.emissiveColor = Color3.FromHexString(silhouette.shape)
+  const leaves = new StandardMaterial('Spray silhouette', meshes.scene)
+  leaves.disableLighting = true
+  leaves.backFaceCulling = false
+  leaves.diffuseTexture = canopyMaterial(meshes.scene).albedoTexture
+  leaves.alphaCutOff = atlas.cut
+  leaves.emissiveColor = shape.emissiveColor
   for (const { template } of placed) for (const part of template.parts) {
-    part.material = shape
+    part.material = part === template.crown ? leaves : shape
     part.useVertexColors = false
   }
   meshes.scene.clearColor = Color4.FromHexString(`${silhouette.sky}ff`)
+}
+
+function selected(values: Values): TreeTemplateOptions {
+  return {
+    species: values.species as TreeSpecies,
+    age: values.age as TreeAge,
+    exposure: values.exposure as TreeExposure,
+    tier: values.tier as TreeTier,
+    seed: Number(values.seed),
+  }
 }
 
 export const treeSpeciesEntry: Entry = {
@@ -115,6 +134,7 @@ export const treeSpeciesEntry: Entry = {
   source: 'src/assets/trees/tree-template.ts',
   description: 'Procedural Scots pine, birch, aspen, rowan, alder, willow, deadwood, juniper, heather, bilberry, bracken and saplings. Compare seeds, ages, wind exposure, silhouettes and the distant tier. Exposed forms lean toward +x, downwind.',
   readout: 'Template triangles',
+  duration: treeSpeciesStudy.duration,
   actions: [{
     label: 'Show reference photo',
     enabled: (values) => Boolean(referenceFor(values)),
@@ -123,6 +143,18 @@ export const treeSpeciesEntry: Entry = {
       const photo = referenceFor(values)
       if (photo) location.hash = new URL(withReference(location.href, photo.photo, fitCrop, photo.shows)).hash
     },
+  }, {
+    label: 'Leaf PNG',
+    enabled: () => true,
+    run: () => downloadTreeSheet(true),
+  }, {
+    label: 'Bark PNG',
+    enabled: () => true,
+    run: () => downloadTreeSheet(false),
+  }, {
+    label: 'Selected tree JSON',
+    enabled: () => true,
+    run: (values) => downloadTreeRecipe(selected(values)),
   }],
   ground: { height: 0, color: surfaces.grass.color },
   controls: [
@@ -134,23 +166,19 @@ export const treeSpeciesEntry: Entry = {
     control('look', 'Look', 'colour', { ...looks }, true),
     { type: 'number', key: 'seed', label: 'First seed', value: seed[0], min: seed[1], max: seed[2], step: seed[3], rebuild: true },
     range('count', 'Seeds side by side', ...count, true),
+    range('breeze', 'Wind in the leaves', ...treeSpeciesStudy.wind),
     range('switch', 'Tier switch distance (m)', ...tierSwitch),
   ],
   create(meshes, values: Values, _reportError, observe) {
-    const base: TreeTemplateOptions = {
-      species: values.species as TreeSpecies,
-      age: values.age as TreeAge,
-      exposure: values.exposure as TreeExposure,
-      tier: values.tier as TreeTier,
-      seed: Number(values.seed),
-    }
+    const base = selected(values)
     const placed = placeRow(meshes, arrangement(values.layout as Layout, base, Number(values.count)))
     applyLook(meshes, placed, values.look as Look)
     const summary = describe(placed)
     observe(summary)
     let greyscale: BlackAndWhitePostProcess | undefined
     let shown = ''
-    return ({ camera }, settings) => {
+    return ({ camera, time }, settings) => {
+      forestBreeze(meshes.scene, time, Number(settings.breeze), 0)
       const view = meshes.scene.activeCamera
       if (settings.look === 'greyscale' && view && !greyscale) greyscale = new BlackAndWhitePostProcess('Highwood greyscale', greyscaleRatio, view)
       if (settings.layout !== 'distance') return

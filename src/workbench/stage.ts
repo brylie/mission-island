@@ -1,7 +1,7 @@
 import { createDevTools } from '../dev-tools'
 import { useSceneFog } from '../scene-fog'
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera'
-import type { Engine } from '@babylonjs/core/Engines/engine'
+import { Engine } from '@babylonjs/core/Engines/engine'
 import { Color3, Color4 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { CreateLineSystem } from '@babylonjs/core/Meshes/Builders/linesBuilder'
@@ -159,6 +159,14 @@ function setNearPlane(camera: ArcRotateCamera, landscape?: boolean, field?: Fiel
   else if (landscape) camera.minZ = Math.max(near, Math.min(lookoutNear, arm))
 }
 
+export function createStudioEngine(canvas: HTMLCanvasElement) {
+  const engine = new Engine(canvas, true, { stencil: true })
+  // Workbench can retire a scene every few frames during edits. Finish links
+  // before disposal to avoid stale program queries in Chromium on Metal.
+  engine.getCaps().parallelShaderCompile = undefined
+  return engine
+}
+
 export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: Entry, values: Values, reportError: (error: string) => void, draft: ReturnType<typeof createLandscapeDraft>, field?: FieldSite, showFigure = false) {
   const scene = useSceneFog(new Scene(engine))
   const dev = createDevTools(scene, canvas)
@@ -290,13 +298,14 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
         const shaftIntensity = settings.sunShafts === false ? 0 : Number(settings.shaftIntensity ?? percentScale) / percentScale
         camera.getViewMatrix()
         const position = camera.globalPosition
-        const light = atmosphere?.update(time, weather, position, true, { shaftIntensity, nightIndex: Number(settings.islandNight ?? 1) - 1, fogScale: field?.saltwindSubject ? studioFieldAtmosphere.saltwindFogScale : 1 }) ?? 1
+        const clock = Number(settings.clockStart ?? 0) + time
+        const light = atmosphere?.update(time, weather, position, true, { shaftIntensity, clock, wind: clock, nightIndex: Number(settings.islandNight ?? 1) - 1, fogScale: field?.saltwindSubject ? studioFieldAtmosphere.saltwindFogScale : 1 }) ?? 1
         update?.({ time, rate, seek, lighting, camera: position, track, light, rain: weather.rain, delta }, settings)
         surroundings?.update({ time, delta: rate * delta, seek, weather: { hour: entry.weather ? weather.hour : studioFieldAtmosphere.defaultHour, rain: weather.rain }, camera: position, threats: [] }, light)
         layout?.update(delta, time)
         subject.forEach(applyWireframe)
         layout?.meshes().forEach(applyWireframe)
-        renderWithDev(scene, dev, Number(settings.clockStart ?? 0) + time, time)
+        renderWithDev(scene, dev, clock, time)
         // Measured after the render, which brings every parent's world matrix up to date.
         if (subjectSize?.refresh(settings, rate && entry.duration ? undefined : time)) {
           if (figureFrame) figureFrame = fitFigure(true)

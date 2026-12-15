@@ -1,3 +1,4 @@
+import { barkStudy } from './assets/geometry/stem-plate.ts'
 import { greenTrees, gardens } from './assets/geometry/seabrook-gardens.ts'
 import { northernTreeGeometry } from './assets/geometry/starter-scenery.ts'
 import type { TreeTemplateOptions, TreeSpecies } from './assets/trees/tree-catalog.ts'
@@ -9,7 +10,9 @@ const palette = ['rowan', 'scots-pine', 'birch', 'scots-pine'] as const
 const heightScale = northernTreeGeometry.silhouette.height
 
 export function vergeTree(x: number, z: number, height: number, index: number, species: TreeSpecies = palette[index % palette.length]): Planting {
-  const plant: Planting = { x, z, species, variant: index % gardens.variants, age: 'young', exposure: 'sheltered', layer: 'canopy', heading: index * gardens.branchAngle, scale: 1 }
+  const { young, old, cycle } = barkStudy.verge
+  const age = height < young ? 'young' : height > old && index % cycle === 0 ? 'old' : 'mature'
+  const plant: Planting = { x, z, species, variant: index % gardens.variants, age, exposure: 'sheltered', layer: 'canopy', heading: index * gardens.branchAngle, scale: 1 }
   const trunk = treeCollision(plantTemplateOptions(plant, 'near') as TreeTemplateOptions)
   if (trunk.shape === 'upright') plant.scale = height / trunk.height
   return plant

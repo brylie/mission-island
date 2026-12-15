@@ -35,10 +35,8 @@ class ShearedNormals extends MaterialPluginBase {
 // Registered, so a clone of the material keeps its plugin.
 RegisterClass('BABYLON.ShearedNormals', ShearedNormals)
 
-// A copy of `material` that lights sheared thin instances correctly. The recipe's own material
-// stays as it is for everything else that draws with it.
-export function shearedNormalsMaterial(material: Material) {
-  const copy = material.clone(`${material.name} sheared`) ?? material
+// Install only on the dedicated near variant used for thin instances.
+export function shearedNormalsMaterial(copy: Material) {
   new ShearedNormals(copy)
   return copy
 }

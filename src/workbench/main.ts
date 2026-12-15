@@ -15,13 +15,13 @@ import { bindBiomeRecipes } from './biome-files'
 import { biomeLink, readRecipe, recipeFromLink } from '../biome-recipe'
 import { dryMarketRainAge } from '../market-runoff'
 import { bindPlaytestCopy, landscapeLink, landscapeWindow, readLandscapeView } from '../playtest-link'
-import { Engine } from '@babylonjs/core/Engines/engine'
+import type { Engine } from '@babylonjs/core/Engines/engine'
 import { Color4 } from '@babylonjs/core/Maths/math.color'
 import { readStorage, writeStorage } from '../browser-storage'
 import { entries as initialEntries } from './catalog'
 import { restoreOptions, type Control, type Values } from './subject'
 import type { FieldSite } from './field-site'
-import { createStage, type Angle, type CameraState } from './stage'
+import { createStage, createStudioEngine, type Angle, type CameraState } from './stage'
 import { showScaleTools } from './scale-figure'
 import { landscapeViews, openFieldView, scenicChoices } from './landscape-views'
 import { createLandscapeDraft, draftLabels, draftStorageKey } from './landscape-draft'
@@ -558,7 +558,7 @@ const showVariations = createVariationLibrary(shareSetup)
 
 let resize: ResizeObserver | undefined
 try {
-  engine = new Engine(canvas, true, { stencil: true })
+  engine = createStudioEngine(canvas)
   resize = new ResizeObserver(() => engine?.resize())
   resize.observe(element('viewport'))
 }

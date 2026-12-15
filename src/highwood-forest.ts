@@ -6,7 +6,7 @@ import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import '@babylonjs/core/Meshes/thinInstanceMesh'
 import { highwoodForestLook as look } from './assets/recipes/highwood-forest'
 import type { TreeTemplateOptions, TreeTier } from './assets/trees/tree-catalog'
-import { retainTreeMaps } from './assets/trees/crown-light'
+import { treeMaterialVariant } from './assets/trees/crown-light'
 import { buildTreeTemplate, type TreeTemplate } from './assets/trees/tree-template'
 import type { MeshFactory } from './island-meshes'
 import { plantMatrix, plantNormalMatrix } from './plant-matrix'
@@ -110,8 +110,8 @@ export function createHighwoodForest(meshes: MeshFactory) {
   const farMaterial = (material: Material) => {
     let copy = farMaterials.get(material)
     if (!copy) {
-      copy = material.clone(`${material.name} far`) ?? material
-      farMaterials.set(material, retainTreeMaps(material, copy))
+      copy = treeMaterialVariant(material, 'far')
+      farMaterials.set(material, copy)
     }
     return copy
   }
@@ -120,8 +120,8 @@ export function createHighwoodForest(meshes: MeshFactory) {
   const nearMaterial = (material: Material) => {
     let copy = nearMaterials.get(material)
     if (!copy) {
-      copy = shearedNormalsMaterial(material)
-      nearMaterials.set(material, retainTreeMaps(material, copy))
+      copy = shearedNormalsMaterial(treeMaterialVariant(material, 'sheared'))
+      nearMaterials.set(material, copy)
     }
     return copy
   }

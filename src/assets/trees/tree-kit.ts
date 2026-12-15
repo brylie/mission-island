@@ -2,7 +2,8 @@ import { clamp, hash } from '../../math/noise.ts'
 import { bakeSurfaceMaps, components } from '../surface-maps.ts'
 import { surfaceRecipe } from '../surface-recipes.ts'
 import { treeGrowth } from '../geometry/tree-species.ts'
-import { addPad, type MeshData, type Rgb, type Vec3 } from './tree-mesh.ts'
+import { atlas, boughs, leafTiles } from '../geometry/boughs.ts'
+import { addPad, addTube, leafUV, type MeshData, type Rgb, type Vec3 } from './tree-mesh.ts'
 import { mix, wobble, type FoliageRecipe } from './tree-catalog.ts'
 
 // Colour and foliage helpers shared by the growers. Tints bake a recipe once, so this
@@ -40,7 +41,9 @@ function recipeMean(id: 'bark' | FoliageRecipe): Rgb {
 // Vertex colors multiply the recipe's albedo in linear light, so a tint is the wanted
 // paint divided by the texture's average. The texture keeps its plates and veins.
 export function tint(recipe: 'bark' | FoliageRecipe, hex: string): Rgb {
-  const wanted = linear(hex), mean = recipeMean(recipe)
+  const wanted = linear(hex)
+  if (recipe !== 'bark') return shade(wanted, (byteRange / atlas.mean) ** gamma)
+  const mean = recipeMean(recipe)
   return [wanted[0] / mean[0], wanted[1] / mean[1], wanted[2] / mean[2]]
 }
 
@@ -49,6 +52,8 @@ export const blendColor = (a: Rgb, b: Rgb, t: number): Rgb => [mix(a[0], b[0], t
 
 export interface FoliagePad {
   center: Vec3
+  root?: Vec3
+  sockets?: Vec3[]
   radius: Vec3
   color: Rgb
   flatten: number
@@ -81,6 +86,7 @@ export function emitPad(mesh: MeshData, pad: FoliagePad, detail: PadDetail, look
   const depth = mix(look.inner, 1, outward)
   const underside = look.far ? mix(look.underside, 1, treeGrowth.farFlatten) : look.underside
   const lift = look.far ? treeGrowth.farLift : 1
+  const start = mesh.uvs.length
   addPad(mesh, {
     center,
     radius,
@@ -94,6 +100,24 @@ export function emitPad(mesh: MeshData, pad: FoliagePad, detail: PadDetail, look
       return shade(crest ? blendColor(color, crest.color, flowering) : color, lit)
     },
   })
+  solid(mesh, start)
+}
+
+export function solid(mesh: MeshData, start: number) {
+  const tile = leafUV(leafTiles.solid, half, half)
+  const stride = 2
+  for (let i = start; i < mesh.uvs.length; i += stride) {
+    ;[mesh.uvs[i], mesh.uvs[i + 1]] = tile
+  }
+}
+
+// Fruit stalks bend at the same rate as the attached fruit.
+export function stalk(mesh: MeshData, from: Vec3, to: Vec3, radius: number) {
+  const { hue, tip, sides, stem } = boughs.fruit
+  const color = tint('broadleaf', hue)
+  const start = mesh.uvs.length
+  addTube(mesh, [{ point: from, radius: radius * stem }, { point: to, radius: radius * tip }], { sides, color: () => color })
+  solid(mesh, start)
 }
 
 const volume = (group: readonly FoliagePad[]) => group.reduce((sum, { radius }) => sum + radius[0] * radius[1] * radius[2], 0)

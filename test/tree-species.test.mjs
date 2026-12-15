@@ -4,6 +4,7 @@ import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js'
 import { generateTreeGeometry, templateBudget } from '../src/assets/trees/tree-geometry.ts'
 import { addFrond, addPad, addTube, emptyMesh } from '../src/assets/trees/tree-mesh.ts'
 import { treeCollision } from '../src/assets/trees/tree-collision.ts'
+import { atlas } from '../src/assets/geometry/boughs.ts'
 import { treeReferences } from '../src/assets/geometry/tree-references.ts'
 import { treeAges, treeExposures, treeSpecies, treeSpeciesIds, treeTiers } from '../src/assets/trees/tree-catalog.ts'
 
@@ -210,9 +211,11 @@ test('vertex alpha carries a sway weight from the ground to the top', () => {
 
 test('a pinned template keeps its shape, so placed trees never reroll unnoticed', () => {
   const geometry = generateTreeGeometry({ species: 'scots-pine', age: 'mature', exposure: 'sheltered', seed: 1, tier: 'near' })
-  // The near tier adds 126 double-sided sprays to this seed, plus one bare spur below the lower, fuller crown.
-  assert.equal(geometry.triangles, 978 + 126 * 4 + 16)
-  assert.deepEqual(geometry.foliage.positions.slice(0, 3).map((value) => Number(value.toFixed(4))), [2.3211, 7.3836, 0.9991])
+  // Six root braces, four broken stubs and a jay perch. The remaining
+  // triangles carry 207 bent sprays at four triangles apiece.
+  assert.equal(geometry.bark.indices.length / 3, 672)
+  assert.equal(geometry.triangles, 672 + 207 * 4)
+  assert.deepEqual(geometry.foliage.positions.slice(0, 3).map((value) => Number(value.toFixed(4))), [0.7233, 5.9046, -0.7697])
   assert.equal(Number(geometry.collision.height.toFixed(4)), 11.6624)
   // Seeds are whole numbers: a fraction grows the same tree as its integer part.
   assert.deepEqual(generateTreeGeometry({ species: 'birch', age: 'young', exposure: 'exposed', seed: 4.6, tier: 'far' }), generateTreeGeometry({ species: 'birch', age: 'young', exposure: 'exposed', seed: 4, tier: 'far' }))
@@ -239,4 +242,41 @@ test('every species keeps a licensed reference photo beside its data', () => {
     }
   }
   assert.deepEqual(Object.keys(treeReferences).filter((id) => !treeSpeciesIds.includes(id)), [], 'no references for unknown species')
+})
+
+test('leaf faces sample one atlas cell and the young tips have no seams to neighbouring pictures', () => {
+  for (const options of every) {
+    const { foliage, bark } = generateTreeGeometry({ ...options, seed: 5 })
+    const label = JSON.stringify(options)
+    for (let f = 0; f < foliage.uvs.length; f += 6) {
+      for (let axis = 0; axis < 2; axis++) {
+        const sample = f + axis
+        const base = Math.floor(foliage.uvs[sample] * atlas.columns)
+        assert.ok(base >= 0 && base < atlas.columns, label)
+        for (const vertex of [0, 2, 4]) {
+          const inside = foliage.uvs[sample + vertex] * atlas.columns - base
+          assert.ok(inside > 0 && inside < 1, label)
+        }
+      }
+    }
+    if (treeSpecies[options.species].habit !== 'tree') continue
+    const paper = options.species.startsWith('birch') || options.species === 'aspen'
+    for (let u = 0; u < bark.uvs.length; u += 2) {
+      assert.equal(bark.uvs[u] > 0.5, paper, label)
+      assert.ok(bark.uvs[u] > 0 && bark.uvs[u] < 1, label)
+    }
+  }
+})
+
+test('bending a stem keeps the side branch rooted on the line between rendered rings', () => {
+  for (const options of every.filter((o) => treeSpecies[o.species].habit === 'tree' && o.tier === 'near')) {
+    const { anchors } = generateTreeGeometry({ ...options, seed: 5 })
+    const { trunk, limbs } = anchors
+    const start = limbs[0][0].point
+    const end = trunk.findIndex(({ point }) => point[1] >= start[1])
+    assert.ok(end > 0)
+    const a = trunk[end - 1].point, b = trunk[end].point
+    const t = (start[1] - a[1]) / (b[1] - a[1])
+    for (const axis of [0, 2]) assert.ok(Math.abs(start[axis] - (a[axis] + t * (b[axis] - a[axis]))) < 1e-6)
+  }
 })
