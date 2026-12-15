@@ -30,7 +30,7 @@ function limb(mesh: MeshData, spine: ReturnType<typeof fork>[], colour: Rgb, bro
 
 // Fold a pair of solid blades round a twig, then soften the tips with the
 // tree atlas. Even very small leaves have an actual petiole at the joint.
-export function shoot(mesh: MeshData, p: Vec3, theta: number, size: number, ink: Rgb) {
+function shoot(mesh: MeshData, p: Vec3, theta: number, size: number, ink: Rgb) {
   const fall = size * (regain.narrow + regain.dim * Math.sin(theta * leaf.twist))
   const width = size * regain.narrow * leaf.bend
   const side: Vec3 = [-Math.sin(theta), leaf.droop * Math.sin(theta), Math.cos(theta)]

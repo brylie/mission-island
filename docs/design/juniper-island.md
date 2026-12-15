@@ -57,6 +57,8 @@ Use these tests when adding an outing.
 
 ## Keep one continuous landscape
 
+[The old fields](juniper-stewardship.md#the-old-fields) carry the woodland edge up to Seabrook. Leave a view of sea between the hills, a clear way behind the cottages and space for two walkers to get alongside each recovering glade. Check from the truck as well as on foot. The [rendering notes](../craft/rendering-and-detail.md#beyond-the-garden) describe how the southern coast shares ground cover and woodland detail with the uplands.
+
 [Coordinates and time](../conventions.md) · [Terrain](island-generation.md) · [Habitat plan](starter-island-biomes.md) · [Roads and streams](../backcountry.md)
 
 Westfell now has a quiet glade beyond the track. Cairn has two [lower crests and a pair of saddles](island-generation.md#keeping-the-settled-south) behind Ferry Green. Preserve the opening across the school lawn. The sea cuts into the east face just beyond it. Actual creek mouths, slope and planted branch locations guide encounters. Leave the far headlands roadless. Use the Workbench survey to compare likely woods and deliberate encounters before adding a service route.

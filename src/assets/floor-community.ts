@@ -25,7 +25,8 @@ import { coastalSurface, groundHeight } from '../terrain.ts'
 import { buildings, ferryTerminal, type Point } from '../world.ts'
 import { onBeachTowel } from '../worlds/starter/sites.ts'
 import { inFerryYard, rampDeck } from '../worlds/starter/ferry-terminal.ts'
-import { highwoodGroundCover } from '../worlds/starter/highwood-planting.ts'
+import { vergeCover } from '../verge-cover.ts'
+import { fringe } from './geometry/old-fields.ts'
 import { cottageWalk } from './geometry/cottage-threshold.ts'
 import { groundLayer as g } from './geometry/ground-layer.ts'
 import { blendColor, shade } from './trees/tree-kit.ts'
@@ -119,7 +120,7 @@ function seaGrass({ x, z }: Point) {
 const blot = (x: number, z: number, size: number, seed: number) => valueNoise(x / size, z / size, 1, seed, 1, false)
 export function groundCommunity(at: Point, y: number, grade: number, clearance: number) {
   const { x, z } = at
-  const { litter, moss, bracken, heath } = highwoodGroundCover(at)
+  const { litter, moss, bracken, heath, field, under } = vergeCover(at)
   const { sand, rock } = coastalSurface(at, y)
   const hill = z > g.rural || x < -g.rural
   const wild = hill || (z > g.rural * half && x < 0)
@@ -136,8 +137,10 @@ export function groundCommunity(at: Point, y: number, grade: number, clearance: 
   const clearing = juniperClearing.sightline.centreRadius
   const rim = clamp((gap - clearing) / (juniperClearing.radius - clearing))
   const swathe = seaGrass(at)
-  const abundance = (g.grazed.spacing + (1 - g.grazed.spacing) * rim) * verge * clamp(richness + swathe * shoreMeadow.meadow.density + g.tuft - sand - bare * g.lean)
-  const growth = (g.grazed.stub + (1 - g.grazed.stub) * rim) * verge * (wild ? g.root.meadow : g.root.short + swathe * shoreMeadow.meadow.height) * (wet ? g.root.wet : 1) * (1 - g.root.cut * litter - s.shrink * heath) * (1 - bare * g.open)
+  const { meadow } = fringe
+  const shoulder = clamp(field + under * meadow.aisle) * clamp(friends + patch - meadow.gully)
+  const abundance = (g.grazed.spacing + (1 - g.grazed.spacing) * rim) * verge * clamp(shoulder * meadow.density + richness + swathe * shoreMeadow.meadow.density + g.tuft - sand - bare * g.lean)
+  const growth = (g.grazed.stub + (1 - g.grazed.stub) * rim) * verge * (wild ? g.root.meadow : g.root.short + shoulder * meadow.raise + swathe * shoreMeadow.meadow.height) * (wet ? g.root.wet : 1) * (1 - g.root.cut * litter - s.shrink * heath) * (1 - bare * g.open)
   const glow = g.thicket + g.contrast * patch + g.freckle * wide
   const floor = blendColor(c.fern, c.moss, wide)
   const bright = blendColor(c.green, c.gold, clamp((friends - g.scattered) / g.open))

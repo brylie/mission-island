@@ -1,3 +1,5 @@
+import { meadowCups } from './assets/meadow-cups'
+import { windSeeds } from './assets/field-stands'
 import { blades, meadowTuft } from './assets/understory'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
@@ -102,7 +104,13 @@ class MeadowShader extends MaterialPluginBase {
       #ifdef VERTEXCOLOR
         farAlbedo *= vColor.rgb;
       #endif
-      ${color} = mix(${color}, farAlbedo, far * .86);
+      ${color} = mix(${color}, farAlbedo, far * .74);
+      // The stems recede first. Preserve regions of wind-scoured thatch
+      // between the grass texture and the broad hill colour.
+      vec2 swath = vPositionW.xz * vec2(.74, 1.28);
+      float clover = studyNoise(swath + studyNoise(swath.yx*.37));
+      float straw = smoothstep(.49, .88, clover*.71 + .29*studyNoise(swath*3.1));
+      ${color} *= mix(vec3(.86,.95,.94),vec3(1.37,1.08,.88), straw);
       #ifdef NORMAL
         normalW = normalize(mix(normalW, normalize(vNormalW), far));
       #endif`
@@ -141,9 +149,13 @@ export function createBendingBed(meshes: MeshFactory, name: string, out: ReturnT
   return shader.pose.bind(shader)
 }
 
-export function createMeadowBlades(meshes: MeshFactory, points: Iterable<Point>, heightAt: (point: Point) => number, seed: number) {
+export function createMeadowBlades(meshes: MeshFactory, points: Iterable<Point>, heightAt: (point: Point) => number, seed: number, field = false) {
   const random = seededRandom(seed)
   const out = blades()
   for (const point of points) meadowTuft(out, [point.x, heightAt(point) - meadowBladeGeometry.deep, point.z], random)
+  if (field) {
+    windSeeds(out)
+    meadowCups(out)
+  }
   return createBendingBed(meshes, 'Meadow blades', out, meadowBladeGeometry.color)
 }

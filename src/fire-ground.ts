@@ -75,8 +75,8 @@ export function youngerEdges(patches: readonly Patch[], stage: GroundAge) {
     && patches.some((q) => q.site === p.site && q.stage === stage && Math.hypot((p.x - q.x) / across, (p.z - q.z) / (across * aspect)) < 1 + 1))
 }
 
-export function scarsIn(patches: readonly Patch[], x: number, z: number, width: number) {
-  return patches.filter((p) => p.x >= x - across && p.z >= z - across && p.x <= x + width + across && p.z <= z + width + across)
+export function scarsIn(patches: readonly Patch[], x: number, z: number, width: number, radius = across) {
+  return patches.filter((p) => p.x >= x - radius && p.z >= z - radius && p.x <= x + width + radius && p.z <= z + width + radius)
 }
 
 // Advance at dawn, never at the network snapshot rate. Include footprint

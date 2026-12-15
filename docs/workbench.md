@@ -17,6 +17,12 @@ Choose a workspace to narrow the library to one job. Search matches words in sub
 
 See the [Effects shelf and field checks](effects-workbench.md) for the preview sheet, shared setups, and on/off timing results. To render Workbench views headlessly, draw debug overlays or compare two revisions, see [Iteration tooling](iteration-tooling.md).
 
+## From the garden to the road
+
+In **Landscape Workbench**, start at x −45, z 16 behind the cottages. Look along the stones, then towards the houses at x −31, z 16. Compare the seed heads, fine grass and flowers at noon and dusk. Compare the near and far sides of the track at Pinewoods around x −30, z 26. The [field survey](design/juniper-stewardship.md#the-old-fields) is part of the production scene.
+
+Open [Flowers close at dusk](http://localhost:5173/workbench.html#closing-flowers) for the larger cups at Windstone. Alternate **Night cups** and **Open meadow**. Look along the tops for the cupped edges, then check from below. The leaves sit below the moving hinges. The game drives the same fold from light and rain.
+
 ## Returning light
 
 Open [Returning light](http://localhost:5173/workbench.html#returning-light). Compare **Before** with **All five** at zero dawns, then step to the first dawn. Move the brush between **Rose bells** and **Gold cups**. Compare the second dawn with **Leave it**. Watch close to the flowers at 11 in dry weather and turn up rain. The visitor follows the game flower positions. The study has no walkers to startle it.

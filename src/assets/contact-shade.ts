@@ -3,6 +3,7 @@ import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { postSeats } from '../post-perches'
 import { stationers } from './geometry/stationers'
+import { islandRocks } from '../scenery'
 import { coastalCanopy } from '../green-planting'
 import type { MeshFactory } from '../island-meshes'
 import type { ForestFrame } from '../simulation/forest-life'
@@ -41,12 +42,32 @@ export function patches() {
     }
     for (const index of quad) faces.push(start + index)
   }
+  // Fit a soft skirt to the actual ground. One small patch per rock in
+  // the existing contact batch also keeps the feet dark on cloudy days.
+  function bed({ x, z, size }: Point & { size: number }) {
+    const { dark, edge, steps, fill, breathe } = g.boulder
+    const radius = fill * size
+    const gap = size * edge
+    const step = (radius + gap) * secondSide / steps
+    const stride = steps + 1
+    for (let i = 0; i <= steps; i++) for (let j = 0; j <= steps; j++) {
+      const dx = (i - steps * half) * step, dz = (j - steps * half) * step
+      const at = { x: x + dx, z: z + dz }
+      const start = pos.length / coordinates
+      pos.push(at.x, groundHeight(at) + breathe, at.z)
+      uv.push(dx, dz)
+      shape.push(radius, radius, gap, dark)
+      if (i < steps && j < steps) {
+        faces.push(start, start + 1, start + stride, start + 1, start + stride + 1, start + stride)
+      }
+    }
+  }
   function draw(m: MeshFactory, material: ShaderMaterial, name: string) {
     const mesh = m.surface(name, pos, faces, material, undefined, uv)
     mesh.setVerticesData(VertexBuffer.ColorKind, shape)
     return mesh
   }
-  return { add, draw }
+  return { add, draw, bed }
 }
 
 function village(m: MeshFactory, material: ShaderMaterial) {
@@ -66,6 +87,7 @@ function village(m: MeshFactory, material: ShaderMaterial) {
     batch.add(x, groundHeight({ x, z }) + g.lift, z, vertical ? g.flower.half : long, vertical ? long : g.flower.half, g.flower)
   }
   for (const site of [...lampPostSites, ...extinguisherStations]) batch.add(site.x, groundHeight(site) + g.lift, site.z, g.station.half, g.station.half, g.station)
+  for (const rock of islandRocks()) batch.bed(rock)
   for (const tree of coastalCanopy()) {
     const y = groundHeight(tree)
     if (Math.abs(y) > g.land) continue

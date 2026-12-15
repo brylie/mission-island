@@ -16,6 +16,18 @@ export const leafWind = {
 
 export const crownLight = {
   CUSTOM_FRAGMENT_BEFORE_LIGHTS: `
+    // Clip only sprays that would lie between our eye and the back of
+    // the walker. Keep the outside of the frame and the view beyond.
+    if (shoulderAt.w > .5) {
+      vec3 nearLeaf = vPositionW-vEyePosition.xyz;
+      if (dot(nearLeaf,nearLeaf)<25.) {
+        vec3 arm = shoulderAt.xyz+vec3(0.,1.24,0.)-vEyePosition.xyz;
+        float d = dot(nearLeaf,arm)/max(.01,dot(arm,arm));
+        vec3 across = nearLeaf-arm*clamp(d,0.,1.);
+        float lip = mix(.94,.48,smoothstep(.04,.77,d));
+        if (d<1. && dot(across,across)<lip*lip) discard;
+      }
+    }
     // Treat a branch as a volume of small leaves. A partly upward normal
     // spreads the light between both faces without making the shade white.
     normalW = normalize(normalW * .64 + vec3(.08,.38,.04));

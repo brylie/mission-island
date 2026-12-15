@@ -30,7 +30,7 @@ function compression(at?: Contact) {
 const tuft = grassSpray()
 function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMaterial, column: number, row: number, seed: number, patches: readonly Patch[]) {
   const transforms: number[] = [], tints: number[] = []
-  const affected = scarsIn(patches, column * g.span, row * g.span, g.span)
+  const affected = scarsIn(patches, column * g.span, row * g.span, g.span, g.pioneer.clearing)
   const flowers = herbs()
   const hidden = affected.length ? herbs() : undefined
   const sward = pastureTile()
@@ -39,7 +39,7 @@ function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMateri
     const scale = hidden ? underAsh(plant, affected) : 1
     // Draw the same random numbers even for herbs lost to the burn.
     if (hidden && scale < half) hidden.add(plant, random)
-    else flowers.add(plant, random)
+    else flowers.add(plant, random, affected)
     if (scale > 0) instance(transforms, tints, scale === 1 ? plant : { ...plant, height: plant.height * scale, width: plant.width * scale })
   }, seed)
   if (!transforms.length) return
@@ -121,7 +121,7 @@ export function groundLayer(m: MeshFactory) {
       const dirty = changedPatches(patches, next)
       for (const [key, tile] of active) {
         const [x, z] = key.split('/').map(Number)
-        if (!scarsIn(dirty, x * g.span, z * g.span, g.span).length) continue
+        if (!scarsIn(dirty, x * g.span, z * g.span, g.span, g.pioneer.clearing).length) continue
         tile?.dispose()
         active.delete(key)
       }

@@ -21,7 +21,7 @@ export const roadFieldsSize = 4
 
 const priority = environmentalMaterialPriority + 1
 const { tint, ruts } = dirtRoadModel
-const { breakup, edgeSoftM, rutWidth, rutStrength, asphalt, shoulder, tone } = roadSurfaceModel
+const { verge, breakup, edgeSoftM, rutWidth, rutStrength, asphalt, shoulder, tone } = roadSurfaceModel
 // The lane nearest the edge that the earth tints as crown.
 const innerLane = Math.max(...dirtRoadModel.lanes.filter((lane) => lane < 1))
 
@@ -67,9 +67,14 @@ class RoadMaterial extends MaterialPluginBase {
         vec3 roadCoarse = toLinearSpace(texture2D(roadGravel, roadTurn * roadPlan * ${f(breakup.repeatsPerMetre)}).rgb);
         surfaceAlbedo = mix(surfaceAlbedo, roadCoarse, mix(${f(breakup.strength[0])}, ${f(breakup.strength[1])}, roadMid.x));
         surfaceAlbedo *= 1. + ${f(swing * tone.broad)} * (roadBroad.x - .5) + ${f(swing * tone.mid)} * (roadMid.x - .5);
-        float onCarriageway = roadInside(roadAt.x);
+        // Let loose material break up the two hard contours. Keep the
+        // actual central lane and its collision surface as surveyed.
+        float roadChip = groundNoise(roadPlan * ${f(1 / verge.short)}).x;
+        float roadWeed = groundNoise(roadPlan * ${f(1 / verge.wide)}).x;
+        float scuff = (roadWeed - .5) * ${f(verge.scatter)} + (roadChip - .5) * ${f(verge.grain)};
+        float onCarriageway = roadInside(roadAt.x + scuff);
         float onPaved = roadInside(roadAt.y);
-        float onGraded = roadInside(roadAt.z);
+        float onGraded = roadInside(roadAt.z + scuff);
         float inApron = 1. - smoothstep(${f(roadNetwork.apronM)} - ${f(edgeSoftM)}, ${f(roadNetwork.apronM)} + ${f(edgeSoftM)}, roadAt.y);
         float roadAsphalt = max(onPaved, inApron * onGraded);
         // Earth: crown in the middle, the edge tint at the carriageway's edge, ruts, then the verge.
@@ -82,6 +87,9 @@ class RoadMaterial extends MaterialPluginBase {
         earth = mix(${vec3Of(tint.verge)}, earth, onCarriageway);
         // A paved road's shoulder is gravel, not earth.
         vec3 roadTint = mix(earth, ${vec3Of(shoulder.tint)}, (1. - onGraded) * (1. - onPaved));
+        float grassLip = smoothstep(${f(verge.open)}, ${f(verge.edge)}, roadAt.x + scuff + (roadMid.x - .5) * ${f(verge.seam)});
+        vec3 stems = mix(${vec3Of(verge.tuft)}, ${vec3Of(verge.dry)}, roadWeed);
+        roadTint = mix(roadTint, stems, grassLip);
         // Asphalt: fine world-space speckle of its aggregate, in broad patches of wear and repair. Its
         // tone comes from noise, not the gravel texture, which streaks at grazing angles.
         float roadSpeckle = groundNoise(roadPlan * ${f(1 / asphalt.speckleM)} + 2.9).x;

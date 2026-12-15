@@ -8,7 +8,7 @@ import { brush } from './geometry/returning-light'
 import { blendColor, shade } from './trees/tree-kit'
 import { emptyMesh, type Vec3 } from './trees/tree-mesh'
 import { lobe } from './trees/flower-head'
-import { shoot } from './trees/spring-wood'
+import { seedLeaf } from './trees/seed-leaf'
 import { recoveryMesh } from './returning-light'
 
 const { soil, ink, stem, fleck } = brush
@@ -26,7 +26,7 @@ export function groundTufts(m: MeshFactory, beds: readonly RecoveryBed[], open: 
       const x = bed.x + Math.cos(turn) * bed.rx * d, z = bed.z + Math.sin(turn) * bed.rz * d
       const rise = draw(), angle = draw() * fullTurn, tint = draw(), wind = draw()
       if (!open({ x, z })) continue
-      const y = groundHeight({ x, z }) + soil.fleck
+      const y = groundHeight({ x, z }) - brush.shoot.sink
       const root: Vec3 = [x, y, z]
       if (fresh || (young && (d < soil.tip || i % soil.skip === 0))) {
         const color = blendColor(ink.burnt, ink.silver, tint * soil.bleach)
@@ -47,7 +47,7 @@ export function groundTufts(m: MeshFactory, beds: readonly RecoveryBed[], open: 
       }
       const green = blendColor(ink.bent, ink.light, tint)
       const length = (soil.min + soil.height * rise) * (young ? soil.fade : 1)
-      for (let j = 0; j < soil.sides; j++) shoot(mesh, root, angle + j * stem.turn, length, shade(green, soil.fade + wind))
+      for (let j = 0; j < soil.sides; j++) seedLeaf(mesh, root, angle + j * stem.turn, length, shade(green, soil.fade + wind))
     }
   }
   return mesh.indices.length ? [recoveryMesh(m, mesh, true)] : []

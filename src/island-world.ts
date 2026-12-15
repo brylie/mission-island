@@ -44,7 +44,7 @@ import type { MeshFactory } from './island-meshes'
 import { createNorthernScenery } from './island-north'
 import { createPhenomena } from './island-phenomena'
 import { createFerryTerminal } from './island-terminal'
-import { createStarterWildlife, createUnderstory, createWildflowers } from './island-wildlife'
+import { createStarterWildlife, createUnderstory } from './island-wildlife'
 import { jobBoard } from './jobs'
 import { depotJunction, depotLane, footpaths, harborRoad, walkways } from './routes'
 import { createShellglassTide } from './shellglass-art'
@@ -245,7 +245,6 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   const highwoodForest = createHighwoodForest(meshes)
   createGraniteOutcrops(meshes, highwoodGraniteRocks())
   const blades = createGrassTufts(meshes)
-  createWildflowers(meshes)
   const { ferns, plants, beds } = createUnderstory(meshes)
   villageGardens(meshes)
   const pennant = oldSailLoft(meshes)

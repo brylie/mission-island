@@ -19,13 +19,15 @@ export function grassSpray() {
     const fan = leaf / a.blades
     const h = a.height + a.variation * (1 - fan)
     const length = g.tuft + a.fan * fan
+    const spray = Math.sin(turn * a.rib) * a.scatter
     const width = a.width * (shade + g.scattered * Math.cos(turn))
     function point(t: number, side: number) {
-      const along = length * t * t
+      const along = spray + length * t * t
+      const sag = 1 + a.lean * Math.sin(turn * a.fan)
       const lift = h * t * (1 - fan * a.arc * t * t)
       const w = side * width * (1 - a.spread * t * t)
       const sway = turn + a.rib * t
-      pos.push(Math.cos(turn) * along + Math.sin(sway) * w, lift, Math.sin(turn) * along - Math.cos(sway) * w)
+      pos.push(Math.cos(turn) * along + Math.sin(sway) * w, lift * sag, Math.sin(turn) * along - Math.cos(sway) * w)
       uv.push(t, side)
       const tone = shade + g.scattered * (half + half * Math.cos(turn + tau * half))
       rgb.push(tone + fan * g.detail.dried * t, tone, tone + g.detail.pitch * (1 - fan), 1)

@@ -116,14 +116,30 @@ export const graniteOutcropFinish = {
   tileM: 64,
 } as const
 
-// Salt weathering changes colour only. Keep the walking profile intact.
+// Lowland stones keep the same overall width, depth and summit height.
+export const tideProfile = {
+  // Radii reach the walking width just as the long shoulder enters the soil.
+  shoulders: [[0, 0.88], [0.334, 1], [0.601, 0.9], [0.825, 0.72], [0.945, 0.44], [0.988, 0.22]],
+  crown: [[0, 0.87], [0.31, 1], [0.49, 0.92], [0.73, 0.703], [0.928, 0.414], [0.986, 0.224]],
+  radius: 1.046,
+  lean: 0.206,
+  sheer: 0.245,
+  worn: 1.81,
+  joint: 2.754,
+  tooth: 0.149,
+  cap: 0.42,
+  cheeks: 0.35,
+  side: [0.81, 0.797, 0.71],
+  top: [0.917, 0.888, 0.775],
+} as const
+
 export const strandFinish = {
-  slip: 0.312,
-  low: 0.179,
-  mark: 0.246,
-  day: 0.858,
-  green: 0.9,
-  blue: 1.134,
+  slip: 0.096,
+  low: 0.13,
+  mark: 0.156,
+  day: 0.927,
+  green: 0.959,
+  blue: 0.973,
   seam: 0.27,
   stone: ['#a39c90', '#918f88'],
 } as const

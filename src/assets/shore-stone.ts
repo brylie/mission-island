@@ -2,7 +2,7 @@ import type { Material } from '@babylonjs/core/Materials/material'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { rockBlockFacets } from '../granite-blocks'
 import type { MeshFactory } from '../island-meshes'
-import { graniteOutcropFinish, strandFinish as salt } from './geometry/granite-outcrops'
+import { tideProfile, graniteOutcropFinish, strandFinish as salt } from './geometry/granite-outcrops'
 import { valueNoise } from '../math/noise'
 import { smoothstep } from '../math/smoothstep'
 import { facetBatch, type Corner } from './stone-facets'
@@ -65,11 +65,14 @@ export function shoreStone(m: MeshFactory, origin: { x: number, y: number, z: nu
   const root = parent ?? new TransformNode('Shore stones', m.scene)
   const tone = Math.abs(Math.sin(origin.x * seedStretch + origin.z + width + heading))
   const slab = { dx: 0, dz: 0, base: -height * half, width: depth, length: width, height, heading: -heading, form: tone > half ? 'block' as const : 'boulder' as const }
-  const facets = rockBlockFacets({ x: origin.x, z: origin.z, kind: 'clitter', ground: origin.y, slabs: [slab], reach: width, top: origin.y + height * half, tone }, 0, embedded)
+  const facets = rockBlockFacets({ x: origin.x, z: origin.z, kind: 'clitter', ground: origin.y, slabs: [slab], reach: width, top: origin.y + height * half, tone }, 0, embedded, worn)
   const batch = facetBatch(graniteOutcropFinish.repeatsPerMetre, weathering(origin.y, height, tone, worn))
   for (const { corners, normal } of facets) {
-    const top = normal[1] / Math.hypot(...normal) > graniteOutcropFinish.topNormalY
-    colourFace(batch, corners, top ? graniteOutcropFinish.top : graniteOutcropFinish.side, tone, rind.cuts)
+    const up = normal[1] / Math.hypot(...normal)
+    const style = worn ? tideProfile : graniteOutcropFinish
+    const share = worn ? smoothstep((up - tideProfile.cheeks) / tideProfile.cap) : Number(up > graniteOutcropFinish.topNormalY)
+    const tint = style.side.map((v, i) => v + share * (style.top[i] - v)) as Corner
+    colourFace(batch, corners, tint, tone, rind.cuts)
   }
   const rock = batch.mesh(m, 'Wave-worn stone', finish, root)
   if (!parent) m.batchModel(root)

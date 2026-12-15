@@ -1,6 +1,5 @@
 import { islandTreeGeometry } from './assets/geometry/starter-scenery'
 import { driftwoodMarram, mirrorPoolRushes } from './assets/geometry/understory'
-import { wildflowerMeadowGeometry } from './assets/geometry/wildflower-meadow'
 import { createBendingBed } from './meadow-shaders'
 import { blades as newBed, juniperFern, sampleUnderstoryBlade, understoryBladeCount, understoryGroundOffset } from './assets/understory'
 import { createGullFlock, createThermalGulls } from './gull-flock'
@@ -8,61 +7,20 @@ import { starterGullPerches } from './gull-sites'
 import { createCoastalFish } from './school-fish'
 import { createSandpipers } from './sandpipers'
 import { driftwoodShallows, offshoreSites, surveyedSchools, type DriftwoodFrame } from './simulation/driftwood-school'
-import { shoalSurvey, starterBatFlock, starterUnderstorySites, starterWildflowerMeadows } from './worlds/starter/layout/wildlife'
+import { shoalSurvey, starterBatFlock, starterUnderstorySites } from './worlds/starter/layout/wildlife'
 import { onBeachTowel } from './worlds/starter/sites'
 import { liftSites } from './worlds/starter/lift'
 import type { Point } from './world'
 import type { MeshFactory } from './island-meshes'
 import { distanceToRoads, distanceToRoute, footpaths } from './routes'
 import { islandTrees, seededRandom } from './scenery'
-import { coastRadius, coastalSurface, groundHeight, grove, pool, waterLevel } from './terrain'
+import { coastalSurface, groundHeight, grove, pool, waterLevel } from './terrain'
 import { roadSurfaceAt } from './road-surface-at'
-import { beachHasSand } from './worlds/starter/beach-landforms'
 import { createFlocks } from './wildlife'
 import type { WildlifeFrame } from './wildlife'
 
 const half = 0.5
-const quarterTurn = Math.PI * half
 const fullTurn = Math.PI + Math.PI
-const coordinatesPerVertex = 3
-
-export function createWildflowers(meshes: MeshFactory) {
-  const { seed, patches, samplesPerPatch, patchWidthM, patchDepthM, inlandLimit } = starterWildflowerMeadows
-  const { height: stemHeight, tipLeanRatio, stem, petals, eye } = wildflowerMeadowGeometry
-  const random = seededRandom(seed)
-  const stems: number[] = []
-  const blooms: number[] = []
-  const centers: number[] = []
-  function face(target: number[], x: number, y: number, z: number, angle: number, height: number, span: number) {
-    const dx = Math.cos(angle) * span
-    const dz = Math.sin(angle) * span
-    target.push(x - dx, y, z - dz, x + dx, y, z + dz, x + dx * tipLeanRatio, y + height, z + dz * tipLeanRatio)
-  }
-  for (const [x, z] of patches) {
-    for (let i = 0; i < samplesPerPatch; i++) {
-      const point = { x: x + (random() - half) * patchWidthM, z: z + (random() - half) * patchDepthM }
-      if (coastRadius(point) > inlandLimit || onBeachTowel(point) || beachHasSand(coastalSurface(point)) || roadSurfaceAt(point)) continue
-      const y = groundHeight(point)
-      const angle = random() * Math.PI
-      const height = stemHeight.minimum + random() * stemHeight.variation
-      face(stems, point.x, y - stem.belowGroundM, point.z, angle, height, stem.faceHalfWidthM)
-      face(stems, point.x, y - stem.belowGroundM, point.z, angle + quarterTurn, height * stem.crossingHeightRatio, stem.crossingHalfWidthM)
-      for (let petal = 0; petal < petals.count; petal++) {
-        face(blooms, point.x, y + height - petals.belowTipM, point.z, angle + petals.rotationRad + petal * Math.PI / petals.count, petals.heightM, petals.halfWidthM)
-      }
-      face(centers, point.x, y + height - eye.belowTipM, point.z, angle + eye.rotationRad, eye.heightM, eye.halfWidthM)
-    }
-  }
-  for (const [name, vertices, color] of [
-    ['Wildflower stems', stems, stem.color],
-    ['Wildflower petals', blooms, petals.color],
-    ['Wildflower centers', centers, eye.color],
-  ] as const) {
-    const paint = meshes.paint(color)
-    paint.backFaceCulling = false
-    meshes.surface(name, vertices, Array.from({ length: vertices.length / coordinatesPerVertex }, (_, i) => i), paint).freezeWorldMatrix()
-  }
-}
 
 const maximumPlantWaterDepthM = 0.04
 const roadClearanceM = 4.3

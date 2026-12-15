@@ -126,14 +126,23 @@ export function landingSpur(grower: PerchWood, trunk: SpinePoint[], height: numb
       radius,
     })
     const twig = leafFringe.elbow
-    const elbow = branch(length * twig.offset, twig.lift, twig.angle, twig.girth)
+    // Keep the landing end fixed. The broken collar bows in two axes,
+    // with an independent stream so the rest of the tree does not move.
+    const wear = leafFringe.branch
+    const chip = streams(spur.key + 1)
+    const elbow = branch(length * twig.offset, twig.lift + centered(chip, wear.arc), twig.angle + centered(chip, wear.bend), twig.girth)
     const spine = [
       { point: origin, radius: spur.thickness },
       elbow,
       branch(length - spur.bend, spur.bend, 0, spur.seat),
       branch(length, spur.bend - twig.sag + centered(random, twig.curl), spur.fork, spur.end),
     ]
-    addTube(grower.bark, spine, { sleeve: true, sides: spur.sides, color: (ring, _along, side) => grower.barkColor(up, ring, side) })
+    const heartwood = tint('bark', wear.tint)
+    addTube(grower.bark, spine, {
+      sleeve: true,
+      sides: spur.sides,
+      color: (ring, _along, side) => blendColor(grower.barkColor(up, ring, side), heartwood, wear.stain[ring]),
+    })
     const shoot = branch(length * twig.offset + twig.stub, twig.lift + twig.bud, twig.angle - spur.fork, twig.end)
     const knot = shade(tint('bark', form.bark.lower), twig.shade)
     addTube(grower.bark, [{ point: elbow.point, radius: twig.base }, shoot], {

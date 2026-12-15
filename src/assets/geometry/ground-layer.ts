@@ -25,6 +25,7 @@ export const groundLayer = {
   shelter: 12,
   details: 177,
   stems: 10037,
+  pioneer: { clearing: 4.25, height: 0.41, herb: 0.67 },
   broad: 4.7,
   tight: 1.55,
   motif: 2.5,
@@ -55,7 +56,7 @@ export const groundLayer = {
     petal: [[1, 0.907, 0.729], [0.946, 0.644, 0.185], [0.745, 0.524, 0.787], [0.961, 0.49, 0.421]],
     pollen: [0.898, 0.526, 0.047],
   },
-  tuftShape: { height: 0.57, variation: 0.51, width: 0.058, spread: 0.67, twist: 2.381, mid: 0.53, edge: 0.81, blades: 9, fan: 0.64, rib: 0.31, arc: 0.25 },
+  tuftShape: { height: 0.51, variation: 0.63, width: 0.043, scatter: 0.312, lean: 0.193, spread: 0.78, twist: 2.381, mid: 0.53, edge: 0.81, blades: 9, fan: 0.64, rib: 0.49, arc: 0.391 },
   detail: {
     moss: 0.128,
     purple: 0.67,

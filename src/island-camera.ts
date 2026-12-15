@@ -1,5 +1,7 @@
 import { truckLift } from './truck-camera'
 import { conversationFrame } from './conversation-camera'
+import { followThroughLeaves } from './assets/trees/crown-light'
+import { treeArm } from './tree-arm'
 import { lensFloor, visibleArm } from './camera-clearance'
 import { shoulderRig, followPitch, skyElevation, landingBlend, landingPitch } from './shoulder-rig'
 import { onLanding } from './lantern-water'
@@ -270,10 +272,10 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
         // Near a wall the shoulder offset itself can put the pivot
         // inside the house. Shorten it before sweeping the camera arm.
         eye.set(anchor.x, pivot.y, anchor.z)
-        Vector3.LerpToRef(eye, pivot, visibleArm(eye, pivot), pivot)
+        Vector3.LerpToRef(eye, pivot, treeArm(eye, pivot, visibleArm(eye, pivot), true), pivot)
         desired.set(pivot.x - forwardX * radius * Math.cos(elevation), pivot.y + radius * Math.sin(elevation), pivot.z - forwardZ * radius * Math.cos(elevation))
         desired.y += truckLift(anchor, truck, desired, seated)
-        const clear = terrainClearance(pivot, desired, visibleArm(pivot, desired))
+        const clear = terrainClearance(pivot, desired, treeArm(pivot, desired, visibleArm(pivot, desired)))
         arm = snap ? clear : Math.min(clear, arm + (clear - arm) * blend)
         Vector3.LerpToRef(pivot, desired, arm, follow.position)
         follow.position.y = Math.max(lensFloor(follow.position) + followTerrainClearance, follow.position.y)
@@ -289,6 +291,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
         tracking = true
         mouse.syncMouseLook()
       }
+      followThroughLeaves(follow, anchor)
       scene.activeCamera = follow
       scene.fogStart = followFogStart
       scene.fogEnd = followFogEnd

@@ -1,4 +1,5 @@
 import type { Plant } from './floor-community.ts'
+import type { Patch } from '../fire-ground'
 import { groundLayer as g } from './geometry/ground-layer.ts'
 import type { Rgb } from './trees/tree-mesh.ts'
 import { blendColor, shade } from './trees/tree-kit.ts'
@@ -101,7 +102,7 @@ export function herbs() {
       indices.push(base, base + 1, base + stride, base + stride, base + 1, base + xyz, center, base, k === petals - 1 ? center + 1 : base + rays)
     }
   }
-  function add(p: Plant, random: () => number) {
+  function add(p: Plant, random: () => number, patches: readonly Patch[] = []) {
     const r = random(), angle = p.angle
     const tone = shade(c.grit, p.glow)
     if (p.bare > d.green || p.grade > g.slope.rock) {
@@ -129,7 +130,12 @@ export function herbs() {
     }
     const petalStyle = Math.floor(p.friends * c.petal.length)
     const bloom = p.height > g.grazed.crown && (p.friends > d.purple || p.friends < d.dried)
-    if (bloom && random() > p.litter + p.heath && !p.wet)flower(p, angle, h + d.green, ink, c.petal[petalStyle])
+    if (bloom && random() > p.litter + p.heath && !p.wet) {
+      // Short outer flowers frame fresh growth without hiding the two
+      // shelters. Consume the same random stream before and after a fire.
+      const close = patches.some((at) => at.stage !== 'established' && Math.hypot(at.x - p.x, at.z - p.z) < g.pioneer.clearing)
+      flower(p, angle, (h + d.green) * (close ? g.pioneer.height : g.pioneer.herb), ink, c.petal[petalStyle])
+    }
     else if (p.heath > half) for (let j = 0; j < veins; j++)blade(p, angle + d.angle * j, h + d.radius, thin, d.fall, c.heath)
   }
   return { pos, indices, uv, rgb, add }

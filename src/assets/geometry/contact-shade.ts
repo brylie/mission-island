@@ -4,6 +4,7 @@ export const groundContact = {
   hoof: { range: 17, width: 0.063, body: 0.31, blur: 0.3, dim: 0.57, dark: 0.64, split: 0.014, depth: 0.016, edge: 0.019, turn: 0.14 },
   lift: 0.012,
   land: 0.55,
+  boulder: { fill: 0.245, dark: 0.55, edge: 0.43, steps: 4, breathe: 0.019 },
   wall: { edge: 0.83, dark: 0.41 },
   trunk: { half: 0.14, edge: 0.64, dark: 0.46 },
   crown: { radius: 0.18, depth: 0.77, edge: 1.15, dark: 0.18 },

@@ -1,5 +1,7 @@
 import { dappleFragment, reedsFragment, lichenFragment, flowersDeform, flowersFragment, footprintFragment } from '../assets/effects/interactive-vegetation'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { emptyMesh } from '../assets/trees/tree-mesh'
+import { meadowCorolla, vergeLeaf } from '../assets/meadow-corolla'
 import { shoreStone } from '../assets/shore-stone'
 import { lichenStoneProfile } from '../assets/geometry/site-props'
 import { canopyDappleGrid, foldingFlowers, footprintModel, reedStudyModel } from '../assets/geometry/interactive-shader-models'
@@ -14,8 +16,6 @@ const half = 0.5
 const fullTurn = Math.PI + Math.PI
 const coordinatesPerVertex = 3
 const mirroredVertices = 2
-const petalShoulderRight = 2
-const petalTip = 3
 const sides = [-1, 1] as const
 
 const dapple: Builder = (meshes, origin, studio) => {
@@ -69,8 +69,8 @@ const lichen: Builder = (meshes, origin) => {
 
 const flowers: Builder = (meshes, origin, studio) => {
   const effect = createEffect(meshes, 'Meadow flower opening', origin, { blend: 'opaque', deform: flowersDeform, fragment: flowersFragment })
-  const vertices: number[] = [], uvs: number[] = [], indices: number[] = []
-  const { count, width, depth, height: growth, stalk, center, petals, seed } = foldingFlowers
+  const heads = emptyMesh(), leaves = emptyMesh()
+  const { count, width, depth, height: growth, stalk, center, seed } = foldingFlowers
   const random = seededRandom(seed)
   for (let i = 0; i < count; i++) {
     const x = (random() - half) * width, z = (random() - half) * depth
@@ -79,31 +79,11 @@ const flowers: Builder = (meshes, origin, studio) => {
     const y = base + height
     meshes.cylinder(x, base + height * half, z, stalk.top, stalk.bottom, height, stalk.sides, stalk.color, effect.root, false)
     meshes.sphere(x, y, z, ...center.size, center.color, effect.root, false, center.sides)
-    for (let j = 0; j < petals.count; j++) {
-      const direction = (j + random() * petals.angleJitter) / petals.count
-      const a = direction * fullTurn
-      const dx = Math.cos(a), dz = Math.sin(a)
-      const b = vertices.length / coordinatesPerVertex
-      const { shoulder, tip } = petals
-      vertices.push(
-        x,
-        y,
-        z,
-        x + dx * shoulder.reach + dz * shoulder.halfWidth,
-        y + shoulder.rise,
-        z + dz * shoulder.reach - dx * shoulder.halfWidth,
-        x + dx * shoulder.reach - dz * shoulder.halfWidth,
-        y + shoulder.rise,
-        z + dz * shoulder.reach + dx * shoulder.halfWidth,
-        x + dx * tip.reach,
-        y + tip.rise,
-        z + dz * tip.reach,
-      )
-      uvs.push(0, direction, shoulder.uv, direction, shoulder.uv, direction, 1, direction)
-      indices.push(b, b + 1, b + petalShoulderRight, b + 1, b + petalTip, b + petalShoulderRight)
-    }
+    meadowCorolla(heads, [x, y, z], random)
+    vergeLeaf(leaves, x, base, z, i * fullTurn / count, height)
   }
-  meshes.surface('Folding petals', vertices, indices, effect.material, effect.root, uvs)
+  meshes.surface('Meadow blades below cups', leaves.positions, leaves.indices, stalk.color, effect.root, undefined, leaves.normals)
+  meshes.surface('Folding petals', heads.positions, heads.indices, effect.material, effect.root, heads.uvs, heads.normals)
   return effect
 }
 

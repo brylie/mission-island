@@ -69,7 +69,7 @@ export const groundLayerShader = {
       float warm = (1.-smoothstep(1.24,2.1+.36*max(porch.y,0.),abs(porch.x))) * (1.-smoothstep(0.,6.6,porch.y));
       lightColor += door.z * vec3(1.2,.52,.094) * step(0.,porch.y)*warm;
       vec3 damp = mix(vec3(1.),vec3(.76,.826,.824), rain);
-      vec3 shaft = mix(vec3(.592,.637,.561),vec3(1.29,1.243,1.23),sqrt(petiole));
+      vec3 shaft = mix(vec3(.556,.628,.543),vec3(1.108,1.135,1.166),sqrt(petiole));
       pigment = base * shaft * lightColor * damp * (.96 + .13*side) * scattered;
       #ifdef MAP_SHADE
         shadowPoint = (lightSpace*vec4(p,1.)).xyz*.5+.5;

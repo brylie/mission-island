@@ -24,6 +24,7 @@ export const brush = {
   leaf: { count: 10, bend: 0.66, spread: 0.343, slope: 0.92, droop: 0.24, size: 0.324, twist: 2.119, shade: 0.69 },
   snag: { lean: 0.22, crowns: 3, angle: 0.591, high: 0.65, length: 0.85, splinter: 0.041 },
   foot: { toes: 5, girth: 0.056, start: 0.117, reach: 0.354, height: 0.13 },
+  shoot: { sink: 0.018, lift: 0.81, bow: 0.25, wide: 0.237, tip: 0.014, start: 0.16, turn: 0.243, dim: 0.67 },
   soil: { sites: 49, sides: 4, min: 0.051, height: 0.182, fleck: 0.031, mass: 0.195, fill: 0.91, skip: 3, fade: 0.6, ash: 0.055, slender: 0.016, span: 0.145, bleach: 0.62, tip: 0.39 },
   wand: { tall: 0.207, bend: 0.17, span: 0.56, tail: 0.085, taper: 0.68, take: 0.19, near: 2.85 },
   roll: { diameter: 0.112, length: 1.35, spread: 0.35, resting: 0.742, curve: 0.119, lip: 0.063, elbows: 4, reach: 0.264 },

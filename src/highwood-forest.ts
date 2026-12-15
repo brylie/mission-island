@@ -6,6 +6,7 @@ import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import '@babylonjs/core/Meshes/thinInstanceMesh'
 import { highwoodForestLook as look } from './assets/recipes/highwood-forest'
 import type { TreeTemplateOptions, TreeTier } from './assets/trees/tree-catalog'
+import { fieldStands } from './assets/field-stands'
 import { treeMaterialVariant } from './assets/trees/crown-light'
 import { buildTreeTemplate, type TreeTemplate } from './assets/trees/tree-template'
 import type { MeshFactory } from './island-meshes'
@@ -140,7 +141,7 @@ export function createHighwoodForest(meshes: MeshFactory) {
   const tiles = new Map<string, Tile>()
   // The plants standing with the island's roads: the bake's, or with a previewed draft road
   // cleared the same way the bake clears (src/highwood-standing.ts).
-  for (const plant of [...standingPlants(), ...coastalCanopy(), ...bankSprays()]) {
+  for (const plant of [...standingPlants(), ...coastalCanopy(), ...fieldStands(), ...bankSprays()]) {
     const key = tileKey(plant.x, plant.z)
     let tile = tiles.get(key)
     if (!tile) {

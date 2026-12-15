@@ -113,6 +113,14 @@ These are references for the art and behaviour. The first column identifies the 
 
 **Playable.** [Two birds share the roofline](../returns-desk.md). A maintained branch or a gap beside a building affects what a walker can observe. Keep the line from pavement to book return and from there to the eaves clear when changing the gardens. A young gull competes for a rooftop. A busy doorstep can interrupt the jay’s inspection. This is a small authored group with free choices among landing sites. It does not estimate the number of birds a real village would support.
 
+### The old fields
+
+**Playable.** From the boat loft take the gap behind the cottages. Look across the track at Pinewoods and back towards the village. A low branch or a worn hollow can give away a field boundary long before the asphalt comes into view. Ask the other walker to stand still under a tree. Where does the colour change around their boots?
+
+On the current road layout a [repeatable survey](../../src/assets/field-stands.ts) adds 544 flexible plants in the southern fields. The art set includes 105 pine and 44 birch saplings, 220 small junipers, 91 heathers, 72 bracken and 12 bilberry plants. Those are model counts for this layout. The vegetation plate above describes the baked planting separately. The survey looks at the same cover, local relief, exposed rock, sand, distance above water and space around existing plants and paths. A small number of nearby seeds can follow a successful site. Wind, either walker and the viewing distance affect what you see. The saplings stay at their chosen age. Actual changes over days include the [pasture](../two-bells-meadow.md) and [returning light](../mechanics/fire-watch.md#a-second-visit).
+
+**Before adding a track.** Walk it in both directions. Check the old flower patches, a playing field, a doorway and a turn into the woods. Preview the graded road and restore the original layout. A discarded design must leave the same thickets and the same open view across the road. Compare the [three distances](../craft/rendering-and-detail.md#beyond-the-garden) before adding another species or a bigger texture.
+
 ### Lantern Water • spring bank
 
 **Playable.** Behind the old meeting house a [pair of wooden channels](../spring-above-the-mill.md) can wet two exposed ledges on a steep shoulder. The two routes drop about 1.60 m and 1.89 m. Stand back across the slope to see how a live pine, a shallow green mat and a hollow in dead wood work together. Keep the two trees when revising access here. The crested tit (*Lophophanes cristatus*) has its own route between them. Heavy rain changes its activity. The game accelerates watering and recovery, keeps plants green after diversion and leaves the larger watershed unchanged. For the natural-history basis, see [Crested tit](../field-guide/highwood-animals.md#crested-tit).

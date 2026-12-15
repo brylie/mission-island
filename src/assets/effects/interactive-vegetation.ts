@@ -38,16 +38,24 @@ export const lichenFragment = `
 export const flowersDeform = `
     float fold = 1. - response;
     vec2 direction = vec2(cos(uv.y*6.283185), sin(uv.y*6.283185));
-    p.xz -= direction * (.112 * fold * uv.x);
-    p.y += .155 * fold * uv.x;
+    float angle = fold * 1.046;
+    float along = .092 * uv.x;
+    float lift = .022 * uv.x;
+    p.xz += direction * (along * (cos(angle) - 1.) - lift * sin(angle));
+    p.y += along * sin(angle) + lift * (cos(angle) - 1.);
   `
 
 export const flowersFragment = `
     float radial = texCoord.x;
     vec3 petal = mix(vec3(.91,.51,.13),vec3(1.,.91,.56),smoothstep(.12,.72,radial));
     petal += vec3(.013,.005,.0) * sin(radial * 43.);
-    float wrap = .67 + .24 * abs(dot(normalize(vec3(n.x, .73, n.z)), sunDirection));
-    ink = vec4(petal * wrap * (.36 + daylight * .72),1.);
+    float angle = (1.-response)*1.046;
+    vec2 axis = vec2(cos(texCoord.y*6.283185), sin(texCoord.y*6.283185));
+    float side = dot(n.xz,axis);
+    vec3 tilted = vec3(n.x, side*sin(angle)+n.y*cos(angle), n.z);
+    tilted.xz += axis*(side*(cos(angle)-1.)-n.y*sin(angle));
+    float wrap = .62 + .28 * abs(dot(tilted, sunDirection));
+    ink = vec4(petal * wrap * (.22 + daylight * .77),1.);
   `
 
 export const footprintFragment = `

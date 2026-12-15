@@ -32,6 +32,14 @@ export function forestBreeze(scene: Scene, time: number, x: number, z: number) {
   breeze.set(scene, { time, x, z })
 }
 
+// Only the third-person camera may cut into a near spray. A birder
+// looking through a gap still sees every leaf through the field glasses.
+type Eye = NonNullable<Scene['activeCamera']>
+const shoulders = new WeakMap<Eye, { x: number, y: number, z: number }>()
+export function followThroughLeaves(camera: Eye, shoulder: { x: number, y: number, z: number }) {
+  shoulders.set(camera, shoulder)
+}
+
 class CrownLight extends MaterialPluginBase {
   constructor(material: Material) {
     super(material, 'Leaf openings', environmentalMaterialPriority, { CANOPY_OPENINGS: true })
@@ -44,14 +52,17 @@ class CrownLight extends MaterialPluginBase {
   override getUniforms() {
     return {
       vertex: 'uniform vec4 forestBreeze;',
-      fragment: 'uniform vec4 lowSun, rimLight, lunar;',
-      externalUniforms: ['lowSun', 'rimLight', 'lunar', 'forestBreeze'],
+      fragment: 'uniform vec4 lowSun, rimLight, lunar, shoulderAt;',
+      externalUniforms: ['lowSun', 'rimLight', 'lunar', 'forestBreeze', 'shoulderAt'],
     }
   }
 
   override hardBindForSubMesh(_buffer: UniformBuffer, scene: Scene, _engine: AbstractEngine, subMesh: SubMesh) {
     const key = lowSun.get(scene)
     const wind = breeze.get(scene)
+    const shoulder = scene.activeCamera && shoulders.get(scene.activeCamera)
+    if (shoulder) subMesh.effect?.setFloat4('shoulderAt', shoulder.x, shoulder.y, shoulder.z, 1)
+    else subMesh.effect?.setFloat4('shoulderAt', 0, 0, 0, 0)
     subMesh.effect?.setFloat4('forestBreeze', wind?.time ?? 0, wind?.x ?? 0, wind?.z ?? 0, wind ? Math.hypot(wind.x, wind.z) : 0)
     if (!key) {
       subMesh.effect?.setFloat4('lowSun', 0, 0, 0, 0)

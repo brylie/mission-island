@@ -141,7 +141,13 @@ export const islandTrees = () => scatter().trees
 export const islandRocks = () => scatter().rocks
 
 export function overlapsProp(point: Point, padding: number) {
-  if (starterPropTop(point, padding) > -Infinity || highwoodSolidTop(point, padding) > -Infinity || ledgeTop(point) > -Infinity) return true
+  return overlapsLocalProp(point, padding) || highwoodSolidTop(point, padding) > -Infinity || ledgeTop(point) > -Infinity
+}
+
+// Lowland placement has no reason to construct the entire upland walking
+// grid on a renderer. Only the original fixtures live in these old fields.
+export function overlapsLocalProp(point: Point, padding: number) {
+  if (starterPropTop(point, padding) > -Infinity) return true
   const trunk = islandTreeGeometry.trunkRadius + padding
   if (islandTrees().some((tree) => (point.x - tree.x) ** square + (point.z - tree.z) ** square < trunk ** square)) return true
   if (point.z > northernCollisionStartZ && northernProps().some((prop) => {
