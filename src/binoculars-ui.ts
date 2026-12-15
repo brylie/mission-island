@@ -1,4 +1,4 @@
-import { aimedInteraction } from './reticle-target'
+import { lensSubject } from './reticle-target'
 import { interactions } from './interaction-options'
 import { interactionChoice } from './interactions/definition'
 import { distance } from './world'
@@ -128,12 +128,9 @@ function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTM
     const hit = current.mask ? undefined : rangeFind(eye, ahead)
     const notes = person ? interactions(person.state, person.player).filter(({ action }) => action === 'record' || action === 'inspect-field') : []
     const ray = { origin: eye, direction: ahead, reach: (hit?.metres ?? rangefinderReachM) + 1 }
-    const note = current.mask ? notes[0] : aimedInteraction(notes, ray)
-    // Keep an identified animal in range after either member records it.
-    // Previously known subjects never generate an E action here.
-    const known = !current.mask && !note && person
-      ? aimedInteraction(journalInteractions(person.state, person.player, 'recorded'), ray)
-      : undefined
+    const { note, known } = current.mask || !person
+      ? { note: notes[0], known: undefined }
+      : lensSubject(notes, journalInteractions(person.state, person.player, 'recorded'), ray)
     if (note && status.textContent === missedNote) status.textContent = ''
     const point = current.mask ? undefined : sightPosition(eye, hit, note?.at ?? known?.at)
     setTarget(point && { x: point.x, z: point.z })

@@ -32,6 +32,7 @@ import type { PlaytestEvent } from '../src/playtest-events.ts'
 import { playtestPlaces } from '../src/playtest-places.ts'
 import { walkingHeight } from '../src/terrain.ts'
 
+import { createPierGulls } from '../src/simulation/pier-gulls.ts'
 import { tickSeconds } from '../src/simulation/host-clock.ts'
 
 const juniperUpdateIntervalTicks = 3
@@ -84,9 +85,10 @@ function stepVehicles(
   return { before, still }
 }
 
-function stepWildlife(state: Snapshot, driftwood: ReturnType<typeof createDriftwoodSchool>, juniper: ReturnType<typeof createJuniperHabitat>, marsh: ReturnType<typeof createMarsh>, forest: ReturnType<typeof createForestLife>, tick: number) {
+function stepWildlife(state: Snapshot, driftwood: ReturnType<typeof createDriftwoodSchool>, juniper: ReturnType<typeof createJuniperHabitat>, marsh: ReturnType<typeof createMarsh>, forest: ReturnType<typeof createForestLife>, pier: ReturnType<typeof createPierGulls>, tick: number, jump: boolean) {
   state.driftwood = driftwood.step(state.players, state.skiff)
   // Animal motion follows real simulation ticks, even when the crew sleeps through the night.
+  if (jump || !state.pier || tick % juniperUpdateIntervalTicks === 0) state.pier = pier(state, tickSeconds * juniperUpdateIntervalTicks, jump)
   if (tick % juniperUpdateIntervalTicks === 0) {
     state.forest = forest(state, tickSeconds * juniperUpdateIntervalTicks)
     state.frogs = marsh(state, tickSeconds * juniperUpdateIntervalTicks)
@@ -161,6 +163,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
   const fleet = createLearnerFleet(state, physics, (notice) => crew.notifyAll(notice), checkpoint)
   const trial = playtest && settleTrial(state, physics, fleet, prepareTrial(state, playtest), prepare)
   let wildlifeTick = 0
+  const pier = createPierGulls()
   const crew = createCrewRoster(state, save?.crew ?? [], clock, physics, checkpoint, playtest?.seats)
   const freight = createFreight(crew, state, clock, checkpoint)
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
@@ -203,7 +206,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
     play.tick(tickSeconds, members)
     wildfire.tick(tickSeconds)
     updateHeldItems(state)
-    stepWildlife(state, driftwood, juniper, marsh, forest, ++wildlifeTick)
+    stepWildlife(state, driftwood, juniper, marsh, forest, pier, ++wildlifeTick, skippedFrom !== undefined)
     metrics?.sample(state, skippedFrom, { members, now })
     return state
   }

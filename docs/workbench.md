@@ -150,6 +150,8 @@ For a reproducible tree, keep the JSON beside the matching source revision and m
 
 ## Model and animate animals
 
+**[Harbor gull landing](harbor-gull-landings.md)** lets you compare the same bird in the air and resting on wood. Change **Bird**, then **Circuit** to compare a quiet departure with a footfall two seconds into the scene. The landscape shot **Harbor gulls at the pilings** shows five individual visits at once and positions the sounds at each post or in flight.
+
 Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red squirrel**, **Mountain hare**, **Red fox**, **Pine marten**, **Common frog**, **Crested tit**, **Otter**, **Common lizard**, **Meadow pipit**, **Bank vole**, **Whinchat**, **Tawny owl** or **Pearl-bordered fritillary**. Each is built by the [animal kit](craft/animal-kit.md) from a model file and a behaviour file, and its [field guide entry](field-guide/highwood-animals.md) says what the real animal does. The hare and fox are the same bodies that live in Juniper Hollow.
 
 **Behaviour** chooses what the study plays:

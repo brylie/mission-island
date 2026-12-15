@@ -8,12 +8,45 @@ export const birdRecipe = {
   croak: { seconds: 0.42, fromHz: 196, toHz: 142, harmonics: [1, 0.65, 0.43, 0.21], breath: 0.13, wobbleHz: 24, wobbleDepth: 0.88, pitchJitter: 0.11 },
   bell: { seconds: 1.16, fromHz: 523, toHz: 522, harmonics: [1, 0.31, 0.05, 0.1], breath: 0.006 },
 
-  // A harsh, falling "kek", repeated two to four times.
-  kek: { notes: [2, 4], noteSeconds: 0.11, gapSeconds: 0.07, fromHz: 1750, toHz: 1050, harmonics: [1, 0.55, 0.3], modulationHz: 95, modulationDepth: 0.25, breath: 0.18, pitchJitter: 0.08 },
+  // The throat opens, pinches, then breaks off in a shorter second syllable.
+  kek: {
+    notes: [2, 3],
+    noteSeconds: 0.211,
+    gapSeconds: [0.063, 0.132],
+    skip: 0.19,
+    fromHz: 914,
+    crestHz: 1189,
+    toHz: 625,
+    onset: 0.174,
+    variation: 0.073,
+    harmonics: [1, 0.78, 0.26, 0.15],
+    modulationHz: 75,
+    modulationDepth: 0.61,
+    breath: 0.54,
+    pitchJitter: 0.11,
+  },
   // A long, descending mew from a gliding gull.
   mew: { seconds: 0.62, fromHz: 1450, toHz: 820, harmonics: [1, 0.4, 0.18], vibratoHz: 7, vibratoDepth: 0.04, breath: 0.12, pitchJitter: 0.1 },
-  // Wing beats as a gull pushes off: soft, low feather thumps.
-  flap: { beats: [3, 5], spacingSeconds: 0.085, bandHz: [280, 1700], envelopeSeconds: [0.006, 0.035], gain: 1 },
+  // A little claw slip on the cap. Downstrokes follow the animation clock.
+  flap: {
+    length: 1.36,
+    lift: 0.41,
+    return: 0.23,
+    tail: 0.38,
+    variation: 0.095,
+    touch: [0.021, 0.052],
+    click: [0.002, 0.009],
+    grain: [420, 2370],
+    scuff: 0.55,
+    plane: [143, 618],
+    vane: [903, 2820],
+    rustle: 0.16,
+    drop: [0.078, 0.057],
+    eddy: [0.046, 0.079],
+    fold: 0.45,
+    rasp: 32,
+    depth: 0.27,
+  },
   // A small songbird phrase of quick, high, sweeping notes.
   song: { notes: [4, 8], noteSeconds: [0.04, 0.12], gapSeconds: [0.02, 0.08], lowHz: 2600, highHz: 6200, harmonics: [1, 0.2], breath: 0.05 },
   attackSeconds: 0.008,
@@ -23,12 +56,13 @@ export const birdRecipe = {
 export const birdLife = {
   harbor: {
     earshotMetres: 70,
-    level: 0.31,
-    flapLevel: 0.4,
+    level: 0.22,
+    flapLevel: 0.49,
+    overlapS: 0.71,
     restingCallSlotSeconds: 9,
-    restingCallChance: 0.35,
+    restingCallChance: 0.22,
     takeoffCallChance: 0.45,
-    landingCallChance: 0.6,
+    landingCallChance: 0.37,
   },
   thermal: { earshotMetres: 160, level: 0.17, callSlotSeconds: 14, callChance: 0.3 },
   // Songbirds in the wooded regions during the day; they fall quiet in heavy rain.

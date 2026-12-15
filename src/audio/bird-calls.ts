@@ -1,5 +1,5 @@
 import { birdLife } from '../assets/audio/birds.ts'
-import { gullAt } from '../gull-flight.ts'
+import { pierGull, type PierVisit } from '../simulation/pier-gulls.ts'
 import { fullTurnRadians } from '../math/angles.ts'
 import { starterGullPerches } from '../gull-sites.ts'
 import { gullsPerLift, thermalGullAt } from '../gull-thermals.ts'
@@ -53,8 +53,8 @@ export function createBirdCalls(engine: AudioEngine) {
   let perspective = 1
   let calls = 0, prior: number | undefined
 
-  function call(kind: BirdCall, at: Point3, level: number) {
-    engine.play(birdCue({ call: kind }, ++calls % birdLife.variants), { bus: 'ambience', position: at, gain: level * perspective })
+  function call(kind: BirdCall, at: Point3, level: number, variant?: number) {
+    engine.play(birdCue({ call: kind }, variant ?? (++calls % birdLife.variants)), { bus: 'ambience', position: at, gain: level * perspective })
   }
 
   // True once when an emitter enters a new slot and the seeded chance favors a call.
@@ -68,23 +68,27 @@ export function createBirdCalls(engine: AudioEngine) {
     return previous === slot - 1 && chance(family, bird, slot) < odds
   }
 
-  function harbor(listener: Point, time: number, weather: Weather, weatherAt?: WeatherAt) {
+  function harbor(listener: Point, time: number, weather: Weather, weatherAt?: WeatherAt, pier?: PierVisit[]) {
     const life = birdLife.harbor
     starterGullPerches.forEach((perch, index) => {
       if (!within(listener, perch, life.earshotMetres)) {
         phases.delete(index)
         return
       }
-      const pose = gullAt(time, index, perch, weather, weatherAt)
+      const pose = pierGull(time, index, perch, weather, weatherAt, pier?.[index])
       const previous = phases.get(index)
       phases.set(index, pose.phase)
-      const cycle = Math.floor(time)
+      if (pier && pier[index]?.depart === undefined) return
+      const departure = pier?.[index]?.depart
+      const cycle = Math.floor(departure ?? time)
+      const seed = Math.abs(cycle + index) % birdLife.variants
       if (previous && previous !== pose.phase && pose.phase === 'Push-off') {
-        call('flap', pose, life.flapLevel)
-        if (chance(harborFamily, index, cycle) < life.takeoffCallChance) call('kek', pose, life.level)
+        const together = departure === undefined ? 1 : pier!.filter((v) => v.depart !== undefined && Math.abs(v.depart - departure) < life.overlapS).length
+        call('flap', pose, life.flapLevel / Math.sqrt(together), seed)
+        if (chance(harborFamily, index, cycle) < life.takeoffCallChance / together) call('kek', pose, life.level, seed)
       }
-      if (previous && previous !== pose.phase && pose.phase === 'Flare' && chance(harborFamily, index, cycle) < life.landingCallChance) call('kek', pose, life.level)
-      if (pose.phase === 'Resting' && slotCall(`harbor-${index}`, harborFamily, index, time, life.restingCallSlotSeconds, life.restingCallChance)) call('kek', pose, life.level)
+      if (previous && previous !== pose.phase && pose.phase === 'Flare' && chance(harborFamily, index, cycle) < life.landingCallChance) call('kek', pose, life.level, seed)
+      if (pose.phase === 'Resting' && slotCall(`harbor-${index}`, harborFamily, index, time, life.restingCallSlotSeconds, life.restingCallChance)) call('kek', pose, life.level, seed)
     })
   }
 
@@ -110,7 +114,7 @@ export function createBirdCalls(engine: AudioEngine) {
 
   return {
     // weatherAt is given only for live weather, so a fixed review weather is not overridden by the island clock.
-    frame(listener: Point, time: number, weather: Weather, weatherAt?: WeatherAt, mix = 1) {
+    frame(listener: Point, time: number, weather: Weather, weatherAt?: WeatherAt, mix = 1, pier?: PierVisit[]) {
       perspective = mix
       if (engine.state() !== 'running') return
       if (prior === undefined || time < prior || time - prior > birdLife.quietAfter) {
@@ -118,7 +122,7 @@ export function createBirdCalls(engine: AudioEngine) {
         phases.clear()
       }
       prior = time
-      harbor(listener, time, weather, weatherAt)
+      harbor(listener, time, weather, weatherAt, pier)
       thermals(listener, time, weather, weatherAt)
       songbirds(listener, time, weather)
     },

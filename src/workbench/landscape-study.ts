@@ -4,6 +4,7 @@ import { previewBells } from './bay-preview'
 import { previewLetter } from './penny-preview'
 import { previewShelf } from './shelf-preview'
 import { previewCourt } from './free-play'
+import { quietPier } from '../simulation/pier-gulls'
 import { landscapeSound, listeningActions } from './listen-landscape'
 import { almanacLength, moonName } from '../lantern-moon'
 import { landscapeControls } from '../assets/recipes/workbench-landscape-views'
@@ -68,7 +69,8 @@ export const landscapeStudy: Entry = {
       world.buoys.forEach((buoy, index) => void poseFloating(buoy, time, index * buoyPhaseStride))
       const weather = { hour: Number(settings.hour), rain }
       const under = walk?.(time, settings)
-      const frame = { time: Number(settings.clockStart ?? 0) + time, delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
+      const clock = Number(settings.clockStart ?? 0) + time
+      const frame = { time: clock, pier: quietPier(clock, weather), delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
       const sky = weather.hour + '/' + rain
       if (previousSky !== sky) habitat = createJuniperHabitat()
       previousSky = sky
@@ -82,7 +84,7 @@ export const landscapeStudy: Entry = {
       const song = settings.musicBox ? organ(time, settings) : undefined
       const welcome = settings.refrain ? previewBells(time, settings) : undefined
       if (welcome) world.ferry.update(welcome.state)
-      const tide = world.updateEnvironment(frame, light, true, runoff, { song: song?.sample, letter, welcome: welcome?.state, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, visible, match?.game, letter, welcome?.state, song?.sample) })
+      const tide = world.updateEnvironment(frame, light, true, runoff, { song: song?.sample, letter, welcome: welcome?.state, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, pier: frame.pier, flightTime: clock }, match?.game, letter, welcome?.state, song?.sample) })
       // Each focussed study can own the framing and the readout.
       describe()
       function describe() {

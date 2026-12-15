@@ -53,7 +53,7 @@ function setup(scene: Scene) {
       organ = roadSong(engine)
       voices = afterDark(engine)
     },
-    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs'>, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
+    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
       const cam = scene.activeCamera
       if (!cam || !playing || engine.state() !== 'running') return
       const listener = cam.globalPosition
@@ -68,7 +68,7 @@ function setup(scene: Scene) {
       if (letter) country.letter(listener, letter.story, letter.boat)
       wind.frame(listener, clock, weather.rain, delta, { shelter: roofShare(listener) })
       const mix = harbourMix(listener, welcome, roofShare(listener))
-      birds.frame(listener, clock, weather, undefined, mix.birds * musicSpace(listener, song))
+      birds.frame(listener, animals.flightTime, weather, undefined, mix.birds * musicSpace(listener, song), animals.pier)
       surf.frame(listener, { strength: preview.clear + weather.rain * preview.gain, spacing: 1, cover: mix.lee }, delta)
     },
   }

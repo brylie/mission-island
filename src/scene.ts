@@ -1,3 +1,4 @@
+import { ambience } from './ambient-clock'
 import { swingLids } from './assets/cottage-threshold'
 import { tendingLine } from './loft-camera'
 import { groundWalkers } from './assets/contact-shade'
@@ -50,7 +51,7 @@ import { groundHeight, waterLevel } from './terrain'
 import { flatbedGroundDrive } from './vehicles/flatbed'
 import { createStarterActionEffects } from './starter-action-effects'
 import { createStarterPlaces } from './starter-place-effects'
-import { motionTime, motionWeather, nightLighting } from './weather'
+import { nightLighting } from './weather'
 import { createShaderReview } from './shader-review'
 import { dryMarketRainAge, marketRunoffAt, marketRunoffPreview } from './market-runoff'
 import { harbor, itemStarts, lookout, town } from './world'
@@ -93,13 +94,6 @@ function crewFigures(meshes: ReturnType<typeof createMeshFactory>) {
     character.root.setEnabled(false)
     return character
   })
-}
-
-function ambience(last: Snapshot | undefined, time: number, previous: number, delta: number, live: boolean) {
-  const motion = last ? motionTime(last) : time
-  const error = motion - previous
-  const next = Math.abs(error) > rendering.ambientClockSnapSeconds ? motion : previous + delta * (1 + error * rendering.ambientClockCorrectionRate)
-  return { next, clock: last?.islandTime ?? time, weatherAt: live ? motionWeather(last?.dayMinutes) : undefined }
 }
 
 function createTags(markers: HTMLElement) {
@@ -279,11 +273,11 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     shadeFeet(camera.position)
     const climate = sceneWeather(field?.weather ?? dev?.weather, last?.weather)
     const { weather } = climate
-    const { clock, next, weatherAt } = ambience(last, time, ambientTime, delta, Boolean(climate.weatherAt))
+    const { clock, next, weatherAt, pier, flightTime } = ambience(last, time, ambientTime, delta, climate, field?.time)
     ambientTime = next
     const crewInWater = waterActors(last)
     const threats = last ? [...crewInWater, last.skiff] : crewInWater
-    const frame = { steps: contacts.marks, time: field?.time ?? ambientTime, delta, weather, weatherAt, camera: camera.position, threats, seek: Boolean(field) }
+    const frame = { pier, steps: contacts.marks, time: flightTime, delta, weather, weatherAt, camera: camera.position, threats, seek: Boolean(field) }
     if (last?.juniper) juniper(last.juniper, time, factor, camera.position)
     const runoff = field ? marketRunoffPreview(weather.rain, dryMarketRainAge) : marketRunoffAt(clock)
     placesFx(frame, !livePlayer, runoff)
@@ -294,7 +288,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     flashlights(last, strength)
     const light = atmosphere.update(field?.time ?? time, weather, camera.position, close, { fogScale: binocularView.fogScale(), nightIndex: islandNight(clock), wind: frame.time, clock })
     showStreams(climate.weatherAt ? { clock } : { rain: weather.rain }, time, light, weather.rain)
-    audio.frame({ actor: livePlayer, listener: camera.position, forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, truckAt: truck.isEnabled() ? truck.position : undefined })
+    audio.frame({ pier, actor: livePlayer, listener: camera.position, forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, truckAt: truck.isEnabled() ? truck.position : undefined })
     updateEnvironment(frame, light, close, runoff, {
       driftwood: last?.driftwood,
       quality: review?.quality() ?? shaderTier(),

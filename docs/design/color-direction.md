@@ -1,6 +1,6 @@
 # Color direction
 
-> Status: proposal. Nothing here has been seen in the game yet. Treat the families and ranges as a starting point, then confirm or change them with captures from the routes in [Review a color change](#review-a-color-change).
+> Design and craft notes · Last tended 2026-12-15. The lighting curves below run in the game and Workbench. Treat the proposed palette families and ranges as a starting point and check them against the routes in [Review a color change](#review-a-color-change).
 
 Color should help the crew know where they are and what they can do. A cream cottage wall, a teal dock shed and a red fire engine should each be recognizable from the island view, and the same cottage should still read as the same place at dawn, under rain and in autumn. That is the [creative direction](creative-direction.md) applied to color: *being useful in a place you know*.
 
@@ -40,6 +40,10 @@ Light ties the island's colors together. It's also where hour, weather and seaso
 - A direction to test: shadows lean slightly cool and highlights slightly warm, so a timber post and a teal shed share the same afternoon.
 
 **Golden hour.** As the sun drops, the direct light deepens from gold to ember while the sky fill cools and softens, and the fog leans toward a warm haze. Sunlit walls go peach, then salmon, and shadows stay blue. Low sun keeps most of its strength on the surfaces that face it, so the key is lifted rather than dimmed with the sun's height. Rain mutes all of it, and below the horizon dusk and night take over unchanged. The curves live in `goldenHourPreset` (`src/assets/recipes/golden-hour.ts`). Dark conifers read olive in this light, which is physically honest. Rust and copper crowns come from lighter, yellower foliage and from autumn, which is a material and season question, not a lighting one. Never let a grade neutralize this light.
+
+**First light.** At 06:00, warming only the horizon left the people and animals almost black. In the [morning curve](../../src/golden-hour.ts), a little more blue skylight reaches the shadow side of the cottages. The lower hemisphere adds a muted rose tint like the colour just above the sea. The blend peaks just after the sun reaches the horizon, weakens under cloud and ends before the morning sun is high. This uses the existing hemispheric light. No exposure change, extra draw or change to sunset, moonless walks or the pink band in the sky. The wardrobe and wildlife keep the same materials.
+
+Compare a new **Juniper · First morning at home** with **Two Left Boots · One handle each**, using **Go to → Westfell edge → Go there** at each hour. At about 310° northwest a watcher could see a grazing deer 17 m away in both automated two-browser runs. The dawn silhouette gained a brown coat while the dark pines stayed separate from the sky. Compare your screen before adjusting this curve. A hare can still hide behind a fern.
 
 **Night.** Moonlight and sky fill stay cool and low. Window glow and lamp pools are warm emissives and are the main color after dark. Cottages and signals should still be recognizable by shape and light, not by their daytime paint.
 

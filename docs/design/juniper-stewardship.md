@@ -70,7 +70,7 @@ The [habitat rules](../../src/worlds/starter/highwood-habitat.ts) blend eight we
 
 ## Field register
 
-**Sourced · 14 December 2026.** The names connect each fictional study to its natural-history reference.
+**Sourced · 15 December 2026.** The names connect each fictional study to its natural-history reference.
 
 These are references for the art and behaviour. The first column identifies the intended subject where one is known. The middle column describes Juniper. The source keys lead to short supporting passages and original links in the [register](../sources.yaml). See the [plant](../field-guide/highwood-plants.md) and [animal](../field-guide/highwood-animals.md) accounts for the distinctions a botanist or wildlife artist would need. A visitor can use ordinary names throughout play.
 
@@ -94,6 +94,7 @@ These are references for the art and behaviour. The first column identifies the 
 | Tawny owl · *Strix aluco* | A moving hunter in the woodland simulation. Follow the night voice from the pond. | woodtrust-tawny-owl |
 | Bank vole · *Myodes glareolus* | Prey within the woodland food web. Look at cover at ground level. | woodtrust-bank-vole |
 | Red fox · *Vulpes vulpes* | A separate hare and fox encounter at Juniper Hollow. | woodtrust-fox |
+| European herring gull · *Larus argentatus* | A [comparison for the plumage](../field-guide/places/dock-gulls.md) of the dock gulls. Watch from the shore at Mara’s fishing pier by Harbor Depot. | naturescot-gulls |
 | Common pipistrelle · *Pipistrellus pipistrellus* | A reference for the time and silhouette of the evening bat flight. | bct-common-pipistrelle |
 
 **Keep the gaps honest.** No species identification is implied for the silver shoal, generic moss, kelp blades, reed stems, mushrooms or the warm-weather grass sounds. A bat shape on its own does not identify a real bat. The roster includes animals whose ranges would be surprising on one real island. The [fauna notes](../field-guide/highwood-animals.md#the-roster) describe that choice.

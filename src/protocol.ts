@@ -116,6 +116,7 @@ export interface Snapshot {
   music?: Record<number, number>
   bellAt?: number
   playtest?: LiveTrial
+  pier?: import('./simulation/pier-gulls').PierVisit[]
   forest?: import('./simulation/forest-life').ForestFrame
   frogs?: import('./animals/animal-behavior').AnimalSnapshot[]
   driftwood: DriftwoodFrame

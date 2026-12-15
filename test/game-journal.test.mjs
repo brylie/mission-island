@@ -222,3 +222,24 @@ test('the journal rejects duplicate old records and malformed current observatio
     assert.throws(() => file.load(), /Could not load island save/)
   }
 })
+
+test('a late watcher sees the same flight, can note it and can keep it after the walker leaves', (t) => {
+  const h = setup(t, { players: [player(0, { x: -45.15, z: -34 }), player(1, { x: -45.4, z: -28 })] })
+  const walker = h.join(tokens[0])
+  h.advance(5)
+  assert.equal(walker.state.pier[0].alert, 'visitor')
+  const visit = walker.state.pier[0]
+  h.advance(80)
+  const watcher = h.join(tokens[1])
+  assert.deepEqual(watcher.state.pier[0], visit)
+  walker.close()
+  h.advance()
+  record(watcher, gull)
+  h.advance()
+  assert.equal(watcher.state.journal.entries['sight:gull']?.first.by, 1)
+  const back = h.join(tokens[0])
+  assert.deepEqual(back.state.pier, watcher.state.pier)
+  record(back, gull)
+  h.advance()
+  assert.equal(back.state.journal.entries['sight:gull']?.first.by, 1)
+})

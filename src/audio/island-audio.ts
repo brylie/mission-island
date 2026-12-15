@@ -47,6 +47,7 @@ type CrateImpactNotice = Extract<ServerMessage, { type: 'crate-impact' }>
 // What the renderer hands the mix each frame. Time is the smoothed island clock the visible effects use,
 // so wind and wildlife sounds stay in step with what players see.
 type AudioFrame = {
+  pier?: Snapshot['pier']
   actor?: Point3
   listener: Point3
   forward: Point3
@@ -191,7 +192,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       engine.play(cue, { position: { x: point.x, y: point.y + footfallEmitterLiftMetres, z: point.z }, gain: own ? localFootstepGain : 1 })
     }),
     // Per frame: the listener follows the camera, rain raises the surf, and the truck's motion drives its engine.
-    frame: guarded(({ actor, listener, forward, weather, weatherAt, time, delta, state, truckAt }: AudioFrame) => {
+    frame: guarded(({ pier, actor, listener, forward, weather, weatherAt, time, delta, state, truckAt }: AudioFrame) => {
       ear = listener
       engine.setListener(listener, forward)
       rain = weather.rain
@@ -200,7 +201,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       surf.frame(listener, { strength: surfStrength(rain), spacing: 1, cover: lee }, delta)
       wind.frame(listener, time, rain, delta, { shelter: cover })
       country.frame(listener, time, delta, weather, state, actor)
-      birds.frame(listener, time, weather, weatherAt, level * musicSpace(listener, songFrame(state)))
+      birds.frame(listener, time, weather, weatherAt, level * musicSpace(listener, songFrame(state)), pier ?? state?.pier)
       if (state) neighbourhood(listener, state, actor)
       if (state && truckAt && delta > 0) {
         const speed = Math.abs(state.truck.speed)

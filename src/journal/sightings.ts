@@ -2,7 +2,7 @@ import { onLanding } from '../lantern-water.ts'
 import { batFlight } from '../simulation/twilight.ts'
 import { roost } from '../assets/geometry/roost.ts'
 import { alderMarsh, kelpCove, woodlandNotes } from '../worlds/starter/layout/wildlife.ts'
-import { gullAt } from '../gull-flight.ts'
+import { pierGull } from '../simulation/pier-gulls.ts'
 import { starterGullPerches } from '../gull-sites.ts'
 import type { InteractionOption, InteractionPolicies } from '../interactions/definition.ts'
 import { habitatNavigation } from '../biome-navigation.ts'
@@ -25,7 +25,7 @@ const schoolAimRadiusM = 1.3
 const hareHeight = 0.17
 const foxHeight = 0.37
 const hollowAnimalAimRadiusM = 0.7
-const gullAimHeightM = 0.15
+const gullAimHeightM = 0.24
 const gullAimRadiusM = 0.7
 const willowAimHeightM = 0.5
 const willowAimRadiusM = 1.6
@@ -47,7 +47,7 @@ export const sightingActions = {
 export type SightingAction = keyof typeof sightingActions
 
 const watchingDistance = 41
-type World = Pick<Snapshot, 'forest' | 'driftwood' | 'frogs' | 'juniper' | 'islandTime' | 'dayMinutes' | 'weather' | 'journal'>
+type World = Pick<Snapshot, 'pier' | 'forest' | 'driftwood' | 'frogs' | 'juniper' | 'islandTime' | 'dayMinutes' | 'weather' | 'journal'>
 // Where one animal, plant or landmark is right now.
 interface Instance { at: Point & { y: number }, radius: number, range?: number, choice?: number }
 
@@ -149,7 +149,7 @@ function instances(state: World, subject: SubjectId, player: Observer): (Instanc
         .map((animal) => hollowTarget(player, animal, subject))
     case 'sight:gull':
       return starterGullPerches.map((perch, index) => {
-        const { x, y, z } = gullAt(motionTime(state), index, perch, state.weather, motionWeather(state.dayMinutes))
+        const { x, y, z } = pierGull(motionTime(state), index, perch, state.weather, motionWeather(state.dayMinutes), state.pier?.[index])
         return { at: { x, y: y + gullAimHeightM, z }, radius: gullAimRadiusM }
       })
     case 'sight:willow': return [{ at: raised(mirrorPoolWillow, willowAimHeightM), radius: willowAimRadiusM }]

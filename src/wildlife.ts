@@ -18,6 +18,7 @@ export interface WildlifeFrame {
   floorSeed?: number
   floorQuality?: ShaderQuality
   weather: Weather
+  pier?: import('./protocol').Snapshot['pier']
   weatherAt?: (time: number) => Weather
   camera: { x: number, y: number, z: number }
   threats: readonly Point[]

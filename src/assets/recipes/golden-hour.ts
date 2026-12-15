@@ -4,6 +4,16 @@
 export type Rgb = readonly [number, number, number]
 
 export const goldenHourPreset = {
+  // A cool open sky over the first walk and a little rose in the bounce.
+  dawn: {
+    before: 0.14,
+    peak: 0.012,
+    after: 0.32,
+    cloud: 0.45,
+    intensity: 0.245,
+    tint: [0.762, 0.802, 0.937] as Rgb,
+    floor: [0.471, 0.351, 0.338] as Rgb,
+  },
   // Sun elevation (sin of altitude) where warming begins.
   startElevation: 0.36,
   // Below the horizon the effect fades out, leaving dusk and night as they were.

@@ -29,3 +29,16 @@ export function aimedInteraction(options: readonly Interaction[], ray: AimRay | 
   }
   return best
 }
+
+const closeFocus = 0.32
+
+// A bird still fills the lenses after it has a notebook entry. Keep it
+// ahead of a more distant subject, but trim generous interaction radii
+// while they compete so a known landmark cannot hide a new discovery.
+export function lensSubject(fresh: readonly Interaction[], seen: readonly Interaction[], ray: AimRay) {
+  const note = aimedInteraction(fresh, ray)
+  if (!note) return { known: aimedInteraction(seen, ray) }
+  const foreground = seen.map((item) => ({ ...item, radius: Math.min(closeFocus, item.radius ?? defaultTargetRadius) }))
+  const target = aimedInteraction([note, ...foreground], ray)
+  return target === note ? { note } : { known: target }
+}

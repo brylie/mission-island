@@ -162,6 +162,10 @@ Highwood's streams follow the ground, swell in storms and can flood the ford. Th
 - **Who owns what.** The host decides who may step where: [`server/crew-motion.ts`](../server/crew-motion.ts) refuses a walking step into any stream whose rating is 0.75 or more, or any step that takes a crewmate already caught in one farther from its nearer bank, and sends `stream-flood` at most every 5 s. The drawn water and the host's channels share one line, [`src/stream-lines.ts`](../src/stream-lines.ts). Clients draw the water ([`src/stream-view.ts`](../src/stream-view.ts)) in their own shader ([`src/stream-material.ts`](../src/stream-material.ts)), in the game (island clock) and the Workbench landscape (a steady storm at the rain slider's share of 110 mm/h).
 - **Tests.** [`test/watershed.test.mjs`](../test/watershed.test.mjs) checks drainage, area accumulation, the network and a stale bake; [`test/game-stream-flood.test.mjs`](../test/game-stream-flood.test.mjs) checks that the cloudburst closes the ford, other days don't, and the host turns a crew back with a notice, all the way to the creek's mouth, while letting anyone caught wade out.
 
+### On the pier
+
+The [dock gulls](harbor-gull-landings.md) sample a shared, temporary flight plan for each piling. Host movement determines the disturbance. A late client receives the plan with the snapshot and draws the bird at the current motion time, without playing an old takeoff. The lens, sound and wings share that plan. The notebook keeps the first watcher’s credit after a restart. Fixed review shots use complete undisturbed visits, so sound and motion can agree across a scrub or hour boundary.
+
 ### Highwood forest
 
 Highwood's plants are baked at generation time, like the height field. The [backcountry page](backcountry.md#forest) explains the planting and its numbers; this section follows the data and the contracts.

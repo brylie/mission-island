@@ -1,5 +1,5 @@
 type ControlPoint = readonly [x: number, y: number, z: number]
-type FlightLeg = {
+export type FlightLeg = {
   end: number
   phase: 'Push-off' | 'Climb' | 'Glide' | 'Approach' | 'Flare'
   controlPoints: readonly [ControlPoint, ControlPoint, ControlPoint, ControlPoint]

@@ -17,7 +17,7 @@ import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight'
 import type { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight'
 import type { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator'
 import type { Weather } from './protocol'
-import { goldenHourLight, goldenHourPreset } from './golden-hour'
+import { firstLight, goldenHourLight, goldenHourPreset } from './golden-hour'
 import { createSunShafts } from './island-sun-shafts'
 import { dawnHour, solarAngle, weatherAt } from './weather'
 import { skyFragment, skyVertex } from './assets/effects/island-atmosphere'
@@ -57,6 +57,17 @@ function placeShadow(camera: Vector3, close: boolean, sunlight: DirectionalLight
   }
   else sunlight.position.set(camera.x + sun.x * solar.shadowDistance, solar.shadowHeight, camera.z + sun.z * solar.shadowDistance)
 }
+const morningSky = Color3.FromArray(goldenHourPreset.dawn.tint)
+const morningGround = Color3.FromArray(goldenHourPreset.dawn.floor)
+
+function dawnFill(sky: HemisphericLight, sun: Vector3, rain: number) {
+  const weight = firstLight(sun, rain)
+  if (!weight) return
+  sky.intensity += weight * goldenHourPreset.dawn.intensity
+  Color3.LerpToRef(sky.diffuse, morningSky, weight, sky.diffuse)
+  Color3.LerpToRef(sky.groundColor, morningGround, weight, sky.groundColor)
+}
+
 const groundTint = Color3.FromHexString(islandLightingPreset.skyFill.groundColor)
 
 function applyNight(sky: HemisphericLight, key: DirectionalLight, weather: Weather, light: number, golden: ReturnType<typeof goldenHourLight>, moon: ReturnType<typeof lanternMoon>) {
@@ -201,6 +212,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
       material.setFloat('physicalSky', Number(drawPhysicalSky))
       // A cooler, dimmer sky fill lets the warm key light carry golden hour.
       applyNight(sky, key, weather, light, golden, moon)
+      dawnFill(sky, sun, weather.rain)
       incidentSunIntensity = Math.PI * (1 - weather.rain * solar.incidentRainLoss)
       groundSunColor.set(...golden.sun)
       sunlight.diffuse.copyFrom(groundSunColor)

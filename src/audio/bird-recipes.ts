@@ -1,3 +1,4 @@
+import { harborGullFlightStyle } from '../assets/recipes/harbor-gull-flight.ts'
 import { birdRecipe } from '../assets/audio/birds.ts'
 import { fullTurnRadians } from '../math/angles.ts'
 import { addMode, band, finish, mixInto, recipeRate, samples, shape, strike, whiteNoise } from './dsp.ts'
@@ -47,10 +48,17 @@ function addTone(out: Float32Array, random: () => number, tone: Tone) {
 function kek(random: () => number) {
   const r = birdRecipe.kek
   const notes = wholeBetween(random, r.notes)
-  const out = samples(notes * (r.noteSeconds + r.gapSeconds))
   const pitch = jitter(random, r.pitchJitter)
+  const out = samples(notes * (r.noteSeconds + r.gapSeconds[1]))
+  let start = 0
   for (let i = 0; i < notes; i++) {
-    addTone(out, random, { start: i * (r.noteSeconds + r.gapSeconds), seconds: r.noteSeconds, fromHz: r.fromHz * pitch, toHz: r.toHz * pitch, harmonics: r.harmonics, breath: r.breath, wobbleHz: r.modulationHz, wobbleDepth: r.modulationDepth })
+    const seconds = r.noteSeconds * (1 - i * r.skip)
+    const voice = { harmonics: r.harmonics, breath: r.breath, wobbleHz: r.modulationHz * jitter(random, r.variation), wobbleDepth: r.modulationDepth }
+    const crest = r.crestHz * pitch * jitter(random, r.variation)
+    const onset = seconds * r.onset
+    addTone(out, random, { ...voice, start, seconds: onset + birdRecipe.releaseSeconds, fromHz: r.fromHz * pitch, toHz: crest })
+    addTone(out, random, { ...voice, start: start + onset, seconds: seconds - onset, fromHz: crest, toHz: r.toHz * pitch * jitter(random, r.variation) })
+    start += seconds + between(random, r.gapSeconds)
   }
   return out
 }
@@ -75,11 +83,19 @@ function kitten(random: () => number) {
 
 function flap(random: () => number) {
   const r = birdRecipe.flap
-  const beats = wholeBetween(random, r.beats)
-  const out = samples(beats * r.spacingSeconds + r.envelopeSeconds[1] * r.beats[1])
-  for (let i = 0; i < beats; i++) {
-    const beat = shape(band(whiteNoise(out.length, random), ...r.bandHz), strike(r.envelopeSeconds[0], r.envelopeSeconds[1], i * r.spacingSeconds))
-    mixInto(out, beat, r.gain * (1 - i / beats))
+  const out = samples(r.length)
+  const spacing = fullTurnRadians / harborGullFlightStyle.wingbeat.speedRadPerSecond
+  const hiss = band(whiteNoise(out.length, random), ...r.vane)
+  const shove = band(whiteNoise(out.length, random), ...r.plane)
+  const catchAt = between(random, r.touch)
+  mixInto(out, shape(band(whiteNoise(out.length, random), ...r.grain), strike(...r.click, catchAt)), r.scuff)
+  for (const [i, level] of [1, r.tail].entries()) {
+    const time = r.lift + i * spacing
+    const down = strike(...r.drop, time - r.drop[0])
+    const up = strike(...r.eddy, time - r.return)
+    const rasp = r.rasp * jitter(random, r.variation)
+    mixInto(out, shape(shove.slice(), (t) => down(t) + r.fold * up(t)), level)
+    mixInto(out, shape(hiss.slice(), (t) => (down(t) + up(t)) * (1 + r.depth * Math.sin(t * rasp * fullTurnRadians))), r.rustle * level)
   }
   return out
 }

@@ -8,6 +8,8 @@ Each line starts with a clue. Nature keeps one shared entry per kind. Its first 
 
 ## How a line gets recorded
 
+At [Mara’s pier](../harbor-gull-landings.md) the two colours of dock gull share one line. Your partner can catch a passing bird with **V** and **E** while you walk onto the jetty. If a shoal lies behind the bird, the name and distance can stay on the bird after recording. Look past the bird to bring the shoal into focus.
+
 | Page | What it lists | How it is recorded |
 | --- | --- | --- |
 | Catches | Five named fish | Land one. |

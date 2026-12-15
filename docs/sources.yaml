@@ -4016,3 +4016,23 @@
     - claim: "Wavy hair-grass provides a comparison for fine leaves and an open flower head."
       quote: "fine leaves and drooping stems that hold loose flower heads"
       used-in: field-guide/highwood-plants.md#an-opening-at-juniper-hollow
+
+- id: naturescot-gulls
+  title: What Gull Is That?
+  publisher: NatureScot
+  url: https://www.nature.scot/sites/default/files/2021-02/HTML%20-%20Guidance%20-%20Gull%20Identification%20Guide.pdf
+  accessed: 2026-12-15
+  opened: true
+  tier: 1
+  region: Scotland
+  note: "Herring gull (Larus argentatus), adult in breeding plumage. No archive request made during local-only development."
+  supports:
+    - claim: "Pale grey back, dark tips with white mirrors and pink legs provide comparison marks for adult herring gulls."
+      quote: "paler grey back, with black wing tips and white spots (‘mirrors’)"
+      used-in: field-guide/places/dock-gulls.md#on-the-piling
+    - claim: "The leg colour is another identification clue."
+      quote: "flesh coloured, pink legs"
+      used-in: field-guide/places/dock-gulls.md#on-the-piling
+    - claim: "Plumage can vary in younger birds."
+      quote: "plumage is very variable in immature and sub-adult birds"
+      used-in: field-guide/places/dock-gulls.md#on-the-piling
