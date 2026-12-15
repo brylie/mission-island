@@ -97,6 +97,8 @@ export const plantingSources = [
   'src/world.ts',
   'src/worlds/starter/generation/protection.ts',
   'src/worlds/starter/generation/plant-highwood.ts',
+  'src/west-track.ts',
+  'src/assets/geometry/west-track.ts',
   'src/worlds/starter/highwood-clearings.ts',
   'src/fire-watch.ts',
   'src/assets/geometry/fire-watch.ts',

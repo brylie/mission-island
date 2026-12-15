@@ -150,7 +150,7 @@ ESLint reports numeric-literal violations directly and disables inline overrides
 
 The correctness rules check callback returns, loop control, imports, parameter reassignment, and other common errors. Switches over typed unions in the host and shared gameplay modules must handle every declared case.
 
-On pull requests into `main` and pushes to `main`, GitHub Actions runs the pre-commit and pre-push checks and the coverage gate. CI skips the `mission-island-tests` hook with `SKIP=mission-island-tests`, because the coverage gate runs the same tests, so each build runs the suite once. Open **CI → Quality and tests** to inspect coverage, the build, and the dependency audit.
+On pull requests into `main` and pushes to `main`, GitHub Actions runs the pre-commit and pre-push checks and the coverage gate. CI skips the `mission-island-tests` hook with `SKIP=mission-island-tests`, because the coverage gate runs the same tests, so each build runs the suite once. The job allows 35 minutes for setup, checks and the full simulation suite. A timeout leaves coverage unverified even if all reported tests passed. Open **CI → Quality and tests** to inspect coverage, the build, and the dependency audit.
 
 ## Build and iterate together
 
