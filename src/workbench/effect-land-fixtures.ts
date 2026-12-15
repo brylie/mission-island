@@ -6,7 +6,8 @@ import { crewHoe } from '../assets/geometry/crew-equipment'
 import { harvestChaffStage, hoeStage, seedParachuteStage, takeoffFeatherStage, wetFernStage } from '../assets/geometry/workbench-land-fixtures'
 import { harvestChaffMotion, hoeMotion, seedParachuteMotion, takeoffFeatherMotion, wetFernMotion } from '../assets/recipes/workbench-land-fixtures'
 import { createRock } from '../assets/props'
-import { juniperFern, sampleUnderstoryBlade, understoryBladeCount, understoryGroundOffset } from '../assets/understory'
+import { createBendingBed } from '../meadow-shaders'
+import { blades, juniperFern, sampleUnderstoryBlade, understoryBladeCount, understoryGroundOffset } from '../assets/understory'
 import { createFarm } from '../island-farm'
 import type { MeshFactory } from '../island-meshes'
 import { seededRandom } from '../seeded-random'
@@ -45,20 +46,14 @@ export function fernFixture(meshes: MeshFactory): Fixture {
   crew.root.rotation.y = actor.heading
   poseCrew(crew, 0, 0, false, undefined, 1)
   const frond = new TransformNode('Brushed frond', meshes.scene)
-  const paint = meshes.paint(juniperFern.color)
-  paint.backFaceCulling = false
   const random = seededRandom(juniperFern.seed)
   const base = { x: 0, y: understoryGroundOffset, z: 0 }
-  const verticesPerBlade = 6
-  const indices = Array.from({ length: verticesPerBlade }, (_, index) => index)
-  const scale = 1
-  const first = sampleUnderstoryBlade(juniperFern, base, Math.PI, 0, scale, random)
-  meshes.surface(juniperFern.name, first.positions, indices, paint, frond)
-  for (let leaf = 1; leaf < understoryBladeCount; leaf++) {
-    const { positions } = sampleUnderstoryBlade(juniperFern, base, Math.PI, leaf, scale, random)
-    meshes.surface(juniperFern.name, positions, indices, paint)
-  }
-  const tip = Vector3.FromArray(first.tip)
+  const moving = blades(), bed = blades()
+  const first = sampleUnderstoryBlade(moving, juniperFern, base, Math.PI, 0, 1, random)
+  for (let leaf = 1; leaf < understoryBladeCount; leaf++) sampleUnderstoryBlade(bed, juniperFern, base, Math.PI, leaf, 1, random)
+  createBendingBed(meshes, juniperFern.name, moving, undefined, frond)
+  createBendingBed(meshes, juniperFern.name, bed)
+  const tip = new Vector3(...first)
   const { brush, shake, releaseDuration, floor } = wetFernMotion
   const pulse = (time: number) => contactAge(time, ...brush)
   function pose(time: number) {

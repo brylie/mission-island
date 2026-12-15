@@ -145,7 +145,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const shadeFeet = groundWalkers(meshes, contact, [...crew, ...residents.labels])
   const aviation = createRidgeAviationView(meshes, crew)
   const showDeliveryRoute = createDeliveryWayfindingView(meshes)
-  createGraphicsQuality(engine, lighting.sunlight, forest)
+  const shaderTier = createGraphicsQuality(engine, lighting.sunlight, forest)
   const showFarmOrder = createFarmOrderView(meshes, crew.map((character) => character.root))
   const { contacts, farmTools, skiffGear, update: updateCrew } = createCrewPresentation(meshes, crew, boat, (...args) => aviation.pose(...args), (...args) => audio.footsteps(...args))
   const items = createItemNodes(meshes)
@@ -297,7 +297,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     audio.frame({ actor: livePlayer, listener: camera.position, forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, truckAt: truck.isEnabled() ? truck.position : undefined })
     updateEnvironment(frame, light, close, runoff, {
       driftwood: last?.driftwood,
-      quality: review?.quality(),
+      quality: review?.quality() ?? shaderTier(),
       tideTime: field ? field.tideTime : clock,
       grips,
       playersAtMill,

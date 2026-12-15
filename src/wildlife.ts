@@ -1,3 +1,4 @@
+import type { ShaderQuality } from './shader-studies'
 import type { FootContacts } from './foot-contact'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { createSchoolFish } from './assets/fish'
@@ -14,6 +15,8 @@ export interface WildlifeFrame {
   delta: number
   seek?: boolean
   steps?: FootContacts
+  floorSeed?: number
+  floorQuality?: ShaderQuality
   weather: Weather
   weatherAt?: (time: number) => Weather
   camera: { x: number, y: number, z: number }

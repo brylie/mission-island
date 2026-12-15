@@ -287,6 +287,12 @@ In **Island → Three bells home** (`#three-bells`), choose a ringing order. Wit
 
 For lighting, try the same passage at noon, dusk, and after dark. Compare the three marks on the last plank with the signs offshore. Check a silhouette against glass, the warm trails under the hull, foam at the shoulders and the wake thinning out behind the boat. These are local light and wave approximations. The ship is a moving landmark outside playable water.
 
+## Underfoot
+
+Open **World → Island → Underfoot** (`#underfoot`). Pause around 2.4 seconds. Orbit down to boot height. Compare **Two walkers**, **One walker** and **Wind only**, then scrub back and forth. The walk is a short straight reference pass with the production gait and sole contacts. Pick open ground when you move it. Walkers in this study don't pathfind around walls or swim.
+
+Change **Grass seed** to redraw just the fine scatter. **3517** restores the game setting. **Ground detail** switches between High, Low and Off without changing the browser's saved graphics preferences. The readout describes the centre sample. Cover chance applies after exclusions and the overlapping plant fields can add up to more than 100%. This is a view of [the production planting rules](craft/procedural-flora.md#between-the-boots-and-the-canopy). No island or save is edited.
+
 ## Two Left Boots
 
 Find **Island → Two Left Boots** (`#goldfinch`). **Listen here** for the three-note answer to a call. At four seconds the selected walkers take up slack. Try one rope, both, or double the lines. Pause and compare the distance at the same time. A positive angle pulls the axle to the right. One angle will help at the first root and cost time at the second. Changing a setting replays from the start at the host tick rate. The game lets the walkers change direction during a pull.

@@ -177,7 +177,10 @@ class BeachMaterial extends MaterialPluginBase {
   private readonly granite
   private readonly duff
   constructor(material: Material, meshes: MeshFactory) {
-    super(material, 'Starter beach surface', beachPriority)
+    // Babylon only keeps the last plugin's automatic MATERIALPLUGIN key.
+    // The atmosphere joins later. Without our own key, bark and culverts
+    // can reuse this shader and sample the shadow map as granite.
+    super(material, 'Starter beach surface', beachPriority, { JUNIPER_COAST: true })
     this.grains = meshes.paintRecipe('dry-beach').albedoTexture
     this.stone = meshes.paintRecipe('sandstone').albedoTexture
     this.granite = meshes.paintRecipe('granite').albedoTexture

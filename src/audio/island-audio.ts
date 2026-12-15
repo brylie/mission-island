@@ -25,7 +25,7 @@ import { createSurfPlayer, swellSeed, swellVariants } from './surf-player.ts'
 import { createTruckEngine } from './truck-engine.ts'
 import { createWindPlayer } from './wind-player.ts'
 import { windCue } from './wind-recipes.ts'
-import { createFoliageContacts } from './foliage-contact.ts'
+import { createFoliageContacts, rustleAt } from './foliage-contact.ts'
 import { foliageCue, type FoliageKind } from './foliage-recipes.ts'
 import { createBirdCalls } from './bird-calls.ts'
 import { birdCue } from './bird-recipes.ts'
@@ -176,7 +176,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
     // Called each frame with the feet that landed in the visible gait; speed sets how firmly they land.
     footsteps: guarded((footfalls: number, player: Player, point: Point3, speed: number, own: boolean) => {
       const brush = engine.state() === 'running' ? foliage.step(player.id, point, speed, engine.now()) : null
-      if (brush) engine.play(foliageCue(brush, ++brushes % variants), { position: { ...point, x: brush.x, z: brush.z }, gain: own ? localFootstepGain : 1 })
+      if (brush) engine.play(foliageCue(brush, ++brushes % variants), { position: rustleAt(brush, point), gain: own ? localFootstepGain : 1 })
       // Every sound lands on a real footfall, but a brisk gait is thinned so steps do not rattle.
       const now = engine.now()
       if (footfalls <= 0 || engine.state() !== 'running' || now - (lastStep.get(player.id) ?? -Infinity) < footstepRecipe.playback.minimumIntervalSeconds) return

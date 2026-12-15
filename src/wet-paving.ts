@@ -12,7 +12,7 @@ class WetPaving extends MaterialPluginBase {
   reflection = 0
 
   constructor(material: Material) {
-    super(material, 'Wet paving', environmentalMaterialPriority)
+    super(material, 'Wet paving', environmentalMaterialPriority, { WET_PAVING: true })
     this.registerForExtraEvents = true
     this._enable(true)
   }

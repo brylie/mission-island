@@ -3990,3 +3990,29 @@
     - claim: "The vertex rule uses adjacent face points, edge points and the old vertex, weighted by valence."
       quote: "Average of neighboring face points"
       used-in: craft/animal-kit.md#one-skin-over-many-joints
+
+- id: trusts-white-clover
+  title: White clover
+  publisher: The Wildlife Trusts
+  url: https://www.wildlifetrusts.org/wildlife-explorer/wildflowers/white-clover
+  accessed: 2026-12-15
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "White clover usually has three leaflets and rounded flower heads."
+      quote: "three green leaflets, often bearing white markings. The white, sometimes pinkish, flowers have rounded heads."
+      used-in: field-guide/highwood-plants.md#an-opening-at-juniper-hollow
+
+- id: trusts-wavy-hair-grass
+  title: Wavy hair-grass
+  publisher: The Wildlife Trusts
+  url: https://www.wildlifetrusts.org/wildlife-explorer/grasses-sedges-and-rushes/wavy-hair-grass
+  accessed: 2026-12-15
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Wavy hair-grass provides a comparison for fine leaves and an open flower head."
+      quote: "fine leaves and drooping stems that hold loose flower heads"
+      used-in: field-guide/highwood-plants.md#an-opening-at-juniper-hollow

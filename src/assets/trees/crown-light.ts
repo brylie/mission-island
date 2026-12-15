@@ -16,6 +16,8 @@ export function forestSun(scene: Scene, sun: { x: number, y: number, z: number }
   lowSun.set(scene, { x: sun.x, y: sun.y, z: sun.z, gain, light, moon })
 }
 
+export const forestLight = (scene: Scene) => lowSun.get(scene)
+
 class CrownLight extends MaterialPluginBase {
   constructor(material: Material) {
     super(material, 'Leaf openings', environmentalMaterialPriority, { CANOPY_OPENINGS: true })

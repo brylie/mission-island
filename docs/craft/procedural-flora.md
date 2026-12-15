@@ -1,10 +1,29 @@
 # Procedural flora
 
-**Type: explanation (craft). Status: preview** (Workbench). **Last tended 2026-11-25.** Model purpose: **illustrate** recognisable species and their growth, not predict real tree architecture.
+**Craft guide · Game and Workbench · 2026-12-15.** These models illustrate recognisable plants and their growth.
 
 How Mission Island grows trees, shrubs and groundcover from rules and seeds. It also covers why each technique was chosen, what it stands in for in a real plant, and what we learned building the Highwood species generator. Code lives in `src/assets/trees/`, and the species tables are in `src/assets/geometry/tree-species.ts` and `shrub-species.ts`. You can watch everything here in **Ecology → Plants → Highwood species** in the [Workbench](../workbench.md#compare-highwood-tree-species). For the real species, see the [field guide](../field-guide/highwood-plants.md).
 
-## The goal: read the species, not the leaves
+## Between the boots and the canopy
+
+Walk off the road towards the mill. The dark line in front of the doors is the part of the track where the seed sampler deliberately leaves space. Follow the edge and watch the light on the blades as a friend passes. For a repeatable comparison use [Underfoot](../workbench.md#underfoot).
+
+- [Ground communities](../../src/assets/floor-community.ts) sample the surface under each candidate root. A metre grid gives the local grade and fall line. Thin the patch on exposed rock, sand and steep ground. Shorten it on lawns. Near upland water increase height and shift the colour. Combine the forest's litter, moss, heath and bracken fields with several overlapping noise scales. One colour family reaches across many plants. Water, floors, roads, beds, marked paths and play spaces get first refusal. This is a visual planting rule. It doesn't count individual plants in the food web.
+- Each 8 m square scatters up to 900 roots. Each accepted root carries a fan of nine curved blades, drawn as one thin instance. Bend and spread vary with the slope. A separate stream adds flowers, broad leaves, stones, twigs, moss and old needles without moving a single grass root. In [the shader](../../src/assets/effects/ground-layer.ts), roots stay put while tips react to the wind and the last three footfalls of each player. Both the pressure and the direction matter. Stems ease upright again over 1.15 seconds. The transient parting follows each client's view of the crew, without writing footsteps into a save.
+- High keeps at most 5 × 5 squares and samples the existing sun shadow on supported WebGL builds. Low keeps 3 × 3. The near layer fades by 16.5 m or 9.25 m respectively and retires when the camera is over 14 m above the ground. Other layers carry the longer view. Re-entering the same tile gives the same scatter. The renderer streams nearest tiles first. A local index tests nearby segments of fixed paths and the full paved shoulder. Check live graded roads separately. The sampler pauses between three-row strips after about 2.45 ms of planting and uploads at most two complete patches per frame. An upload or a slow strip can take it over budget.
+- Look lower in Juniper Hollow. Keep the centre of the grazing lawn cropped, with a soft transition to taller plants around it. The [white clover and tussock](../../src/assets/hollow-meadow.ts) are separate patches keyed to the habitat simulation. Each stem meets the local ground. A shorter bite changes the visible plant around its own root. The [fallen willow](../../src/assets/willow-fall.ts) keeps the old refuge footprint. Follow the ribs of its bark around the broken end to see the exposed rings, side shoots, moss and shelves. These details carry no additional collision or collection targets.
+
+### Two checks a still missed
+
+A real walk caught a rendering error. A Babylon vector exposes its coordinates through accessors. Spreading it into a plain object lost the coordinates before a footprint was offset. One invalid contact could spoil an entire draw of moving blades. The same mistake could silence a fern rustle on both clients. Its [positional sound](../../src/audio/foliage-contact.ts) takes the horizontal location from the plant and the height from the rendered walker. Read the fields by name and [exercise an accessor-backed position](../../test/lantern-water.test.mjs).
+
+A GPU trace then found a different fault. Bark and culverts could draw with the shore shader, reading a shadow map as granite. With our installed Babylon version the last material plugin supplies an automatic shader key. Give each earlier custom surface its own persistent define too. Check the console during the walk, including graphics changes. Missing trunks can look quite plausible from a distance.
+
+There is a second failure specific to [changing detail](../../src/graphics-quality.ts). When the sun stops supplying shadows, a cached High shader can still ask for its depth map while Low compiles. On the way down, wait for the replacement shader. On return restore hot swapping only for materials that had it enabled.
+
+For the shapes and their limits see [the two Hollow plants in the field guide](../field-guide/highwood-plants.md#an-opening-at-juniper-hollow).
+
+## Reading a species at a distance
 
 A forest fills most of the frame in backcountry, so trees carry much of the feeling of a place. The aim was about two-thirds of the way toward [Firewatch](https://www.firewatchgame.com/)'s stylised trees, in the island's own warm, faceted, toy-scale look. That game's well-known lesson is that a small set of carefully shaped trees, repeated many times, reads as a convincing forest. They work because their **silhouette and gesture** are right, not because of leaf detail.
 

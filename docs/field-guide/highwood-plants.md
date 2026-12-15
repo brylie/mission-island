@@ -1,8 +1,10 @@
 # Highwood plants
 
-The Highwood is the north-west backcountry of [Juniper Island](../design/juniper-stewardship.md). It is modelled on the native pinewoods, heaths and wet woodland of a cool-temperate maritime island, much like the Scottish Highlands and islands. Every plant here is grown by the [Highwood species generator](../workbench.md#compare-highwood-tree-species). For where each one grows, see [Highwood habitats](highwood-habitats.md). Terms in *italics* are in the [glossary](glossary.md).
+**Reference · Updated 15 December 2026.** The Highwood trees and shrubs and the Hollow meadow are in the game.
 
-Each species is a table in `src/assets/geometry/tree-species.ts` or `src/assets/geometry/shrub-species.ts`, and the [Highwood species references](../highwood-species.md) open it in the Workbench beside a licensed photo. The game grows each plant at three ages (young, mature and old), sheltered or exposed to the wind, and from a seed that varies its shape.
+The Highwood is the north-west backcountry of [Juniper Island](../design/juniper-stewardship.md). It is modelled on the native pinewoods, heaths and wet woodland of a cool-temperate maritime island, much like the Scottish Highlands and islands. The woodland trees and shrubs grow from the [Highwood species generator](../workbench.md#compare-highwood-tree-species). For where each one grows, see [Highwood habitats](highwood-habitats.md). Terms in *italics* are in the [glossary](glossary.md).
+
+Each tree or shrub species has a table in `src/assets/geometry/tree-species.ts` or `src/assets/geometry/shrub-species.ts`, and the [Highwood species references](../highwood-species.md) open it in the Workbench beside a licensed photo. The game grows these trees and shrubs at three ages (young, mature and old), sheltered or exposed to the wind, and from a seed that varies its shape. The Hollow meadow has a separate model in `src/assets/hollow-meadow.ts` for clover and tussocks. A feeding hare can change the clover patches.
 
 **Not yet modelled for any species:**
 
@@ -320,6 +322,17 @@ Each species is a table in `src/assets/geometry/tree-species.ts` or `src/assets/
 **Notice this:** look at how far apart the fronds in a patch stand. Each one rises on its own, yet they may all grow from the same underground stem.
 
 **A resident might say:** "Check your legs for ticks after walking through bracken."
+
+## An opening at Juniper Hollow
+
+Down on the southern trail, compare two plants at a hare's eye level.
+
+- **White clover** (*Trifolium repens*). Look for three leaflets, many with a pale mark, and small flowers gathered into a round head. See [The Wildlife Trusts’ white clover profile](https://www.wildlifetrusts.org/wildlife-explorer/wildflowers/white-clover).
+- **Grass tussock**. A tussock describes the clump. Several grasses can give this impression. For comparison, look at the narrow blades and airy flower heads on [wavy hair-grass](https://www.wildlifetrusts.org/wildlife-explorer/grasses-sedges-and-rushes/wavy-hair-grass). Juniper’s golden stems are a general grass model. We leave its species open.
+
+In the game the short clover patches can change as a hare feeds. The surrounding grass can hide one until it moves. Compare the [procedural models](../craft/procedural-flora.md#between-the-boots-and-the-canopy) from above and then just over the ground. Can your partner point out the hare by the shape of the leaves around it?
+
+The [sources register](../sources.yaml) lists these comparisons under `trusts-white-clover` and `trusts-wavy-hair-grass`.
 
 ## Sources
 

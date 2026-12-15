@@ -1,3 +1,4 @@
+import type { Material } from '@babylonjs/core/Materials/material'
 import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine'
 import type { DirectionalLight } from '@babylonjs/core/Lights/directionalLight'
 import { automaticGraphics, graphicsTiers } from './assets/recipes/graphics-quality'
@@ -19,10 +20,23 @@ export function createGraphicsQuality(engine: AbstractEngine, sunlight: Directio
   const listening = new AbortController()
   engine.onDisposeObservable.addOnce(() => listening.abort())
 
+  const delayed = new WeakSet<Material>()
   function apply(next: Tier) {
     tier = next
     const settings = graphicsTiers[next]
     engine.setHardwareScalingLevel(settings.renderScale)
+    if (sunlight.shadowEnabled !== settings.shadows) {
+      // High shaders would still sample the depth map for several frames
+      // after Low stops binding it. Wait for fresh shaders on the way down.
+      // Keep another material's own opt-out intact on the way back up.
+      for (const material of sunlight.getScene().materials) {
+        if (!settings.shadows && material.allowShaderHotSwapping) {
+          delayed.add(material)
+          material.allowShaderHotSwapping = false
+        }
+        else if (settings.shadows && delayed.delete(material)) material.allowShaderHotSwapping = true
+      }
+    }
     sunlight.shadowEnabled = settings.shadows
     forest.setDetail(settings.forestNearM, settings.understoryM)
   }
@@ -50,4 +64,6 @@ export function createGraphicsQuality(engine: AbstractEngine, sunlight: Directio
     apply('low')
     options.lowered()
   }
+
+  return () => tier === 'low' ? 'low' as const : 'full' as const
 }

@@ -1,66 +1,42 @@
-import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import type { Mesh } from '@babylonjs/core/Meshes/mesh'
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
+import { meadowPatch, grazePatch } from './assets/hollow-meadow'
 import { createPoseBlender, createSpeedMeter } from './animals/animal-behavior'
 import { biomeAnimalStates } from './biome-animal-states'
 import { createAnimal } from './animals/animal-rig'
 import { contactMaterial, patches } from './assets/contact-shade'
 import { bankAngles } from './animals/bank-angles'
-import { biomeGroundCover, juniperSupport } from './assets/geometry/biome-vegetation'
+import { juniperSupport } from './assets/geometry/biome-vegetation'
 import { createTree, createRock } from './assets/props'
 import { placeSiteFeatures } from './assets/site-props'
 import { biomeFrame, type BiomeFrame, type populate } from './biome-model'
 import { biomeRockSize, biomeTreeHeight, habitatNavigation } from './biome-navigation'
 import type { MeshFactory } from './island-meshes'
-import type { Point } from './world'
+import { offset, type Point } from './world'
 
 const pairedVariants = 2
 // Animals in a herd move out of step, by this much of a second each.
 const herdPhaseStepS = 0.37
 
-const coordinatesPerVertex = 3
-const leafTipVertex = 2
-const leafTrailingVertex = 3
-const fullTurn = Math.PI + Math.PI
+const growthSteps = 128
+const minChange = 1 / growthSteps
 
-export function createGroundCover(meshes: MeshFactory, grass: boolean, seed = 0) {
-  const root = new TransformNode(grass ? 'Tussock' : 'Clover', meshes.scene)
-  const { distribution, leaf, flowers, grass: tussock, clover } = biomeGroundCover
-  const cover = grass ? tussock : clover
-  // One mesh per patch keeps individual plants cheap even at full density.
-  const vertices: number[] = [], faces: number[] = []
-  for (let i = 0; i < cover.shoots; i++) {
-    const angle = i * distribution.angleStepRad + Math.sin(seed + i) * (seed ? distribution.seedWobbleRad : 0)
-    const spread = distribution.minimumRadiusM + distribution.radiusSpanM * ((i * distribution.radiusBandStride) % distribution.radiusBands) / distribution.radiusBands
-    const x = Math.cos(angle) * spread, z = Math.sin(angle) * spread
-    const tip = cover.tipHeightM + (i % cover.heightBands) * cover.heightStepM
-    for (let j = 0; j < cover.leavesPerShoot; j++) {
-      const a = angle + j * fullTurn / clover.leavesPerShoot, dx = Math.cos(a), dz = Math.sin(a)
-      const base = vertices.length / coordinatesPerVertex, width = cover.halfWidthM
-      const shoulderX = x + dx * leaf.shoulderReachM
-      const shoulderZ = z + dz * leaf.shoulderReachM
-      const shoulderY = tip * leaf.shoulderHeightRatio
-      vertices.push(
-        x,
-        cover.baseY,
-        z,
-        shoulderX - dz * width,
-        shoulderY,
-        shoulderZ + dx * width,
-        x + dx * leaf.tipReachM,
-        tip,
-        z + dz * leaf.tipReachM,
-        shoulderX + dz * width,
-        shoulderY,
-        shoulderZ - dx * width,
-      )
-      faces.push(base, base + 1, base + leafTipVertex, base, base + leafTipVertex, base + leafTrailingVertex)
-    }
+export function createGroundCover(meshes: MeshFactory, grass: boolean, seed = 0, surface: (x: number, z: number) => number = () => 0) {
+  const name = grass ? 'Tussock' : 'Clover'
+  const patch = meadowPatch(grass, seed, surface)
+  const { positions, indices, uvs, normals, colors } = patch.data
+  const mesh = meshes.surface(name, positions, indices, '#ffffff', undefined, uvs, normals)
+  mesh.setVerticesData(VertexBuffer.ColorKind, colors)
+  let growth = 1
+  const buffer = grass ? undefined : new Float32Array(positions)
+  if (buffer) mesh.setVerticesData(VertexBuffer.PositionKind, buffer, true)
+  const grow = (value: number) => {
+    if (!buffer || (Math.abs(value - growth) < minChange && (value !== 1 || growth === 1))) return
+    growth = value
+    grazePatch(patch, value, buffer)
+    mesh.updateVerticesData(VertexBuffer.PositionKind, buffer)
   }
-  const leaves = meshes.surface(root.name, vertices, faces, cover.color, root)
-  if (leaves.material) leaves.material.backFaceCulling = false
-  if (!grass) {
-    for (const offset of flowers.x) meshes.sphere(offset, flowers.y, offset * flowers.zRatio, ...flowers.size, flowers.color, root, false, flowers.segments)
-  }
-  return root
+  return { mesh, grow }
 }
 
 const cloverStubbleScale = 0.28
@@ -68,7 +44,8 @@ const cloverGrowthScale = 0.72
 
 export function createBiomeScenery(meshes: MeshFactory, initial: ReturnType<typeof populate>, center: Point, heightAt: (p: Point) => number) {
   const navigation = habitatNavigation(initial.patches)
-  const plants: TransformNode[] = []
+  const plants: ((size: number) => void)[] = []
+  const patchesNear: Mesh[] = []
   initial.patches.forEach((patch, i) => {
     const p = { ...patch, x: patch.x + center.x, z: patch.z + center.z }
     const ground = heightAt(p)
@@ -76,10 +53,12 @@ export function createBiomeScenery(meshes: MeshFactory, initial: ReturnType<type
     if (p.kind === 'stones') createRock(meshes, p.x, p.z, biomeRockSize(p.angle), p.angle, i % pairedVariants === 0, ground)
     if (p.kind === 'logs') placeSiteFeatures(meshes, [{ ...p, site: 'biome', model: 'log', name: 'Fallen trunk', heading: p.angle, followSlope: true, color: '#87725a' }], heightAt)
     if (p.kind === 'grass' || p.kind === 'clover') {
-      const root = createGroundCover(meshes, p.kind === 'grass')
+      const pose = { x: p.x, z: p.z, heading: p.angle }
+      const { mesh: root, grow } = createGroundCover(meshes, p.kind === 'grass', i, (x, z) => heightAt(offset(pose, x, z)) - ground)
+      patchesNear.push(root)
       root.position.set(p.x, ground, p.z)
       root.rotation.y = p.angle
-      if (p.kind === 'clover') plants.push(root)
+      if (p.kind === 'clover') plants.push(grow)
     }
   })
   // The simulation decides where each animal is and what it is doing; the animal kit poses the body.
@@ -125,13 +104,14 @@ export function createBiomeScenery(meshes: MeshFactory, initial: ReturnType<type
     const near = !camera || Math.hypot(center.x - camera.x, center.z - camera.z) < juniperSupport.visibility
     if (visible !== near) {
       visible = near
+      for (const patch of patchesNear) patch.setEnabled(near)
       for (const body of mammals) {
         body.animal.root.setEnabled(near)
         body.time = undefined
       }
     }
     if (!near) return
-    plants.forEach((plant, i) => void plant.scaling.setAll(cloverStubbleScale + cloverGrowthScale * frame.clover[i]))
+    plants.forEach((plant, i) => void plant(cloverStubbleScale + cloverGrowthScale * frame.clover[i]))
     frame.hares.forEach((hare, i) => void place(hares[i], hare, time + i * herdPhaseStepS, blend))
     frame.foxes.forEach((fox, i) => void place(foxes[i], fox, time + i * herdPhaseStepS, blend))
   }

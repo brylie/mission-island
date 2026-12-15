@@ -33,6 +33,7 @@ import type { MarketRunoff } from './market-runoff'
 import { saltBloomPile } from './interactive-shaders/catalog'
 import { createIslandShaderEffects, parallaxCottage, type StudyActors } from './interactive-shaders/island-effects'
 import { nightLighting } from './weather'
+import { millPath, millPathWidth } from './mill-path'
 import { createGrassTufts, createIslandTerrain } from './island-landscape'
 import type { MeshFactory } from './island-meshes'
 import { createNorthernScenery } from './island-north'
@@ -110,6 +111,7 @@ function evening(houses: { own: boolean, schedule?: unknown, house: ReturnType<t
 }
 
 function layPaths(meshes: MeshFactory, study: WorldSubstitutions['surfaceStudy']) {
+  createTrail(meshes, 'Through the willows', millPath, millPathWidth, 'desire', groundHeight)
   const harborFinish = study?.target === 'harbor-trail' ? study.material : meshes.paintRecipe('path-gravel')
   for (const { name, points, width, surface } of footpaths) {
     const finish = name === 'Harbor trail' ? harborFinish : undefined
@@ -221,7 +223,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   createGraniteOutcrops(meshes, highwoodGraniteRocks())
   const blades = createGrassTufts(meshes)
   createWildflowers(meshes)
-  const { ferns, plants } = createUnderstory(meshes)
+  const { ferns, plants, beds } = createUnderstory(meshes)
   villageGardens(meshes)
   const contact = createContactShade(meshes)
   const life = createJuniperLife(meshes, contact)
@@ -269,7 +271,8 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     water.pose(frame.time, light, frame.weather.rain, shore, near ? tide.level : waterLevel, welcome ?? actors?.snapshot)
     const meadow = enabled ? meadowDefaults : calm
     water.meadow(frame.time, frame.camera, meadow)
-    blades(frame.time, frame.camera, meadow)
+    blades(frame.time, frame.camera, meadow, walkers ?? frame.threats)
+    for (const pose of beds) pose(frame.time, frame.camera, meadow, walkers ?? frame.threats)
     wetPaving(enabled ? Math.max(frame.weather.rain * rainPavingWetness, runoff.puddle) * shaderPresets.rainPolished.wetness : 0, shaderPresets.rainPolished.reflection)
     const mist = quality === 'low' ? reducedMist : shaderPresets.dawnSilver
     phenomena(frame, enabled ? mist : unlitMist)

@@ -31,7 +31,7 @@ const swing = 2
 
 class RoadMaterial extends MaterialPluginBase {
   constructor(material: Material, private readonly gravel?: BaseTexture | null) {
-    super(material, 'Road network surface', priority)
+    super(material, 'Road network surface', priority, { ROAD_SURFACE: true })
     this._enable(true)
   }
 

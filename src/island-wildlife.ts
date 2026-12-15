@@ -1,7 +1,8 @@
 import { islandTreeGeometry } from './assets/geometry/starter-scenery'
 import { driftwoodMarram, mirrorPoolRushes } from './assets/geometry/understory'
 import { wildflowerMeadowGeometry } from './assets/geometry/wildflower-meadow'
-import { juniperFern, sampleUnderstoryBlade, understoryBladeCount, understoryGroundOffset } from './assets/understory'
+import { createBendingBed } from './meadow-shaders'
+import { blades as newBed, juniperFern, sampleUnderstoryBlade, understoryBladeCount, understoryGroundOffset } from './assets/understory'
 import { createGullFlock, createThermalGulls } from './gull-flock'
 import { starterGullPerches } from './gull-sites'
 import { createCoastalFish } from './school-fish'
@@ -75,6 +76,7 @@ export type UnderstoryPlant = Point & { kind: PlantKind }
 // Builds the understory meshes and returns every plant it placed, so sounds and effects can find them.
 export function createUnderstory(meshes: MeshFactory) {
   const { juniper, mirrorPool, driftwood, samplesPerSite, ring } = starterUnderstorySites
+  const beds: ReturnType<typeof createBendingBed>[] = []
   const ferns: Point[] = []
   const plants: UnderstoryPlant[] = []
   for (const habitat of [
@@ -83,7 +85,7 @@ export function createUnderstory(meshes: MeshFactory) {
     { ...driftwoodMarram, kind: 'marram', ...driftwood, radius: driftwood.radiusM, ring: { innerRatio: 0, widthRatio: 1 }, dune: true },
   ] as const) {
     const random = seededRandom(habitat.seed)
-    const positions: number[] = []
+    const bed = newBed()
     for (let i = 0; i < habitat.samples; i++) {
       const angle = random() * fullTurn
       const radius = habitat.radius * (habitat.ring.innerRatio + random() * habitat.ring.widthRatio)
@@ -98,14 +100,12 @@ export function createUnderstory(meshes: MeshFactory) {
       const scale = plantMinimumScale + random() * plantScaleSpread
       const blades = habitat.dune ? habitat.blades : understoryBladeCount
       for (let leaf = 0; leaf < blades; leaf++) {
-        positions.push(...sampleUnderstoryBlade(habitat, origin, angle, leaf, scale, random).positions)
+        sampleUnderstoryBlade(bed, habitat, origin, angle, leaf, scale, random)
       }
     }
-    const paint = meshes.paint(habitat.color)
-    paint.backFaceCulling = false
-    meshes.surface(habitat.name, positions, Array.from({ length: positions.length / coordinatesPerVertex }, (_, i) => i), paint).freezeWorldMatrix()
+    if (bed.indices.length) beds.push(createBendingBed(meshes, habitat.name, bed))
   }
-  return { ferns, plants }
+  return { ferns, plants, beds }
 }
 
 export function createStarterWildlife(meshes: MeshFactory) {

@@ -1,0 +1,51 @@
+import { groundLayer as g } from './geometry/ground-layer.ts'
+import type { Plant } from './floor-community.ts'
+
+const tau = Math.PI + Math.PI
+const half = 0.5
+const xyz = 3
+const stride = 2
+const blades = [-1, 1]
+const bendRows = [0, g.tuftShape.mid, g.tuftShape.edge]
+const shade = 0.72
+
+// One fan serves the entire island. Angle, rake, height, bank slope and tint change at
+// each root. The root and blade tips carry different wind and contact weights.
+export function grassSpray() {
+  const pos: number[] = [], indices: number[] = [], uv: number[] = [], rgb: number[] = []
+  const a = g.tuftShape
+  for (let leaf = 0; leaf < a.blades; leaf++) {
+    const turn = a.twist * leaf
+    const fan = leaf / a.blades
+    const h = a.height + a.variation * (1 - fan)
+    const length = g.tuft + a.fan * fan
+    const width = a.width * (shade + g.scattered * Math.cos(turn))
+    function point(t: number, side: number) {
+      const along = length * t * t
+      const lift = h * t * (1 - fan * a.arc * t * t)
+      const w = side * width * (1 - a.spread * t * t)
+      const sway = turn + a.rib * t
+      pos.push(Math.cos(turn) * along + Math.sin(sway) * w, lift, Math.sin(turn) * along - Math.cos(sway) * w)
+      uv.push(t, side)
+      const tone = shade + g.scattered * (half + half * Math.cos(turn + tau * half))
+      rgb.push(tone + fan * g.detail.dried * t, tone, tone + g.detail.pitch * (1 - fan), 1)
+    }
+    const start = pos.length / xyz
+    for (const t of bendRows) for (const side of blades) point(t, side)
+    point(1, 0)
+    let i = start
+    for (let k = 1; k < bendRows.length; k++) {
+      indices.push(i, i + 1, i + stride, i + stride, i + 1, i + stride + 1)
+      i += stride
+    }
+    indices.push(i, i + 1, i + stride)
+  }
+  return { pos, indices, uv, rgb }
+}
+
+export function instance(data: number[], tints: number[], p: Plant) {
+  const c = Math.cos(p.angle) * p.width, s = Math.sin(p.angle) * p.width
+  const dx = p.dx * g.tuftShape.spread, dz = p.dz * g.tuftShape.spread
+  data.push(c, c * dx - s * dz, -s, 0, 0, p.height, 0, 0, s, s * dx + c * dz, c, 0, p.x, p.y - g.sink, p.z, 1)
+  tints.push(...p.hue, 1)
+}

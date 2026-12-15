@@ -73,10 +73,16 @@ test('foot contacts follow separate boots, spring back, and stamp neither truck 
   const trail = footContacts()
   const a = walker(site.deck).player, b = walker({ x: site.x + 8.2, z: site.z }, 1).player
   trail.step(1, a, a, 5)
-  trail.step(1, b, b, 3)
+  // Babylon exposes coordinates through accessors on the prototype.
+  const rendered = Object.create({
+    get x() { return b.x },
+    get z() { return b.z },
+  })
+  trail.step(1, b, rendered, 3)
   const [left, right] = trail.marks.map(([m]) => m)
   assert.equal(left.wet, undefined)
   assert.equal(right.wet, site.level)
+  assert.ok(Number.isFinite(right.x) && Number.isFinite(right.z))
   assert.ok(pressure(left) > pressure(right))
   trail.advance(0.65)
   assert.ok(pressure(left) > 0 && pressure(left) < left.force)

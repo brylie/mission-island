@@ -1,3 +1,4 @@
+import { previewUnderfoot } from './underfoot-preview'
 import { previewOrgan } from './organ-preview'
 import { previewBells } from './bay-preview'
 import { previewLetter } from './penny-preview'
@@ -55,6 +56,7 @@ export const landscapeStudy: Entry = {
     const court = previewCourt()
     const post = previewLetter()
     const organ = previewOrgan()
+    const walk = _values.underfoot ? previewUnderfoot(meshes) : undefined
     const world = createIslandWorld(meshes, { features: draftFeatures() })
     // Highwood's streams as a steady storm at the rain slider's share of a cloudburst.
     const showStreams = createStreamView(meshes.scene)
@@ -65,7 +67,8 @@ export const landscapeStudy: Entry = {
       poseFloating(world.boat, time)
       world.buoys.forEach((buoy, index) => void poseFloating(buoy, time, index * buoyPhaseStride))
       const weather = { hour: Number(settings.hour), rain }
-      const frame = { time: Number(settings.clockStart ?? 0) + time, delta: delta * rate, seek, weather, camera, threats: [] }
+      const under = walk?.(time, settings)
+      const frame = { time: Number(settings.clockStart ?? 0) + time, delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
       const sky = weather.hour + '/' + rain
       if (previousSky !== sky) habitat = createJuniperHabitat()
       previousSky = sky
@@ -83,6 +86,7 @@ export const landscapeStudy: Entry = {
       // Each focussed study can own the framing and the readout.
       describe()
       function describe() {
+        if (under) return observe(under.label)
         if (song) {
           track?.(settings.followOrgan ? song.centre : { x: Number(settings.x), z: Number(settings.z) }, true)
           return observe(song.label)
