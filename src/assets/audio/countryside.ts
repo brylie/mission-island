@@ -12,6 +12,9 @@ export const countryside = {
   court: { inside: 4, feet: 1.48, edge: 11.6, carry: 3.65, hush: 16.5, gain: 0.49, interval: 0.19, skip: 0.32, gravel: 0.031, voices: 16, peak: 0.19, hard: 0.49, rattle: 0.057, echo: 0.31, reach: 21, dry: 0.16, speed: 4.2, pressure: 0.6, cadence: 0.3 },
   passage: { tap: 0.145, nick: 0.45, fold: 0.13, snap: 0.042, second: 0.18, tail: 0.38, knock: 262, decay: 0.052 },
   impulses: {
+    bow: { length: 0.79, band: [151, 1960], start: 0.025, tail: 0.084, hz: [103, 169, 214], decay: 0.071, noise: 1, tone: 0.09, gain: 0.51 },
+    wash: { length: 0.73, band: [487, 3150], start: 0.093, tail: 0.127, hz: [213], decay: 0.046, noise: 1, tone: 0.039, gain: 0.26 },
+    scrunch: { length: 0.65, band: [89, 1070], start: 0.031, tail: 0.059, hz: [106, 192, 436], decay: 0.025, noise: 1, tone: 0.146, gain: 0.39 },
     mallet: { length: 0.61, band: [190, 2280], start: 0.001, tail: 0.023, hz: [230, 618, 931], decay: 0.049, noise: 0.5, tone: 0.36, gain: 0.56 },
     canvas: { length: 0.69, band: [310, 2520], start: 0.037, tail: 0.077, hz: [102, 213], decay: 0.051, noise: 0.79, tone: 0.085, gain: 0.39 },
     paper: { length: 0.56, band: [810, 4310], start: 0.009, tail: 0.038, hz: [423, 774], decay: 0.019, noise: 0.89, tone: 0.081, gain: 0.34 },

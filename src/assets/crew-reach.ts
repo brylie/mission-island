@@ -2,6 +2,8 @@ import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { crewArmClothing } from './geometry/crew-clothing.ts'
 import { crewToolGrip } from './geometry/crew-equipment.ts'
+import { compactTractorBody } from './geometry/compact-tractor.ts'
+import { cabTrim } from './geometry/road-cab.ts'
 import { goldfinch, organKit } from './geometry/goldfinch.ts'
 
 const key = organKit.keysAtMarket
@@ -47,4 +49,20 @@ export function reachKnob(arm: TransformNode, sign: number, age: number, rest: {
     side: rest.side + (pose.side - rest.side) * blend,
     elbow: rest.elbow + (pose.elbow - rest.elbow) * blend,
   }
+}
+
+// The seat sits below the articulated rig's hip. Express the grip relative
+// to this origin so suspension and banks move the rider and the rim as one.
+export function steeringGrip(model: 'flatbed' | 'pickup' | 'tractor', sign: number, steering: number) {
+  const { wheel, wheelGesture, operator } = cabTrim
+  const tractor = compactTractorBody.steering.wheel
+  const farm = model === 'tractor'
+  const rim = farm ? tractor : wheel
+  const y = farm ? tractor.center[1] - operator.y : wheel.y
+  const z = farm ? tractor.center[2] - operator.z : wheel.z
+  const turn = steering * wheelGesture.turn
+  const radius = rim.diameter / twice
+  const dx = radius * Math.cos(turn) * sign
+  const dy = -radius * Math.sin(turn) * sign
+  return new Vector3(dx, y + dy * Math.sin(rim.tilt), z - dy * Math.cos(rim.tilt))
 }

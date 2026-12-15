@@ -32,15 +32,19 @@ const { walk } = g
 
 export function patches() {
   const pos: number[] = [], uv: number[] = [], faces: number[] = [], shape: number[] = []
-  function add(x: number, y: number, z: number, w: number, d: number, { edge, dark }: { edge: number, dark: number }) {
+  function add(x: number, y: number, z: number, w: number, d: number, { edge, dark }: { edge: number, dark: number }, sections = 1) {
     const start = pos.length / coordinates
-    for (const i of sides) for (const j of sides) {
-      const dx = (w + edge) * i, dz = (d + edge) * j
+    const stride = sections + 1
+    for (const i of sides) for (let j = 0; j <= sections; j++) {
+      const dx = (w + edge) * i, dz = (d + edge) * (secondSide * j / sections - 1)
       pos.push(x + dx, y, z + dz)
       uv.push(dx, dz)
       shape.push(w, d, edge, dark)
     }
-    for (const index of quad) faces.push(start + index)
+    for (let j = 0; j < sections; j++) {
+      const row = start + j
+      faces.push(row, row + 1, row + stride, row + 1, row + stride + 1, row + stride)
+    }
   }
   // Fit a soft skirt to the actual ground. One small patch per rock in
   // the existing contact batch also keeps the feet dark on cloudy days.
@@ -120,10 +124,10 @@ export function groundWalkers(m: MeshFactory, material: ShaderMaterial, actors: 
   soles.add(0, 0, 0, walk.step, 0, { edge: walk.body, dark: walk.shade })
   for (const side of sides) soles.add(side * walk.step, 0, 0, walk.heel, walk.toe, walk)
   const feet = actors.map(({ root }) => ({ root, patch: soles.draw(m, material, 'Foot contact') }))
-  return (camera: Point, ferryOpen = false, crew?: readonly { id: number, swimming?: boolean }[]) => {
+  return (camera: Point, ferryOpen = false, crew?: readonly { id: number, swimming?: boolean, seat?: string | null }[]) => {
     for (const [i, { root, patch }] of feet.entries()) {
       const at = root.position
-      const near = root.isEnabled() && distance(at, camera) < walk.range && !crew?.some((p) => p.id === i && p.swimming)
+      const near = root.isEnabled() && distance(at, camera) < walk.range && !crew?.some((p) => p.id === i && (p.swimming || p.seat))
       const floor = near ? Math.max(routeContactHeight(at), ferryOpen ? deckTop(at) : -Infinity) : 0
       const strength = 1 - Math.abs(at.y - floor) / walk.fade
       patch.setEnabled(near && strength > 0)

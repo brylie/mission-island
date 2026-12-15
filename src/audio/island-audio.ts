@@ -28,7 +28,8 @@ import { crateCue, footstepCue, swellCue, type Rendered } from './recipes.ts'
 import { footGround } from './surface.ts'
 import type { FootSurface } from './footstep-recipes.ts'
 import { createSurfPlayer, swellSeed, swellVariants } from './surf-player.ts'
-import { createTruckEngine } from './truck-engine.ts'
+import type { Tracks } from './rolling-sound.ts'
+import { roadAudio, type MotorPositions } from './road-audio.ts'
 import { createWindPlayer } from './wind-player.ts'
 import { windCue } from './wind-recipes.ts'
 import { createFoliageContacts, rustleAt } from './foliage-contact.ts'
@@ -37,7 +38,6 @@ import { createBirdCalls } from './bird-calls.ts'
 import { deskSounds } from './desk-sounds.ts'
 import { birdCue } from './bird-recipes.ts'
 import type { UnderstoryPlant } from '../island-wildlife.ts'
-import { engineInputs } from './truck-engine-model.ts'
 import { motorCue } from './motor-recipes.ts'
 import { flatbedEngineDrive } from '../assets/audio/flatbed-engine.ts'
 import { surfVoices } from './shore.ts'
@@ -63,7 +63,8 @@ type AudioFrame = {
   weatherAt?: (time: number) => Weather
   delta: number
   state?: Snapshot
-  truckAt?: Point3
+  tracks?: Tracks
+  motors?: MotorPositions
 }
 
 const variants = 4
@@ -127,7 +128,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
   const steps = new Map<number, number>()
   const lastStep = new Map<number, number>()
   const surf = createSurfPlayer(engine)
-  const truck = createTruckEngine(engine)
+  const fleet = roadAudio(engine)
   const wind = createWindPlayer(engine)
   const country = countrysidePlayer(engine)
   const birds = createBirdCalls(engine)
@@ -137,7 +138,6 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
   const foliage = createFoliageContacts(plants)
   let brushes = 0
   let rain = 0
-  let truckSpeed: number | undefined
   engine.onState((state) => {
     if (state === 'running') engine.warm(islandVariants(rain))
   })
@@ -202,8 +202,8 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       const cue = footstepCue({ ...ground, strength: Math.min(1, speed / brisk) }, count % variants)
       engine.play(cue, { position: { x: point.x, y: point.y + footfallEmitterLiftMetres, z: point.z }, gain: own ? localFootstepGain : 1 })
     }),
-    // Per frame: the listener follows the camera, rain raises the surf, and the truck's motion drives its engine.
-    frame: guarded(({ pier, actor, listener, forward, weather, weatherAt, time, delta, state, truckAt }: AudioFrame) => {
+    // Per frame: the listener follows the camera, rain raises the surf, and each driver's motion drives that engine.
+    frame: guarded(({ pier, actor, listener, forward, weather, weatherAt, time, delta, state, motors, tracks }: AudioFrame) => {
       ear = listener
       engine.setListener(listener, forward)
       cove(listener, state)
@@ -216,12 +216,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       country.frame(listener, time, delta, weather, state, actor)
       birds.frame(listener, time, weather, weatherAt, level * musicSpace(listener, songFrame(state)), pier ?? state?.pier)
       if (state) neighbourhood(listener, state, actor)
-      if (state && truckAt && delta > 0) {
-        const speed = Math.abs(state.truck.speed)
-        const acceleration = truckSpeed === undefined ? 0 : (speed - truckSpeed) / delta
-        truckSpeed = speed
-        truck.frame(engineInputs(state, acceleration), truckAt, delta)
-      }
+      if (state && motors && delta > 0) fleet.frame(state, motors, delta, tracks)
     }),
     setSound(settings: SoundSettings) {
       engine.setSettings(settings)
@@ -231,7 +226,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       target.removeEventListener('keydown', wake, true)
       target.document.removeEventListener('visibilitychange', visibility)
       surf.dispose()
-      truck.dispose()
+      fleet.dispose()
       country.dispose()
       wind.dispose()
       engine.dispose()

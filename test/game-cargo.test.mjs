@@ -56,8 +56,13 @@ test('the driver and passenger share hilly suspension and only the driver operat
   h.advance()
   assert.equal(driver.player.seat, 'driver')
   assert.equal(passenger.player.seat, 'passenger')
-  h.input(passenger, { brake: true })
+  h.input(passenger, { brake: true, raiseRightHand: true })
+  h.advance()
+  const wave = () => driver.state.players.find((p) => p.id === passenger.player.id).rightHandRaised
+  assert.equal(wave(), true)
+  assert.equal(h.game.snapshotForSave().crew.find((c) => c.player.id === passenger.player.id).player.rightHandRaised, false)
   h.hold(driver, 45, { z: 1, careful: true })
+  assert.equal(wave(), false, 'a brief gesture expires even while seated')
   const climbing = driver.state.truck
   assert.ok(climbing.z > start.z + 2.5 && climbing.y > 0.5 && climbing.speed > 3)
   assert.ok(climbing.pitch < -0.12 && Math.abs(climbing.roll) > 0.05)

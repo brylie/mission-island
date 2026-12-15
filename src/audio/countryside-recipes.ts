@@ -89,7 +89,7 @@ function accents(name: Event, out: Float32Array, random: () => number, pulse: (d
   }
 }
 
-const splashes = new Set<Event>(['plunge', 'stroke', 'mud', 'laplet'])
+const splashes = new Set<Event>(['plunge', 'stroke', 'mud', 'laplet', 'bow'])
 
 export function countryBuffer(name: CountrySound, seed: number) {
   if (name === 'string') return string(seed)
@@ -109,7 +109,7 @@ export function countryBuffer(name: CountrySound, seed: number) {
   if (wet) return wet
   const b = a.court
   if (name === 'rim' || name === 'ringer') pulse(b.rattle * jitter(random, b.skip), b.echo)
-  if (name === 'grit' || name === 'earth' || name === 'hemp') {
+  if (name === 'scrunch' || name === 'grit' || name === 'earth' || name === 'hemp') {
     // Random grains bounce separately after the leading contact. In the
     // net the little taps bunch towards the centre of the fall.
     for (let i = 0; i < b.voices; i++) {

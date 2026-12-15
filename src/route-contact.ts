@@ -3,9 +3,10 @@ import { onRose, roseHeight } from './green-crossing.ts'
 import { civic } from './assets/geometry/civic.ts'
 import { civicStep, clinicRamp, schoolPaving } from './school-paving.ts'
 import { cottageWalk } from './assets/geometry/cottage-threshold.ts'
-import { roadSurface, sidewalkLift, trailLift } from './assets/geometry/route-profiles.ts'
+import { roadCarriageways } from './roads.ts'
+import { roadSurfaceModel, sidewalkLift, trailLift } from './assets/geometry/route-profiles.ts'
 import { ribbonGeometry } from './math/ribbon.ts'
-import { beachTrail, roads, walkways } from './routes.ts'
+import { beachTrail, walkways } from './routes.ts'
 import { groundHeight, walkingHeight } from './terrain.ts'
 import type { Point } from './world.ts'
 
@@ -38,9 +39,9 @@ function surfaceRibbon(points: readonly Point[], width: number, height: number, 
   })
 }
 
-// Match the visible paving triangles, including squared ends and the overlaps at the village junction.
+// Sidewalks and paths use ribbons. The highway and shoulder now share one
+// continuous surface, including the mouths of the graded roads.
 const paving = [
-  ...roads.flatMap((path) => [...surfaceRibbon(path, roadSurface.width, roadSurface.asphalt), ...surfaceRibbon(path, roadSurface.width + roadSurface.shoulderWidth, roadSurface.shoulder)]),
   ...walkways.flatMap(({ points, width }) => surfaceRibbon(points, width, sidewalkLift)),
   ...surfaceRibbon(beachTrail.points, beachTrail.width, trailLift, true),
 ]
@@ -48,6 +49,7 @@ const paving = [
 export function routeContactHeight(point: Point) {
   const { x, z } = point
   let height = Math.max(walkingHeight(point), quayHeight(point))
+  if (roadCarriageways(point).formation <= 0) height = Math.max(height, groundHeight(point) + roadSurfaceModel.lift)
   const civic = Math.max(civicStep(point), clinicRamp(point))
   if (civic > 0) height = Math.max(height, civic)
   if (onRose(point)) height = Math.max(height, roseHeight)

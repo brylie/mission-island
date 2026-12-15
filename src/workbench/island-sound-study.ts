@@ -7,6 +7,7 @@ import { ferryCue } from '../audio/ferry-tune'
 import { birdCue, type BirdCall } from '../audio/bird-recipes'
 import { createAudioEngine, type AudioEngine, type Point3 } from '../audio/engine'
 import { foliageCue, type FoliageKind } from '../audio/foliage-recipes'
+import { rollingSound } from '../audio/rolling-sound'
 import { createTruckEngine } from '../audio/truck-engine'
 import { createWindPlayer } from '../audio/wind-player'
 import { control, range, type Entry, type Values } from './subject'
@@ -41,6 +42,7 @@ function brushCue(values: Values, seed: number) {
 function createIslandAudition() {
   const engine = sharedAudio()
   const truck = createTruckEngine(engine)
+  let roll = rollingSound(engine)
   const wind = createWindPlayer(engine)
   let family: Family | null = null
   let repeating = false
@@ -64,6 +66,7 @@ function createIslandAudition() {
     family = null
     repeating = false
     truck.dispose()
+    roll = rollingSound(engine)
     engine.stopAll()
   }
 
@@ -87,7 +90,11 @@ function createIslandAudition() {
       if (family === 'engine') {
         // Effort is auditioned directly, as the pull it would take to produce it.
         const acceleration = number(values, 'effort', c.effort[0]) * flatbedEngineDrive.accelerationForFullEffort
-        truck.frame({ running: values.running !== false, speed: number(values, 'speed', c.speed[0]), acceleration, braking: false, pitch: 0, crates: 0 }, at, delta, number(values, 'roughness', c.roughness[0]))
+        const model = values.motor === 'tractor' || values.motor === 'pickup' ? values.motor : 'flatbed'
+        const speed = number(values, 'speed', c.speed[0])
+        const contact = values.tyres === 'sheet' || values.tyres === 'ford' || values.tyres === 'track' ? values.tyres : 'road'
+        if (values.running !== false) roll(contact, model, speed, at, delta)
+        truck.frame({ model, running: values.running !== false, speed, acceleration, braking: false, pitch: 0, crates: 0 }, at, delta, values.override ? number(values, 'roughness', c.roughness[0]) : undefined)
         last = `engine · effort ${truck.effort().toFixed(gainDigits)}`
       }
       if (family === 'wind') {
@@ -113,19 +120,22 @@ export const islandSoundStudy: Entry = {
   name: 'Island sound families',
   group: 'Sound',
   source: 'src/audio/recipes.ts',
-  description: 'Audition the flatbed engine, open wind and canopy rustle, plant and bark contact, and gull and songbird calls at a chosen seed and distance.',
+  description: 'Audition road engines and tyres, open wind and canopy rustle, plant and bark contact, and gull and songbird calls at a chosen seed and distance.',
   readout: 'Audition',
   duration: auditionDuration,
   angle: audioStage.angle,
   ground: { height: 0, color: '#8e9b84' },
   controls: [
-    control('family', 'Sound family', 'engine', { engine: 'Flatbed engine', wind: 'Wind and canopy', foliage: 'Plant and bark contact', birds: 'Island calls and music' }),
+    control('family', 'Sound family', 'engine', { engine: 'Road engines', wind: 'Wind and canopy', foliage: 'Plant and bark contact', birds: 'Island calls and music' }),
     { type: 'number', key: 'seed', label: 'Seed', ...c.seed },
     range('distance', 'Listener distance (m)', ...c.distance),
     { type: 'checkbox', key: 'spatial', label: 'Spatial audition', value: true },
+    control('motor', 'Vehicle', 'flatbed', { flatbed: 'Harbor flatbed', pickup: 'Fire and Rescue pickup', tractor: 'Farm tractor' }),
+    control('tyres', 'Wheel contact', 'road', { road: 'Paving', track: 'Loose track', sheet: 'Rain on paving', ford: 'Stream crossing' }),
     { type: 'checkbox', key: 'running', label: 'Engine running', value: true },
     range('speed', 'Road speed (m/s)', ...c.speed),
     range('effort', 'Engine effort', ...c.effort),
+    { type: 'checkbox', key: 'override', label: 'Override idle roughness', value: false },
     range('roughness', 'Idle roughness', ...c.roughness),
     { type: 'checkbox', key: 'followGusts', label: 'Follow island gusts', value: false },
     range('gust', 'Gust strength', ...c.gust),

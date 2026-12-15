@@ -1,7 +1,7 @@
 import { blockedByOrgan, cartHandle, footboardStep, playingAt } from '../src/goldfinch.ts'
 import { goldfinch as g } from '../src/assets/geometry/goldfinch.ts'
 import { chargePower } from '../src/charged-actions.ts'
-import { canSpray } from '../src/actions.ts'
+import { canSpray, inSkiff } from '../src/actions.ts'
 import { extinguisherCharge } from '../src/wildfire.ts'
 import { heldItem } from '../src/interactions/cargo.ts'
 import { lookoutSprayReach } from '../src/jobs.ts'
@@ -37,7 +37,7 @@ interface SprayTargets {
 export function prepareCrewMotion(member: CrewMember, active: boolean, now: number) {
   const { player } = member
   player.reaching = false
-  player.rightHandRaised = false
+  player.rightHandRaised = active && !!player.seat && !inSkiff(player.seat) && member.input.raiseRightHand === true
   player.throwing = now < member.throwUntil
   if (!active) stopPrimary(member)
   if (player.charge && member.primary) {

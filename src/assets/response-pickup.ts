@@ -1,3 +1,6 @@
+import { skin } from './coachwork'
+import { buildRoadCab, wing, countryTread } from './road-cab'
+import { roadCabs } from './geometry/road-cab'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import { responsePickupBody, responsePickupLights, responsePickupSpec } from './geometry/response-pickup'
@@ -18,31 +21,23 @@ const frontAxleIndex = 1
 const beaconColors = { left: '#d65847', right: '#498bc2' } as const
 
 function buildBody({ box, panel }: VehicleBodywork) {
-  const { finish, frame, upperBody, underbody, rocker, frontCorner, rearCorner, archLip, cab, roof, runningBoard } = responsePickupBody
+  const { finish, frame, underbody, rocker, frontCorner, rearCorner, cab, runningBoard } = responsePickupBody
   box(frame, fleetPaint.frame)
-  panel('Pickup upper body', upperBody.halfWidth, upperBody.profile, finish)
   panel('Pickup underbody', underbody.halfWidth, underbody.profile, fleetPaint.frame)
-  panel('Pickup crew cab', cab.halfWidth, cab.profile, finish)
-  panel('Pickup cream roof', roof.halfWidth, roof.profile, fleetPaint.roofCream)
+  box(responsePickupBody.bridge, finish)
+  box(responsePickupBody.tailBed, finish)
   for (const side of sides) {
     box(rocker, finish, side)
     box(frontCorner, finish, side)
     box(rearCorner, finish, side)
-    for (const z of archLip.z) box({ center: [archLip.x, archLip.y, z], size: archLip.size }, fleetPaint.frame, side)
+    panel('Pickup door shell', cab.halfWidth, cab.profile, finish, side * cab.offset)
     box(runningBoard, fleetPaint.frame, side)
   }
 }
 
 function buildCabDetails({ box, panel }: VehicleBodywork) {
-  const { windows, door, mirror, lightBar } = responsePickupBody
-  box(windows.front, fleetPaint.windshield).rotation.x = windows.rake
-  box(windows.rear, fleetPaint.windshield)
+  const { door, mirror, lightBar } = responsePickupBody
   for (const side of sides) {
-    const { wiper } = windows
-    box({ center: [wiper.x, wiper.center[1], wiper.center[2]], size: wiper.size }, fleetPaint.frame, side).rotation.set(windows.rake, 0, side * wiper.sweep)
-    const { doors } = windows
-    panel('Pickup front door glass', doors.halfWidth, doors.front, fleetPaint.doorGlass, side * doors.centerX)
-    panel('Pickup rear door glass', doors.halfWidth, doors.rear, fleetPaint.doorGlass, side * doors.centerX)
     for (const z of door.seams.z) box({ center: [door.seams.x, door.seams.y, z], size: door.seams.size }, fleetPaint.frame, side)
     for (const z of door.handles.z) box({ center: [door.handles.x, door.handles.y, z], size: door.handles.size }, fleetPaint.frame, side)
     box(door.stripe, fleetPaint.roofCream, side)
@@ -58,15 +53,13 @@ function buildCabDetails({ box, panel }: VehicleBodywork) {
 }
 
 function buildFrontAndRear({ box }: VehicleBodywork) {
-  const { grille, headlightHousing, indicator, frontBumper, pushBar, rear } = responsePickupBody
+  const { grille, indicator, pushBar, rear } = responsePickupBody
   box(grille.surround, fleetPaint.frame)
   for (const y of grille.bar.heights) box({ center: [0, y, grille.bar.z], size: grille.bar.size }, fleetPaint.brightTrim)
-  box(frontBumper, fleetPaint.bumper)
   for (const x of pushBar.x) box({ center: [x, pushBar.center[1], pushBar.center[2]], size: pushBar.size }, fleetPaint.frame)
   box(pushBar.rail, fleetPaint.frame)
   box(rear.bumper, fleetPaint.bumper)
   for (const side of sides) {
-    box(headlightHousing, fleetPaint.frame, side)
     box(indicator, fleetPaint.indicator, side)
     box(rear.lightHousing, fleetPaint.frame, side)
     box(rear.amberLens, fleetPaint.tailAmber, side)
@@ -94,14 +87,18 @@ export function createResponsePickup(meshes: MeshFactory, { merge = true } = {})
   const root = new TransformNode(responsePickupSpec.name, meshes.scene)
   const body = vehicleBodywork(meshes, root)
   buildBody(body)
+  skin(meshes, root, 'pickup', responsePickupBody.finish)
   buildCabDetails(body)
+  buildRoadCab(meshes, root, body, roadCabs.pickup, responsePickupBody.finish)
   buildFrontAndRear(body)
   buildBed(body, meshes)
   const lamps = vehicleLamps(meshes, root, responsePickupLights.head, responsePickupLights.tail)
   const { wheelRadius: radius, halfTrack, axles, tireDepth } = responsePickupSpec
   const wheels = sides.flatMap((side) => axles.map((z, index) => {
     const wheel = mountVehicleWheel(meshes, root, side * halfTrack, radius, z, index === frontAxleIndex)
-    dressFleetWheel(meshes, wheel.spin, side, radius, tireDepth)
+    wing(body, side, halfTrack, z, radius, tireDepth, responsePickupBody.finish)
+    countryTread(meshes, wheel.spin, radius, tireDepth)
+    dressFleetWheel(meshes, wheel.spin, side, radius, tireDepth, false)
     return wheel
   }))
   if (merge) {

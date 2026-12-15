@@ -18,6 +18,8 @@ What happens if I step into the shoal? Can you see where the fish went? A short 
 
 **Family checks.** Start without a guide. Find something to try together near home. Trade who leads part way through, spend an evening away and return the next day. Name one person or place you want to revisit. Try another outing with no mission at all. The [family route](../playtests/juniper-family.md) includes more specific checks. Neither collecting every species nor winning a game on the Green is a condition for going further. Juniper must stand on its own.
 
+**Riding together.** On the first morning, take the yellow flatbed past the school or head for the hills. Watch for your partner’s hand at the open window. The [road vehicles](../mechanics/learner-driving.md#from-the-passenger-seat) share the same sitting and reaching system. The painted sunrise on the rear board belongs to the depot and echoes Amber’s front door. Listen for the change under the wheels from asphalt to the western track.
+
 **The fish that flew.** Once Tove lends the fins, follow [Tove’s memory](../mechanics/swimming.md#two-ends-of-a-story) past the middle umbrella. One person can read the water from above while the other looks back from below. Try coming back by boat to see what the school left the crew. Can the child predict which way the sail will help?
 
 **A corner of your own.** Set up a [shared garden](../mechanics/ferry-green.md#a-place-for-two) before leaving on the first morning. Choose opposite flowers to make a third. Can you arrange a seat where a neighbour might pause to admire it? Let the child redesign the space while their partner is away and watch what changes by evening.

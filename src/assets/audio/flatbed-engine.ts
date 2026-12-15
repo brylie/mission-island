@@ -46,3 +46,23 @@ export const flatbedEngineDrive = {
   startRate: 0.55,
   effortSmoothingSeconds: 0.3,
 } as const
+
+export const roadVoices = {
+  flatbed: { pulse: 1, body: 1, rumble: 1, knock: 1, rasp: 1, rough: flatbedEngineDrive.roughness, level: 1, cruise: flatbedEngineDrive.topSpeedMetresPerSecond, range: 1 },
+  pickup: { pulse: 1.24, body: 1.38, rumble: 0.73, knock: 0.84, rasp: 0.71, rough: 0.24, level: 0.9, cruise: 14, range: 0.92 },
+  tractor: { pulse: 0.6, body: 1.13, rumble: 1.21, knock: 1.45, rasp: 0.49, rough: 0.8, level: 1.03, cruise: 6.5, range: 0.57 },
+} as const
+export type MotorModel = keyof typeof roadVoices
+
+export const tyreMix = {
+  roll: 1.8,
+  breath: 0.22,
+  scatter: 0.31,
+  vary: 0.2,
+  first: 1.55,
+  variants: 7,
+  late: 0.17,
+  ford: { hit: 'bow', spacing: 2.45, gain: 0.88 },
+  sheet: { hit: 'wash', spacing: 3.74, gain: 0.65 },
+  track: { hit: 'scrunch', spacing: 3.17, gain: 0.52 },
+} as const

@@ -10,6 +10,7 @@ import type { MeshFactory } from '../island-meshes'
 import type { MarketRunoff } from '../market-runoff'
 import type { Player, Snapshot } from '../protocol'
 import type { ShaderQuality } from '../shader-studies'
+import { laneMarkingModel } from '../assets/geometry/route-profiles'
 import { coastalSurface, groundHeight, tidePool, waterDepth, waterLevel } from '../terrain'
 import { beachHasSand } from '../worlds/starter/beach-landforms'
 import { onBeachTowel } from '../worlds/starter/sites'
@@ -70,6 +71,7 @@ const objectY: Partial<Record<StudyId, number>> = {
   'waterfall-shear': 0,
   'timber-salt-bloom': (saltBloomPile.top + saltBloomPile.bottom) * half,
   'window-parallax': look.placementHeight.window,
+  'road-retroreflector': laneMarkingModel.y,
   'rope-fiber-sheen': harborDock.top + look.placementHeight.ropeLift,
   'streetlamp-droplets': streetLampGeometry.bulb.y,
   'fernfall-rainbow': look.placementHeight.rainbow,

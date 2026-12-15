@@ -120,12 +120,16 @@ Open **Effects → Sound → Starter Island sound**. Choose a **Sound layer**, t
 
 Open **Effects → Sound → Island sound families** for the continuous and wildlife sounds. Choose a **Sound family**, then **Play**, **Repeat** or **Stop**:
 
-- **Flatbed engine:** **Engine running**, **Road speed**, **Engine effort** and **Idle roughness**. Effort is heard as the pull that would produce it, so you can compare a straining engine with plain speed at the same road speed.
+- **Road engines** lets you choose the flatbed, rescue pickup or tractor under **Vehicle**. Try **Wheel contact** on paving, loose track, rain on paving and a stream crossing with some road speed. Compare **Engine running**, **Road speed**, **Engine effort** and **Idle roughness**. Turn on **Override idle roughness** to replace the vehicle’s own setting with the slider value. Press **Play** again to hear the new roughness from the start. Effort is heard as the pull that would produce it, so you can compare a straining engine with plain speed at the same road speed.
 - **Wind and canopy:** **Gust strength**, or **Follow island gusts** to hear the same envelope that lifts the windblown leaves, plus **Exposure** and a broadleaf or conifer **Canopy** at the listening distance.
 - **Plant and bark contact:** the **Plant** (juniper fern, Mirror Pool rushes, Driftwood marram or tree bark) and **Contact speed**.
 - **Island calls and music** plays gull calls and wings, songbird phrases, jay, woodpecker, frog, the clock, the two pianos, the ferry bell and the three loft cues. Compare the rope pitches and the answering phrase. In **Site furnishings → The Weather Boat** set the two line heights independently and try the catches and flag dyes.
 
 Recipe tuning lives in `src/assets/audio/`, one file per family.
+
+## Who is at the wheel?
+
+In **Starter vehicles** choose the flatbed, Fire and Rescue pickup or compact tractor. Change **At the wheel** from **Empty** to **Driving solo**. In the two cabs compare **Riding together** with **Passenger waving**. Turn the steering and orbit down to the fingers. Try the flatbed with a load and check the gesture from behind the repaired board. The front and rear panes stay glazed and the side windows are open. Compare [a real outing](mechanics/learner-driving.md#from-the-passenger-seat) after changing a pose or a sightline.
 
 ## Adding a subject
 

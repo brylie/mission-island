@@ -3,6 +3,7 @@ import { fireSite } from './wildfire'
 import { movingBrush } from './simulation/brush-shelter'
 import { attentionTo, shoesAt } from './crew-floor'
 import { cushionFor, type Cushion } from './sitting'
+import { poseRoadCrew, roadSeat, type RoadModel } from './assets/crew-riders'
 import { poseListener } from './assets/crew-poses'
 import { balance } from './assets/geometry/crew-balance'
 import { crewHipHeight } from './assets/geometry/crew-clothing'
@@ -105,9 +106,10 @@ function stroke(character: CrewRig, time: number, step: number, { factor, delta 
   poseSwimming(character, time, speed, factor, mode, state.sheets?.some((grip) => grip?.by === player.id))
 }
 
-export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boat: TransformNode, posePilot: PosePilot, footsteps: Footsteps) {
+export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boat: TransformNode, ride: (model: RoadModel) => TransformNode, posePilot: PosePilot, footsteps: Footsteps) {
   const contacts = footContacts()
   const strides = crew.map(walkingStride)
+  const riding = crew.map(() => false)
   const seated = crew.map(() => false)
   const cycles = crew.map(() => 0)
   const farmTools = crew.map((character) => createFarmTools(meshes, character))
@@ -160,34 +162,66 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     seated[id] = !!place
   }
 
+  function onRoad(state: Snapshot, player: Player, character: CrewRig) {
+    const node = character.root
+    const driver = player.seat === 'driver'
+    const model = player.vehicle ?? 'flatbed'
+    const vehicle = ride(model)
+    const pose = player.vehicle ? state.vehicles[player.vehicle] : state.truck
+    const pair = state.players.some((p) => p.connected && p !== player && p.vehicle === player.vehicle && (p.seat === 'driver' || p.seat === 'passenger'))
+    Vector3.TransformCoordinatesToRef(roadSeat(model, driver), vehicle.computeWorldMatrix(true), node.position)
+    node.rotation.copyFrom(vehicle.rotation)
+    node.setEnabled(true)
+    poseRoadCrew(character, model, driver, pose.steering, player.rightHandRaised, pair)
+  }
+
+  function showGear(character: CrewRig, player: Player, road: boolean, boating: boolean, seatIndex: number) {
+    const { id } = player
+    const node = character.root
+    const { gear } = skiffGear[id]
+    if (road !== riding[id]) {
+      node.setEnabled(false)
+      riding[id] = road
+    }
+    const enclosed = road && player.vehicle !== 'tractor'
+    for (const leg of character.legs) leg.setEnabled(!enclosed)
+    const equipped = player.swimming || road ? undefined : player.equipped
+    const rod = equipped === 'fishing-rod' && !player.rowing
+    const gripIndex = boating ? seatIndex : rod ? 0 : -1
+    gear.forEach((tool, index) => {
+      tool.grip.setEnabled(gripIndex === index)
+      tool.rod.setEnabled(rod)
+      tool.paddle.setEnabled(!rod)
+    })
+    const { hoe, can } = farmTools[id]
+    hoe.setEnabled(!boating && equipped === 'hoe')
+    can.setEnabled(!boating && equipped === 'watering-can')
+    return { rod, gripIndex }
+  }
+
   function update(state: Snapshot, frame: CrewFrame) {
     const { time, factor } = frame
     for (const [id, character] of crew.entries()) {
       const node = character.root
       const player = state.players.find((entry) => entry.id === id)
       const { gear, bobber, line } = skiffGear[id]
-      const boating = player?.connected && inSkiff(player.seat)
       bobber.isVisible = line.isVisible = Boolean(player?.connected && player.casting)
-      if (!player?.connected || (player.seat && !boating)) {
+      if (!player?.connected) {
         node.setEnabled(false)
         continue
       }
+      const boating = inSkiff(player.seat)
       const seatIndex = player.seat === 'port' ? 0 : 1
-      const equipped = player.swimming ? undefined : player.equipped
-      const rod = equipped === 'fishing-rod' && !player.rowing
-      const gripIndex = boating ? seatIndex : rod ? 0 : -1
-      gear.forEach((tool, index) => {
-        tool.grip.setEnabled(gripIndex === index)
-        tool.rod.setEnabled(rod)
-        tool.paddle.setEnabled(!rod)
-      })
-      const { hoe, can } = farmTools[id]
-      hoe.setEnabled(!boating && equipped === 'hoe')
-      can.setEnabled(!boating && equipped === 'watering-can')
+      const road = !!player.seat && !boating
+      const { rod, gripIndex } = showGear(character, player, road, boating, seatIndex)
       const wasVisible = node.isEnabled()
       character.setAppearance(player.appearance, { base: player.appearanceBase, swimming: player.swimming })
       character.blink(time)
       if (posePilot(state, player, character, factor)) continue
+      if (road) {
+        onRoad(state, player, character)
+        continue
+      }
       if (boating) {
         const side = seatIndex === 0 ? -1 : 1
         Vector3.TransformCoordinatesToRef(skiffCrewSeats[seatIndex], boat.computeWorldMatrix(true), node.position)

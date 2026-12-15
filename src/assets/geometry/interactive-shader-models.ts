@@ -37,9 +37,9 @@ export const parallaxWindow = {
 } as const
 export const roadsideReflectors = {
   x: [-1.2, -0.15, 0.9, 1.95],
-  heading: 1.15,
-  body: { y: 0.09, size: [0.42, 0.16, 0.21], color: '#555950' },
-  lens: { xInset: 0.111, y: 0.104, z: -0.050, width: 0.35, height: 0.105 },
+  heading: 1.52,
+  body: { y: 0.028, size: [0.162, 0.046, 0.113], color: '#827a5a' },
+  lens: { xInset: 0.058, y: 0.033, z: -0.003, width: 0.14, height: 0.026 },
 } as const
 export const ropeCoil = {
   lengthSegments: 132,

@@ -150,6 +150,16 @@ export function actionHint(state: Snapshot, player: Player, focus?: Interaction,
     const part = musicCaption(state, player)
     return part ? ['', part] : fallbackHint(state, player)
   }
+  return itemAndDoor(state, player, option)
+}
+
+// Both vehicle doors are within reach of the rescue kit. Keep E and F
+// discoverable together, even if an item is directly under the reticle.
+function itemAndDoor(state: Snapshot, player: Player, option: Interaction): [string, string] {
+  if (option.action === 'pick-up' && nearestBoardableLearner(state.vehicles, state.players, player)) {
+    const board = roadBoardingHint(state, player)
+    if (board) return [option.key, option.label + ' · F ' + board[1]]
+  }
   return [option.key, option.action === 'record' ? `${option.label} · ${option.name}` : option.label]
 }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { roadSurface, sidewalkLift, trailLift } from '../src/assets/geometry/route-profiles.ts'
+import { roadSurfaceModel, sidewalkLift, trailLift } from '../src/assets/geometry/route-profiles.ts'
 import { barrowRig } from '../src/barrow.ts'
 import { barrowWheelGround } from '../src/barrow-contact.ts'
 import { barrowLegPose, barrowWalk } from '../src/barrow-gait.ts'
@@ -14,9 +14,9 @@ test('the wheel sits on each visible road surface and returns to ground level on
     [{ x: 28.8, z: -8 }, 0],
     [{ x: 31.6, z: -8 }, trailLift],
     [{ x: 39, z: 8.24 }, sidewalkLift],
-    [{ x: 25, z: 8.5 }, roadSurface.shoulder],
-    [{ x: 39, z: 9.4 }, roadSurface.asphalt],
-    [{ x: 39, z: 12 }, roadSurface.asphalt],
+    [{ x: 25, z: 8.5 }, roadSurfaceModel.lift],
+    [{ x: 39, z: 9.4 }, roadSurfaceModel.lift],
+    [{ x: 39, z: 12 }, roadSurfaceModel.lift],
   ]) {
     assert.equal(walkingHeight(point), 0)
     near(routeContactHeight(point), expected)
@@ -24,12 +24,12 @@ test('the wheel sits on each visible road surface and returns to ground level on
   }
 })
 
-test('the front of the tire climbs the asphalt seam before the axle reaches it', () => {
-  const point = { x: 39, z: 8.96 }
-  assert.ok(routeContactHeight(point) < roadSurface.asphalt)
+test('the front of the tire climbs the continuous shoulder from grass before the axle reaches it', () => {
+  const point = { x: 25, z: 8.24 }
+  assert.ok(routeContactHeight(point) < roadSurfaceModel.lift)
   const support = barrowWheelGround({ x: point.x, z: point.z - barrowRig.wheelZ, heading: 0 })
   assert.ok(support > routeContactHeight(point))
-  assert.ok(support < roadSurface.asphalt)
+  assert.ok(support < roadSurfaceModel.lift)
 })
 
 test('the barrow gait sweeps a planted shoe backward at the crew’s travel speed', () => {

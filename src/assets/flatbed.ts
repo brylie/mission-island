@@ -1,3 +1,7 @@
+import { skin, sunrise } from './coachwork'
+import { boxSurfaceUVs } from '../surface-uvs'
+import { buildRoadCab, wing, countryTread } from './road-cab'
+import { roadCabs } from './geometry/road-cab'
 import { localBeam } from '../local-beam'
 import type { Point } from '../world'
 import type { Material } from '@babylonjs/core/Materials/material'
@@ -27,18 +31,28 @@ function createBeam(truck: TransformNode, name: string, { at, direction, angle, 
   return beam
 }
 
-function buildDeck({ box, paintSurface }: MeshFactory, truck: TransformNode) {
-  const { renderInset, thickness: deckThickness, finish, seams, sideRails } = flatbedDeck
+function buildDeck({ box, paintRecipe }: MeshFactory, truck: TransformNode) {
+  const { renderInset, thickness: deckThickness, seamsAt: trim, seams, sideRails } = flatbedDeck
   const { top, center, width, length } = truckBed
   const deckTop = top - renderInset
-  box(0, deckTop - deckThickness * half, center, width, deckThickness, length, finish, truck).name = 'Deck'
+  const grain = paintRecipe('weathered-board')
+  const board = width / (seams.x.length + 1)
+  for (let i = 0; i <= seams.x.length; i++) {
+    const x = -width * half + (i + half) * board
+    const base = box(x, deckTop - deckThickness * half, center, board - trim.width, deckThickness, length, grain, truck)
+    base.name = 'Deck'
+    boxSurfaceUVs(base, false, x)
+    for (const sign of sides) {
+      box(x, deckTop + trim.rise * half, center + sign * (length * half - trim.band), trim.nail, trim.rise, trim.nail, fleetPaint.bumper, truck)
+    }
+  }
   for (const x of seams.x) {
     box(x, deckTop + seams.lift, center, seams.width, seams.height, length - seams.endInset, seams.finish, truck, false)
   }
 
   const { x: railX, height: railHeight, thickness } = truckSideRails
   const { post, lowerBoard, upperBoard } = sideRails
-  const planks = paintSurface('wood', sideRails.finish)
+  const planks = grain
   const endPost = (length - post.depth) * half
   const posts = [-endPost, 0, endPost]
   const joint = post.depth * half + post.jointGap
@@ -51,24 +65,25 @@ function buildDeck({ box, paintSurface }: MeshFactory, truck: TransformNode) {
       const start = posts[i - 1] + joint
       const end = posts[i] - joint
       const boardZ = center + (start + end) * half
-      box(x, deckTop + lowerBoard.rise, boardZ, thickness, lowerBoard.height, end - start, planks, truck)
-      box(x, deckTop + railHeight - upperBoard.drop, boardZ, thickness, upperBoard.height, end - start, planks, truck)
+      boxSurfaceUVs(box(x, deckTop + lowerBoard.rise, boardZ, thickness, lowerBoard.height, end - start, planks, truck), false, boardZ)
+      boxSurfaceUVs(box(x, deckTop + railHeight - upperBoard.drop, boardZ, thickness, upperBoard.height, end - start, grain, truck), false, -boardZ)
     }
   }
-  box(0, deckTop + truckTailLip.height * half, truckTailLip.z, width, truckTailLip.height, truckTailLip.thickness, planks, truck)
+  boxSurfaceUVs(box(0, deckTop + truckTailLip.height * half, truckTailLip.z, width, truckTailLip.height, truckTailLip.thickness, grain, truck), true)
+  for (const sign of sides) {
+    const x = sign * width * half * half
+    const z = truckTailLip.z - (truckTailLip.thickness + trim.strap) * half
+    box(x, deckTop + truckTailLip.height * half, z, trim.band, truckTailLip.height, trim.strap, fleetPaint.frame, truck)
+    for (const dy of sides) box(x, deckTop + truckTailLip.height * half + dy * trim.band, z - trim.strap, trim.nail, trim.nail, trim.strap, fleetPaint.tank, truck)
+  }
 }
 
 function buildCab({ box, panel }: VehicleBodywork, treadPlate: Material) {
-  const { finish, bonnet, nose, cab, roof, windows, door, mirror, steps, roofMarker, grille, headlightHousing, indicator, frontFender, frontBumper } = flatbedBody
-  panel('Flatbed bonnet and sill', bonnet.halfWidth, bonnet.profile, finish)
+  const { finish, nose, cab, door, mirror, steps, roofMarker, grille, indicator } = flatbedBody
   panel('Flatbed nose', nose.halfWidth, nose.profile, finish)
-  panel('Flatbed raked cab', cab.halfWidth, cab.profile, finish)
-  panel('Flatbed cream roof', roof.halfWidth, roof.profile, fleetPaint.roofCream)
-  box(windows.rear, fleetPaint.windshield)
+  box(flatbedBody.bridge, finish)
+  for (const side of sides) panel('Flatbed door shell', cab.halfWidth, cab.profile, finish, side * cab.offset)
   for (const side of sides) {
-    box(windows.front, fleetPaint.windshield, side).rotation.x = windows.rake
-    box(windows.wiper, fleetPaint.frame, side).rotation.set(windows.rake, 0, side * windows.wiper.sweep)
-    panel('Flatbed door glass', windows.door.halfWidth, windows.door.profile, fleetPaint.doorGlass, side * windows.door.centerX)
     box(door.handle, fleetPaint.frame, side)
     box(door.coachline, fleetPaint.roofCream, side)
     const { emblem } = door
@@ -81,13 +96,10 @@ function buildCab({ box, panel }: VehicleBodywork, treadPlate: Material) {
     box(steps.bracket, fleetPaint.frame, side)
     for (const z of steps.hanger.z) box({ center: [steps.hanger.x, steps.hanger.y, z], size: steps.hanger.size }, fleetPaint.frame, side)
     box(roofMarker, fleetPaint.roofMarker, side)
-    box(headlightHousing, fleetPaint.frame, side)
     box(indicator, fleetPaint.indicator, side)
-    box(frontFender, fleetPaint.frame, side)
   }
   box(grille.surround, fleetPaint.frame)
   for (const y of grille.bar.heights) box({ center: [0, y, grille.bar.z], size: grille.bar.size }, fleetPaint.brightTrim)
-  box(frontBumper, fleetPaint.bumper)
 }
 
 function buildRunningGear({ box }: VehicleBodywork, meshes: MeshFactory, truck: TransformNode, treadPlate: Material) {
@@ -99,9 +111,6 @@ function buildRunningGear({ box }: VehicleBodywork, meshes: MeshFactory, truck: 
     box(rear.bracket, fleetPaint.frame, side)
     box(rear.lightHousing, fleetPaint.frame, side)
     box(rear.amberLens, fleetPaint.tailAmber, side)
-    box(rearFender.top, fleetPaint.frame, side)
-    box(rearFender.frontWing, fleetPaint.frame, side).rotation.x = rearFender.frontWing.rake
-    box(rearFender.rearWing, fleetPaint.frame, side).rotation.x = rearFender.rearWing.rake
     box(rearFender.mudFlap, fleetPaint.rubber, side)
   }
   const [x, y, z] = fuelTank.center
@@ -121,6 +130,7 @@ function buildRunningGear({ box }: VehicleBodywork, meshes: MeshFactory, truck: 
 export function createFlatbed(meshes: MeshFactory, { merge = true } = {}) {
   const { scene, box, paint } = meshes
   const { radius, halfTrack, axles } = flatbedWheelLayout
+  const deckLimit = truckBed.top - flatbedDeck.renderInset - flatbedDeck.seams.height
   const { head, tail } = flatbedLights
   const truck = new TransformNode('Flatbed', scene)
   const beam = createBeam(truck, 'Flatbed headlights', head.beam)
@@ -131,7 +141,10 @@ export function createFlatbed(meshes: MeshFactory, { merge = true } = {}) {
   const wheels: { axle: TransformNode, spin: TransformNode, steering: boolean }[] = []
   const body = vehicleBodywork(meshes, truck)
   const treadPlate = meshes.paintSurface('metal', fleetPaint.tread)
+  skin(meshes, truck, 'flatbed', flatbedBody.finish)
+  sunrise(meshes, truck)
   buildCab(body, treadPlate)
+  buildRoadCab(meshes, truck, body, roadCabs.flatbed, flatbedBody.finish)
   buildRunningGear(body, meshes, truck, treadPlate)
   const headPaint = paint(fleetPaint.headlamp)
   const tailPaint = paint(fleetPaint.tailRed)
@@ -152,7 +165,9 @@ export function createFlatbed(meshes: MeshFactory, { merge = true } = {}) {
       axle.position.set(side * halfTrack, radius, z)
       const spin = new TransformNode('Wheel spin', scene)
       spin.parent = axle
-      dressFleetWheel(meshes, spin, side, radius, flatbedTireDepth)
+      wing(body, side, halfTrack, z, radius, flatbedTireDepth, flatbedBody.finish, deckLimit)
+      countryTread(meshes, spin, radius, flatbedTireDepth)
+      dressFleetWheel(meshes, spin, side, radius, flatbedTireDepth, false)
       wheels.push({ axle, spin, steering: index === frontAxleIndex })
     }
   }

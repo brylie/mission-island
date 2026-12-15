@@ -2,6 +2,18 @@
 
 **Playable. Last tended 2026-12-15.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
 
+## From the passenger seat
+
+Try the yellow lorry together on the way out of the village. Take a seat with **F**. A passenger can hold the right mouse button to wave out of the open window. Move the camera around to the front to look at your friend. **C** gives the passenger an island view to help pick a turn. In a stopped cab, both can hop out with **F** and swap who boards first. There is one seat on the farm tractor.
+
+At Fire Supplies, look at the red pickup. **E** takes the indicated gear. **F** boards even when the reticle is on a tool. Take a turn where the old paving gives way to the fire road. The low chatter is a different engine from the tractor’s slower pulse. A friend on foot hears that source follow the right vehicle. Listen for little stones from under the tyres, the wash on wet paving and an occasional heavier splash on the wet strip at Alder ford. Rain can change the width of that strip as the stream rises.
+
+### How the ride works
+
+The host still owns seats, throttle, brakes, banking, cargo, exit checks and the hand signal. Moving the visible pelvis or the seat cushion does not move a saved player or a collider. [Road crew](../../src/assets/crew-riders.ts) sit on the moving model in the game and Workbench. A [reach calculation](../../src/assets/crew-reach.ts) uses the chest pose to put the palms on opposite sides of the tilted rim. The driver keeps the left hand on the wheel while raising the right. In enclosed cabs the lower legs are out of sight. The tractor exposes the boot pose.
+
+The tyres, spray and sound share a [contact sample](../../src/tyre-surface.ts). Each moving vehicle samples all four wheels. Water takes priority over dust on each side. The leading axle splashes first, even mid-brake. Around Alder, the wheel’s distance to the smoothed stream line is compared with the current width from the island clock. This approximates the ribbon at the crossing. It does not change the vehicle physics. [The mixer](../../src/audio/road-audio.ts) starts one two-layer motor per occupied driver’s seat, with its own position and release. Passengers do not start a second motor. Load, acceleration and inclination affect effort. Surface accents have a minimum interval and stop at rest.
+
 ## Driving a stop
 
 Walk up to a stopped vehicle and press **F** to take the wheel. A crewmate can ride in the pickup's passenger seat; the tractor seats only its operator. Whoever boards before the tour's first stop sees what the tour is, for example **Rescue tour** `12 stops, village to Highwood and back`.

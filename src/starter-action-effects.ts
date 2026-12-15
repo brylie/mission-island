@@ -12,11 +12,9 @@ import { wakeStrength } from './interactive-shaders/skiff-wake'
 import { juniperCenter, juniperLayout } from './juniper-habitat'
 import type { ParticleSource } from './particle-motion'
 import type { CultivationCue, Player, Snapshot } from './protocol'
-import { distanceToRoads, distanceToRoute, footpaths } from './routes'
+import { pairContact, strongerContact, type RoadContact, type RoadWheels } from './tyre-surface'
 import { snapshotEffectCues } from './starter-effect-cues'
 import { groundHeight, walkingHeight, waterDepth, waterLevel } from './terrain'
-import { truckPoint } from './truck-pose'
-import { flatbedGroundDrive } from './vehicles/flatbed'
 import { distance, offset, onDock, type Point } from './world'
 import { createMovingEffects } from './world-particles'
 
@@ -26,22 +24,16 @@ const paddleBlade = new Vector3(...paddleBladeOffset)
 const wateringRose = new Vector3(...wateringRoseOffset)
 const waterEffectLift = 0.019
 const surface = waterLevel + waterEffectLift
-const half = 0.5
 const sides = [-1, 1] as const
 const minWakeSpeed = 0.5
 const wakeLateral = 0.65
 const wakeStern = -2.33
 const minTireSpeed = 1.8
-const tireOuterOffset = 0.1
 const tireGroundLift = 0.045
 const tireFloorLift = 0.017
-const pavedRoadReach = 3.3
 const fullTireEffectSpeed = 8
 const leftSprayYaw = -0.55
 const rightSprayYaw = 0.28
-const minSprayDepth = 0.014
-const maxSprayDepth = 0.24
-const wetPavementRain = 0.42
 const maxDustRain = 0.22
 const leftDustYawRatio = 0.79
 const leftDustYaw = Math.PI * leftDustYawRatio
@@ -101,36 +93,35 @@ function wake(effects: Effects, boat: TransformNode, skiff: Snapshot['skiff']) {
   }
 }
 
-function wheelEffects(effects: Effects, truck: Snapshot['truck'], rain: number) {
+function wheelEffects(effects: Effects, model: RoadWheels, truck: Snapshot['truck'], rain: number, clock: number): RoadContact {
   const speed = Math.abs(truck.speed)
-  if (speed < minTireSpeed) return
-  const { axles, halfTrack } = flatbedGroundDrive.wheels
+  if (speed < minTireSpeed) return 'road'
+  let contact: RoadContact = 'road'
   const { roadSpray, brakeChips, tireDust } = trails
   for (const side of sides) {
-    const owner = String(side)
-    const point = truckPoint(truck, side * (halfTrack + tireOuterOffset), tireGroundLift, axles[truck.braking ? 1 : 0])
-    const depth = waterDepth(point)
-    const paved = distanceToRoads(point) < pavedRoadReach
-      || footpaths.some((path) => path.surface === 'pavement' && distanceToRoute(point, path.points) < path.width * half)
+    const owner = `${model}-${side}`
+    const { point, kind, ground, water } = pairContact(model, truck, side, rain, clock)
+    contact = strongerContact(contact, kind)
     const strength = Math.min(1, speed / fullTireEffectSpeed)
-    const ground = groundHeight(point)
     const source = {
       ...point,
       y: Math.max(ground + tireGroundLift, point.y),
       floor: ground + tireFloorLift,
       yaw: truck.heading + (side < 0 ? leftSprayYaw : rightSprayYaw),
     }
-    if ((depth > minSprayDepth && depth < maxSprayDepth) || (rain > wetPavementRain && paved)) {
+    if (kind === 'ford' || kind === 'sheet') {
+      const surface = water + waterEffectLift
       effects.emit('slipway-tire-sheet', owner, { ...source, y: Math.max(source.y, surface), floor: Math.max(surface, source.floor) }, {
-        strength: strength * (depth > minSprayDepth ? roadSpray.wadingStrength : rain * roadSpray.rainStrength),
+        strength: strength * (kind === 'ford' ? roadSpray.wadingStrength : rain * roadSpray.rainStrength),
         footprint: roadSpray.footprint,
       })
     }
-    else if (!paved && depth <= minSprayDepth && rain < maxDustRain) {
+    else if (kind === 'track' && rain < maxDustRain) {
       if (truck.braking) effects.emit('gravel-brake-chips', owner, source, { strength: strength * brakeChips.strength, footprint: brakeChips.footprint })
       else effects.emit('track-dust', owner, { ...source, yaw: truck.heading + (side < 0 ? leftDustYaw : rightDustYaw) }, { strength: strength * tireDust.strength, footprint: tireDust.footprint })
     }
   }
+  return contact
 }
 
 function row(effects: Effects, rigs: Rigs, player: Player, time: number) {
@@ -196,10 +187,12 @@ function footfall(effects: Effects, player: Player, point: Point, step: Step, ti
 
 export function createStarterActionEffects(scene: Scene, rigs: Rigs) {
   const effects = createMovingEffects(scene)
+  const tyres: Record<RoadWheels, RoadContact> = { flatbed: 'road', pickup: 'road', tractor: 'road' }
   const steps = new Map<number, Step>()
   let pending = [] as ReturnType<typeof snapshotEffectCues>['cues']
   let cultivation: CultivationCue[] = []
   return {
+    tyres,
     snapshot(before: Snapshot | undefined, after: Snapshot) {
       if (!before) return
       const batch = snapshotEffectCues(before, after)
@@ -216,7 +209,9 @@ export function createStarterActionEffects(scene: Scene, rigs: Rigs) {
         }
         for (const cue of cultivation) cultivate(effects, cue, rigs, state)
         wake(effects, rigs.boat, state.skiff)
-        wheelEffects(effects, state.truck, state.weather.rain)
+        tyres.flatbed = wheelEffects(effects, 'flatbed', state.truck, state.weather.rain, state.islandTime)
+        tyres.pickup = wheelEffects(effects, 'pickup', state.vehicles.pickup, state.weather.rain, state.islandTime)
+        tyres.tractor = wheelEffects(effects, 'tractor', state.vehicles.tractor, state.weather.rain, state.islandTime)
         for (const player of state.players) {
           if (!player.connected || player.sleeping) {
             steps.delete(player.id)

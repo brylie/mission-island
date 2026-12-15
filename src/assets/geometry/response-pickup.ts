@@ -11,7 +11,7 @@ const sill = 0.52
 // Wheel wells keep a clear gap above the tires.
 const wellTop = 0.88
 const beltline = 1.1
-const bodyHalfWidth = 0.96
+
 const cabRear = -0.55
 const cabFront = 0.95
 const roofTop = 1.93
@@ -37,40 +37,22 @@ export const responsePickupBody = {
   finish: '#c64f41',
   frame: { center: [0, 0.48, 0], size: [1.1, 0.22, 4.4] },
   // The upper body runs nose to tail above the wells; rockers and corners close them.
-  upperBody: {
-    halfWidth: bodyHalfWidth,
-    profile: [[tail, wellTop], [2.36, wellTop], [nose, 0.96], [nose, 1.02], [2.34, beltline], [tail, beltline]],
-  },
-  underbody: { halfWidth: 0.62, profile: [[tail + 0.1, 0.4], [nose - 0.1, 0.4], [nose - 0.1, wellTop], [tail + 0.1, wellTop]] },
+  tailBed: { center: [0, 0.99, -1.49], size: [1.92, 0.22, 1.86] },
+  bridge: { center: [0, 1.107, 0.824], size: [1.842, 0.106, 0.252] },
+  underbody: { halfWidth: 0.62, profile: [[tail + 0.1, 0.4], [nose - 0.1, 0.4], [nose - 0.1, 0.72], [tail + 0.1, 0.72]] },
   // Rockers and corners stand just inside the body sides and short of its ends,
   // so no two faces share a plane.
   rocker: { center: [rockerX, (sill + wellTop) * half, -0.025], size: [0.07, wellTop - sill, 1.95] },
   frontCorner: { center: [rockerX, 0.73, 2.2], size: [0.07, 0.34, 0.48] },
   rearCorner: { center: [rockerX, 0.73, -2.19], size: [0.07, 0.34, 0.42] },
-  archLip: { x: 0.96, y: 0.9, z: [rearAxle, frontAxle], size: [0.1, 0.05, 0.92] },
   cab: {
-    halfWidth: 0.92,
-    profile: [[cabRear, 1.04], [cabFront, 1.04], [cabFront, 1.16], [0.55, 1.86], [cabRear + 0.05, 1.86], [cabRear, 1.8]],
-  },
-  roof: {
-    halfWidth: 0.95,
-    profile: [[cabRear - 0.03, 1.84], [0.55, 1.84], [0.62, 1.87], [0.55, roofTop], [cabRear, roofTop], [cabRear - 0.03, 1.9]],
-  },
-  windows: {
-    rake: -0.519,
-    front: { center: [0, 1.518, 0.763], size: [1.5, 0.62, 0.035] },
-    wiper: { x: 0.36, center: [0, 1.227, 0.946], size: [0.5, 0.03, 0.03], sweep: -0.14 },
-    rear: { center: [0, 1.52, cabRear - 0.015], size: [1.3, 0.4, 0.035] },
-    doors: {
-      centerX: 0.923,
-      halfWidth: 0.009,
-      front: [[-0.02, 1.2], [0.84, 1.2], [0.5, 1.78], [-0.02, 1.78]],
-      rear: [[-0.47, 1.2], [-0.1, 1.2], [-0.1, 1.78], [-0.47, 1.78]],
-    },
+    halfWidth: 0.05,
+    offset: 0.91,
+    profile: [[cabRear - 0.01, wellTop], [cabFront - 0.23, wellTop], [cabFront - 0.23, 1.16], [cabRear - 0.01, 1.16]],
   },
   door: {
-    seams: { x: 0.96, z: [-0.06, 0.92], y: 0.9, size: [0.012, 0.38, 0.02] },
-    handles: { x: 0.97, z: [-0.18, 0.62], y: 1.03, size: [0.03, 0.04, 0.16] },
+    seams: { x: 0.96, z: [-0.49, 0.79], y: 0.848, size: [0.016, 0.609, 0.012] },
+    handles: { x: 0.97, z: [-0.31], y: 1.06, size: [0.03, 0.04, 0.16] },
     stripe: { center: [0.963, 0.97, -0.6], size: [0.01, 0.08, 3.6] },
     // A cream shield with a red flame marks the Seabrook crew on each front door.
     shield: { centerX: 0.966, halfWidth: 0.006, profile: [[0.22, 0.76], [0.46, 0.76], [0.52, 0.86], [0.46, 1.0], [0.22, 1.0], [0.16, 0.86]] },
@@ -91,9 +73,7 @@ export const responsePickupBody = {
     surround: { center: [0, 0.98, nose + 0.01], size: [0.82, 0.22, 0.04] },
     bar: { heights: [0.92, 0.98, 1.04], z: nose + 0.035, size: [0.72, 0.022, 0.022] },
   },
-  headlightHousing: { center: [0.66, 0.99, nose + 0.01], size: [0.34, 0.2, 0.04] },
-  indicator: { center: [0.88, 0.99, nose + 0.005], size: [0.08, 0.12, 0.04] },
-  frontBumper: { center: [0, 0.62, nose + 0.05], size: [1.9, 0.16, 0.16] },
+  indicator: { center: [0.874, 0.99, 2.41], size: [0.08, 0.12, 0.04] },
   pushBar: { x: [-0.36, 0.36], center: [0, 0.86, nose + 0.12], size: [0.06, 0.42, 0.06], rail: { center: [0, 1.05, nose + 0.12], size: [0.84, 0.06, 0.07] } },
   bed: {
     floor: { center: [0, beltline + 0.01, (tail + bedFront) * half], size: [1.7, 0.02, bedFront - tail - 0.06] },

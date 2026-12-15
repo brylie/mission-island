@@ -57,14 +57,14 @@ export type VehicleBodywork = ReturnType<typeof vehicleBodywork>
 
 // Dress a wheel node with the fleet tire, rim, hub, cap and lug nuts. The node
 // sits at the wheel center; `side` turns the trim outboard.
-export function dressFleetWheel(meshes: MeshFactory, wheel: TransformNode, side: number, radius: number, tireDepth: number) {
+export function dressFleetWheel(meshes: MeshFactory, wheel: TransformNode, side: number, radius: number, tireDepth: number, solidTire = true) {
   const { segments, rings, lug } = fleetWheel
   const diameter = radius * diameterPerRadius
   const face = tireDepth * half
   function ring(offset: number, outer: number, inner: number, depth: number, color: string) {
     meshes.cylinder(side * offset, 0, 0, outer, inner, depth, segments, color, wheel).rotation.z = -side * quarterTurn
   }
-  ring(0, diameter, diameter, tireDepth, fleetPaint.rubber)
+  if (solidTire) ring(0, diameter, diameter, tireDepth, fleetPaint.rubber)
   for (const [name, { standoff, outer, inner, depth }] of Object.entries(rings)) {
     ring(face + standoff * radius, outer * diameter, inner * diameter, depth * radius, ringPaint[name as keyof typeof rings])
   }

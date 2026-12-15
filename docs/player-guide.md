@@ -14,7 +14,7 @@ Join the same host using the [LAN instructions](../README.md#play-on-your-local-
 | **Shift** | Hold to sprint on foot or drive slowly and steer gently. |
 | **Space** | Jump on foot or hold to brake while driving. |
 | **Left click** or **G** | Reach or use an equipped tool. Hold and release to throw a crate, play ball or cast the fishing line. |
-| **Right click** | Hold to raise your right hand while on foot with that hand free. Your crewmate can see the gesture. |
+| **Right click** | Hold to raise your right hand when free on foot or wave from a road vehicle. Try the passenger window. |
 | **B** | Buy one carrot seed at Seabrook Market. |
 | **1 / 2 / 3** | Equip or stow your fishing rod, hoe, or watering can. |
 | **R** | Keyboard shortcut for spraying a held extinguisher. |

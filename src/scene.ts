@@ -37,7 +37,7 @@ import { createRidgeAviationView, ridgeCameraMode } from './ridge-aviation-view'
 import { createDeliveryWayfindingView } from './delivery-wayfinding-view'
 import { createMaterialsWorkView } from './assets/materials-work'
 import { createCrew, playerColors } from './assets/crew'
-import { createFlatbed, poseFlatbed } from './assets/flatbed'
+import { roadFleet } from './road-fleet'
 import { createSupply } from './assets/props'
 import { cargoTag as cargoTagShape, objectiveMarkerLook, starterObjectiveDiameters } from './assets/geometry/starter-cues'
 import { poseFloating } from './assets/waterfront'
@@ -45,12 +45,11 @@ import { createIslandLighting, createMeshFactory } from './island-meshes'
 import { createIslandWorld } from './island-world'
 import { activeJob, deliveryDrop, deliveryRadius, jobBoard } from './jobs'
 import { createObjectiveMarker } from './objective-marker'
-import { createLearnerFleetView } from './learner-fleet-view'
 import { itemScale } from './rescue-gear'
 import { createFlashlightBeams } from './rescue-gear-view'
 import type { Player, ServerMessage, Snapshot } from './protocol'
 import { groundHeight, waterLevel } from './terrain'
-import { flatbedGroundDrive, flatbedRunning } from './vehicles/flatbed'
+import { flatbedRunning } from './vehicles/flatbed'
 import { createStarterActionEffects } from './starter-action-effects'
 import { createStarterPlaces } from './starter-place-effects'
 import { nightLighting } from './weather'
@@ -134,21 +133,16 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const firePad = createObjectiveMarker(meshes, lookout, starterObjectiveDiameters.lookout, '#ff956b')
   const equipmentPad = createObjectiveMarker(meshes, extinguisherStock, starterObjectiveDiameters.supplies, '#ffae77')
 
-  const flatbed = createFlatbed(meshes)
-  const truck = flatbed.root
-  truck.setEnabled(false)
-  let wheelRotation = 0
-  const learnerFleet = createLearnerFleetView(meshes)
-
+  const fleet = roadFleet(meshes, contact)
+  const { truck, flatbed, motors, learnerFleet, truckStep } = fleet
   const crew = crewFigures(meshes)
   const lens = yardLens(scene, canvas, [...crew, ...residents.labels])
-  const truckStep = { x: 0, z: 0 }
   const shadeFeet = groundWalkers(meshes, contact, [...crew, ...residents.labels])
   const aviation = createRidgeAviationView(meshes, crew)
   const showDeliveryRoute = createDeliveryWayfindingView(meshes)
   const shaderTier = createGraphicsQuality(engine, lighting.sunlight, forest)
   const showFarmOrder = createFarmOrderView(meshes, crew.map((character) => character.root))
-  const { contacts, farmTools, skiffGear, waterline, update: updateCrew } = createCrewPresentation(meshes, crew, boat, (...args) => aviation.pose(...args), (...args) => audio.footsteps(...args))
+  const { contacts, farmTools, skiffGear, waterline, update: updateCrew } = createCrewPresentation(meshes, crew, boat, (model) => model === 'flatbed' ? truck : learnerFleet.node(model), (...args) => aviation.pose(...args), (...args) => audio.footsteps(...args))
   const items = createItemNodes(meshes)
 
   const sprays = new Map(itemStarts.flatMap(({ kind }, id) => kind === 'extinguisher' ? [[id, createExtinguisherSpray(scene, rendering.spraySeed + id)] as const] : []))
@@ -180,17 +174,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     showMaterialsWork(state)
     ferry.update(state)
     swingLids(homeChests, state, factor)
-    const pose = state.truck
-    const snap = !truck.isEnabled() || Math.hypot(truck.position.x - pose.x, truck.position.z - pose.z) > rendering.truckSnapDistance
-    const blend = snap ? 1 : factor
-    const { x, z } = truck.position
-    moveTo(truck, pose, pose.y, factor)
-    Object.assign(truckStep, { x: truck.position.x - x, z: truck.position.z - z })
-    truck.rotation.x += (pose.pitch - truck.rotation.x) * blend
-    truck.rotation.z += (pose.roll - truck.rotation.z) * blend
-    if (!snap) wheelRotation += pose.speed * delta / flatbedGroundDrive.wheels.radius
-    poseFlatbed(flatbed, wheelRotation, pose.steering, pose.suspension, blend)
-    learnerFleet.update(state, freeDrive ? undefined : state.players.find((player) => player.id === viewer), factor, delta)
+    fleet.update(state, factor, delta, freeDrive ? undefined : state.players.find((player) => player.id === viewer))
   }
 
   function updateEquipment(state: Snapshot, factor: number) {
@@ -276,6 +260,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   }
 
   function drawEnvironment(delta: number, factor: number, { camera, close, field, livePlayer }: EnvironmentView) {
+    fleet.shade(camera.position)
     shadeFeet(camera.position, last?.ferryRepair.restoredAt !== undefined, last?.players)
     const climate = sceneWeather(field?.weather ?? dev?.weather, last?.weather)
     const { weather } = climate
@@ -293,7 +278,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     learnerFleet.setLights(strength, last)
     const light = atmosphere.update(field?.time ?? time, weather, camera.position, close, { fogScale: binocularView.fogScale(), nightIndex: islandNight(clock), wind: frame.time, clock })
     showStreams(climate.weatherAt ? { clock } : { rain: weather.rain }, time, light, weather.rain)
-    audio.frame({ pier, actor: livePlayer, listener: lens.listener(camera), forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, truckAt: truck.isEnabled() ? truck.position : undefined })
+    audio.frame({ pier, actor: livePlayer, listener: lens.listener(camera), forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, tracks: actionFx.tyres, motors: truck.isEnabled() ? motors : undefined })
     updateEnvironment(frame, light, close, runoff, {
       driftwood: last?.driftwood,
       quality: review?.quality() ?? shaderTier(),
