@@ -1,3 +1,5 @@
+import { roofCut } from '../roof-cut'
+import { schoolBell, schoolFlags, civicName, sunrisePorch } from './school-house'
 import { setHallTime } from '../hall-clock'
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
@@ -78,11 +80,16 @@ function roofWindow(m: MeshFactory, root: TransformNode, home: StarterBuilding, 
   m.box(x, y, -d.face - d.bar - d.bar, d.bar, d.window, d.bar, j.ivory, root)
 }
 
+function ordinaryPorch(frontage: StarterBuilding['frontage']) {
+  return frontage !== 'clinic' && frontage !== 'school' && frontage !== 'market' && !hasVeranda(frontage)
+}
+
 export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
   const { w, h, d, frontage, roof, wall } = home
   const { stair, jamb, hood, lintel, plinth, corner, reveal, shutter, boards, caps, repair } = j
   const { chimney, windows } = starterHouseModel
   const front = -d * half
+  const simpleHood = ordinaryPorch(frontage)
   const sign = frontage && Object.hasOwn(j.placards, frontage) ? j.placards[frontage as keyof typeof j.placards] : undefined
   const paint = m.paint(roof)
   const casing = m.paint(j.ivory)
@@ -92,25 +99,32 @@ export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBu
   m.box(0, stair.y, front - stair.z, ...stair.size, stone, root)
   for (const side of sides) {
     const x = side * w * windows.sideFraction, y = h * windows.heightRatio
-    m.box(side * jamb.dx, jamb.y, front - jamb.z, ...jamb.size, casing, root)
-    if (w >= chimney.houseMinimumWidth) {
+    if (frontage !== 'clinic') m.box(side * jamb.dx, jamb.y, front - jamb.z, ...jamb.size, casing, root)
+    if (w >= chimney.houseMinimumWidth && frontage !== 'clinic') {
       const sx = x + side * shutter.shift
       m.box(sx, y, front - shutter.d, shutter.w, shutter.h, shutter.d, paint, root)
       for (const end of sides) m.box(sx, y + end * shutter.strap, front - shutter.d - reveal.cross, shutter.w, reveal.cross, reveal.cross, j.dark, root)
     }
     for (const end of sides) m.box(side * (w * half - corner.inset), h * half, end * d * half, corner.width, h, corner.depth, casing, root)
     const { brace } = hood
-    if (frontage !== 'market' && !hasVeranda(frontage)) m.box(side * brace.dx, brace.y, front - brace.z, ...brace.size, paint, root).rotation.x = brace.pitch
+    if (simpleHood) m.box(side * brace.dx, brace.y, front - brace.z, ...brace.size, paint, root).rotation.x = brace.pitch
     // Gable vents and rear casements give the walk behind the green its own rhythm.
     m.box(side * w * half, h + caps.pot, 0, corner.depth, plinth.rise, plinth.rise, paint, root)
   }
-  m.box(0, lintel.y, front - lintel.z, ...lintel.size, casing, root)
-  if (frontage !== 'market' && !hasVeranda(frontage)) m.box(0, hood.y, front - hood.z, ...hood.size, paint, root).rotation.x = hood.pitch
+  if (frontage !== 'clinic') m.box(0, lintel.y, front - lintel.z, ...lintel.size, casing, root)
+  if (simpleHood) m.box(0, hood.y, front - hood.z, ...hood.size, paint, root).rotation.x = hood.pitch
   if (w > chimney.houseMinimumWidth) {
     m.box(w * chimney.xRatio, h + caps.y, chimney.z, caps.width, caps.thickness, caps.width, stone, root)
     m.cylinder(w * chimney.xRatio, h + caps.y + caps.pot * half, chimney.z, caps.pot, caps.pot, caps.pot, j.dial.sides, j.soot, root)
   }
-  if (sign) fascia(m, root, sign, w, front, h)
+  if (frontage === 'school') {
+    sunrisePorch(m, root, front)
+    civicName(m, root, front, true)
+    schoolFlags(m, root, front)
+    schoolBell(m, root, h + roofCut(frontage).rise)
+  }
+  else if (frontage === 'clinic') civicName(m, root, front, false)
+  else if (sign) fascia(m, root, sign, w, front, h)
   details(m, root, home)
   silhouette(m, root, home)
   if (frontage !== 'hall' && frontage !== 'market' && frontage !== 'clinic') {
@@ -125,7 +139,7 @@ export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBu
 function silhouette(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
   const { frontage, w } = home
   const { repair } = j
-  if (frontage === 'keeper' || frontage === 'school') lantern(m, root, home)
+  if (frontage === 'keeper') lantern(m, root, home)
   if (frontage === 'blue' || frontage === 'boatwright') netLoft(m, root, home)
   if (frontage === 'weaver' || frontage === 'bram') {
     for (const side of sides) roofWindow(m, root, home, side * w * repair.x)

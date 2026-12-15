@@ -1,4 +1,5 @@
 import { shoreMeadow } from './geometry/sailmakers-walk.ts'
+import { clinicRamp, schoolPaving } from '../school-paving.ts'
 import { pastureCell } from '../simulation/turf.ts'
 import { juniperCenter } from '../juniper-habitat.ts'
 import { juniperClearing } from '../worlds/starter/layout/sites.ts'
@@ -83,7 +84,7 @@ function belowSpring(p: Point) {
 }
 
 export function canGrow(p: Point) {
-  if (belowSpring(p)) return false
+  if (schoolPaving(p) || clinicRamp(p) || belowSpring(p)) return false
   if (nearGradedRoad(p) && roadClearance(p) < g.clearance) return false
   if (p.z < ferryTerminal.z && p.z > rampDeck.far && Math.abs(p.x - ferryTerminal.x) < ferryTerminal.width * half + g.gap) return false
   if (Math.abs(p.x - millDoor.x) < mill.deck.w * half + g.gap && Math.abs(p.z - millDoor.z) < mill.deck.d + g.gap) return false

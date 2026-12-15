@@ -1,3 +1,9 @@
+import { groundSurface } from '../src/audio/surface.ts'
+import { civic } from '../src/assets/geometry/civic.ts'
+import { walkingHeight } from '../src/terrain.ts'
+import { itemGroundClearance, restingHeight } from '../server/items.ts'
+import { canOccupyGround } from '../src/simulation/movement.ts'
+import { clinicRamp, schoolPaving } from '../src/school-paving.ts'
 import { netShedHouse } from '../src/assets/geometry/net-shed.ts'
 import { flatbedRunning } from '../src/vehicles/flatbed.ts'
 import test from 'node:test'
@@ -129,5 +135,89 @@ test('beams release the light slot separately for the partner still at home', as
     assert.equal(localBeam(hall, { ...hall, z: 16 }, beam.range), 1)
     const dusk = localBeam(hall, { ...hall, x: hall.x - beam.range - 3 }, beam.range)
     assert.ok(dusk > 0 && dusk < 1)
+  }
+})
+
+test('the chalk flags under both boots stop before the asphalt', () => {
+  const b = publicBuildings.find(({ frontage }) => frontage === 'school')
+  const { forecourt: deck } = civic.school
+  const front = b.z - b.d / 2
+  for (const [x, d] of deck.hop) {
+    const p = { x: b.x + x, z: front - d }
+    assert.ok(schoolPaving(p))
+    assert.ok(canOccupyGround(p, 0.4, 0))
+    assert.ok(d + deck.size / 2 + deck.lip / 2 < deck.depth)
+    assert.equal(routeContactHeight(p), deck.y)
+    assert.equal(canGrow(p), false)
+    assert.equal(groundSurface(p), 'pavement')
+  }
+  assert.equal(schoolPaving({ x: b.x, z: 15 }), false)
+})
+
+test('absent civic steps leave a dropped whistle on the shore or seabed below zero', () => {
+  for (const z of [-35, -40]) {
+    const point = { x: 44, z }
+    const ground = walkingHeight(point)
+    assert.ok(ground < 0)
+    assert.equal(routeContactHeight(point), ground)
+    assert.equal(restingHeight({ ...point, kind: 'whistle' }), ground + itemGroundClearance)
+  }
+})
+
+test('the two opposing steps support boots and loose equipment above the paving', () => {
+  const { steps } = coastalDetails
+  const { stair } = joinery
+  for (const [frontage, direction] of [['school', -1], ['clinic', 1]]) {
+    const lot = publicBuildings.find((b) => b.frontage === frontage)
+    for (const [reach, top] of [[steps.offset, steps.rise + steps.edge / 2], [0.46, stair.y + stair.size[1] / 2]]) {
+      const p = { x: lot.x, z: lot.z + direction * (lot.d / 2 + reach) }
+      assert.ok(canOccupyGround(p, 0.4, 0))
+      assert.equal(routeContactHeight(p), top)
+      assert.ok(restingHeight({ ...p, kind: 'whistle' }) > top)
+    }
+  }
+})
+
+test('the clinic drawing clears the step, plinth and apron and sits below the projecting shelf', () => {
+  const { slate: board, apron } = civic.clinic
+  const { lip, rack } = civic.school.slate
+  assert.ok(board.y - board.height / 2 - lip / 2 > joinery.stair.y + joinery.stair.size[1] / 2)
+  assert.ok(board.y + board.height / 2 + lip / 2 < apron.y - apron.edge - apron.edge / 2)
+  assert.ok(rack - board.inset > joinery.plinth.cap / 2)
+  assert.ok(rack - board.inset > joinery.plinth.proud / 2)
+  assert.ok(rack - board.inset < apron.lip)
+})
+
+test('the side door meets Sailmakers’ walk between the two side windows', () => {
+  const clinic = publicBuildings.find((b) => b.frontage === 'clinic')
+  const d = civic.clinic.entrance
+  const windows = openings(clinic, false).filter(({ nx }) => nx === 1)
+  assert.equal(windows.length, 2)
+  for (const window of windows) assert.ok(Math.abs(window.z) - coastalDetails.sideLights.width / 2 > d.path / 2)
+  const edge = clinic.x - clinic.w / 2
+  for (let i = 0; i <= 20; i++) {
+    const run = 0.41 + i * (d.run - 0.42) / 20
+    const point = { x: edge - run, z: clinic.z }
+    const contact = clinicRamp(point)
+    assert.ok(canOccupyGround(point, 0.4, 0))
+    assert.ok(Math.abs(contact - (d.top - (d.top - d.foot) * run / d.run)) < 1e-8)
+    assert.equal(routeContactHeight(point), contact)
+    assert.equal(groundSurface(point), 'pavement')
+    assert.equal(canGrow(point), false)
+  }
+})
+
+test('handles and rolled rims on the clinic counter have space for fingers', () => {
+  const { cups, wire, curve, tin, rim, lip } = civic.clinic.crockery
+  const clearance = 0.016
+  const handle = Math.max(...curve.map(([x]) => x)) + wire
+  const radius = (lip + rim) / 2
+  const span = cups.map(([x, , sign]) => [x - (sign < 0 ? handle : radius), x + (sign > 0 ? handle : radius)])
+  for (const [i, [x, z]] of cups.entries()) {
+    assert.ok(span[i][0] > tin[0] + tin[2] / 2 + rim / 2 + clearance)
+    for (const [j, [otherX, otherZ]] of cups.entries()) {
+      if (j === i) continue
+      assert.ok(Math.hypot(x - otherX, z - otherZ) > handle * 2 + clearance)
+    }
   }
 })

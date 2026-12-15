@@ -1,3 +1,5 @@
+import { clinicWall } from './clinic'
+import { replySlate } from './childrens-post'
 import { paintDoor } from './paint-shop'
 import { casements } from './casements'
 import { marketWall } from './market-wicket'
@@ -62,9 +64,12 @@ export function createHouse(meshes: MeshFactory, building: typeof buildings[numb
   const plaster = coastalPaint(meshes, 'plaster', wall)
   const desk = building.frontage === 'hall' ? postWall(meshes, root, plaster, w, h, frontWall) : undefined
   const wicket = building.frontage === 'market' && lightable ? marketWall(meshes, root, plaster, w, h, frontWall, lightable) : undefined
-  if (!desk && !wicket) box(0, h * half, 0, w, h, d, plaster, root)
+  const clinic = building.frontage === 'clinic' && lightable ? clinicWall(meshes, root, plaster, w, h, frontWall, lightable) : undefined
+  const school = building.frontage === 'school'
+  const drawing = school || clinic ? replySlate(meshes, root, frontWall, school) : undefined
+  if (!desk && !wicket && !clinic) box(0, h * half, 0, w, h, d, plaster, root)
   buildRoof()
-  if (!desk && !wicket) paintDoor(meshes, root, building)
+  if (!desk && !wicket && !clinic) paintDoor(meshes, root, building)
   if (household?.rearEntrance) box(0, door.centerY, -frontWall + door.outset, ...door.size, door.color, root)
   const setRooms = casements(meshes, root, building, Boolean(household), lightable)
   if (w > chimney.houseMinimumWidth) box(w * chimney.xRatio, h + chimney.rise, chimney.z, ...chimney.size, chimney.color, root)
@@ -73,6 +78,7 @@ export function createHouse(meshes: MeshFactory, building: typeof buildings[numb
   return {
     root,
     clock,
+    drawing,
     isLit: () => lit,
     desk: (pulled: boolean, age?: number) => desk?.(pulled, lit, age),
     showWindows: (next: boolean) => {
@@ -80,6 +86,7 @@ export function createHouse(meshes: MeshFactory, building: typeof buildings[numb
       lit = next
       setRooms(next)
       wicket?.(next)
+      clinic?.(next)
     },
   }
 }

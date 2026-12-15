@@ -1,3 +1,4 @@
+import { currentDrawing } from './island-post'
 import { oldSailLoft } from './assets/old-sail-loft'
 import { villageGardens } from './assets/seabrook-gardens'
 import { createContactShade } from './assets/contact-shade'
@@ -151,8 +152,11 @@ function neighborhood(meshes: MeshFactory, substitutions: WorldSubstitutions) {
     meshes.batchModel(house.root)
     return [{ building, schedule, house, own: crewHomes.some((home) => home.building === building) }]
   })
+  const drawings = households.flatMap(({ house }) => house.drawing ? [house.drawing] : [])
   const desk = households.find(({ house }) => house.clock)?.house.desk
   function reader(actors: Environment['actors'], book: Environment['book'], birds: Environment['woodland']) {
+    const picture = currentDrawing(actors?.snapshot?.greenLife?.post)
+    for (const draw of drawings) draw(picture)
     const guests = actors?.snapshot?.greenLife?.guests ?? book
     const flock = actors?.snapshot?.forest ?? birds
     const tug = flock?.animals.find((a) => a.activity === 'reading')

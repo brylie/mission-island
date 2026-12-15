@@ -5,7 +5,7 @@ import { gathering, houseStock, joinerRoute } from '../src/assets/geometry/green
 import { rooms } from '../src/garden-sites.ts'
 import { firstGreen, succession } from '../src/green-life.ts'
 import { validGreenLife } from '../server/green-life.ts'
-import { nextRound } from '../src/island-post.ts'
+import { currentDrawing, nextRound } from '../src/island-post.ts'
 import { ferryStages, initialFerryRepair } from '../src/ferry-repair.ts'
 import { daySeconds } from '../src/weather.ts'
 import { walkingHeight } from '../src/terrain.ts'
@@ -155,6 +155,7 @@ test('the weather book crosses a save and a second pair of hands, with one payme
   const school = at(t, { x: 23.61, z: 14.4 }, undefined, reply)
   const carried = visit(school, 'a', 'carry-letter')
   assert.deepEqual(carried.world.greenLife.post.active.collected, [1, 0])
+  assert.equal(currentDrawing(carried.world.greenLife.post), 'weather')
   const returned = at(t, post, undefined, carried)
   const final = visit(returned, 'b', 'carry-letter')
   assert.equal(final.crewCoins, bank + 6)
@@ -195,4 +196,13 @@ test('the post gives change when only two coins are needed at this stage', (t) =
   assert.equal(save.crewCoins, bank + 4)
   assert.equal(save.world.ferryRepair.ledger[0].post, 2)
   assert.equal(save.world.ferryRepair.ledger[0].coins[1], 2)
+})
+
+test('the drawing changes at handoff and stays when the next post round starts', () => {
+  assert.equal(currentDrawing(), undefined)
+  const book = { count: 1, last: 'tea', active: { id: 'garden', collected: [1] } }
+  assert.equal(currentDrawing(book), 'tea')
+  book.active.collected.push(0)
+  assert.equal(currentDrawing(book), 'garden')
+  assert.equal(currentDrawing({ count: 2, last: 'garden' }), 'garden')
 })

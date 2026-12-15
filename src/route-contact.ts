@@ -1,3 +1,5 @@
+import { civic } from './assets/geometry/civic.ts'
+import { civicStep, clinicRamp, schoolPaving } from './school-paving.ts'
 import { cottageWalk } from './assets/geometry/cottage-threshold.ts'
 import { roadSurface, sidewalkLift, trailLift } from './assets/geometry/route-profiles.ts'
 import { ribbonGeometry } from './math/ribbon.ts'
@@ -5,6 +7,7 @@ import { beachTrail, roads, walkways } from './routes.ts'
 import { groundHeight, walkingHeight } from './terrain.ts'
 import type { Point } from './world.ts'
 
+const forecourt = civic.school.forecourt
 const positionComponents = 3
 const positionZIndex = 2
 const triangleCornerCount = 3
@@ -43,6 +46,9 @@ const paving = [
 export function routeContactHeight(point: Point) {
   const { x, z } = point
   let height = walkingHeight(point)
+  const civic = Math.max(civicStep(point), clinicRamp(point))
+  if (civic > 0) height = Math.max(height, civic)
+  if (schoolPaving(point)) height = Math.max(height, forecourt.y)
   const { west, east, kerb, back, height: flags } = cottageWalk.paving
   if (x >= west && x <= east && z >= kerb && z <= back) height = Math.max(height, flags)
   for (const { a, b, c, minX, maxX, minZ, maxZ, area } of paving) {

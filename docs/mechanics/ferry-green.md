@@ -1,6 +1,6 @@
 # Ferry Green and the garden rooms
 
-**Type · mechanic and save contract · Juniper Island**
+**Type · mechanic and save contract · Juniper Island · Playable · Last tended 2026-12-15**
 
 Kit lives in the blue loft on Cottage Row. From 08:00 Kit walks down the north crossing to the furniture workshop and starts back at 17:00. The samples stay outside. Anyone can browse them even when Kit is at home. No order has to be running.
 
@@ -27,6 +27,10 @@ Kit also has an errand after the starter shift. Agree to bring a depot crate to 
 An envelope sticks out of the hall pocket when a letter is waiting. The post takes two replies from different doors. Return the last one to the clock hall. Carry it in the shared postbook so either partner can finish the next leg. A crew with its hands full needs to set the item down first. Stand beside the door you mean or aim directly at it. The nearest of an extinguisher, letter and conversation wins a bare **E** on the hall pavement. Aimed choices take precedence.
 
 A fresh crew normally visits the east walk and school first. If the [Shipyard print](#penny-post) takes that first turn, the rotation advances to Tea next while the ferry is still closed. The sequence advances with completed rounds, so playing every dawn or skipping a week both let the crew hear all four stories. A ferry reunion joins the rounds after restoration. The [rounds](../../src/worlds/starter/residents/rounds.ts) name a pair of existing [pockets](../../src/assets/geometry/seabrook-post.ts), the sender's story and the two answers. A new round comes at dawn after completion. An active letter survives any number of dawns.
+
+Look beside the school door before you post the second reply. A seedling on the slate gives way to a rainy ford when you bring back the weather page. A different round brings a frog. Across the road, look for a heart in the loop of a stethoscope. Count the enamel cups at this clinic and check the front of the counter after the late shift receives its parcel. The same emblem marks the sheltered door along Sailmakers’ walk. You can step up to the door. The building stays closed, with the post pocket on the street side. The drawing changes as soon as the second letter changes hands. It stays through filing, sleep and the start of the next round. Only the most recent reply is on show. When a different building gets the next reply, the first returns to its usual picture.
+
+Try **Island houses → Last reply** in the [Workbench](../../workbench.html#house). Choose School or Clinic. The studio shows the doors first, and the island view turns the building to its street. The [drawing](../../src/assets/childrens-post.ts) comes from the existing [postbook](../../src/island-post.ts). Each slate reuses its own canvas, redrawing only when the selected picture changes. The chalk hop and the footstep sound use the same [paving bounds](../../src/school-paving.ts).
 
 The island pays six coins. While the ferry project is open the post sponsors the current stage up to its outstanding cost and gives the crew any change. The contribution counts in the returning player's column, with the postal share identified in the tally. The bank never gets debited. A round carries a sequence number and a route ID. The host checks both against the next legal step, so two simultaneous arrivals cannot repeat a stamp or double the payout.
 

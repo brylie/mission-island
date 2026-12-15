@@ -167,7 +167,7 @@ export function details(m: MeshFactory, root: TransformNode, home: StarterBuildi
     m.box(0, steps.rise * half, front - steps.offset, steps.width, steps.rise, steps.depth, shade.plinth, root)
     m.box(0, steps.rise, front - steps.offset, steps.width, steps.edge, steps.depth, steps.oak, root)
   }
-  if (frontage === 'baker' || frontage === 'amber' || frontage === 'weaver' || frontage === 'tea' || frontage === 'school') chimneyStack(m, root, home)
+  if (frontage === 'baker' || frontage === 'amber' || frontage === 'weaver' || frontage === 'tea') chimneyStack(m, root, home)
   if (frontage === 'blue' || frontage === 'gardener' || frontage === 'weaver' || frontage === 'tea') {
     for (const side of across) flowerBox(m, root, home, side, frontage)
   }
@@ -180,7 +180,7 @@ export function details(m: MeshFactory, root: TransformNode, home: StarterBuildi
 
 export function lantern(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
   const { tower: t } = style
-  const x = home.frontage === 'school' ? 0 : home.w * style.chimney.offset
+  const x = home.w * style.chimney.offset
   const y = home.h + roofCut(home.frontage).rise + t.loft
   m.box(x, y - t.height * half, 0, t.width, t.height, t.width, joinery.ivory, root)
   m.box(x, y, 0, t.width + t.post, t.window, t.width + t.post, t.shade, root)

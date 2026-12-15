@@ -39,7 +39,13 @@ function backBar(m: MeshFactory, root: TransformNode, front: number, block: Bloc
       const height = p.height * (half + p.batch[(i + k) % p.batch.length])
       m.cylinder(x, y + height * half, front + z, p.neck, p.lid, height, p.facets, dye, root)
       m.cylinder(x, y + height + half * p.cap, front + z, p.lid, p.lid, p.cap, p.facets, c.gold, root)
-      block(x, y + height * half, z - p.radius, p.clear, p.paper, p.cap, c.sand)
+      const wrap = marketWicket.tablecloth
+      if (k === 1 && i === wrap.pot) {
+        const cy = y + height
+        m.cylinder(x, cy, front + z, p.lid, wrap.side, wrap.hem, p.facets, wrap.fruit, root)
+        m.cylinder(x, cy - wrap.shift, front + z, wrap.side, wrap.side + wrap.lip, wrap.band, p.facets, wrap.line, root)
+      }
+      else block(x, y + height * half, z - p.radius, p.clear, p.paper, p.cap, c.sand)
     }
   }
 }

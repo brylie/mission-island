@@ -10,15 +10,18 @@ export function wallRecess(m: MeshFactory, root: TransformNode, material: Materi
   function block(x: number, y: number, z: number, width: number, height: number, depth: number, dye: string | Material) {
     return m.box(x, y, front + z, width, height, depth, dye, root)
   }
-  const side = (w - opening.width - opening.jamb) * half
+  // Both jambs fill the recess. Plaster sharing even half a jamb face
+  // draws flickering triangles when looking in along the shelf.
+  const outside = opening.width + opening.jamb + opening.jamb
+  const side = (w - outside) * half
   for (const sign of [-1, 1]) {
     block((w - side) * half * sign, h * half, -front, side, h, -front - front, material)
     block((opening.width + opening.jamb) * half * sign, opening.height * half, opening.depth * half, opening.jamb, opening.height, opening.depth, wood)
   }
   const cap = h - opening.height
-  block(0, h - cap * half, -front, opening.width + opening.jamb, cap, -front - front, material)
+  block(0, h - cap * half, -front, outside, cap, -front - front, material)
   const rear = -front - front - opening.depth
-  block(0, opening.height * half, opening.depth + rear * half, opening.width + opening.jamb, opening.height, rear, material)
+  block(0, opening.height * half, opening.depth + rear * half, outside, opening.height, rear, material)
   block(0, opening.height * half, opening.depth - opening.jamb * half, opening.width, opening.height, opening.jamb, dark)
   return block
 }

@@ -24,6 +24,14 @@ export interface Postbook {
   active?: { id: keyof typeof rounds, collected: number[] }
 }
 
+// The partners have already handed the letter over even if they haven't
+// taken the reply back to the hall. The last drawing stays while another
+// errand is under way. This uses exactly the pages in old and new saves.
+export function currentDrawing(post?: Postbook) {
+  const active = post?.active
+  return active && active.collected.length >= handoffLimit ? active.id : post?.last
+}
+
 export const posting = {
   'start-round': 'default',
   'carry-letter': 'default',

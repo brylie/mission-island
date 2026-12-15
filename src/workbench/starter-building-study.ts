@@ -12,11 +12,12 @@ export const houseStudy: Entry = {
   angle: starterBuildingReview.angle,
   fieldSite: (values) => {
     const index = Number(values.variant)
-    return { name: 'Juniper Island', offset: { ...buildings[index], y: 0 }, replaceBuilding: index }
+    return { name: 'Juniper Island', offset: { ...buildings[index], y: 0 }, heading: buildings[index].heading, replaceBuilding: index }
   },
   description: 'Inspect the exterior, windows, roofline, and foundation of each building.',
   controls: [
     control('variant', 'Building', '0', Object.fromEntries(starterBuildingReview.names.entries()), true),
+    control('drawing', 'Last reply', 'none', { none: 'Ordinary day', weather: 'School · rain book', garden: 'School · seeds', tea: 'Clinic · late shift' }),
     range('hour', 'Clock hour', ...starterBuildingReview.clock),
     { type: 'checkbox', key: 'lit', label: 'Light the windows', value: false },
     { type: 'checkbox', key: 'repaint', label: 'Try a new finish', value: false, rebuild: true },
@@ -27,8 +28,11 @@ export const houseStudy: Entry = {
     const building = buildings[Number(values.variant)]
     const household = starterResidents.find(({ schedule }) => schedule.household.building === building)?.schedule.household
     const paint = values.repaint ? { wall: String(values.plaster), roof: String(values.tiles) } : {}
-    const model = createHouse(meshes, { ...building, ...paint, x: 0, z: 0 }, household)
+    // Face the bench camera. The field anchor restores this lot’s orientation.
+    const model = createHouse(meshes, { ...building, ...paint, x: 0, z: 0, heading: 0 }, household)
     return (_, current) => {
+      const picture = current.drawing
+      model.drawing?.(picture === 'weather' || picture === 'garden' || picture === 'tea' ? picture : undefined)
       model.clock?.(Number(current.hour))
       model.showWindows(Boolean(current.lit))
     }

@@ -86,3 +86,9 @@ Highwood's terrain is drawn in 64 m tiles of 1 m cells laid on the height bake's
 ## Measuring
 
 Budgets are a starting point; frame time is the truth. The [Art Director skill](../../.agents/skills/mission-island-art-director/SKILL.md) asks for a before-and-after comparison on the same laptop, camera, viewport and route whenever a scene gets denser. Count active meshes and frame time in the Workbench readouts. Prefer one honest measurement over many estimates.
+
+## Recognising a door at three distances
+
+Start outside the neighbourhood. At Seabrook, the shape of the [open belfry](../../src/assets/school-house.ts) identifies the school from above the roofs. Across the road a painted sunrise over the doorway and a line of chalk squares pick it out even if you cannot read the sign. At the doorstep the paper kite and the marks on the post reward a closer look. The [clinic](../../src/assets/clinic.ts) has a low curved canopy, four cups and its own evening light. The streetlamp hid a drawing on the side wall when seen from the road. It now hangs on the front of the counter. Check the opposing steps and each chalk square for standing clearance as well as paving height. A painted outline can be visible even when the wall keeps your boots off it.
+
+A stationary player sees a different drawing when a partner hands over a letter. Derive the picture from the shared [postbook](../mechanics/ferry-green.md#the-reply-in-the-brass-pocket) and change only the pixels on the existing board. The supporting frame can still be batched. In the [recess](../../src/assets/wall-recess.ts), reserve both jamb widths before dividing the wall into two panels. Leaving even half a jamb coplanar with the plaster makes its colour flicker at an angle. The Workbench assembles the same walls locally facing the camera. Its field anchor rotates the assembled wall, window lights and chalkboard together.
