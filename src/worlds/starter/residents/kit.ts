@@ -1,3 +1,5 @@
+import { dawnsBetween } from '../../../weather.ts'
+import { afterNight } from '../../../sky-fold.ts'
 import { firstPrint } from '../../../residents/penny-favors.ts'
 import { joinerRoute } from '../../../assets/geometry/green-life.ts'
 import type { ResidentDefinition } from '../../../residents/definition.ts'
@@ -10,6 +12,8 @@ const cash = 6
 const radius = 1.85
 const { house, row, crossing, corner, workshop, drop, hours } = joinerRoute
 const boatwright = greenHomes.find((home) => home.frontage === 'boatwright')!
+
+const returnInterval = 3
 
 export const kit: ResidentDefinition = {
   id: 'kit',
@@ -37,10 +41,18 @@ export const kit: ResidentDefinition = {
       return ['“My brother and I used to turn the wheels on the bank behind the old mill. I wonder if that spring still runs.”']
     },
     lines({ state, kept }) {
+      const print = state.greenLife?.fold
+      if (print?.joined !== undefined && dawnsBetween(print.joined, state.islandTime) % returnInterval <= 1) {
+        const [hull, sail] = print.artist
+        const part = hull === sail ? 'You made both shadows walk!' : 'Two of you! Mum drew the hull. I cut out the sail.'
+        return ['“' + part + ' I never thought anyone would find our old beds.”', afterNight(print, state.islandTime)
+          ? '“Did you see the two birds in the morning? That’s us. I’m the smaller one.”'
+          : '“Sleep up there some night. We left something for the morning.”']
+      }
       if (state.greenLife?.lantern?.passenger === 'landed') return ['“Oh, you found Button! My father sewed that blue collar from the old ferry bunting.”', '“I wondered why she kept coming home with amber threads on her paws.”']
       if (state.greenLife?.answered !== undefined) return ['“I knew the tune the moment you played it.”', '“My mother used to hum that same tune while she mended her nets.”']
       if (kept.includes('kit-sail')) return ['“There’s your sailcloth over the workshop! I saved the old brass rings.”', '“I used to sit under the bell. Look beyond the ford for a bough, or try Meadow Slope Path after testing Wren’s gate.”']
-      return ['“I make small things between boats. Try a piano in the garden room behind your cottage.”', '“My mother walked home all the way from Westfell. She left a mark in a clearing up there.”']
+      return ['“I make small things between boats. Try a piano in the garden room behind your cottage.”', '“From the end of West Track, follow the little sails northwest. Mum left her mark up there.”']
     },
   },
   favors: [{

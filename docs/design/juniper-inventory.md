@@ -4,7 +4,7 @@
 
 ## Highwood
 
-Dominant habitat in a 4 m sample grid. A hectare means 10,000 square metres in game space. The sampled area excludes the designed south, the sea and the first 20 cm of exposed land. The layer counts include all 33504 placements from the Highwood bake. There are also 464 local shrubs and saplings by the ledges at Lantern Water, excluded from those counts. Individual templates or draws in a single view are different measures.
+Dominant habitat in a 4 m sample grid. A hectare means 10,000 square metres in game space. The sampled area excludes the designed south, the sea and the first 20 cm of exposed land. The layer counts include all 33501 placements from the Highwood bake. There are also 464 local shrubs and saplings by the ledges at Lantern Water, excluded from those counts. Individual templates or draws in a single view are different measures.
 
 | Habitat | Samples | Approx. ha |
 | --- | ---: | ---: |
@@ -19,7 +19,7 @@ Dominant habitat in a 4 m sample grid. A hectare means 10,000 square metres in g
 
 | Layer and model | Placed |
 | --- | ---: |
-| understory · bilberry | 9254 |
+| understory · bilberry | 9252 |
 | understory · bracken | 6112 |
 | understory · heather | 5254 |
 | canopy · scots-pine | 5115 |
@@ -27,7 +27,7 @@ Dominant habitat in a 4 m sample grid. A hectare means 10,000 square metres in g
 | understory · juniper | 1364 |
 | understory · birch-sapling | 1359 |
 | understory · pine-sapling | 863 |
-| canopy · rowan | 811 |
+| canopy · rowan | 810 |
 | understory · willow | 761 |
 | canopy · aspen | 393 |
 | canopy · alder | 211 |

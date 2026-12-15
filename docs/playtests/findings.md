@@ -110,6 +110,15 @@ For each session, copy the block below. Give each distinct observation a short t
 
 The crew reported traversal, flight, fishing, collectable readability, and world art concerns on the `79faeda` build. See the [provisional findings and backlog cross-check](starter-island-follow-up-2026-11-21.md) for the full record and suggested retests.
 
+### 2026-12-15 · Westfell · Two lines through the same gap
+
+- **Start.** Two scripted Chromium profiles in the first morning at home, High and Low graphics, 60-minute day and saving off. A driver and a passenger shared the pickup. No location shortcut on the outward journey.
+- **Travel.** About 694 m in 85 s at the wheel, then 358 m on foot with roughly 48 m of climbing and 14 m of descent. Each walker spent about 50 s actually moving along the bends. The script knew the route and stopped to turn, look back and wait for the other walker. These times exclude exploration. Short frame samples by the dip and on the upper trail were about 60 and 58 fps on High and 60 and 60 on Low. They are local spot checks.
+- **What got in the way.** The original return view near the water filled with a tree trunk. Checking both the trunk and the finite height of overhanging crowns against the camera arm restored the view of a waiting partner. Identical scripted destinations had also made the crew look like one character. Stagger the legs through the same opening, and use separate starting points for the quick review. Shorten shrubby growth where walkers have worn down the aisle.
+- **What changed overnight.** The host credited different people for the two moving pieces. Each could wait for the other on a separate blanket. Two agreements brought evening and then dawn. The picture changed and the pickup bearing worked. Use [the quiet route](../mechanics/ferry-green.md#a-night-beyond-west-track) to repeat this. The return test used **Respawn at home** and walked to Cottage Row. Kit led with Penny. Choosing **Something else…** revealed the two-person memory and the story of the morning birds. It did not retrace the route at night. A fresh family and separate machines remain untested.
+
+- **Camera and sound retest.** The overhang clipped the top of the joined picture at both balance points. Easing the follow camera down sooner kept the mast and pennant clear even with one player close to the forward edge. Two simultaneous game audio captures each contained the final chime and the same five-note answer. At dawn the first scrap of sail was visible along the track, roughly east. Through binoculars the pickup lay further south, at 119° from the review site with the vehicle still in town. Use the line of cloth to find the turns.
+
 ## Triage after the session
 
 Give joining failures, lost progress and incorrect bank entries first attention. If a passenger misses a payment, record the two displayed balances before filing. Different balances call for a synchronization or save test. Matching balances and a surprised passenger call for a feedback test. Hear each player’s explanation before sharing the other person’s answer.

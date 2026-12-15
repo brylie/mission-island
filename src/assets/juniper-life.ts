@@ -27,6 +27,7 @@ import { gardenRoomModel } from './garden-room'
 import { songFrame, type MusicFrame } from '../goldfinch'
 import { roadMusic } from './road-music'
 import { gathering } from './geometry/green-life'
+import { westCamp } from './west-camp'
 import { stormGrove, westStone } from './storm-grove'
 
 const close = 78
@@ -91,11 +92,13 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
   const homes = cottages(m)
   const green = createFerryGreen(m)
   const trunk = stormGrove(m)
+  const camp = westCamp(m)
   const stone = westStone(m)
   const fallback = firstGreen()
   trunk.place(blowdown.x, groundHeight(blowdown), blowdown.z)
   return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[], preview?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: MusicFrame) => {
     const { camera, time, weather } = frame
+    camp(frame, state)
     spring(frame, light, state)
     farm(frame, state)
     posts(camera)

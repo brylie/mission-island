@@ -1,3 +1,5 @@
+import { fold as camp } from './assets/geometry/sky-fold'
+import { distance } from './world'
 import { welcoming } from './bay-bells'
 import { updateFarmHud } from './farm-order-ui'
 import { followLetter, homeLetter } from './home-letter'
@@ -87,7 +89,9 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     return { job, letter }
   }
   return (state: Snapshot, id: number, followingCamera = true) => {
-    document.body.toggleAttribute('data-ferry-welcome', followingCamera && welcoming(state, state.players.find((p) => p.id === id)))
+    const player = state.players.find((p) => p.id === id)
+    document.body.toggleAttribute('data-ferry-welcome', followingCamera && welcoming(state, player))
+    document.body.toggleAttribute('data-camping', Boolean(followingCamera && player && distance(player, camp) < camp.close))
     updateFarmHud(farmHud, state.farmWork)
     const { job, letter } = pinned(state, id)
     const card = letter ? { ...job, ...letter } : job

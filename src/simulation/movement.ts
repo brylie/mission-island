@@ -2,6 +2,7 @@ import { waterAt, poolDeck } from '../lantern-water.ts'
 import type { Input, Player } from '../protocol.ts'
 import { overlapsProp, propTop } from '../scenery.ts'
 import { groundHeight, maxWadeDepth, walkingHeight, withinSkiffBoundary } from '../terrain.ts'
+import { foldCeiling } from '../sky-fold.ts'
 import { truckPoint, truckSurface } from '../truck-pose.ts'
 import type { TruckPose } from '../truck-pose.ts'
 import { buildings, chestSize, crewCarrySpeed, crewHomes, crewSprintMultiplier, crewWalkSpeed, jumpGravity, localPoint, offset, onDock, truckBed, truckHood, truckRoof, truckSideRails, truckTailLip } from '../world.ts'
@@ -200,4 +201,11 @@ export function stepPlayerOnTerrain(
   player.grounded = landed
   player.y = landed ? floor : nextFeet
   motion.verticalSpeed = landed ? 0 : motion.verticalSpeed - jumpGravity * dt
+  if (!landed && !platform) {
+    const limitY = ground + foldCeiling(player)
+    if (player.y > limitY) {
+      player.y = Math.max(floor, limitY)
+      motion.verticalSpeed = Math.min(0, motion.verticalSpeed)
+    }
+  }
 }

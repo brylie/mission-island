@@ -63,6 +63,33 @@ Try **Island houses → Last reply** in the [Workbench](../../workbench.html#hou
 
 The island pays six coins. While the ferry project is open the post sponsors the current stage up to its outstanding cost and gives the crew any change. The contribution counts in the returning player's column, with the postal share identified in the tally. The bank never gets debited. A round carries a sequence number and a route ID. The host checks both against the next legal step, so two simultaneous arrivals cannot repeat a stamp or double the payout.
 
+## A night beyond West Track
+
+**A first outing.** Ask Kit about the hills. Leave the pickup at the end of West Track. Look for an offcut of sailcloth. When the worn ground runs out, try looking between the trees further up the slope. Trade who goes ahead when you hear water. There is no deadline. The old stone, the deer opening and a place to stay for the night are close enough for a morning walk.
+
+**A question to take home.** Which part of the day would you have missed if your partner hadn't been there?
+
+<details>
+<summary>The shelter, the two roles and finding the way back</summary>
+
+The campers used the two floorboards to aim lanterns at an old sail. Try stepping forwards and backwards. One board moves a hull up and down. The other moves a sail across the water. Tell your partner what is moving. Both people can lead. Try changing sides before you finish. Each board will stay where you left it if you step off sideways. A solo visitor can take the two parts in turn. The inlaid lines bracket the balance point. Listen for a different note at each board and watch the picture even with sound off.
+
+When both parts settle, each piece keeps the colour of the crew slot that last worked its board. One person can leave the same colour on both. Try standing back to see it in the light. The treasure is the shared picture itself. Nothing goes into a pocket or a job counter.
+
+Move beside either blanket and use **E**. During the day the first rest brings the whole crew to evening. Rest again there to sleep until dawn. Each connected person votes, with a second press to cancel a pending vote. At night, crew members can also turn in back at home. In the brief golden hour between the two usual rest periods, both need to be at camp to skip to dawn.
+
+Compare the sail the next morning. Tell Kit when you're back in town. If Kit starts with Penny, choose **Something else…**. Use **V** and look away from wildlife and other things you can note. In this part of Westfell the binoculars now give a second bearing, **Pickup**, to wherever the crew's truck actually is. Turn until the two numbers agree. A bearing is a direction. The ground between can still be steep, and you might prefer to follow the little sails back. The normal home option remains available.
+
+</details>
+
+### How the night sail works
+
+* The [host model](../../src/sky-fold.ts) takes the mean of the grounded walkers' positions on each rocker. A held offset moves its picture at bounded speed. The settle window starts when the last moving board comes to rest and both images are within balance. Half a second of stillness keeps a run across the deck from finishing the picture. The marked region extends 36 cm either side of each stud. The chime means a picture has entered this region. Listen for every inward crossing, even if a small correction was too short to produce the sound of wood moving. A glassy answer comes only with the first crossing.
+* The crew's optional `greenLife.fold` holds two image offsets, the last crew slot on each side and the calendar time of a completed crossing. A person leaving midway releases a board and keeps the offset. The server takes a save checkpoint on completion. Every view reads the same state. A later dawn changes the illustration even if you slept somewhere else. Kit remembers who worked the two halves on the day of the crossing and the following day. The older lines return on the third day and this cycle repeats. Old saves can start with the shelf empty.
+* The [portrait](../../src/assets/sailing-shadow.ts) is a small painting on the sail with artwork driven by the two offsets. There is one local light on the shelter meshes. The two lanterns and the shadows moving on the cloth are an illusion. The chimes are [short procedural voices](../../src/audio/westfell.ts), positioned on the floorboards and the sail. Entering earshot or skipping overnight resets the listener's comparison so the last response won't play again.
+* The [walk](../../src/west-track.ts) is a strip of softer growth and weathered fabric across existing land. The sails are flexible scenery. They have no collision or journal entry. The deck, blankets, screen, lanterns and flanks have physical boundaries. The host steps across a level deck. The [shoe rig](../../src/crew-floor.ts) samples the actual tilted board under each heel and toe, using the same fall back to level as the projected image. The [rock shelter](../../src/assets/west-ledge.ts) leaves a low space under a mesh roof. A tapered jump limit and a lower follow camera help fit people under it. The ground still has one effective walking height per horizontal point. A full cave with routes above and below would need layered floors, overhead collision, camera and weather boundaries, and a way to restore a save to the correct level.
+* [The game checks](../../test/sky-fold.test.mjs) cover the passage, changing roles, resting, camera, contact, saving, rejoining and the two sounds. For quick visual comparisons use [the Westfell study](../workbench.md#look-under-the-westfell-shelf). A two-person playtest can use **Go to → Westfell · old sail** to start on opposite sides. To check discoverability, start at the cottages instead.
+
 ## A broken branch
 
 A trunk on the high side of the west track has a loose branch. Taking one piece fills one space in the same timber pocket as Wren's material. The trunk stays. Fungi and moss appear after two island days and a new shoot after five. The model marks the extra shelter earlier if the crew leaves the branch. This is a compressed storytelling clock for [deadfall](../field-guide/highwood-plants.md#deadwood). The weather model's repeating cloudburst resets the loose material and the local growth stages. It does not erase the bench, reset friendships or regrow the old tree. In Workbench compare **Fallen wood at the ford** before and after the bough is taken.

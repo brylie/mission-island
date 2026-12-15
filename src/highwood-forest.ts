@@ -10,6 +10,7 @@ import { fieldStands } from './assets/field-stands'
 import { treeMaterialVariant } from './assets/trees/crown-light'
 import { buildTreeTemplate, type TreeTemplate } from './assets/trees/tree-template'
 import type { MeshFactory } from './island-meshes'
+import { westShrub } from './west-track'
 import { plantMatrix, plantNormalMatrix } from './plant-matrix'
 import { shearedNormalsMaterial } from './sheared-normals'
 import { bankSprays } from './bank-sprays'
@@ -149,7 +150,10 @@ export function createHighwoodForest(meshes: MeshFactory) {
       tile = { key, centre: { x: (i + half) * look.tileM, z: (j + half) * look.tileM }, canopy: [], understory: [], far: [], near: false, close: false }
       tiles.set(key, tile)
     }
-    ;(plant.layer === 'understory' ? tile.understory : tile.canopy).push(plant)
+    // Keep shrubby willows below a walker's face where the old trail
+    // passes through a thicket. The canopy and perch anchors stay put.
+    if (plant.layer === 'understory') tile.understory.push(westShrub(plant))
+    else tile.canopy.push(plant)
   }
   // Exposed crest trees stand on skylines, where a switch between tiers would show; they
   // always draw detailed. There are few of them.

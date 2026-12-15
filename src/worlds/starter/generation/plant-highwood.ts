@@ -1,3 +1,4 @@
+import { underFold } from '../../../sky-fold.ts'
 import { lanternWater as water } from '../../../assets/geometry/lantern-site.ts'
 import { poolRadius, walkRadius } from '../../../lantern-water.ts'
 import { plantingLayers, type Planting, type PlantingLayer } from '../highwood-planting.ts'
@@ -203,5 +204,7 @@ export function plantHighwood(): Planting[] {
   const out: Planting[] = []
   for (const layer of plantingLayers) plantLayer(layer, out)
   recruits(out)
-  return out
+  // Clear a footprint only after drawing all candidates. Changing a
+  // shelter must not move the rest of the forest or its perch anchors.
+  return out.filter((p) => !underFold(p))
 }

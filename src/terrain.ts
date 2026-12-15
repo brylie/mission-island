@@ -1,3 +1,5 @@
+import { foldFloor } from './sky-fold.ts'
+import { fold } from './assets/geometry/sky-fold.ts'
 import { smoothstep } from './math/smoothstep.ts'
 import { grounds, summerKit } from './assets/geometry/recreation.ts'
 import { millDeck, poolDeck, waterAt, waterworks } from './lantern-water.ts'
@@ -89,6 +91,8 @@ export function walkingHeight(point: Point) {
   if (onDock(point)) return harborDock.top
   const deck = poolDeck(point) ?? millDeck(point)
   if (deck !== undefined) return deck
+  const board = foldFloor(point)
+  if (board !== undefined) return groundHeight(fold) + board
   const tower = fireWatchFloor(point)
   return tower === undefined ? groundHeight(point) : Math.max(groundHeight(point), fireWatchBaseHeight(closestWatch(point)) + tower)
 }

@@ -1,3 +1,4 @@
+import { fold } from './assets/geometry/sky-fold'
 import { lensSubject } from './reticle-target'
 import { interactions } from './interaction-options'
 import { interactionChoice } from './interactions/definition'
@@ -120,6 +121,16 @@ function bindMouse(playfield: HTMLElement, look: () => LookSettings, { view, mar
   })
 }
 
+// A second bearing, never a marker. Retain the wildlife readout and
+// leave the lens clear around town. Point at the actual parked truck.
+const offRoad = 425
+function returnBearing(visible: boolean, person?: { state: Snapshot, player: Snapshot['players'][number] }) {
+  if (!visible || !person) return ''
+  const { state, player } = person
+  if (state.greenLife?.fold?.joined === undefined || distance(player, fold) > offRoad) return ''
+  return ' · Pickup ' + bearingDegrees(player, state.truck) + '°'
+}
+
 function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTMLElement, crewmate: () => { state: Snapshot, player: Snapshot['players'][number] } | undefined, setTarget: (target?: { x: number, z: number }) => void) {
   return (feet: { x: number, y: number, z: number }, current: BinocularLook) => {
     const eye = binocularEye(feet, current)
@@ -138,7 +149,8 @@ function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTM
     const degrees = bearingDegrees(feet, point ?? { x: feet.x + ahead.x, z: feet.z + ahead.z })
     // Written only when it changes; the readout is not a live region, so a screen reader reads it on request.
     const summary = current.mask ? 'Mask · V to surface' : rangeReadout(point?.metres, degrees)
-    const text = note ? `E Record · ${note.name} · ${summary}` : known ? `${known.name} · ${summary}` : summary
+    const away = returnBearing(!current.mask, person)
+    const text = note ? `E Record · ${note.name} · ${summary}` : known ? `${known.name} · ${summary}` : summary + away
     if (readout.textContent !== text) readout.textContent = text
     overlay.dataset.ranged = String(Boolean(point || note))
     return { note, known }

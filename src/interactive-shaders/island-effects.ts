@@ -1,5 +1,6 @@
 import { insideYard } from '../recreation'
 import { contactDuration, treadsPerWalker } from '../foot-contact'
+import { foldFloor } from '../sky-fold'
 import { inPool, millFloor, onCircle, waterAt } from '../lantern-water'
 import { highwoodGroundCover } from '../worlds/starter/highwood-planting'
 import { interactiveWorldLook as look } from '../assets/recipes/interactive-world-effects'
@@ -111,7 +112,7 @@ const softBank = 1.8
 function stampCandidate(player: Player) {
   const beach = starterShaderSites.sand.footprints
   if (!player.connected || !player.grounded || player.sleeping || player.seat || player.truckSurface || player.swimming
-    || millFloor(player) || onCircle(player) || onDock(player) || onBeachTowel(player) || waterDepth(player) >= beach.maxDepth || distanceToRoads(player) < pavedShoulder
+    || millFloor(player) || foldFloor(player) !== undefined || onCircle(player) || onDock(player) || onBeachTowel(player) || waterDepth(player) >= beach.maxDepth || distanceToRoads(player) < pavedShoulder
     || walkways.some((walk) => distanceToRoute(player, walk.points) < walk.width * halfWidth)) return false
   const road = roadSurfaceAt(player)
   if (road === 'asphalt' || insideYard(player, 'hoops') || insideYard(player, 'bowls')) return false

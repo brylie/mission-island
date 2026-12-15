@@ -1,3 +1,4 @@
+import { fold } from './assets/geometry/sky-fold'
 import { truckLift } from './truck-camera'
 import { conversationFrame } from './conversation-camera'
 import { followThroughLeaves } from './assets/trees/crown-light'
@@ -266,7 +267,15 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
         const forwardZ = Math.cos(heading)
         const dock = Number(onLanding(anchor))
         deck += (dock - deck) * (snap ? 1 : 1 - Math.exp(-delta * landingBlend))
-        const { radius, elevation, shoulder, pivotHeight, bloom } = shoulderRig(vehicleBlend, pitch, deck)
+        const rig = shoulderRig(vehicleBlend, pitch, deck)
+        const { radius, shoulder, bloom } = rig
+        // Ease the default follow shot under the brow. A deliberate look
+        // up or down still owns the full range of the boom.
+        const { near, far, tilt, lower, free } = fold.approach
+        const local = Math.max(anchor.x - fold.x, Math.abs(anchor.z - fold.z) - fold.deck.side, fold.x + fold.deck.back - anchor.x)
+        const inside = Math.min(1, Math.max(0, (far - local) / (far - near))) * Math.max(0, 1 - Math.abs(pitch) / free) * (1 - vehicleBlend)
+        const elevation = rig.elevation - tilt * inside
+        const pivotHeight = rig.pivotHeight - lower * inside
         follow.fov = followFieldOfView + shoreLens * bloom
         pivot.set(anchor.x + forwardZ * shoulder, anchor.y + pivotHeight, anchor.z - forwardX * shoulder)
         // Near a wall the shoulder offset itself can put the pivot

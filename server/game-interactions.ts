@@ -1,3 +1,4 @@
+import { lanternStage } from '../src/sky-fold.ts'
 import { createGoldfinch } from './goldfinch.ts'
 import { createMailboat } from './penny-post.ts'
 import { createRecreation } from './recreation.ts'
@@ -71,6 +72,7 @@ export function createGameInteractions(
     resident: residents.stageCrate,
   })
   const play = createRecreation(state)
+  const stage = lanternStage()
   const loft = createLoft(state, notifyCrew, checkpoint)
   const interactions = createInteractions(state, mergeDisjoint(
     music.interactions,
@@ -98,6 +100,11 @@ export function createGameInteractions(
     loft,
     mail,
     music,
+    lanterns: {
+      tick(dt: number) {
+        if (stage(state, dt)) checkpoint?.()
+      },
+    },
     bells: ferry.bells,
     play,
     gate,

@@ -123,7 +123,8 @@ function sendCrewmate(state: Snapshot, crew: ReturnType<typeof createCrewRoster>
   const member = crew.members().find((each) => each.player === player)
   if (!member) return { ok: false, text: 'Join the crew first.' }
   // A held item travels with its holder.
-  standCrewmate(member, { x: place.point.x, z: place.point.z, y: walkingHeight(place.point), heading: place.heading ?? player.heading })
+  const spot = player.id && place.partner ? place.partner : place.point
+  standCrewmate(member, { x: spot.x, z: spot.z, y: walkingHeight(spot), heading: place.heading ?? player.heading })
   return { ok: true, text: `Sent to ${place.label}.` }
 }
 
@@ -190,7 +191,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
   const journal = createJournal(state, checkpoint, metrics?.gameplay)
   const equipment = createEquipment(state, physics, tickSeconds, random, journal.landed, checkpoint, metrics?.gameplay, fleet.gear)
-  const { interactions, gate, residents, farm, wildfire, marks, loft, mail, music, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
+  const { interactions, gate, residents, farm, wildfire, marks, loft, mail, music, lanterns, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
   const aviation = createAviation(state, crew.notifyAll, checkpoint, metrics?.gameplay)
 
   function tick(): Readonly<Snapshot> {
@@ -222,7 +223,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
       walkCrew(state, member, before, connected, now, tickSeconds, { completeFire: orders.completeFire, wildfire: wildfire.spray }, journal.explore)
       farm.tick(player)
     }
-    for (const story of [loft, mail, music]) story.tick(tickSeconds)
+    for (const story of [loft, mail, music, lanterns]) story.tick(tickSeconds)
     bells.tick()
     play.tick(tickSeconds, members)
     wildfire.tick(tickSeconds)

@@ -1,4 +1,6 @@
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import type { Snapshot } from './protocol.ts'
+import { rockerLift } from './sky-fold.ts'
 import { deckTop } from './ferry-repair.ts'
 import { routeContactHeight } from './route-contact.ts'
 import type { Point } from './world.ts'
@@ -12,12 +14,13 @@ const glance = 0.65
 
 // Sample only the two ends of each sole. Don't reach for the bank when
 // standing at a drop, or for the ground below a walkable surface.
-export function shoesAt(root: TransformNode, support?: { y: number, ferryOpen: boolean }) {
+export function shoesAt(root: TransformNode, support?: { y: number, ferryOpen: boolean, state?: Snapshot }) {
   const { x, y, z } = root.position
   const scale = root.scaling
   const heading = root.rotation.y
   const cos = Math.cos(heading), sin = Math.sin(heading)
-  const surface = (at: Point) => support?.ferryOpen ? Math.max(routeContactHeight(at), deckTop(at)) : routeContactHeight(at)
+  const ground = (at: Point) => support?.ferryOpen ? Math.max(routeContactHeight(at), deckTop(at)) : routeContactHeight(at)
+  const surface = (at: Point) => ground(at) + (support?.state ? rockerLift(at, support.state) : 0)
   const base = surface(root.position)
   const bias = (level: number) => Math.max(-limit, Math.min(limit, (level - y) / scale.y))
   // Loose cargo and raised props have a flat top. Use the host contact when

@@ -22,6 +22,7 @@ export interface WildlifeFrame {
   floorQuality?: ShaderQuality
   weather: Weather
   mill?: { rill: import('./moss-rill').Rill, clock: number }
+  camp?: { show: import('./sky-fold').ShadowPlay, time: number }
   farmTime?: number
   pasture?: import('./simulation/pasture').Pasture
   pier?: import('./protocol').Snapshot['pier']

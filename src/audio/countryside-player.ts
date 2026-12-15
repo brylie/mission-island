@@ -6,6 +6,8 @@ import { countryside as a } from '../assets/audio/countryside.ts'
 import { lanternWater as pond } from '../assets/geometry/lantern-site.ts'
 import { roost } from '../assets/geometry/roost.ts'
 import { loft } from '../assets/geometry/boat-loft.ts'
+import { fold } from '../assets/geometry/sky-fold.ts'
+import { atFold } from '../sky-fold.ts'
 import { alderMarsh } from '../worlds/starter/layout/wildlife.ts'
 import { reachFlowAt } from '../stream-flow.ts'
 import { streamLines } from '../stream-lines.ts'
@@ -64,12 +66,14 @@ export function runningWater(at: Point, clock: number) {
   return { position: { ...closest, y: groundHeight(closest) + s.lift }, gain: smoothstep(1 - gap / reach) * (s.bridge + flow) }
 }
 
+const overhang = atFold(fold.brow)
 export function roofShare(actor: Point3) {
-  const under = (box: typeof hall | typeof porch) => {
+  const under = (box: Pick<typeof hall, 'x' | 'z' | 'w' | 'd'> | typeof porch | typeof overhang) => {
     const edge = Math.max(Math.abs(actor.x - box.x) - box.w * half, Math.abs(actor.z - box.z) - box.d * half)
     return smoothstep(half - edge / s.apron)
   }
-  return Math.max(actor.y < millShelter.y ? under(hall) : 0, actor.y < loft.wall.h ? under(porch) : 0)
+  const rock = Math.abs(actor.x - fold.x) < fold.brow.w && actor.y < groundHeight(fold) + fold.brow.bottom ? under(overhang) : 0
+  return Math.max(rock, actor.y < millShelter.y ? under(hall) : 0, actor.y < loft.wall.h ? under(porch) : 0)
 }
 
 function channel(engine: AudioEngine, name: WaterBed) {

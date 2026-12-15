@@ -1,3 +1,5 @@
+import { fold } from './assets/geometry/sky-fold.ts'
+import { foldSolids } from './sky-fold.ts'
 import { loft, loftLook } from './assets/geometry/boat-loft.ts'
 import { greenTrees } from './assets/geometry/seabrook-gardens.ts'
 import { lanternWater } from './assets/geometry/lantern-site.ts'
@@ -74,7 +76,24 @@ function loftRoof() {
     max: [loft.x + side, ridgeY + roofOrbitPadding, loft.z + bay + depth],
   }
 }
+function rockShelter() {
+  const { brow } = fold
+  const base = groundHeight(fold)
+  const bounds = foldSolids.map(({ x, z, w, d, h }) => ({
+    min: [x - w / halfWidthDivisor - wallOrbitPadding, base, z - d / halfWidthDivisor - wallOrbitPadding],
+    max: [x + w / halfWidthDivisor + wallOrbitPadding, base + h + fold.deck.top + roofOrbitPadding, z + d / halfWidthDivisor + wallOrbitPadding],
+  }))
+  const depth = brow.d / halfWidthDivisor + roofOrbitPadding
+  const width = brow.w / halfWidthDivisor + roofOrbitPadding
+  bounds.push({
+    min: [fold.x + brow.x - width, base + brow.bottom - roofOrbitPadding, fold.z - depth],
+    max: [fold.x + brow.x + width, base + brow.h + roofOrbitPadding, fold.z + depth],
+  })
+  return bounds
+}
+
 const cameraObstacles = [
+  ...rockShelter(),
   loftRoof(),
   ...crowns,
   ...rooms.map(({ floor }) => {

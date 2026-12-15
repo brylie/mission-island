@@ -16,6 +16,8 @@ import { roadKinds } from './geometry/road-kinds.ts'
 import { grounds } from './geometry/recreation.ts'
 import { millFloor, onCircle, waterAt } from '../lantern-water.ts'
 import { loftDeck } from '../boat-loft.ts'
+import { westWear } from '../west-track.ts'
+import { underFold } from '../sky-fold.ts'
 import { greenFootprints } from '../garden-sites.ts'
 import { nearGradedRoad, roadClearance, roadFormation } from '../roads.ts'
 import { distanceToRoute, footpaths, roads, walkways } from '../routes.ts'
@@ -102,7 +104,7 @@ export function canGrow(p: Point) {
   if (Math.abs(p.x - millDoor.x) < mill.deck.w * half + g.gap && Math.abs(p.z - millDoor.z) < mill.deck.d + g.gap) return false
   if (!millVerge(p) || millFloor(p) || onCircle(p, g.gutter) || workSurface(p) || onTrack(p)) return false
   if (pitches.some((b) => Math.abs(b.x - p.x) < b.w * half + g.clearance && Math.abs(b.z - p.z) < b.d * half + g.clearance)) return false
-  if (p.z > g.rural || p.x < -g.rural) return true
+  if (p.z > g.rural || p.x < -g.rural) return !underFold(p)
   const edges = routeCells.get(cell(p.x) * g.offset + cell(p.z))
   return !edges?.some(({ edge, margin }) => distanceToRoute(p, edge) <= margin)
     && roadFormation(p) > g.gutter
@@ -130,7 +132,7 @@ export function groundCommunity(at: Point, y: number, grade: number, clearance: 
   const wet = hill && clearance < g.upland
   const bare = clamp((grade - s.rock) / (s.cliff - s.rock) + rock)
   const richness = clamp(g.gapLight * wide + g.scattered * patch + (patch - half) * g.lean + bracken * g.thicket + moss * g.scattered + g.freckle)
-  const verge = millVerge(at)
+  const verge = millVerge(at) * westWear(at, patch)
   // Keep the grazing lawn low enough to see ears above it. The taller
   // simulation plants and ferns still give real cover. Feather the margins.
   const gap = Math.hypot(x - juniperCenter.x, z - juniperCenter.z)

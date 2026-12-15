@@ -15,7 +15,7 @@ export const loftFootprints = [loftWall, ...berths]
 
 // Measure from the available edge of the mattress. A radial test at the
 // centre makes both footboards unreachable behind their own colliders.
-export function besideBerth(player: Pick<Player, 'x' | 'z'>, bed: typeof berths[number]) {
+export function besideBerth(player: Pick<Player, 'x' | 'z'>, bed: Pick<typeof berths[number], 'x' | 'z'> & { w: number, d: number, reach: number }) {
   const dx = Math.max(0, Math.abs(player.x - bed.x) - bed.w * half)
   const dz = Math.max(0, Math.abs(player.z - bed.z) - bed.d * half)
   return Math.hypot(dx, dz) < bed.reach - bed.w * half

@@ -104,6 +104,10 @@ The command writes one URL to standard output and exits nonzero for invalid inpu
 
 To verify a handoff, open its link in a fresh browser profile. Check the subject title, the photo’s accessible description and magnification, and the source link. Pan the photo and confirm the model camera stays put.
 
+## Look under the Westfell shelf
+
+Open [Westfell · the night sail](../workbench.html#west-fold) and turn off the grid to see the ground. On **Loose**, move Amber rocker through zero. Leave that one still and move Green rocker. Compare the loose shadow, **Crossing** and **Next morning**. The print state is independent of the hour here. Set an early hour for morning colour, or try the same placement in rain at 22. The study passes a pair of offsets and a sample history to the production renderer. The game uses [foot positions, settling time and the next dawn](mechanics/ferry-green.md#how-the-night-sail-works) to reach those states. Use two game clients to check consent, the sounds heard from either end of the boards, camera clearance and the walk home.
+
 ## Audition island sound
 
 Open **Effects → Sound → Starter Island sound**. Choose a **Sound layer**, then **Play** for one cue or **Repeat** to keep it going at the chosen pace. **Stop** ends playback. The first click in a fresh tab starts audio. Each layer has its own controls:

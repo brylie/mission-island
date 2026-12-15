@@ -6,6 +6,9 @@ import type { Scene } from '@babylonjs/core/scene'
 import { islandAtmosphere } from './assets/recipes/island-atmosphere'
 import { showerShader } from './assets/effects/shower'
 import { windAt } from './island-wind'
+import { fold } from './assets/geometry/sky-fold'
+import { atFold } from './sky-fold'
+import { groundHeight } from './terrain'
 import { millShelter } from './mill-hall'
 import { seededRandom } from './scenery'
 
@@ -53,11 +56,16 @@ export function fallingRain(scene: Scene, roof: RainRoof = millShelter) {
   const engine = scene.getEngine()
   const screen = Vector4.Zero(), intensity = Vector4.Zero(), tint = Vector3.Zero()
   material.setVector4('volume', new Vector4(rain.width, rain.span, rain.floorOffset, rain.fallSpeed))
-  material.setVector4('shelter', new Vector4(roof.x, roof.z, roof.width * half, roof.depth * half))
-  material.setFloat('eave', roof.ridge ?? roof.y)
+  const shelf = atFold(fold.brow)
+  const shelter = new Vector4(roof.x, roof.z, roof.width * half, roof.depth * half)
+  const ledge = new Vector4(shelf.x, shelf.z, shelf.w * half, shelf.d * half)
   return (amount: number, time: number, clock: number, eye: Vector3, light: number) => {
     mesh.setEnabled(amount > rain.activation)
     if (!mesh.isEnabled()) return
+    // The local rain volume never spans both the mill and the ridge.
+    const remote = Math.abs(eye.x - shelf.x) < rain.width
+    material.setVector4('shelter', remote ? ledge : shelter)
+    material.setFloat('eave', remote ? groundHeight(fold) + shelf.bottom : roof.ridge ?? roof.y)
     const gust = windAt(clock)
     const fill = rain.gloom + (1 - rain.gloom) * light
     tint.set(...rain.tint).scaleInPlace(fill)

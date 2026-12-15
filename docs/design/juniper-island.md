@@ -61,6 +61,8 @@ Use these tests when adding an outing.
 
 [Coordinates and time](../conventions.md) · [Terrain](island-generation.md) · [Habitat plan](starter-island-biomes.md) · [Roads and streams](../backcountry.md)
 
+**Playable · the longer expedition.** Leave the pickup at the end of West Track. Take turns finding the way northwest, first over a shoulder and then into a wooded dip. Spend a night [beyond the track](../mechanics/ferry-green.md#a-night-beyond-west-track). Return by the same ground in a different light. The old stone, the deer opening and the ferry song retain their own stories.
+
 Westfell now has a quiet glade beyond the track. Cairn has two [lower crests and a pair of saddles](island-generation.md#keeping-the-settled-south) behind Ferry Green. Preserve the opening across the school lawn. The sea cuts into the east face just beyond it. Actual creek mouths, slope and planted branch locations guide encounters. Leave the far headlands roadless. Use the Workbench survey to compare likely woods and deliberate encounters before adding a service route.
 
 The sampled coastline at f529dcf spans x −1208 to 109 and z −55 to 810. The original 134 × 92 island parameters only seed part of that outline. Treat that footprint as provisional. Measure isolation on the west track before extending the bake. The contrast between a short trip across town and the long bends of the fire road makes a trip into Highwood a decision.
@@ -116,6 +118,8 @@ Can a child give directions from the market without a marker? Let them lead the 
 ## Room to get lost
 
 A first survey uses the [production road sampler](../../src/road-shape.ts) and [flight model](../../src/simulation/ridge-flight.ts) at f529dcf. The fire road reaches the west track around metre 417. The track adds 228 m, or a combined 81 seconds on foot at normal speed and a lower bound of 46 seconds at the pickup’s 14 m/s cap. That excludes the approach, bends, fording and stopping. Another 376 m in a straight line separates the end from Westfell. A neutral launch at Windstone at noon lands on the meadow after 7.43 seconds. The training glider cannot be assumed to provide island transport.
+
+**Measured on the Westfell outing.** In an automated two-browser drive from the cottage pickup, the road sampler counted about 694 m to the stop and the driver took 85 seconds including the village turn, fork and ford. From there the [line of worn ground](../../src/assets/geometry/west-track.ts) measures about 358 m to the approach. The walkers spent about 50 seconds each holding movement keys on the leg beyond the truck, plus pauses and course corrections. There is a second ascent after the wooded dip. Try turning around above the stream. The village drops away well before this point. Keep the existing island extent for this journey. These scripted travel times put a lower bound on an unhurried outing. They say little about how long a family will take to spot the next opening.
 
 Reserve the plateau north of Birch Flats and the inland shoulder above West Cove for settlement surveys. Keep the stream corridor, ridge skyline and unroaded Westfell catchments wild. Protect the present coast while testing whether the turn beyond the ford, the loss of the road and the ridge separation give enough isolation. If a family can still navigate by village roofs from every encounter, compare a longer western approach before committing to a rebake. Test getting back in poor light as carefully as getting out. Leave discoveries off the destination map.
 

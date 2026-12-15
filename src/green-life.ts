@@ -53,6 +53,7 @@ export interface Room {
 }
 
 export interface GreenLife {
+  fold?: import('./sky-fold.ts').ShadowPlay
   garden?: Garden
   guests?: import('./post-perches.ts').GuestBook
   rill?: Rill

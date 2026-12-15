@@ -1,3 +1,4 @@
+import { foldFloor } from '../src/sky-fold.ts'
 import { repairMaterials } from '../src/materials-work.ts'
 import { growthSeconds } from '../src/farm.ts'
 import type { Snapshot } from '../src/protocol.ts'
@@ -24,6 +25,10 @@ export function setPace(state: Snapshot, former = quickDay, minutes = former) {
   }
 }
 
+function endOfEvening(hour: number) {
+  return !isNight(hour) && !canWaitForEvening(hour)
+}
+
 export function advanceIsland(
   state: Pick<Snapshot, 'farm' | 'islandTime' | 'dayMinutes' | 'players' | 'weather' | 'items'>,
   growth: number[],
@@ -31,21 +36,24 @@ export function advanceIsland(
   checkpoint?: () => void,
 ) {
   const before = state.islandTime
-  const wasNight = isNight(state.weather.hour)
+  const waitingForDusk = canWaitForEvening(state.weather.hour)
   state.islandTime += tickSeconds * calendarRate(state.dayMinutes)
   state.weather = weatherAt(state.islandTime)
   let skippedFrom: number | undefined
   const connectedCrew = state.players.filter((player) => player.connected)
   const night = isNight(state.weather.hour)
   const dusk = canWaitForEvening(state.weather.hour)
-  const windowChanged = wasNight !== night
-  if (!windowChanged && (night || dusk) && connectedCrew.length && connectedCrew.every((player) => player.sleeping)) {
+  // Campers can go straight on from the golden hour to dawn. Never turn
+  // a pre-evening vote into a night skip as the two windows meet.
+  const atCamp = endOfEvening(state.weather.hour) && connectedCrew.every((p) => foldFloor(p) !== undefined)
+  const windowChanged = waitingForDusk !== dusk
+  if (!windowChanged && (night || dusk || atCamp) && connectedCrew.length && connectedCrew.every((player) => player.sleeping)) {
     skippedFrom = state.islandTime
-    state.islandTime = night ? nextDawn(state.islandTime) : thisEvening(state.islandTime)
+    state.islandTime = (night || atCamp) ? nextDawn(state.islandTime) : thisEvening(state.islandTime)
     state.weather = weatherAt(state.islandTime)
   }
   restockExtinguishers(state, before)
-  if (windowChanged || skippedFrom !== undefined || (!night && !dusk)) {
+  if (windowChanged || skippedFrom !== undefined) {
     for (const player of connectedCrew) player.sleeping = false
   }
   if (skippedFrom !== undefined) checkpoint?.()

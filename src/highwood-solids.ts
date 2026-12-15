@@ -26,7 +26,7 @@ type Solid = Trunk | Log | Block
 const cellM = 4
 const half = 0.5
 // Crowns for sound: pines hush, broadleaves flutter.
-interface Crown { x: number, z: number, height: number, leafy: boolean }
+interface Crown { x: number, z: number, height: number, leafy: boolean, foot: number, radius: number }
 const needleSpecies = new Set(['scots-pine', 'pine-sapling', 'pine-snag'])
 const key = (i: number, j: number) => `${i},${j}`
 
@@ -53,13 +53,13 @@ function fileSolids() {
     if (plant.layer === 'understory') continue
     const collision = treeCollision(plantTemplateOptions(plant, 'near') as TreeTemplateOptions)
     if (!collision.solid) continue
-    if (plant.layer === 'canopy' && collision.shape === 'upright') {
-      const list = crowns.get(key(Math.floor(plant.x / cellM), Math.floor(plant.z / cellM))) ?? []
-      list.push({ x: plant.x, z: plant.z, height: collision.height * plant.scale, leafy: !needleSpecies.has(plant.species) })
-      crowns.set(key(Math.floor(plant.x / cellM), Math.floor(plant.z / cellM)), list)
-    }
     const ground = groundHeight(plant)
     const radius = collision.radius * plant.scale
+    if (plant.layer === 'canopy' && collision.shape === 'upright') {
+      const list = crowns.get(key(Math.floor(plant.x / cellM), Math.floor(plant.z / cellM))) ?? []
+      list.push({ x: plant.x, z: plant.z, height: collision.height * plant.scale, leafy: !needleSpecies.has(plant.species), foot: ground, radius })
+      crowns.set(key(Math.floor(plant.x / cellM), Math.floor(plant.z / cellM)), list)
+    }
     if (collision.shape === 'upright') file(cells, { kind: 'upright', x: plant.x, z: plant.z, radius, top: ground + collision.height * plant.scale }, radius)
     else {
       // A lying log runs along the template's +x, turned by the plant's heading.

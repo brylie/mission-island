@@ -24,6 +24,8 @@ import * as rendering from './island-render-settings'
 import type { Player, Snapshot } from './protocol'
 import type { createRidgeAviationView } from './ridge-aviation-view'
 import { routeContactHeight } from './route-contact'
+import { blankets, foldFloor } from './sky-fold'
+import { fold } from './assets/geometry/sky-fold'
 import { walkingHeight } from './terrain'
 import type { Point } from './world'
 
@@ -68,6 +70,22 @@ function pullBranch(state: Snapshot, player: Player, node: TransformNode, busy: 
   const yaw = Math.atan2(at.x - node.position.x, at.z - node.position.z) + balance.stoop.face - player.heading
   node.rotation.y = player.heading + Math.atan2(Math.sin(yaw), Math.cos(yaw)) * Math.min(1, pull.amount * balance.stoop.to)
   return pull.amount
+}
+
+function bedroll(state: Snapshot, player: Player): Cushion | undefined {
+  if (!player.sleeping || foldFloor(player) === undefined) return
+  const side = player.z < fold.z ? 0 : 1
+  const other = state.players.find((p) => p.connected && p !== player && p.sleeping && foldFloor(p) !== undefined)
+  const share = other && (other.z < fold.z) === (player.z < fold.z)
+  const blanket = blankets[side]
+  const shift = share ? (player.id ? 1 : -1) * fold.cushion.center : 0
+  return {
+    id: side,
+    x: blanket.x + shift,
+    z: blanket.z + (side ? -1 : 1) * fold.cushion.center,
+    heading: side ? Math.PI - fold.cushion.facing : fold.cushion.facing,
+    top: walkingHeight(blanket) + fold.cushion.top,
+  }
 }
 
 function sit(state: Snapshot, player: Player, rig: CrewRig, place: Cushion, blend: number) {
@@ -118,7 +136,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const load = loadPose(state, player, pushing, held && carryPose(held.kind))
       const reaching = Number(Boolean(player.reaching || held?.spraying || player.casting))
       const response = wasVisible ? 1 - Math.exp(-delta * rendering.crewPoseResponse) : 1
-      const ground = walkingOnLand(player, pushing) ? shoesAt(node, { y: player.y, ferryOpen }) : undefined
+      const ground = walkingOnLand(player, pushing) ? shoesAt(node, { y: player.y, ferryOpen, state }) : undefined
       const crank = load || game ? undefined : windingPart(state, player)
       const focus = lookingAt(frame, state, id, node, Boolean(load || game))
       const lift = game ? armSwing(game.id, winding) : undefined
@@ -129,7 +147,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
 
   function onLand(state: Snapshot, player: Player, character: CrewRig, visible: boolean, frame: CrewFrame) {
     const { id } = player
-    const place = cushionFor(state, player.sitting)
+    const place = bedroll(state, player) ?? cushionFor(state, player.sitting)
     if (place) sit(state, player, character, place, visible ? frame.factor : 1)
     else updateOnFoot(state, player, character, visible && !seated[id], frame)
     seated[id] = !!place
