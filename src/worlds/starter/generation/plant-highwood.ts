@@ -1,3 +1,5 @@
+import { westFooting } from '../../../west-track.ts'
+import { distanceToRoute } from '../../../routes.ts'
 import { underFold } from '../../../sky-fold.ts'
 import { lanternWater as water } from '../../../assets/geometry/lantern-site.ts'
 import { poolRadius, walkRadius } from '../../../lantern-water.ts'
@@ -11,7 +13,7 @@ import type { Point } from '../../../world.ts'
 import { authoredShare } from './protection.ts'
 import { highwoodExposure, highwoodHabitatAt, type HighwoodHabitat } from '../highwood-habitat.ts'
 import { bakedSurface } from '../highwood-terrain.ts'
-import { highwoodAuthoredLimit, highwoodSightlineEyeClearM, highwoodClumping, highwoodExposedAbove, highwoodLeanJitter, highwoodLogLie, highwoodMaximumCover, highwoodPlantingLayers, highwoodPlantingLimits, highwoodPlantingSeed, highwoodScaleSpread, highwoodTemplateVariants } from '../layout/highwood-planting.ts'
+import { highwoodRouteClearanceM, highwoodAuthoredLimit, highwoodSightlineEyeClearM, highwoodClumping, highwoodExposedAbove, highwoodLeanJitter, highwoodLogLie, highwoodMaximumCover, highwoodPlantingLayers, highwoodPlantingLimits, highwoodPlantingSeed, highwoodScaleSpread, highwoodTemplateVariants } from '../layout/highwood-planting.ts'
 import { highwoodGeneration } from '../layout/island-generation.ts'
 import { plantingEncoding } from '../../../assets/geometry/island-preview.ts'
 import { ridgeWind } from '../ridge-scout.ts'
@@ -93,13 +95,18 @@ function logHeading(point: Point, roll: number, scale: number) {
   return along
 }
 
-// Whether a log would run through a canopy tree already planted, both as the bake stores them.
-function logHitsTrunk(log: Planting, planted: readonly Planting[]) {
+// Test the packed heading along the entire log, including the end opposite its root.
+function logBlocksWalkOrTrunk(log: Planting, planted: readonly Planting[]) {
   const { turnSteps } = plantingEncoding
   const scale = log.scale
   const heading = Math.round(log.heading / fullTurn * turnSteps) / turnSteps * fullTurn
   const lengthM = highwoodLogLie.lengthM * scale
   const end = { x: log.x + Math.cos(heading) * lengthM, z: log.z - Math.sin(heading) * lengthM }
+  for (let i = 0; i <= highwoodLogLie.samples; i++) {
+    const t = i / highwoodLogLie.samples
+    const at = { x: log.x + (end.x - log.x) * t, z: log.z + (end.z - log.z) * t }
+    if (distanceToRoute(at, westFooting) < highwoodRouteClearanceM) return true
+  }
   return planted.some((plant) => plant.layer === 'canopy' && segmentDistance(plant, log, end) < highwoodLogLie.trunkClearM)
 }
 
@@ -143,7 +150,7 @@ function plantLayer(layer: PlantingLayer, out: Planting[]) {
       // A shrub on ground too broken to lie on is left out (plant-seat.ts). That and the road
       // clearances are judged where the bake stores the plant, in steps of `positionStepM`, which is where it is drawn.
       const stored = { ...plant, x: west + Math.round((plant.x - west) / positionStepM) * positionStepM, z: south + Math.round((plant.z - south) / positionStepM) * positionStepM }
-      if (lying !== undefined && logHitsTrunk(stored, out)) continue
+      if (lying !== undefined && logBlocksWalkOrTrunk(stored, out)) continue
       if (plantRests(stored) && plantFits(stored, layer)) out.push(stored)
     }
   }
