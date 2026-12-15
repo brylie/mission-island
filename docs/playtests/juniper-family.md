@@ -2,6 +2,16 @@
 
 **Playtest guide · Ready for family review · Last tended 2026-12-15**
 
+## Meet me by the mirror
+
+1. Start **Juniper · First morning at home** at the cottages with one or two people. For two, open the same game in two browser profiles. Press **O → Open wardrobe**. Try **Poet** and **Sunbeam**, then make a change of your own. Turn, walk, save a favourite and **Apply**. Can you tell who is walking away from the back?
+2. Make something for each other. In [Workbench → Crew character](../workbench.md#make-a-wearable-pair-of-glasses), try a pair of frames on the other person’s face shape. **Save glasses** and **Open design** in the wardrobe’s Glasses tab. One of you can wear the design while the other tries a different finish. Anyone can change back.
+3. Walk east to the clothing counter at the market. **E** opens it. Try a piece, turn around and take a look. Buying spends shared coins for **one** person. **Wear now** puts it on. Try stepping out from the awning. Which outfit changes most in a shower?
+
+**Short route on a disposable playtest host.** Choose **O → Live playtest → Market · Try on work clothes**, set the crew size and start the checkpoint. This restarts the practice island for everyone with 24 shared coins. The family preview keeps play in memory. Reloading a tab rejoins it. Restarting a checkpoint or stopping its host resets progress. To continue on another day use a [regular named save](../player-guide.md) on your own host. A favourite stays local to the same browser, address and crew slot.
+
+**Automated check, 15 December.** In two separate Chromium contexts one player bought the slicker and one bought the apron. Both saw 21 coins left. The second player changed to a windblown bob. Both refreshed. The array of players came back in a different order. Checking the actual slot IDs in both views showed the two correct outfits, hair, heights and shared balance. A 390 × 740 viewport fit the wardrobe without sideways scrolling. The [wardrobe tests](../../test/game-wardrobe.test.mjs) also check a reload on a day when the piece is off the rail, ownership, a simultaneous attempt to spend the last two coins and a design imported from a file. Whether it feels like you is for the players to decide.
+
 ## Which flowers did you see?
 
 Try **Pinewoods · The day after** on a development playtest host. Stand either side of the snapped branch and compare what **E** offers. Have one player move it. Visit the loft after 18:00 and rest together. Come back in sunshine after 08:00. From the loft walk out towards the cottages, turn inland past the garden, pass the group of stones on the right, then look uphill before the track. Can you remember which side to look at? Stand a few paces back. Use **V** and look down to the centre of a flower. What if your partner comes closer?

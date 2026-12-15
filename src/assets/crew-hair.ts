@@ -58,7 +58,7 @@ export function createCrewHair(meshes: MeshFactory, head: TransformNode) {
     curls.setEnabled((!cap || openCrown) && style === 'short')
     for (const { mesh } of locks) mesh.setEnabled(!openCrown)
     coils.setEnabled((!cap || openCrown) && style === 'coils')
-    gathered.setEnabled((!cap || openCrown) && (style === 'bun' || style === 'plaits' || style === 'tail' || style === 'puff'))
+    gathered.setEnabled((!cap || openCrown) && (style === 'bun' || style === 'waves' || style === 'plaits' || style === 'tail' || style === 'puff'))
     bun.setEnabled(style === 'bun')
     cropped.setEnabled(cap && !openCrown)
     const pigment = Color3.FromHexString(hex)

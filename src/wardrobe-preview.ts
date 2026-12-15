@@ -10,8 +10,8 @@ import { createIslandLighting, createMeshFactory } from './island-meshes'
 
 const halfWidthDivisor = 2
 const orbitTilt = 1.48
-const mirrorKey = 0.79
-const mirrorFill = 0.63
+const mirrorKey = 0.71
+const mirrorFill = 0.81
 const orbitRadius = 3.15
 const orbitTargetY = 0.94
 const minimumOrbitRadius = 0.66
@@ -29,11 +29,12 @@ const millisecondsPerSecond = 1000
 export function createWardrobePreview(canvas: HTMLCanvasElement, id: number) {
   const engine = new Engine(canvas, true)
   const scene = new Scene(engine)
-  scene.clearColor = Color4.FromHexString('#293d3cff')
+  scene.clearColor = Color4.FromHexString('#688884ff')
   const { shadows, sunlight, sky } = createIslandLighting(scene)
   sunlight.direction.z = -Math.abs(sunlight.direction.z)
   sunlight.intensity = mirrorKey
   sky.intensity = mirrorFill
+  sky.groundColor.set(mirrorKey, mirrorKey, mirrorKey)
   const meshes = createMeshFactory(scene, shadows)
   const crew = createCrew(meshes, id)
   const stand = meshes.cylinder(0, wardrobeStand.y, 0, wardrobeStand.top, wardrobeStand.bottom, wardrobeStand.height, wardrobeStand.segments, wardrobeStand.color, undefined, false)
@@ -50,6 +51,8 @@ export function createWardrobePreview(canvas: HTMLCanvasElement, id: number) {
   const resize = new ResizeObserver(() => engine.resize())
   resize.observe(canvas)
   let walking = false
+  let eyeLine = faceTarget
+  const lift = 0.142
   const started = performance.now()
   engine.runRenderLoop(() => {
     const time = (performance.now() - started) / millisecondsPerSecond
@@ -58,11 +61,15 @@ export function createWardrobePreview(canvas: HTMLCanvasElement, id: number) {
     scene.render()
   })
   return {
-    show: (appearance: CrewAppearance) => crew.setAppearance(appearance),
+    show(appearance: CrewAppearance) {
+      eyeLine = faceTarget + (appearance.stature === 'low' ? -lift : appearance.stature === 'tall' ? lift : 0)
+      if (camera.target.y !== orbitTargetY) camera.target.y = eyeLine
+      crew.setAppearance(appearance)
+    },
     walk(value: boolean) { walking = value },
     view(rear: boolean, close = false) {
       camera.radius = close ? faceRadius : orbitRadius
-      camera.target.y = close ? faceTarget : orbitTargetY
+      camera.target.y = close ? eyeLine : orbitTargetY
       camera.inertialAlphaOffset = camera.inertialBetaOffset = 0
       camera.alpha = rear ? -Math.PI / halfWidthDivisor : Math.PI / halfWidthDivisor
       camera.beta = orbitTilt

@@ -45,7 +45,7 @@ function speak(head: Head, beat: Beat) {
 }
 
 export function expression(head: Head, body: TransformNode, id: number, read: () => CrewAppearance | undefined) {
-  const beat = { time: 0, seed: id, lids: 1, brow: 1, interest: 0, strain: 0, talking: false }
+  const beat = { air: 0, landing: 0, time: 0, seed: id, lids: 1, brow: 1, interest: 0, strain: 0, talking: false }
   let lookDown = 0, lookSide = 0, headRoll = 0, breathPitch = 0, idleYaw = 0
   function look(pitch: number, yaw: number, roll: number, blend: number) {
     lookDown += (pitch - lookDown) * blend

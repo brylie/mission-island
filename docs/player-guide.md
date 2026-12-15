@@ -132,11 +132,13 @@ At Island Farm, till with the hoe, plant with **E**, then water by hand or wait 
 
 ## Clothes and work outfits
 
-Press **E** at the wardrobe outside your cottage, or open **Options → Crew appearance → Open wardrobe**. Mix everyday pieces and choose face and hair options. Drag the preview to orbit or use **Front** and **Back**. Use **Apply** to show your changes to the crew or **Cancel** to keep wearing your current outfit.
+Open **Options → Open wardrobe** or press **E** by your own cottage wardrobe. Try a starting look, then mix your own. Height, face, hair, build and glasses are free. Use **Face** below the mirror for details, **Back** for your travelling silhouette and **Walk** for movement. Drag to turn. **Undo all** returns to the outfit you came in with. **Save favourite** keeps one extra draft on this browser for this crew slot. **Apply** changes only your own character. Cancel leaves the outfit you wore in. Try [designing glasses](workbench.md#make-a-wearable-pair-of-glasses) together. Ask your partner to turn around and check that they recognize you from the road.
 
 Free choices include Amber and Blue shirts and caps, Slate and Sand trousers or shorts, dark and brown deck shoes, bare feet, and a bareheaded look.
 
 At Seabrook Market, press **E** at the clothing counter beside the striped awning. Buy the Coral shirt for one crew coin, the Lagoon swimsuit for two, or the Harbor angler outfit for three. Each purchase goes into the buyer’s wardrobe and can be worn again for free. Select the swimsuit under **Shirt or swimsuit**. It covers your top and bottoms while worn, and your chosen trousers or shorts are ready when you change back.
+
+Choose a picture to try it on. The mirror shows how it fits. **Spend** tells you how many coins would come out of the crew bank. **Wear now** puts on a piece you own. Either player can buy the same design for their own wardrobe. Try the Bakery apron (1 coin), Sunflower slicker (2), Tide lab coat (2) or Rescue smock (3). A pair of these hangs up each day. Every design comes back within four island days. Watch for the difference between dry and wet cloth when you run out into a shower.
 
 Use **Browse** at the counter to filter hats, tops and swimwear, bottoms, footwear, or complete outfits. Each of the four everyday racks has ten pieces, priced from one to six crew coins across the collection. Your first crate earns enough for a Dockside Flat Cap or Quayside Canvas Sneakers. A completed farm supplies order pays for the Bramble Argyle Cardigan or Buttercup Wellies. You can try on a piece in the wardrobe before you own it.
 
@@ -159,7 +161,3 @@ MISSION_ISLAND_SAVE=weekend npm run dev
 ```
 
 Run one host per save. Use `MISSION_ISLAND_SAVE=off` for a temporary playtest. Open tabs keep the last rendered scene during reconnect and a styled loading screen shows the current phase when the page reloads. Skiff seats are reserved for two minutes during a reconnect and move with the skiff. Use **WASD** to swim if you land in deep water, or choose **Options → Respawn at home**. Respawning brings your inventory and safely releases loose cargo.
-
-### Make a pair of looks together
-
-Open **Options → Open wardrobe** or press **E** by your own cottage wardrobe. Try a starting look, then mix your own. Face, hair, build and glasses are free. Use **Face** below the mirror for details, **Back** for your travelling silhouette and **Walk** for movement. Drag to turn. **Undo all** returns to the outfit you came in with. **Save favourite** keeps one extra draft on this browser for this crew slot. **Apply** changes only your own character. Cancel leaves the outfit you wore in. Try [designing glasses](workbench.md#make-a-wearable-pair-of-glasses) together. Ask your partner to turn around and check that they recognize you from the road.

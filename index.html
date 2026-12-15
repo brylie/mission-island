@@ -376,6 +376,7 @@
     <dialog id="wardrobe-dialog" class="options-dialog wardrobe-dialog" aria-labelledby="wardrobe-title">
       <h2 id="wardrobe-title">My wardrobe</h2>
       <form>
+        <div class="fitting-scroll">
         <div class="wardrobe-layout">
           <div class="wardrobe-stage">
             <canvas aria-label="Crew preview. Drag to orbit or use the Front and Back buttons."></canvas>
@@ -419,6 +420,7 @@
           <button type="button" id="load-look">Try favourite</button>
           <button type="button" id="reset-look">Undo all</button>
         </div>
+        </div>
         <p id="outfit-requirement" role="status"></p>
         <div class="wardrobe-actions">
           <button type="button" data-close>Cancel</button>
@@ -429,6 +431,7 @@
 
     <dialog id="clothing-counter-dialog" class="options-dialog" aria-labelledby="counter-title">
       <h2 id="counter-title">Seabrook clothing counter</h2>
+      <div class="fitting-scroll">
       <div class="counter-account">
         <p id="counter-balance"></p>
         <p id="counter-owner"></p>
@@ -444,7 +447,21 @@
           <option value="uniform">Outfits</option>
         </select>
       </label>
-      <ul id="counter-stock" class="counter-stock"></ul>
+      <div class="shop-mirror">
+        <div class="wardrobe-stage">
+          <canvas aria-label="Fitting mirror. Drag to turn."></canvas>
+          <div class="wardrobe-views">
+            <button type="button" data-front>Front</button>
+            <button type="button" data-turn>Back</button>
+          </div>
+        </div>
+        <ul id="counter-stock" class="counter-stock"></ul>
+      </div>
+      </div>
+      <div class="shop-tray">
+        <strong id="counter-selection" aria-live="polite"></strong>
+        <button type="button" id="counter-pay" hidden></button>
+      </div>
       <p id="counter-note" role="status"></p>
       <div class="wardrobe-actions">
         <button type="button" data-close>Close</button>

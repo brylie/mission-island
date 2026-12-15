@@ -16,6 +16,7 @@ import { residentAt } from './residents/schedule'
 import { walkingHeight } from './terrain'
 import { daySeconds, hoursPerDay } from './weather'
 
+const rainfall = (state: Partial<Pick<Snapshot, 'weather'>>) => state.weather?.rain ?? 0
 const radiusToDiameter = 2
 const attention = 2.65
 const mayWatch = (p: Snapshot['players'][number]) => p.connected && !p.seat && !p.sleeping
@@ -44,8 +45,9 @@ export function createResidentFigures(meshes: MeshFactory, registry: readonly Re
   })
   return {
     labels: figures.map(({ resident, rig }) => ({ root: rig.root, id: resident.id, title: `${resident.identity.name} · ${resident.identity.role}` })),
-    update(state: Pick<Snapshot, 'islandTime' | 'gateRepair' | 'residents' | 'players' | 'forest' | 'greenLife' | 'dayMinutes'>, factor: number, delta: number, time: number, visitor?: typeof figures[number]['rig']['root'], viewer?: number) {
+    update(state: Pick<Snapshot, 'islandTime' | 'gateRepair' | 'residents' | 'players' | 'forest' | 'greenLife' | 'dayMinutes'> & Partial<Pick<Snapshot, 'weather'>>, factor: number, delta: number, time: number, visitor?: typeof figures[number]['rig']['root'], viewer?: number) {
       for (const figure of figures) {
+        const rain = rainfall(state)
         const active = activeFavor(figure.resident, state)?.id
         for (const { favor, marker } of figure.bays) marker.setEnabled(active === favor)
         const spot = residentAt(figure.resident.schedule, state)
@@ -56,7 +58,7 @@ export function createResidentFigures(meshes: MeshFactory, registry: readonly Re
           root.setEnabled(true)
           const speaker = state.players.find((p) => p.id === viewer)
           poseListener(figure.rig, factor, beside(seat, speaker, visitor === root), visitor === root)
-          figure.rig.blink(time)
+          figure.rig.blink(time, rain)
           continue
         }
         const talking = visitor === root
@@ -95,7 +97,7 @@ export function createResidentFigures(meshes: MeshFactory, registry: readonly Re
         if (stride) figure.cycle += metres / strideCycleMetres(stride)
         const interest = Number(near < attention || talking)
         poseCrew(figure.rig, figure.cycle, stride, false, undefined, 0, factor, 0, false, false, { ...shoesAt(root), talking, interest })
-        figure.rig.blink(time)
+        figure.rig.blink(time, rain)
       }
     },
   }

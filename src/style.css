@@ -791,3 +791,42 @@ body.dev-capture .debug-overlay-panel {
   .wardrobe-dialog .wardrobe-stage canvas {height:clamp(150px,27vh,225px)}
   .wardrobe-dialog .wardrobe-controls label { margin:4px 0; }
 }
+
+.options-dialog .dye-row { display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 8px; }
+.options-dialog .dye-row button { padding:0; margin:0; background:var(--swatch,#f1e7cf); color:#17382f; min-width:27px; height:27px; border-radius:50px; border:2px solid #fff9e9; box-shadow:0 0 0 1px #95836f; font-size:14px; }
+.options-dialog .dye-row button[aria-pressed=true] { box-shadow:0 0 0 3px #245e50; }
+.options-dialog .dye-row button:focus-visible { outline:3px dashed #6337a9; outline-offset:2px; }
+.shop-mirror { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.16fr); gap:10px; }
+.shop-mirror .counter-stock { display:block; max-height:min(45vh,395px); min-height:175px; }
+.shop-mirror .wardrobe-stage canvas {height:min(40vh,350px)}
+.shop-mirror .counter-item { display:grid; background:#f7ecd5; width:100%; text-align:left; color:#203e34; padding:6px; margin:0 0 6px; }
+.shop-mirror .counter-item[aria-pressed=true] { color:white; background:#296252; }
+.shop-mirror .counter-item img { width:clamp(44px,9vw,66px); }
+.shop-tray { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; margin-top:10px; gap:6px; }
+.shop-tray button { margin:0; }
+@media (max-width:540px){.shop-mirror .counter-item {grid-template-columns:1fr; gap:4px; font-size:13px; }.shop-mirror .wardrobe-views {flex-wrap:wrap}.shop-mirror .wardrobe-views button { padding:4px } }
+
+.wardrobe-dialog :is(.wardrobe-layout,.wardrobe-controls,.wardrobe-stage,fieldset) { min-width:0; }
+.wardrobe-dialog fieldset { margin-inline:0; }
+@media (max-width:640px) {
+  .wardrobe-dialog .wardrobe-layout {grid-template-columns:minmax(0,1fr);}
+  .wardrobe-dialog .wardrobe-controls select {max-width:64%}
+  .wardrobe-dialog .wardrobe-actions {padding:6px 0;}
+  .wardrobe-dialog .tailor-tabs button { padding:7px; }
+  .wardrobe-dialog .wardrobe-controls label {font-size:14px;}
+}
+
+/* Keep the actions outside the scrolling content, including at high zoom. */
+:is(.wardrobe-dialog,#clothing-counter-dialog)[open], .wardrobe-dialog form {display:flex;flex-direction:column;min-height:0;}
+:is(.wardrobe-dialog,#clothing-counter-dialog)[open] {max-height:calc(100dvh - 24px);}
+.fitting-scroll {min-height:88px;overflow:auto;overscroll-behavior:contain;scroll-padding-block:12px;padding:4px;}
+.wardrobe-dialog .wardrobe-stage {position:sticky;top:0;}
+.wardrobe-actions {flex:none;margin-top:8px;}
+.shop-tray {flex:none;}
+.shop-mirror .counter-stock {scroll-padding:8px;}
+@media (max-width:640px), (max-height:540px) {
+  .wardrobe-dialog .wardrobe-stage {position:static;}
+  :is(.wardrobe-dialog,#clothing-counter-dialog)[open] {padding:10px;}
+  :is(.wardrobe-dialog,#clothing-counter-dialog) h2 {margin-bottom:6px;font-size:19px;}
+  .wardrobe-actions button {margin:0;}
+}

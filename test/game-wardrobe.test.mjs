@@ -6,7 +6,8 @@ import { actionHint } from '../src/actions.ts'
 import { Buffer } from 'node:buffer'
 import { maxSocketPayloadBytes } from '../src/protocol.ts'
 import { frameFile, readFrameFile, opticalDefaults } from '../src/frames.ts'
-import { clothingCatalog } from '../src/clothing-catalog.ts'
+import { daySeconds } from '../src/weather.ts'
+import { clothingCatalog, onRail, fitting } from '../src/clothing-catalog.ts'
 import { appearanceParts, skinTones, uniforms, anglerCost } from '../src/crew-appearance.ts'
 import { clothingCounter } from '../src/farm.ts'
 import { lockerSolids } from '../src/oilskin-locker.ts'
@@ -326,4 +327,44 @@ test('the most verbose dressed appearance fits the real socket limit', () => {
   for (const [part, { choices }] of Object.entries(appearanceParts)) appearance[part] = longest(choices)
   const size = Buffer.byteLength(JSON.stringify({ type: 'appearance', appearance }))
   assert.ok(size <= maxSocketPayloadBytes, String(size))
+})
+
+test('the work rail returns, fitting is free and two shoppers cannot spend the same coins', (t) => {
+  const point = { x: clothingCounter.x, z: clothingCounter.z + 0.82 }
+  const h = setup(t, { players: [player(0, point), player(1, point)], arrange: (save) => {
+    save.crewCoins = 2
+  } })
+  const a = h.join(tokens[0]), b = h.join(tokens[1])
+  const today = a.state.islandTime
+  const items = ['oilskin', 'fieldcoat', 'apron', 'signal']
+  const chosen = items.find((id) => onRail(id, today) && clothingCatalog[id].price === 2)
+  const later = items.find((id) => !onRail(id, today))
+  for (const item of items)assert.ok([0, 1, 2, 3].some((day) => onRail(item, today + day * daySeconds)))
+  const look = { uniform: 'rescue', skin: 'ivory', glasses: 'square', shirt: 'lagoon', stature: 'tall', build: 'lean', hair: 'waves' }
+  const draft = fitting(look, chosen)
+  assert.equal(look.shirt, 'lagoon')
+  assert.equal(draft.glasses, 'square')
+  assert.equal(draft.uniform, 'default')
+  assert.equal(fitting(look, 'rail-denim').shirt, undefined)
+  a.request('buy-clothing', { item: later })
+  assert.equal(a.messages.at(-1).result, 'rotated')
+  a.request('buy-clothing', { item: chosen })
+  b.request('buy-clothing', { item: chosen })
+  a.request('buy-clothing', { item: chosen })
+  assert.equal(b.messages.at(-1).result, 'insufficient-funds')
+  assert.equal(a.messages.at(-1).result, 'already-owned')
+  for (const client of [a, b])client.request('appearance', { appearance: draft })
+  h.advance()
+  assert.equal(a.player.appearance.shirt, chosen)
+  assert.equal(b.player.appearance.shirt, undefined)
+  assert.equal(a.state.crewCoins, 0)
+  const saved = h.game.snapshotForSave()
+  const offDay = [1, 2, 3].find((day) => !onRail(chosen, today + day * daySeconds))
+  assert.ok(offDay)
+  saved.islandTime = today + offDay * daySeconds
+  const next = setup(t, { saved })
+  const returned = next.join(tokens[0])
+  assert.deepEqual(returned.player.appearance, draft)
+  assert.ok(returned.player.ownedClothes.includes(chosen))
+  assert.equal(next.join(tokens[1]).player.appearance.shirt, undefined)
 })

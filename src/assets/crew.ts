@@ -12,6 +12,7 @@ import type { MeshFactory } from '../island-meshes'
 import { appearancePartKeys, defaultAppearance, everydayColors, hairColors, isEveryday, shirtColor, skinTones, uniformPalette, uniforms, wearsSwimsuit } from '../crew-appearance'
 import type { CrewAppearance } from '../crew-appearance'
 import { portraitPaint } from './portrait-paint'
+import { createTailor } from './tailor'
 import { fittingsFor } from './salon'
 import { expression } from './crew-expression'
 
@@ -74,6 +75,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
   body.parent = pelvis
   body.setPivotPoint(new Vector3(0, crewHipHeight, 0))
   const kit = createCrewClothes(meshes, body, pelvis)
+  const tailor = createTailor(meshes, body, kit)
   const knees = kit.legs.map(rigCrewKnee)
   const head = createCrewHead(meshes, body, kit.skin)
   const salonFit = fittingsFor(meshes, head, body)
@@ -177,6 +179,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
       mesh.material = trim
       mesh.setEnabled(shirted)
     }
+    tailor.dress(appearance, dye ?? shirt.color, dyeTrim ?? shirt.trim)
     dressBottoms(appearance, skin, swim, bare)
     kit.swimsuit.mesh.material = cloth
     kit.swimsuit.mesh.setEnabled(swim)
@@ -204,15 +207,15 @@ export function createCrew(meshes: MeshFactory, id: number) {
     fitHat()
     const brow = paint(crewBrowColor(appearance.hairColor))
     for (const mesh of head.brows) mesh.material = brow
-    const wideSmile = appearance.mouth === 'wide'
-    head.smile.setEnabled(!wideSmile)
-    head.grin.setEnabled(wideSmile)
+    head.smile.setEnabled(appearance.mouth !== 'wide')
+    head.grin.setEnabled(appearance.mouth === 'wide')
     fitSwimwear()
   }
   const { beat, look, blink: express } = expression(head, body, id, () => worn)
   function blink(time: number, rain = 0) {
     express(time)
-    salonFit.air(time, Math.min(1, Math.abs(kit.legs[0].rotation.x - kit.legs[1].rotation.x)), inWater ? 1 : rain)
+    const wet = tailor.update(time, rain, inWater) ?? rain
+    salonFit.air(time, Math.min(1, Math.abs(kit.legs[0].rotation.x - kit.legs[1].rotation.x)), inWater ? 1 : wet)
   }
   const wearMask = borrowMask(meshes, head.pivot, kit.legs, knees)
   function fitSwimwear(listening = false, mode?: SwimMode) {

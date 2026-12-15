@@ -55,7 +55,7 @@ Switch to **Paddle skiff** and orbit along the gunwale. The lower hand works the
 
 ![Five outfits on the crew character, standing from the front and walking away. Left to right are the Squid Slicker, Star Chart Sweater, Kelpwing Vest, Beacon Jersey and Dune Fox Pullover.](../images/seabrook-collection-fitting.jpg)
 
-In **Wardrobe → Crew character**, mix the counter items using **Hat**, **Shirt or swimsuit**, **Bottoms** and **Shoes**. All forty pieces are available here before purchase. For an in-game check, buy an item at Seabrook’s clothing counter and apply it in the wardrobe.
+In **Wardrobe → Crew character**, mix the counter items using **Hat**, **Shirt or swimsuit**, **Bottoms** and **Shoes**. All forty everyday pieces and the four rotating work tops are available here before purchase. For an in-game check, buy an item at Seabrook’s clothing counter and apply it in the wardrobe.
 
 - Pair the **Reedlight Crown** with each hairstyle and use **Carry crate**. Check the open weave against the crown of the head as the player looks down.
 - Wear the **Kelpwing Vest** and **Shellstrap Sandals** during **Swim**. Orbit behind the figure and check the bare shoulders as the arms gather, then the straps over the toes as the ankles turn.
@@ -99,3 +99,11 @@ Use the same base and attachment points for everyday clothes, work uniforms and 
 Glasses, ears, facial hair, nose and gathered locks share the moving head fitting. Braid and tail roots stay on the skull while the ends respond to movement. Ear scale stays centred near the attachment. Shoulder and face widths are visual choices. Speed, floor, collision, camera and the host’s interaction distances stay fixed. A dive mask temporarily hides the frames. A uniform can replace the clothes while leaving the person identifiable.
 
 The same rig serves the two crew slots, the residents, the mirror and the Workbench. Keep old looks readable by leaving missing fields at their original defaults. Check new combinations in profile and from behind with both a cap and bare head, then looking at a partner through the mask and after surfacing.
+
+### Under the awning
+
+See the [shared tailor](../../src/assets/tailor.ts), [fabric maps](../../src/assets/weave.ts) and [patterns](../../src/assets/geometry/tailor.ts). The cut of the collar, placket, pockets, shoulder coverage, braces and tie makes a garment legible before its color does. The four counter pictures are close views of the production shirts on the same invisible stand, rendered at 704 pixels and reduced to 176. If a cut changes, check its picture too. Try the hood from the back in rain, the checked apron while sitting, the lapels in profile and the smock on a broad frame. The fire crew wears its own colors.
+
+The torso stretches about the hips. The head compensates for that stretch. Legs keep their original length and ground solution. At the surface the body bobs a little higher for a shorter swimmer. No choice changes a collision shape, reach check or movement speed. Hands aim for points on the head and lap in their moving frames, with a different rhythm for each person. The idle gesture yields to walking and active hands. Landing compresses the body briefly.
+
+Only the lower part of the new shells ripples with stride. Damp cloth darkens, catches light and moves less. The players use local rain exposure, shelter and immersion. Dampness and hair movement are visual, with no penalties or saved wet state. Compare at the same moment in the [Workbench](../workbench.md#make-a-wearable-pair-of-glasses). This is a lightweight approximation. At extreme bends or with a thick hat, small intersections are still possible.

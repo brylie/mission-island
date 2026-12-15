@@ -52,6 +52,14 @@ function spectacles(m: MeshFactory, parent: TransformNode, a: CrewAppearance) {
 
 function locks(m: MeshFactory, parent: TransformNode, style: CrewAppearance['hair'], color: string) {
   const moving: TransformNode[] = []
+  if (style === 'waves') {
+    sweptDetail(m, parent, 'Side part', color, s.part, front)
+    const nape = new TransformNode('Windblown ends', m.scene)
+    nape.parent = parent
+    sweptDetail(m, nape, 'Back waves', color, s.fall, front)
+    for (const sign of [-1, 1])sweptDetail(m, nape, 'Soft fringe', color, s.waves.map(([x, y, z, w, d]) => [sign * x, y, z, w, d]), front)
+    return [nape]
+  }
   if (style !== 'plaits' && style !== 'tail' && style !== 'puff') return moving
   const shadow = m.paint(Color3.FromHexString(color).scale(s.shade).toHexString())
   for (const side of style === 'tail' ? [1] : [-1, 1]) {
@@ -104,8 +112,11 @@ export function fittingsFor(m: MeshFactory, head: Head, body: TransformNode) {
     root.parent = head.pivot
     const [x, y, z] = crewHeadFit.scale, [w, h] = s.face[a.face ?? 'oval']
     const width = s.build[a.build ?? 'medium']
-    body.scaling.x = width
-    head.pivot.scaling.set(x * w / width, y * h, z)
+    // Grow around the hip joint. Keep the legs, ground plane and face proportions independent.
+    const height = s.stature[a.stature ?? 'medium']
+    const depth = s.chest[a.build ?? 'medium']
+    body.scaling.set(width, height, depth)
+    head.pivot.scaling.set(x * w / width, y * h / height, z / depth)
     for (const eye of head.eyes)eye.iris.material = m.paint(s.iris[a.iris ?? 'brown'])
     for (const [i, ear] of head.ears.entries()) {
       const scale = s.ear[a.ears ?? 'regular']

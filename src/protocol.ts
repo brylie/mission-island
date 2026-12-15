@@ -225,7 +225,7 @@ export type WildfireNotice =
   | { type: 'wildfire', event: 'located' | 'bearing', place: string, size: WildfireSize, degrees: number, direction: string, metres: number, playerId?: number }
   | { type: 'wildfire', event: 'clear', playerId: number }
 
-export type ClothingPurchaseResult = 'bought' | 'already-owned' | 'insufficient-funds' | 'away'
+export type ClothingPurchaseResult = 'rotated' | 'bought' | 'already-owned' | 'insufficient-funds' | 'away'
 
 // Includes the appearance command envelope and every allowed fitting. Never send the file itself.
 export const maxSocketPayloadBytes = 512

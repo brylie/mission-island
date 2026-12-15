@@ -1,5 +1,6 @@
 import { finsReady } from './diving'
 import { fireSite } from './wildfire'
+import { roofShare } from './audio/countryside-player'
 import { movingBrush } from './simulation/brush-shelter'
 import { attentionTo, shoesAt } from './crew-floor'
 import { cushionFor, type Cushion } from './sitting'
@@ -7,6 +8,7 @@ import { poseRoadCrew, roadSeat, type RoadModel } from './assets/crew-riders'
 import { poseListener } from './assets/crew-poses'
 import { balance } from './assets/geometry/crew-balance'
 import { crewHipHeight } from './assets/geometry/crew-clothing'
+import { salon } from './assets/geometry/salon'
 import { armSwing, carriedPiece } from './recreation'
 import { windingPart } from './goldfinch'
 import { footContacts } from './foot-contact'
@@ -123,7 +125,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     node.rotation.z = 0
     const pushing = state.farmWork.barrow?.handler === id
     const { x, z } = node.position
-    moveTo(node, player, player.swimming ? swimmingHeight(time + id, waterAt(player), player.under, walkingHeight(player)) : player.y + rendering.crewGroundClearance, factor)
+    moveTo(node, player, player.swimming ? swimmingHeight(time + id, waterAt(player) + (player.under === undefined ? (1 - character.body.scaling.y) * salon.wetLift : 0), player.under, walkingHeight(player)) : player.y + rendering.crewGroundClearance, factor)
     if (player.grounded && !player.onBed && !player.swimming) {
       const floor = pushing ? routeContactHeight(node.position) : walkingHeight(node.position)
       node.position.y = Math.max(node.position.y, floor + rendering.crewGroundClearance)
@@ -216,7 +218,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const { rod, gripIndex } = showGear(character, player, road, boating, seatIndex)
       const wasVisible = node.isEnabled()
       character.setAppearance(player.appearance, { base: player.appearanceBase, swimming: player.swimming })
-      character.blink(time, road ? 0 : state.weather.rain)
+      character.blink(time, road && player.vehicle !== 'tractor' ? 0 : state.weather.rain * (1 - roofShare(player)))
       if (posePilot(state, player, character, factor)) continue
       if (road) {
         onRoad(state, player, character)

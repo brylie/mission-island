@@ -1,5 +1,5 @@
 export const fittedHairGeometry = {
-  fringe: { base: 0.12, frontRise: 0.38, templeLift: 0.08, templePower: 8 },
+  fringe: { base: -0.21, frontRise: 0.74, templeLift: 0.12, templePower: 8 },
   baseHeight: 0.294,
   headRise: 0.266,
   firstRowInset: -0.004,
@@ -10,10 +10,10 @@ export const fittedHairGeometry = {
   coils: {
     sides: 64,
     rows: 22,
-    coilCount: 76,
+    coilCount: 93,
     reliefFalloff: 65,
     edgeFluting: { amplitude: 0.023, frequency: 16 },
-    lift: 0.018,
+    lift: 0.031,
     baseTone: 0.91,
     reliefTone: 0.12,
     crownHeight: 0.584,

@@ -1,3 +1,4 @@
+import { daySeconds } from './weather.ts'
 import { anglerCost, appearanceParts, uniforms } from './crew-appearance.ts'
 import { stockedPieces, type PieceSlot, type StockId } from './wardrobe-stock.ts'
 
@@ -14,7 +15,15 @@ function slotItems<Slot extends PieceSlot>(slot: Slot) {
   }>
 }
 
+const smallStitch = 2
+const handFinished = 3
+const workingDays = [['oilskin', 'apron'], ['fieldcoat', 'signal'], ['oilskin', 'signal'], ['apron', 'fieldcoat']] as const
+const names = appearanceParts.shirt.choices
 export const clothingCatalog = {
+  'oilskin': { name: names.oilskin, price: smallStitch, slot: 'shirt', choice: 'oilskin' },
+  'apron': { name: names.apron, price: 1, slot: 'shirt', choice: 'apron' },
+  'fieldcoat': { name: names.fieldcoat, price: smallStitch, slot: 'shirt', choice: 'fieldcoat' },
+  'signal': { name: names.signal, price: handFinished, slot: 'shirt', choice: 'signal' },
   'angler': { name: uniforms.angler.name, price: anglerCost, slot: 'uniform', choice: 'angler' },
   'coral-shirt': { name: appearanceParts.shirt.choices.coral, price: 1, slot: 'shirt', choice: 'coral' },
   'lagoon-swimsuit': { name: appearanceParts.shirt.choices.lagoon, price: lagoonSwimsuitPrice, slot: 'shirt', choice: 'lagoon' },
@@ -45,4 +54,17 @@ export function shopItemFor(slot: 'uniform' | PieceSlot, choice?: string): Cloth
   if (slot !== 'shirt') return
   if (choice === 'coral') return 'coral-shirt'
   if (choice === 'lagoon') return 'lagoon-swimsuit'
+}
+
+export function onRail(id: ClothingId, islandTime: number) {
+  const day = Math.floor(islandTime / daySeconds) % workingDays.length
+  return !workingDays.some((pair) => pair.some((entry) => entry === id)) || workingDays[day].some((entry) => entry === id)
+}
+
+export function fitting(look: import('./crew-appearance.ts').CrewAppearance, id: ClothingId) {
+  const { slot, choice } = clothingCatalog[id]
+  if (slot === 'uniform') return { ...look, uniform: choice }
+  const draft = { ...look, uniform: 'default' as const, [slot]: choice }
+  if (slot === 'trousers' && draft.shirt === 'lagoon') delete draft.shirt
+  return draft
 }

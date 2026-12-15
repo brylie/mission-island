@@ -8,8 +8,8 @@ export const fittings = {
   bridge: { label: 'Fit', choices: { low: 'Down the nose', mid: 'Level', high: 'Lifted' } },
 } as const
 
-export type Frames = { [K in keyof typeof fittings]: keyof typeof fittings[K]['choices'] }
-export const frameKeys = Object.keys(fittings) as (keyof Frames)[]
+type Frames = { [K in keyof typeof fittings]: keyof typeof fittings[K]['choices'] }
+const frameKeys = Object.keys(fittings) as (keyof Frames)[]
 export const opticalDefaults: Frames = { glasses: 'round', enamel: 'cocoa', gauge: 'classic', lens: 'clear', span: 'medium', bridge: 'mid' }
 const format = 'mission-island/frames'
 const version = 1

@@ -1,3 +1,4 @@
+import { poseListener } from '../assets/crew-poses'
 import { crewHipHeight } from '../assets/geometry/crew-clothing'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { haulingLine } from '../assets/trace'
@@ -18,6 +19,9 @@ import { crewClothingSlots, relatedCrewOptions, shownCrewChoice } from './crew-o
 
 const { duration, skiff, seabrook, crate: crateMount, extinguisher, jump, paddle } = crewStudyStage
 const halves = 2
+const thinkingStart = 3.12
+const studyTime = (time: number, state: unknown) => state === 'thinking' ? time + thinkingStart : time
+const rainStep = 0.05
 
 function describeOutfit(appearance: CrewAppearance) {
   const everyday = isEveryday(appearance.uniform)
@@ -50,7 +54,7 @@ export const crewStudy: Entry = {
   description: 'Preview a full work uniform or select individual items to switch to everyday clothes.',
   relatedOptions: relatedCrewOptions,
   controls: [
-    control('state', 'Animation', 'walk', { idle: 'Idle', chat: 'In conversation', walk: 'Walk', line: 'Haul Goldfinch', sprint: 'Sprint', jump: 'Jump', paddle: 'Paddle skiff', swim: 'Swim', snorkel: 'Mask', fins: 'Dive with fins', pull: 'Pull the blue loop', tread: 'Tread water', reach: 'Left reach', raise: 'Raise right hand', carry: 'Carry crate', throw: 'Throw crate', spray: 'Use extinguisher' }, true),
+    control('state', 'Animation', 'walk', { idle: 'Idle', thinking: 'Considering', sitting: 'Sitting', chat: 'In conversation', walk: 'Walk', line: 'Haul Goldfinch', sprint: 'Sprint', jump: 'Jump', paddle: 'Paddle skiff', swim: 'Swim', snorkel: 'Mask', fins: 'Dive with fins', pull: 'Pull the blue loop', tread: 'Tread water', reach: 'Left reach', raise: 'Raise right hand', carry: 'Carry crate', throw: 'Throw crate', spray: 'Use extinguisher' }, true),
     control('uniform', 'Outfit preset', 'amber', Object.fromEntries(Object.entries(uniforms).map(([id, uniform]) => [id, uniform.name])), true),
     control('skin', 'Skin tone', 'light', Object.fromEntries(Object.entries(skinTones).map(([id, tone]) => [id, tone.name]))),
     ...appearancePartKeys.map((key) => {
@@ -62,6 +66,7 @@ export const crewStudy: Entry = {
     { type: 'checkbox', key: 'cap', label: 'Show cap', value: true },
     { type: 'checkbox', key: 'dyed', label: 'Use custom shirt and cap dye', value: false },
     { type: 'color', key: 'dye', label: 'Fabric dye', value: '#488a73' },
+    range('damp', 'Rain on clothes', 0, 0, 1, rainStep),
     range('glance', 'Look to one side (rad)', ...crewStudyStage.glance),
     range('stride', 'Stride length', ...crewStudyStage.stride),
   ],
@@ -113,10 +118,11 @@ export const crewStudy: Entry = {
       crew.setAppearance(appearance, { swimming: wet, dye: values.dyed ? String(values.dye) : undefined })
       crew.setCap(Boolean(values.cap))
       observe(describeOutfit(appearance))
-      crew.blink(time)
+      crew.blink(studyTime(time, values.state), Number(values.damp))
       const power = windup ? chargePower('throw', time) : 0
       crew.root.rotation.x = 0
-      if (paddling) poseSkiffCrew(crew, Math.sin(time * paddle.beatsPerLoop * Math.PI / duration), -1, false, 1)
+      if (values.state === 'sitting') poseListener(crew, 1, 1)
+      else if (paddling) poseSkiffCrew(crew, Math.sin(time * paddle.beatsPerLoop * Math.PI / duration), -1, false, 1)
       else if (wet) swimming(crew, time, String(values.state))
       else poseCrew(crew, time * pace / strideCycleMetres(stride), stride, elevation > jump.airborneHeight, carrying ? 'crate' : spraying ? 'extinguisher' : hauling ? 'line' : undefined, reach, 1, power, throwing, values.state === 'raise', { talking: values.state === 'chat', interest: Number(values.state === 'chat'), gaze: Number(values.glance) })
       alignPaddle?.()

@@ -6,7 +6,8 @@ import { waterLevel } from '../terrain'
 import type { createCrew } from './crew'
 import { organKit } from './geometry/goldfinch'
 import { balance as b } from './geometry/crew-balance'
-import { reachKnob } from './crew-reach'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import { holdPoint, reachKnob } from './crew-reach'
 import { craft } from './geometry/crew-craft'
 import { crewLegClothing } from './geometry/crew-clothing'
 import { stridePose, type Floor } from './crew-stride'
@@ -130,6 +131,38 @@ function plant(crew: Crew, cycle: number, stride: number, airborne: boolean, car
   return { walk, response }
 }
 
+// No idle takes control. A glance and a hand at the temple yield to a step, a wave or any task.
+function consider(crew: Crew, free: boolean, amount: number, busy: unknown[]) {
+  if (!free || busy.some(Boolean)) return 0
+  const p = b.thinking
+  const { time, seed } = crew.beat
+  const cycle = time * p.pace + (1 + seed) * p.phase + Math.sin(time * p.slow)
+  const pulse = Math.max(0, (Math.cos(cycle) - p.delay) / (1 - p.delay))
+  return pulse * pulse * (1 - amount)
+}
+
+function reflect(crew: Crew, target: ReturnType<typeof gesture>, amount: number) {
+  if (!amount) return target
+  const mark = Vector3.TransformCoordinates(Vector3.FromArray(b.thinking.temple), crew.head.pivot.computeWorldMatrix(true))
+  const pose = holdPoint(crew.arms[1], mark, 1)
+  return {
+    arm: target.arm + (pose.arm - target.arm) * amount,
+    elbow: target.elbow + (pose.elbow - target.elbow) * amount,
+    side: target.side + (pose.side - target.side) * amount,
+  }
+}
+
+function touchdown(crew: Crew, airborne: boolean, blend: number) {
+  const pulse = crew.beat
+  if (airborne)pulse.air += blend * (1 - pulse.air)
+  else if (pulse.air > 0) {
+    pulse.landing = pulse.air
+    pulse.air = 0
+  }
+  pulse.landing *= 1 - blend * b.landing.absorb
+  return airborne ? 0 : pulse.landing
+}
+
 export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: boolean, carrying?: Load, reach = 0, blend = 1, winding = 0, throwing = false, rightHandRaised = false, focus: Attention = none) {
   const phase = cycle * Math.PI * halfTurnsPerTurn
   const amount = Math.min(1, stride * b.travel.speed)
@@ -143,12 +176,16 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
   pose.low += stoop * b.stoop.low
   pose.z += stoop * b.stoop.roll
   const free = atEase(carrying, airborne, throwing, focus)
+  const thought = consider(crew, free, amount, [rightHandRaised, reach, stoop, focus.talking, focus.interest])
+  const land = touchdown(crew, airborne, blend)
+  pose.x += land * b.landing.lean
+  pose.low += land * b.landing.settle
   const idle = free ? (1 - amount) * Math.sin(crew.beat.time * b.idle.beat + crew.beat.seed * b.idle.phase) : 0
   body.rotation.x += (pose.x - body.rotation.x) * blend
   body.rotation.y += (pose.y + idle * b.idle.twist - body.rotation.y) * blend
   body.rotation.z += (pose.z + idle * b.idle.roll - body.rotation.z) * blend
   const look = gazePitch(airborne, carrying)
-  crew.look(look - body.rotation.x * b.look.walk, (focus.gaze ?? 0) - body.rotation.y * b.look.spot, -body.rotation.z * half, blend)
+  crew.look(look + thought * b.thinking.nod - body.rotation.x * b.look.walk, (focus.gaze ?? 0) - thought * b.thinking.glance - body.rotation.y * b.look.spot, -body.rotation.z * half, blend)
   const { walk, response } = plant(crew, cycle, stride, airborne, carrying, focus, pose.low, amount, idle, blend)
   for (const [i, leg] of crew.legs.entries()) {
     const sign = i ? 1 : -1
@@ -163,8 +200,8 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
     const elbow = b.rest.elbow + (b.rest.change + idle * b.rest.easy) * easy + b.travel.elbow * amount * (1 + sign * turn) * half
     const side = (free ? b.rest.side * (1 - amount) + b.rest.angle * easy : 0) + b.travel.side * amount + idle * sign * b.idle.glance
     const target = airborne && !carrying ? b.air : hold(carrying, i, swing, side, elbow, winding, throwing)
-    const aim = gesture(crew, i, duck(target, stoop, i), i ? Number(rightHandRaised) : reach, focus)
-    crew.fingers[i].curl(Math.max(i ? 0 : stoop, gripAt(carrying, i, focus.crank?.hand === i, reach)), blend)
+    const aim = reflect(crew, gesture(crew, i, duck(target, stoop, i), i ? Number(rightHandRaised) : reach, focus), i * thought)
+    crew.fingers[i].curl(Math.max(i ? thought * b.thinking.curl : stoop, gripAt(carrying, i, focus.crank?.hand === i, reach)), blend)
     const arm = crew.arms[i].rotation
     const hand = crew.hands[i].rotation
     const speed = focus.crank?.direct && focus.crank.hand === i ? 1 : blend
@@ -179,7 +216,8 @@ export function poseListener(crew: Crew, blend: number, company: number, speakin
   const seat = b.bench
   const pause = Math.sin(crew.beat.time * b.idle.beat + crew.beat.seed * b.idle.phase)
   const turn = company * (speaking ? 1 : half + half * pause)
-  const lean = seat.lean + seat.soft * Math.cos(crew.beat.seed + crew.beat.time * b.idle.beat)
+  const settleBack = speaking ? 0 : Math.max(0, pause) * seat.soft
+  const lean = seat.lean - settleBack + seat.soft * Math.cos(crew.beat.seed + crew.beat.time * b.idle.beat)
   const swing = seat.swing * Math.sin(crew.beat.time * seat.pace + crew.beat.seed) * (1 - pause) * half
   const { body, pelvis } = crew
   crew.beat.strain = 0
@@ -187,7 +225,7 @@ export function poseListener(crew: Crew, blend: number, company: number, speakin
   crew.beat.talking = speaking
   body.rotation.x += (lean - body.rotation.x) * blend
   body.rotation.y += (turn * seat.soft - body.rotation.y) * blend
-  body.rotation.z *= 1 - blend
+  body.rotation.z += (company * settleBack - body.rotation.z) * blend
   pelvis.position.scaleInPlace(1 - blend)
   crew.look(-lean + seat.soft * pause - (speaking ? seat.glance : 0), turn * seat.listen, -seat.soft * turn, blend)
   for (const [i, leg] of crew.legs.entries()) {
@@ -197,10 +235,13 @@ export function poseListener(crew: Crew, blend: number, company: number, speakin
     crew.knees[i](seat.bend + sign * swing, blend, seat.angle)
     const arm = crew.arms[i].rotation
     const hand = crew.hands[i].rotation
-    arm.z += (sign * seat.side - arm.z) * blend
-    arm.x += (seat.arm - lean - arm.x) * blend
+    const [x, y, z] = seat.rest
+    const rest = new Vector3(x * sign, y, z + swing * seat.soft * sign)
+    const lap = holdPoint(crew.arms[i], Vector3.TransformCoordinates(rest, pelvis.computeWorldMatrix(true)), sign)
+    arm.z += (sign * lap.side - arm.z) * blend
+    arm.x += (lap.arm - arm.x) * blend
     const gesture = speaking && !i ? seat.gesture * (1 + pause) : 0
-    hand.x += (-seat.elbow - gesture + sign * seat.soft * pause - hand.x) * blend
+    hand.x += (-lap.elbow - gesture - hand.x) * blend
     crew.fingers[i].curl(seat.curl, blend)
   }
   crew.fitSwimwear(crew.legs[0].rotation.x < -seat.lift)

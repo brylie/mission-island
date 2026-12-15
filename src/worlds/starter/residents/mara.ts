@@ -23,7 +23,7 @@ const commuteHours = 0.25
 export const mara: ResidentDefinition = {
   id: 'mara',
   identity: { name: 'Mara', role: 'Fisher' },
-  appearance: { look: { uniform: 'angler', skin: 'warm', hair: 'bun', hairColor: 'chestnut', mouth: 'wide', eyes: 'narrow' }, dye: '#b9664a' },
+  appearance: { look: { uniform: 'default', shirt: 'oilskin', hat: 'amber', trousers: 'slate', shoes: 'kelp-boots', skin: 'warm', hair: 'bun', hairColor: 'chestnut', mouth: 'wide', eyes: 'narrow' }, dye: '#b9664a' },
   schedule: {
     home: { ...porch, heading: Math.PI, name: 'teal-roofed house by the depot trail' },
     work: { ...dock, heading: -quarterTurnRadians, name: 'the small fishing dock' },

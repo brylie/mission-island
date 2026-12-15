@@ -27,6 +27,10 @@ export const skinTones = {
 export const everydayColors = {
   amber: uniforms.amber,
   blue: uniforms.blue,
+  oilskin: { color: '#eaa32e', trim: '#ffe995' },
+  apron: { color: '#7a4846', trim: '#ffdeb3' },
+  fieldcoat: { color: '#c6e2de', trim: '#367677' },
+  signal: { color: '#244d62', trim: '#ff9943' },
   coral: { color: '#d86565', trim: '#ffddbc' },
   lagoon: { color: '#327d78', trim: '#b5eacf' },
 } as const
@@ -44,17 +48,18 @@ export const hairColors = {
 
 export const appearanceParts = {
   ...fittings,
-  build: { label: 'Shoulders', choices: { lean: 'Slender', medium: 'Regular', broad: 'Broad' } },
+  stature: { label: 'Height', choices: { low: 'Short', medium: 'Regular', tall: 'Tall' } },
+  build: { label: 'Build', choices: { lean: 'Slender', medium: 'Regular', broad: 'Broad' } },
   face: { label: 'Face', choices: { oval: 'Oval', round: 'Round', long: 'Long' } },
   ears: { label: 'Ears', choices: { small: 'Small', regular: 'Regular', large: 'Prominent' } },
   iris: { label: 'Eye color', choices: { brown: 'Chestnut', sea: 'Sea blue', moss: 'Moss', dark: 'Espresso', amber: 'Amber' } },
   whiskers: { label: 'Facial hair', choices: { none: 'None', tache: 'Curled moustache', shadow: 'Stubble', beard: 'Skipper beard' } },
-  hair: { label: 'Hair', choices: { short: 'Swept curls', coils: 'Close coils', bun: 'Low bun', plaits: 'Twin braids', tail: 'Swing ponytail', puff: 'Cloud puffs', bare: 'Shaved' } },
+  hair: { label: 'Hair', choices: { short: 'Swept curls', coils: 'Close coils', bun: 'Low bun', plaits: 'Twin braids', tail: 'Swing ponytail', waves: 'Windblown bob', puff: 'Cloud puffs', bare: 'Shaved' } },
   hairColor: { label: 'Hair color', choices: { chestnut: 'Chestnut', black: 'Black', blond: 'Honey blond', copper: 'Copper', frost: 'Snow', silver: 'Salt and pepper', plum: 'Plum', sea: 'Sea glass' } },
   eyes: { label: 'Eyes', choices: { round: 'Round', narrow: 'Narrow' } },
   nose: { label: 'Nose', choices: { round: 'Round', small: 'Small', broad: 'Wide', high: 'Long' } },
   mouth: { label: 'Mouth', choices: { soft: 'Soft smile', wide: 'Wide smile', quiet: 'Quiet smile' } },
-  shirt: { label: 'Shirt or swimsuit', choices: { amber: 'Harbor amber', blue: 'Coastal blue', coral: 'Coral shirt', lagoon: 'Lagoon swimsuit', ...stockChoices(shopTops) } },
+  shirt: { label: 'Shirt or swimsuit', choices: { oilskin: 'Sunflower slicker', apron: 'Bakery apron', fieldcoat: 'Tide lab coat', signal: 'Rescue smock', amber: 'Harbor amber', blue: 'Coastal blue', coral: 'Coral shirt', lagoon: 'Lagoon swimsuit', ...stockChoices(shopTops) } },
   hat: { label: 'Hat', choices: { none: 'Bareheaded', amber: 'Amber cap', blue: 'Blue cap', ...stockChoices(shopHats) } },
   trousers: { label: 'Bottoms', choices: { 'slate': 'Slate blue trousers', 'sand': 'Sand trousers', 'slate-shorts': 'Slate shorts', 'sand-shorts': 'Sand shorts', ...stockChoices(shopBottoms) } },
   shoes: { label: 'Shoes', choices: { dark: 'Dark deck shoes', brown: 'Brown deck shoes', bare: 'Bare feet', ...stockChoices(shopShoes) } },

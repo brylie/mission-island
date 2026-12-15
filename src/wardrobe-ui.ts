@@ -10,11 +10,11 @@ import {
   wearsSwimsuit,
 } from './crew-appearance'
 import type { CrewAppearance, Uniform } from './crew-appearance'
-import { clothingCatalog, clothingIds, ownsClothing, shopItemFor, type ClothingId } from './clothing-catalog'
+import { palettes } from './wardrobe-palette'
+import { daySeconds } from './weather'
+import { clothingCatalog, onRail, fitting, clothingIds, ownsClothing, shopItemFor, type ClothingId } from './clothing-catalog'
 import type { ClothingPurchaseResult, Player, Snapshot } from './protocol'
-import anglerThumb from './assets/harbor-angler.webp'
-import coralThumb from './assets/coral-shirt.webp'
-import swimsuitThumb from './assets/lagoon-swimsuit.webp'
+import { thumbnail } from './counter-portraits'
 import { createWardrobePreview } from './wardrobe-preview'
 import { farmingQualified } from './farm-orders'
 import { pieceSlots } from './wardrobe-stock'
@@ -22,8 +22,8 @@ import { pieceSlots } from './wardrobe-stock'
 import { fittings, openFrames } from './frames'
 
 const looks: Record<string, CrewAppearance> = {
-  Sunbeam: { uniform: 'amber', skin: 'cocoa', face: 'round', hair: 'puff', hairColor: 'black', mouth: 'wide', hat: 'none', glasses: 'wing', enamel: 'rose', iris: 'amber', trousers: 'sand-shorts', shoes: 'brown' },
-  Poet: { uniform: 'blue', skin: 'ivory', build: 'lean', hair: 'plaits', hairColor: 'copper', iris: 'moss', ears: 'large', nose: 'small', glasses: 'round', enamel: 'jade', hat: 'none', trousers: 'sand' },
+  Sunbeam: { stature: 'low', uniform: 'amber', skin: 'cocoa', face: 'round', hair: 'puff', hairColor: 'black', mouth: 'wide', hat: 'none', glasses: 'wing', enamel: 'rose', iris: 'amber', trousers: 'sand-shorts', shoes: 'brown' },
+  Poet: { stature: 'tall', uniform: 'blue', skin: 'ivory', build: 'lean', hair: 'plaits', hairColor: 'copper', iris: 'moss', ears: 'large', nose: 'small', glasses: 'round', enamel: 'jade', hat: 'none', trousers: 'sand' },
   Skipper: { uniform: 'blue', skin: 'sienna', build: 'broad', face: 'long', nose: 'broad', whiskers: 'beard', hairColor: 'frost', hair: 'coils', hat: 'amber', glasses: 'mono', enamel: 'gold', trousers: 'slate' },
   Plum: { uniform: 'amber', skin: 'olive', face: 'oval', hair: 'tail', hairColor: 'plum', iris: 'sea', glasses: 'square', gauge: 'chunky', enamel: 'pearl', lens: 'smoke', hat: 'none', shirt: 'blue', trousers: 'slate-shorts' },
 }
@@ -150,6 +150,7 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
     control(dialog, group).append(row)
   }
   control(dialog, '#lens-parts').append(control(dialog, '#wear-design'))
+  const paintChoices = palettes(form)
   const pieceSelects = pieceSlots.map((slot) => ({ slot, field: control<HTMLSelectElement>(dialog, `[name=${slot}]`) }))
   const trousers = control<HTMLSelectElement>(dialog, '[name=trousers]')
 
@@ -178,6 +179,7 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
       : isEveryday(draft.uniform) ? '' : 'Your everyday clothes are saved for when you change back.'
     availability.textContent = reason ?? note
     applyButton.disabled = Boolean(reason)
+    paintChoices()
   }
 
   function refreshDraft() {
@@ -233,91 +235,125 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
   return { open, update }
 }
 
-const starterThumbnails = {
-  'angler': { src: anglerThumb, alt: 'Shirt, trousers, cap, and shoes displayed separately' },
-  'coral-shirt': { src: coralThumb, alt: 'Coral shirt with pale collar and cuffs' },
-  'lagoon-swimsuit': { src: swimsuitThumb, alt: 'Teal one-piece swimsuit with short legs' },
-}
-const collectionThumbnails = import.meta.glob<string>('./assets/clothing/*.webp', { eager: true, query: '?url', import: 'default' })
-
-function thumbnail(id: ClothingId) {
-  if (id === 'angler' || id === 'coral-shirt' || id === 'lagoon-swimsuit') return starterThumbnails[id]
-  return { src: collectionThumbnails[`./assets/clothing/${id}.webp`], alt: `${clothingCatalog[id].name} shown by itself` }
-}
-
 function coinAmount(coins: number) {
   return `${coins} ${coins === 1 ? 'coin' : 'coins'}`
 }
 
-export function createClothingCounter(dialog: HTMLDialogElement, buy: (id: ClothingId) => void) {
+export function createClothingCounter(dialog: HTMLDialogElement, buy: (id: ClothingId) => void, wear: (look: CrewAppearance) => void) {
   const owner = control(dialog, '#counter-owner')
   const balance = control(dialog, '#counter-balance')
   const note = control(dialog, '#counter-note')
   const stock = control(dialog, '#counter-stock')
   const category = control<HTMLSelectElement>(dialog, '#counter-category')
-  const pending = new Set<ClothingId>()
+  const confirm = control<HTMLButtonElement>(dialog, '#counter-pay')
+  const itemName = control(dialog, '#counter-selection')
+  let pending: ClothingId | undefined, selected: ClothingId | undefined
+  let preview: ReturnType<typeof createWardrobePreview> | undefined
+  let shopper: Player
+  let clock = 0, coins = 0, here = false
   const rows = clothingIds.map((id) => {
     const { name, price, slot } = clothingCatalog[id]
     const { src, alt } = thumbnail(id)
     const card = document.createElement('li')
-    card.className = 'counter-item'
+    const button = document.createElement('button')
+    button.className = 'counter-item'
+    button.type = 'button'
+    button.dataset.clothingItem = id
     const image = new Image(swatchPreviewSize, swatchPreviewSize)
     image.src = src
     image.alt = alt
-    const details = document.createElement('div')
-    const heading = document.createElement('h3')
-    heading.textContent = name
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.dataset.clothingItem = id
-    button.addEventListener('click', () => {
-      pending.add(id)
-      button.disabled = true
-      buy(id)
-    })
-    details.append(heading, button)
-    card.append(image, details)
+    const label = document.createElement('span')
+    button.onclick = () => {
+      selected = id
+      note.textContent = ''
+      preview?.show(fitting(shopper.appearance ?? defaultAppearance, id))
+      refresh()
+    }
+    button.append(image, label)
+    card.append(button)
     stock.append(card)
-    return { id, slot, card, button, name, price, label: `Buy for ${coinAmount(price)}` }
+    return { id, slot, card, button, name, label, price }
   })
-  category.addEventListener('change', () => {
-    for (const { slot, card } of rows) card.hidden = category.value !== 'all' && category.value !== slot
+  function refresh() {
+    balance.textContent = 'Crew bank · ' + coinAmount(coins)
+    for (const { id, button, card, slot, label, name, price } of rows) {
+      const owned = ownsClothing(shopper, id)
+      card.hidden = (!owned && !onRail(id, clock)) || (category.value !== 'all' && category.value !== slot)
+      button.setAttribute('aria-pressed', String(selected === id))
+      label.textContent = name + ' · ' + (owned ? 'Owned' : coinAmount(price))
+    }
+    confirm.hidden = !selected
+    if (!selected) {
+      itemName.textContent = 'Choose a piece to try it on.'
+      return
+    }
+    const owned = ownsClothing(shopper, selected)
+    const { name, price } = clothingCatalog[selected]
+    itemName.textContent = name + (owned ? '' : ' · for you')
+    confirm.textContent = owned ? 'Wear now' : !onRail(selected, clock) ? 'Returns another day' : 'Spend ' + coinAmount(price) + ' from crew bank'
+    confirm.disabled = !!pending || !here || (!owned && (coins < price || !onRail(selected, clock)))
+  }
+  confirm.onclick = () => {
+    if (!selected || pending || !here) return
+    if (ownsClothing(shopper, selected)) {
+      wear(fitting(shopper.appearance ?? defaultAppearance, selected))
+      dialog.close()
+    }
+    else {
+      pending = selected
+      confirm.disabled = true
+      buy(selected)
+    }
+  }
+  category.onchange = () => {
+    selected = undefined
+    preview?.show(shopper.appearance ?? defaultAppearance)
     stock.scrollTop = 0
-  })
-
+    refresh()
+  }
   function update(state: Snapshot, player: Player, atCounter: boolean) {
     if (!dialog.open) return
-    const text = `Crew bank · ${coinAmount(state.crewCoins)}`
-    if (balance.textContent !== text) balance.textContent = text
-    for (const { id, button, name, price, label } of rows) {
-      const owned = ownsClothing(player, id)
-      const text = owned ? 'Owned' : label
-      if (owned) pending.delete(id)
-      button.disabled = owned || pending.has(id) || !atCounter || state.crewCoins < price
-      if (button.textContent === text) continue
-      button.textContent = text
-      button.setAttribute('aria-label', owned ? `${name} owned` : `Buy ${name} for ${coinAmount(price)}`)
-    }
+    const changed = coins !== state.crewCoins || here !== atCounter || Math.floor(clock / daySeconds) !== Math.floor(state.islandTime / daySeconds) || shopper.ownedClothes?.length !== player.ownedClothes?.length || shopper.ownsAngler !== player.ownsAngler
+    shopper = player
+    coins = state.crewCoins
+    here = atCounter
+    clock = state.islandTime
+    if (changed)refresh()
   }
-
   function open(state: Snapshot, player: Player, atCounter: boolean) {
-    owner.textContent = `Purchases go to ${player.name || `Crew ${player.id + 1}`} (you)`
+    owner.textContent = 'For ' + (player.name || 'Crew ' + (player.id + 1)) + ' · Work clothes change daily and return.'
     note.textContent = ''
-    pending.clear()
+    shopper = player
+    selected = pending = undefined
+    category.value = 'all'
     dialog.showModal()
+    stock.scrollTop = 0
+    try {
+      preview = createWardrobePreview(control(dialog, 'canvas'), player.appearanceBase ?? player.id)
+      preview.show(player.appearance ?? defaultAppearance)
+    }
+    catch { note.textContent = '3D preview unavailable.' }
     update(state, player, atCounter)
+    refresh()
   }
-
-  control(dialog, '[data-close]').addEventListener('click', () => dialog.close())
-  return { open, update, result(id: ClothingId, result: ClothingPurchaseResult) {
-    if (result !== 'bought') pending.delete(id)
+  control(dialog, '[data-close]').onclick = () => dialog.close()
+  control(dialog, '[data-turn]').onclick = () => preview?.view(true)
+  control(dialog, '[data-front]').onclick = () => preview?.view(false)
+  dialog.onclose = () => {
+    preview?.dispose()
+    preview = undefined
+  }
+  return {open, update, result(id: ClothingId, result: ClothingPurchaseResult) {
+    if (pending === id)pending = undefined
     const { name, price } = clothingCatalog[id]
     const results: Record<ClothingPurchaseResult, string> = {
-      'bought': `${name} was added to your wardrobe.`,
-      'already-owned': `${name} is already in your wardrobe.`,
-      'insufficient-funds': `The crew bank needs ${coinAmount(price)} to buy ${name}.`,
+      'bought': name + ' is in your wardrobe.',
+      'already-owned': name + ' is already in your wardrobe.',
+      'insufficient-funds': 'The crew bank needs ' + coinAmount(price) + '.',
       'away': 'Step up to the clothing counter with your hands free.',
+      'rotated': 'The rail changed. This piece will return. No coins spent.',
     }
     note.textContent = results[result]
-  } }
+    refresh()
+  }}
 }
