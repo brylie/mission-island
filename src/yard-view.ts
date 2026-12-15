@@ -1,3 +1,6 @@
+import { flowerLayer } from './yard-lens'
+import { stitchFor } from './sitting'
+import { openingAt } from './sailbloom'
 import { PointLight } from '@babylonjs/core/Lights/pointLight'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -16,14 +19,15 @@ const reach = 95
 const { contact, light } = h
 const lampMaterial = Color3.FromHexString(light.warmth)
 type Shades = ReturnType<typeof contactMaterial>
-function make(m: MeshFactory, shade: Shades, d: Design) {
-  const prop = furnishing(m, d.id, d.paint)
+function make(m: MeshFactory, shade: Shades, d: Design, flowers: Garden['flowers'], mark: ReturnType<typeof stitchFor>) {
+  const prop = furnishing(m, d.id, d.paint, flowers, mark)
   const [width, , depth] = catalogue(d.id)!.size
   const soft = patches()
   const top = flatWeave(d.id) ? contact.lift * half : contact.lift
   soft.add(0, top, 0, width * half - contact.inset, depth * half - contact.inset, contact)
   soft.draw(m, shade, 'Shade under ' + d.id).parent = prop.root
-  return { ...prop, colour: d.colour }
+  if (d.id !== 'petals' && !flatWeave(d.id)) for (const mesh of prop.root.getChildMeshes()) mesh.layerMask &= ~flowerLayer
+  return { ...prop, colour: d.colour, page: flowers?.page, mark }
 }
 
 // Only build pieces actually in the yard. A dragged piece keeps its mesh
@@ -36,6 +40,7 @@ export function yardView(m: MeshFactory, shade: Shades) {
   lamp.range = light.span
   lamp.renderPriority = -1
   lamp.setEnabled(false)
+  let progress = 1
   let selection: Design | undefined
   let garden: Garden | undefined
   let set: Design[] = []
@@ -45,15 +50,20 @@ export function yardView(m: MeshFactory, shade: Shades) {
   }
   function display(d: Design, hour: number, time: number) {
     const old = stock.get(d.id)
-    if (old && old.colour !== d.colour) release(old)
-    const piece = old && old.colour === d.colour ? old : make(m, shade, d)
+    const flowers = d.id === 'petals' ? garden?.flowers : undefined
+    const mark = stitchFor(garden?.patch, d.id)
+    const reuse = old && old.colour === d.colour && old.page === flowers?.page
+      && mark?.bloom === old.mark?.bloom && mark?.side === old.mark?.side
+    if (old && !reuse) release(old)
+    const piece = reuse ? old : make(m, shade, d, flowers, mark)
     if (piece !== old) stock.set(d.id, piece)
     piece.root.setEnabled(true)
     piece.root.position.set(d.x, walkingHeight(d), d.z)
     piece.root.rotation.y = d.heading
-    piece.tick(time, nightLighting(hour))
+    piece.tick(time, nightLighting(hour), progress)
   }
-  function update(current: Garden | undefined, eye: Point, hour: number, time: number) {
+  function update(current: Garden | undefined, eye: Point, hour: number, time: number, now = 0) {
+    progress = openingAt(current?.flowers, now)
     if (current !== garden) {
       garden = current
       set = arrangements(current)

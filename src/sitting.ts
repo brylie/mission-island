@@ -28,11 +28,19 @@ const hall = pad.places.map(([x, , shift], id) => ({
 }))
 
 export type Cushion = typeof hall[number]
-function ahead(p: Cushion, along: number): Point {
+export function ahead(p: Cushion, along: number): Point {
   return { x: p.x + Math.sin(p.heading) * along, z: p.z + Math.cos(p.heading) * along }
 }
 
-function lawnSeats(garden?: Garden) {
+export function stitchFor(patch: Garden['patch'], id: string) {
+  if (!patch) return
+  const offset = patch.seat - hall.length
+  if (order[Math.floor(offset / pair)] !== id) return
+  const side = id === 'rail' ? (offset % pair ? 1 : -1) : 0
+  return { side, bloom: patch.bloom }
+}
+
+export function lawnSeats(garden?: Garden) {
   return placesOn(arrangements(garden))
 }
 
@@ -76,7 +84,9 @@ export function withinReach(state: Snapshot, player: Player) {
   const mill = distance(player, bench) < bench.w
   if (!mill && !atGarden(player)) return []
   const seats = mill ? hall : lawnSeats(state.greenLife?.garden)
+  const guest = mill ? undefined : state.greenLife?.garden?.visit?.seat
   return seats.filter((p) => {
+    if (p.id === guest) return false
     if (distance(p, player) > near || state.players.some((other) => other.sitting === p.id)) return false
     const x = player.x - p.x, z = player.z - p.z
     const along = x * Math.sin(p.heading) + z * Math.cos(p.heading)

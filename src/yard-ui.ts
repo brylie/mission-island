@@ -1,4 +1,5 @@
 import './yard.css'
+import { flowerDrawer } from './sailbloom-ui'
 import { yard, yardStock } from './assets/geometry/yard'
 import { greenInteractions } from './green-life'
 import { printStock, stockPicture } from './stock-pictures'
@@ -34,7 +35,7 @@ function shelfScroll(container: HTMLElement, more: HTMLElement) {
     else container.scrollBy(across ? size * scrollPage : 0, across ? 0 : size * scrollPage)
   }
   container.onscroll = page
-  new ResizeObserver(page).observe(container)
+  new ResizeObserver(() => requestAnimationFrame(page)).observe(container)
 }
 
 function shelf(container: HTMLElement, choose: (item: Furnishing) => void) {
@@ -81,6 +82,7 @@ export function gardenDrawer(dialog: HTMLDialogElement, view: () => Planner | un
   shelfScroll(get('stock'), get('more'))
   const showStock = shelf(get('stock'), (item) => model.pick(item))
   const model = planSession(surface, view, draw)
+  const flowers = flowerDrawer(dialog, send, (bar) => view()?.zoom(bar))
   const samples = yard.colours.map((dye, index) => {
     const button = document.createElement('button')
     button.title = dye.label
@@ -93,6 +95,8 @@ export function gardenDrawer(dialog: HTMLDialogElement, view: () => Planner | un
   border.style.setProperty('--cols', String(yard.columns))
   border.style.setProperty('--rows', String(yard.rows))
   function draw(state: Snapshot, selected: Design | undefined, version: number, status: string) {
+    flowers.update(state, !!selected)
+    surface.tabIndex = flowers.active() ? -1 : 0
     const item = selected && catalogue(selected.id)
     showStock(state, item)
     const balance = 'Crew · ' + coins(state.crewCoins)
@@ -131,11 +135,17 @@ export function gardenDrawer(dialog: HTMLDialogElement, view: () => Planner | un
   cancel.onclick = () => model.clear('')
   get('done').onclick = () => dialog.close()
   dialog.onclose = () => {
+    flowers.close()
     view()?.open()
     model.clear('')
     view()?.preview()
   }
   dialog.onkeydown = (event) => {
+    if (flowers.active() && event.code === 'Escape') {
+      flowers.close()
+      event.preventDefault()
+      return
+    }
     if (event.ctrlKey || event.metaKey || event.altKey || !model.selected()) return
     const move = moves[event.code]
     if (move) model.nudge(...move)
@@ -160,7 +170,8 @@ export function gardenDrawer(dialog: HTMLDialogElement, view: () => Planner | un
       model.update(state)
     },
     result(message: Extract<ServerMessage, { type: 'yard-result' }>) {
-      if (dialog.open) model.clear(message.text)
+      if (flowers.active() && !message.saved) flowers.rejected(message.text)
+      else if (dialog.open) model.clear(message.text)
     },
   }
 }

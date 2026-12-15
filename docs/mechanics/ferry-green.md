@@ -31,6 +31,16 @@ From the front steps, take the stones between the cottages towards the boat loft
 
 There is one of each shared piece. Rearranging, painting and storing are free. The labelled **Buy** buttons at Kit’s workshop are the only way to spend on this lawn. The personal garden room uses a separate set of finishes. Placing the little house or the bath makes a decoration. It does not summon a cat or a bird.
 
+## A visitor for the evening
+
+From the garden shelf, put out the **Barrel garden**. Finish placing it and choose **Grow flowers**. The two small flowers on either side are your choices. Pick the left or right picture, then one of the flowers below it. A friend can pick the other one. Try a Copper dusk fan with a Honey sun star. Which bits do you think the middle one will borrow?
+
+**Grow together** works for one person too. Watch for the curl in the middle or go and do something else. It takes about half a minute. Both choices stay still until then. You keep every different design you find. Either of you can come back later and use the same pictures, even if your friend has gone home. To swap the middle flower for an old favourite, choose **On show** and then its picture. Come back after sundown and see which ones are wide awake.
+
+These Sailflowers are made up. In Juniper’s game the new one borrows a colour from one side, a petal shape from the other and its favourite light from either. Two copper flowers always give copper. A sun and a dusk flower can give either. Put the barrel away and the little book goes with it. You can try another idea without spending coins or losing a design.
+
+**A small invitation.** Leave a seat near the flowers and enough room for somebody to walk up to it. Try the loft bunks to pass the afternoon together. On a dry evening Wren sometimes comes through the back of the lilac cottage after work. You can sit beside her. She remembers the first open flower in the middle while she’s sitting there. On the way home she can tell you what she made. Look carefully at the seat when she’s gone, or ask her about it next time you’re in town. There’s no need to wait for her.
+
 ## Three traces of an earlier crew
 
 1. Read the bell on the common. Its emblem also appears on a scratched stone beyond the road. Look for an opening in the wood. Reading the stone first works too. One player's discovery is enough.

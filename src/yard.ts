@@ -1,3 +1,5 @@
+import type { Tea } from './garden-guest.ts'
+import { sails, validBook, type PetalBook } from './sailbloom.ts'
 import { yard as y, yardStock } from './assets/geometry/yard.ts'
 import type { GreenLife } from './green-life.ts'
 import type { Point } from './world.ts'
@@ -11,7 +13,12 @@ export type PieceKey = Furnishing['id']
 export interface Arrangement { col: number, row: number, turn: number, colour: number }
 export interface Decision { id: PieceKey, version: number, at: Arrangement | null }
 export interface Belonging extends Decision { by: number, packed?: Arrangement }
-export interface Garden { pieces: Belonging[] }
+export interface Garden {
+  pieces: Belonging[]
+  flowers?: PetalBook
+  visit?: Tea
+  patch?: { bloom: number, colour: number, seat: number, when: number }
+}
 export const catalogue = (id: unknown) => yardStock.find((s) => s.id === id)
 export const flatWeave = (id: PieceKey) => id === 'runner' || id === 'looms'
 export const sits = (id: PieceKey) => id === 'rail' || id === 'blue' || id === 'gold'
@@ -95,9 +102,22 @@ export function readDecision(raw: unknown): Decision | undefined {
   return { id: item.id, version, at: { col, row, turn, colour } }
 }
 
-export function validGarden(raw: unknown) {
+const spots = y.seats
+const routes = 3
+
+function stitched(raw: Record<string, unknown>, now: number) {
+  const { visit, patch } = raw
+  const chair = (v: Record<string, unknown>) => spots.some((id) => v.seat === id) && index(v.colour, y.colours.length)
+  const past = (n: unknown) => typeof n === 'number' && n >= 0 && n <= now
+  if (patch !== undefined && (!record(patch) || !chair(patch) || !past(patch.when) || !index(patch.bloom, sails.length))) return false
+  if (visit === undefined) return true
+  return raw.flowers !== undefined && record(visit) && chair(visit) && past(visit.start) && index(visit.way, routes)
+    && (visit.bloom === undefined || index(visit.bloom, sails.length))
+}
+
+export function validGarden(raw: unknown, now = Number.MAX_SAFE_INTEGER) {
   if (raw === undefined) return true
-  if (!record(raw) || !Array.isArray(raw.pieces) || raw.pieces.length > yardStock.length) return false
+  if (!record(raw) || !stitched(raw, now) || !validBook(raw.flowers, now) || !Array.isArray(raw.pieces) || raw.pieces.length > yardStock.length) return false
   const seen = new Set<string>()
   const placed: Design[] = []
   for (const piece of raw.pieces as unknown[]) {

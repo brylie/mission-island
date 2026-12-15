@@ -1,3 +1,6 @@
+import { poseListener } from './assets/crew-poses'
+import { balance } from './assets/geometry/crew-balance'
+import { crewHipHeight } from './assets/geometry/crew-clothing'
 import { jayTag } from './post-perches'
 import { createCrew, poseCrew } from './assets/crew'
 import type { MeshFactory } from './island-meshes'
@@ -15,7 +18,14 @@ import { daySeconds, hoursPerDay } from './weather'
 
 const radiusToDiameter = 2
 const attention = 2.65
+const mayWatch = (p: Snapshot['players'][number]) => p.connected && !p.seat && !p.sleeping
 const guest = (state: Pick<Snapshot, 'forest'>) => state.forest?.animals.find((a) => a.id === jayTag && (a.activity === 'reading' || a.activity === 'browsing'))
+
+function beside(seat: { x: number, z: number, heading: number }, player: Snapshot['players'][number] | undefined, speaking: boolean) {
+  if (!speaking || !player) return 1
+  const side = (player.x - seat.x) * Math.cos(seat.heading) - (player.z - seat.z) * Math.sin(seat.heading)
+  return Math.max(-1, Math.min(1, side))
+}
 
 // One crew rig per resident, dressed from the appearance trait and moved by the shared schedule.
 // Rig ids follow the crew's, so each resident keeps a stable base palette.
@@ -34,17 +44,26 @@ export function createResidentFigures(meshes: MeshFactory, registry: readonly Re
   })
   return {
     labels: figures.map(({ resident, rig }) => ({ root: rig.root, id: resident.id, title: `${resident.identity.name} · ${resident.identity.role}` })),
-    update(state: Pick<Snapshot, 'islandTime' | 'gateRepair' | 'residents' | 'players' | 'forest'>, factor: number, delta: number, time: number, visitor?: typeof figures[number]['rig']['root'], viewer?: number) {
+    update(state: Pick<Snapshot, 'islandTime' | 'gateRepair' | 'residents' | 'players' | 'forest' | 'greenLife' | 'dayMinutes'>, factor: number, delta: number, time: number, visitor?: typeof figures[number]['rig']['root'], viewer?: number) {
       for (const figure of figures) {
         const active = activeFavor(figure.resident, state)?.id
         for (const { favor, marker } of figure.bays) marker.setEnabled(active === favor)
         const spot = residentAt(figure.resident.schedule, state)
         const { root } = figure.rig
+        if ('seat' in spot) {
+          const seat = spot.seat
+          moveTo(root, seat, seat.top + balance.bench.hip - crewHipHeight, factor)
+          root.setEnabled(true)
+          const speaker = state.players.find((p) => p.id === viewer)
+          poseListener(figure.rig, factor, beside(seat, speaker, visitor === root), visitor === root)
+          figure.rig.blink(time)
+          continue
+        }
         const talking = visitor === root
         let near = attention, heading = spot.heading
         if (!spot.walking && !spot.indoors) {
           for (const player of state.players) {
-            if (!player.connected || player.seat || player.sleeping) continue
+            if (!mayWatch(player)) continue
             const gap = Math.hypot(player.x - spot.x, player.z - spot.z)
             if (gap < attention && talking && viewer === player.id) {
               heading = Math.atan2(player.x - spot.x, player.z - spot.z)

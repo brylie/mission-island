@@ -10,6 +10,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import { appearancePartKeys, defaultAppearance, everydayColors, hairColors, isEveryday, shirtColor, skinTones, uniformPalette, uniforms, wearsSwimsuit } from '../crew-appearance'
 import type { CrewAppearance } from '../crew-appearance'
+import { portraitPaint } from './portrait-paint'
 import { expression } from './crew-expression'
 
 export { createFarmTools, createSkiffGear, paddleBladeOffset, skiffCrewSeats, wateringRoseOffset } from './crew-equipment'
@@ -140,10 +141,10 @@ export function createCrew(meshes: MeshFactory, id: number) {
     const shirt = shirtColor(appearance, base)
     const cloth = paint(dye ?? shirt.color), trim = paint(dyeTrim ?? shirt.trim)
     const tone = skinTones[appearance.skin === 'default' ? (base === 0 ? 'light' : 'medium') : appearance.skin].color
-    const skin = paint(tone)
+    const skin = portraitPaint(meshes, tone)
     const complexion = Color3.FromHexString(tone)
-    const warm = paint(new Color3(complexion.r, complexion.g * noseGreenScale, complexion.b * noseBlueScale).toHexString())
-    const lips = paint(new Color3(complexion.r * lipRedScale, complexion.g * lipGreenScale, complexion.b * lipBlueScale).toHexString())
+    const warm = portraitPaint(meshes, new Color3(complexion.r, complexion.g * noseGreenScale, complexion.b * noseBlueScale).toHexString())
+    const lips = portraitPaint(meshes, new Color3(complexion.r * lipRedScale, complexion.g * lipGreenScale, complexion.b * lipBlueScale).toHexString())
     head.smile.material = lips
     head.grin.material = lips
     for (const mesh of kit.skin) mesh.material = skin

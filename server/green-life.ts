@@ -74,7 +74,7 @@ function validGuests(value: unknown, now: number) {
 }
 
 function validOutdoors(life: Record<string, unknown>, now: number) {
-  return validGarden(life.garden) && validGuests(life.guests, now) && validRill(life.rill, now) && validPasture(life.pasture, now)
+  return validGarden(life.garden, now) && validGuests(life.guests, now) && validRill(life.rill, now) && validPasture(life.pasture, now)
 }
 
 export function validGreenLife(life: unknown, now: number) {

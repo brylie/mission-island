@@ -18,6 +18,8 @@ What happens if I step into the shoal? Can you see where the fish went? A short 
 
 **Family checks.** Start without a guide. Find something to try together near home. Trade who leads part way through, spend an evening away and return the next day. Name one person or place you want to revisit. Try another outing with no mission at all. The [family route](../playtests/juniper-family.md) includes more specific checks. Neither collecting every species nor winning a game on the Green is a condition for going further. Juniper must stand on its own.
 
+**A corner of your own.** Set up a [shared garden](../mechanics/ferry-green.md#a-place-for-two) before leaving on the first morning. Choose opposite flowers to make a third. Can you arrange a seat where a neighbour might pause to admire it? Let the child redesign the space while their partner is away and watch what changes by evening.
+
 **Finding home.** Try [the walk by the windows](../walking-home.md). Pick out the sunrise and the stars on the two doors, then find the same places in the rain. Who can lead you back by the little signs of life on this street?
 
 **A neighbour at the counter.** [At the returns desk](../returns-desk.md), the crew can notice a visit together, or a resident can see something while they're both away. A blue ribbon stays loose. Leave the counter free for a moment when passing through Seabrook.

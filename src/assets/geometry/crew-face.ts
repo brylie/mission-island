@@ -22,6 +22,8 @@ const noseSections: [z: number, centerY: number, halfWidth: number, halfHeight: 
 
 export const crewFace = {
   base: skinBase,
+  // Warm bounce light, strongest when a face turns away from low sun.
+  bounce: { dusk: 0.33, studio: 0.64, candle: 0.12, sky: 0.36, value: 0.26, warm: [1, 0.94, 0.91] },
   skull: { softness: 0.9, sides: 52 },
   complexion: {
     cheek: {

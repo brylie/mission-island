@@ -1,3 +1,5 @@
+import { visitingSeat } from './garden-guest.ts'
+import { gardenTalk } from './garden-talk'
 import { visitorLine } from './post-perches'
 import { marketExchange } from './road-music'
 import { letterExchange, type Exchange } from './letter-exchange'
@@ -17,6 +19,23 @@ const nameLengthSeed = 131
 
 type Choice = Extract<ResidentAction, 'accept-favor' | 'report-sound' | 'report-fault'>
 
+function exchangeFor(id: string, state: Snapshot) {
+  if (id === 'wren') return gardenTalk(state)
+  return id === 'ines' ? marketExchange(state) : letterExchange(id, state)
+}
+
+function topicFor(id: string) {
+  if (id === 'wren') return 'Ask about the garden'
+  return id === 'ines' ? 'Ask about Nell' : 'Ask about Penny'
+}
+
+function gardenIntro(state: Snapshot, last?: number) {
+  const garden = state.greenLife?.garden
+  const here = garden?.visit?.bloom !== undefined && !!visitingSeat(state)
+  const first = here || (garden?.patch?.when !== last && !state.gateRepair.swelling)
+  return { first, next: !here && first ? garden?.patch?.when : last }
+}
+
 // The conversation half of the crew guide dialog. Each talk adds one remark chosen for the moment; the
 // count and the last remark are this client's own, so talking again gives a different line when one fits.
 export function createResidentConversation(dialog: HTMLDialogElement, act: (choice: InteractionChoice) => void) {
@@ -31,6 +50,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     'report-sound': dialog.querySelector('#resident-report-sound')!,
     'report-fault': dialog.querySelector('#resident-report-fault')!,
   }
+  let sewn: number | undefined
   let recalled: number | undefined
   const talks = new Map<string, { count: number, last?: string }>()
   const choices = new Map<Choice, InteractionChoice>()
@@ -54,17 +74,17 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
 
   function letterTurn(id: string, state: Snapshot) {
     const market = id === 'ines'
-    const next = market ? marketExchange(state) : letterExchange(id, state)
+    const next = exchangeFor(id, state)
     if (chain[0]?.line !== next[0]?.line) page = 0
     chain = next
     topics.hidden = !chain.length
     const turn = visiting && chain[page]
     const question = turn && turn.question
     more.hidden = !question
-    help.hidden = !turn || Boolean(question) || (market ? state.greenLife?.song?.home !== undefined : Boolean(state.greenLife?.penny?.first))
+    help.hidden = id === 'wren' || !turn || Boolean(question) || (market ? state.greenLife?.song?.home !== undefined : Boolean(state.greenLife?.penny?.first))
     help.dataset.story = market ? 'music' : 'penny'
     if (question && more.textContent !== question) more.textContent = question
-    const caption = turn ? 'Something else…' : market ? 'Ask about Nell' : 'Ask about Penny'
+    const caption = turn ? 'Something else…' : topicFor(id)
     if (change.textContent !== caption) change.textContent = caption
     advice.hidden = Boolean(turn)
     remark.hidden = Boolean(turn) || !aside
@@ -132,6 +152,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     show(state: Snapshot, player: Player, id: string) {
       clues.open = false
       visiting = id === 'ines' ? !talks.has(id) || state.greenLife?.song?.free !== undefined : !state.greenLife?.post?.stamped
+      if (id === 'wren') ({ first: visiting, next: sewn } = gardenIntro(state, sewn))
       page = 0
       chain = []
       speaker = starterResidents.findIndex((resident) => resident.id === id)

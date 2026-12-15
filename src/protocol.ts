@@ -222,6 +222,7 @@ export type WildfireNotice =
 export type ClothingPurchaseResult = 'bought' | 'already-owned' | 'insufficient-funds' | 'away'
 
 export type ClientMessage =
+  | { type: 'sailbloom', move: import('./sailbloom').PetalMove }
   | { type: 'arrange', decision: import('./yard').Decision }
   | { type: 'join', token: string }
   | { type: 'input', input: Input }

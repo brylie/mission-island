@@ -117,7 +117,6 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const lighting = createIslandLighting(scene)
   const atmosphere = createAtmosphere(scene, lighting.sky, lighting.sunlight, lighting.shadows)
   const meshes = createMeshFactory(scene, lighting.shadows)
-  const lens = yardLens(scene, canvas)
   const { yard, contact, juniper, forest, updateEnvironment, homeChests, showFarm, showHouseholds, boat, buoys, ferns, plants, garden, residents, ferry } = createIslandWorld(meshes, { liveParticles: true })
   const audio = createIslandAudio(window, plants)
   const showMaterialsWork = createMaterialsWorkView(meshes)
@@ -136,6 +135,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const learnerFleet = createLearnerFleetView(meshes)
 
   const crew = crewFigures(meshes)
+  const lens = yardLens(scene, canvas, [...crew, ...residents.labels])
   const truckStep = { x: 0, z: 0 }
   const shadeFeet = groundWalkers(meshes, contact, [...crew, ...residents.labels])
   const aviation = createRidgeAviationView(meshes, crew)

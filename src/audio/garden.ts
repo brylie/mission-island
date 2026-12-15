@@ -1,5 +1,6 @@
 import { shelfSounds as s } from '../assets/audio/garden.ts'
 import type { Snapshot } from '../protocol.ts'
+import { visitingSeat } from '../garden-guest.ts'
 import { cushionFor } from '../sitting.ts'
 import { distance } from '../world.ts'
 import { motionTime } from '../weather.ts'
@@ -22,6 +23,11 @@ function tap(engine: AudioEngine, listener: Point3, position: Point3, kind: Yard
   engine.play({ key, job: { family: 'fitting', traits: { kind }, seed }, gain, rate: recipeRate }, { position })
 }
 
+function hearGuest(engine: AudioEngine, listener: Point3, state: Snapshot, last: Snapshot) {
+  const guest = visitingSeat(state)
+  if (guest && !visitingSeat(last)) tap(engine, listener, { ...guest, y: guest.top }, 'settle', guest.id)
+}
+
 // Listen only to committed edits, never to the ghost under a pointer.
 // Suppress reconstruction after a clock jump, joining or starting audio.
 export function gardenSounds(engine: AudioEngine) {
@@ -32,6 +38,7 @@ export function gardenSounds(engine: AudioEngine) {
     if (!last || !state.players) return
     const elapsed = motionTime(state) - motionTime(last)
     if (elapsed < 0 || elapsed > s.hush) return
+    hearGuest(engine, listener, state, last)
     for (const p of state.players) {
       if (p.sitting === undefined || last.players?.some((q) => p.id === q.id && p.sitting === q.sitting)) continue
       const spot = cushionFor(state, p.sitting)

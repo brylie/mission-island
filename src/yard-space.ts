@@ -1,3 +1,5 @@
+import { alongPath, teaRoute } from './garden-guest.ts'
+import { teaDrive } from './worlds/starter/residents/wren-route.ts'
 import { yard } from './assets/geometry/yard.ts'
 import { homeware } from './assets/geometry/yard-ware.ts'
 import { offset } from './world.ts'
@@ -57,6 +59,8 @@ export function yardSolids(state: Pick<Snapshot, 'greenLife'>) {
 }
 
 function reason(state: Snapshot, d: Design) {
+  const guest = teaRoute(state, teaDrive)
+  if (guest && (coversSeat(d, guest.place) || alongPath(guest.path, d))) return 'Leave Wren a way home'
   for (const player of state.players) {
     const resting = cushionFor(state, player.sitting)
     if (resting && coversSeat(d, resting)) return 'Someone is sitting here'

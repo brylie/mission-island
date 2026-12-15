@@ -1,3 +1,4 @@
+import { readPetals } from '../src/sailbloom.ts'
 import { readDecision } from '../src/yard.ts'
 import { cleanCrewName, readAppearance } from '../src/crew-appearance.ts'
 import { isClothingId } from '../src/clothing-catalog.ts'
@@ -57,6 +58,11 @@ function readPress(raw: unknown): CrewCommand | undefined {
   if (choice) return { type: 'interact', choice }
 }
 
+function planting(raw: unknown): CrewCommand | undefined {
+  const move = readPetals(raw)
+  if (move) return { type: 'sailbloom', move }
+}
+
 function readLayout(raw: unknown): CrewCommand | undefined {
   const decision = readDecision(raw)
   if (decision) return { type: 'arrange', decision }
@@ -72,6 +78,9 @@ export function readCrewCommand(message: Record<string, unknown>): CrewCommand |
         return { type: 'primary', phase, aim: readHeading(message.aim) }
       }
       return
+    }
+    case 'sailbloom': {
+      return planting(message.move)
     }
     case 'arrange':
       return readLayout(message.decision)

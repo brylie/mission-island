@@ -132,7 +132,13 @@ export function defaultInteraction(state: Snapshot, player: Player) {
   let nearest = first
   let reach = distance(player, first.at)
   for (const option of options) {
-    if (!option.at || !['talk', 'hand-over', 'start-round', 'carry-letter'].includes(option.action)) continue
+    if (!option.at || ![
+      'talk',
+      'hand-over',
+      'start-round',
+      'carry-letter',
+      'sit-down',
+    ].includes(option.action)) continue
     // A letter pocket is on the wall behind the librarian. Compare their
     // positions along the pavement so a pair standing at the pocket can
     // both use it. Actual targeting and reach stay on the brass plate.

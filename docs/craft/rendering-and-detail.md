@@ -129,3 +129,17 @@ The Tide rug and the wider Sunrise rug use the same five-diamond loom. Allow for
 Watch the sail spinner as a blade points down. Check each blade root against the brass hub through a full turn. The enlarged hub reaches over the roots so there is no little gap of daylight when you look along the axle.
 
 Jump onto the middle of the garden bench and turn sideways. The walk surface there should be the cushion, 0.534 m up, even though the narrow rail behind it rises to 0.86 m. A single box raised a walker to the top of the rail anywhere on the seat. The same two supports now catch loose crates.
+
+### A flower in three pictures
+
+Put your friend between the lens and the [barrel garden](../mechanics/ferry-green.md#a-visitor-for-the-evening). We did this while waiting to see what would open in the middle. One player could see the new flower from the lane. The other saw the back of a blue shirt.
+
+Keep people visible while rearranging the garden. You need to know where the other person is standing. Only the close-up uses a [separate camera layer](../../src/yard-lens.ts) that skips bodies, name tags and tall furniture. Turn the lens and its offset by the barrel’s heading so that the left flower stays on the left. Otherwise a quarter turn hides one side behind the other, and a half turn swaps the two flowers. The garden, light, shadows and the other player’s view continue uninterrupted. Frame the whole arrangement using the smaller dimension left after laying out the controls. Try a tall, narrow phone as well as a landscape window.
+
+The [petal profiles](../../src/assets/geometry/sailbloom.ts) are shared by the island and the [garden study](../../workbench.html#cottage-garden). The side stems repeat the crew’s two choices at a smaller scale. A pair of rings rotated half a petal apart lets a broad fan read differently from a five-point star. Match the silhouette, colour and centre on the buttons and on Wren’s cushion. Compare a sun flower and a dusk flower at the same hour. Their open faces should point towards the player, with the evening colour strongest after the light fades.
+
+### Faces in the evening
+
+At the end of a bright afternoon, put a visitor on a bench with the sun behind one cheek. Look for an eyebrow, a glint of sky and the shape of the far cheek. A hand that looks relaxed from the front can sink into a trouser knee in profile. Try both sides of the bench and keep looking as the visitor speaks.
+
+[Portrait paint](../../src/assets/portrait-paint.ts) borrows the intensity of the scene’s sky fill. A small warm contribution to the material colour comes up at low sun and falls away as the sky darkens. It’s a painted approximation of bounce light. It illuminates no neighbouring surfaces and needs no extra shadow map. Keep these shared colours apart from building paint, even if a timber and a face happen to use the same swatch. Try the same outfit in the [Workbench](../../workbench.html#crew) at dusk and in daylight, then check it again on a live crew. The portrait studio sets its own fill to keep the range from a dark hairline to a pale cheek legible in that smaller scene.

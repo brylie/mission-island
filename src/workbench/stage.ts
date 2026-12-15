@@ -82,7 +82,9 @@ function floorDrop(entry: Entry, shadows: ReturnType<typeof createIslandLighting
 function applyStageLighting(sceneLighting: ReturnType<typeof createIslandLighting>, preset: LightingPreset, crew: boolean) {
   const { ambient, sun, color, direction } = lightingPresets[preset]
   const { sky, sunlight, shadows } = sceneLighting
-  sky.intensity = crew && preset === 'daylight' ? studioCrewLighting.ambientDaylight : ambient
+  sky.intensity = ambient
+  if (crew && preset === 'daylight') sky.intensity = studioCrewLighting.ambientDaylight
+  if (crew && preset === 'dusk') sky.intensity = studioCrewLighting.ambientDusk
   sunlight.intensity = sun
   sunlight.diffuse = Color3.FromHexString(color)
   const key = crew ? new Vector3(direction.x, direction.y, studioCrewLighting.keyDirectionZ) : direction

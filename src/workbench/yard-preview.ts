@@ -1,3 +1,4 @@
+import { newBook, sails } from '../sailbloom'
 import { table } from '../assets/recipes/yard-preview'
 import { yard } from '../assets/geometry/yard'
 import { arrangements, catalogue, fits, layout, snap, type Garden } from '../yard'
@@ -13,5 +14,7 @@ export function previewYard(values: Values) {
   const open = fits(focus, arrangements({ pieces }))
   const label = open ? item.name + ' · ' + focus.paint.label : 'This spot is full · showing the piece alone'
   const garden: Garden = { pieces: [...(open ? pieces : []), { id: item.id, by: 0, version: 1, at }] }
+  const chosen = sails[Number(values.sail)]
+  if (chosen) garden.flowers = { ...newBook(), show: chosen.id, page: chosen.id }
   return { garden, label }
 }

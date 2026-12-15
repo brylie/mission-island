@@ -7,16 +7,31 @@ import { assembly } from './garden-room'
 import { homeware as h } from './geometry/yard-ware'
 import { paintedStock } from './painted-stock'
 import { carvePenny } from './penny-post'
-import { windowFlowers } from './seabrook-gardens'
+import { paper } from './geometry/sailbloom'
+import { newBook, sails } from '../sailbloom'
+import { sailFlowers } from './sailbloom'
 
 const half = 0.5
 const signs = [-1, 1]
 const ahead = quarterTurnRadians
 const full = Math.PI + Math.PI
 const { lathe: l, cabinet: c, seat: b } = h
-type Frame = { m: MeshFactory, root: TransformNode, dye: Design['paint'], width: number, depth: number }
+type Frame = { mark?: { side: number, bloom: number }, m: MeshFactory, root: TransformNode, dye: Design['paint'], width: number, depth: number }
 
-function seat({ m, root, dye, width }: Frame) {
+function stitch(m: MeshFactory, root: TransformNode, x: number, id: number) {
+  const { length, width, radial, y, thread, dot, welt, rise } = paper.embroidery
+  const { cut, tint, light } = sails[id]
+  const n = paper.shells[cut]
+  for (let i = 0; i < n; i++) {
+    const turn = full * i / n
+    const px = x + Math.sin(turn) * radial, pz = b.lip + Math.cos(turn) * radial
+    m.sphere(px, b.cap + y, pz, width + welt, thread, length + welt, h.cream, root).rotation.y = turn
+    m.sphere(px, b.cap + y + rise, pz, width, thread, length, paper.paints[tint][0], root).rotation.y = turn
+  }
+  m.sphere(x, b.cap + y + thread, b.lip, dot, thread, dot, paper.eye[light], root)
+}
+
+function seat({ m, root, dye, width, mark }: Frame) {
   const lip = width * half - b.ends
   const side = b.d * half
   for (const sign of signs) {
@@ -42,7 +57,8 @@ function seat({ m, root, dye, width }: Frame) {
   for (const x of width > 1 ? [-b.pair, b.pair] : [0]) {
     const pad = coastalProfile(m, root, 'Sailcloth pad', dye.pale, b.pillow, b.facets, b.rounding)
     pad.position.set(x, b.cap, b.lip)
-    m.sphere(x, b.cap + b.rail * half, b.lip, b.button, b.bevel, b.button, dye.edge, root)
+    if (mark && Math.sign(x) === mark.side) stitch(m, root, x, mark.bloom)
+    else m.sphere(x, b.cap + b.rail * half, b.lip, b.button, b.bevel, b.button, dye.edge, root)
   }
 }
 
@@ -61,10 +77,11 @@ function weave({ m, root, dye, width, depth }: Frame, diamond: boolean) {
   }
   const edge = w * half - a.selvedge - a.yarn - a.motif * Math.SQRT1_2
   const gap = Math.min(a.gap, edge / Math.floor(a.loops * half))
+  const motif = Math.min(a.motif, gap * Math.SQRT1_2 - a.yarn)
   for (let i = 0; i < a.loops; i++) {
     const x = (i - Math.floor(a.loops * half)) * gap
     const z = diamond ? 0 : Math.cos(i * ahead) * a.gap * half
-    m.box(x, height + a.thread, z, a.motif, a.thread, a.motif, i % signs.length ? dye.edge : h.cream, root).rotation.y = ahead * half
+    m.box(x, height + a.thread, z, motif, a.thread, motif, i % signs.length ? dye.edge : h.cream, root).rotation.y = ahead * half
     m.box(x, height + a.thread / half, z, a.selvedge, a.thread, a.selvedge, h.brass, root).rotation.y = ahead * half
   }
 }
@@ -104,12 +121,41 @@ function round(frame: Frame, hot: boolean) {
   }
 }
 
+function staves(m: MeshFactory, root: TransformNode) {
+  const { seam, edge, ring, copper, n } = l.peat
+  for (let i = 0; i < l.sides; i++) {
+    const turn = full * i / l.sides
+    const sx = Math.sin(turn), sz = Math.cos(turn)
+    for (let j = 1; j < l.barrel.length; j++) {
+      const [y, d] = l.barrel[j], [last, before] = l.barrel[j - 1]
+      const r = (d + before) * half * half
+      const piece = m.box(sx * r, (y + last) * half, sz * r, seam, Math.hypot(y - last, (d - before) * half), seam, edge, root)
+      piece.rotation.y = turn
+      piece.rotation.x = Math.atan2((d - before) * half, y - last)
+    }
+    const { centre, level, lip } = l.peat
+    const cap = m.box(sx * centre, level, sz * centre, ...lip, i % n ? h.trim : h.birch, root)
+    cap.rotation.y = turn
+    if (i % n === 0) continue
+    const radius = ring + seam
+    m.sphere(sx * radius, l.belts.at(-1)![0], sz * radius, copper, copper, copper, h.brass, root)
+  }
+}
+
 function barrel(frame: Frame) {
   const { m, root, dye } = frame
   lathe(frame, l.barrel, h.trim)
+  staves(m, root)
   for (const [y, d] of l.belts) m.cylinder(0, y, 0, d, d, l.bond, l.sides, dye.paint, root)
   m.cylinder(0, l.soil, 0, l.barrel[1][1], l.barrel[1][1], l.bar, l.sides, h.peat, root)
-  for (const [x, z, w] of l.clumps) windowFlowers(m, root, x, l.soil, z, w, 'gardener')
+  const { flecks, radius, twist, tilt, lift, crumbs, earth } = l.peat
+  for (let i = 0; i < flecks; i++) {
+    const r = Math.sqrt(i / flecks) * radius
+    const x = r * Math.cos(i * twist), z = r * Math.sin(i * twist)
+    const [w, depth, width] = crumbs[i % crumbs.length]
+    const pebble = m.sphere(x, l.soil + lift, z, w, depth, width, earth[i % earth.length], root)
+    pebble.rotation.y = i * tilt
+  }
 }
 
 function library({ m, root, width, depth, dye }: Frame, tall: boolean) {
@@ -184,10 +230,10 @@ function frameBody(frame: Frame, id: Design['id']) {
   }
 }
 
-export function furnishing(m: MeshFactory, id: Design['id'], dye: Design['paint']) {
+export function furnishing(m: MeshFactory, id: Design['id'], dye: Design['paint'], flowers = newBook(), mark?: Frame['mark']) {
   const item = catalogue(id)!
   const root = assembly(m, item.name, (part) => {
-    frameBody({ m, root: part, dye, width: item.size[0], depth: item.size[2] }, id)
+    frameBody({ m, root: part, dye, mark, width: item.size[0], depth: item.size[2] }, id)
     paintedStock(part, m.paint('#fffffd'))
   })
   if (id === 'model') {
@@ -196,6 +242,7 @@ export function furnishing(m: MeshFactory, id: Design['id'], dye: Design['paint'
     boat.scaling.setAll(h.cradle.scale)
     boat.position.y = h.cradle.keel
   }
+  const plant = id === 'petals' ? sailFlowers(m, root, flowers.left, flowers.right, flowers.bud?.id ?? flowers.show) : undefined
   const glass = id === 'glow' ? m.cylinder(0, l.bulb, 0, ...l.glass, l.sides, h.cream, root, false) : undefined
   const a = h.wheel
   const wheel = id === 'wind'
@@ -214,7 +261,8 @@ export function furnishing(m: MeshFactory, id: Design['id'], dye: Design['paint'
     wheel.parent = root
     wheel.position.set(0, a.y, a.front)
   }
-  function tick(time: number, light: number) {
+  function tick(time: number, light: number, growth = 1) {
+    plant?.(time, light, growth)
     if (wheel) wheel.rotation.z = a.speed * time + a.pause * Math.sin(time)
     if (glass) glass.material = light > h.light.on ? m.paint(h.light.clear, true) : m.paint(h.cream)
   }

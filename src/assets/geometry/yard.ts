@@ -7,6 +7,7 @@ export const yard = {
   invitation: { x: -48.56, z: 3.66, y: 0.035 },
   border: 1.14,
   front: 1.98,
+  seats: [2, 3, 4, 6],
   turns: 4,
   colours: [
     { label: 'Bay blue', paint: '#386777', pale: '#92c3bf', edge: '#214150' },

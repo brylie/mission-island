@@ -1,6 +1,7 @@
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { Mesh } from '@babylonjs/core/Meshes/mesh'
+import { portraitPaint } from './portrait-paint'
 import type { MeshFactory } from '../island-meshes'
 import { garment, sweptDetail } from './crew-shapes'
 import { coastalProfile } from './coastal-profiles'
@@ -64,10 +65,10 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
     const gaze = new TransformNode('Moving iris', meshes.scene)
     gaze.parent = fill
     eyes.push({ pivot: eye, fill, pupil: gaze })
-    meshes.sphere(...white.center, ...white.size, white.color, fill, false, white.segments)
+    meshes.sphere(...white.center, ...white.size, white.color, fill, false, white.segments).material = portraitPaint(meshes, white.color)
     meshes.sphere(side * gazeOffsetX, iris.y, iris.z, ...iris.size, iris.color, gaze, false, iris.segments)
     meshes.sphere(side * gazeOffsetX, pupil.y, pupil.z, ...pupil.size, pupil.color, gaze, false, pupil.segments)
-    meshes.sphere(...glint.center, ...glint.size, glint.color, gaze, false, glint.segments)
+    meshes.sphere(...glint.center, ...glint.size, glint.color, gaze, false, glint.segments).material = portraitPaint(meshes, glint.color)
     sweptDetail(meshes, eye, 'Upper lid', upperLid.color, upperLid.path, upperLid.normal)
     // A slight lift over one eye carries through the neutral expression.
     const lift = side === 1 ? brow.rightSideLift : 0

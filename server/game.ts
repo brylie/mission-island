@@ -7,7 +7,7 @@ import { createAviation } from './aviation.ts'
 import { inSkiff } from '../src/actions.ts'
 import { createJuniperHabitat } from '../src/juniper-habitat.ts'
 import type { Snapshot } from '../src/protocol.ts'
-import { arrange } from './yard.ts'
+import { tend, placeOrPlant } from './yard.ts'
 import { createCargoPhysics } from '../src/simulation/cargo.ts'
 import type { CrewCommand } from './commands.ts'
 import { createLearnerFleet } from './learner-fleet.ts'
@@ -201,8 +201,8 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
     }
     const skippedFrom = advanceIsland(state, growth, tickSeconds, checkpoint)
     crew.expireCrew(now)
-    gate.tick()
-    residents.tick()
+    tend(state, checkpoint)
+    for (const routine of [gate, residents]) routine.tick()
     for (const place of [physics.placeGateLeaf, physics.placeFerry, physics.placeGarden]) place(state)
     const members = crew.members()
     const active = (member: CrewMember) => member.player.connected && member.lastInput >= now - crewInputTimeoutMs
@@ -243,8 +243,8 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
       case 'equip':
         equipment.equip(member, message.item)
         break
-      case 'arrange':
-        if (arrange(state, member, message.decision)) checkpoint?.()
+      case 'sailbloom': case 'arrange':
+        if (placeOrPlant(state, member, message)) checkpoint?.()
         break
       case 'appearance':
       case 'crew-name':

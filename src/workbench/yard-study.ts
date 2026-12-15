@@ -1,3 +1,4 @@
+import { sails } from '../sailbloom'
 import { yardCentre } from '../yard'
 import { yard, yardStock } from '../assets/geometry/yard'
 import { landscapeControls as sky } from '../assets/recipes/workbench-landscape-views'
@@ -26,6 +27,7 @@ export const yardStudy: Entry = {
   controls: [
     control('yardPiece', 'Furniture', 'cup', Object.fromEntries(yardStock.map((piece) => [piece.id, piece.name]))),
     control('fabric', 'Paint', '1', paints),
+    control('sail', 'Barrel flower', '10', Object.fromEntries(sails.map((s) => [s.id, s.name]))),
     range('column', 'Across', east, 0, yard.columns, 1),
     range('row', 'Up the garden', north, 0, yard.rows, 1),
     control('face', 'Face', '2', Object.fromEntries(['North', 'East', 'South', 'West'].map((name, i) => [i, name]))),
