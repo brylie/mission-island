@@ -1,6 +1,7 @@
+import { smoothstep } from '../math/smoothstep.ts'
 import { roeDeerModel as rig } from '../assets/geometry/roe-deer.ts'
 import { offset, type Point, type Pose } from '../world.ts'
-import { animalSides, footPosition, sideKey, solveLeg, type AnimalPose } from './animal-pose.ts'
+import { animalSides, footPosition, settleRuff, sideKey, solveLeg, type AnimalPose } from './animal-pose.ts'
 
 const footing = 0.37
 const span = footing + footing
@@ -11,10 +12,10 @@ const heel = 0.019
 const soleClearance = 0.001
 const creaseLimit = 0.0038
 const half = 0.5
-const foreStagger = 0.071
-const hindStagger = -0.051
-const grazingPitch = 1.45
-const fullGrazing = 1.95
+const thrustStart = 0.45
+const leadingNose = 0.534
+const grazingPitch = 1.52
+const fullGrazing = 1.98
 const muzzleMin = 0.036
 const muzzleMax = 0.052
 const sampleCount = 5
@@ -27,7 +28,6 @@ const axisZ = 2
 // to the actual fall line, then lower the whole pelvis only as much as the
 // downhill leg needs. The other three knees take up the difference.
 export function roeStance(pose: AnimalPose, at: Pose, height: (p: Point) => number, stance = 1) {
-  const stand = Math.min(1, Math.max(0, (grazingPitch - pose.joints.neck.x) / grazingPitch))
   const ground = height(at)
   const rise = (x: number, z: number) => height(offset(at, x, z)) - ground
   const grade = Math.atan2(rise(0, footing) - rise(0, -footing), span)
@@ -41,7 +41,6 @@ export function roeStance(pose: AnimalPose, at: Pose, height: (p: Point) => numb
     const hipZ = up * Math.sin(pitch) + forward * Math.cos(pitch)
     for (const [side, sign] of animalSides) {
       const foot = footPosition('roe-deer', name, side, pose)
-      foot.z += sign * stand * stance * (name === 'fore' ? foreStagger : hindStagger)
       const floor = rise(sign * across, foot.z)
       const target = { z: foot.z, y: floor + Math.max(0, foot.y - soleTolerance) }
       // Match the sole along and across the slope as the hoof plants.
@@ -82,16 +81,25 @@ export function roeStance(pose: AnimalPose, at: Pose, height: (p: Point) => numb
   pose.lift = lift
   // Follow the bank under the muzzle as the neck comes down. Allow
   // some room for chewing and do not force the head through its chest.
-  const blend = Math.min(1, (pose.joints.neck.x - grazingPitch) / (fullGrazing - grazingPitch))
-  if (blend > 0) {
+  const { neck, head } = pose.joints
+  // Let the nose lead the shoulder as the head comes through level.
+  const turn = smoothstep((neck.x - thrustStart) / (fullGrazing - thrustStart))
+  head.x += leadingNose * Math.sin(turn * Math.PI) * stance
+  if (neck.x > grazingPitch) {
+    const start = neck.x
+    const blend = smoothstep((start - grazingPitch) / (fullGrazing - grazingPitch))
     for (let i = 0; i < sampleCount; i++) {
       const nose = muzzle(pose)
       const gap = nose.y - rise(0, nose.z)
       const error = gap - Math.max(muzzleMin, Math.min(muzzleMax, gap))
       if (!error) break
-      pose.joints.neck.x = Math.min(maxReach, pose.joints.neck.x + error * blend / reachPerRadian)
+      neck.x = Math.min(maxReach, neck.x + error / reachPerRadian)
     }
+    // Ease once, after finding the surface. Easing each iteration
+    // would pull the muzzle forwards sharply on entering the blend.
+    if (neck.x > start) neck.x = start + (neck.x - start) * blend
   }
+  settleRuff(pose.joints)
   return pose
 }
 

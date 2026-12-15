@@ -56,6 +56,7 @@ export interface AnimalBehavior {
   rangeM: number
   turnRadPerS: number
   blendS: number
+  browseBlendS?: number
   // When the real animal is most active, for the readout.
   active: string
   // Highwood habitats it lives in, most typical first (ids from the habitat layout).

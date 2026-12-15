@@ -70,11 +70,21 @@ Gaits differ only in timing:
 
 A clip with no planted legs poses the legs with waves instead. That is how an animal lies down, or tucks its feet to fly. The tawny owl has no gait at all: it stands with both feet planted, or flies. The pearl-bordered fritillary has no legs, so all its clips are waves.
 
+### When a fixed bone still looks longer
+
+Compare the same buck standing, reaching across the grass and lifting its head again. At first the mesh shared the turn between just two bones, body and neck. A vertex half attached to each moved along a chord, taking the short cut inside the bend. The neck bone stayed the same length but a cross section over the chest shrank from about 24 cm to 13 cm. At grazing height the head seemed to be out on a thin stalk.
+
+Three intermediate bands at the withers, collar and nape now turn about nearby pivots. The colour strokes stay on their original vertices. The same marks on the ground support the standing and grazing clips. The nose leads as the neck passes through level, then follows the bank beneath it. Solve for the ground first and ease the correction once. Easing inside every iteration introduced a visible tug at the end of the dip.
+
+A quiet browse takes 1.12 seconds to settle. The last stride finishes at its usual pace. A nearby disturbance can interrupt the slower dip from the pose reached so far. The shared [pasture rig](../two-bells-meadow.md) still uses its own fleece and face. Its grazing reach must match the turf the host actually crops.
+
+To check the [skin as well as the skeleton](../../test/animal-coat.test.mjs), follow opposite pairs of vertices through eight sections from the shoulder to the skull. Join the midpoints and compare their total length with the starting pose. A curved neck has a longer outside edge than inside edge. Test the arc through the middle and the depth of each section independently. Sweep the feet and muzzle at 60 samples per second on flat ground and on ten Westfell slopes. Also step sideways in the [Workbench](../workbench.md#model-and-animate-animals) to see if the nearer knee hides the farther one. These are measurements of this game rig.
+
 ### Forest contact
 
 [The slope solver](../../src/animals/roe-stance.ts) keeps the clip’s fore and aft steps. It pitches the shoulders with the hill and lowers the hips until all four legs can reach. It samples the heel, toe and sides of each hoof, tips the sole, then limits toe-off by the clearance left after planting. The planted hoof can rock a little on a crease. Follow the actual position of the nose when checking the feeding pose. The head can reach a different part of a slope than the feet. A separate [local plane](../../src/animals/bank-angles.ts) tilts small mammals in the Hollow and the bank vole in the Workbench habitat sandbox.
 
-The [surface test](../../test/animal-coat.test.mjs) applies Babylon’s actual bone matrices to the weighted vertices. Across 150 points and headings in Westfell, the lowest visible hoof point on a planted foot must stay within 5 mm of the mathematical terrain for each of five clips. At a transition the body and feet blend separately. Folding to blended foot positions fixed a problem where the middle of a transition could drive a foot through the floor by nearly 8 cm even though each end of the animation passed.
+The [surface test](../../test/animal-coat.test.mjs) applies Babylon’s actual bone matrices to the weighted vertices. Across 150 points and headings in Westfell, the lowest visible hoof point on a planted foot must stay within 5 mm of the mathematical terrain for each of five clips. The body transform, blended foot targets and total joint sweep share one support weight. For the buck, this finishes the last stride in 0.45 seconds while the head dip takes 1.12 seconds. Folding to blended foot positions fixed a problem where the middle of a transition could drive a foot through the floor by nearly 8 cm even though each end of the animation passed.
 
 For a tree bird, use the actual rings under its toes. The tree generator returns the spine of the trunk and each drawn limb. [Bird seats](../../src/woodland-sites.ts) turn them with the planted tree, apply its size and sink the root to the same footing. The woodpecker braces against the interpolated radius, hopping in small increments and drawing its head back before probing. The jay folds its wing against its side and the owl roosts above a weathered lower limb. The birds share the joint builder. The two tree birds take movement from the host instead of the standalone animal catalogue.
 
@@ -93,7 +103,7 @@ Not every animal reads that way, and the differences are data, not code. The pin
 
 A state can also hold on while a condition lasts, so a fleeing deer keeps running until the walker is well behind it.
 
-When the state changes, the pose cross-fades from the old clip to the new one over a fraction of a second. A state always lasts at least one cross-fade. That gives the animal a short reaction time and means a pose never jumps.
+When the state changes, the pose cross-fades from the old clip to the new one. The standalone **Live** run waits for the full blend before switching again. In the island clearing the pose blender can interrupt a slow dip after the usual 0.45 seconds. The startled buck leaves from the posture it has reached.
 
 ## Why it works
 

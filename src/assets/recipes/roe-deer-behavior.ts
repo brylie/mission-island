@@ -1,18 +1,25 @@
 import { deerStand, deerSquare, type AnimalBehavior } from './animal-motion.ts'
 
+// The shoulders rock over these same marks during a quiet dip or lift.
+const planted = {
+  fore: { ...deerSquare.fore, restZM: 0.01, staggerM: 0.11 },
+  hind: { ...deerSquare.hind, staggerM: -0.044 },
+} as const
+
 // Roe deer clips, states and reactions for the animal kit (docs/craft/animal-kit.md).
 export const roeDeerBehavior = {
   start: 'grazing',
   rangeM: 14,
   turnRadPerS: 1.6,
   blendS: 0.45,
+  browseBlendS: 1.12,
   active: 'Dawn and dusk',
   habitats: ['edge', 'birch', 'pinewood', 'bracken'],
   clips: {
     graze: {
       cycleS: 2.4,
       root: { lift: [-0.053, 0.003], pitch: [0.098, 0.011] },
-      legs: { fore: { ...deerSquare.fore, restZM: 0.01, staggerM: 0.11 }, hind: { ...deerSquare.hind, staggerM: -0.044 } },
+      legs: planted,
       joints: {
         neck: { x: [2.025, 0.041, 0, 2] },
         head: { x: [-0.84, 0.093, 0.1, 4], y: [0, 0.155, 0.2] },
@@ -34,7 +41,7 @@ export const roeDeerBehavior = {
     watch: {
       cycleS: 5,
       root: { lift: [-0.01] },
-      legs: deerSquare,
+      legs: planted,
       joints: {
         neck: { x: [-0.18], y: [0, 0.5, 0] },
         head: { x: [0.12], y: [0, 0.35, 0.05] },
@@ -43,7 +50,7 @@ export const roeDeerBehavior = {
     },
     alert: {
       cycleS: 1.6,
-      legs: { fore: { ...deerSquare.fore, restZM: 0.03 }, hind: { ...deerSquare.hind, restZM: -0.04 } },
+      legs: planted,
       joints: {
         neck: { x: [-0.3] },
         head: { x: [0.2] },

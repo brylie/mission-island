@@ -144,7 +144,7 @@ In a cloudburst Alder Creek floods its ford. Wait for it to drop.
 
 A [summer day](mechanics/summer-day.md) in a new game takes an hour. Older islands keep their eight-minute days. To rest until evening press **E** beside your berth in the shared loft behind Amber cottage. At night press **E** there or at your cottage door. Dawn begins when every connected player turns in. Press **E** again or walk away to cancel while waiting.
 
-Both of you share one field notebook, opened with **J**. It notes a fish when you land it and a place when you discover it. Aim at an animal, a plant, or a landmark and press **E** to jot a note. Each new kind earns one shared observation XP. Nature keeps the place, island day and time of the first sighting. See [field journal](mechanics/field-journal.md).
+Both of you share one field notebook, opened with **J**. It notes a fish when you land it and a place when you discover it. Aim at an animal, a plant, or a landmark and press **E** to jot a note. Each new kind earns one shared observation XP. Nature shows the name and place of each first sighting, newest first. See [field journal](mechanics/field-journal.md).
 
 Follow the northern hills to discover landmarks. Their names fade with distance in the follow view and stay on your island overview after discovery. The minimap keeps the coastline, biomes, route lines, and a simpler set of symbols. One world unit is one metre. The buoy line sits 75 metres offshore.
 

@@ -127,6 +127,12 @@ export function fieldPlace(point: Point) {
   return point.z > highwoodStart ? 'highwood' : 'juniper-island'
 }
 
+// Leave just the name on an old note with no site or on the place itself.
+export function journalLocation(name: string, note?: JournalNote, tide?: string) {
+  const site = placeName(note?.at)
+  return [site === name ? undefined : site, tide].filter(Boolean).join(' · ')
+}
+
 export function sightingDetail({ t, at }: JournalNote) {
   return [placeName(at), `Day ${Math.floor(t / daySeconds) + 1}`, clockTime(weatherAt(t).hour)].filter(Boolean).join(' · ')
 }
@@ -135,7 +141,7 @@ export function placeName(key: string | undefined) {
   return namedPlaces.find((place) => place.key === key)?.name ?? (key ? regions.get(key) : undefined)
 }
 
-// The pencil note under a recorded entry, for example "Day 3 · afternoon · rain".
+// Describe legacy note conditions when checking saved history. The page shows the site.
 export function noteConditions({ t, rain: recordedRain }: JournalNote) {
   const { hour, rain: inferredRain } = weatherAt(t)
   const rain = recordedRain ?? inferredRain

@@ -4,7 +4,7 @@
 
 The field journal is the crew’s shared notebook. Press **J** or the **Field journal** button to open it. It has pages for fish, places, nature, and Mara’s outing.
 
-An empty square sits beside a clue. On discovery the crew sees a tick and the name. The read-only list includes the word “Unchecked” for screen readers. Mara’s outing keeps its own observation titles. Nature keeps one shared entry per kind. Its first sighting shows the place, island day and clock time. The newest sighting comes first. The Catches tab lists fish landed with the rod. There is one observation XP per top-level record. Watching the fish scatter or a jay take flight is its own reward. Older saves keep their first notes and any extra details already stored.
+An empty square sits beside a clue. On discovery the crew sees a tick and the name. Screen readers get one state per line, “Checked” or “Unchecked”. A known site follows the name unless it repeats it. Mara’s outing keeps its own observation titles. Nature keeps one shared entry per kind. The saved note keeps the island time for ordering and history. The page shows what the crew saw and where to find it again. The newest sighting comes first. The Catches tab lists fish landed with the rod. There is one observation XP per top-level record. Watching the fish scatter or a jay take flight is its own reward. Older saves keep their first notes and any extra details already stored.
 
 ## How a line gets recorded
 
@@ -61,16 +61,16 @@ Either player can write a note and both see it at once. A notice names the entry
 
 The host checks each request against the current subject and range. Mara’s hare observations also check behaviour. Her outing checks the sightline from the player to the subject. Simultaneous observations share one entry. The host saves the journal with the island and sends the same version to both players.
 
-The save uses one versioned `world.journal` with an entry map and Mara’s clue flag. Each entry holds the first general record, the first outing observation, or both. Loading either earlier journal format converts it to this version, and pre-journal saves import their known places. The host derives both counts from the entries. Behaviour IDs remain readable for old saves and Mara’s outing but have no separate Nature rows, points or prompts. On loading an old outing with no species record, the first available related note supplies it. Unknown historical locations remain blank. New observations use the subject’s position, a named place or a wider region, and the same fractional calendar and minute display as the HUD. A day begins at dawn.
+The save uses one versioned `world.journal` with an entry map and Mara’s clue flag. Each entry holds the first general record, the first outing observation, or both. Loading either earlier journal format converts it to this version, and pre-journal saves import their known places. The host derives both counts from the entries. Behaviour IDs remain readable for old saves and Mara’s outing but have no separate Nature rows, points or prompts. On loading an old outing with no species record, the first available related note supplies it. Unknown historical locations remain blank. New observations use the subject’s position, a named place or a wider region, and a timestamp on the HUD’s island calendar. A day begins at dawn.
 
 ## Playtest
 
-- Split the first four notes between two players. Jot a note about the Driftwood fish school, white clover in Juniper Hollow, a dock gull, and the Forest Lookout. Compare the subject, place, day, minute and shared tally. Check the observer in the partner’s notice. Try to repeat a note together and check that the first time and total stand.
+- Split the first four notes between two players. Jot a note about the Driftwood fish school, white clover in Juniper Hollow, a dock gull, and the Forest Lookout. Compare the subject, place and shared tally. A missing location leaves just the name. Check the observer in the partner’s notice. Try to repeat a note together and check that the first time and total stand.
 - At Driftwood, have one player wade toward the school and then move away while the other watches from shore. Check that watching the regrouping adds no further prompt or XP. Try the same outing solo.
 - Land a fish from the dock by day, then again after dark. Check that the notice names each fish, that both appear on the Catches page for both players, and that a second shore perch leaves the first note unchanged.
 - Walk one player to Juniper Hollow. Check that the place and "Pine forest" are ticked for both players, and that only the walker's map shows the label.
 - Aim at a resting dock gull and press **E**. Wait for a gull to glide. Check that the first entry stands and no new prompt appears.
-- Have both players aim at the fallen willow and press **E** together. Check for one entry and a matching place and minute.
+- Have both players aim at the fallen willow and press **E** together. Check for one entry and a matching place.
 - Start `field-outing` with two players and follow both clues. Compare both journals after the dry visit, the heavy-rain revisit and reconnect. Check the same eight outing observations after a disk-backed host restart.
 - Restart the host using the same island save, rejoin with both browsers and compare the pages and the tally.
 - Edge case: record the fallen willow from the island view with mouse look off, by walking up to it. Then try the same beside the skiff, where **F** already has a prompt, and check that **E** does nothing until you aim.

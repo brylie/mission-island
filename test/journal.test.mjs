@@ -6,7 +6,7 @@ import { juniperCenter } from '../src/juniper-habitat.ts'
 import { standingPlants } from '../src/highwood-standing.ts'
 import { journalCatalog, journalEntry, journalSubjects } from '../src/journal/catalog.ts'
 import { fishAt, fishKinds } from '../src/journal/fish.ts'
-import { emptyJournal, journalTally, noteConditions, fieldPlace, sightingDetail, placeName, placeNear, recordEntry } from '../src/journal/journal.ts'
+import { journalLocation, emptyJournal, journalTally, noteConditions, fieldPlace, sightingDetail, placeName, placeNear, recordEntry } from '../src/journal/journal.ts'
 import { journalInteractions, sightingEntries, sightingRange } from '../src/journal/sightings.ts'
 import { calendarRate, daySeconds, weatherAt } from '../src/weather.ts'
 import { beach, harbor } from '../src/world.ts'
@@ -262,4 +262,14 @@ test('stepping past a pine cannot transfer its choice to another trunk', () => {
   watcher.x += 0.1
   assert.ok(journalInteractions(state, watcher).some(({ name }) => name === 'Scots pine'))
   assert.deepEqual(sightingEntries(state, watcher, before.subject).ids, [])
+})
+
+test('checked lines keep the visit site or tide without repeating a place or exposing the clock', () => {
+  const note = { at: 'westfell', t: 99, by: 0 }
+  assert.equal(journalLocation('Jay', note), 'Westfell')
+  assert.equal(journalLocation('Westfell', note), '')
+  assert.equal(journalLocation('Jay', { ...note, at: 'unmapped' }), '')
+  assert.equal(journalLocation('Jay'), '')
+  assert.equal(journalLocation('Shellglass Tide Pool', { ...note, at: 'shellglass' }, 'Rising'), 'Rising')
+  assert.deepEqual(note, { at: 'westfell', t: 99, by: 0 })
 })

@@ -1,5 +1,5 @@
 import { journalCatalog, journalEntry, type JournalEntry, type JournalPage } from './journal/catalog'
-import { journalTally, sightingDetail, noteConditions, placeName, type Journal } from './journal/journal'
+import { journalTally, journalLocation, type Journal } from './journal/journal'
 import { fieldLeads, isOutingId, outingCount, outingIds, outingSubjects, rainLead } from './journal/outing'
 import type { Player, Snapshot } from './protocol'
 import { starterDiscoveries } from './scenery'
@@ -14,7 +14,7 @@ export function catchLabel(fish: string | undefined) {
   return name ? `Caught a ${name}` : undefined
 }
 
-// One line of the page: a pencilled box, the entry's name once recorded or its clue until then, and when and where it was noted.
+// One line of the page: a pencilled box, the entry's name once recorded or its clue until then, and a place to return to.
 function row(state: Snapshot, entry: JournalEntry, outing: boolean) {
   const record = state.journal.entries[entry.id]
   const note = outing ? record?.outing : record?.first ?? record?.outing
@@ -32,28 +32,26 @@ function row(state: Snapshot, entry: JournalEntry, outing: boolean) {
   // The printed tick is decorative. Announce the state once per row
   // without making the read-only box a control.
   const name = subject?.name ?? entry.name
-  title.textContent = recorded ? `${name} · recorded` : outing ? name : entry.clue
+  title.textContent = recorded || outing ? name : entry.clue
   text.append(title)
-  if (!recorded) {
-    const status = document.createElement('span')
-    status.className = 'journal-state'
-    status.textContent = 'Unchecked'
-    text.append(status)
-  }
   if (recorded) {
-    const detail = document.createElement('small')
     const phase = outing && entry.id === 'place:shellglass' && note ? shellglassTideAt(note.t).phase : undefined
-    detail.textContent = !outing && entry.page === 'nature' && note
-      ? sightingDetail(note)
-      : note
-        ? [noteConditions(note), placeName(note.at), phase, crewName(state, note.by)].filter(Boolean).join(' · ')
-        : 'Earlier discovery'
-    text.append(detail)
-    if (subject) {
-      const description = document.createElement('small')
-      description.textContent = subject.detail
-      text.append(description)
+    const label = journalLocation(name, note, phase)
+    if (label) {
+      const detail = document.createElement('small')
+      detail.textContent = ' · ' + label
+      text.append(detail)
     }
+  }
+  const status = document.createElement('span')
+  status.className = 'journal-state'
+  status.textContent = recorded ? 'Checked' : 'Unchecked'
+  text.append(status)
+  if (recorded && subject) {
+    const description = document.createElement('small')
+    description.className = 'journal-description'
+    description.textContent = subject.detail
+    text.append(description)
   }
   item.append(box, text)
   return item

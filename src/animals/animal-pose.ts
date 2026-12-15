@@ -155,6 +155,22 @@ function closed(time: number) {
   return smoothstep(1 - Math.abs(turn - Math.round(turn)) * blinkPeriod / blinkSpan)
 }
 
+const witherTurn = 0.202
+const collarTurn = 0.568
+const napeTurn = 0.907
+
+// Roll the skin over the shoulder, preserving each cross section.
+// The head and the rest of the neck still rotate on a fixed lever.
+export function settleRuff(joints: AnimalPose['joints']) {
+  const { neck, withers, collar, nape } = joints
+  withers.x = neck.x * witherTurn
+  withers.y = neck.y * witherTurn
+  collar.x = neck.x * collarTurn
+  collar.y = neck.y * collarTurn
+  nape.x = neck.x * napeTurn
+  nape.y = neck.y * napeTurn
+}
+
 export function clipPose(id: AnimalId, clipName: string, time: number): AnimalPose {
   const clip = animalClips(id)[clipName]
   const turns = time / clip.cycleS
@@ -165,6 +181,7 @@ export function clipPose(id: AnimalId, clipName: string, time: number): AnimalPo
     if (!joint.mirrored) joints[name] = jointPose(motion, turns, 1)
     else for (const [side, sign] of animalSides) joints[sideKey(name, side)] = jointPose(motion, turns, sign)
   }
+  if (id === 'roe-deer') settleRuff(joints)
   plantLegs(id, clip, turns, root, joints)
   const pose: AnimalPose = { ...root, speed: clipSpeed(clip), joints }
   if (joints.eyes) pose.lid = clip.restEyes ?? closed(time)
@@ -193,7 +210,10 @@ function replant(id: AnimalId, pose: AnimalPose, from: AnimalPose, to: AnimalPos
       const middle = leg.middle && pose.joints[sideKey(leg.middle, side)]
       const lower = pose.joints[sideKey(leg.lower, side)]
       const sole = pose.joints[sideKey(name + 'Foot', side)]
-      const sweep = upper.x + (middle ? middle.x : 0) + lower.x + sole.x
+      const angle = ({ joints }: AnimalPose) => joints[sideKey(leg.upper, side)].x
+        + (leg.middle ? joints[sideKey(leg.middle, side)].x : 0)
+        + joints[sideKey(leg.lower, side)].x + joints[sideKey(name + 'Foot', side)].x
+      const sweep = mix(angle(from), angle(to), weight)
       upper.x = solved.upper
       if (middle) middle.x = solved.middle
       lower.x = solved.lower
@@ -203,7 +223,7 @@ function replant(id: AnimalId, pose: AnimalPose, from: AnimalPose, to: AnimalPos
 }
 
 // Cross-fades two poses of the same animal. `weight` 0 is all `from`, 1 is all `to`.
-export function blendPose(id: AnimalId, from: AnimalPose, to: AnimalPose, weight: number): AnimalPose {
+export function blendPose(id: AnimalId, from: AnimalPose, to: AnimalPose, weight: number, support = weight): AnimalPose {
   if (weight >= 1) return to
   const joints: Record<string, JointPose> = {}
   for (const [name, target] of Object.entries(to.joints)) {
@@ -212,13 +232,13 @@ export function blendPose(id: AnimalId, from: AnimalPose, to: AnimalPose, weight
   }
   const pose = {
     ...(to.lid === undefined ? {} : { lid: mix(from.lid ?? 0, to.lid, weight) }),
-    lift: mix(from.lift, to.lift, weight),
-    pitch: mix(from.pitch, to.pitch, weight),
-    roll: mix(from.roll, to.roll, weight),
-    speed: mix(from.speed, to.speed, weight),
+    lift: mix(from.lift, to.lift, support),
+    pitch: mix(from.pitch, to.pitch, support),
+    roll: mix(from.roll, to.roll, support),
+    speed: mix(from.speed, to.speed, support),
     joints,
   }
-  if (model(id).coat) replant(id, pose, from, to, weight)
+  if (model(id).coat) replant(id, pose, from, to, support)
   return pose
 }
 
