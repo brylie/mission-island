@@ -16,11 +16,10 @@ export const starterPlaceLooks = {
 
 export const starterTrailLooks = {
   wake: { turnAway: 0.48, baseSpeed: 0.73, speedGain: 0.065, maxStrength: 0.91, strengthPerSpeed: 0.17, footprint: 0.89 },
-  roadSpray: { wadingStrength: 0.8, rainStrength: 0.6, footprint: 0.78 },
+  roadSpray: { wadingStrength: 1.15, rainStrength: 0.6, footprint: 0.78 },
   brakeChips: { strength: 0.61, footprint: 0.8 },
   tireDust: { strength: 0.49, footprint: 0.79 },
   paddle: { rise: 0.035, portYawRatio: 0.9, tuning: { strength: 0.69, footprint: 0.81 } },
-  rain: { fallHeight: 4.1, floorGap: 0.03, strength: 0.48, footprint: 1.34 },
   bubbles: { belowWater: 0.37, tuning: { strength: 0.66, footprint: 0.74 } },
 } as const
 

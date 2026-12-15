@@ -1,3 +1,4 @@
+import { poolDeck } from '../lantern-water.ts'
 import { waterDepth } from '../terrain.ts'
 import { offset, onDock } from '../world.ts'
 import type { Pose } from '../world.ts'
@@ -20,7 +21,7 @@ export const initialFishingTension = 0.25
 
 export function castPoint(pose: Pose, power: number) {
   const point = offset(pose, 0, minimumCastMetres + castRangeSpanMetres * power)
-  return !onDock(point) && waterDepth(point) >= requiredFishingDepthM ? point : undefined
+  return !onDock(point) && poolDeck(point) === undefined && waterDepth(point) >= requiredFishingDepthM ? point : undefined
 }
 
 export function catchChance(power: number) {

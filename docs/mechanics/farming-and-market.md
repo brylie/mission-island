@@ -1,5 +1,7 @@
 # Farming and the market
 
+**Player guide · Playable on Juniper · Last tended 2026-12-15**
+
 The six plots at Island Farm are shared. Each player can work any plot, so one can till or plant while the other waters and harvests.
 
 | Stage | Action |
@@ -15,6 +17,8 @@ The action uses the nearest plot within about two meters. Each player's cottage 
 Press **E** at the striped awning at Seabrook Market with your hands free of loose cargo. The market sells all fish and carrots in your inventory for 2 and 3 coins each. Each sale deposits its proceeds once in the crew bank.
 
 The clothing counter beside the awning sells individual pieces and the Harbor angler outfit. Purchases use the crew bank and go into the buyer’s own wardrobe. The host checks the buyer’s position, ownership, and the balance before spending any coins. If both players try to buy the three-coin outfit with only three coins left, only the first purchase succeeds.
+
+Previewing a piece is local and free. Purchases and wearing a piece are separate. The [four-day work rail](../../src/clothing-catalog.ts) uses the same dawn index as the island clock. The pairs are slicker and apron, lab coat and smock, slicker and smock, then apron and lab coat. The host checks availability again on receipt. An old offer at dawn cannot debit the bank. Owned pieces remain available even off rotation, including after a saved game resumes. The shared rescue qualification still gives both players a complete fire crew uniform. Anyone can buy the separate mix-and-match smock without that qualification. Clothing is cosmetic.
 
 During a [market order](crew-orders.md), **E** first offers the requested goods up to the remaining amount. The prompt shows how many will go toward the crew order. Press **E** again to sell remaining goods once the order is filled.
 

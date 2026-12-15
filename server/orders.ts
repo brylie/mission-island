@@ -1,7 +1,7 @@
 import { heldItem } from '../src/interactions/cargo.ts'
 import { atClothingCounter } from '../src/interactions/home.ts'
 import type { OrderAction } from '../src/interactions/work.ts'
-import { clothingCatalog, ownsClothing, type ClothingId } from '../src/clothing-catalog.ts'
+import { clothingCatalog, onRail, ownsClothing, type ClothingId } from '../src/clothing-catalog.ts'
 import { market, marketTradeReach, saleValue, seedPrice } from '../src/farm.ts'
 import { jobs, orderContribution } from '../src/jobs.ts'
 import type { JobId } from '../src/jobs.ts'
@@ -109,6 +109,7 @@ export function createOrders(
   function buyClothing(player: Player, id: ClothingId) {
     if (!atClothingCounter(player) || heldItem(state, player)) return 'away'
     if (ownsClothing(player, id)) return 'already-owned'
+    if (!onRail(id, state.islandTime)) return 'rotated'
     const { price } = clothingCatalog[id]
     if (state.crewCoins < price) return 'insufficient-funds'
     state.crewCoins -= price

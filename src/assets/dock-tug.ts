@@ -52,7 +52,7 @@ export function createDockTug(meshes: MeshFactory) {
     box(x, posts.y, posts.front.z, ...posts.front.size, finish.cream, root).rotation.x = windshieldRake
     box(x, posts.y, posts.rear.z, ...posts.rear.size, finish.iron, root)
   }
-  const glass = meshes.paint(finish.windshield).clone('Dock tug windshield')!
+  const glass = meshes.paint(finish.windshield).clone('Dock tug windshield')
   glass.alpha = windshield.opacity
   box(...windshield.center, ...windshield.size, glass, root, false).rotation.x = windshieldRake
   addBox(sill)

@@ -36,7 +36,16 @@ test('every clip, state and reaction names parts that exist', () => {
       // A leg may be longer than the hip is high, as a crouching frog's legs are, but never shorter or twice as long.
       const reach = leg.upperM + leg.lowerM
       assert.ok(hip - reach < 0.005 && reach < hip * 2, `${id} ${name} leg should reach the ground when standing`)
-      assert.ok(Math.abs(joints[leg.lower].pivot[1] + leg.upperM) < 1e-9, `${id} ${name} knee should sit at the end of the upper leg`)
+      if (leg.middle) {
+        assert.equal(joints[leg.middle].parent, leg.upper)
+        assert.equal(joints[leg.lower].parent, leg.middle)
+        assert.ok(Math.abs(joints[leg.middle].pivot[1] + leg.upperM - leg.middleM) < 1e-9)
+      }
+      if (leg.padM) {
+        assert.equal(joints[name + 'Foot'].parent, leg.lower)
+        assert.equal(joints[name + 'Foot'].pivot[1], -leg.lowerM)
+      }
+      assert.ok(Math.abs(joints[leg.lower].pivot[1] + (leg.middleM ?? leg.upperM)) < 1e-9, `${id} ${name} knee should sit at the end of the upper leg`)
     }
     for (const [name, clip] of Object.entries(clips)) {
       for (const joint of Object.keys(clip.joints ?? {})) assert.ok(joints[joint], `${id} ${name} poses a missing joint ${joint}`)

@@ -1,4 +1,9 @@
+import { fold as camp } from './assets/geometry/sky-fold'
+import { distance } from './world'
+import { welcoming } from './bay-bells'
 import { updateFarmHud } from './farm-order-ui'
+import { followLetter, homeLetter } from './home-letter'
+import { followMusic, songGuide } from './road-music'
 import { missionCard } from './mission-card'
 import type { Snapshot } from './protocol'
 
@@ -13,10 +18,90 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
   const segments = Array.from(progress.children)
   const progressLabel = element('progress-label')
   const missionStep = element('mission-step')
+  const toggle = element('mission-toggle')
+  const info = element('mission-info')
+  const lead = element('follow-penny')
+  const help = element('letter-help')
+  const post = element('follow-post')
+  const tune = element('follow-song')
+  let music = false
+  function sing(active: boolean) {
+    music = active
+    tune.setAttribute('aria-pressed', String(music))
+    tune.textContent = music ? 'Put away the music' : 'Follow the music'
+    if (active) {
+      follow(false)
+      showPost(false)
+    }
+  }
+  tune.addEventListener('click', () => sing(!music))
+  let following = false
+  let carryPost = true
+  function showPost(carry: boolean) {
+    carryPost = carry
+    post.setAttribute('aria-pressed', String(carry))
+    post.textContent = carry ? 'Put away the village post' : 'Follow the village post'
+  }
+  function follow(active: boolean) {
+    following = active
+    if (active) sing(false)
+    if (active && !post.hidden) showPost(false)
+    lead.setAttribute('aria-pressed', String(active))
+    lead.textContent = active ? 'Put away Penny Post' : 'Follow Penny Post'
+  }
+  post.addEventListener('click', () => {
+    if (!carryPost) {
+      sing(false)
+      follow(false)
+    }
+    showPost(!carryPost)
+  })
+  lead.addEventListener('click', () => follow(!following))
+  help.addEventListener('click', () => {
+    if (help.dataset.story === 'music') sing(true)
+    else follow(true)
+    help.closest('dialog')?.close()
+  })
+  let previousLabel = ''
+  let folded = false
+  function fold(next: boolean) {
+    folded = next
+    info.hidden = folded
+    toggle.setAttribute('aria-expanded', String(!folded))
+    toggle.textContent = folded ? 'Details' : 'Less'
+  }
+  toggle.addEventListener('click', () => fold(!folded))
   const farmHud = element('farm-hud')
-  return (state: Snapshot, id: number) => {
+  function pinned(state: Snapshot, id: number) {
+    const story = state.greenLife?.penny
+    const book = state.greenLife?.post
+    if (post.hidden === Boolean(book?.active)) {
+      post.hidden = !book?.active
+      showPost(!music)
+      if (!post.hidden) follow(false)
+    }
+    const job = missionCard(state, id, carryPost)
+    lead.hidden = !story || (story.print !== undefined && Boolean(book?.active || book?.stamped))
+    if (lead.hidden && following) follow(false)
+    tune.hidden = !songGuide(state)
+    if (tune.hidden && music) sing(false)
+    const letter = music ? followMusic(state, id) : job.label === 'VILLAGE POST' ? undefined : following ? followLetter(state, id, job.label) : homeLetter(state, id)
+    return { job, letter }
+  }
+  return (state: Snapshot, id: number, followingCamera = true) => {
+    const player = state.players.find((p) => p.id === id)
+    document.body.toggleAttribute('data-ferry-welcome', followingCamera && welcoming(state, player))
+    document.body.toggleAttribute('data-camping', Boolean(followingCamera && player && distance(player, camp) < camp.close))
     updateFarmHud(farmHud, state.farmWork)
-    const card = missionCard(state, id)
+    const { job, letter } = pinned(state, id)
+    const card = letter ? { ...job, ...letter } : job
+    if (card.label !== previousLabel) {
+      previousLabel = card.label
+      fold(Boolean(letter) || ['ISLAND SERVICE', 'NEIGHBOR FAVOR', 'VILLAGE POST'].includes(card.label))
+    }
+    missionStep.hidden = folded && card.label === 'ISLAND SERVICE'
+    missionTitle.hidden = missionStep.hidden
+    element('mission-progress').hidden = progress.hidden = progressLabel.hidden = Boolean(letter)
     missionLabel.textContent = card.label
     missionTitle.textContent = card.title
     missionDescription.textContent = card.detail
@@ -24,7 +109,7 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     progress.setAttribute('aria-valuemax', String(card.max))
     progress.setAttribute('aria-valuenow', String(card.value))
     progressLabel.textContent = card.text
-    const count = card.max === percentProgressMax ? percentProgressSegments : card.max
+    const count = card.max === percentProgressMax ? percentProgressSegments : Math.min(card.max, segments.length)
     segments.forEach((segment, index) => {
       segment.toggleAttribute('hidden', index >= count)
       segment.classList.toggle('active', card.value >= (index + 1) * card.max / count)
@@ -32,5 +117,6 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     boardButton.hidden = state.mission !== 'complete'
     spray.hidden = !state.items.some((item) => item.kind === 'extinguisher' && item.holder === id)
     if (missionStep.textContent !== card.instruction) missionStep.textContent = card.instruction
+    return music && Boolean(letter)
   }
 }

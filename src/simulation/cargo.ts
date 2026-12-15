@@ -1,3 +1,7 @@
+import { lanternWater as pond } from '../assets/geometry/lantern-site.ts'
+import { millWorks } from '../assets/geometry/lantern-water.ts'
+import { hallBoards, millDeck, poolDeck, waterAt } from '../lantern-water.ts'
+import { yardSolids } from '../yard-space.ts'
 import { starterSolids } from '../worlds/starter/colliders.ts'
 import { Body, Box, Heightfield, Sphere, Vec3, World } from 'cannon-es'
 import { islandRockGeometry, islandTreeGeometry, northernRockGeometry, northernTreeGeometry } from '../assets/geometry/starter-scenery.ts'
@@ -10,8 +14,8 @@ import { barrowSolids } from '../barrow.ts'
 import { truckPoint, truckSurface } from '../truck-pose.ts'
 import type { Truck, TruckPose } from '../truck-pose.ts'
 import { islandRocks, islandTrees, northernProps } from '../scenery.ts'
-import { coastBounds, fireWatchBaseHeight, groundHeight, maxWadeDepth, shoreProfile, walkingHeight, waterDepth, waterLevel } from '../terrain.ts'
-import { fireWatchColumns } from '../fire-watch.ts'
+import { coastBounds, fireWatchBaseHeight, groundHeight, maxWadeDepth, shoreProfile, walkingHeight, waterDepth } from '../terrain.ts'
+import { fireWatchColumns, fireWatches } from '../fire-watch.ts'
 import { createTruckPhysics } from './truck.ts'
 import { createLearnerPhysics } from './learner-vehicle.ts'
 import { learnerVehicleIds, learnerVehicles, type LearnerVehicleId } from '../learner-vehicles.ts'
@@ -88,6 +92,19 @@ function ferryBodies(world: World) {
   return { isOpen: () => open === true, place }
 }
 
+function gardenBodies(world: World) {
+  let key = ''
+  let bodies: Body[] = []
+  return (state: Pick<Snapshot, 'greenLife'>) => {
+    const next = state.greenLife?.garden?.pieces.map((p) => p.id + p.version).join('/') ?? ''
+    if (next === key) return
+    key = next
+    for (const body of bodies) world.removeBody(body)
+    bodies = yardSolids(state).map(solidBody)
+    for (const body of bodies) world.addBody(body)
+  }
+}
+
 function barrowBody(world: World) {
   const body = new Body({ type: Body.KINEMATIC })
   for (const { halfWidth, halfDepth, height, z } of barrowSolids) {
@@ -136,14 +153,29 @@ function addIslandColliders(world: World) {
       shape: new Box(new Vec3(chestSize.width * half, chestSize.height * half, chestSize.depth * half)),
     }))
   }
-  const towerBase = fireWatchBaseHeight()
-  for (const column of fireWatchColumns()) {
+  for (const tower of fireWatches) for (const column of fireWatchColumns(tower)) {
+    const towerBase = fireWatchBaseHeight(tower)
     const body = new Body({
       position: new Vec3(column.x, towerBase + column.top * half, column.z),
       shape: new Box(new Vec3(column.halfWidth, column.top * half, column.halfDepth)),
     })
     body.quaternion.setFromEuler(0, column.heading, 0)
     world.addBody(body)
+  }
+  const board = millWorks.deck.height * half
+  for (const { x, y, z, w, d } of [pond.crossing, pond.deck, ...hallBoards]) {
+    world.addBody(new Body({
+      position: new Vec3(x, y - board, z),
+      shape: new Box(new Vec3(w * half, board, d * half)),
+    }))
+  }
+  for (const side of [-1, 1]) {
+    const { x, y, z, w, d } = pond.crossing
+    const { width, rail } = millWorks.trestle
+    world.addBody(new Body({
+      position: new Vec3(x, y + rail * half, z + side * (d + width) * half),
+      shape: new Box(new Vec3(w * half, rail * half, width * half)),
+    }))
   }
   const plankHalfThickness = harborDock.plankThickness * half
   world.addBody(new Body({
@@ -195,7 +227,7 @@ export function createCargoPhysics() {
 
   const ferry = ferryBodies(world)
   // The flatbed's shore check reads the restored deck as solid ground, so it can drive out to the berth.
-  const driveHeight = (point: Point) => ferry.isOpen() ? Math.max(groundHeight(point), deckTop(point)) : groundHeight(point)
+  const driveHeight = (point: Point) => poolDeck(point) ?? (ferry.isOpen() ? Math.max(groundHeight(point), deckTop(point)) : groundHeight(point))
   const truck = createTruckPhysics(world, driveHeight)
   const learners = Object.fromEntries(learnerVehicleIds.map((id) => [id, createLearnerPhysics(world, id, driveHeight)])) as Record<LearnerVehicleId, ReturnType<typeof createLearnerPhysics>>
   // The last pose of each learner vehicle, for callers that step without a fleet.
@@ -216,7 +248,7 @@ export function createCargoPhysics() {
     item.onBed = false
   }
 
-  function release(item: Item, point: Point, y = groundHeight(point) + crateHalfSize + releaseClearance, onBed = false) {
+  function release(item: Item, point: Point, y = (poolDeck(point) ?? millDeck(point) ?? groundHeight(point)) + crateHalfSize + releaseClearance, onBed = false) {
     if (item.kind !== 'crate') return
     const body = crates[item.id]
     body.position.set(point.x, y, point.z)
@@ -285,7 +317,7 @@ export function createCargoPhysics() {
     for (const item of items) {
       if (item.kind !== 'crate' || item.holder !== null || item.delivered) continue
       const { position, quaternion, velocity } = crates[item.id]
-      if ((waterDepth(position) > maxWadeDepth && position.y < waterLevel) || position.y < cargoRecoveryDepth) {
+      if ((waterDepth(position) > maxWadeDepth && position.y < waterAt(position)) || position.y < cargoRecoveryDepth) {
         release(item, crateStarts[item.id])
         impacts.quiet(item.id)
         continue
@@ -302,5 +334,5 @@ export function createCargoPhysics() {
     return after
   }
 
-  return { release, relocate, launch, load, remove, restore, step, drainImpacts: () => impacts.drain(world.time), placeBarrow: barrowBody(world), placeGateLeaf: gateLeafBody(world), placeFerry: ferry.place, parkTruck: truck.park, parkLearner: (id: LearnerVehicleId, pose: Pose) => (parkedLearners[id] = learners[id].park(pose)) }
+  return { release, relocate, launch, load, remove, restore, step, drainImpacts: () => impacts.drain(world.time), placeBarrow: barrowBody(world), placeGateLeaf: gateLeafBody(world), placeFerry: ferry.place, placeGarden: gardenBodies(world), parkTruck: truck.park, parkLearner: (id: LearnerVehicleId, pose: Pose) => (parkedLearners[id] = learners[id].park(pose)) }
 }

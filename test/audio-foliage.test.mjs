@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { foliageContact } from '../src/assets/audio/foliage.ts'
-import { createFoliageContacts } from '../src/audio/foliage-contact.ts'
+import { createFoliageContacts, rustleAt } from '../src/audio/foliage-contact.ts'
 import { foliageCue, renderFoliage } from '../src/audio/foliage-recipes.ts'
 import { recipeRate } from '../src/audio/dsp.ts'
 
@@ -23,6 +23,13 @@ function walkPast(contacts, from, to, speed = walking, id = 0, fps = 60) {
   }
   return brushes
 }
+
+test('the rustle is at the plant with the height of the animated foot', () => {
+  const foot = Object.create({
+    get y() { return 7.1 },
+  })
+  assert.deepEqual(rustleAt(rushes, foot), { x: 10, y: 7.1, z: 0 })
+})
 
 test('walking through a plant rustles once, and walking back rustles again', () => {
   const contacts = createFoliageContacts([fern], [])

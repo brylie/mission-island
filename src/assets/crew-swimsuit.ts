@@ -2,6 +2,7 @@ import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
+import { patternHip } from './geometry/crew-clothing'
 import { crewSwimsuit } from './geometry/crew-swimwear'
 
 const positionComponents = 3
@@ -85,7 +86,7 @@ export function createSwimsuit(meshes: MeshFactory, root: TransformNode, legs: T
     if (!mesh.isEnabled() || thighs.every(({ leg }, i) => leg.rotation.x === lastAngles[i])) return
     for (const [index, { leg, rows }] of thighs.entries()) {
       lastAngles[index] = leg.rotation.x
-      const pivotY = leg.position.y, pivotZ = leg.position.z
+      const pivotY = patternHip, pivotZ = leg.position.z
       for (const { weight, vertices } of rows) {
         const angle = leg.rotation.x * weight
         const sin = Math.sin(angle), cos = Math.cos(angle)

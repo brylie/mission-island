@@ -1,6 +1,11 @@
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
-import { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import { copySky, moonUniforms } from './water-sky'
+import { millWater, millReflections as bank } from './assets/effects/mill-water'
+import { reflectedSky } from './assets/effects/water-light'
+import { millReflections } from './mill-reflections'
+import { lanternWater as pond } from './assets/geometry/lantern-site'
+import { Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector'
 import type { Scene } from '@babylonjs/core/scene'
 import { streamWater as look } from './assets/recipes/stream-water.ts'
 
@@ -40,6 +45,7 @@ uniform float fogEnd;
 uniform float time;
 uniform float daylight;
 uniform float rain;
+${reflectedSky}
 uniform vec3 clearColor;
 uniform vec3 floodColor;
 uniform vec3 wetColor;
@@ -63,7 +69,12 @@ void main() {
   float body = 1.0 - smoothstep(${pair(s.bodyEdge)}, side);
   float wet = 1.0 - smoothstep(${pair(s.wetEdge)}, side);
   float run = water.y - time * mix(${f(s.runSpeed.clear)}, ${f(s.runSpeed.flood)}, silt);
-  float ripple = noise(vec2(run * ${f(s.rippleAlong)}, water.x * ${f(s.rippleAcross)})) * ${f(s.rippleShare)} + noise(point.xz * ${f(s.broadScale)} + time * ${f(s.broadSpeed)}) * ${f(s.broadShare)};
+  vec2 bed = point.xz;
+  float fine = 1. - smoothstep(.042,.32,max(length(dFdx(bed)),length(dFdy(bed))));
+  float weave = noise(mat2(.83,.56,-.56,.83)*bed*1.76 + time*.18);
+  float ripple = noise(vec2((run + .14*weave) * ${f(s.rippleAlong)}, water.x * ${f(s.rippleAcross)})) * ${f(s.rippleShare)} + noise(point.xz * ${f(s.broadScale)} + time * ${f(s.broadSpeed)}) * ${f(s.broadShare)};
+  ripple = .5 + (ripple-.5)*(.21+.48*fine);
+  ripple += fine*.084*sin(run*19.+weave*4.+water.x*1.63);
   vec3 color = mix(clearColor, floodColor, silt);
   color *= ${f(s.rippleDark)} + ripple * ${f(s.rippleLight)};
   vec3 view = normalize(eye - point);
@@ -72,18 +83,34 @@ void main() {
   color += sheenColor * ${f(s.glint)} * smoothstep(${pair(s.glintRipple)}, ripple) * (${f(s.glintClear)} + silt * ${f(s.glintSilt)});
   color = mix(wetColor, color, body);
   color *= mix(vec3(${s.night.map(f).join(', ')}), vec3(1.0), daylight) * (1.0 - ${f(s.rainDark)} * rain);
+  vec3 ray = reflect(-view,normalize(vec3((weave-.5)*.084,1.,(ripple-.5)*.42)));
+  if (view.y > 0.) color += glimmer(ray,weave,body*.62);
   float alpha = max(body * mix(${f(s.opacity.clear)}, ${f(s.opacity.flood)}, silt), wet * ${f(s.opacity.wet)}) * water.w;
   float fog = smoothstep(fogStart, fogEnd, length(eye - point));
   gl_FragColor = vec4(mix(color, fogColor, fog), alpha);
 }
 `
 
-export function createStreamMaterial(scene: Scene) {
-  const material = new ShaderMaterial('Stream water', scene, { vertexSource, fragmentSource }, {
+const pondSource = `
+precision highp float;
+varying vec3 point;
+uniform float rain;
+${reflectedSky}
+${millWater}
+`
+
+export function createStreamMaterial(scene: Scene, still = false) {
+  const material = new ShaderMaterial(still ? 'Millpond' : 'Stream water', scene, { vertexSource, fragmentSource: still ? pondSource : fragmentSource }, {
     attributes: ['position', streamShade.name],
-    uniforms: ['world', 'worldViewProjection', 'eye', 'fogColor', 'fogStart', 'fogEnd', 'time', 'daylight', 'rain', 'clearColor', 'floodColor', 'wetColor', 'sheenColor'],
+    samplers: still ? ['valley'] : [],
+    uniforms: [...moonUniforms, 'bank', 'keel', 'shelf', 'lowCost', 'world', 'worldViewProjection', 'eye', 'fogColor', 'fogStart', 'fogEnd', 'time', 'daylight', 'rain', 'clearColor', 'floodColor', 'wetColor', 'sheenColor'],
     needAlphaBlending: true,
   })
+  if (still) {
+    material.setTexture('valley', millReflections(scene))
+    material.setVector4('bank', new Vector4(pond.x, pond.z, bank.reach + bank.reach, bank.top - bank.bottom))
+    material.setVector3('shelf', new Vector3(bank.bottom, pond.crossing.y - pond.level, pond.inlet.z - pond.z))
+  }
   material.backFaceCulling = false
   material.disableDepthWrite = true
   material.setColor3('clearColor', Color3.FromHexString(look.clearTint))
@@ -94,6 +121,8 @@ export function createStreamMaterial(scene: Scene) {
   return {
     material,
     pose(this: void, time: number, daylight: number, rain: number) {
+      copySky(scene, material)
+      if (still) material.setFloat('lowCost', Number(scene.getEngine().getHardwareScalingLevel() > 1))
       material.setFloat('time', time)
       material.setFloat('daylight', daylight)
       material.setFloat('rain', rain)

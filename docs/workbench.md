@@ -1,5 +1,7 @@
 # Asset Workbench
 
+**Developer guide · Working tool · Last tended 2026-12-15**
+
 Choose a workspace to narrow the library to one job. Search matches words in subject names, descriptions, groups and workspace names across the whole catalog. Enter opens the first result and Escape clears the search. A subject’s URL works directly, including the original landscape, biome and material bookmarks.
 
 | Workspace | What to inspect or change |
@@ -14,6 +16,18 @@ Choose a workspace to narrow the library to one job. Search matches words in sub
 | Mechanics | Replay a cargo throw, compare fishing strategies, or set the crop stage in the actual field. |
 
 See the [Effects shelf and field checks](effects-workbench.md) for the preview sheet, shared setups, and on/off timing results. To render Workbench views headlessly, draw debug overlays or compare two revisions, see [Iteration tooling](iteration-tooling.md).
+
+## From the garden to the road
+
+In **Landscape Workbench**, start at x −45, z 16 behind the cottages. Look along the stones, then towards the houses at x −31, z 16. Compare the seed heads, fine grass and flowers at noon and dusk. Compare the near and far sides of the track at Pinewoods around x −30, z 26. The [field survey](design/juniper-stewardship.md#the-old-fields) is part of the production scene.
+
+Open [Flowers close at dusk](http://localhost:5173/workbench.html#closing-flowers) for the larger cups at Windstone. Alternate **Night cups** and **Open meadow**. Look along the tops for the cupped edges, then check from below. The leaves sit below the moving hinges. The game drives the same fold from light and rain.
+
+## Returning light
+
+Open [Returning light](http://localhost:5173/workbench.html#returning-light). Compare **Before** with **All five** at zero dawns, then step to the first dawn. Move the brush between **Rose bells** and **Gold cups**. Compare the second dawn with **Leave it**. Watch close to the flowers at 11 in dry weather and turn up rain. The visitor follows the game flower positions. The study has no walkers to startle it.
+
+Set **Middle burns again on day four** and compare dawns two and three. The central stem changes while the outer plants continue growing. Move the focus to any [clearing centre](design/juniper-stewardship.md#plate-4--the-spaces-under-the-trees). The closest site receives the sample history. These controls only change the study. Use the [two-player checkpoint](mechanics/fire-watch.md#playtests) to check movement, reach, shared choices and sound.
 
 ## An editing session
 
@@ -70,6 +84,8 @@ The Workbench remembers the reference and its framing per asset in this browser.
 
 For the player model, open **Wardrobe → Crew character → Compare turnaround**, or use the [crew fitting shortcut](http://localhost:5173/workbench.html#crew?fitting=turnaround) on the default development port. **Front**, **Side** and **Back** frame the corresponding figure in the concept sheet and turn the model to match. Each starts with the same bareheaded courier in daylight. You can then orbit, try another outfit or scrub a pose beside the drawing. Under **Zoom and pan**, choose **Fit** to see the full sheet. Use **Copy setup link** after making adjustments to share that exact view.
 
+Choose **In conversation** and use **Look to one side (rad)** to check the eyelids, pupils and chin from both sides. **Haul Goldfinch** rehearses the loaded walk. **Resident routines** has its own **In conversation** switch. Try Kit at 11 in the morning. Pause near 0.93 seconds for a look at the ink. Change to a shop top on the crew mannequin and check the sleeve through a full bend.
+
 In the crew inspector, **Outfit preset** previews a complete uniform. Picking a shirt, swimsuit, hat, trousers, or shoes switches a work uniform to everyday clothes so the piece is visible. The inspector shows **Default** for slots supplied by a uniform and restores your everyday selections when you return to everyday clothes. Picking trousers replaces a swimsuit with the default shirt. **Show cap** controls visibility, and selecting a specific cap turns it back on. Turn off **Use custom shirt and cap dye** to compare the stock colors.
 
 ### Prepare a comparison link from the command line
@@ -88,6 +104,10 @@ The command writes one URL to standard output and exits nonzero for invalid inpu
 
 To verify a handoff, open its link in a fresh browser profile. Check the subject title, the photo’s accessible description and magnification, and the source link. Pan the photo and confirm the model camera stays put.
 
+## Look under the Westfell shelf
+
+Open [Westfell · the night sail](../workbench.html#west-fold) and turn off the grid to see the ground. On **Loose**, move Amber rocker through zero. Leave that one still and move Green rocker. Compare the loose shadow, **Crossing** and **Next morning**. The print state is independent of the hour here. Set an early hour for morning colour, or try the same placement in rain at 22. The study passes a pair of offsets and a sample history to the production renderer. The game uses [foot positions, settling time and the next dawn](mechanics/ferry-green.md#how-the-night-sail-works) to reach those states. Use two game clients to check consent, the sounds heard from either end of the boards, camera clearance and the walk home.
+
 ## Audition island sound
 
 Open **Effects → Sound → Starter Island sound**. Choose a **Sound layer**, then **Play** for one cue or **Repeat** to keep it going at the chosen pace. **Stop** ends playback. The first click in a fresh tab starts audio. Each layer has its own controls:
@@ -100,12 +120,16 @@ Open **Effects → Sound → Starter Island sound**. Choose a **Sound layer**, t
 
 Open **Effects → Sound → Island sound families** for the continuous and wildlife sounds. Choose a **Sound family**, then **Play**, **Repeat** or **Stop**:
 
-- **Flatbed engine:** **Engine running**, **Road speed**, **Engine effort** and **Idle roughness**. Effort is heard as the pull that would produce it, so you can compare a straining engine with plain speed at the same road speed.
+- **Road engines** lets you choose the flatbed, rescue pickup or tractor under **Vehicle**. Try **Wheel contact** on paving, loose track, rain on paving and a stream crossing with some road speed. Compare **Engine running**, **Road speed**, **Engine effort** and **Idle roughness**. Turn on **Override idle roughness** to replace the vehicle’s own setting with the slider value. Press **Play** again to hear the new roughness from the start. Effort is heard as the pull that would produce it, so you can compare a straining engine with plain speed at the same road speed.
 - **Wind and canopy:** **Gust strength**, or **Follow island gusts** to hear the same envelope that lifts the windblown leaves, plus **Exposure** and a broadleaf or conifer **Canopy** at the listening distance.
 - **Plant and bark contact:** the **Plant** (juniper fern, Mirror Pool rushes, Driftwood marram or tree bark) and **Contact speed**.
-- **Gulls and songbirds:** a gull kek, gull mew, gull wings or songbird phrase.
+- **Island calls and music** plays gull calls and wings, songbird phrases, jay, woodpecker, frog, the clock, the two pianos, the ferry bell and the three loft cues. Compare the rope pitches and the answering phrase. In **Site furnishings → The Weather Boat** set the two line heights independently and try the catches and flag dyes.
 
 Recipe tuning lives in `src/assets/audio/`, one file per family.
+
+## Who is at the wheel?
+
+In **Starter vehicles** choose the flatbed, Fire and Rescue pickup or compact tractor. Change **At the wheel** from **Empty** to **Driving solo**. In the two cabs compare **Riding together** with **Passenger waving**. Turn the steering and orbit down to the fingers. Try the flatbed with a load and check the gesture from behind the repaired board. The front and rear panes stay glazed and the side windows are open. Compare [a real outing](mechanics/learner-driving.md#from-the-passenger-seat) after changing a pose or a sightline.
 
 ## Adding a subject
 
@@ -123,7 +147,7 @@ Further work can add collision updates for edited scenery and a versioned catalo
 
 ## Compare Highwood tree species
 
-Open **Ecology → Plants → Highwood species** to review the procedural trees, shrubs and deadwood planned for the Highwood backcountry. Choose a **Species**, an **Age** (young, mature or old), an **Exposure** and a **Detail tier**. Exposed forms lean and stream toward +x, as though the wind blows from −x. **First seed** and **Seeds side by side** set the seeds the study shows.
+Open **Ecology → Plants → Highwood species** to review the procedural trees, shrubs and deadwood used in the Highwood backcountry. Choose a **Species**, an **Age** (young, mature or old), an **Exposure** and a **Detail tier**. Exposed forms lean and stream toward +x, as though the wind blows from −x. **First seed** and **Seeds side by side** set the seeds the study shows.
 
 **Compare** changes what stands in the row:
 
@@ -134,11 +158,31 @@ Open **Ecology → Plants → Highwood species** to review the procedural trees,
 - **Tier switch by camera distance** stands both tiers on one spot and shows whichever **Tier switch distance** calls for. Zoom out past the switch to judge the change.
 - **Every species** shows every species in one row.
 
+Use **Wind in the leaves** to adjust the wind strength on a single study. Run time to see the bent shoots flutter. Set strength to zero for a shape comparison. The unlit silhouette holds the resting shape. In the landscape the island wind sets direction and strength. See [how the plates work](craft/procedural-flora.md#from-branch-to-spray).
+
+**Leaf PNG** and **Bark PNG** save the two 1,024 pixel square texture sheets locally. **Selected tree JSON** describes the single species, age, exposure, seed and tier in the settings, even if a comparison shows several plants. It records the project, source licence, generator, metres, coordinate system, material roles and alpha cutoff. Press Enter to save a file and Tab to move to the next export. Copy the study link separately if you want to recall the camera and lighting.
+
+For a reproducible tree, keep the JSON beside the matching source revision and maps. Pass its `recipe` to `generateTreeGeometry` in `src/assets/trees/tree-geometry.ts` in that revision, for example in a Node script with TypeScript stripping. The result has bark and foliage arrays of positions, normals, UVs, colours and triangle indices. Use the top of the PNG for v=0. Leaf alpha cuts the openings. The fourth vertex channel is a **wind weight**. Treating it as opacity would make the trunk disappear at the ground. The two sheets cover living trees. Shrub stems and deadwood still use the standard bark recipe. Export is local. It omits reference photographs, saves and player information. This recipe requires the generator and does not embed a 3D model.
+
 **Look** switches between colour, a greyscale value check and flat black silhouettes against a pale sky. Use **Front** for silhouettes, and **Overcast** to check that the crowns still read without direct sun. The observations line lists the triangles in each tier against the budget, and the first template's trunk radius and height.
 
 [Highwood species references](highwood-species.md) opens each species beside a licensed reference photograph. The generator lives in `src/assets/trees/`. Its species tables are in `src/assets/geometry/tree-species.ts` and `shrub-species.ts`. `buildTreeTemplate` bakes one species, age, exposure and seed into a trunk mesh and a crown mesh, ready for thin instancing.
 
 ## Model and animate animals
+
+In **Ecology → Animals → Roe deer**, choose **Watch, browse and look up**. Watch from the side with **Show joints** off, then on. The **Scripted browse** readout follows the movement. In each six-second loop the buck starts lowering its head at one second and lifts again at four. Look for a steady shoulder width, a head that leads the motion and hooves that stay on their marks. This uses the [same bend and contact solver](craft/animal-kit.md#when-a-fixed-bone-still-looks-longer) on a flat stage. In **Live** the animal chooses its next state.
+
+Use **Props → Home chest** for the cottage badge, letter and lid angle. Try **Starter buildings → Island houses** to compare [the two layers in each sash](walking-home.md#try-changing-it) in daylight and lamplight. Try the same angle in Landscape for a walk home after dusk.
+
+In [A reader at the desk](returns-desk.md#look-again), change street activity before following either bird. Try a quiet visit and a busy counter, then use **Listen here** to compare slate, wood and paper. The simulation owns the choice to call. Jumping in the timeline primes the contact history silently, so skipping a hop does not invent a landing.
+
+In [Spring above the mill](spring-above-the-mill.md#compare-two-returns), compare the dry bank with the return of a crested tit. Use the same channel controls, host flight and two landing surfaces that the crew sees. Choose a bank and a weather setting. Switch to **Follow** and rewind to compare the two routes.
+
+Compare [Bark and bough](bark-and-bough.md) with **Woodland listening places**. Watch a bill reach the wood in isolation, then follow that bird from the base of a real tree to its next perch. See how the white spots and blue bars stay with a wing as it opens. The quick study uses a simple support. The woodland view samples the bark of each planted tree. Its Follow camera uses the rendered body position between simulation updates, including in flight.
+
+In **World → Two bells meadow**, [follow the lamb](two-bells-meadow.md#compare-two-returns) or step back to see the next patch of grass grow in.
+
+**[Harbor gull landing](harbor-gull-landings.md)** lets you compare the same bird in the air and resting on wood. Change **Bird**, then **Circuit** to compare a quiet departure with a footfall two seconds into the scene. The landscape shot **Harbor gulls at the pilings** shows five individual visits at once and positions the sounds at each post or in flight.
 
 Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red squirrel**, **Mountain hare**, **Red fox**, **Pine marten**, **Common frog**, **Crested tit**, **Otter**, **Common lizard**, **Meadow pipit**, **Bank vole**, **Whinchat**, **Tawny owl** or **Pearl-bordered fritillary**. Each is built by the [animal kit](craft/animal-kit.md) from a model file and a behaviour file, and its [field guide entry](field-guide/highwood-animals.md) says what the real animal does. The hare and fox are the same bodies that live in Juniper Hollow.
 
@@ -157,6 +201,8 @@ Open **Ecology → Animals** and choose **Roe deer**, **Capercaillie**, **Red sq
 | **Keep the animal centred** | On, the ground and the walker move past the animal. Off, the animal moves across the stage. |
 
 The observations line reads, in order: the behaviour and how long it has lasted, with what set it off; the travel speed; what it may do next; and what it would react to.
+
+For a close movement study, choose **Red fox**, follow it as it trots, then try **Curled up** and look over the shoulder at the tip of the brush. Compare the feeding hare, then orbit the roe deer at the height of its knees. One forefoot should lead while it feeds. Pause at toe-off and compare both sides. The studio floor meets the soles at zero and the animal studies use a smaller shadow bias to keep the feet attached to their shadows. Use a forest visit to check the actual slope. See [the coat and leg recipes](craft/animal-kit.md#one-skin-over-many-joints).
 
 **Show joints** marks every pivot, drawn over the body. Use it with the kit's notes on [which way a leg bends](craft/animal-kit.md#the-model-joints-and-shapes).
 
@@ -225,10 +271,127 @@ Each follower sees the leader's recent path with its own short delay. Seeded, me
 
 Approach one flank, then move away. Watch which fish turn first, follow their trails, and look for the gold ring around the fish they regroup on. Make a second pass from the opposite side. Rewind to replay your recorded route; steering after a rewind replaces subsequent moves. **Copy setup link** includes the route, actor, seed, view and timeline position. **Reset** restores the default crossing. The [Driftwood field playtest](https://github.com/brylie/mission-island/issues/68) follows this Composer trial.
 
+### Travelling shoals
+
+Open **Ecology → Habitats → Travelling shoals** (`workbench.html#shelf-survey`). Try **Next shelf** twice at the default survey seed 96520. You are over the sea outside the mouth of Alder Creek. Play through the fourth second, then pause and go back. Turn **Swimmer at 4 s** off for the same fish without the encounter. The disturbance is a simulated approach at the centre, with no swimmer model. The six individual responses, local depth checks, regrouping and fish models are the ones used by the game. Turn **Camera follows fish** off to pan freely or watch the group leave a square. The grid doesn't confine them.
+
+**Survey mouths** looks at terminal stream reaches and compares the seabed at several distances and angles. Change **Survey seed** or **Wild site density** to roll different sites. **Next shelf** steps through the accepted sites in order. Density zero leaves none. The readout shows the depth, fraction of wet probes, fraction near shallower water and a combined fit. The latter is a design weight. A flat shelf with turning room and a shallow edge can score well. It is not a prediction of fish numbers. **Place at centre** lets you try a location directly. Land, a pond above sea level and water beyond the offshore boundary give no school.
+
+**Export shoal recipe** downloads JSON in game metres. The file names the project, source licence, axes, version and [placement table](../src/worlds/starter/layout/wildlife.ts). For a source change, copy the authored `recipe` into `placedShoals`, or replace the survey seed and density in `shoalSurvey`. Keep the older radial sites and check the shore in play. The preview section records the motion seed and experiment. The game has its own motion seed for each session. Export does not write into a running island. See [the field survey](design/juniper-stewardship.md) and [living habitats](design/living-habitats.md#tidal-shelves).
+
 ### Two-player Driftwood field trial
 
-Open the same Starter Island game address on both computers. Walk to Driftwood Beach in daylight. One player stands on the sand beside the middle parasol and looks out over the wet sand toward the school. The other approaches one flank through the shallows, pauses, then backs away. Have the observer point out the first fish to turn and where the group reforms before comparing what each person saw.
+Open the same Juniper Island game address on both computers. Walk to Driftwood Beach in daylight. One player stands on the sand beside the middle parasol and looks out over the wet sand toward the school. The other approaches one flank through the shallows, pauses, then backs away. Have the observer point out the first fish to turn and where the group reforms before comparing what each person saw.
 
 Repeat with one player paddling the skiff from the small fishing dock along the southern shoreline. Cross the school, carry on past it, and give the fish room to settle. Try approaching from opposite sides on foot, then refreshing one browser while the other keeps watching. Look for fish showing through the hull, disappearing against the sand, or popping above the foam as the camera moves.
 
-The host advances six fish at 30 steps per second and broadcasts their positions, headings, startle states and regroup leader together. A reconnect picks up the current encounter. For a repeatable solo inspection, focus the Landscape Workbench near **X 33.4 m, Z −42.9 m**. It runs an undisturbed school from a fixed seed.
+The host advances six fish at 30 steps per second and broadcasts their positions, headings, startle states and regroup leader together. A reconnect picks up the current encounter. For a repeatable solo inspection, focus the Landscape Workbench near **X 33.4 m, Z −42.9 m**. It runs an undisturbed school from a fixed seed. Pan a paused view to Alder at **X −434 m, Z 211 m**. The first visible frame catches each nearby school up to that absolute tick, even after a rewind. The live game lets a distant school sleep until someone returns.
+
+### A listening place
+
+Open **Ecology → Habitats → Woodland listening places** (`workbench.html#listening-places`). Move the centre to a real patch of Highwood, choose a seed and enable deer if appropriate. An authored site lets an author place the encounter. The renderer still needs actual mature trees for occupied branches. Scrub in daylight and after dark. Try rain or **Simulate one walker**. Changing the conditions replays from the seed. Compare the log shelter switch at Alder.
+
+**Next wild site** visits a location selected from actual terrain. Change the survey seed or density to test the number, position and suitability of sites. Zero density retains the guaranteed places. **Export site recipe** saves either a centre and site seed or the survey parameters used by [the game survey](../src/woodland-sites.ts). Review the JSON alongside [the island recipe](../src/worlds/starter/layout/wildlife.ts) and give a new authored site a unique ID before adding it. The download leaves the local world and any saved game alone.
+
+### The Weather Boat
+
+In **Construction → Site furnishings → Kit’s workshop** (`workbench.html#print-room`), turn the stall so the daylight falls on the sample boards. Try all three **Print** settings and choose **Front** to look under the hem at the model boat. Toggle **Sailcloth delivered** separately. Getting the canopy is an errand, while getting a print depends on [Penny’s voyage](mechanics/ferry-green.md#penny-post).
+
+Open **Construction → Site furnishings → The Weather Boat** (`workbench.html#boat-loft`). Try all four **Passenger** settings, then move one end of the hull at a time. Check paws on the cabin, the two flag patterns, and the hangers against the brass guides. Compare **Button** under **Island calls and music** with the gull's longer mew. [The shared loft](mechanics/ferry-green.md#the-weather-boat) uses these models, notes and lights.
+
+A Weather Boat's cabin stays lit after its first crossing. The three beam lamps count catches in the current attempt. Moving the catch slider during a passenger visit brings the hull and kitten to that point in the descent. In the building study select the hall and change the clock hour. The same [clock hands](../src/hall-clock.ts) read the host's hour on the street.
+
+The local landscape presets `lantern-water`, `pool-turn`, `walking-circle`, `walking-above`, `mill-door`, `mill-supper` and `copper-pines` compare the Alder valley at water, walking and canopy heights. Use the landscape time and weather controls to see the light cross the clearing.
+
+For a reproducible view of the skyline, run `npm run capture -- --preset green-arrival,ridge-shoulders,school-court,crag-flight --mode color`. Watch where the tower disappears behind a real crown. At the water compare `rain-race` with `lantern-water` and `rose-moon`. Use `--weather rain` with `mill-inside` to look for rain through the window and for stray drops under the roof. Look at a slow pan too. A still can hide drops that follow the camera.
+
+### A return to Lantern Water
+
+In Landscape, change **Night of the almanac** from 1 to 5 to 9 at 20.05 island hours with no rain. Bookmark the camera to repeat the comparison. A link written before the almanac opens on night 1. In the repo, run `npm run capture -- --preset full-moon,new-moon,rose-moon --mode color` for exactly the same framing on each night. The clock is in decimal hours, so 20.05 means 20:03. Turn the rain up to test overcast skies independently of the live weather sequence.
+
+The `vespers` and `last-ferry` shots bracket the first departure over the pool. At a fixed twilight hour the preview timeline plays and repeats the short evening. The live game uses the host clock instead. Rain thins the preview flock. The current summer rain schedule clears before the real fly-out. The `mill-door`, `mill-sash` and `mill-inside` views let you inspect the same window opening, pendant and sill in different light.
+
+In Landscape, view the old mill from `mill-supper` or `sol-strings` at 19.2 hours. The latter looks across the near edge of the bench. While paused set the timeline to 1.12 seconds, then advance by a tenth. A pick should touch and lift from a wire. Play from second 29 with **Listen here** on to hear the next phrase. A long pause follows. The score continues as the camera moves. Sound and gesture use the same elapsed time from the start of the phrase, even at an exact boundary like 149 seconds. Seeking latches the new pulse silently. Resume to hear the next pick. Set the hour to noon to check the empty room.
+
+Use **Listen here** in Landscape or Woodland listening places. Rotate around the dock in the evening, then move toward one shore. The frogs and owl respond to the same simulated animals you are looking at. The preview has its own listening clock. A fixed hour lets you compare the same light while the conversation continues. Try full rain at the old mill, first outside and then with the camera below the roof. **Stop listening** silences that audition. Changing scenes disposes its local audio graph. No microphone or external recordings are involved.
+
+### A throw from either end
+
+The court study advances the same whole 30 Hz ticks as the host. A jump on the timeline reconstructs those ticks from the throw. Feeding arbitrary frame intervals to the contact solver can turn a rim miss into a basket. Stopping an audition forgets the sounds of impacts during the silent interval.
+
+Open **Mechanics → Physics → Summer courts** (`workbench.html#summer-courts`). Choose a **Place**. Each pitch opens at the actual site. Try the community court at 54% and straight ahead. Change **Throw power** or **Aim offset** and compare the shot in slow motion. Look for **Basket**, **Bank shot** or **Ringer** in the readout. Try a nearly full roll at Ferry Green. Rewinding rebuilds one throw from the same marks. A live catch or rally needs the [two-seat playtest](playtests/juniper-family.md).
+
+**Listen here** places the listener at the camera. Orbit the net and try a miss. Compare board, rim, the two pulses of cord and the decaying rebounds. A quiet roll stops making grit sounds when the bowl sleeps. Use **Stop listening** before leaving. The renderer and sound cues use the same [solver](../src/simulation/playground.ts), [sites](../src/assets/geometry/recreation.ts) and [acoustic recipes](../src/assets/audio/countryside.ts) as the game.
+
+## Penny Post
+
+Open **Island → Penny Post** (`#penny-post`). Watch the little repair arrive at the end of Lantern Water. At two seconds the toy leaves the upper slip. Compare a wooden keel and a mended sail using the same launch bank and rain. Rewind, change banks or release the camera to watch the turn beside the dock. The sight line for **On the grate** puts the broken boat at the lower end of the pool. Try a pennant colour on the wooden version. In play it comes from the bow line at the Weather Boat. The scene uses the real banks, water and host drift rule. Use **Listen here** before the slip releases to hear the hollow knock and the splash. The trailing ripple follows the moving keel. Live swimmers can also change the boat’s course. See [the story and save behaviour](mechanics/ferry-green.md#penny-post).
+
+## Three bells home
+
+Open **Island → Ferry · A stone from home** (`#packet-office`). Set **Parts fitted** to zero, two, four and six. Each stage in this study has already raised its coins. Change **Repair supplies** while the landing is complete and look under the counter. Only boards can go in the middle pair because they make the deck. Try an evening hour and compare the last two stages. At six parts, choose **Bell return** and turn to the seaward wall to see the last refrain. The yard side keeps the first one. **No tune yet** leaves both racks empty. The pennants in this study use the starting colours. Uncheck **Grid** to see a clean horizon across the water. The guide lines only appear in the editor. The game and study draw the same [landing](mechanics/ferry-terminal.md#the-old-ticket-window).
+
+In **Island → Three bells home** (`#three-bells`), choose a ringing order. With **Follow Kestrel** on, watch her saloon, flags and wake from close by. Switch it off for the bell field. Turn on **Listen here** before the first crossing and play the first 14 seconds. Repeat with **Someone at the ramp** off to hear which part the caller adds. For the near view, a shore bell can fall out of earshot as the ship passes. Each rewind reconstructs the score from the same crossing times. The control simulates the callers. In the [game](mechanics/ferry-terminal.md#three-bells-home) you make the crossings yourself.
+
+For lighting, try the same passage at noon, dusk, and after dark. Compare the three marks on the last plank with the signs offshore. Check a silhouette against glass, the warm trails under the hull, foam at the shoulders and the wake thinning out behind the boat. These are local light and wave approximations. The ship is a moving landmark outside playable water.
+
+## Underfoot
+
+Open **World → Island → Underfoot** (`#underfoot`). Pause around 2.4 seconds. Orbit down to boot height. Compare **Two walkers**, **One walker** and **Wind only**, then scrub back and forth. The walk is a short straight reference pass with the production gait and sole contacts. Pick open ground when you move it. Walkers in this study don't pathfind around walls or swim.
+
+Change **Grass seed** to redraw just the fine scatter. **3517** restores the game setting. **Ground detail** switches between High, Low and Off without changing the browser's saved graphics preferences. The readout describes the centre sample. Cover chance applies after exclusions and the overlapping plant fields can add up to more than 100%. This is a view of [the production planting rules](craft/procedural-flora.md#between-the-boots-and-the-canopy). No island or save is edited.
+
+## Two Left Boots
+
+Find **Island → Two Left Boots** (`#goldfinch`). **Listen here** for the three-note answer to a call. At four seconds the selected walkers take up slack. Try one rope, both, or double the lines. Pause and compare the distance at the same time. A positive angle pulls the axle to the right. One angle will help at the first root and cost time at the second. Changing a setting replays from the start at the host tick rate. The game lets the walkers change direction during a pull.
+
+Turn off **Follow Goldfinch** to frame the track using Focus X and Z. Select **Market day** to hear how the two cranks fit together. **Market · show players** adds both crew rigs with the game’s hand solver. Pause around two seconds, orbit to see along the spindle, and scrub forward in small steps. Compare the same instant with the switch off. **Market · add high part** lets you see and hear which handle makes which voice. Seek to zero, then try the lower part with and without the high voice. Watch each toy finch bob on the strikes of its own part. Change the hour to see when Nell leaves the instrument to the crew. This study uses the real track, weather, axle, crank, score and listener. The walkers are virtual sources of tension. To see the ropes in hands, use the [live checkpoint](playtests/juniper-family.md#two-left-boots).
+
+## Market day
+
+Choose **Construction → Site furnishings → Market clothing stall** (`workbench.html#site-market`). Turn the rail a little and try an accent colour. Look at the top fold of the short pile. The cases, shelf, rail and clothes move together around the original case position. The jerseys keep the colours from the wardrobe. A furnishing draft moves the artwork in Workbench only. Moving the shop for a release would also mean revisiting the clothing interaction, the wall brackets and the footway.
+
+To see the scales, choose **Starter buildings → Island houses → Market** and switch the lights. Use the landscape for the whole [street](walking-home.md#find-the-market-by-its-sleeves) including the rain chain and the two stops alongside the counter.
+
+### Wind on the walk · 15 December 2026
+
+In Landscape choose **Scenic view → Seabrook · Sailmakers’ walk**. Advance time to follow the crease from mast to fork. The [pennant](../src/assets/old-sail-loft.ts) takes its heading and slack from the island wind, with a separate motion clock for ripples. Use **Listen here** by each of the four trees and then in the open on the dune. The same menu also includes Ferry Green, the reading room, the Alder reed margin and the kelp garden.
+
+### Arrange the garden behind Blue
+
+In [Our garden · Kit’s shelf](../workbench.html#cottage-garden) turn **Set for visitors** off to study one piece. Change **Furniture**, **Paint**, **Across**, **Up the garden** and **Face**. Turn the setting on again to check the scale beside chairs, light and a rug. If a location is occupied, the readout says so and shows the piece alone. Pick **Barrel garden** and change **Barrel flower**. Compare the middle flower at noon and dusk, with a sun shape and then a dusk shape. Try rain and a low orbit along the table. Use **Listen here** to hear the material as you move a piece. The studio and the two in-game catalogues use [the same production models](../src/assets/yard-ware.ts). Only the game changes [your crew’s garden](mechanics/ferry-green.md#a-place-for-two).
+
+For a close look at evening conversation, try [Crew](../workbench.html#crew) in the studio. Compare **Dusk** and **Daylight** on the same talking face. The crew lighting leaves some sky on the shadowed cheek and room for highlights under a pale brim. The garden visitor and her conversation need a running island.
+
+## From the middle umbrella
+
+In **Landscape** choose **Driftwood · through the sunbeams** (`kelp-sun`). It looks west and up towards the morning sky from the slope off Driftwood. Start playback and follow the moving bands. Try a second view through a bed at 14. Change the rain and the sunlight shafts setting. Compare [what happens under the water](craft/rendering-and-detail.md#a-window-through-moving-water) against open sky and against the leaves. **Listen here** follows this camera through the surface.
+
+In **Crew character** compare **Tread water**, **Swim**, **Mask** and **Dive with fins**. The first two share the surface rig. The other poses bring the body forward and keep the mask and fins attached as the knees bend. For sound and contact with a second player use the [Through the kelp checkpoint](mechanics/swimming.md#rehearsal).
+
+### The school weather float
+
+In **Landscape** choose **Driftwood · the wind fish** (`wind-fish`). Move **Wind fish · blue loop (%)** and **Wind fish · gold float (%)** independently. Look for opposite tilts and the pale turn of the winding on each drum. With both at 100, orbit above the waterline. Try **Raise from time zero with both drums full**, rewind and play. **Listen here** follows this camera. Change the sun and rain together to test how easily you can pick out the float from a distance.
+
+Select **Set the school sail on the harbour skiff** and visit the boat at the dock. Check the fleck of paint above the hem. In **Crew character** compare **Pull the blue loop** with **Dive with fins**. The study shows the pose. Try the hand on the line, two different camera positions, the working sail and Tove's response in [the running game](mechanics/swimming.md#two-ends-of-a-story).
+
+### Make a wearable pair of glasses
+
+Open **Crew character** in Workbench (#crew). Pick a frame shape, finish, lens, rim, width and bridge fit. Zoom in, walk or turn the figure and try a different face. **Save glasses** writes a small JSON design to your own device. **Open design** reopens it for editing. In the game choose **Open wardrobe → Glasses → Open design** and then **Apply**. The second player sees the fitted result without installing the file. They can open the same design to wear it too.
+
+The version 1 `mission-island/frames` recipe contains six named settings in the head attachment space. [The reader](../src/frames.ts) accepts up to 4096 bytes and reconstructs just those names from the shared catalogue. The file carries no external model, script, account, personal appearance, ownership or world state. The original source geometry remains part of this project under its existing terms. No publication or changes to a save happen during editing.
+
+### Draw a wrap for your partner
+
+Open **Characters → Crew character → Make a wrap**. The first fold turns the camera to the back. Drag to orbit. Press **Front** to check the clasp. Try a change of **Shape** and **Drop** on the same person in motion. Choose **Body**, **Edge**, **Drawing** or **Light** before choosing a yarn. Choose one of the drawing threads below. Click or drag over the nine rows. With a keyboard, Tab to the drawing, use the arrows and press Space. Undo steps back one stroke. Erase lets the cloth pattern show. **Clear** starts a new picture on the same fabric. **Take off** removes the wrap from this study.
+
+Use **Save wrap** before resetting the study. Reopen the JSON with **Open**, change a thread and save a second version. In the game choose **Open wardrobe → Wrap → Open wrap**. **Apply** puts it on. The other player can see it without opening a file. To wear the same design they can open the same file. Each person can keep a different favourite. **PNG** downloads the flat 256 × 256 cloth print, including the stitched edge. A PNG reader can view it without the game. It carries no fit or movement. Only the JSON can be put on.
+
+The [format](../src/wrap.ts) is version 1 of `mission-island/wrap`. Files include the tool, shoulder attachment and units. The drawing is 81 thread indices, with 0 for unstitched, 1 for the edge thread, 2 for the drawing and 3 for the highlights. A file carries no name, save, code, image URL, shop items or rights transfer. The production [pattern](../src/ink-canvas.ts) and [geometry](../src/assets/geometry/loom.ts) remain under the [project terms](../LICENSE). Keep the JSON with your image if you want to make changes.
+
+### Compare fit and material
+
+In **Flatbed truck** or **Seabrook Fire and Rescue pickup** choose **At the wheel → Short driver and tall passenger**. Look through the windscreen, turn the steering and check both eye lines. The enclosed seats adjust for height before the hands reach for the wheel. The tractor keeps its exposed perch.
+
+
+Under **Crew character**, try **Height** and **Build** independently. Pick **Windblown bob** and the **Bakery apron**, turn to the bow, then compare **Considering**, **Sitting** and **Sprint**. Try the **Sunflower slicker** and compare **Rain on clothes** at its ends in the same light. Scrub or play for a few seconds so the fabric can respond. The same cut and motion run at the market. The glasses file carries just the frame and lens design. Use the regular Workbench shot to preserve the rest of the study.

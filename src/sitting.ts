@@ -1,0 +1,96 @@
+import { homeware } from './assets/geometry/yard-ware.ts'
+import { hanging } from './assets/geometry/mill-hanging.ts'
+import { lanternWater } from './assets/geometry/lantern-site.ts'
+import { bench } from './mill-hall.ts'
+import type { Snapshot, Player } from './protocol.ts'
+import { distance, type Point } from './world.ts'
+import { arrangements, atGarden, flatWeave, sits, type Design, type Garden } from './yard.ts'
+
+const { seat } = homeware
+const { pad } = hanging
+const near = 1.22
+const back = -0.07
+const sideways = 0.81
+const toe = 0.58
+const knee = 0.31
+const cushion = 0.044
+export const cushionTop = seat.cap + cushion
+const half = 0.5
+const spare = 0.203
+const order = ['rail', 'blue', 'gold']
+const pair = 2
+const hall = pad.places.map(([x, , shift], id) => ({
+  id,
+  x: bench.x + x,
+  z: bench.z + shift,
+  heading: 0,
+  top: lanternWater.hall.y + bench.h + pad.foam,
+}))
+
+export type Cushion = typeof hall[number]
+export function ahead(p: Cushion, along: number): Point {
+  return { x: p.x + Math.sin(p.heading) * along, z: p.z + Math.cos(p.heading) * along }
+}
+
+export function stitchFor(patch: Garden['patch'], id: string) {
+  if (!patch) return
+  const offset = patch.seat - hall.length
+  if (order[Math.floor(offset / pair)] !== id) return
+  const side = id === 'rail' ? (offset % pair ? 1 : -1) : 0
+  return { side, bloom: patch.bloom }
+}
+
+export function lawnSeats(garden?: Garden) {
+  return placesOn(arrangements(garden))
+}
+
+export function leavesKneeRoom(designs: readonly Design[]) {
+  const count = designs.reduce((n, d) => n + (d.id === 'rail' ? pair : Number(sits(d.id))), 0)
+  return placesOn(designs).length === count
+}
+
+function placesOn(designs: readonly Design[]) {
+  return designs.filter((d) => sits(d.id)).flatMap(({ x, z, heading, id }) =>
+    (id === 'rail' ? [-seat.pair, seat.pair] : [0]).map((side, index) => ({
+      id: hall.length + order.indexOf(id) * pair + index,
+      x: x + side * Math.cos(heading),
+      z: z - side * Math.sin(heading),
+      heading,
+      top: cushionTop,
+    }))).filter((place) => !designs.some((d) => !ownsSeat(d, place) && coversSeat(d, place)))
+}
+
+function ownsSeat(d: Design, place: Cushion) {
+  return order[Math.floor((place.id - hall.length) / pair)] === d.id
+}
+
+function under(p: Point, d: Design) {
+  return Math.abs(p.x - d.x) < d.w * half + spare && Math.abs(p.z - d.z) < d.d * half + spare
+}
+
+export function coversSeat(d: Design, place: Cushion) {
+  return !flatWeave(d.id) && (under(place, d) || under(ahead(place, knee), d) || under(ahead(place, toe), d))
+}
+
+export const listeningAtMill = (p?: Player) => p?.sitting !== undefined && !!hall[p.sitting]
+
+export function cushionFor(state: Snapshot, id?: number) {
+  if (id !== undefined) return hall[id] ?? lawnSeats(state.greenLife?.garden).find((p) => p.id === id)
+}
+
+// Approach a chair from the side or front. The musicians sit beyond
+// the mill bench, so the two listeners step in from the door side.
+export function withinReach(state: Snapshot, player: Player) {
+  const mill = distance(player, bench) < bench.w
+  if (!mill && !atGarden(player)) return []
+  const seats = mill ? hall : lawnSeats(state.greenLife?.garden)
+  const guest = mill ? undefined : state.greenLife?.garden?.visit?.seat
+  return seats.filter((p) => {
+    if (p.id === guest) return false
+    if (distance(p, player) > near || state.players.some((other) => other.sitting === p.id)) return false
+    const x = player.x - p.x, z = player.z - p.z
+    const along = x * Math.sin(p.heading) + z * Math.cos(p.heading)
+    const across = x * Math.cos(p.heading) - z * Math.sin(p.heading)
+    return Math.abs(across) < sideways && (mill ? -along : along) >= back
+  }).sort((a, b) => distance(a, player) - distance(b, player))
+}

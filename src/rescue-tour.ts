@@ -76,7 +76,7 @@ function draftStops(): Draft[] {
     {
       name: 'Fire Watch',
       ...nearest(harborRoadSamples, station('fire-watch')),
-      lesson: 'The Fire Watch tower stands behind Fire Supplies. From its cab, the fire finder gives a smoke’s bearing and distance, and a red fire station waits at the foot of its stairs.',
+      lesson: 'Fire Supplies marks the old lookout. Try Cairn, West Spur or Windstone now. Cross smoke bearings from two ridges with the fire finder.',
     },
     {
       name: 'Island Farm',

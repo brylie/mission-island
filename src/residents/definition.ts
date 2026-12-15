@@ -13,7 +13,7 @@ export interface Stop extends Point { heading: number }
 export interface Leg { point: Point, indoors?: boolean }
 
 // The part of the shared snapshot a resident's day can depend on. Wren's route changes once the gate is mended.
-export type ResidentWorld = Pick<Snapshot, 'islandTime' | 'gateRepair'>
+export type ResidentWorld = Pick<Snapshot, 'islandTime' | 'dayMinutes' | 'gateRepair' | 'greenLife'>
 
 export interface ScheduleTrait {
   home: Stop & { name: string }
@@ -34,6 +34,7 @@ export interface ScheduleTrait {
   pace: number
   // From home to work. The walk home follows it backwards.
   route(state: ResidentWorld): readonly Leg[]
+  gardenPath?: readonly Leg[]
 }
 
 export type TrustTier = 'stranger' | 'familiar' | 'trusted'
@@ -60,6 +61,7 @@ export type FavorKind =
   | { cargo: 'crate', drop: Point, radius: number, place: string }
   // Work done in the world and checked by the crew, then finished by reporting back.
   | { check: true }
+  | { notes: readonly string[] }
   | { custom: true }
 
 export interface FavorGuide { title: string, detail: string, next: string }

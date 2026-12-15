@@ -1,12 +1,13 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { Material } from '@babylonjs/core/Materials/material'
+import { assembly } from './garden-room'
 import { hash } from '../math/noise'
 import { boxSurfaceUVs } from '../surface-uvs'
 import type { MeshFactory } from '../island-meshes'
 import { waterLevel } from '../terrain'
 import type { Point } from '../world'
 import { harborDock, harborDockPiles, skiffStart } from '../world'
-import { dockDeckModel, dockPileBarnacles, harborBuoy, harborDockGeometry, harborDockPile, harborSkiff } from './geometry/waterfront'
+import { dockDeckModel, dockPileBarnacles, harborBuoy, harborDockGeometry, harborDockPile, harborSkiff, skiffFinish } from './geometry/waterfront'
 
 const half = 0.5
 const sides = [-1, 1] as const
@@ -142,17 +143,66 @@ function buildGunwale(meshes: MeshFactory, boat: TransformNode, wood: Material) 
   meshes.shadows.addShadowCaster(rim, false)
 }
 
+function deckHardware(m: MeshFactory, boat: TransformNode) {
+  const { floor, thwart, outboard: { leg, cowl } } = harborSkiff
+  const { ocean, brass, batten, cheek, pin, cleat, motor } = skiffFinish
+  // The boarding tapers into the bow. Short boards stop before the lining.
+  const boards = assembly(m, 'Oiled duckboards and bronze pins', (node) => {
+    batten.bottoms.forEach((bow, i, lengths) => {
+      const x = (lengths.length - 1 - i) * batten.stride
+      for (const side of x ? sides : [1]) {
+        const board = m.box(side * x, floor.y + batten.height * half, (bow + batten.aft) * half, batten.width, batten.height, bow - batten.aft, m.paintRecipe('weathered-board'), node)
+        boxSurfaceUVs(board, false, side * x)
+      }
+    })
+    for (const side of sides) {
+      for (const z of thwart.stations) {
+        const extent = Math.min(thwartWidth(z - thwart.depth * half), thwartWidth(z + thwart.depth * half)) * half
+        for (const offset of pin.stations) {
+          m.cylinder(side * (extent - pin.edge), thwart.y + half * thwart.height, z + offset, pin.r, pin.r, pin.rise, motor.sides, brass, node)
+        }
+        const end = outlineHalfWidth(z / harborSkiff.inner.lengthRatio) * harborSkiff.inner.widthRatio
+        const base = extent - cheek.inset
+        const rise = rimHeight(z) - thwart.y - cheek.drop
+        m.box(side * (end + base) * half, thwart.y + rise * half, z, cheek.wide, Math.hypot(rise, end - base), cheek.shoulder, ocean, node).rotation.z = -side * Math.atan2(end - base, rise)
+      }
+      m.box(side * cleat.x, cleat.base, cleat.z, ...cleat.pad, leg.color, node)
+      m.box(side * cleat.x, cleat.horn, cleat.z, ...cleat.bar, leg.color, node)
+    }
+    m.box(0, leg.y, leg.z, ...leg.size, leg.color, node)
+    const width = cowl.size[0]
+    const cap = (y: number, top: number, bottom: number, height: number, color: string) => {
+      m.cylinder(0, y, cowl.z, top, bottom, height, motor.sides, color, node).scaling.z = motor.depth
+    }
+    cap(motor.hatch, width, leg.size[0], motor.inset, leg.color)
+    cap(motor.chin, motor.stem, width, motor.cap - motor.lip, cowl.color)
+    cap(motor.cap, motor.stem, width * motor.rail, motor.trim, brass)
+    m.sphere(0, motor.cap, cowl.z, ...motor.crown, cowl.color, node)
+    m.box(0, motor.lip, motor.tag, ...motor.plate, leg.color, node)
+    m.box(0, motor.lip, motor.tag, ...motor.badge, brass, node)
+    for (const side of sides) for (const y of motor.grill) m.box(side * motor.line, y, motor.relief, ...motor.louvre, leg.color, node)
+  })
+  boards.parent = boat
+}
+
 export function createHarborBoat(meshes: MeshFactory) {
   const { scene, box, surface, paintSurface } = meshes
   const boat = new TransformNode('Harbor skiff', scene)
   boat.position.set(skiffStart.x, waterLevel, skiffStart.z)
   boat.rotation.y = skiffStart.heading
-  const { outline, outer, inner, floor, gunwale, thwart, outboard } = harborSkiff
+  const { outline, outer, inner, floor, gunwale, thwart } = harborSkiff
+  const stripe: number[] = []
   const hullVertices: number[] = []
   const liningVertices: number[] = []
   const sideIndices: number[] = []
   for (const [i, [x, z]] of outline.entries()) {
     const y = rimHeight(z)
+    for (const t of skiffFinish.lap) {
+      const along = outer.lengthRatio + t * (1 - outer.lengthRatio)
+      const width = outer.widthRatio + t * (1 - outer.widthRatio)
+      const start = outer.floorY + Math.max(0, z) * outer.bowLift
+      stripe.push(x * width * skiffFinish.proud, start + t * (y - start), z * along * skiffFinish.proud)
+    }
     hullVertices.push(x * outer.widthRatio, outer.floorY + Math.max(0, z) * outer.bowLift, z * outer.lengthRatio, x, y, z)
     liningVertices.push(x * floor.widthRatio, floor.y, z * floor.lengthRatio, x * inner.widthRatio, y - inner.rimDrop, z * inner.lengthRatio)
     const a = i * verticesPerPair
@@ -160,20 +210,21 @@ export function createHarborBoat(meshes: MeshFactory) {
     sideIndices.push(a, b, a + 1, b, b + 1, a + 1)
   }
   surface('Flared hull', hullVertices, sideIndices, outer.color, boat)
+  surface('Teal rubbing strake', stripe, sideIndices, skiffFinish.ocean, boat)
   surface('Inside hull', liningVertices, sideIndices.slice().reverse(), inner.color, boat)
   const decking = outline.flatMap(([x, z]) => [x * floor.widthRatio, floor.y, z * floor.lengthRatio])
   const triangles: number[] = []
   for (let i = firstFanTriangleEnd; i < outline.length; i++) triangles.push(0, i - 1, i)
   surface('Cockpit floor', decking, triangles, floor.color, boat)
+  surface('Keel', hullVertices, triangles.map((i) => i * verticesPerPair).reverse(), outer.color, boat)
   const wood = paintSurface('wood', gunwale.color)
   buildGunwale(meshes, boat, wood)
   for (const z of thwart.stations) {
     // The hull narrows toward the ends, so the bench fits its narrower edge.
     const width = Math.min(thwartWidth(z - thwart.depth * half), thwartWidth(z + thwart.depth * half))
-    box(0, thwart.y, z, width, thwart.height, thwart.depth, wood, boat)
+    boxSurfaceUVs(box(0, thwart.y, z, width, thwart.height, thwart.depth, wood, boat), true, z)
   }
-  box(0, outboard.leg.y, outboard.leg.z, ...outboard.leg.size, outboard.leg.color, boat)
-  box(0, outboard.cowl.y, outboard.cowl.z, ...outboard.cowl.size, outboard.cowl.color, boat)
+  deckHardware(meshes, boat)
   return boat
 }
 

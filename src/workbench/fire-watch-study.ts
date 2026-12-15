@@ -42,7 +42,7 @@ export const fireWatchStudy: Entry = {
   cameraBeta: fireWatchReview.beta,
   cameraRadius: fireWatchReview.radius,
   cameraFocus: [fireWatch.x, fireWatchBaseHeight() + fireWatchReview.focusHeight, fireWatch.z],
-  fieldSite: () => ({ name: 'Fire Watch, Starter Island', offset: { x: 0, y: 0, z: 0 }, replaceFireWatch: true }),
+  fieldSite: () => ({ name: 'Fire Watch, Juniper Island', offset: { x: 0, y: 0, z: 0 }, replaceFireWatch: true }),
   weather: () => ({ hour: fireWatchReview.hour, rain: 0 }),
   controls: [control('fire', 'Test fire', 'patch', {
     none: 'No fire',

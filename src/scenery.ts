@@ -1,3 +1,4 @@
+import { ledgeTop } from './ledge-top.ts'
 import { highwoodSolidTop } from './highwood-solids.ts'
 import { islandRockGeometry, islandTreeGeometry, northernRockGeometry, northernTreeGeometry } from './assets/geometry/starter-scenery.ts'
 import { seededRandom } from './seeded-random.ts'
@@ -65,7 +66,7 @@ function scatterNorthernProps() {
         || (region.id === 'fernfall' && Math.abs(point.x - falls.x) < fernfallBankClearance)) continue
       const size = northernScatter.scale.min + northernRandom() * northernScatter.scale.span
       // Drawn before the road check, so a prop kept off a graded road leaves the others where they were.
-      if (roadClearance(point) < roadTreeClearance) continue
+      if (roadClearance(point) < roadTreeClearance || nearFireWatch(point, region.trees ? lookoutTreeClearance : undefined)) continue
       props.push({ ...point, y: groundHeight(point), size, angle, index, tree: region.trees })
     }
     return props
@@ -140,7 +141,13 @@ export const islandTrees = () => scatter().trees
 export const islandRocks = () => scatter().rocks
 
 export function overlapsProp(point: Point, padding: number) {
-  if (starterPropTop(point, padding) > -Infinity || highwoodSolidTop(point, padding) > -Infinity) return true
+  return overlapsLocalProp(point, padding) || highwoodSolidTop(point, padding) > -Infinity || ledgeTop(point) > -Infinity
+}
+
+// Lowland placement has no reason to construct the entire upland walking
+// grid on a renderer. Only the original fixtures live in these old fields.
+export function overlapsLocalProp(point: Point, padding: number) {
+  if (starterPropTop(point, padding) > -Infinity) return true
   const trunk = islandTreeGeometry.trunkRadius + padding
   if (islandTrees().some((tree) => (point.x - tree.x) ** square + (point.z - tree.z) ** square < trunk ** square)) return true
   if (point.z > northernCollisionStartZ && northernProps().some((prop) => {
@@ -169,7 +176,7 @@ function rockTop(point: Point, rock: Point, angle: number, width: number, depth:
 }
 
 export function propTop(point: Point, padding: number) {
-  let top = Math.max(starterPropTop(point, padding), highwoodSolidTop(point, padding))
+  let top = Math.max(starterPropTop(point, padding), highwoodSolidTop(point, padding), ledgeTop(point))
   for (const tree of islandTrees()) {
     if (distance(point, tree) < islandTreeGeometry.trunkRadius + padding) top = Math.max(top, groundHeight(tree) + tree.height * islandTreeGeometry.trunkHeightRatio)
   }

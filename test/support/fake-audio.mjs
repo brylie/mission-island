@@ -1,6 +1,7 @@
 // A minimal stand-in for Web Audio, enough to check what the mix starts, when, and at what level.
 class Param {
   value = 0
+  setValueAtTime(value) { this.value = value }
   setTargetAtTime(value) { this.value = value }
   cancelScheduledValues() {}
 }

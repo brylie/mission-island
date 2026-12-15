@@ -1,9 +1,13 @@
 # Residents and favors
 
-Four residents live on Starter Island. Each one has a home, a walk to work, working hours, a conversation with varied small talk, and at least one favor. Both players see the same routines on the shared island clock. Trust is shared by the crew and kept separately for each resident.
+**Player guide · Playable on Juniper · Last tended 2026-12-15**
+
+Six residents live on Juniper Island. Each one has a home, a walk to work, working hours, a conversation with varied small talk, and at least one favor. Both players see the same routines on the shared island clock. Trust is shared by the crew and kept separately for each resident.
 
 | Resident | Home | Work | Hours | Favor | Pays |
 | --- | --- | --- | --- | --- | --- |
+| **Tove**, librarian | Teal tea room | Village hall | 07:00–18:00 with travel time | A silver shoal, the kelp garden, then the frog and reeds | 3, 6, 6 coins, a shared mask after the first visit, [fins](swimming.md) after the second and +1 Trust per favor |
+| **Kit**, boatbuilder | Cottage Row | Ferry Green | 08:00–17:00 with travel time | Deliver a crate to the brass square | 6 coins, a sail above the stall and +1 Trust |
 | **Mara**, fisher | Porch of the teal-roofed house by the depot trail | Small fishing dock | 06:00–18:00 | **Carrots for Mara’s supper:** give 2 carrots | +5 coins, Mara trust +1 |
 | **Wren**, neighbor | Lilac-roofed cottage east of the Blue cottage | Mending bench by the ferry approach | 07:00–17:00 | Mend the [gate hinge](neighbor-repairs.md), supply the [ferry approach edging](repair-materials.md), and bring one carrot for lunch. Then [plane the swollen gate](#reporting-back-and-broken-promises), bring two fish for pie and bring two carrots for soup. | +5 coins per favor (+3 for lunch) and Wren Trust +1 when kept |
 | **Ines**, shopkeeper | Coral house across the Seabrook square | West end of the Seabrook Market stall | 07:30–18:00 | **Fresh fish for the market display:** give 2 fish | +5 coins, Ines trust +1 |
@@ -24,7 +28,9 @@ Either crewmate can bring goods during the evening visit. After the resident hea
 
 ## Talking and agreeing
 
-Aim at an outdoor resident and press **E** to talk. Either player can start the conversation. While a resident has a favor to ask, the conversation includes the request and an **Agree to help** button. Agreeing makes the favor crew-wide. Both players see a notice, and the favor appears in the crew guide and on the mission card when no crew order is on it. Walking away without agreeing carries no penalty, and the resident asks again next time. Wren's gate starts when either player talks to Wren.
+After the silver fish and kelp pages, ask Tove about [the fish that flew](swimming.md#two-ends-of-a-story). **Something else…** returns to the other promises. She can thank the crew for raising the fish while the marsh visit is still open.
+
+Aim at an outdoor resident and press **E** to talk. Either player can start the conversation. When Mara or Kit speaks about [Penny](ferry-green.md#penny-post), choose **Something else…** for their everyday favors. **Offer to bring carrots** and **Offer to deliver the crate** are specific versions of **Agree to help**. Following the letters can earn trust even with one of those errands still under way. Each visit uses the current shared state, so either player can hear the other person’s news. Agreeing makes the favor crew-wide. Both players see a notice, and the favor appears in the crew guide and on the mission card when no crew order is on it. Walking away without agreeing carries no penalty, and the resident asks again next time. Wren's gate starts when either player talks to Wren.
 
 A resident's prompt never takes **E** away from a service. Near the job board or the market stall, a bare **E** uses the service, and aiming at the resident talks to them.
 
@@ -56,6 +62,10 @@ Wren lends the toolbox freely to either crewmate after the hinge, edging and lun
 **Making amends.** Wren stops lending the toolbox freely. The next swing that catches lets either player borrow it from the bench for this repair. Either crewmate can plane the gate, swing it clear and tell Wren. The work pays and Trust stays where it was. Wren thanks the crew and says they will check the next job in person.
 
 **Rebuilding.** Any two more kept favors with Wren, such as the pie and the soup, or the ferry path edging, restore Wren's reliance on the crew. The second adds a point of trust, the receipt says `Wren relies on the crew again`, Wren says they have stopped checking the crew's work, and the toolbox on the bench is the crew's to borrow. A failed swing, a disconnect mid-job or a declined favor never costs trust. See [Shared crew Trust](../design/residents-and-destinations.md#shared-crew-trust).
+
+### Music for market day
+
+Ines keeps a separate memory of [Two Left Boots](learner-driving.md#two-left-boots). She can introduce Nell without putting the fish display on hold. After the cart comes free, either player can carry the news. The first conversation keeps the story favor even if the crew found Nell without hearing the lead. Ines distinguishes a lone pull, a relay or two people pulling together and remembers the thrower or caller. The news opens up a shared instrument at her shop after dawn and the family’s signature counts toward the ferry charter.
 
 ## Small talk
 

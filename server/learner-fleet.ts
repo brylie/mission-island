@@ -7,7 +7,7 @@ import { createDrivingPractice } from './driving-practice.ts'
 import { updateStowedItems } from './items.ts'
 import { createRescueGearUse } from './rescue-gear.ts'
 
-// The Starter Island learner vehicles and the gear they carry, as one host
+// The Juniper Island learner vehicles and the gear they carry, as one host
 // feature: the game loop asks it for driver inputs before physics steps and
 // hands control back after, so the rest of the loop stays vehicle-agnostic.
 // The game creates it before the crew roster, so `notifyAll` is only called

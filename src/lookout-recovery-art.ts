@@ -1,3 +1,5 @@
+import { underAsh, type Patch } from './fire-ground'
+import { groundTufts } from './assets/ash-tufts'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -32,6 +34,7 @@ const worldOrigin = { x: 0, y: 0, z: 0 }
 export interface RecoveryBed extends Point {
   rx: number
   rz: number
+  identity?: number
 }
 // How much ash survives at a point, and whether regrowth may root there.
 interface Keep {
@@ -47,7 +50,25 @@ function pathKeep(edge: (point: Point) => number): Keep {
 }
 const lookoutKeep = pathKeep(verge)
 // Wildfire scars stay off every island footpath.
-const footpathKeep = pathKeep(vergeOf(footpaths))
+// The route bounds include the furthest edge of both the ash and
+// the regrowth. The overwhelming majority of samples clear every path.
+const margin = Math.max(lookoutVergeGrowth.scatter.trailSetback, 1 / lookoutAshMesh.edge.trailFade)
+const segments = footpaths.flatMap(({ points, width }) => points.slice(1).map((b, i) => {
+  const a = points[i], reach = width * half + margin
+  return { line: [a, b], width, west: Math.min(a.x, b.x) - reach, east: Math.max(a.x, b.x) + reach, south: Math.min(a.z, b.z) - reach, north: Math.max(a.z, b.z) + reach }
+}))
+function nearPaths(beds: readonly RecoveryBed[]) {
+  const local = segments.filter((s) => beds.some((b) => b.x + b.rx >= s.west && b.x - b.rx <= s.east
+    && b.z + b.rz >= s.south && b.z - b.rz <= s.north))
+  return pathKeep((p) => {
+    let edge = Infinity
+    for (const s of local) {
+      if (p.x < s.west || p.x > s.east || p.z < s.south || p.z > s.north) continue
+      edge = Math.min(edge, distanceToRoute(p, s.line) - s.width * half)
+    }
+    return edge
+  })
+}
 
 export function createLookoutAsh(meshes: MeshFactory, origin = worldOrigin) {
   return createRecoveryAsh(meshes, recoveryBeds, lookoutKeep, origin)
@@ -151,16 +172,29 @@ const soilTint = {
 interface GroundLook {
   keep?: Keep
   ashTint?: string
+  younger?: Patch[]
   // Varies where the regrowth roots, so each scar grows back differently.
   seed?: number
   name?: string
+  // A persistent mosaic needs one batch per live age, not every possible future.
+  only?: Exclude<LookoutRecovery, 'undisturbed'>
 }
 
 // Ash, then shoots, then grass and flowers over the same beds, switched by the recovery stage.
-export function createRecoveryGround(meshes: MeshFactory, beds: readonly RecoveryBed[], { keep = footpathKeep, ashTint, seed = 0, name }: GroundLook = {}) {
+export function createRecoveryGround(meshes: MeshFactory, beds: readonly RecoveryBed[], { keep = nearPaths(beds), ashTint, younger = [], seed = 0, name, only }: GroundLook = {}) {
   const freshAsh = ashTint ? Color3.FromHexString(ashTint) : soilTint.ash
-  const ash = createRecoveryAsh(meshes, beds, keep, worldOrigin, name)
-  const grass = { ash: buildVerge(meshes, 'ash', beds, keep, seed), shoots: buildVerge(meshes, 'shoots', beds, keep, seed), established: buildVerge(meshes, 'established', beds, keep, seed) }
+  const visible = younger.length
+    ? {
+        ash: (p: Point) => keep.ash(p) * underAsh(p, younger),
+        grows: (p: Point) => keep.grows(p) && underAsh(p, younger) >= 1,
+      }
+    : keep
+  const ash = createRecoveryAsh(meshes, beds, visible, worldOrigin, name)
+  function grow(age: Exclude<LookoutRecovery, 'undisturbed'>) {
+    if (!only) return buildVerge(meshes, age, beds, keep, seed)
+    return age === only ? groundTufts(meshes, beds, (point) => visible.grows(point), age) : []
+  }
+  const grass = { ash: grow('ash'), shoots: grow('shoots'), established: grow('established') }
   function show(stage: LookoutRecovery) {
     ash.mesh.setEnabled(stage !== 'undisturbed')
     for (const [id, group] of Object.entries(grass)) for (const mesh of group) mesh.setEnabled(stage === id)

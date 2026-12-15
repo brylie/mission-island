@@ -4,7 +4,7 @@ import type { Point } from '../../world.ts'
 import { starterLiftSites } from './layout/sites.ts'
 import { ridgeUpdraft } from './ridge-scout.ts'
 
-// Where rising air lets a hang glider climb on Starter Island. The training wind blows in
+// Where rising air lets a hang glider climb on Juniper Island. The training wind blows in
 // from the southeast, so it lifts over slopes that face it. On a sunny day, dark soil,
 // rooftops and bare rock warm faster than the grass around them and send up thermals.
 // Rain and night shut the thermals down. Ridge lift needs only the wind.

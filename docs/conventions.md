@@ -9,7 +9,7 @@ Shared rules for space, time and randomness that other pages assume. Link here i
 - **Units.** Distances and sizes are in metres.
 - **Axes.**
   - The game uses Babylon.js's left-handed axes, with **+y up**.
-  - A ground position is written as an *(x, z)* pair in metres, for example the Fire Watch tower at (21, 36).
+  - A ground position is written as an *(x, z)* pair in metres, for example the Cairn lookout at (−100, 227).
   - Heights come from the terrain at that point.
 - **North and bearings.** North is **+z** and east is **+x**. The island has one north: true, grid and compass north are the same, with no magnetic declination. A bearing is in whole degrees clockwise from north, as in `src/spotting.ts`. See [spotting and ranging](field-guide/practices/spotting-and-ranging.md#where-the-island-differs) for how real compasses differ.
 - **Slopes and batters.** A road's grade is a percentage: rise divided by horizontal distance. A batter's steepness is written **horizontal : vertical**, as in 1.5 horizontal : 1 vertical (about 34°): the bank runs 1.5 m out for every 1 m down. In code, `cutSlope` and `fillSlope` in `roadKinds` are that horizontal figure, so `fillSlope: 1.5` means 1.5 m out per 1 m down. Sources write ratios in different orders: the FAO road manual writes this slope both as a "rise: run ratio of 1:1.5" and as "1 : 1.5 (run over rise)" (`fao-road-design-watersheds`), and UK guidance writes "1 in 2" for 2 horizontal : 1 vertical (`fc-on025-forest-roads-tracks`). Read the words, not the order of the numbers. See [forest roads](field-guide/practices/forest-roads.md#cut-and-fill).
@@ -18,7 +18,7 @@ Shared rules for space, time and randomness that other pages assume. Link here i
 
 ## Time
 
-- **Island time.** One island day lasts 8 real minutes. Hours, such as "between 08:00 and 17:00", are island hours.
+- **Island time.** A full day spans 480 calendar units. New hosts allow 60 real minutes by default. Older saves without a pace and quick studies use 8. See [A summer day](mechanics/summer-day.md). Hours, such as "between 08:00 and 17:00", are island hours.
 - **Dawn.** Many changes happen "at dawn", such as burn-scar recovery and extinguishers returning to their stands. A dawn passes once per island day.
 
 ## Randomness

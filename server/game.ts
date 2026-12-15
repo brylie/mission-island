@@ -1,10 +1,13 @@
 import type { TrialRun } from '../src/live-checkpoints.ts'
 import { prepareTrial } from './live-checkpoints.ts'
+import { neighborhood } from './neighborhood.ts'
+import { createMarsh } from '../src/simulation/alder-marsh.ts'
 import { createDriftwoodSchool } from '../src/simulation/driftwood-school.ts'
 import { createAviation } from './aviation.ts'
 import { inSkiff } from '../src/actions.ts'
 import { createJuniperHabitat } from '../src/juniper-habitat.ts'
 import type { Snapshot } from '../src/protocol.ts'
+import { tend, placeOrPlant } from './yard.ts'
 import { createCargoPhysics } from '../src/simulation/cargo.ts'
 import type { CrewCommand } from './commands.ts'
 import { createLearnerFleet } from './learner-fleet.ts'
@@ -13,6 +16,7 @@ import { jump, prepareCrewMotion, walkCrew } from './crew-motion.ts'
 import { createEquipment, setAppearance } from './equipment.ts'
 import { advanceIsland } from './island-clock.ts'
 import { createGameInteractions } from './game-interactions.ts'
+import { prepareJuniperSave } from './juniper-save.ts'
 import { restoreIsland, saveIsland } from './island-state.ts'
 import { updateHeldItems } from './items.ts'
 import { createFreight } from './freight.ts'
@@ -22,20 +26,24 @@ import { burningHotspots } from '../src/wildfire.ts'
 import { toggleSeat, updateRiders } from './riders.ts'
 import type { IslandSave } from './save.ts'
 import { farmingQualified } from '../src/farm-orders.ts'
-import { stepSkiff } from './skiff.ts'
+import { rowTogether } from './skiff.ts'
 import { crewInputTimeoutMs } from './host-time.ts'
 import type { PlaytestMetricsRun } from './playtest-metrics.ts'
 import type { PlaytestEvent } from '../src/playtest-events.ts'
 import { playtestPlaces } from '../src/playtest-places.ts'
 import { walkingHeight } from '../src/terrain.ts'
 
-const hostTicksPerSecond = 30
+import { farmVisit } from '../src/simulation/pasture.ts'
+import { createPierGulls } from '../src/simulation/pier-gulls.ts'
+import { tickSeconds } from '../src/simulation/host-clock.ts'
+
 const juniperUpdateIntervalTicks = 3
 
-export const tickSeconds = 1 / hostTicksPerSecond
+export { tickSeconds }
 const barrowBlockedCommands = new Set<CrewCommand['type']>(['primary', 'equip', 'jump', 'seat', 'buy-seed', 'take-job', 'mark'])
 
 type GameOptions = {
+  dayMinutes?: number
   clock?: () => number
   random?: () => number
   playtest?: TrialRun
@@ -70,7 +78,7 @@ function stepVehicles(
   for (const impact of physics.drainImpacts()) notifyAll({ type: 'crate-impact', id: `${impactSession}:${++impactCount}`, ...impact })
   if (driver && active(driver)) freight.recordDrive(driver.player, state.items, Math.hypot(state.truck.x - before.x, state.truck.z - before.z))
   const rowers = members.filter((member) => inSkiff(member.player.seat) && active(member))
-  const still = stepSkiff(state.skiff, rowers.map((member) => member.input), tickSeconds)
+  const still = rowTogether(state, rowers.map((member) => member.input), tickSeconds)
   updateRiders(state)
   for (const member of members) {
     const { player, input } = member
@@ -79,10 +87,17 @@ function stepVehicles(
   return { before, still }
 }
 
-function stepWildlife(state: Snapshot, driftwood: ReturnType<typeof createDriftwoodSchool>, juniper: ReturnType<typeof createJuniperHabitat>, tick: number) {
+function stepWildlife(state: Snapshot, driftwood: ReturnType<typeof createDriftwoodSchool>, juniper: ReturnType<typeof createJuniperHabitat>, marsh: ReturnType<typeof createMarsh>, forest: ReturnType<typeof neighborhood>, pier: ReturnType<typeof createPierGulls>, tick: number, jump: boolean) {
   state.driftwood = driftwood.step(state.players, state.skiff)
   // Animal motion follows real simulation ticks, even when the crew sleeps through the night.
+  if (jump || tick % juniperUpdateIntervalTicks === 0) farmVisit(state)
+  if (jump || !state.pier || tick % juniperUpdateIntervalTicks === 0) state.pier = pier(state, tickSeconds * juniperUpdateIntervalTicks, jump)
   if (tick % juniperUpdateIntervalTicks === 0) {
+    state.forest = forest(state, tickSeconds * juniperUpdateIntervalTicks)
+    const rill = state.greenLife?.rill
+    if (rill && rill.lined === undefined && state.forest?.animals.some((a) => a.species === 'crested-tit' && a.activity === 'nested'))
+      rill.lined = state.islandTime
+    state.frogs = marsh(state, tickSeconds * juniperUpdateIntervalTicks)
     state.juniper = juniper(tick * tickSeconds, state.weather, state.players.filter((p) => p.connected && !p.sleeping), burningHotspots(state.events.fire))
   }
 }
@@ -91,6 +106,7 @@ function stepWildlife(state: Snapshot, driftwood: ReturnType<typeof createDriftw
 function settleTrial<T>(state: Snapshot, physics: ReturnType<typeof createCargoPhysics>, fleet: ReturnType<typeof createLearnerFleet>, trial: T, prepare?: (state: Snapshot) => void) {
   prepare?.(state)
   physics.placeFerry(state)
+  physics.placeGarden(state)
   state.truck = physics.parkTruck(state.truck)
   fleet.park()
   for (const item of state.items) physics.restore(item)
@@ -107,7 +123,8 @@ function sendCrewmate(state: Snapshot, crew: ReturnType<typeof createCrewRoster>
   const member = crew.members().find((each) => each.player === player)
   if (!member) return { ok: false, text: 'Join the crew first.' }
   // A held item travels with its holder.
-  standCrewmate(member, { x: place.point.x, z: place.point.z, y: walkingHeight(place.point), heading: place.heading ?? player.heading })
+  const spot = player.id && place.partner ? place.partner : place.point
+  standCrewmate(member, { x: spot.x, z: spot.z, y: walkingHeight(spot), heading: place.heading ?? player.heading })
   return { ok: true, text: `Sent to ${place.label}.` }
 }
 
@@ -142,19 +159,39 @@ function observeCrewNotices(state: Snapshot, notifyCrew: CrewBroadcast, metrics?
   }
 }
 
-export function createGame({ clock = Date.now, random = Math.random, save, checkpoint, playtest, metrics, prepare }: GameOptions = {}) {
-  const physics = createCargoPhysics(), juniper = createJuniperHabitat(), driftwood = createDriftwoodSchool(clock() >>> 0)
-  const { state, growth } = restoreIsland(physics, juniper, driftwood.frame(), save, random)
+function receiveInput(member: CrewMember, message: Extract<CrewCommand, { type: 'input' }>, now: number) {
+  member.input = message.input
+  member.lastInput = now
+  if (member.input.x || member.input.z) {
+    member.player.sleeping = false
+    member.player.sitting = undefined
+  }
+}
+
+function prepareAction(state: Snapshot, member: CrewMember, message: CrewCommand) {
+  if (message.type !== 'input' && message.type !== 'interact' && message.type !== 'appearance' && message.type !== 'crew-name')
+    member.player.sitting = undefined
+  return state.farmWork.barrow?.handler === member.player.id
+}
+
+function changeLook(state: Snapshot, member: CrewMember, message: Extract<CrewCommand, { type: 'appearance' | 'crew-name' }>) {
+  if (message.type === 'crew-name') member.player.name = message.name
+  else setAppearance(member.player, message.appearance, state.mission, farmingQualified(state.farmWork.progress.stage))
+}
+
+export function createGame({ dayMinutes, clock = Date.now, random = Math.random, save: original, checkpoint, playtest, metrics, prepare }: GameOptions = {}) {
+  const save = prepareJuniperSave(original), physics = createCargoPhysics(), marsh = createMarsh(), forest = neighborhood(), juniper = createJuniperHabitat(), driftwood = createDriftwoodSchool(clock() >>> 0)
+  const { state, growth } = restoreIsland(physics, juniper, driftwood.frame(), save, random, dayMinutes)
   const fleet = createLearnerFleet(state, physics, (notice) => crew.notifyAll(notice), checkpoint)
   const trial = playtest && settleTrial(state, physics, fleet, prepareTrial(state, playtest), prepare)
   let wildlifeTick = 0
+  const pier = createPierGulls()
   const crew = createCrewRoster(state, save?.crew ?? [], clock, physics, checkpoint, playtest?.seats)
   const freight = createFreight(crew, state, clock, checkpoint)
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
   const journal = createJournal(state, checkpoint, metrics?.gameplay)
   const equipment = createEquipment(state, physics, tickSeconds, random, journal.landed, checkpoint, metrics?.gameplay, fleet.gear)
-  const { interactions, gate, residents, farm, wildfire, marks }
-    = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
+  const { interactions, gate, residents, farm, wildfire, marks, loft, mail, music, windfish, lanterns, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
   const aviation = createAviation(state, crew.notifyAll, checkpoint, metrics?.gameplay)
 
   function tick(): Readonly<Snapshot> {
@@ -165,9 +202,9 @@ export function createGame({ clock = Date.now, random = Math.random, save, check
     }
     const skippedFrom = advanceIsland(state, growth, tickSeconds, checkpoint)
     crew.expireCrew(now)
-    gate.tick()
-    residents.tick()
-    for (const place of [physics.placeGateLeaf, physics.placeFerry]) place(state)
+    tend(state, checkpoint)
+    for (const routine of [gate, residents]) routine.tick()
+    for (const place of [physics.placeGateLeaf, physics.placeFerry, physics.placeGarden]) place(state)
     const members = crew.members()
     const active = (member: CrewMember) => member.player.connected && member.lastInput >= now - crewInputTimeoutMs
     const { before, still } = stepVehicles(state, members, active, physics, freight, fleet, crew.notifyAll)
@@ -186,9 +223,12 @@ export function createGame({ clock = Date.now, random = Math.random, save, check
       walkCrew(state, member, before, connected, now, tickSeconds, { completeFire: orders.completeFire, wildfire: wildfire.spray }, journal.explore)
       farm.tick(player)
     }
+    for (const story of [loft, mail, music, windfish, lanterns]) story.tick(tickSeconds)
+    bells.tick()
+    play.tick(tickSeconds, members)
     wildfire.tick(tickSeconds)
     updateHeldItems(state)
-    stepWildlife(state, driftwood, juniper, ++wildlifeTick)
+    stepWildlife(state, driftwood, juniper, marsh, forest, pier, ++wildlifeTick, skippedFrom !== undefined)
     metrics?.sample(state, skippedFrom, { members, now })
     return state
   }
@@ -196,9 +236,7 @@ export function createGame({ clock = Date.now, random = Math.random, save, check
   function handleAction(member: CrewMember, message: Exclude<CrewCommand, { type: 'mark' | 'clear-mark' }>) {
     switch (message.type) {
       case 'input':
-        member.input = message.input
-        member.lastInput = clock()
-        if (member.input.x || member.input.z) member.player.sleeping = false
+        receiveInput(member, message, clock())
         break
       case 'primary':
         equipment.handlePrimary(member, message, clock())
@@ -206,12 +244,12 @@ export function createGame({ clock = Date.now, random = Math.random, save, check
       case 'equip':
         equipment.equip(member, message.item)
         break
-      case 'appearance':
-        setAppearance(member.player, message.appearance, state.mission, farmingQualified(state.farmWork.progress.stage))
-        checkpoint?.()
+      case 'sailbloom': case 'arrange':
+        if (placeOrPlant(state, member, message)) checkpoint?.()
         break
+      case 'appearance':
       case 'crew-name':
-        member.player.name = message.name
+        changeLook(state, member, message)
         checkpoint?.()
         break
       case 'buy-seed':
@@ -247,8 +285,8 @@ export function createGame({ clock = Date.now, random = Math.random, save, check
   }
 
   function dispatch(member: CrewMember, message: CrewCommand) {
-    const pushing = state.farmWork.barrow?.handler === member.player.id
-    if (pushing && barrowBlockedCommands.has(message.type)) return
+    const pushing = prepareAction(state, member, message)
+    if ((pushing || state.handcart?.grips.includes(member.player.id)) && barrowBlockedCommands.has(message.type)) return
     if (aviation.hasFlight(member)) {
       if (message.type === 'respawn') aviation.interrupt(member)
       if (message.type !== 'input' && message.type !== 'appearance' && message.type !== 'crew-name') return

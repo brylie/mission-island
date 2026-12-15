@@ -1,5 +1,22 @@
+import { previewYard } from './yard-preview'
+import { previewReturn } from './return-preview'
+import { previewUnderfoot } from './underfoot-preview'
+import { previewDesk } from './post-preview'
+import { previewWindfish } from './windfish-preview'
+import { previewCamp } from './fold-preview'
+import { previewMill } from './mill-preview'
+import { previewPasture, followFlock } from './pasture-preview'
+import { previewOrgan } from './organ-preview'
+import { previewCrossing } from './bay-preview'
+import { previewLetter } from './penny-preview'
+import { previewShelf } from './shelf-preview'
+import { previewCourt } from './free-play'
+import { quietPier } from '../simulation/pier-gulls'
+import { landscapeSound, listeningActions } from './listen-landscape'
+import { almanacLength, moonName } from '../lantern-moon'
 import { landscapeControls } from '../assets/recipes/workbench-landscape-views'
 import { studioCamera } from '../assets/recipes/workbench-stage'
+import { previewWoodland } from './woodland-study'
 import { previewDriftwood } from './driftwood-preview'
 import { landscapeDuration } from '../playtest-link'
 import { createJuniperHabitat } from '../juniper-habitat'
@@ -17,6 +34,10 @@ const buoyPhaseStride = 1.67
 const tideReadoutRadius = 27
 const percentScale = 100
 
+function firstLabel(title: string | undefined, ...samples: ({ label: string } | undefined)[]) {
+  return title ?? samples.find(Boolean)?.label
+}
+
 export const landscapeStudy: Entry = {
   id: 'landscape',
   name: 'Landscape Workbench',
@@ -27,38 +48,119 @@ export const landscapeStudy: Entry = {
   landscape: true,
   duration: landscapeDuration,
   angle: -Math.PI / halves,
+  actions: listeningActions,
   controls: [
     { type: 'number', key: 'x', label: 'Focus X (m)', value: falls.x, ...landscapeControls.coordinateLimits },
     { type: 'number', key: 'z', label: 'Focus Z (m)', value: falls.z, ...landscapeControls.coordinateLimits },
     { type: 'number', key: 'focusHeight', label: 'Focus above ground (m)', value: studioCamera.landscapeFocusHeight, ...landscapeControls.focusLimits },
+    range('islandNight', 'Night of the almanac', 1, 1, almanacLength, 1),
     range('hour', 'Island hour', ...landscapeControls.hour),
     range('rain', 'Rain intensity', ...landscapeControls.rain),
     range('marketRainAge', 'Market · seconds since rain stopped', dryMarketRainAge, 0, dryMarketRainAge, marketAgeStepSeconds),
     { type: 'checkbox', key: 'sunShafts', label: 'Volumetric sunlight', value: true },
+    { type: 'checkbox', key: 'windRise', label: 'Raise from time zero with both drums full', value: false },
+    { type: 'checkbox', key: 'schoolSail', label: 'Set the school sail on the harbour skiff', value: false },
+    range('blueLoop', 'Wind fish · blue loop (%)', ...landscapeControls.drum),
+    range('goldFloat', 'Wind fish · gold float (%)', ...landscapeControls.drum),
     range('shaftIntensity', 'Sun shaft intensity (%)', ...landscapeControls.shaftIntensity),
   ],
   create(meshes, _values, _reportError, observe) {
+    const hear = landscapeSound(meshes.scene)
+    const preview = previewWoodland()
     const school = previewDriftwood()
+    const offshore = previewShelf()
+    const court = previewCourt()
+    const post = previewLetter()
+    const counter = previewDesk()
+    const spring = previewMill()
+    const pastureView = previewPasture()
+    const organ = previewOrgan()
+    const scar = _values.revisit ? previewReturn(meshes) : () => undefined
+    const walk = _values.underfoot ? previewUnderfoot(meshes) : undefined
     const world = createIslandWorld(meshes, { features: draftFeatures() })
     // Highwood's streams as a steady storm at the rain slider's share of a cloudburst.
     const showStreams = createStreamView(meshes.scene)
     let habitat = createJuniperHabitat()
+    let trackedFerry = false, trackedBird = false
     let previousSky = ''
-    return ({ time, delta, rate, camera, light, rain, seek }, settings) => {
+    return ({ time, delta, rate, camera, track, light, rain, seek }, settings) => {
       poseFloating(world.boat, time)
       world.buoys.forEach((buoy, index) => void poseFloating(buoy, time, index * buoyPhaseStride))
       const weather = { hour: Number(settings.hour), rain }
-      const frame = { time: Number(settings.clockStart ?? 0) + time, delta: delta * rate, seek, weather, camera, threats: [] }
+      const under = walk?.(time, settings)
+      const clock = Number(settings.clockStart ?? 0) + time
+      const pasture = pastureView(time, settings, weather)
+      const mill = spring(time, settings, weather)
+      const desk = counter(time, settings, weather)
+      const wood = birdStudy()
+      function birdStudy() {
+        return settings.policy ? preview(time, settings) : mill ?? desk
+      }
+      const bird = wood?.frame.animals.find((a) => a.species === settings.watchBird)
+      let focus: { x: number, y: number, z: number } | undefined = bird
+      const onVisitorPose = bird
+        ? (id: string, at: NonNullable<typeof focus>) => {
+            if (id === bird.id) focus = at
+          }
+        : undefined
+      const recovery = scar(settings)
+      const frame = { schoolSail: Boolean(settings.schoolSail), windfish: previewWindfish(settings, clock, time), camp: previewCamp(settings), recovery, onVisitorPose, mill, pasture, farmTime: time, time: clock, pier: quietPier(clock, weather), delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
       const sky = weather.hour + '/' + rain
       if (previousSky !== sky) habitat = createJuniperHabitat()
       previousSky = sky
       world.juniper(habitat(time, weather, []), time)
       showStreams({ rain }, time, light, rain)
-      const runoff = marketRunoffPreview(rain, Number(settings.marketRainAge))
-      const tide = world.updateEnvironment(frame, light, true, runoff, { driftwood: school(time) })
-      observe(Math.hypot(camera.x - tidePool.x, camera.z - tidePool.z) < tideReadoutRadius
-        ? `${tide.phase} · ${Math.round(tide.fraction * percentScale)}% of cycle`
-        : '')
+      const runoff = marketRunoffPreview(rain, Number(settings.marketRainAge ?? dryMarketRainAge))
+      const match = settings.pitch ? court(time, settings) : undefined
+      const shelf = settings.shelf ? offshore(time, settings) : undefined
+      const letter = settings.penny ? post(time, settings, rain) : undefined
+      const song = settings.musicBox ? organ(time, settings) : undefined
+      const { welcome, packet } = previewCrossing(time, settings, world.ferry.update)
+      const landing = packet?.state ?? welcome?.state
+      const { garden, label: arrangement } = previewYard(settings)
+      const tide = world.updateEnvironment(frame, light, true, runoff, { layout: garden, song: song?.sample, letter, welcome: landing, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, book: desk?.book, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, seek, windfish: frame.windfish, schoolSail: frame.schoolSail, camp: frame.camp, mill, pier: frame.pier, flightTime: clock, pasture, garden, farmTime: time }, match?.game, letter, landing, song?.sample) })
+      const sampleNote = firstLabel(arrangement, packet, recovery, under)
+      // Each focussed study can own the framing and the readout.
+      describe()
+      function followBird() {
+        if (!wood) return
+        if (focus) track?.(focus, false, focus.y)
+        else if (trackedBird) track?.({ x: Number(settings.x), z: Number(settings.z) }, true)
+        trackedBird = Boolean(bird)
+      }
+      function describe() {
+        followBird()
+        if (settings.pastureBell) {
+          const { at, label } = followFlock(settings, pasture)
+          track?.(at, true)
+          return observe(label)
+        }
+        if (sampleNote) return observe(sampleNote)
+        if (song) {
+          track?.(settings.followOrgan ? song.centre : { x: Number(settings.x), z: Number(settings.z) }, true)
+          return observe(song.label)
+        }
+        if (welcome) {
+          if (settings.followKestrel) track?.(welcome.vessel)
+          else if (trackedFerry) track?.({ x: Number(settings.x), z: Number(settings.z) })
+          trackedFerry = Boolean(settings.followKestrel)
+          return observe(welcome.label)
+        }
+        if (letter) {
+          if (settings.followLetter) track?.(letter.centre)
+          return observe(letter.label)
+        }
+        if (shelf) {
+          if (settings.followFish && shelf.centre) track?.(shelf.centre)
+          return observe(shelf.label)
+        }
+        if (match) return observe(match.label)
+        observe(wood
+          ? wood.reason
+          : Math.hypot(camera.x - tidePool.x, camera.z - tidePool.z) < tideReadoutRadius
+            ? `${tide.phase} · ${Math.round(tide.fraction * percentScale)}% of cycle`
+            : moonName(Number(settings.islandNight ?? 1) - 1))
+      }
     }
   },
 }

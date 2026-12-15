@@ -52,7 +52,7 @@ test('rails keep walkers and jumpers on the deck, and the tower base cannot be w
   }
   const outside = walker(-5, 0)
   walk(outside, [0, 0])
-  assert.equal(outside.player.y, walkingHeight(fireWatchPoint(-5, 0)))
+  assert.equal(outside.player.y, walkingHeight(outside.player), 'still on the sloping ground outside the cab')
   assert.ok(fireWatchPoint(0, 0).x - outside.player.x > fireWatchGeometry.deck.area[1])
 })
 

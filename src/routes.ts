@@ -1,13 +1,14 @@
+import { sailmakersWalk } from './assets/geometry/sailmakers-route.ts'
 import { laneMarkingModel } from './assets/geometry/route-profiles.ts'
-import { seabrookWalkLayout, starterTrailLayout } from './worlds/starter/layout/routes.ts'
+import { greenWalks, seabrookWalkLayout, starterTrailLayout } from './worlds/starter/layout/routes.ts'
 import { beach, distance, harbor, lookout } from './world.ts'
 import { meadowFoot, meadowHill } from './terrain.ts'
 import type { Point } from './world.ts'
 
-import { depotJunction, depotLane, harborRoad, lerp, roundCorners } from './paved-roads.ts'
+import { depotJunction, depotLane, greenRoad, harborRoad, lerp, roundCorners } from './paved-roads.ts'
 
-export { depotJunction, depotLane, harborRoad }
-export const roads = [harborRoad, depotLane]
+export { depotJunction, depotLane, greenRoad, harborRoad }
+export const roads = [harborRoad, depotLane, greenRoad]
 
 export function distanceToRoads(point: Point) {
   return Math.min(...roads.map((path) => distanceToRoute(point, path)))
@@ -35,6 +36,9 @@ export const footpaths: Footpath[] = [
   footpath(driftwood, driftwood.points),
   meadowPath,
   juniperTrail,
+  footpath(starterTrailLayout.playground, starterTrailLayout.playground.points),
+  footpath(starterTrailLayout.bleachers, starterTrailLayout.bleachers.points),
+  { name: 'Sailmakers’ walk', surface: 'desire', width: sailmakersWalk.width, points: [...sailmakersWalk.points] },
 ]
 
 export function distanceToRoute(point: Point, path: readonly Point[]) {
@@ -75,6 +79,7 @@ export function laneMarkings(path: readonly Point[]) {
 const { fixed, northHouses } = seabrookWalkLayout
 export const walkways = [
   ...fixed,
+  ...greenWalks,
   ...northHouses.doors.map(({ x, z }) => ({
     name: 'Seabrook front walk ' + x,
     width: northHouses.width,

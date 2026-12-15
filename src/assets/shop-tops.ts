@@ -1,3 +1,7 @@
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
+import { Color3 } from '@babylonjs/core/Maths/math.color'
+import { createSwimArm } from './crew-swim-arm'
+import { swimShoulder } from './geometry/crew-swim-arm'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import { shopTops, type StockId } from '../wardrobe-stock'
@@ -94,10 +98,19 @@ export function buildTopBody(meshes: MeshFactory, id: StockId<'shirt'>, root: Tr
   }
 }
 
-export function buildSleeve(meshes: MeshFactory, id: StockId<'shirt'>, root: TransformNode, side: number, dye?: string) {
+// Long shop sleeves follow the same shoulder bridge and elbow as the
+// exposed arm. Pigment rings stay on the changing fabric.
+export function buildSleeve(meshes: MeshFactory, id: StockId<'shirt'>, root: TransformNode, arm: TransformNode, hand: TransformNode, side: number, dye?: string) {
   const { color, detail, trim } = shopTops[id]
   const cuff = id === 'beacon-top' || id === 'fox-knit' ? trim : detail
-  const rows = shopTopFit.sleeve.map<Section>(([y, x, z, width, depth, pigment]) =>
-    [y, side * x, z, width, depth, pigment && cuff])
-  tailored(meshes, root, 'Set-in sleeve', dye ?? color, rows)
+  const shoulder = shopTopFit.sleeve.findIndex(([y]) => y >= shopTopFit.shoulderBase)
+  const rows = shopTopFit.sleeve.map(([y, x, z, width, depth], i) => [y, i < shoulder ? side * x : x, z, width, depth] as const)
+  const { mesh, fitPose } = createSwimArm(meshes, root, arm, side, '#ffffff', rows.slice(0, shoulder), rows.slice(shoulder), hand)
+  const pigments: number[] = []
+  for (const row of shopTopFit.sleeve) {
+    const tone = Color3.FromHexString(row[5] ? cuff : dye ?? color)
+    for (let i = 0; i < swimShoulder.sides; i++) pigments.push(tone.r, tone.g, tone.b, 1)
+  }
+  mesh.setVerticesData(VertexBuffer.ColorKind, pigments)
+  return fitPose
 }

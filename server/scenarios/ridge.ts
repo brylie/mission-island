@@ -17,7 +17,7 @@ export const ridgeScenarios: Scenario[] = [
   {
     id: 'ridge-checkout',
     title: 'Windstone Ridge · Glider checkout',
-    island: 'Starter Island',
+    island: 'Juniper Island',
     prepareWorld(state) {
       state.mission = 'complete'
       state.fire = 0
@@ -31,7 +31,7 @@ export const ridgeScenarios: Scenario[] = [
   {
     id: 'ridge-soaring',
     title: 'Windstone Ridge · Soar the island',
-    island: 'Starter Island',
+    island: 'Juniper Island',
     prepareWorld(state) {
       state.mission = 'complete'
       state.fire = 0

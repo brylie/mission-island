@@ -24,7 +24,7 @@ export function createInteractions(
   // E runs the interaction the player chose, only while it is still open to them; with no choice, the best one in reach.
   function interact(member: CrewMember, choice?: InteractionChoice) {
     const { player } = member
-    if (player.seat) return
+    if (player.seat && choice?.action !== 'take-fish-line' && choice?.action !== 'slip-fish-line') return
     if (player.sleeping) {
       player.sleeping = false
       return

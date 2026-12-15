@@ -1,6 +1,7 @@
 import { fbm, ridgedMultifractal } from '../../../math/gradient-noise.ts'
 import { seededRandom } from '../../../seeded-random.ts'
 import type { Point } from '../../../world.ts'
+import { watchSites } from '../layout/places.ts'
 import { highwoodGeneration } from '../layout/island-generation.ts'
 import { accumulateFlow, erodeWithDroplets, fillDepressions, weatherSlopes, type HeightGrid } from './erosion.ts'
 import { carveRivers, nearestOnPolyline, openSea, riverReach } from './rivers.ts'
@@ -281,6 +282,38 @@ function drainStoredGrid(grid: HeightGrid, owned: Float32Array, sea: Uint8Array,
   for (let i = 0; i < filled.length; i++) grid.heights[node(i)] += (filled[i] - stored.heights[i]) * owned[node(i)]
 }
 
+// The last exposed ribs on Cairn are a local difference in resistance
+// after runoff. Applying them here keeps the droplet paths in distant
+// basins reproducible. Talus, shore formation and drainage follow.
+function shapeCairn(grid: HeightGrid) {
+  const { grid: { west, south, cell }, scarp: s, seed } = highwoodGeneration
+  const [summit] = watchSites
+  const axes = s.ribs.map((rib) => ({ ...rib, c: Math.cos(rib.turn), s: Math.sin(rib.turn) }))
+  for (let z = s.south; z <= s.north; z += cell) {
+    for (let x = s.west; x <= s.east; x += cell) {
+      const i = Math.round((z - south) / cell) * grid.columns + Math.round((x - west) / cell)
+      const y = grid.heights[i]
+      if (y <= s.shore) continue
+      const watch = Math.hypot(x - summit.x, z - summit.z)
+      const apron = smooth((s.east - x) / s.eastSkirt) * smooth((x - s.west) / s.westSkirt) * smooth((z - s.south) / s.southSkirt) * smooth((s.north - z) / s.northSkirt)
+      const fade = apron * smooth((y - s.shore) / s.bench) * smooth((watch - s.summitClear) / s.summitSkirt)
+      let delta = 0, strength = 0
+      for (const rib of axes) {
+        const u = x - rib.x, v = z - rib.z
+        const share = smooth(1 - Math.hypot((u * rib.c - v * rib.s) / rib.width, (u * rib.s + v * rib.c) / rib.reach))
+        delta += share * rib.rise
+        strength = Math.max(strength, share)
+      }
+      const grit = fbm(x, z, seed + roughSeed, s.crinkle) / noiseRange
+      // Keep the highest point intact. Its value sets the quantisation
+      // scale for every height in the baked island, even distant valleys.
+      const rise = delta + s.rough * grit * strength
+      const headroom = rise > 0 ? smooth((s.crown - y) / s.shoulder) : 1
+      grid.heights[i] += fade * headroom * rise
+    }
+  }
+}
+
 export function generateIsland(authored: AuthoredIsland): GeneratedIsland {
   const { seed, grid: { west, south, cell, columns, rows }, seaLevel, erosion, thermal, drainage } = highwoodGeneration
   const { heights, owned, hardness } = initialField(authored)
@@ -299,6 +332,7 @@ export function generateIsland(authored: AuthoredIsland): GeneratedIsland {
   // soil, so rain wears only shallow rills there instead of the gullies of bare ground.
   const rills = Float32Array.from(shield, (keep, i) => keep * (1 - highwoodGeneration.fluvial.rillCut * riverReach(nodePoint(i))))
   erodeWithDroplets(grid, erosion, seededRandom(seed + dropletSeed), (i) => owned[i] > 0 && heights[i] > seaLevel + landMarginM, (i) => rills[i], seaLevel)
+  shapeCairn(grid)
   // Alternating hard and soft layers in the granite leave benches and steps.
   const strata = (height: number) => 1 - thermal.strataContrast * half * (1 + Math.sin(height / thermal.strataMetres * fullTurn))
   const talus = hardness.map((hard, i) => thermal.softTalus + (thermal.hardTalus - thermal.softTalus) * hard * strata(heights[i]))

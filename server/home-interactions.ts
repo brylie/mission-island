@@ -33,6 +33,7 @@ export const homeInteractions: InteractionHandlers<HomeAction> = {
   'open-wardrobe': (member) => member.notify?.({ type: 'open-wardrobe' }),
   'open-clothing-counter': (member) => member.notify?.({ type: 'open-clothing-counter' }),
   'sleep': turnIn,
+  'wait-for-dusk': turnIn,
   'chest': useHomeChest,
   'welcome-note': (member) => member.notify?.({ type: 'crew-note' }),
 }

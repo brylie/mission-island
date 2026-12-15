@@ -1,6 +1,18 @@
 # Learner driving: practice tours
 
-**Playable. Last tended 2026-12-02.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
+**Playable. Last tended 2026-12-15.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
+
+## From the passenger seat
+
+Try the yellow lorry together on the way out of the village. Take a seat with **F**. A passenger can hold the right mouse button to wave out of the open window. Move the camera around to the front to look at your friend. **C** gives the passenger an island view to help pick a turn. In a stopped cab, both can hop out with **F** and swap who boards first. There is one seat on the farm tractor.
+
+At Fire Supplies, look at the red pickup. **E** takes the indicated gear. **F** boards even when the reticle is on a tool. Take a turn where the old paving gives way to the fire road. The low chatter is a different engine from the tractor’s slower pulse. A friend on foot hears that source follow the right vehicle. Listen for little stones from under the tyres, the wash on wet paving and an occasional heavier splash on the wet strip at Alder ford. Rain can change the width of that strip as the stream rises.
+
+### How the ride works
+
+The host still owns seats, throttle, brakes, banking, cargo, exit checks and the hand signal. Moving the visible pelvis or the seat cushion does not move a saved player or a collider. [Road crew](../../src/assets/crew-riders.ts) sit on the moving model in the game and Workbench. A [reach calculation](../../src/assets/crew-reach.ts) uses the chest pose to put the palms on opposite sides of the tilted rim. The driver keeps the left hand on the wheel while raising the right. In enclosed cabs the lower legs are out of sight. The tractor exposes the boot pose.
+
+The tyres, spray and sound share a [contact sample](../../src/tyre-surface.ts). Each moving vehicle samples all four wheels. Water takes priority over dust on each side. The leading axle splashes first, even mid-brake. Around Alder, the wheel’s distance to the smoothed stream line is compared with the current width from the island clock. This approximates the ribbon at the crossing. It does not change the vehicle physics. [The mixer](../../src/audio/road-audio.ts) starts one two-layer motor per occupied driver’s seat, with its own position and release. Passengers do not start a second motor. Load, acceleration and inclination affect effort. Surface accents have a minimum interval and stop at rest.
 
 ## Driving a stop
 
@@ -10,6 +22,26 @@ While you ride, the prompt, the mission card and the map name the next stop. The
 
 Pull up within 4 m of the ring's centre and brake to a full stop with **Space**. The prompt says when to pull forward into the ring or finish stopping. The driver earns 10 career XP and the next stop comes up for the whole crew, so partners can take turns at the wheel. Only the driver earns driving XP. Once the vehicle has stopped, the stop's lesson shows as a notice for 9 seconds: the driver reads `Harbor Depot: The depot’s fire station stands…`, and everyone else reads `Ana stopped at Harbor Depot: … · +10 Emergency driving`.
 
+## Two Left Boots
+
+One way to meet Ines is to sell the crew’s catch. Another is to notice who is missing from her market. **Something else…** keeps the fish and farm conversations available during the search. Follow the music from the conversation or the crew guide. Each player can put the reminder away independently. This choice hides the practice ring, lesson directions and tour introduction on that screen. The host still counts a practice stop if the driver happens to make one.
+
+Take the Highwood road from Fire Supplies. The first stream passes under the road near the west watch. Try looking for a yellow scarf, then up the bank for scraps of music. Listen for a few false starts from a small wheeled organ. Any of these clues can lead a crew to Nell. Whistle nearby and listen for a three-note answer. Both players get a caption giving the direction of the reply from the caller. Players within earshot can also hear it. A radio can bring back Ines’s clue from farther away. The path is always open to a walker who simply comes across it.
+
+### A hand each
+
+Nell is fine. Goldfinch’s cart has sunk into the track. Press **E** to ask Nell or take either trace. Walk toward the boards. The view looks along the track unless you turn it. One crewmate can keep pulling while the other moves sideways to guide a wheel around a root. Try taking turns, dropping a line or swapping sides. A rope goes slack as you move back. Let go with **E** and the chocks hold after a short roll. Both hands help even with uneven timing.
+
+The crew remembers who steered the axle clear, even if someone else did all the forward pulling. When you first take a rope it stays slack until you move. A single player can work either rope and change direction at each root. A straight pull still climbs over, more slowly. A throw bag landed beside the cart lets Nell double the lines. The bag stays where it lands and can be retrieved. No order of operations, purchase, whistle or second player is required. There is no failure clock. These are invented game rules for a toy cart.
+
+### Another market morning
+
+At the instrument, walk up to the little red or blue end of the wooden footboard. Stand at an end and press **E**. The nearer hand turns that coloured key. Step away and the mechanism finishes its tune. You can play from a little farther away too. A short cord lets you start a part from outside arm’s reach. Walk to the other end to swap parts.
+
+A driver who brings the red pickup to a stop within 8.6 m of the scarf’s road position while the search is known earns 10 emergency driving XP once. The field credit belongs to the individual, independently of the tour summary. It neither claims a stop nor resets a finished run. This and the cart can both be done before or after restoring the ferry.
+
+After freeing the cart, talk to Ines. She remembers the help and offers seven coins and one point of shared trust, once. From the following dawn the instrument stands by the market boxes. The two sides play different parts of an original tune. Try coming in late with the high part. On each note one of the toy finches pops up. With both parts playing, the caption says “Low and high together”. Nell keeps market hours there but leaves the instrument out. The crew can play it after dark, too.
+
 ## The rescue tour
 
 The pickup's tour is a circuit of about 1.7 km. It leaves from the pickup's parking spot, takes in the village, climbs the Highwood fire road, goes round the loop the Pine Draw road, the Cairn ridge road and the summit spur make, and comes home down the fire road to where it started.
@@ -18,7 +50,7 @@ Every stop is read from the island's own data: a fire station's position on Harb
 
 | # | Stop | Where it comes from | What it teaches |
 | --- | --- | --- | --- |
-| 1 | Fire Watch | The point on Harbor Depot road nearest the Fire Watch fire station, 6 m from the parking spot | The [Fire Watch tower](fire-watch.md#the-fire-watch-tower), its fire finder, and the station at the foot of its stairs |
+| 1 | Fire Watch | The point on Harbor Depot road nearest the Fire Watch fire station, 6 m from the parking spot | The former lookout, the [three ridge stations](fire-watch.md) and how two bearings cross |
 | 2 | Island Farm | The drop for the farm supplies delivery, reached by the beach trail | Dry fields and the Long Acre hedgerow are where [grass fires](fire-watch.md#wildfires) start; the farm has its own station |
 | 3 | Harbor Depot | The point on Harbor Depot road nearest the depot's fire station | Any red station refills an extinguisher with **E** |
 | 4 | Fire road trailhead | The first dot of the Highwood fire road, where the village paving ends | The [fire road](../backcountry.md#fire-road) is packed earth, one lane, 4 m wide |

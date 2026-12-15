@@ -1,4 +1,4 @@
-import { habitatNavigation } from './biome-navigation.ts'
+import { hollowTarget } from './journal/sightings.ts'
 import { outingSubjects, type OutingId } from './journal/outing.ts'
 import type { InteractionOption, InteractionPolicies } from './interactions/definition.ts'
 import { juniperCenter, juniperLayout } from './juniper-habitat.ts'
@@ -25,7 +25,6 @@ const juniperOutingReach = 19
 const hareShelterRain = 0.65
 const hareObservationReach = 11
 const hareRecordSlots = 2
-const hareAimHeight = 0.31
 const hareAimRadius = 0.48
 
 export const fieldActions = {
@@ -36,7 +35,6 @@ export type FieldAction = keyof typeof fieldActions
 type FieldInteraction = InteractionOption<FieldAction> & { subject: number, record: OutingId, at: Anchor }
 type Anchor = Point & { y: number }
 
-const navigation = habitatNavigation(juniperLayout.patches)
 const trailEnd = juniperTrail.points.at(-1)!
 const clover = juniperLayout.patches.filter((p) => p.kind === 'clover')
   .map((p) => ({ x: juniperCenter.x + p.x, z: juniperCenter.z + p.z }))
@@ -63,7 +61,7 @@ function visibleFrom(player: Player, target: Anchor, metres: number) {
   return true
 }
 
-type World = Pick<Snapshot, 'farmWork' | 'journal' | 'juniper' | 'weather'>
+type World = Pick<Snapshot, 'playtest' | 'farmWork' | 'journal' | 'juniper' | 'weather'>
 
 // An inspection can go out of reach before it is handled. Its choice still names the same subject.
 export function fieldSubject(state: Pick<World, 'juniper'>, subject: number): OutingId | undefined {
@@ -73,6 +71,8 @@ export function fieldSubject(state: Pick<World, 'juniper'>, subject: number): Ou
   if (Math.floor(slot / hareRecordSlots) >= state.juniper.hares.length) return undefined
   return slot % hareRecordSlots ? 'sight:hare/sheltering' : 'sight:hare/grazing'
 }
+
+const followingMara = (state: World) => state.journal.heardMara || state.playtest?.checkpoint === 'field-outing'
 
 export function fieldInteractions(state: World, player: Player): FieldInteraction[] {
   if (!player.grounded || player.onBed || player.truckSurface || player.seat || player.sleeping || player.swimming
@@ -90,16 +90,19 @@ export function fieldInteractions(state: World, player: Player): FieldInteractio
     const metres = distance(player, point)
     if (metres <= fixedSubjectReach) offer(subject, record, { ...point, y: groundHeight(point) + height }, metres, label, fixedSubjectAimRadius)
   }
-  if (distance(player, juniperCenter) < juniperOutingReach) {
+  if (followingMara(state) && distance(player, juniperCenter) < juniperOutingReach) {
     for (const [index, hare] of state.juniper.hares.entries()) {
       const grazing = hare.behavior === 'grazing'
       const sheltering = hare.behavior === 'sheltering' && state.weather.rain >= hareShelterRain
       if (!grazing && !sheltering) continue
+      if (state.journal.entries[grazing ? 'sight:hare/grazing' : 'sight:hare/sheltering']?.outing) continue
       const point = { x: juniperCenter.x + hare.x, z: juniperCenter.z + hare.z }
       const metres = distance(player, point)
       if (metres > hareObservationReach) continue
+      const hareTarget = hollowTarget(player, hare, 'sight:hare')
+      if (!hareTarget) continue
       // A stale grazing selection cannot turn into a sheltering record for the same hare.
-      offer(fixed.length + index * hareRecordSlots + Number(sheltering), grazing ? 'sight:hare/grazing' : 'sight:hare/sheltering', { ...point, y: groundHeight(point) + navigation.lift(hare) + hareAimHeight }, metres, grazing ? 'Record a grazing hare' : 'Record a sheltering hare', hareAimRadius)
+      offer(fixed.length + index * hareRecordSlots + Number(sheltering), grazing ? 'sight:hare/grazing' : 'sight:hare/sheltering', hareTarget.at, metres, grazing ? 'Mara · Record a grazing hare' : 'Mara · Record a sheltering hare', hareAimRadius)
     }
   }
   return options.sort((a, b) => Number(a.recorded) - Number(b.recorded) || a.metres - b.metres).map(({ interaction }) => interaction)

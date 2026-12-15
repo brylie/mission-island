@@ -7,6 +7,11 @@ import { clamp01, half } from './recipe-kit.ts'
 
 type Brush = Point & { kind: FoliageKind, strength: number }
 
+// The rendered foot may be a Vector3 with prototype accessors.
+export function rustleAt(plant: Point, foot: { y: number }) {
+  return { x: plant.x, y: foot.y, z: plant.z }
+}
+
 type Walker = { plants: Set<number>, trunks: Set<number>, lastBrush: number }
 
 // Read when contacts are made, so they follow the trees standing with the island's roads now.

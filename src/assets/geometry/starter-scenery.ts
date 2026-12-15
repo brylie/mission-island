@@ -44,8 +44,7 @@ export const northernRockGeometry = {
   centerHeightRatio: 0.27,
   widthRatio: 2.3,
   depthRatio: 1.6,
-  segments: 4,
-  silhouette: { every: 3, y: 0.24, width: 2, depth: 1.5, segments: 3 },
+  silhouette: { every: 3 },
   walkingRadiusRatio: 0.9,
   cargoHalfExtents: { widthRatio: 0.84, heightRatio: 0.4, depthRatio: 0.62 },
 } as const

@@ -1,6 +1,7 @@
+import { teaRoute } from '../garden-guest.ts'
 import type { Player } from '../protocol.ts'
 import { walkingHeight } from '../terrain.ts'
-import { dawnHour, daySeconds, hoursPerDay, weatherAt } from '../weather.ts'
+import { calendarRate, dawnHour, daySeconds, hoursPerDay, weatherAt } from '../weather.ts'
 import { distance, offset } from '../world.ts'
 import type { Leg, ResidentDefinition, ResidentWorld, ScheduleTrait } from './definition.ts'
 
@@ -40,7 +41,19 @@ function walking(spot: ReturnType<typeof along>) {
 // The porch stays available after work. The front or rear door is the start of the morning walk
 // and, after porch time, the end of the evening walk. Indoor activity follows the same clock.
 export function residentAt(schedule: ScheduleTrait, state: ResidentWorld) {
-  const { home, work, household, departs, returns, pace } = schedule
+  const guest = schedule.gardenPath && teaRoute(state, schedule.gardenPath)
+  if (guest?.pause) return { ...guest.place, seat: guest.place, walking: false, indoors: false, stop: 'home' as const, windowLit: false }
+  if (guest) return walking(along(guest.coming ? guest.route : homeward(guest.route), guest.metres))
+  return ordinaryDay(schedule, state)
+}
+
+function homeward(route: readonly Leg[]) {
+  return [...route].reverse().map((leg, i, legs) => ({ point: leg.point, indoors: legs[i - 1]?.indoors }))
+}
+
+function ordinaryDay(schedule: ScheduleTrait, state: ResidentWorld) {
+  const { home, work, household, departs, returns } = schedule
+  const pace = schedule.pace / calendarRate(state.dayMinutes)
   const { hour } = weatherAt(state.islandTime)
   const door = entranceOf(schedule)
   const stepsOut = household.stepsOut ?? departs
@@ -58,7 +71,7 @@ export function residentAt(schedule: ScheduleTrait, state: ResidentWorld) {
   }
 
   // Walking home, each leg's indoor flag moves to the leg that now ends at that doorway.
-  const path = [...schedule.route(state)].reverse().map((leg, i, legs) => ({ point: leg.point, indoors: legs[i - 1]?.indoors }))
+  const path = homeward(schedule.route(state))
   const walked = (hour - returns) * pace
   const spot = along(path, walked)
   if (!spot.done) return walking(spot)
@@ -73,9 +86,11 @@ function clockLabel(hour: number) {
   return `${digits(Math.floor(minutes / minutesPerHour) % hoursPerDay)}:${digits(minutes % minutesPerHour)}`
 }
 
-export function residentVisitingHours({ work, home, departs, returns, household }: ScheduleTrait) {
+export function residentVisitingHours({ work, home, departs, returns, household, gardenPath }: ScheduleTrait) {
   const morning = household.stepsOut === undefined ? '' : `Steps outside at ${clockLabel(household.stepsOut)}. `
-  return `${morning}Leaves for ${work.name} at ${clockLabel(departs)}. Heads home at ${clockLabel(returns)} and stays outside the ${home.name} until ${clockLabel(household.goesIn)}.`
+  const shift = `${morning}Leaves for ${work.name} at ${clockLabel(departs)}. Heads home at ${clockLabel(returns)}`
+  if (gardenPath) return `${shift}. Look by the lilac cottage until ${clockLabel(household.goesIn)}, or behind Blue on a dry evening.`
+  return `${shift} and stays outside the ${home.name} until ${clockLabel(household.goesIn)}.`
 }
 
 export function residentAwayMessage({ identity, schedule }: ResidentDefinition) {

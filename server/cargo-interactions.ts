@@ -8,7 +8,7 @@ import { atExtinguisherHome } from '../src/wildfire.ts'
 import { distance, type Point } from '../src/world.ts'
 import { stopPrimary, stowTool, type CrewMember } from './crew.ts'
 import type { InteractionHandlers } from './interactions.ts'
-import { restingHeight, updateStowedItems } from './items.ts'
+import { restingHeight, settleTool, updateStowedItems } from './items.ts'
 import { returnToStand } from './extinguishers.ts'
 import { canStow } from '../src/rescue-gear.ts'
 
@@ -58,6 +58,7 @@ export function cargoInteractions(
     }
     else {
       item.y = restingHeight(item)
+      settleTool(state, item, player)
     }
   }
 

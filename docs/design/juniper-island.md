@@ -1,0 +1,162 @@
+# Juniper Island • from your doorstep to Highwood
+
+**Type: design explanation · Status: master plan · Last tended 2026-12-15**
+
+What happens if I step into the shoal? Can you see where the fish went? A short walk from a familiar street should give one player a question and the other a way to answer it. A useful answer changes something back home. Keep discoveries shared, cottage choices personal and the ferry optional.
+
+## Door and room reserves
+
+The [surveyed shells](../../src/worlds/starter/layout/places.ts) stay put. Keep the existing exterior interaction available even after a room opens. The [wardrobe](../player-guide.md) works on either cottage porch today for its own player, with a second route through Options. The yard and the music room at the mill are shared spaces today. Windows, Inky’s recess, tea service and market stalls give depth at the threshold. They do not promise fully walkable rooms.
+
+| Frontage and present footprint in metres | Access to protect | Future room behind the threshold |
+| --- | --- | --- |
+| Amber and Blue, each 4.5 × 3.9 | Door centres at (−52, −6.6) and (−45, −6.6). Keep the centre strip clear between each chest and mirror. Reserve paired exits at centre X ±0.48 and Z −7.15. | 7 × 6 per home, two independent occupants, mirror and lighting on the side wall, two bays for free furniture, one clear route through the middle to the yard. Reuse the garden’s move, turn, store and occupancy rules. |
+| Market 6 × 5 and clinic 5 × 5 | Market faces north (+Z), centre X 39, edge Z 5.1. Preserve the counter and approach from the green. Keep the clinic side entrance off the service hatch. | 8 × 6 shared showroom with dress mirror and Kit’s furniture to try. Reserve a separate quiet consulting room for the clinic. |
+| Hall and post 6 × 5, school and tea each 4 × 4 | South-facing doors. Keep the atlas opening, schoolyard and terrace free. | Reading tables, classroom, sitting room, each with a separate arrival bay. |
+| Bram 8 × 5, Mara and Ines 6 × 5, Wren 4.5 × 3.9 and all loop homes | Follow each lot’s actual heading and stoop. Keep the shared walk continuous. | Link a room by stable household ID. Reserve room for two visitors at a table. |
+| Farm and outbuildings, mill, loft, old cabins and shelters, harbour, terminal, highland and future buildings | Keep the current floor for walk-in spaces. Use the existing landing or a side door outside cargo, vehicle, ladder and wildlife routes for additions. | Retain working sheds, loft and open shelters in the landscape. Extend enclosed rooms behind an explicit doorway where headroom, camera or slope prevents walking in. |
+
+Future doorway contract for every lot, including small remote buildings: use local forward (−Z at heading zero) from the surveyed door, rotate with the building, offset outward by the 0.55 m approach and reserve a 2 × 1.5 m common landing, including two distinct standing points. Check the actual side door where present. Keep the first 2 × 2 m inside free and a continuous 1.2 m path past furniture. Validate grade, camera, collision and both exits before enabling any link. An occupied door needs a second clear standing point, never a forced move of the other player. Keep one shared outdoor clock, allow partners to enter separately and restore at a clear exterior landing if a room is unavailable. These are design reserves. No new interior transition, exterior resize or save coordinate change is active.
+
+**Next, after the family character build.** Walk-in cottage decorating and shop interiors, tandem soaring and additional transport stories, general mission authoring, shared editing and wider interface work remain future work.
+
+## Two promises to a crew
+
+**Depth of Play** is the existing adventure. What happened today that we’ll be telling each other about tomorrow? Who noticed something that changed the other person’s plan? A child can lead on a hunch. A parent can do the fiddly bit or the reverse. Either can leave, come back and find the other’s contribution still there. Give the pair reasons to stay within earshot and a way to make progress alone.
+
+**Living Island** means one continuously inhabited place from the cottage steps to the seabed and the backcountry. Wander out without a job, see who else uses a place and notice what has changed since last summer evening. Let the ground, light, water, sound and the way each creature moves tell a consistent story.
+
+**Current focus • Living Island.** Test the stretches between landmarks. Run `node --test test/canopy-flight.test.mjs test/sea-garden.test.mjs` with the project Node version. Seed 410 draws 96 uniform positions inside the coast bounds, rejecting water only. Check the actual 8 m ground tile and nearby tree birds after seven simulated seconds, then walk in clear weather and rain. At sea, sample 48 bearings beyond the coast. Next, inspect ordinary views for occlusion, distinct layers of plants, travel through gaps and changes over time. Counts alone cannot establish that a crew sees a living landscape. Large mammal encounters still have limited ranges.
+
+| Stage | Depth of Play | Living Island |
+| --- | --- | --- |
+| Playable on this branch | Follow [Penny Post](../mechanics/ferry-green.md#penny-post) from the cottages to Alder Ford and bring a first crossing home to two old friends. Take the pickup to [look for Nell](../mechanics/learner-driving.md#two-left-boots) and play together at the market the next day. Lead a shore outing for Tove, borrow [a mask and fins](../mechanics/swimming.md), raise the Weather Boat together, earn a kitten’s trust, change a garden room, deliver post, earn signatures from neighbours, fit local parts or haul freight, restore the ferry and make a [song across the bay](../mechanics/ferry-terminal.md#three-bells-home). | Watch [Kit’s inky hand](crew-character-art.md#one-cast-many-walks) while asking about the print. Play opposite hands at Goldfinch. Look for a feeding shoal off Alder, listen to the woodland at Westfell, find the bats at dusk or compare the same swim from the dock under different moons. Part the [grass outside the mill](../craft/procedural-flora.md#between-the-boots-and-the-canopy), watch a fox through the ferns and look for the ends of the old willow around a sheltering hare. |
+| In progress | Introductions across jobs and lasting reasons to take a vehicle out after the ferry. | Richer forest layers and recovery across catchments, connected anatomy and weight in motion for wildlife, more personal homes and a varied horizon. |
+| Later | More routes through careers, family-authored adventures and optional travel beyond Juniper. | Longer seasonal changes and additional species where a habitat supports them. |
+
+**Family checks.** Start without a guide. Find something to try together near home. Trade who leads part way through, spend an evening away and return the next day. Name one person or place you want to revisit. Try another outing with no mission at all. The [family route](../playtests/juniper-family.md) includes more specific checks. Neither collecting every species nor winning a game on the Green is a condition for going further. Juniper must stand on its own.
+
+**Riding together.** On the first morning, take the yellow flatbed past the school or head for the hills. Watch for your partner’s hand at the open window. The [road vehicles](../mechanics/learner-driving.md#from-the-passenger-seat) share the same sitting and reaching system. The painted sunrise on the rear board belongs to the depot and echoes Amber’s front door. Listen for the change under the wheels from asphalt to the western track.
+
+**The fish that flew.** Once Tove lends the fins, follow [Tove’s memory](../mechanics/swimming.md#two-ends-of-a-story) past the middle umbrella. One person can read the water from above while the other looks back from below. Try coming back by boat to see what the school left the crew. Can the child predict which way the sail will help?
+
+**A corner of your own.** Set up a [shared garden](../mechanics/ferry-green.md#a-place-for-two) before leaving on the first morning. Choose opposite flowers to make a third. Can you arrange a seat where a neighbour might pause to admire it? Let the child redesign the space while their partner is away and watch what changes by evening.
+
+**Finding home.** Try [the walk by the windows](../walking-home.md). Pick out the sunrise and the stars on the two doors, then find the same places in the rain. Who can lead you back by the little signs of life on this street?
+
+**A neighbour at the counter.** [At the returns desk](../returns-desk.md), the crew can notice a visit together, or a resident can see something while they're both away. A blue ribbon stays loose. Leave the counter free for a moment when passing through Seabrook.
+
+**The return walk.** Try [Spring above the mill](../spring-above-the-mill.md). Let your partner at the lower wheel tell you where the trickle stops. Try a different route on the way home, then come back to watch the old snag. Both beds can grow and a visit can leave a trace beyond this day.
+
+**A listening walk.** Follow [Bark and bough](../bark-and-bough.md) in seven working woodland habitats. A partner can tell you where the tapping comes from while you watch the jay. A short approach on foot can change what both birds do. Bring the binoculars or simply listen.
+
+**A short shared stop.** On the way from home to plant your first carrot, try [Two bells meadow](../two-bells-meadow.md) by the school road. One person can read the trail through the grass while the other calls the flock. Which way does the lamb turn when the ewe moves?
+
+**Playable · the forked branch.** Return to a clearing after the fire crew has gone home. Stand on opposite sides of the fallen fork. What do you each see? Move it, sleep at the loft and lead each other back to the same spot in sunshine. Look low. A later fire elsewhere leaves your [earlier clearing](../mechanics/fire-watch.md#a-second-visit) growing. The separate storm blowdown and the mill spring still tell their own stories.
+
+**A walk without a job.** Stand on opposite sides of the Juniper Hollow clearing and watch one patch of clover. Can you tell each other where to look without moving closer? Follow the far road on another day and watch the deer on a Westfell slope. The [continuous coats, footprints and feeding poses](../craft/animal-kit.md#forest-contact) belong in ordinary play. More layered ground cover, varied woodland silhouettes and recovery after disturbance are still in progress.
+
+**Production checks.** Compare near, moving, binocular and landscape views. Check grazing, turns, flight and planted feet over a sequence, including slopes. Carry the same test to a pair of distinguishable walkers carrying things, turning to one another and moving between land and water. Keep the models, habitats, recipes and clocks shared with Workbench. A saved study should survive a camera move and a reload.
+
+Read the [field and stewardship plan](juniper-stewardship.md) beside the map. Its four plates show relief, water crossings, habitat and cover between the trunks. The [measured inventory](juniper-inventory.md) gives distances along the tracks, catchments and planting counts.
+
+![Three scales of Juniper, the southern routes and Seabrook frontage](juniper-map.svg)
+
+North is up. Ochre traces the [road designer](../workbench.md#design-roads) alignments through Highwood, slate the paved spine, cream the foot routes, roof colours the actual shells and red dots the fire stations. Labels include **planned uses** of existing lots. Run `node --experimental-strip-types scripts/juniper-map.mjs` after layout changes and review the leaders. The map uses the game coastline, route widths, buildings and sampled designer bends. Minimum ink widths of 2 px for roads and 1.7 px for paths keep the overview legible. Streams and local relief are omitted. Use the designer for grades, culverts and water, and the [site survey](../living-world-qa.md) for close views. It edits tracks and fire roads. The paved village and walks remain authored in [routes](../../src/worlds/starter/layout/routes.ts).
+
+## Our north star
+
+A family should remember **what we tried together**. Picture a child spotting a moving shadow, asking an adult to stop the truck, then showing them the owl. Or a parent easing one rope and discovering that their child's end of the little ferry has risen. Each can change the same situation in front of the other. The ordinary day matters as much as the adventure. Give them somewhere to wake up together, a reason to compare discoveries and somewhere to put them.
+
+Use these tests when adding an outing.
+
+- Could either person notice the answer first, show their partner and try a different idea?
+- Can they see or hear what the other is doing, close enough to talk about it? A bank balance alone cannot carry that story.
+- Can they swap jobs or pick up the slack when one player has to leave? Keep the crew's progress on the island.
+- Is the next visit different because they came? Look for a new sound, a working repair, a familiar neighbour or a sign of what has been there since.
+
+**At home.** Follow the trail between the personal cottage rooms. A little open boat loft sits behind Amber's garden, with two sleeping berths under one roof. The Weather Boat is a moving lantern that a family balances by walking with the two lines. One end rises as the other dips. Line up both ends with the two lights, hold still for a moment and listen for the tune. Each catch changes the challenge. A cleat lets a solo player move between lines without losing height. Keep the rig out of the trail, let the crew choose the two flags and bring discoveries back to the same shelter. The first week should not require special equipment or coins to play here.
+
+## Keep one continuous landscape
+
+[The old fields](juniper-stewardship.md#the-old-fields) carry the woodland edge up to Seabrook. Leave a view of sea between the hills, a clear way behind the cottages and space for two walkers to get alongside each recovering glade. Check from the truck as well as on foot. The [rendering notes](../craft/rendering-and-detail.md#beyond-the-garden) describe how the southern coast shares ground cover and woodland detail with the uplands.
+
+[Coordinates and time](../conventions.md) · [Terrain](island-generation.md) · [Habitat plan](starter-island-biomes.md) · [Roads and streams](../backcountry.md)
+
+**Playable · the longer expedition.** Leave the pickup at the end of West Track. Take turns finding the way northwest, first over a shoulder and then into a wooded dip. Spend a night [beyond the track](../mechanics/ferry-green.md#a-night-beyond-west-track). Return by the same ground in a different light. The old stone, the deer opening and the ferry song retain their own stories.
+
+Westfell now has a quiet glade beyond the track. Cairn has two [lower crests and a pair of saddles](island-generation.md#keeping-the-settled-south) behind Ferry Green. Preserve the opening across the school lawn. The sea cuts into the east face just beyond it. Actual creek mouths, slope and planted branch locations guide encounters. Leave the far headlands roadless. Use the Workbench survey to compare likely woods and deliberate encounters before adding a service route.
+
+The sampled coastline at f529dcf spans x −1208 to 109 and z −55 to 810. The original 134 × 92 island parameters only seed part of that outline. Treat that footprint as provisional. Measure isolation on the west track before extending the bake. The contrast between a short trip across town and the long bends of the fire road makes a trip into Highwood a decision.
+
+- **From above**, find the fork by the two cottage roofs. Follow the open meadow to the red roofs east or enter the pines at the fire road turn (12.5, 11.3). Leave Westfell beyond the west track as walking country. Preserve the Alder ford (−430, 234), stream catchments, Cairn spur, Pine Draw and ridge junctions. Keep Juniper Hollow distinct from the island name.
+- **From the cab**, preserve the sightline up the ferry stem (−30, −31), past the freight yard to the bend. The 6 m road meets Depot Lane at z −11 and straightens to High Street at z 12. Leave the last stretch to x 51 clear for deliveries. Keep the apron at x 44 for the tractor. At x 64 turn north. Take either junction (z 34 or 58) to circle Ferry Green via the western return at x 32. The library cut at x 39, the tea room walk at x 57 and the arms of the common connect the two sides. The west side of this loop is reserved for recreation. The east walk serves two doors at x 74. The north row has three homes on a shared footpath. There is room beyond the farm track to consider stables.
+- **On foot**, use the two 1.55 m pavements and cross near Ines at x 42 or the beach turn at x 35. The hall door and Driftwood are about 54 m apart, seven seconds of unobstructed walking at 8 m/s. Follow the 2.6 m walk past the farm, through thinning meadow flowers and dune grass to the umbrellas. Keep sand open between the last grass and feeding birds. Shellglass rock pools are east. Put the submerged garden off the sand around (35, −43), about 1.3 m deep at its centre. Check it from the shallows before changing a shore station.
+- **Looking back**, the roofs should lead to the hall, with the market awning below them. Use a sea green fascia, cream lettering and a repeated brass circle at the hall and in its keepsake. In the south, vary shelter planting by wind and soil, keeping the ridge launch (39, 128), landing meadow (61, 102), Mirror Pool and Fernfall edges free of new buildings. Review in rain and late light before repainting the wider terrain.
+
+## Frontage and movement
+
+Pittenweem in Fife has a market above a working harbour, connected by Water Wynd, and houses built towards the street side of their plots ([Fife Council, §3.2](https://www.fife.gov.uk/__data/assets/pdf_file/0025/297223/Pittenweem-final.pdf#page=13), sourced, register `fife-pittenweem`). Borrow the two social centres and the contrast of close fronts and an open quay. Seabrook compresses travel and leaves wider vehicle access for two players. Dimensions below are game choices, not measurements of Scottish houses.
+
+| Plot centre and shell | Use and route | What to keep clear |
+| --- | --- | --- |
+| 20.25,36 · 8.86 × 10.4 | Community basketball. Take the short cut north from school, or walk west from the crossing to the spectator bench. | Low end and east rails keep most loose balls away from the street. Open baseline for arrivals. |
+| 52.47,52.35 · 6.46 × 2 | Bocce between the workshop and north leg of the loop. | Keep seats, planting and delivery points outside both ends of the lane. |
+| 25,18 · 4 × 4 | Schoolhouse. Share the hall library for nature lessons and rotating field notes. | Fire Supplies at 21,22 and pickup at 20,14.5 |
+| 35,22 · 6 × 5 | Village hall, library and post. Tove walks from the tea room upstairs flat via x 50, z 15.76 to x 35 then north to the hatch, clear of the lamp at (34,17.45). Leave an address for after-hours parcels. | Door at x 35, station at 32.5,18, bench shifted to 41,17.65 to open the cut |
+| 43,22 · 6 × 5 | Ines’s coral house. Follow her across to market. | Her porch and square corner |
+| 50,21.4 · 4 × 4 | Tea room with a home upstairs. A morning delivery gives the east end a reason to exist. | East walk and vehicle turnaround |
+| 39,2.6 · 6 × 5 | Covered market, produce, clothing, general goods and directions to the green. | Counter faces north, preserve runoff and barrow access |
+| 48,2.6 · 5 × 5 | Clinic, cupboard and a quiet evening drop for supplies. | Approach from south pavement, keep through access |
+| 28.75,−10.9 | Farm barrels. Reserve the garden side for a tap, seat and dusk lamp. | Tractor at 24,−7 and fire stand at 26.4,−8.6 |
+| 37,68 · 47,68.5 · 57,68 | Gardener, weaver and Kit’s loft on Cottage Row. | North walk, porch steps and the crossing at x 48 |
+| 74,38 · 74,52 | Baker and keeper overlooking the east walk. | Face west with separate stone paths |
+| 43.8,50.3 | Bell, damaged bench, oral history. Repeat its brass ferry emblem on stone and at home. | Approach from the south or west. Leave space behind the bench |
+| 53.8,49.35 | Kit’s workshop and furniture samples. | Keep the load square at 57,49.35 and the walk from the north clear |
+| −54.28,10.05 | Shared boat loft. A low stone wall behind the mobile and side berths under a gable. | Approach from the garden side. Preserve the walking route at x −49. |
+| −52,−2.7 · −45,−2.7 | Back walls of the open garden rooms. | Keep both side approaches and the path between homes open |
+
+The schoolhouse has only a metre of verge west of the north walk. Check the grassy approach past the pickup. Other north fronts sit 4.4–4.5 m from the asphalt edge, south fronts 3.9 m. Use recessed doors and overhanging signs. Frame doors with tended plants, leaving the full walks usable. [Services and hours to trial](seabrook-village-services.md) · [Planned week](starter-island-play-plan.md). The table reserves space. Only the [player guide](../player-guide.md) describes live interactions.
+
+On the water side, keep two quite different approaches to the beach. The paved one starts near the clock. [Sailmakers’ walk](../walking-home.md#sailmakers-walk) starts beside the organ and leads to Shellglass. Its single-file entrance opens onto a meadow wide enough for a crew to spread out. The [town plan](juniper-map.svg) and Workbench share the walk’s bends.
+
+### A shared yard
+
+The [recreation grounds](../mechanics/afternoon-yard.md) follow ordinary trips. Seabrook's community centre is a cluster of destinations. The school, Tove's library and post hatch and the Green share an outdoor half court. The hall is a street counter with a working clock. The interior players can enter and meet in is the old mill, with its bench, worktable and evening strings. Try the horseshoes beside the west window (−479.5, 256.8). On a beach walk look for a sand terrace west of the umbrellas (18.55, −37.15).
+
+The first court clipped the loop and the first lane crossed a tree planting. The [route test](../../test/recreation-routes.test.mjs) samples 81 × 81 positions per site, including an extra 10 cm round each edge. The school court is over 3.6 m clear of the road and verge. The Green's raised bocce edging stays over 25 cm clear at the tightest side. Drive the outer curve in the flatbed, pickup and tractor. Check the two paths on foot and run under the volleyball net. Court furniture keeps its own footprint.
+
+## Move ledger and order of work
+
+1. **Keep the anchors** ([#267](https://github.com/brylie/mission-island/issues/267)). Rename the island in the game. Keep internal starter IDs, save paths, subject slots, home order, board (−43.7,−16.1), Amber and Blue, Bram and Mara’s houses, dock, Wren’s cottage and bench, the old supply stop (21,22), Lookout (7,29), the five stations and the existing freight yard. Retain the farm and beach drops, practice stops and repair approaches. Protect the Seabrook timber stack at (20.8,6.6), both 1.2 m crate offsets and the loaded approach to (−21.5,−24). Keep both fishing and growing viable for a crew saving for the wharf.
+2. **Reuse the thresholds** (#270, #271). Fit the hall and a street-facing service to existing lots, append residents in network subject order (missing save records start as strangers) and schedule walks on the pavement. Share the production frontage with Workbench. Use the journal to bring an observation back to town. Test the morning commute, dusk return, simultaneous hand-in and restart. Keep a second shore question for a returning crew.
+3. **Build outward from the walk** (#268, #272). Seat plants on the existing ground, extend the shoal into the cove, connect residents’ thanks to home and test a ferry-restored morning. Check the recovery route after a missed sighting and after going home midway.
+4. **Moving into open land** (#269), compare [places](../../src/worlds/starter/layout/places.ts), [sites](../../src/worlds/starter/layout/sites.ts), [colliders](../../src/worlds/starter/colliders.ts), [schedules](../../src/worlds/starter/residents.ts), [rescue stops](../../src/rescue-tour.ts), [scenarios](../../server/scenarios/catalog.ts) and route, mission, household and save tests. Move walks and art together, then stops, schedules and checkpoints. The lookout at (21,36) moves to Cairn (−100,227) with supporting posts near the fire road at West Spur (−119,98) and above the flight school on Windstone (41,142). Keep the first tread clear of the lichen outcrop and survey scope. The one-time [layout migration](../../server/juniper-save.ts) checks old saves before the crew and physics restore. Move only intersecting bodies to tested clear pads, keeping seat, carried cargo, item IDs, progress and ownership. Replay a pre-change parked truck, loose toolbox and returning crew twice to catch repeated relocation.
+
+## Review questions
+
+Can a child give directions from the market without a marker? Let them lead the return. Can a second player contribute from shore while the first swims? Exchange roles and compare the notes. Mute audio, disconnect the clue giver and retry solo from the shared guide. Does the walk still feel useful after the ferry opens? Try a restored save and check what the neighbours remember. Review the loop by walking the northern edge, driving a loaded truck and checking the designer slope view. Record family answers separately from automated evidence.
+
+## Room to get lost
+
+A first survey uses the [production road sampler](../../src/road-shape.ts) and [flight model](../../src/simulation/ridge-flight.ts) at f529dcf. The fire road reaches the west track around metre 417. The track adds 228 m, or a combined 81 seconds on foot at normal speed and a lower bound of 46 seconds at the pickup’s 14 m/s cap. That excludes the approach, bends, fording and stopping. Another 376 m in a straight line separates the end from Westfell. A neutral launch at Windstone at noon lands on the meadow after 7.43 seconds. The training glider cannot be assumed to provide island transport.
+
+**Measured on the Westfell outing.** In an automated two-browser drive from the cottage pickup, the road sampler counted about 694 m to the stop and the driver took 85 seconds including the village turn, fork and ford. From there the [line of worn ground](../../src/assets/geometry/west-track.ts) measures about 358 m to the approach. The walkers spent about 50 seconds each holding movement keys on the leg beyond the truck, plus pauses and course corrections. There is a second ascent after the wooded dip. Try turning around above the stream. The village drops away well before this point. Keep the existing island extent for this journey. These scripted travel times put a lower bound on an unhurried outing. They say little about how long a family will take to spot the next opening.
+
+Reserve the plateau north of Birch Flats and the inland shoulder above West Cove for settlement surveys. Keep the stream corridor, ridge skyline and unroaded Westfell catchments wild. Protect the present coast while testing whether the turn beyond the ford, the loss of the road and the ridge separation give enough isolation. If a family can still navigate by village roofs from every encounter, compare a longer western approach before committing to a rebake. Test getting back in poor light as carefully as getting out. Leave discoveries off the destination map.
+
+## Joining the stages
+
+This is the working order. Treat these as design targets until the verification log records the routes.
+
+1. Connect the green by road and foot. Preserve the old working addresses, put homes on two sides of the common and reserve the farm trail shoulder for possible stables. Give each house a trade, silhouette, season of repair and a reason to stop there. Test saved positions before and after the move.
+2. Follow Tove to the shoal, bring the crew’s field notes back, return with a mask and look for the fish regrouping. Take the second page back for fins and follow the light through the deep beds. Keep the low shore of Alder Creek accessible to frogs and people. Give two players different perspectives on a shared discovery.
+3. Lift the horizon. Climb real high ground at Cairn, the west road and Windstone. One lookout offers a line of sight. A second crosses it. Keep direct observation useful and let the camera follow a bird overhead.
+4. Go beyond the ford as a guest. Reuse the habitat simulation, anchor animals to actual trunks, branches, meadow edges and cover. Read the ground through tracks, changes to grazing, weather, fire and renewal. Keep an unmarked return journey through wild country and a way home.
+5. Turn useful salvage into repairs, and discoveries and coins into a place of one’s own. Tie a working village, local services, skills and a longer shared ferry effort to what changes on a later visit. Keep big industry overseas.
+6. Build and revisit the same tree, stone and settlement recipes in Workbench. Keep the authoring file editable and local, apart from a family save. Shared editing and presence need a later collaboration pass.
+7. Compare views, movement, costs and play at the door, in the cab, in the air and through the lenses. Check untouched legacy progress, reconnects and simultaneous rewards. Record automated results separately from family feedback.
+
+### A day with room to linger
+
+The new [summer day](../mechanics/summer-day.md) lasts an hour on a fresh host. A crew can share a rest at home before sunset. Island time governs dated events, keeping the same units as older saves. The actual work of raising a line, fishing, driving, growing vegetables or walking to a neighbour keeps its familiar pace. The guide invites players to meet, notice and change roles. Trips through the woods, restoring the ferry, medical and fire calls, flying the ridge, improving a home and maintaining friendships can each shape a different visit.

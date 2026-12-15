@@ -16,6 +16,8 @@ interface GarmentRig {
   head: TransformNode
   knees: Skeleton[]
   arms: TransformNode[]
+  hands: TransformNode[]
+  sleeves: (() => void)[]
   legs: TransformNode[]
 }
 
@@ -36,8 +38,8 @@ function createShopGarment(meshes: MeshFactory, rig: GarmentRig, id: StockId, dy
     buildTopBody(meshes, id, anchor, dye)
     if (shopTops[id].sleeveless) return [anchor]
     return [anchor, ...rig.arms.map((arm, i) => {
-      const sleeve = garmentRoot(id, arm)
-      buildSleeve(meshes, id, sleeve, i ? 1 : -1, dye)
+      const sleeve = garmentRoot(id, rig.root)
+      rig.sleeves.push(buildSleeve(meshes, id, sleeve, arm, rig.hands[i], i ? 1 : -1, dye))
       return sleeve
     })]
   }
@@ -80,12 +82,14 @@ export function createShopAttachments(meshes: MeshFactory, rig: GarmentRig) {
         for (const mesh of root.getChildMeshes()) meshes.shadows.removeShadowCaster(mesh, false)
         root.dispose()
       }
+      if (slot === 'shirt') rig.sleeves.length = 0
       worn.delete(slot)
       if (id) worn.set(slot, { id, dye: fabricDye, roots: createShopGarment(meshes, rig, id, fabricDye) })
     }
   }
   return {
     sync,
+    fitSleeves() { for (const fit of rig.sleeves) fit() },
     setHatVisible(visible: boolean) {
       const hat = worn.get('hat')
       for (const root of hat?.roots ?? []) root.setEnabled(visible)

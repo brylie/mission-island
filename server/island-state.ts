@@ -1,3 +1,5 @@
+import { setPace } from './island-clock.ts'
+import { firstGreen } from '../src/green-life.ts'
 import type { DriftwoodFrame } from '../src/simulation/driftwood-school.ts'
 import { restoreFarmWork } from '../src/farm-orders.ts'
 import { farmPlots } from '../src/farm.ts'
@@ -14,7 +16,7 @@ import { initialGateRepair } from '../src/gate-repair.ts'
 import { initialFerryRepair } from '../src/ferry-repair.ts'
 import { initialResidents } from '../src/residents/trust.ts'
 import { starterResidents } from '../src/worlds/starter/residents.ts'
-import { makeItems, restingHeight, updateStowedItems } from './items.ts'
+import { makeItems, restingHeight, settleTool, updateStowedItems } from './items.ts'
 import { originalCoastRadius, walkingHeight } from '../src/terrain.ts'
 import { authoredShare } from '../src/worlds/starter/generation/protection.ts'
 import { highwoodAuthoredLimit } from '../src/worlds/starter/layout/highwood-planting.ts'
@@ -41,6 +43,7 @@ export function restoreIsland(
   driftwood: DriftwoodFrame,
   save?: IslandSave,
   random?: () => number,
+  dayMinutes?: number,
 ) {
   const islandTime = save?.islandTime ?? 0
   // Place the barrier or the restored deck before parking, so a truck saved on the ramp parks on it.
@@ -71,6 +74,7 @@ export function restoreIsland(
     // A resident added since the save starts as a stranger.
     residents: { ...initialResidents(starterResidents), ...structuredClone(save?.world.residents) },
     aviation: restoreAviation(save?.world.aviation),
+    greenLife: structuredClone(save?.world.greenLife ?? firstGreen()),
     journal: restoreJournal(save),
     farmWork: restoreFarmWork(save?.world.produce),
     materialsWork: structuredClone(save?.world.materialsWork ?? initialMaterialsWork()),
@@ -82,6 +86,7 @@ export function restoreIsland(
   state.gateRepair.pinHolder = null
   const growth = save?.growth.slice() ?? farmPlots.map(() => 0)
   restoreItems(state, physics, Boolean(save))
+  setPace(state, save?.dayMinutes, dayMinutes)
   return { state, growth }
 }
 
@@ -140,8 +145,10 @@ function restoreItems(state: Snapshot, physics: Pick<ReturnType<typeof createCar
     // Ground that has risen since the save (Highwood) lifts loose gear back onto it. Highwood's
     // ground can also have dropped, under a road cut or the reshaped Cairn, so gear left there
     // settles back down; elsewhere gear may rest on a dock or a crate above the ground.
-    const sunk = authoredShare(item, originalCoastRadius(item)) < highwoodAuthoredLimit && item.y > restingHeight(item) + settleToleranceM
-    if (item.y < walkingHeight(item) || sunk) item.y = restingHeight(item)
+    settleTool(state, item)
+    const floor = restingHeight(item)
+    const sunk = authoredShare(item, originalCoastRadius(item)) < highwoodAuthoredLimit && item.y > floor + settleToleranceM
+    if (item.y < floor || sunk) item.y = floor
   }
 }
 
@@ -155,11 +162,26 @@ export function saveIsland(state: Snapshot, growth: number[], crew: IslandSave['
   const { qualified, surveyed, aerial } = state.aviation
   return {
     version: currentSaveVersion,
+    green: true,
+    loft: true,
+    mill: true,
+    playgrounds: true,
+    passage: true,
+    outfitter: true,
+    shoreWalk: true,
+    printStand: true,
+    westFold: true,
+    packetOffice: true,
+    countingDesk: true,
+    lockers: true,
+    counter: true,
+    croft: true,
     crewCoins: state.crewCoins,
     islandTime: state.islandTime,
+    dayMinutes: state.dayMinutes,
     growth: growth.slice(),
     ...(state.lastStarterPay && { lastStarterPay: state.lastStarterPay }),
-    world: structuredClone({ truck: { x, z, heading }, vehicles, practice: state.practice, practiceTours: state.practiceTours, skiff, items, mission, fire, events, farm, jobs, aviation: { qualified, surveyed, aerial }, gate, gateRepair, residents, journal, materialsWork, ferryRepair, produce: state.farmWork.progress, ...(lookoutFireClearedAt !== undefined && { lookoutFireClearedAt }), ...(lastFavorPay && { lastFavorPay }) }),
+    world: structuredClone({ greenLife: state.greenLife, truck: { x, z, heading }, vehicles, practice: state.practice, practiceTours: state.practiceTours, skiff, items, mission, fire, events, farm, jobs, aviation: { qualified, surveyed, aerial }, gate, gateRepair, residents, journal, materialsWork, ferryRepair, produce: state.farmWork.progress, ...(lookoutFireClearedAt !== undefined && { lookoutFireClearedAt }), ...(lastFavorPay && { lastFavorPay }) }),
     crew,
   }
 }

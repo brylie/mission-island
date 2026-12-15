@@ -1,6 +1,8 @@
+import { handoffLimit, postGuide } from './island-post'
 import { ferryCard } from './ferry-repair-ui'
 import { favorProgress, gateRepairGuide, gateRepairStepCount } from './gate-repair'
-import { jobDescription, secondIslandProgress } from './job-board-ui'
+import { charterCount, charterText } from './ferry-charter'
+import { jobDescription } from './job-board-ui'
 import { activeJob, deliveryDrop, secondIslandGoal } from './jobs'
 import { materialsGuide, materialsOpen, repairQuantity } from './materials-work'
 import type { Player, Snapshot } from './protocol'
@@ -21,7 +23,10 @@ function residentFavorCard(state: Snapshot, local: Player) {
     const favor = activeFavor(resident, state)
     if (!favor || isCustom(favor)) continue
     const guide = residentFavorGuide(resident, favor, state, local)
-    return { label: 'NEIGHBOR FAVOR', title: guide.title, detail: guide.detail, progress: `${resident.identity.name} is waiting`, value: 0, max: 1, text: 'Not yet done', instruction: guide.next }
+    const notes = 'notes' in favor.kind ? favor.kind.notes : []
+    const value = notes.filter((key) => state.journal.entries[key]?.first).length
+    const text = notes.length ? (value === notes.length ? 'Ready to show' : `${value} / ${notes.length} field notes`) : 'In progress'
+    return { label: 'NEIGHBOR FAVOR', title: guide.title, detail: guide.detail, progress: `${resident.identity.name} is waiting`, value, max: notes.length || 1, text, instruction: guide.next }
   }
 }
 
@@ -87,10 +92,16 @@ function deliveryCard(state: Snapshot) {
   }
 }
 
-export function missionCard(state: Snapshot, id: number) {
+export function missionCard(state: Snapshot, id: number, carryPost = true) {
   const local = state.players.find((entry) => entry.id === id)
   if (local?.seat && local.vehicle) return learnerCard(state, local, local.vehicle)
   const job = activeJob(state)
+  const post = carryPost && !job && state.mission !== 'fire' && !state.events.fire && postGuide(state)
+  if (post && !state.items.some((item) => item.onBed || item.holder === id)) {
+    const value = state.greenLife!.post!.active!.collected.length
+    const max = handoffLimit
+    return { label: 'VILLAGE POST', title: post.title, detail: post.detail, progress: 'Replies', value, max, text: `${value} / ${max} replies`, instruction: post.next }
+  }
   const delivery = deliveryCard(state)
   if (delivery) return delivery
   if (state.mission === 'fire') {
@@ -142,15 +153,15 @@ function serviceCard(state: Snapshot, id: number) {
   if (materials) return materials
   const ferry = ferryCard(state)
   if (ferry) return ferry
-  const completed = Math.min(state.jobs.completed, secondIslandGoal)
+  const completed = charterCount(state)
   return {
     label: 'ISLAND SERVICE',
     title: 'Choose your next job',
     detail: 'Visit the job board at Harbor Depot. Between orders you can fish, farm, explore, or learn to drive the farm tractor and the Fire and Rescue pickup by Fire Supplies, whose bed carries rescue gear.',
-    progress: 'Second island progress',
+    progress: 'Ferry charter signatures',
     value: completed,
     max: secondIslandGoal,
     text: `${completed} / ${secondIslandGoal}`,
-    instruction: completed === secondIslandGoal ? secondIslandProgress(completed) : 'Complete four orders to open the ferry terminal repair.',
+    instruction: charterText(state),
   }
 }

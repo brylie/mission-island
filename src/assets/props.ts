@@ -1,12 +1,18 @@
+import { chestWear } from './cottage-threshold'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { isRescueGear, type ItemKind } from '../rescue-gear'
 import { createRescueGear } from './rescue-gear'
 import type { MeshFactory } from '../island-meshes'
-import { surfaces } from '../materials'
+import { strandFinish } from './geometry/granite-outcrops'
+import { shoreStone } from './shore-stone'
+import { vergeTree } from '../green-planting'
+import { buildTreeTemplate } from './trees/tree-template'
+import type { TreeTemplateOptions } from './trees/tree-catalog'
+import { plantTemplateOptions } from '../worlds/starter/highwood-planting'
 import type { Point } from '../world'
 import { beachUmbrellaGeometry } from './geometry/site-props'
-import { clothingCounterModel, homeChestModel, wardrobeModel } from './geometry/starter-furniture'
-import { islandRockGeometry, islandTreeGeometry } from './geometry/starter-scenery'
+import { homeChestModel } from './geometry/starter-furniture'
+import { islandRockGeometry } from './geometry/starter-scenery'
 import { cargoCrateModel, extinguisherModel, loanToolboxModel } from './geometry/supply-props'
 
 const half = 0.5
@@ -14,9 +20,10 @@ const sides = [-1, 1] as const
 
 export const umbrellaColors = beachUmbrellaGeometry.canopy.colors
 
-export function createHomeChest({ scene, box, paintSurface }: MeshFactory, point: Point, color: string) {
+export function createHomeChest(m: MeshFactory, point: Point, color: string, side = 0, y = 0) {
+  const { scene, box, paintSurface } = m
   const root = new TransformNode('Home chest', scene)
-  root.position.set(point.x, 0, point.z)
+  root.position.set(point.x, y, point.z)
   const { dimensions: { width, depth, height }, body, lining, lid, latch } = homeChestModel
   const wood = paintSurface('wood', homeChestModel.wood)
   const boxHeight = height - body.lidClearance
@@ -27,32 +34,7 @@ export function createHomeChest({ scene, box, paintSurface }: MeshFactory, point
   hinge.position.set(0, boxHeight + lid.hingeRise, depth * half)
   box(0, lid.centerY, -depth * half, width, lid.height, depth, wood, hinge)
   box(0, latch.y, -depth - latch.forwardOfLid, ...latch.size, latch.color, hinge)
-  return { root, hinge }
-}
-
-export function createWardrobe({ box, paintSurface }: MeshFactory, { x, z }: Point, y: number, color: string) {
-  const { body, cornice, door, panel, pull } = wardrobeModel
-  const wood = paintSurface('wood', wardrobeModel.wood)
-  const doors = paintSurface('wood', wardrobeModel.doorWood)
-  box(x, y + body.y, z, ...body.size, wood)
-  box(x, y + cornice.y, z, ...cornice.size, wood)
-  for (const side of sides) {
-    const doorX = x + side * door.x
-    box(doorX, y + door.y, z + door.z, ...door.size, doors)
-    box(doorX, y + panel.y, z + panel.z, ...panel.size, color)
-    box(x + side * pull.x, y + pull.y, z + pull.z, ...pull.size, pull.color)
-  }
-}
-
-export function createClothingCounter({ box, paintSurface }: MeshFactory, { x, z }: Point, y: number) {
-  const { body, top, banner, cloth } = clothingCounterModel
-  const wood = paintSurface('wood', clothingCounterModel.wood)
-  box(x, y + body.y, z, ...body.size, wood)
-  box(x, y + top.y, z, ...top.size, wood)
-  box(x, y + banner.y, z + banner.z, ...banner.size, banner.color)
-  for (const [index, color] of cloth.colors.entries()) {
-    box(x + cloth.x, y + cloth.firstY + index * cloth.thickness, z, cloth.firstWidth - index * cloth.widthStep, cloth.thickness, cloth.depth, color)
-  }
+  return { root, hinge, note: chestWear(m, root, hinge, side) }
 }
 
 export function createSupply(meshes: MeshFactory, kind: ItemKind) {
@@ -99,39 +81,17 @@ export function createUmbrella({ cylinder, surface }: MeshFactory, x: number, z:
   }
 }
 
-const treeColors = [...islandTreeGeometry.canopy.colors, surfaces.leaves.color]
-
-export function createTree({ cylinder, sphere, paintSurface }: MeshFactory, x: number, z: number, height: number, variant: number, ground = 0) {
-  const { trunk, trunkHeightRatio, canopy } = islandTreeGeometry
-  const trunkHeight = height * trunkHeightRatio
-  cylinder(x, ground + trunkHeight * half - trunk.embedDepth * half, z, trunk.tipDiameter, trunk.baseDiameter, trunkHeight + trunk.embedDepth, trunk.sides, paintSurface('wood'))
-  const leaves = paintSurface('leaves', treeColors[variant % treeColors.length])
-  if (variant % canopy.broadleafEvery === 0) {
-    const { crown, branch } = canopy.broadleaf
-    const [width, rise, depth] = crown.sizeRatios
-    sphere(x, ground + height * crown.yRatio, z, height * width, height * rise, height * depth, leaves)
-    const [branchWidth, branchRise, branchDepth] = branch.sizeRatios
-    sphere(
-      x + height * branch.xRatio,
-      ground + height * branch.yRatio,
-      z + branch.z,
-      height * branchWidth,
-      height * branchRise,
-      height * branchDepth,
-      paintSurface('leaves', branch.color),
-    )
-  }
-  else {
-    const { lower, upper, sides: segments } = canopy.conifer
-    cylinder(x, ground + height * lower.yRatio, z, lower.tipDiameter, height * lower.baseRatio, height * lower.heightRatio, segments, leaves)
-    const finish = upper.colors[variant % upper.colors.length ? 1 : 0]
-    cylinder(x, ground + height * upper.yRatio, z, upper.tipDiameter, height * upper.baseRatio, height * upper.heightRatio, segments, paintSurface('leaves', finish))
-  }
+export function createTree(m: MeshFactory, x: number, z: number, height: number, variant: number, ground = 0) {
+  const tree = vergeTree(x, z, height, variant)
+  const { root } = buildTreeTemplate(m, plantTemplateOptions(tree, 'near') as TreeTemplateOptions)
+  root.position.set(x, ground, z)
+  root.rotation.y = tree.heading
+  root.scaling.setAll(tree.scale)
+  m.batchModel(root)
 }
 
-export function createRock({ sphere, paintSurface }: MeshFactory, x: number, z: number, size: number, angle: number, light: boolean, ground = 0) {
+export function createRock(meshes: MeshFactory, x: number, z: number, size: number, angle: number, light: boolean, ground = 0, embedded = false) {
   const { centerHeightRatio, heightRatio, depthRatio } = islandRockGeometry
-  const rock = sphere(x, size * centerHeightRatio + ground, z, size, size * heightRatio, size * depthRatio, paintSurface('stone', light ? '#b0ad91' : surfaces.stone.color))
-  rock.rotation.y = angle
-  return rock
+  const finish = meshes.paintSurface('stone', strandFinish.stone[light ? 0 : 1])
+  return shoreStone(meshes, { x, z, y: size * centerHeightRatio + ground }, size, size * heightRatio, size * depthRatio, angle, finish, undefined, embedded, true)
 }

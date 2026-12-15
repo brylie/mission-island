@@ -1,4 +1,4 @@
-// Starter Island renderer tuning for contact, poses, labels and the synchronized clock.
+// Juniper Island renderer tuning for contact, poses, labels and the synchronized clock.
 export const radiusToDiameter = 2
 export const spraySeed = 9011
 export const percentScale = 100
@@ -16,7 +16,9 @@ export const skiffSeatMidpoint = 0.5
 export const skiffLabelSpread = 5
 export const skiffLabelHeight = 2.35
 export const truckLabelHeight = 3.9
-export const standingLabelHeight = 2.8
+export const maskLabelHeight = 0.62
+export const floatingLabelHeight = 1.93
+export const standingLabelHeight = 1.92
 
 export const millisecondsPerSecond = 1000
 export const maxFrameSeconds = 0.06

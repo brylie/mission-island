@@ -2,7 +2,7 @@ import { inSkiff } from '../src/actions.ts'
 import { fieldInteractions, fieldSubject, type FieldAction } from '../src/field-interactions.ts'
 import { journalEntry } from '../src/journal/catalog.ts'
 import { fishAt } from '../src/journal/fish.ts'
-import { emptyJournal, placeNear, recordEntry, type Journal, type JournalNote } from '../src/journal/journal.ts'
+import { emptyJournal, fieldPlace, placeNear, recordEntry, type Journal, type JournalNote } from '../src/journal/journal.ts'
 import { outingSubjects } from '../src/journal/outing.ts'
 import { sightingEntries, type SightingAction } from '../src/journal/sightings.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
@@ -17,7 +17,18 @@ const discoveryApproachRangeM = 8
 
 // A crew that found places before the journal existed keeps them as its first entries.
 export function restoreJournal(save: IslandSave | undefined): Journal {
-  if (save?.world.journal) return structuredClone(save.world.journal)
+  if (save?.world.journal) {
+    const journal = structuredClone(save.world.journal)
+    // An old outing may contain just a behaviour. Retain the original evidence
+    // and supply its earliest note as the missing species observation.
+    for (const [id, record] of Object.entries(journal.entries)) {
+      const parent = journalEntry(id)?.parent
+      if (!parent || save.world.journal.entries[parent]) continue
+      const note = record.first ?? record.outing
+      if (note && note.t < (journal.entries[parent]?.first?.t ?? Infinity)) journal.entries[parent] = { first: { ...note } }
+    }
+    return journal
+  }
   const journal = emptyJournal()
   for (const { player } of save?.crew ?? []) {
     for (const id of Array.isArray(player.discoveries) ? player.discoveries : []) {
@@ -31,8 +42,9 @@ export function restoreJournal(save: IslandSave | undefined): Journal {
 // The crew's shared field journal. Either player adds to it, the first record of anything stands, and each new line is saved at once.
 export function createJournal(state: Snapshot, checkpoint?: () => void, metrics?: Pick<GameplayPlaytestMetrics, 'use' | 'result'>) {
   function add(ids: readonly string[], player: Player, where: Point) {
-    const at = placeNear(where)
-    const note = { t: Math.floor(state.islandTime), by: player.id, ...(at && { at }) }
+    const field = ids.some((id) => id.startsWith('sight:'))
+    const at = field ? fieldPlace(where) : placeNear(where)
+    const note = { t: field ? state.islandTime : Math.floor(state.islandTime), by: player.id, ...(at && { at }) }
     const added = ids.filter((id) => recordEntry(state.journal, id, note))
     if (added.length) checkpoint?.()
     return added

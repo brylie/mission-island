@@ -67,10 +67,22 @@ export function createFarmOrderSign({ scene, box, surface }: MeshFactory, pose: 
   box(0, post.centreY, 0, ...post.size, timber, root)
   box(0, board.centreY, 0, ...board.size, timber, root)
   const label = new DynamicTexture(text, { width: print.width, height: print.height }, scene, true)
-  label.drawText(text, null, print.baseline, print.font, print.ink, print.background, true)
+  const brush = label.getContext() as CanvasRenderingContext2D
+  const { width, height, inset, edging } = print
+  brush.fillStyle = print.background
+  brush.fillRect(0, 0, width, height)
+  brush.strokeStyle = print.rim
+  brush.lineWidth = print.pin
+  brush.strokeRect(edging, edging, width - edging - edging, height - edging - edging)
+  brush.fillStyle = print.ink
+  brush.font = print.font
+  brush.textAlign = 'center'
+  brush.fillText(text, width * halfSpan, print.baseline, width - inset - inset)
+  label.update()
   const face = new StandardMaterial(text, scene)
   face.diffuseTexture = label
-  face.emissiveTexture = label
+  face.emissiveColor.setAll(print.wash)
+  face.specularColor.setAll(0)
   face.backFaceCulling = false
   for (const side of [-1, 1]) {
     const left = side * panel.halfWidth, z = side * panel.halfDepth

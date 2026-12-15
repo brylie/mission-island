@@ -18,8 +18,8 @@ function project({ completed = 4, mission = 'complete', active = null, coins = 2
 
 test('the next step follows the crew from readiness to restored service', () => {
   assert.match(ferryNextStep(project({ mission: 'fire', completed: 0 })), /Finish the starter shift/)
-  assert.match(ferryNextStep(project({ completed: 3 })), /Finish 1 more harbor order to open/)
-  assert.equal(ferryNextStep(project()), 'Order timber at the ferry tally board')
+  assert.match(ferryNextStep(project({ completed: 3 })), /Finish 1 more harbor order or help a new neighbour/)
+  assert.equal(ferryNextStep(project()), 'Order timber at the ferry tally board or fit local parts on the yard pallet')
   assert.match(ferryNextStep(project({ active: { id: 'farm-supplies', progress: 0 } })), /Finish the current delivery/)
   const hauling = { stage: 0, ledger: [{ coins: [0, 0], crates: [0, 0] }], haul: 2 }
   const atSeabrook = { delivered: false, x: timberStack.x, z: timberStack.z }
@@ -30,9 +30,9 @@ test('the next step follows the crew from readiness to restored service', () => 
   assert.equal(ferryNextStep(project({ repair: timbered })), 'Donate 7 more coins at the ferry tally board')
   assert.match(ferryNextStep(project({ repair: timbered, coins: 0 })), /Earn 7 coins for the repair/)
   const restored = { stage: 3, ledger: ferryStages.map(({ coins, crates }) => ({ coins: [coins, 0], crates: [0, crates] })), haul: 0, restoredAt: 5 }
-  assert.match(ferryNextStep(project({ repair: restored })), /Ferry service restored/)
+  assert.match(ferryNextStep(project({ repair: restored })), /sea bells in any order/)
   assert.equal(ferryProgress(project({ repair: restored })), 'Ferry service restored')
-  assert.equal(ferryProgress(project({ repair: timbered })), 'Stage 1/3 · 5/12 coins · 2/2 timber')
+  assert.equal(ferryProgress(project({ repair: timbered })), 'Stage 1/3 · 5/12 coins · 2/2 parts')
   assert.match(tallyLines(project({ repair: restored })).lines[0], /Done · Brace the landing · Ari: 12 coins, 2 timber crates|Ari: 12 coins/)
 })
 

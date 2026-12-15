@@ -6,10 +6,15 @@ import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import '@babylonjs/core/Meshes/thinInstanceMesh'
 import { highwoodForestLook as look } from './assets/recipes/highwood-forest'
 import type { TreeTemplateOptions, TreeTier } from './assets/trees/tree-catalog'
+import { fieldStands } from './assets/field-stands'
+import { treeMaterialVariant } from './assets/trees/crown-light'
 import { buildTreeTemplate, type TreeTemplate } from './assets/trees/tree-template'
 import type { MeshFactory } from './island-meshes'
+import { westShrub } from './west-track'
 import { plantMatrix, plantNormalMatrix } from './plant-matrix'
 import { shearedNormalsMaterial } from './sheared-normals'
+import { bankSprays } from './bank-sprays'
+import { coastalCanopy } from './green-planting'
 import { standingPlants } from './highwood-standing'
 import type { Point } from './world'
 import { plantTemplateOptions, type Planting } from './worlds/starter/highwood-planting'
@@ -108,7 +113,7 @@ export function createHighwoodForest(meshes: MeshFactory) {
   const farMaterial = (material: Material) => {
     let copy = farMaterials.get(material)
     if (!copy) {
-      copy = material.clone(`${material.name} far`) ?? material
+      copy = treeMaterialVariant(material, 'far')
       farMaterials.set(material, copy)
     }
     return copy
@@ -118,7 +123,7 @@ export function createHighwoodForest(meshes: MeshFactory) {
   const nearMaterial = (material: Material) => {
     let copy = nearMaterials.get(material)
     if (!copy) {
-      copy = shearedNormalsMaterial(material)
+      copy = shearedNormalsMaterial(treeMaterialVariant(material, 'sheared'))
       nearMaterials.set(material, copy)
     }
     return copy
@@ -137,7 +142,7 @@ export function createHighwoodForest(meshes: MeshFactory) {
   const tiles = new Map<string, Tile>()
   // The plants standing with the island's roads: the bake's, or with a previewed draft road
   // cleared the same way the bake clears (src/highwood-standing.ts).
-  for (const plant of standingPlants()) {
+  for (const plant of [...standingPlants(), ...coastalCanopy(), ...fieldStands(), ...bankSprays()]) {
     const key = tileKey(plant.x, plant.z)
     let tile = tiles.get(key)
     if (!tile) {
@@ -145,7 +150,10 @@ export function createHighwoodForest(meshes: MeshFactory) {
       tile = { key, centre: { x: (i + half) * look.tileM, z: (j + half) * look.tileM }, canopy: [], understory: [], far: [], near: false, close: false }
       tiles.set(key, tile)
     }
-    ;(plant.layer === 'understory' ? tile.understory : tile.canopy).push(plant)
+    // Keep shrubby willows below a walker's face where the old trail
+    // passes through a thicket. The canopy and perch anchors stay put.
+    if (plant.layer === 'understory') tile.understory.push(westShrub(plant))
+    else tile.canopy.push(plant)
   }
   // Exposed crest trees stand on skylines, where a switch between tiers would show; they
   // always draw detailed. There are few of them.
@@ -153,8 +161,9 @@ export function createHighwoodForest(meshes: MeshFactory) {
   for (const tile of tiles.values()) tile.far = mergeFar(meshes, { ...tile, canopy: tile.canopy.filter((plant) => !alwaysNear(plant)) }, (plant) => template(plant), farMaterial)
 
   // One thin-instance mesh per detailed template, shared by every near tile.
-  const batches = new Map<string, Mesh[]>()
-  function batchFor(plant: Planting) {
+  const crowns = new Map<string, Mesh[]>()
+  const shrubs = new Map<string, Mesh[]>()
+  function batchFor(plant: Planting, batches: Map<string, Mesh[]>) {
     const key = comboKey(plant, 'near')
     let parts = batches.get(key)
     if (!parts) {
@@ -179,13 +188,23 @@ export function createHighwoodForest(meshes: MeshFactory) {
     return parts
   }
 
-  function rebuild() {
+  // A 64 m tile touching the camera can also contain ferns 90 m away.
+  // Keep the large batches, but upload only the plants within one
+  // refresh of their range. Leave the farther canopy buffers untouched.
+  let centre: Point | undefined
+  function rebuild(batches: Map<string, Mesh[]>, eye?: Point) {
     const matrices = new Map<string, number[]>()
+    const radius = ranges.understoryM + look.understoryBandM
     for (const tile of tiles.values()) {
-      const plants = [...(tile.near ? tile.canopy : tile.canopy.filter(alwaysNear)), ...(tile.close ? tile.understory : [])]
-      for (const plant of plants) {
+      if (eye && !tile.close) continue
+      for (const plant of eye ? tile.understory : tile.canopy) {
+        if (eye) {
+          const x = plant.x - eye.x, z = plant.z - eye.z
+          if (x * x + z * z >= radius * radius) continue
+        }
+        else if (!tile.near && !alwaysNear(plant)) continue
         const key = comboKey(plant, 'near')
-        batchFor(plant)
+        batchFor(plant, batches)
         const list = matrices.get(key) ?? []
         plantMatrix(plant).copyToArray(list, list.length)
         matrices.set(key, list)
@@ -203,34 +222,43 @@ export function createHighwoodForest(meshes: MeshFactory) {
   }
 
   // Crest trees draw from the start, before any tile turns near.
-  rebuild()
+  rebuild(crowns)
 
   return {
     // Switch tiles between tiers as the camera moves; rebuilds only when a tile changes.
     update(camera: Point, close: boolean) {
       let changed = false
+      let replant = !centre || Math.hypot(camera.x - centre.x, camera.z - centre.z) >= look.understoryBandM
       for (const tile of tiles.values()) {
         // Distance to the nearest point of the tile, so a corner near the camera counts as near.
         const half = look.tileM * halfTile
         const range = Math.hypot(Math.max(0, Math.abs(camera.x - tile.centre.x) - half), Math.max(0, Math.abs(camera.z - tile.centre.z) - half))
         const near = close && range < (tile.near ? ranges.nearM + look.bandM : ranges.nearM)
         const understory = close && range < (tile.close ? ranges.understoryM + look.understoryBandM : ranges.understoryM)
-        if (near !== tile.near || understory !== tile.close) {
-          tile.near = near
+        if (understory !== tile.close) {
           tile.close = understory
+          replant = true
+        }
+        if (near !== tile.near) {
+          tile.near = near
           changed = true
           for (const mesh of tile.far) mesh.setEnabled(!near)
         }
       }
-      if (changed) rebuild()
+      if (changed) rebuild(crowns)
+      if (replant) {
+        centre = { x: camera.x, z: camera.z }
+        rebuild(shrubs, centre)
+      }
     },
     setDetail(nearM: number, understoryM: number) {
+      if (ranges.understoryM !== understoryM) centre = undefined
       Object.assign(ranges, { nearM, understoryM })
     },
     stats() {
       let near = 0
       for (const tile of tiles.values()) if (tile.near) near++
-      return { tiles: tiles.size, near, templates: templates.size, batches: batches.size }
+      return { tiles: tiles.size, near, templates: templates.size, batches: crowns.size + shrubs.size }
     },
   }
 }

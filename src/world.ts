@@ -9,6 +9,7 @@ import {
   doorApproach,
   extinguisherStarts,
   extinguisherStations,
+  greenHomes,
   harborDockAnchor,
   harborDockPileLayout,
   learnerVehicleLayout,
@@ -79,6 +80,7 @@ export const buildings: StarterBuilding[] = [
   ...publicBuildings,
   ...crewHomes.map(({ building }) => building),
   wrenCottage,
+  ...greenHomes,
 ]
 
 export function onDock(point: Point) {

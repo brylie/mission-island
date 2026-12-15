@@ -1,4 +1,5 @@
-import type { Point } from './world.ts'
+import { inPool, overRace } from './lantern-water.ts'
+import { distance, type Point } from './world.ts'
 import { dawnHour, daySeconds, hoursPerDay, showerProgress, weatherAt } from './weather.ts'
 import { streamLines } from './stream-lines.ts'
 import { streamReaches, type StreamReach } from './worlds/starter/highwood-streams.ts'
@@ -11,6 +12,13 @@ import { highwoodStormFlow as flow } from './worlds/starter/layout/storm-flow.ts
 // rational method (Q = C i A) spread over time by the SCS triangular unit hydrograph, with the
 // rise lasting the reach's time of concentration (Kirpich), so a storm's swell travels down
 // the network and the stream stays high for a while after the rain stops.
+
+// Reach numbers change when a new ridge splits a catchment. Tie a wetland
+// to the actual mouth instead of relying on the order of the bake.
+export function outletNear(point: Point) {
+  const gap = (reach: StreamReach) => distance(reach.points[reach.points.length - 1], point)
+  return streamReaches.filter((reach) => reach.down < 0).sort((a, b) => gap(a) - gap(b))[0]
+}
 
 const minutesPerHour = 60
 const secondsPerHour = 3600
@@ -209,6 +217,31 @@ function segmentDistance(p: Point, a: Point, b: Point) {
   return Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t)
 }
 
+let crossing: { id: Ford['id'], seconds: number, flow: ReturnType<typeof fordFlowAt> } | undefined
+
+// Pair a crossing's discharge with its nearest visible streamline. A wheel
+// on a dry approach must not splash just because it entered the ford reach.
+export function fordAtWheel(point: Point, seconds: number) {
+  let offset = Infinity
+  let nearest: Ford['id'] | undefined
+  for (const [id, reaches] of fordCrossings) {
+    for (const reach of reaches) {
+      const line = streamLines[reach.index]
+      for (let i = 1; i < line.length; i++) {
+        const d = segmentDistance(point, line[i - 1], line[i])
+        if (d >= offset) continue
+        nearest = id
+        offset = d
+      }
+    }
+  }
+  if (!nearest) return
+  if (crossing?.seconds !== seconds || crossing.id !== nearest) {
+    crossing = { id: nearest, seconds, flow: fordFlowAt(nearest, seconds) }
+  }
+  return { ...crossing.flow, offset }
+}
+
 const lineBounds = streamLines.map((line) => ({
   west: Math.min(...line.map((p) => p.x)),
   east: Math.max(...line.map((p) => p.x)),
@@ -221,6 +254,7 @@ export const streamsInFlood = (seconds: number) => channelState(seconds).closed.
 
 // How far inside the edge of a stream too deep and fast to wade a point stands, in metres; 0 outside.
 function intoFlood(point: Point, seconds: number) {
+  if (inPool(point) || overRace(point)) return 0
   const { halfWidths, closed } = channelState(seconds)
   let into = 0
   streamLines.forEach((line, k) => {

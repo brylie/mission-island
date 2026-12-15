@@ -1,0 +1,28 @@
+# Two bells, one flock
+
+**Play and craft · Updated 15 December 2026.** [Field guide](field-guide/places/two-bells-meadow.md) · [Juniper plan](design/juniper-stewardship.md)
+
+## A first stop before Seabrook
+
+Follow the road east from the cottages. Look to the right as the road flattens out opposite the school. On the way to plant the carrot seed, stop at either short wooden hurdle. With hands free, press **E** by the bell. The ribbon rises. While the sheep are active they favour that half of the meadow. Try to spot whose head comes up to answer the low call.
+
+Walk through the open middle. Your partner can call the flock from the opposite bell while you give them space. Stand a little too close and watch an animal choose a different line. Each animal decides where to take its next bite. Both people can initiate the change, watch and call back. Ring the raised bell again to let the sheep choose freely. This is free play. Nobody loses a crop or earns money. A solo walker can visit both ends.
+
+The flock stays in this meadow. During the night and the heaviest rain the sheep pause until the weather clears or the sun returns, unless someone comes close. The bell still changes which side they will prefer. A short caption for both nearby players confirms the side and says when the sheep are resting. An unfinished turn ends when they settle. There’s no need to wait beside them. Look for shorter grass as you walk past the farm again.
+
+## What changes
+
+* The [surveyed patch](../src/assets/geometry/pasture.ts) is 15 × 10 m between the beach and the road, clear of the farm plots and parking. Two low fences leave an open centre. The rowan, trough and fences have matching solid footprints. The shrub margins are soft. This small authored group is outside the automated Highwood inventory.
+* The host samples [three grazers](../src/simulation/pasture.ts) every tenth of a second. Each scores a fan of short steps by prospective mouthful, space, flockmates, the last invitation and nearby walkers and vehicles. Pip also considers Mallow’s heading and catches up if separated. The simulation tests distances, not contact forces. It does not damage animals, block players or turn the flock into vehicles. The tree and trough mark the sheltered side. Water consumption and shade seeking are outside this model.
+* A choice to feed comes before a bite. Approaching during that interval can disturb it. A completed bite samples a small neighbourhood of half-metre cells centred on the lowered muzzle. A checked pose envelope supplies the reach. The same split-knee scaffold and stance solver serve the woodland deer and the flock. Sheep have their own stitched skin, ears, eyes and stocking profiles. Shallow displacement and colour variations are applied to the fleece once, in bind space. [Donald Macleod’s photograph](https://commons.wikimedia.org/wiki/File:Blackface_ewe_and_Cheviot-cross_lambs.jpg) (CC BY 2.0) informed the silhouette study. All geometry, materials and animation are original.
+* [The turf](../src/simulation/turf.ts) keeps eight stages from stubble to mature. Two stages fit in one printable character, 300 characters for the field. Every 1/87 of a day, rooted grass recovers one step, with no simulation of individual lost blades. Seven steps take about 38.6 seconds on the fast clock or 4 minutes 50 seconds in summer. The first step may arrive sooner at a calendar boundary. Another bite can interrupt recovery. Sleep advances the plants and skips unseen bites. Pausing the host stops both.
+* The near tile layer changes the height of existing grass fans only where needed. A second, feathered ground mesh interpolates the same cells in colour from straw to green. It stays when distance or the detail setting removes the blade geometry. This keeps the record legible from the road and the air. Outside the plot the original grass layer still uses static buffers.
+* `greenLife.pasture` is optional in old saves. It carries the turf, tick of growth, animals, bell and preference across joins and loads. Both ends validate the currently offered interaction. Calling an active side has a different subject from releasing it. A repeated request for the old choice cannot reverse it.
+
+## A sound from the other end
+
+The [bell and voices](../src/audio/pasture.ts) use damped brass modes and a second lighter strike, then a soft vibrating harmonic voice with a little filtered breath and a higher, shorter answer from the lamb. The latest ring sets a shared clock. Each camera listens at its own position. A tick already displayed on one machine can be the timestamp of a new bell, so compare the post and stamp too. Starting mid-phrase, jumping time or reconnecting skips the old peal. A new call replaces pending replies. No music runs underneath this exchange.
+
+## Compare two returns
+
+Open **Workbench → World → Two bells meadow**, choose **Farm plots** or **Dunes** and pause at nine seconds. Select **Listen here**, then **Play**. The first bell sounds at ten seconds. Jumping straight to eleven skips the peal. Use **Stop listening** when you finish. Watch one animal, then change to **Field** and compare the entire meadow at 0, 11 and 35 seconds. The wider view keeps both invitations and the recovering strip in frame. A change of subject reframes once, leaving the camera free to orbit. Compare the undisturbed side with the side the sheep have visited. Preview uses the quick calendar, a fixed hour and rain setting and no crew. Scrubbing back replays the same decisions. [Host and replay tests](../test/pasture.test.mjs) cover the old save, disk round trip, calls, feedback, routes, time jumps and both day lengths.

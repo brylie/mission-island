@@ -1,6 +1,6 @@
 export const harborRoadLayout = {
   rampStemZ: -10,
-  inland: [{ x: 10, z: 12 }, { x: 51, z: 12 }],
+  inland: [{ x: 10, z: 12 }, { x: 64, z: 12 }, { x: 64, z: 62 }],
   trim: 9.5,
 } as const
 
@@ -9,6 +9,20 @@ export const shellglassPoint = { x: 43.2, z: -31.4 }
 export const splitstone = { x: 53.5, z: -20.8 }
 
 export const starterTrailLayout = {
+  playground: {
+    name: 'Schoolyard short cut',
+    surface: 'desire',
+    width: 1.18,
+    trim: 1.36,
+    points: [{ x: 25, z: 15.26 }, { x: 20.15, z: 15.41 }, { x: 20.06, z: 21.12 }, { x: 23, z: 23.58 }, { x: 23.13, z: 27.1 }, { x: 21.18, z: 30.68 }],
+  },
+  bleachers: {
+    name: 'Crossing to the court',
+    surface: 'desire',
+    width: 1.05,
+    trim: 1.59,
+    points: [{ x: 28.95, z: 46 }, { x: 23.3, z: 45.31 }, { x: 20.01, z: 43.03 }, { x: 19.31, z: 42.44 }],
+  },
   meadow: { name: 'Meadow slope path', width: 1.35, surface: 'desire', start: { x: -27, z: 8 }, rise: { x: -26.6, z: 17 }, trim: 1.8 },
   beach: { name: 'Beach trail', width: 2.6, surface: 'pavement', approach: [{ x: 35, z: 12 }, { x: 33.1, z: 4 }, { x: 29.6, z: -24.7 }], trim: 4 },
   juniper: {
@@ -62,3 +76,18 @@ export const seabrookWalkLayout = {
   ],
   northHouses: { width: 1.1, firstZ: northEdge, doors: [{ x: 35, z: 19.32 }, { x: 43, z: 19.32 }, { x: 50, z: 19.22 }] },
 }
+
+export const greenRoadLayout = {
+  points: [{ x: 64, z: 34 }, { x: 32, z: 34 }, { x: 32, z: 58 }, { x: 64, z: 58 }],
+  trim: 11,
+}
+
+export const greenWalks = [
+  { name: 'Library cut', width: 1.65, points: [{ x: 39, z: 16.5 }, { x: 39, z: 27 }, { x: 49, z: 27 }, { x: 49, z: 31 }] },
+  { name: 'Green south walk', width: 1.65, points: [{ x: 49, z: 37 }, { x: 49, z: 46 }, { x: 61, z: 46 }] },
+  { name: 'Green west walk', width: 1.65, points: [{ x: 35, z: 46 }, { x: 48, z: 46 }, { x: 48, z: 55 }] },
+  { name: 'Cottage row', width: 1.55, points: [{ x: 36, z: 63 }, { x: 59, z: 63 }] },
+  { name: 'Garden path', width: 1.55, points: [{ x: 69.55, z: 29 }, { x: 69.55, z: 56 }] },
+  { name: 'Tea room path', width: 1.55, points: [{ x: 51, z: 15.76 }, { x: 57, z: 15.76 }, { x: 57, z: 27 }, { x: 49, z: 27 }] },
+  { name: 'School gate', width: 1.35, points: [{ x: 30, z: 15.76 }, { x: 27.9, z: 15.76 }, { x: 27.9, z: 15.28 }, { x: 25, z: 15.28 }] },
+]

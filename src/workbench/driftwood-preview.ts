@@ -1,3 +1,4 @@
+import type { Point } from '../world.ts'
 import { landscapeDuration } from '../playtest-link.ts'
 import { createDriftwoodSchool } from '../simulation/driftwood-school.ts'
 import { schoolStep } from '../simulation/fish-school.ts'
@@ -6,19 +7,14 @@ import { schoolStep } from '../simulation/fish-school.ts'
 const previewSchoolSeed = 68
 
 export function previewDriftwood() {
-  let school = createDriftwoodSchool(previewSchoolSeed)
-  let frame = school.frame(), tick = 0
-  return (time: number) => {
+  let school = createDriftwoodSchool(previewSchoolSeed, true)
+  let tick = 0
+  return (time: number, camera?: Point) => {
     const target = Math.floor(Math.min(landscapeDuration, Math.max(0, time)) / schoolStep)
     if (target < tick) {
-      school = createDriftwoodSchool(previewSchoolSeed)
-      frame = school.frame()
-      tick = 0
+      school = createDriftwoodSchool(previewSchoolSeed, true)
     }
-    while (tick < target) {
-      frame = school.step([])
-      tick++
-    }
-    return frame
+    tick = target
+    return school.previewAt(target, camera)
   }
 }

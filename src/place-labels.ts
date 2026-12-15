@@ -1,4 +1,12 @@
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector'
+import type { Viewport } from '@babylonjs/core/Maths/math.viewport'
+import type { Scene } from '@babylonjs/core/scene'
+import { playerColors } from './assets/crew'
+import * as rendering from './island-render-settings'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { behindBuilding } from './spotting'
+import { atHomeChest } from './interactions/home'
+import { rooms } from './garden-sites'
 import { hideLandmark, landmarks } from './island-landmarks'
 import { activeJob, deliveryDrop } from './jobs'
 import { repairQuantity, sourceOpen } from './materials-work'
@@ -15,7 +23,10 @@ const labelFadeDistance = 80
 const labelFadeSpan = 38
 const closeAvatarLabelReach = 18
 const avatarLabelHeight = 2.1
+const gardenQuietM = 3.8
+const regionalLabels = ['town', 'biome', 'harbor', 'discovery']
 
+type Eye = { x: number, y: number, z: number }
 type Locate = (element: HTMLElement, x: number, y: number, z: number) => void
 
 // Landmark, discovery and resident name labels that float over the island.
@@ -41,6 +52,7 @@ export function createPlaceLabels(markers: HTMLElement, residentRoots: { root: T
 
   type Place = typeof places[number]
   function hidden(place: Place, last: Snapshot | undefined, local: Player | undefined, close: boolean, range: number) {
+    if (place.kind === 'wardrobe' && local && atHomeChest(local)) return true
     return (place.mapOnly && close) || hideLandmark(place, local?.id, close, range)
       || Boolean(place.discovery && !local?.discoveries?.includes(place.discovery))
       || (place.kind === 'equipment' && last?.mission !== 'fire') || (place.kind === 'board' && last?.mission !== 'complete')
@@ -55,12 +67,30 @@ export function createPlaceLabels(markers: HTMLElement, residentRoots: { root: T
       || (last?.mission === 'fire' && (place.kind === 'lookout' || place.kind === 'equipment'))
   }
 
+  function showResidents(local: Player | undefined, close: boolean, eye: Eye, locate: Locate) {
+    for (const { root, root: { position }, tag } of residents) {
+      tag.hidden = !local || !root.isEnabled() || !close || distance(position, local) > closeAvatarLabelReach
+      if (tag.hidden) continue
+      const { x, z } = position, y = position.y + avatarLabelHeight
+      tag.hidden = behindBuilding(eye, { x, y, z })
+      if (!tag.hidden) locate(tag, x, y, z)
+    }
+  }
   return {
-    update(last: Snapshot | undefined, local: Player | undefined, close: boolean, locate: Locate) {
+    update(last: Snapshot | undefined, local: Player | undefined, close: boolean, eye: Eye, locate: Locate) {
+      const behindHouse = local && close && rooms.some(({ floor }) => local.z > floor.z - floor.d && distance(floor, local) < gardenQuietM)
       for (const place of places) {
         const range = close && local ? distance(place.point, local) : 0
         const opacity = Math.min(1, Math.max(0, (labelFadeDistance - range) / labelFadeSpan))
-        place.label.hidden = opacity === 0 || hidden(place, last, local, close, range)
+        const focus = active(place, last)
+        const quiet = behindHouse || (!close && !focus && !regionalLabels.includes(place.kind))
+        place.label.hidden = Boolean(quiet) || opacity === 0 || hidden(place, last, local, close, range)
+        if (place.label.hidden) continue
+        const height = groundHeight(place.point) + place.height
+        if (close && !focus && behindBuilding(eye, { ...place.point, y: height })) {
+          place.label.hidden = true
+          continue
+        }
         if (place.kind === 'materials-repair') {
           const request = last?.materialsWork.request
           const remaining = request ? repairQuantity - request.delivered : 0
@@ -68,13 +98,10 @@ export function createPlaceLabels(markers: HTMLElement, residentRoots: { root: T
           if (place.label.textContent !== title) place.label.textContent = title
         }
         place.label.style.opacity = String(opacity)
-        place.label.classList.toggle('place--active', active(place, last))
-        locate(place.label, place.point.x, groundHeight(place.point) + place.height, place.point.z)
+        place.label.classList.toggle('place--active', focus)
+        locate(place.label, place.point.x, height, place.point.z)
       }
-      for (const { root, root: { position }, tag } of residents) {
-        tag.hidden = !local || !root.isEnabled() || (close && distance(position, local) > closeAvatarLabelReach)
-        if (!tag.hidden) locate(tag, position.x, position.y + avatarLabelHeight, position.z)
-      }
+      showResidents(local, close, eye, locate)
     },
   }
 }
@@ -86,4 +113,33 @@ function materialsLabelHidden(kind: string, state?: Snapshot) {
     case 'materials-repair': return state?.materialsWork.checkout !== 'qualified'
     default: return false
   }
+}
+
+// Pin an HTML tag over a world point.
+function placeTag(scene: Scene, element: HTMLElement, viewport: Viewport, x: number, y: number, z: number) {
+  const point = Vector3.Project(new Vector3(x, y, z), Matrix.IdentityReadOnly, scene.getTransformMatrix(), viewport)
+  element.style.left = `${point.x / viewport.width * rendering.percentScale}%`
+  element.style.top = `${point.y / viewport.height * rendering.percentScale}%`
+  element.style.visibility = point.z >= 0 && point.z <= 1 ? 'visible' : 'hidden'
+}
+
+export function personLabel(actor: Player) {
+  if (!actor.swimming) return rendering.standingLabelHeight
+  return actor.under === undefined ? rendering.floatingLabelHeight : rendering.maskLabelHeight
+}
+
+function createTags(markers: HTMLElement) {
+  return playerColors.map((_, id) => {
+    const tag = document.createElement('span')
+    tag.className = `crew-tag crew-tag--${id}`
+    markers.append(tag)
+    return tag
+  })
+}
+
+export function createIslandLabels(scene: Scene, markers: HTMLElement, residents: Parameters<typeof createPlaceLabels>[1]) {
+  const tags = createTags(markers)
+  const labels = createPlaceLabels(markers, residents)
+  const locate = (element: HTMLElement, viewport: Viewport, x: number, y: number, z: number) => placeTag(scene, element, viewport, x, y, z)
+  return { tags, labels, locate }
 }

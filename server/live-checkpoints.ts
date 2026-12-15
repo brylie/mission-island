@@ -11,7 +11,7 @@ export function prepareTrial(state: Snapshot, settings: TrialRun) {
 
   function place(player: Player) {
     player.name = 'Crew ' + (player.id + 1)
-    scenario.placePlayer(player, state, settings.seats)
+    scenario.placePlayer?.(player, state, settings.seats)
   }
 
   function startWhenReady() {

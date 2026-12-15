@@ -1,3 +1,6 @@
+import { bankBounds as bank } from './lantern-water'
+import { lanternWater as pond } from './assets/geometry/lantern-site'
+import { terrainTile } from './assets/geometry/starter-landscape'
 import type { Material } from '@babylonjs/core/Materials/material'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { beachAttribute, beachAttributeSize, groundCoverAttribute } from './beach-material'
@@ -80,4 +83,15 @@ export function tileMesh(meshes: MeshFactory, material: Material, data: TileData
   mesh.setVerticesData(groundCoverAttribute, cover, false, beachAttributeSize)
   mesh.freezeWorldMatrix()
   return mesh
+}
+
+// Preserve the shelf, dock posts and bridge abutments near the pond.
+// Keep the usual far mesh and tile skirts at distance.
+export function tileDensity(tx: number, tz: number) {
+  const { tileMetres, millGrid } = terrainTile
+  const lake = tx < bank.east && tx + tileMetres > bank.west && tz < bank.north && tz + tileMetres > bank.south
+  const walk = pond.labyrinth
+  const reach = walk.inside + walk.turns * walk.gap + walk.edge
+  const circle = tx < walk.x + reach && tx + tileMetres > walk.x - reach && tz < walk.z + reach && tz + tileMetres > walk.z - reach
+  return lake || circle ? millGrid : 1
 }

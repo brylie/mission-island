@@ -1,3 +1,5 @@
+import { juniperViews } from './juniper-views.ts'
+
 // Named camera presets for `npm run capture`. Eye and look points are map metres with heights above the ground.
 // Landscape presets open the Workbench landscape view; specimen presets open a Workbench subject and can sweep seeds and angles.
 // +z is north and +x is east, as on the island map.
@@ -25,11 +27,12 @@ export const contactSheet = {
 export const differenceHeatmap = { changeThreshold: 24, gain: 3, channelMax: 255, rgbaStride: 4, rgbChannels: 3, backgroundShade: 0.25, decimals: 4 } as const
 
 export const capturePresets = {
+  ...juniperViews,
   'tower-dawn-north': {
     label: 'Fire Watch deck looking north at dawn',
     kind: 'landscape',
-    eye: { x: 21, z: 38.5, height: 11.5 },
-    look: { x: 21, z: 70, height: 0.5 },
+    eye: { x: -100, z: 229.5, height: 9 },
+    look: { x: -100, z: 321, height: 18 },
     fov: 0.9,
     hour: 6.7,
     weather: 'mist',

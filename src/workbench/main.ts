@@ -5,8 +5,10 @@ import { createVariationLibrary } from './variations'
 import { readSubjectLink, subjectLink } from './subject-link'
 import { starterFeatures } from '../worlds/starter/sites'
 import { editedFeature, readSiteDrafts, saveSiteDraft } from './site-drafts'
+import { bindFurnishingList } from './furnishing-list'
+import { wardrobeTools } from './optician'
 import { exportDraftJson } from './file-download'
-import { landscapeControls } from '../assets/recipes/workbench-landscape-views'
+import { seaLens } from '../assets/recipes/workbench-landscape-views'
 import { landscapeFurnishingControls } from '../assets/recipes/workbench-place-studies'
 import { studioCamera, studioPlayback } from '../assets/recipes/workbench-stage'
 import { workspaceOf } from './library'
@@ -15,13 +17,13 @@ import { bindBiomeRecipes } from './biome-files'
 import { biomeLink, readRecipe, recipeFromLink } from '../biome-recipe'
 import { dryMarketRainAge } from '../market-runoff'
 import { bindPlaytestCopy, landscapeLink, landscapeWindow, readLandscapeView } from '../playtest-link'
-import { Engine } from '@babylonjs/core/Engines/engine'
+import type { Engine } from '@babylonjs/core/Engines/engine'
 import { Color4 } from '@babylonjs/core/Maths/math.color'
 import { readStorage, writeStorage } from '../browser-storage'
 import { entries as initialEntries } from './catalog'
 import { restoreOptions, type Control, type Values } from './subject'
 import type { FieldSite } from './field-site'
-import { createStage, type Angle, type CameraState } from './stage'
+import { createStage, createStudioEngine, type Angle, type CameraState } from './stage'
 import { showScaleTools } from './scale-figure'
 import { landscapeViews, openFieldView, scenicChoices } from './landscape-views'
 import { createLandscapeDraft, draftLabels, draftStorageKey } from './landscape-draft'
@@ -101,12 +103,12 @@ if (sharedRecipe) {
 }
 if (shared) {
   const timeline = landscapeWindow(shared.time)
-  saved.id = 'landscape'
-  saved.camera = shared.camera
+  Object.assign(saved, { id: 'landscape', camera: shared.camera })
   saved.options = { ...saved.options, landscape: {
     x: shared.focus[0],
     z: shared.focus[1],
     hour: shared.hour,
+    islandNight: shared.islandNight ?? 1,
     rain: shared.rain,
     marketRainAge: shared.marketRainAge ?? dryMarketRainAge,
     clockStart: timeline.start,
@@ -251,6 +253,7 @@ function loadAsset(camera?: CameraState) {
   if (furnishing) element<HTMLAnchorElement>('return-to-landscape').href = '#landscape?site=' + furnishing.site
   values = restoreOptions(asset.controls, previous)
   if (asset.id === 'fish-school' && typeof previous?.route === 'string') values.route = previous.route
+  resetLoom(previous?.wrap)
   element('return-to-biome').hidden = asset.id !== 'fish-school'
   if (asset.landscape && typeof previous?.clockStart === 'number' && Number.isFinite(previous.clockStart)) {
     values.clockStart = previous.clockStart
@@ -389,8 +392,7 @@ function openLandscapeView(id: string) {
     rain: 0,
     marketRainAge: dryMarketRainAge,
     clockStart: timeline.start,
-    sunShafts: true,
-    shaftIntensity: landscapeControls.shaftIntensity[0],
+    ...seaLens,
   })
   stage?.setLandscapeView(view)
   grid.checked = wireframe.checked = turntable.checked = false
@@ -401,12 +403,7 @@ function openLandscapeView(id: string) {
   remember()
 }
 
-const furnishSelect = element<HTMLSelectElement>('edit-furnishing')
-furnishSelect.append(...starterFeatures.map((f) => new Option(f.name, f.site)))
-furnishSelect.addEventListener('change', () => {
-  if (furnishSelect.value) location.hash = 'site-' + furnishSelect.value + '?stage=island'
-  furnishSelect.value = ''
-})
+bindFurnishingList(element<HTMLSelectElement>('edit-furnishing'))
 element('save-furnishing').addEventListener('click', () => {
   const site = starterFeatures.find((f) => 'site-' + f.site === asset.id)
   if (site) element('furnishing-status').textContent = saveSiteDraft(site.site, values)
@@ -513,10 +510,12 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-angle]'
     remember()
   })
 }
+const resetLoom = wardrobeTools(() => asset.id === 'crew' ? values : undefined, () => inspector.render(), remember, (view) => stage?.setCamera(view, values))
 element('reset').addEventListener('click', () => {
   const oldSite = fieldSite()
   const clockStart = values.clockStart
   values = restoreOptions(asset.controls)
+  resetLoom(undefined)
   if (asset.landscape && typeof clockStart === 'number') values.clockStart = clockStart
   optionsByAsset[asset.id] = values
   rebuild(asset.landscape ? undefined : cameraAtSameSite(oldSite), true)
@@ -547,7 +546,7 @@ function currentSetupLink() {
     wireframe: wireframe.checked,
     ...(scaleFigure.checked && { scaleFigure: true }),
   }, lightSelect.value as LightingPreset)
-  return landscapeLink(location.href, { focus: [Number(values.x), Number(values.z)], camera: { ...camera, fov: camera.fov ?? studioCamera.fov }, hour: Number(values.hour), rain: Number(values.rain), marketRainAge: Number(values.marketRainAge), time: Number(values.clockStart ?? 0) + time, grid: grid.checked, wireframe: wireframe.checked })
+  return landscapeLink(location.href, { focus: [Number(values.x), Number(values.z)], camera: { ...camera, fov: camera.fov ?? studioCamera.fov }, hour: Number(values.hour), islandNight: Number(values.islandNight ?? 1), rain: Number(values.rain), marketRainAge: Number(values.marketRainAge), time: Number(values.clockStart ?? 0) + time, grid: grid.checked, wireframe: wireframe.checked })
 }
 const shareSetup = () => {
   const link = currentSetupLink()
@@ -558,7 +557,7 @@ const showVariations = createVariationLibrary(shareSetup)
 
 let resize: ResizeObserver | undefined
 try {
-  engine = new Engine(canvas, true, { stencil: true })
+  engine = createStudioEngine(canvas)
   resize = new ResizeObserver(() => engine?.resize())
   resize.observe(element('viewport'))
 }

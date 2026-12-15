@@ -10,8 +10,8 @@ interface Flight {
   rise: readonly [atMinZ: number, atMaxZ: number]
 }
 
-const deckTop = 7.2
-const flightRise = 2.4
+const flightRise = 3.2
+const deckTop = flightRise * 3
 const deckHalf = 2.2
 const flightWidth = 1.35
 const railGap = 0.15
@@ -64,7 +64,7 @@ export const fireWatchGeometry = {
     [-deckHalf, -deckHalf, -deckHalf, deckHalf],
   ] as const,
   legs: { size: 0.26, inset: 0.18, splay: 0.45 },
-  braceLevels: [1.4, 3.3, 5.3] as const,
+  braceLevels: [1.4, 3.3, 5.3, 7.4] as const,
   brace: { size: 0.11 },
   stairPosts: { size: 0.18 },
   cab: {

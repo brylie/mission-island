@@ -1,3 +1,15 @@
+import { returnStudy } from './return-study'
+import { underfootStudy } from './underfoot-study'
+import { postStudy } from './post-study'
+import { foldStudy } from './fold-study'
+import { millStudy } from './mill-study'
+import { pastureStudy } from './pasture-study'
+import { organStudy } from './organ-study'
+import { yardStudy } from './yard-study'
+import { bayStudy, packetOfficeStudy } from './bay-study'
+import { letterStudy } from './penny-study'
+import { shelfStudy } from './shelf-study'
+import { recreationStudy } from './recreation-study'
 import { audioStudy } from './audio-study'
 import { islandSoundStudy } from './island-sound-study'
 import { coastalModelStudies } from './coastal-model-studies'
@@ -13,8 +25,11 @@ import { dyeLineupStudy } from './dye-lineup-study'
 import { effectStudies } from './effect-studies'
 import { farmStudy } from './farm-study'
 import { animalStudies } from './animal-study'
+import { branchStudy } from './branch-study'
 import { gullStudy } from './gull-study'
+import { greenStudies } from './green-studies'
 import { furnishingStudies } from './furnishing-studies'
+import { listeningStudy } from './listening-study'
 import { landscapeStudy } from './landscape-study'
 import { roadDesignerStudy } from './road-designer-study'
 import { materialStudies } from './material-studies'
@@ -38,17 +53,33 @@ export const entries: Entry[] = [
   compactTractorStudy,
   biomeEntry,
   habitatSandboxEntry,
+  letterStudy,
+  bayStudy,
+  packetOfficeStudy,
+  yardStudy,
+  organStudy,
+  pastureStudy,
+  postStudy,
+  millStudy,
+  foldStudy,
+  underfootStudy,
+  returnStudy,
+  shelfStudy,
   schoolStudy,
   ...natureEntries,
   ...coastalModelStudies,
   longAcreStudy,
   gullStudy,
+  branchStudy,
   ...animalStudies,
   brinewickMarketStudy,
   ...mechanicStudies,
   residentRoutinesStudy,
   ...furnishingStudies,
+  ...greenStudies,
   landscapeStudy,
+  listeningStudy,
+  recreationStudy,
   roadDesignerStudy,
   ridgeScoutStudy,
   lookoutRecoveryStudy,

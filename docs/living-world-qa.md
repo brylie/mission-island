@@ -1,5 +1,7 @@
 # Living world survey
 
+**QA notes · Dock, market and shore walk observations updated 15 December 2026.** Other rows describe the original survey.
+
 This pass covers [starter destinations](https://github.com/brylie/mission-island/issues/25), [Saltwind destinations](https://github.com/brylie/mission-island/issues/26), [biomes](https://github.com/brylie/mission-island/issues/27), [flora](https://github.com/brylie/mission-island/issues/28), [wildlife](https://github.com/brylie/mission-island/issues/29), [discovery walks](https://github.com/brylie/mission-island/issues/30), and [local phenomena](https://github.com/brylie/mission-island/issues/31).
 
 Coordinates are metres, written (X, Z). Set them in the starter Landscape Workbench. On Saltwind, choose **Site map → Survey location → Inspect site** to begin at the road approach. The map also has clear daylight, dusk, morning, rain, and night presets. Set **Overview** for the whole-island silhouette and switch back for pedestrian-scale details. The Saltwind approach and pad checks extend the [original geometry survey](saltwind-qa.md).
@@ -18,8 +20,9 @@ For a LAN review, open the preview using the laptop’s LAN address before copyi
 | Harbor job board | Follow the harbor trail to the freestanding board. | The posted notices identify the job board. Approach its face or either edge to take an order. |
 | Fishing dock | Walk south along the planks to fish or board the skiff. | The side-facing net rack at (−42.67, −30.9) sits on the east plank edge, leaving the middle and tip open. |
 | Seabrook | Follow the main road, then use the pavement on either side. | Both rows face the street, with front walks from the doorways to the pavement. A teal bench at (39, 17.65) looks across the street from a pocket between the front walks. |
-| Seabrook Market | Take the short walk south from the residential pavement. | Buy and sell under the striped awning at (39, 5.9). A produce stack at (41.15, 5.86) stands to one side of the entrance. |
+| Seabrook Market | Take the short walk south from the residential pavement. | Buy and sell under the striped awning at (39, 5.9). At (41.15, 5.86), look for the folded wool and moon hat at the [clothing stall](walking-home.md#find-the-market-by-its-sleeves). |
 | Island Farm | Approach from the beach trail side. | Rain barrels at (28.75, −10.9) identify the field edge and leave the planting plots apart from scenery. |
+| Sailmakers’ walk | Slip behind the red (low) crank of the street organ between Market and Clinic. | Follow the notched flag and gap in the old wall. Walk on to the tide pool, turn around and find the school street framed by the rowans. Compare both [graphics settings](playtests/juniper-family.md#two-ways-to-the-sea). |
 | Driftwood Beach | Follow the paved approach from Seabrook to the beach. | A narrow grass track fades at the marram dunes. Continue across open sand toward the Shellglass tide staff, then follow the fins toward Splitstone. Look for foxglove bells above the wrack and sandpipers at the waterline. The parasols shade the towels. The freight drop stays inland at the path junction. |
 | Pinewoods | Leave the road and climb toward the trees and rocks. | Trees, understory and exposed rock identify the forest approach. The clearing is open for exploration. |
 | Forest Lookout | Follow the gravel trail to the fire site. | A brass scope at (5.42, 32.6) sits off the trail and away from the objective. |
@@ -91,13 +94,13 @@ The western loop runs from **Brinewick Coast** into **Reedwater Valley**, then c
 | Sighting or effect | Where and when to look |
 | --- | --- |
 | Schooling fish | Starter shallows west of the bay and off Driftwood, or the shallows off Sandspit Pier. Enter the water or take the starter skiff near a school to see it spread and veer away. Back off and wait for the group to collect. |
-| Day flocks | Watch the starter harbor and Saltwind's coast or Alder Crown. In clear daylight the flock lands together in the latter part of its 48-second circuit. After dusk the starter flock and the Alder Crown birds settle at a tree. Heavy rain brings birds toward shelter. |
+| Day flocks | On Juniper watch [five individual gulls](harbor-gull-landings.md) on the piles by Harbor Depot. Try a still visit, then walk onto the timber or row past. Each returns to its own cap. Compare with the separate flock at Alder Crown on Saltwind. |
 | Night bats | Look near Pinewoods and above the shore of Mirror Lake at night. A clear night around 23:00 gives the strongest activity. Heavy rain keeps them sheltered. |
 | Dawn mist | Set 06:48, or 6.8 on the Workbench slider. Look into Mirror Pool or Mirror Lake. Mist dissipates by mid-morning and is thinner in heavy rain. |
 | Waterfall spray | Check Fernfall or Tarnstep Falls on a wet afternoon and again in clear weather. Spray rises and spreads from a fixed stretch of the cascade. |
 | Plankton | Visit Shellglass or Sandspit near 23:00 in calm weather. Look down into the shallows for turquoise glints. |
 
-The wildlife blends motion from deterministic phase and placement data. The starter host broadcasts the elapsed island time, rain, crew positions and skiff position. Both browsers use those values for the same routine cues. The crew can record the Driftwood school, Juniper hares and foxes and the dock gulls in the [field journal](mechanics/field-journal.md). The day flock, night bats and ambient schools remain local visual observations. Saltwind's weather and discoveries run in the standalone preview until [host integration #19](https://github.com/brylie/mission-island/issues/19). The [seasons item](https://github.com/brylie/mission-island/issues/32) is a follow-up.
+Juniper’s host shares a departure plan for each gull and the positions of fish at Driftwood, the Alder tidal shelf and other surveyed sites. Renderers animate these between updates. The crew can record the school, Juniper hares and foxes and the dock gulls in the [field journal](mechanics/field-journal.md). The ambient bats still use local animation. Saltwind's weather and discoveries run in the standalone preview until [host integration #19](https://github.com/brylie/mission-island/issues/19). The [seasons item](https://github.com/brylie/mission-island/issues/32) is a follow-up.
 
 ## QA coverage
 

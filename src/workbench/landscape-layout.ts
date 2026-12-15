@@ -1,3 +1,4 @@
+import { waterAt } from '../lantern-water'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { stepPlayerOnTerrain } from '../simulation/movement'
 import { writeStorage } from '../browser-storage'
@@ -248,7 +249,7 @@ export function createLandscapeLayout(meshes: MeshFactory, canvas: HTMLCanvasEle
       const { player } = current.motor
       current.placement.x = player.x
       current.placement.z = player.z
-      current.root.position.set(player.x, player.swimming ? swimmingHeight(time) : player.y + footOffset, player.z)
+      current.root.position.set(player.x, player.swimming ? swimmingHeight(time, waterAt(player)) : player.y + footOffset, player.z)
       current.root.rotation.set(0, player.heading, 0)
       const moving = Boolean(dx || dz)
       if (moving) current.stride += delta * (input.sprint ? sprintCycleRate : walkCycleRate)

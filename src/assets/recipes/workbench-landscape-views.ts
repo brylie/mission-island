@@ -14,6 +14,13 @@ export const shellglassShots = {
 } as const
 
 export const landscapeShotPresets = {
+  'alder-marsh': { label: 'Alder · reed margin', focus: { x: -425, z: 227, height: 0.55 }, alpha: 0.35, beta: 1.31, radius: 5.2, hour: 16, time: 6 },
+  'wind-fish': { label: 'Driftwood · the wind fish', focus: { x: 40.55, z: -52.25, height: -2.94 }, alpha: 1.26, beta: 1.45, radius: 3.27, hour: 10, time: 19 },
+  'kelp-sun': { label: 'Driftwood · through the sunbeams', focus: { x: 38.5, z: -49, height: -1.34 }, alpha: -0.1, beta: 2.1, radius: 3.98, hour: 8.3, time: 19 },
+  'kelp-cove': { label: 'Driftwood · kelp garden', focus: { x: 35, z: -43, height: -0.75 }, alpha: 0.5, beta: 1.34, radius: 2, hour: 11, time: 4 },
+  'ferry-green': { label: 'Seabrook · Ferry Green', focus: { x: 45, z: 39, height: 1.8 }, alpha: -1.62, beta: 1.27, radius: 11.38, hour: 16, time: 4 },
+  'sailmakers-walk': { label: 'Seabrook · Sailmakers’ walk', focus: { x: 43.75, z: -4, height: 1.2 }, alpha: 1.555, beta: 1.42, radius: 14, hour: 10.4, time: 4 },
+  'seabrook-hall': { label: 'Seabrook · reading room', focus: { x: 35, z: 20, height: 2.7 }, alpha: -1.222, beta: 1.648, radius: 11.74, hour: 10, time: 4 },
   'pinewoods-sunrise': {
     label: 'Pinewoods sunrise',
     focus: { x: -39.7, z: 19.2, height: 4.05 },
@@ -102,5 +109,17 @@ export const landscapeControls = {
   focusLimits: { min: -5, max: 80, step: 0.05 },
   hour: [16.5, 0, 24, 0.1],
   rain: [0, 0, 1, 0.01],
+  drum: [0, 0, 100, 1],
   shaftIntensity: [100, 0, 150, 5],
 } as const
+
+export const packetOfficeView = { beta: 1.36, radius: 11.6, focus: 1.46, x: -21.76, z: -30.35 } as const
+
+export const seaLens = {
+  sunShafts: true,
+  shaftIntensity: landscapeControls.shaftIntensity[0],
+  blueLoop: landscapeControls.drum[0],
+  goldFloat: landscapeControls.drum[0],
+  windRise: false,
+  schoolSail: false,
+}

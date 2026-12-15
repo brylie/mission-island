@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { interactRequest } from '../src/actions.ts'
 import { interactions } from '../src/interaction-options.ts'
-import { aimedInteraction } from '../src/reticle-target.ts'
+import { aimedInteraction, lensSubject } from '../src/reticle-target.ts'
 import { crateStarts } from '../src/world.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
 
@@ -43,4 +43,17 @@ test('E acts on the crate the player aims at, and the host refuses a choice that
   a.request('interact', { choice: { action: 'pick-up', subject: aimed.subject } })
   h.advance()
   assert.equal(a.state.items[aimed.subject].holder, 0, 'the aimed crate, not the nearest one')
+})
+
+test('after recording a gull, a shoal behind it requires looking past that bird', () => {
+  const gull = { at: { x: 0, y: 1, z: 7 }, name: 'Dock gull', radius: 0.7 }
+  const school = { at: { x: 0, y: 1, z: 12 }, name: 'Silver fish school', radius: 1.3 }
+  const line = { origin: { x: 0, y: 1, z: 0 }, direction: { x: 0, y: 0, z: 1 }, reach: 18 }
+  assert.equal(lensSubject([school, gull], [], line).note, gull)
+  const known = lensSubject([school], [gull], line)
+  assert.equal(known.known.name, gull.name)
+  assert.equal(known.note, undefined)
+  assert.equal(lensSubject([gull], [school], line).note, gull)
+  gull.at.x = 0.57
+  assert.equal(lensSubject([school], [gull], line).note, school)
 })

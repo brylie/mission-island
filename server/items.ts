@@ -1,13 +1,20 @@
+import { crateMount } from '../src/assets/geometry/supply-props.ts'
+import { yardSolids } from '../src/yard-space.ts'
+import { solidTop } from '../src/gate-repair.ts'
+import { canOccupyGround } from '../src/simulation/movement.ts'
+import { waterAt } from '../src/lantern-water.ts'
 import type { Item, Snapshot } from '../src/protocol.ts'
 import type { Point } from '../src/world.ts'
-import { groundHeight, walkingHeight, waterLevel } from '../src/terrain.ts'
+import { ledgeTop } from '../src/ledge-top.ts'
+import { routeContactHeight } from '../src/route-contact.ts'
+import { groundHeight } from '../src/terrain.ts'
 import { crateHalfSize } from '../src/simulation/cargo.ts'
 import { itemStarts, localPoint, offset } from '../src/world.ts'
 import { carryPose, floats, isVehicleGear, stowedPose, uprightAtSide } from '../src/rescue-gear.ts'
 
-export const heldCrateForwardM = 0.89
-const heldCrateLiftM = 1.13
-const crateWindupLiftM = 0.41
+export const heldCrateForwardM = crateMount.z
+const heldCrateLiftM = crateMount.y
+const crateWindupLiftM = crateMount.windupLift
 const heldToolboxLateralM = -0.43
 const heldToolboxForwardM = 0.08
 const heldToolboxLiftM = 0.36
@@ -49,8 +56,33 @@ export function makeItems(): Item[] {
 
 // A set-down item rests on the ground; a ring buoy or throw bag floats on water.
 export function restingHeight(item: Pick<Item, 'kind' | 'x' | 'z'>) {
-  const ground = walkingHeight(item) + itemGroundClearance
-  return floats(item.kind) ? Math.max(ground, waterLevel) : ground
+  const ground = Math.max(routeContactHeight(item), ledgeTop(item)) + itemGroundClearance
+  return floats(item.kind) ? Math.max(ground, waterAt(item)) : ground
+}
+
+const gearWidth = 0.21
+const searchPitch = 0.3
+const searchRadius = 5
+const searchSpokes = 12
+
+// A tool carried in front can be over a solid even when its owner is clear.
+// Old saves or an elevated carrier may need a nearby patch of open grass.
+export function settleTool(state: Pick<Snapshot, 'greenLife'>, item: Item, carrier?: Point) {
+  const solids = yardSolids(state)
+  if (solidTop(solids, item, gearWidth) === -Infinity) return
+  const clear = (p: Point) => solidTop(solids, p, gearWidth) === -Infinity && canOccupyGround(p, gearWidth, 0)
+  function put(p: Point) {
+    item.x = p.x
+    item.z = p.z
+    item.y = restingHeight(item)
+  }
+  if (carrier && clear(carrier)) return put(carrier)
+  for (let r = searchPitch; r <= searchRadius; r += searchPitch) {
+    for (let i = 0; i < searchSpokes; i++) {
+      const p = offset({ ...item, heading: (Math.PI + Math.PI) * i / searchSpokes }, 0, r)
+      if (clear(p)) return put(p)
+    }
+  }
 }
 
 // Stowed gear rides in its slot on the Fire and Rescue pickup.

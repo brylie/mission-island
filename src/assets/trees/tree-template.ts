@@ -1,9 +1,10 @@
+import { canopyMaterial, trunkMaterial } from './crown-light'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../../island-meshes'
 import { generateTreeGeometry, templateBudget, type SwayHooks, type TreeGeometry } from './tree-geometry'
-import type { TreeCollision, TreeTemplateOptions } from './tree-catalog'
+import { treeSpecies, type TreeCollision, type TreeTemplateOptions } from './tree-catalog'
 import type { MeshData } from './tree-mesh'
 
 const colorStride = 4
@@ -11,7 +12,7 @@ const colorStride = 4
 type TreePart = 'trunk' | 'crown'
 type TreeRecipe = 'bark' | 'needles' | 'broadleaf'
 
-// Read from mesh.metadata by a later sway or wind pass; nothing drives motion yet.
+// Local sway weights live on the vertices. Metadata identifies each moving part.
 interface TreePartTag { treePart: TreePart, species: TreeTemplateOptions['species'], sway: SwayHooks }
 
 export interface TreeTemplate {
@@ -31,11 +32,14 @@ export interface TreeTemplate {
   sway: SwayHooks
 }
 
-// Templates share the island's recipe materials, so a whole forest is three materials. A later
-// sway shader should give trees their own material then, rather than change these shared ones.
+// Wood and cut foliage stay separate, including at the far tier.
 function upload(meshes: MeshFactory, name: string, data: MeshData, recipe: TreeRecipe, root: TransformNode, tag: TreePartTag) {
   // Faceted geometry carries one normal per face, so the factory skips its smoothing pass.
-  const mesh = meshes.surface(name, data.positions, data.indices, meshes.paintRecipe(recipe), root, data.uvs, data.normals)
+  const living = treeSpecies[tag.species].habit === 'tree'
+  const material = tag.treePart === 'crown'
+    ? canopyMaterial(meshes.scene)
+    : living ? trunkMaterial(meshes.scene) : meshes.paintRecipe(recipe)
+  const mesh = meshes.surface(name, data.positions, data.indices, material, root, data.uvs, data.normals)
   mesh.setVerticesData(VertexBuffer.ColorKind, data.colors, false, colorStride)
   mesh.metadata = tag
   return mesh

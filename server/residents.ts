@@ -1,3 +1,4 @@
+import { residentAt } from '../src/residents/schedule.ts'
 import type { Item, Snapshot } from '../src/protocol.ts'
 import type { FavorDefinition, ResidentDefinition } from '../src/residents/definition.ts'
 import { activeFavor, isCustom, openOffer, pendingReport, recordFor, stagingFavor, wantsCargo } from '../src/residents/favors.ts'
@@ -44,6 +45,9 @@ export function createResidents(state: Snapshot, registry: readonly ResidentDefi
 
   function talk(member: CrewMember, subject: number) {
     const resident = registry[subject]
+    const person = residentAt(resident.schedule, state)
+    const player = member.player
+    if (!player.seat && !player.charge) player.heading = Math.atan2(person.x - player.x, person.z - player.z)
     hooks.talk?.[resident.id]?.(member)
     member.notify?.({ type: 'resident-chat', resident: resident.id })
   }
@@ -61,6 +65,10 @@ export function createResidents(state: Snapshot, registry: readonly ResidentDefi
   function handOver(member: CrewMember, subject: number) {
     const resident = registry[subject]
     const favor = activeFavor(resident, state)
+    if (favor && 'notes' in favor.kind) {
+      if (favor.kind.notes.every((id) => state.journal.entries[id]?.first)) keep(resident, favor, member.player.id)
+      return
+    }
     if (!favor || !('goods' in favor.kind)) return
     const { goods, quantity } = favor.kind
     if (member.player.goods[goods] < quantity) return

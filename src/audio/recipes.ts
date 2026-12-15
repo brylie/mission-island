@@ -1,3 +1,11 @@
+import { countryBuffer, type CountrySound } from './countryside-recipes.ts'
+import { renderFurniture, type YardVoice } from './garden-recipes.ts'
+import { renderCove, type WaterVoice } from './cove.ts'
+import { renderSail, type FoldVoice } from './westfell.ts'
+import { renderSpring, type SpringVoice } from './spring.ts'
+import { renderPasture } from './pasture.ts'
+import { renderCrank } from './road-song.ts'
+import { renderFerryTune } from './ferry-tune.ts'
 import { crateImpactRecipe } from '../assets/audio/crate-impact.ts'
 import { surfRecipe } from '../assets/audio/surf.ts'
 import { addMode, addThump, band, finish, lowpass, mixInto, recipeRate, samples, shape, strike, whiteNoise } from './dsp.ts'
@@ -25,6 +33,14 @@ export type RecipeJob =
   | { family: 'motor', traits: MotorTraits, seed: number }
   | { family: 'wind', traits: WindTraits, seed: number }
   | { family: 'foliage', traits: FoliageTraits, seed: number }
+  | { family: 'country', traits: { name: CountrySound }, seed: number }
+  | { family: 'fitting', traits: { kind: YardVoice }, seed: number }
+  | { family: 'cove', traits: { kind: WaterVoice }, seed: number }
+  | { family: 'sail', traits: { kind: FoldVoice }, seed: number }
+  | { family: 'spring', traits: { kind: SpringVoice }, seed: number }
+  | { family: 'pasture', traits: { i: number }, seed: number }
+  | { family: 'organ', traits: { key: number }, seed: number }
+  | { family: 'tune', traits: { index: number }, seed: number }
   | { family: 'bird', traits: BirdTraits, seed: number }
 
 export type Rendered = { key: string, job: RecipeJob, gain: number, rate: number }
@@ -35,6 +51,14 @@ export function renderJob(job: RecipeJob): Float32Array {
   if (job.family === 'motor') return renderMotor(job.traits, job.seed)
   if (job.family === 'wind') return renderWind(job.traits, job.seed)
   if (job.family === 'foliage') return renderFoliage(job.traits, job.seed)
+  if (job.family === 'country') return countryBuffer(job.traits.name, job.seed)
+  if (job.family === 'fitting') return renderFurniture(job.traits.kind, job.seed)
+  if (job.family === 'cove') return renderCove(job.traits.kind, job.seed)
+  if (job.family === 'sail') return renderSail(job.traits.kind, job.seed)
+  if (job.family === 'spring') return renderSpring(job.traits.kind, job.seed)
+  if (job.family === 'pasture') return renderPasture(job.traits.i, job.seed)
+  if (job.family === 'organ') return renderCrank(job.traits.key)
+  if (job.family === 'tune') return renderFerryTune(job.traits.index)
   if (job.family === 'bird') return renderBird(job.traits, job.seed)
   return renderSwell(job.traits, job.seed)
 }
@@ -86,21 +110,24 @@ export function renderSwell(traits: SurfTraits, seed: number): Float32Array {
   const seconds = swellSeconds(traits.strength)
   const out = samples(seconds, sampleRate)
   const crest = seconds * (crestPhase + random() * crestVariation)
-  const bodyNoise = lowpass(whiteNoise(out.length, random), body.cutoffHz + strength * body.strengthCutoffHz, sampleRate)
+  const { colour } = surfRecipe
+  const glint = colour.low + colour.width * random()
+  const run = colour.roll + colour.depth * random()
+  const bodyNoise = lowpass(whiteNoise(out.length, random), (body.cutoffHz + strength * body.strengthCutoffHz) * run, sampleRate)
   mixInto(out, shape(lowpass(bodyNoise, body.secondCutoffHz, sampleRate), (t) => {
     return t < crest
       ? Math.sin(t / crest * Math.PI * half) ** body.crestCurve
       : Math.exp(-(t - crest) / (seconds * body.decayFraction))
   }, sampleRate), body.gain)
   const washStart = crest * wash.startBeforeCrest
-  const brightness = wash.cutoffHz + strength * wash.strengthCutoffHz
+  const brightness = (wash.cutoffHz + strength * wash.strengthCutoffHz) * glint
   const washNoise = band(whiteNoise(out.length, random), ...wash.bandHz, sampleRate)
   const sweep = lowpass(washNoise, (t) => {
     return t < washStart
       ? brightness
       : Math.max(wash.minimumCutoffHz, brightness * Math.exp(-(t - washStart) / (seconds * wash.brightnessDecayFraction)))
   }, sampleRate)
-  const washLength = seconds * (wash.lengthFraction + strength * wash.strengthLengthFraction)
+  const washLength = seconds * run * (wash.lengthFraction + strength * wash.strengthLengthFraction)
   mixInto(out, shape(sweep, (t) => {
     const local = t - washStart
     if (local < 0) return 0

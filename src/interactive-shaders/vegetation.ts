@@ -1,11 +1,14 @@
 import { dappleFragment, reedsFragment, lichenFragment, flowersDeform, flowersFragment, footprintFragment } from '../assets/effects/interactive-vegetation'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { emptyMesh } from '../assets/trees/tree-mesh'
+import { meadowCorolla, vergeLeaf } from '../assets/meadow-corolla'
+import { shoreStone } from '../assets/shore-stone'
 import { lichenStoneProfile } from '../assets/geometry/site-props'
-import { canopyDappleGrid, foldingFlowers, footprintModel, reedStudyModel, ridgeLichenSegments } from '../assets/geometry/interactive-shader-models'
+import { canopyDappleGrid, foldingFlowers, footprintModel, reedStudyModel } from '../assets/geometry/interactive-shader-models'
 import type { MeshFactory } from '../island-meshes'
 import { seededRandom } from '../seeded-random'
 import { groundHeight } from '../terrain'
-import type { Pose } from '../world'
+import { distance, type Point, type Pose } from '../world'
 import { ridgeLichenRocks } from '../worlds/starter/sites'
 import { boundaryFade, createEffect, grid, type Builder, type EffectFrame, type Place } from './render'
 
@@ -13,8 +16,6 @@ const half = 0.5
 const fullTurn = Math.PI + Math.PI
 const coordinatesPerVertex = 3
 const mirroredVertices = 2
-const petalShoulderRight = 2
-const petalTip = 3
 const sides = [-1, 1] as const
 
 const dapple: Builder = (meshes, origin, studio) => {
@@ -61,16 +62,15 @@ const lichen: Builder = (meshes, origin) => {
   const effect = createEffect(meshes, 'Lichen hydration', origin, { blend: 'opaque', fragment: lichenFragment })
   const { centreHeightRatio, heightRatio, depthRatio, headingPerMetre } = lichenStoneProfile
   for (const [x, z, size] of ridgeLichenRocks) {
-    const rock = meshes.sphere(x, size * centreHeightRatio, z, size, size * heightRatio, size * depthRatio, effect.material, effect.root, true, ridgeLichenSegments)
-    rock.rotation.y = x * headingPerMetre
+    shoreStone(meshes, { x, z, y: size * centreHeightRatio }, size, size * heightRatio, size * depthRatio, x * headingPerMetre, effect.material, effect.root)
   }
   return effect
 }
 
 const flowers: Builder = (meshes, origin, studio) => {
   const effect = createEffect(meshes, 'Meadow flower opening', origin, { blend: 'opaque', deform: flowersDeform, fragment: flowersFragment })
-  const vertices: number[] = [], uvs: number[] = [], indices: number[] = []
-  const { count, width, depth, height: growth, stalk, center, petals, seed } = foldingFlowers
+  const heads = emptyMesh(), leaves = emptyMesh()
+  const { count, width, depth, height: growth, stalk, center, seed } = foldingFlowers
   const random = seededRandom(seed)
   for (let i = 0; i < count; i++) {
     const x = (random() - half) * width, z = (random() - half) * depth
@@ -79,31 +79,11 @@ const flowers: Builder = (meshes, origin, studio) => {
     const y = base + height
     meshes.cylinder(x, base + height * half, z, stalk.top, stalk.bottom, height, stalk.sides, stalk.color, effect.root, false)
     meshes.sphere(x, y, z, ...center.size, center.color, effect.root, false, center.sides)
-    for (let j = 0; j < petals.count; j++) {
-      const direction = (j + random() * petals.angleJitter) / petals.count
-      const a = direction * fullTurn
-      const dx = Math.cos(a), dz = Math.sin(a)
-      const b = vertices.length / coordinatesPerVertex
-      const { shoulder, tip } = petals
-      vertices.push(
-        x,
-        y,
-        z,
-        x + dx * shoulder.reach + dz * shoulder.halfWidth,
-        y + shoulder.rise,
-        z + dz * shoulder.reach - dx * shoulder.halfWidth,
-        x + dx * shoulder.reach - dz * shoulder.halfWidth,
-        y + shoulder.rise,
-        z + dz * shoulder.reach + dx * shoulder.halfWidth,
-        x + dx * tip.reach,
-        y + tip.rise,
-        z + dz * tip.reach,
-      )
-      uvs.push(0, direction, shoulder.uv, direction, shoulder.uv, direction, 1, direction)
-      indices.push(b, b + 1, b + petalShoulderRight, b + 1, b + petalTip, b + petalShoulderRight)
-    }
+    meadowCorolla(heads, [x, y, z], random)
+    vergeLeaf(leaves, x, base, z, i * fullTurn / count, height)
   }
-  meshes.surface('Folding petals', vertices, indices, effect.material, effect.root, uvs)
+  meshes.surface('Meadow blades below cups', leaves.positions, leaves.indices, stalk.color, effect.root, undefined, leaves.normals)
+  meshes.surface('Folding petals', heads.positions, heads.indices, effect.material, effect.root, heads.uvs, heads.normals)
   return effect
 }
 
@@ -139,7 +119,7 @@ const basePrintOpacity = 0.44
 const printOpacityGain = 0.56
 
 export function createFootprintTrail(meshes: MeshFactory, origin: Place, studio: boolean) {
-  const root = new TransformNode('Beach footprints', meshes.scene)
+  const root = new TransformNode('Soft ground footprints', meshes.scene)
   const stamps = Array.from({ length: footprintBudget }, () => {
     const print = makePrint(meshes, origin)
     print.root.parent = root
@@ -148,11 +128,20 @@ export function createFootprintTrail(meshes: MeshFactory, origin: Place, studio:
   let next = 0
   let previous: Pose | undefined
 
-  function stamp(at: Pose, y: number, time: number) {
+  function stamp(at: Pose, y: number, time: number, exact = false) {
     const entry = stamps[next]
     const side = next % sidePeriod ? footprintModel.halfTrack : -footprintModel.halfTrack
-    entry.print.root.position.set(at.x + Math.cos(at.heading) * side, y, at.z - Math.sin(at.heading) * side)
-    entry.print.root.rotation.y = at.heading + side * footprintModel.toeOut
+    entry.print.root.position.set(exact ? at.x : at.x + Math.cos(at.heading) * side, y, exact ? at.z : at.z - Math.sin(at.heading) * side)
+    const heading = at.heading + side * footprintModel.toeOut
+    const across = Math.cos(heading), along = Math.sin(heading)
+    const p = entry.print.root.position
+    if (!studio) {
+      p.y = groundHeight(p) + liveFootprintLift
+      const step = footprintModel.width
+      const slope = (x: number, z: number) => Math.atan2(groundHeight({ x: p.x + step * x, z: p.z + step * z }) - groundHeight({ x: p.x - step * x, z: p.z - step * z }), step + step)
+      entry.print.root.rotation.set(-slope(along, across), heading, slope(across, -along))
+    }
+    else entry.print.root.rotation.y = heading
     entry.time = time
     next = (next + 1) % stamps.length
   }
@@ -163,16 +152,22 @@ export function createFootprintTrail(meshes: MeshFactory, origin: Place, studio:
       previous = undefined
       for (const stamp of stamps) stamp.time = expiredFootprint
     },
+    visible(camera: Point, range: number, time: number) {
+      return stamps.some((stamp) => time - stamp.time < minimumPrintLife + printLifeGain && distance(camera, stamp.print.root.position) < range)
+    },
+    impress(at: Pose, time: number) {
+      stamp(at, groundHeight(at), time, true)
+    },
     step(at: Pose | undefined, time: number) {
       if (!at) {
         previous = undefined
         return
       }
       const gap = previous ? Math.hypot(previous.x - at.x, previous.z - at.z) : 0
-      if (!previous || gap > maxStepGap) previous = at
+      if (!previous || gap > maxStepGap) previous = { ...at }
       if (gap < footprintStride || gap > maxStepGap) return
       stamp(at, groundHeight(at) + liveFootprintLift, time)
-      previous = at
+      previous = { ...at }
     },
     pose(frame: EffectFrame, response: number, demo = Number(studio)) {
       if (demo) {

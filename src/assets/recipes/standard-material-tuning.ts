@@ -118,7 +118,7 @@ export const materialSurfaceTuning = {
   },
 
   bark: {
-    warpAmplitude: 0.066,
+    warpAmplitude: 0.109,
     warpCellsU: 5,
     warpCellsV: 4,
     plateSeedOffset: 9,
@@ -130,18 +130,18 @@ export const materialSurfaceTuning = {
     fissureWear: 0.17,
     fissureEnd: 0.59,
     patchMidpoint: 0.5,
-    fissurePatchShift: 0.33,
+    fissurePatchShift: 0.49,
     fissureBaseHeight: 0.48,
     plateLipStart: 0.015,
     plateLipEnd: 0.18,
     plateLipHeight: 0.36,
     fineRelief: 0.2,
-    baseTone: 0.16,
-    heightTone: 0.68,
+    baseTone: 0.29,
+    heightTone: 0.41,
     fineTone: 0.15,
     accentStart: 0.54,
     accentEnd: 0.79,
-    accentStrength: 0.66,
+    accentStrength: 0.42,
   },
 
   broadleaf: {

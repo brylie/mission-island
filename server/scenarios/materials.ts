@@ -12,7 +12,7 @@ const crewTrayForwardM = 0.35
 export const materialsScenario: Scenario = {
   id: 'materials-checkout',
   title: 'Wren · Materials checkout',
-  island: 'Starter Island',
+  island: 'Juniper Island',
   prepareWorld(state) {
     state.islandTime = materialsTrialSeconds
     state.mission = 'complete'

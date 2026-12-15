@@ -18,7 +18,7 @@ const minimumIntervalRatio = 0.75
 const intervalRatioVariation = 0.5
 export const maximumSwellIntervalRatio = 1.4
 
-type SurfSettings = { strength: number, spacing: number }
+type SurfSettings = { strength: number, spacing: number, cover?: number }
 
 // Average seconds between breakers on one voice before seeded variation.
 export const baseSwellSpacingSeconds = 5.2
@@ -63,7 +63,7 @@ export function createSurfPlayer(engine: AudioEngine, seed = 1) {
       for (const [i, voice] of voices.entries()) {
         const { gain, ...position } = placed[i]
         voice.lane.setPosition(position)
-        voice.lane.setGain(gain, surfGainRampSeconds)
+        voice.lane.setGain(gain * gain * (1 - (settings.cover ?? 0)), surfGainRampSeconds)
         // Silent voices keep their rhythm, so walking back to the shore finds the same breakers.
         while (voice.next < now + lookahead) {
           // The weather sets each breaker's shape; individual breakers vary only in loudness,

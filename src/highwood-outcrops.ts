@@ -1,3 +1,4 @@
+import { clearing } from './lantern-water.ts'
 import { graniteOutcropShape as shape } from './assets/geometry/granite-outcrops.ts'
 import { highwoodGroundFinish, starterShoreFinish } from './assets/geometry/starter-landscape.ts'
 import { highwoodHeightmap } from './assets/geometry/highwood-heightmap.ts'
@@ -135,6 +136,7 @@ function woodGrid() {
 }
 
 function clearOf(point: Point, reach: number, wood: Map<string, Point[]>, placed: GraniteRock[], pad: Point) {
+  if (clearing(point, reach)) return false
   const crown = highwoodPlaces.cairnCrown
   if (Math.hypot(point.x - crown.x, point.z - crown.z) < placement.keepClear.crownM + reach) return false
   if (Math.hypot(point.x - pad.x, point.z - pad.z) < placement.keepClear.padM + reach) return false

@@ -1,4 +1,5 @@
 export const islandAtmosphere = {
+  submerged: { start: 0.35, reach: 10, clearGain: 4.8, rgb: [0.037, 0.365, 0.41], night: 0.24 },
   dome: { diameter: 1050, segments: 24 },
   scatteringMinimum: 0.003,
   sun: {
@@ -10,35 +11,36 @@ export const islandAtmosphere = {
     groundFalloff: 0.48,
     groundRainLoss: 0.83,
     minimumGroundElevation: 0.22,
+    nearShadowWidth: 64,
     shadowDistance: 65,
     shadowHeight: 82,
   },
   tint: {
     dusk: '#e5a48b',
     day: '#c0dfe1',
-    night: '#172842',
+    night: '#0e172c',
     rain: '#657c88',
     twilightBlend: 0.73,
     horizonRainBlend: 0.76,
     zenithRainBlend: 0.64,
   },
-  zenith: { minimum: [0.035, 0.068, 0.16], lightGain: [0.25, 0.46, 0.57] },
+  zenith: { minimum: [0.014, 0.025, 0.076], lightGain: [0.25, 0.46, 0.57] },
   // Clear air carries across Highwood: far ridges step lighter rather than vanish, and rain closes the view.
   fog: { start: 45, end: 900, rainStartLoss: 25, rainEndLoss: 640 },
-  skyFill: { minimum: 0.29, daylightGain: 0.41, rainLoss: 0.05 },
+  skyFill: { minimum: 0.21, daylightGain: 0.49, rainLoss: 0.05 },
   visualLight: { minimum: 0.24, daylightGain: 0.76 },
   rain: {
     seed: 643311,
-    count: 190,
-    width: 28,
-    span: 17,
-    floorOffset: 7,
-    fallSpeed: 15,
-    slant: 0.11,
-    streak: { dx: 0.08, dy: 0.56 },
-    color: '#9dc0d0',
+    count: 2100,
+    width: 30,
+    span: 19,
+    floorOffset: 8,
+    fallSpeed: 10.2,
+    slant: 0.32,
+    tint: [0.72, 0.81, 0.87],
+    gloom: 0.38,
     activation: 0.04,
-    opacity: 0.54,
+    opacity: 0.49,
   },
 } as const
 
@@ -54,3 +56,5 @@ export const sunShafts = {
   mistBoost: 0.06,
   visibilityThreshold: 0.001,
 } as const
+
+export const waterShafts = { high: 18, low: 10, samples: 2, webgl: 2, threshold: 0.001, horizon: 0.035, gain: 0.49, wet: 0.19, storm: 2.6, strength: 0.64 } as const

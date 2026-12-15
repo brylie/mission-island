@@ -1,10 +1,25 @@
+import { currentDrawing } from './island-post'
+import { oldSailLoft } from './assets/old-sail-loft'
+import { villageGardens } from './assets/seabrook-gardens'
+import { schoolSail } from './assets/school-sail'
+import { yardView } from './yard-view'
+import { createContactShade } from './assets/contact-shade'
+import type { Snapshot } from './protocol'
+import type { ForestFrame } from './simulation/forest-life'
+import { forestVisitors } from './assets/forest-visitors'
+import { createJuniperLife } from './assets/juniper-life'
+import { createWaterGardens } from './assets/water-gardens'
 import type { Material } from '@babylonjs/core/Materials/material'
 import { createFieldOutingScenery } from './assets/field-outing'
 import { shellRockCap, tidePoolDressing } from './assets/geometry/tide-pool-dressing'
 import { starterDecorationOffsets } from './worlds/starter/layout/sites'
 import { fernfallSpray, mirrorPoolMist } from './assets/recipes/starter-phenomena'
 import { createBuoy, createDock, createHarborBoat } from './assets/waterfront'
-import { createClothingCounter, createHomeChest, createRock, createTree, createUmbrella, createWardrobe, umbrellaColors } from './assets/props'
+import { lockers } from './oilskin-locker'
+import { routeContactHeight } from './route-contact'
+import { loftWalk } from './assets/loft-walk'
+import { lightHomes, seaLocker, porch } from './assets/cottage-threshold'
+import { createHomeChest, createRock, createUmbrella, umbrellaColors } from './assets/props'
 import { createHouse } from './assets/buildings'
 import { createGardenGate } from './gate-scene'
 import { createResidentFigures } from './resident-scene'
@@ -16,7 +31,6 @@ import { createRoadNetworkSurface } from './assets/road-surface'
 import { createCulverts } from './assets/culverts'
 import { createRoadMaterial } from './road-material'
 import { playerColors } from './assets/crew'
-import { clothingCounter } from './farm'
 import { createBiomeScenery } from './biome-scenery'
 import { juniperCenter, juniperLayout } from './juniper-habitat'
 import { createFarm } from './island-farm'
@@ -25,16 +39,17 @@ import type { MarketRunoff } from './market-runoff'
 import { saltBloomPile } from './interactive-shaders/catalog'
 import { createIslandShaderEffects, parallaxCottage, type StudyActors } from './interactive-shaders/island-effects'
 import { nightLighting } from './weather'
+import { millPath, millPathWidth } from './mill-path'
 import { createGrassTufts, createIslandTerrain } from './island-landscape'
 import type { MeshFactory } from './island-meshes'
 import { createNorthernScenery } from './island-north'
 import { createPhenomena } from './island-phenomena'
 import { createFerryTerminal } from './island-terminal'
-import { createStarterWildlife, createUnderstory, createWildflowers } from './island-wildlife'
+import { createStarterWildlife, createUnderstory } from './island-wildlife'
 import { jobBoard } from './jobs'
 import { depotJunction, depotLane, footpaths, harborRoad, walkways } from './routes'
 import { createShellglassTide } from './shellglass-art'
-import { islandRocks, islandTrees } from './scenery'
+import { islandRocks } from './scenery'
 import { createGraniteOutcrops } from './assets/granite-outcrops'
 import { highwoodGraniteRocks } from './highwood-outcrops'
 import type { SiteFeature } from './worlds/site-feature'
@@ -44,10 +59,12 @@ import { createWetPaving } from './wet-paving'
 import { createSurfaceMaterial } from './materials'
 import { meadowDefaults, shaderPresets, shoreDefaults, type ShaderQuality } from './shader-studies'
 import type { WildlifeFrame } from './wildlife'
+import { lightStreet } from './assets/window-light'
 import { createStreetLights } from './street-lights'
 import { boundaryBuoys, fireWatchBaseHeight, groundHeight, pool, streamX, tidePool, walkingHeight, waterLevel } from './terrain'
 import { roadClearance, roadCulverts, roadEarthworks, roadSurfaceSource } from './roads'
 import { buildings, crewHomes, extinguisherStations } from './world'
+import { fireWatches } from './fire-watch'
 import { createFireWatch } from './assets/fire-watch'
 import { createFireStation } from './assets/fire-station'
 import { createHighwoodForest } from './highwood-forest'
@@ -85,37 +102,98 @@ function createRoads(meshes: MeshFactory) {
   })
 }
 
-export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubstitutions = {}) {
-  const study = substitutions.surfaceStudy
-  const water = createIslandTerrain(meshes, study?.target === 'meadow' ? study : undefined)
+const breakfast = 5
+const shuttersOpen = 8
+const supper = 17
+const lastLight = 21
+const lampGroups = 3
+const stagger = 0.62
+function evening(houses: { own: boolean, schedule?: unknown, house: ReturnType<typeof createHouse> }[], hour: number) {
+  for (const [index, { schedule, house }] of houses.entries()) {
+    house.clock?.(hour)
+    if (schedule) continue
+    const delay = houses[index].own ? 0 : index % lampGroups * stagger
+    house.showWindows((hour >= supper + delay && hour < lastLight + delay) || (hour >= breakfast + delay && hour < shuttersOpen + delay))
+  }
+}
+
+function layPaths(meshes: MeshFactory, study: WorldSubstitutions['surfaceStudy'], paving: ReturnType<typeof createSurfaceMaterial>) {
+  createTrail(meshes, 'Through the willows', millPath, millPathWidth, 'desire', groundHeight)
   const harborFinish = study?.target === 'harbor-trail' ? study.material : meshes.paintRecipe('path-gravel')
   for (const { name, points, width, surface } of footpaths) {
-    const finish = name === 'Harbor trail' ? harborFinish : undefined
+    const finish = name === 'Harbor trail' ? harborFinish : surface === 'pavement' ? paving : undefined
     createTrail(meshes, name, points, width, surface, groundHeight, finish)
   }
-  const paving = createSurfaceMaterial(meshes.scene, 'concrete')
-  const wetPaving = createWetPaving(paving)
-  for (const path of walkways) createSidewalk(meshes, path, paving)
-  createRoads(meshes)
-  createRoadMarkings(meshes, harborRoad, groundHeight)
-  const { depotRoad, wardrobeZ, clothingCounterZ } = starterDecorationOffsets
-  createRoadMarkings(meshes, [depotLane[0], { x: depotJunction.x + depotRoad.markingEndX, z: depotJunction.z }], groundHeight)
+}
 
+const reducedMist = { ...shaderPresets.dawnSilver, reduced: true }
+const unlitMist = { mistDensity: 1, scattering: 0 }
+
+type Environment = {
+  equipmentLight?: boolean
+  welcome?: import('./bay-bells').BayState
+  letter?: import('./assets/juniper-life').LetterPreview
+  playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[]
+  song?: import('./goldfinch').MusicFrame
+  grips?: readonly import('@babylonjs/core/Meshes/transformNode').TransformNode[]
+  observeAnimals?: (animals: Pick<Snapshot, 'forest' | 'frogs'>) => void
+  play?: Snapshot['play']
+  book?: import('./post-perches').GuestBook
+  woodland?: ForestFrame
+  driftwood?: Parameters<ReturnType<typeof createStarterWildlife>>[1]
+  quality?: ShaderQuality
+  tideTime?: number
+  layout?: import('./yard').Garden
+  actors?: StudyActors
+}
+
+function neighborhood(meshes: MeshFactory, substitutions: WorldSubstitutions) {
   const households = buildings.flatMap((building, index) => {
     if (index === substitutions.replaceBuilding) return []
     const schedule = starterResidents.find((resident) => resident.schedule.household.building === building)?.schedule
     const house = createHouse(meshes, building, schedule?.household)
     meshes.batchModel(house.root)
-    return schedule ? [{ schedule, house }] : []
+    return [{ building, schedule, house, own: crewHomes.some((home) => home.building === building) }]
   })
-  if (!substitutions.replaceFireWatch) createFireWatch(meshes, fireWatchBaseHeight())
-  for (const station of extinguisherStations) createFireStation(meshes, station, groundHeight(station))
-  function showHouseholds(state: ResidentWorld) {
-    for (const { schedule, house } of households) house.showWindows(residentAt(schedule, state).windowLit)
+  const drawings = households.flatMap(({ house }) => house.drawing ? [house.drawing] : [])
+  const desk = households.find(({ house }) => house.clock)?.house.desk
+  function reader(actors: Environment['actors'], book: Environment['book'], birds: Environment['woodland']) {
+    const picture = currentDrawing(actors?.snapshot?.greenLife?.post)
+    for (const draw of drawings) draw(picture)
+    const guests = actors?.snapshot?.greenLife?.guests ?? book
+    const flock = actors?.snapshot?.forest ?? birds
+    const tug = flock?.animals.find((a) => a.activity === 'reading')
+    desk?.(guests?.returned !== undefined, tug?.phrase)
   }
-  const homeChests = crewHomes.map(({ chest }, i) => createHomeChest(meshes, chest, playerColors[i]))
-  crewHomes.forEach(({ wardrobe }, i) => void createWardrobe(meshes, { ...wardrobe, z: wardrobe.z + wardrobeZ }, groundHeight(wardrobe), playerColors[i]))
-  createClothingCounter(meshes, { ...clothingCounter, z: clothingCounter.z + clothingCounterZ }, groundHeight(clothingCounter))
+  function showHouseholds(state: ResidentWorld) {
+    for (const { schedule, house } of households) if (schedule) house.showWindows(residentAt(schedule, state).windowLit)
+  }
+  return { households, reader, showHouseholds }
+}
+
+export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubstitutions = {}) {
+  const study = substitutions.surfaceStudy
+  const water = createIslandTerrain(meshes, study?.target === 'meadow' ? study : undefined)
+  const paving = createSurfaceMaterial(meshes.scene, 'concrete')
+  const wetPaving = createWetPaving(paving)
+  layPaths(meshes, study, paving)
+  for (const path of walkways) createSidewalk(meshes, path, paving)
+  createRoads(meshes)
+  createRoadMarkings(meshes, harborRoad, groundHeight)
+  const { depotRoad } = starterDecorationOffsets
+  createRoadMarkings(meshes, [depotLane[0], { x: depotJunction.x + depotRoad.markingEndX, z: depotJunction.z }], groundHeight)
+
+  const { households, reader, showHouseholds } = neighborhood(meshes, substitutions)
+  if (!substitutions.replaceFireWatch) fireWatches.forEach((tower) => {
+    createFireWatch(meshes, fireWatchBaseHeight(tower), tower)
+  })
+  for (const station of extinguisherStations) createFireStation(meshes, station, groundHeight(station))
+  const homeChests = crewHomes.map(({ chest }, i) => createHomeChest(meshes, chest, playerColors[i], i, routeContactHeight(chest)))
+  loftWalk(meshes)
+  const porches = crewHomes.map(({ wardrobe }, i) => {
+    const locker = seaLocker(meshes, lockers[i].origin, groundHeight(wardrobe), playerColors[i], i === 0)
+    return porch(meshes, homeChests[i].root, locker, i)
+  })
   const showFarm = createFarm(meshes, substitutions.replaceFarm ? [] : undefined)
   showFarm([])
   const marketShower = createMarketShower(meshes)
@@ -158,19 +236,25 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     }
   }
   const boat = createHarborBoat(meshes)
+  const canvas = schoolSail(meshes, boat)
   const buoys = boundaryBuoys.map(({ x, z }) => createBuoy(meshes, x, z))
 
-  for (const tree of islandTrees()) createTree(meshes, tree.x, tree.z, tree.height, tree.variant, groundHeight(tree))
   for (const { x, z, size, angle, light, ground } of islandRocks()) {
-    createRock(meshes, x, z, size, angle, light, ground)
+    createRock(meshes, x, z, size, angle, light, ground, true)
   }
   const juniper = createBiomeScenery(meshes, juniperLayout, juniperCenter, groundHeight)
   const northernScenery = createNorthernScenery(meshes)
   const highwoodForest = createHighwoodForest(meshes)
   createGraniteOutcrops(meshes, highwoodGraniteRocks())
   const blades = createGrassTufts(meshes)
-  createWildflowers(meshes)
-  const { ferns, plants } = createUnderstory(meshes)
+  const { ferns, plants, beds } = createUnderstory(meshes)
+  villageGardens(meshes)
+  const pennant = oldSailLoft(meshes)
+  const contact = createContactShade(meshes)
+  const yard = yardView(meshes, contact)
+  const life = createJuniperLife(meshes, contact)
+  const visitors = forestVisitors(meshes, contact)
+  const gardens = createWaterGardens(meshes, boat)
   const wildlife = createStarterWildlife(meshes)
   const phenomena = createPhenomena(meshes.scene, [
     { ...mirrorPoolMist, ...pool, y: waterLevel },
@@ -181,6 +265,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
         ]),
   ])
   const lights = createStreetLights(meshes)
+  const paths = lightStreet(meshes, households)
   // Wren's cottage garden and the residents belong to the island, so the Workbench shows them too. The game animates them.
   const garden = createGardenGate(meshes)
   const residents = createResidentFigures(meshes, starterResidents, playerColors.length)
@@ -192,28 +277,40 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   meshes.finishScenery()
   const shore = { ...shoreDefaults }
   const calm = { gust: 0, grassDistance: 0, patchContrast: 0 }
-  const reducedMist = { ...shaderPresets.dawnSilver, reduced: true }
-  const unlitMist = { mistDensity: 1, scattering: 0 }
-  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, quality = 'full', tideTime = frame.time, actors }: {
-    driftwood?: Parameters<typeof wildlife>[1]
-    quality?: ShaderQuality
-    tideTime?: number
-    actors?: StudyActors
-  } = {}) {
-    northernScenery.update(frame.camera, close)
-    highwoodForest.update(frame.camera, close)
-    const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
+  function streetAt(frame: WildlifeFrame, crewLight = false, state?: Snapshot) {
+    // Dynamic lights append to the mesh lists in activation order. Keep
+    // the fourth slot available immediately when a crew turns on a beam.
+    const porchLight = lightHomes(porches, crewHomes, frame.camera, frame.weather.hour, crewLight)
+    const night = nightLighting(frame.weather.hour)
+    lights(frame.camera, night, crewLight || porchLight)
+    paths(frame.camera, night, state?.players)
+  }
+  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { equipmentLight, driftwood, woodland, book, play, letter, welcome, song, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, layout, actors }: Environment = {}) {
+    for (const layer of [northernScenery, highwoodForest]) layer.update(frame.camera, close)
+    const snapshot = actors?.snapshot
+    const walkers = snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
+    pennant(frame.time, tideTime, frame.camera)
+    evening(households, frame.weather.hour)
+    reader(actors, book, woodland)
+    canvas(frame, snapshot)
+    yard.update(snapshot?.greenLife?.garden ?? layout, frame.camera, frame.weather.hour, frame.time, snapshot?.islandTime)
+    ferry.illuminate(light, frame.camera, frame.time)
+    life(frame, light, snapshot, grips, playersAtMill, play, letter, welcome, song)
+    const forest = visitors(frame, light, quality, snapshot, woodland, grips)
+    const frogs = gardens(frame, light, snapshot, grips)
+    observeAnimals?.({ forest, frogs })
     wildlife(frame, driftwood, walkers ?? [])
     updateFieldScenery(frame.time)
     marketShower(frame.time, frame.camera, runoff)
-    lights(frame.camera, nightLighting(frame.weather.hour))
+    streetAt(frame, equipmentLight, snapshot)
     shore.quality = quality
     const { tide, near } = shellglass(frame, light, tideTime, shore)
     const enabled = quality !== 'off'
-    water.pose(frame.time, light, frame.weather.rain, shore, near ? tide.level : waterLevel)
+    water.pose(frame.time, light, frame.weather.rain, shore, near ? tide.level : waterLevel, welcome ?? snapshot, actors?.surfacePose)
     const meadow = enabled ? meadowDefaults : calm
     water.meadow(frame.time, frame.camera, meadow)
-    blades(frame.time, frame.camera, meadow)
+    blades(frame.time, frame.camera, meadow, walkers ?? frame.threats)
+    for (const pose of beds) pose(frame.time, frame.camera, meadow, walkers ?? frame.threats)
     wetPaving(enabled ? Math.max(frame.weather.rain * rainPavingWetness, runoff.puddle) * shaderPresets.rainPolished.wetness : 0, shaderPresets.rainPolished.reflection)
     const mist = quality === 'low' ? reducedMist : shaderPresets.dawnSilver
     phenomena(frame, enabled ? mist : unlitMist)
@@ -221,5 +318,5 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     return tide
   }
 
-  return { juniper, forest: highwoodForest, updateEnvironment, homeChests, showFarm, showHouseholds, boat, buoys, ferns, plants, garden, residents, ferry }
+  return { yard, contact, juniper, forest: highwoodForest, updateEnvironment, homeChests, showFarm, showHouseholds, boat, buoys, ferns, plants, garden, residents, ferry }
 }

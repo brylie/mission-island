@@ -1,6 +1,12 @@
-import { fireWatch, fireWatchFloor } from './fire-watch.ts'
-import { baseGroundHeight, coastBearing, coastRadiusAt, naturalGroundHeight } from './natural-ground.ts'
-import { roadDelta } from './roads.ts'
+import { foldFloor } from './sky-fold.ts'
+import { fold } from './assets/geometry/sky-fold.ts'
+import { smoothstep } from './math/smoothstep.ts'
+import { grounds, summerKit } from './assets/geometry/recreation.ts'
+import { millDeck, poolDeck, waterAt, waterworks } from './lantern-water.ts'
+import { closestWatch, fireWatch, fireWatchFloor } from './fire-watch.ts'
+import { baseGroundHeight, coastBearing, coastRadiusAt, originalCoastRadius, naturalGroundHeight } from './natural-ground.ts'
+import { terrainTile } from './assets/geometry/starter-landscape.ts'
+import { roadDelta, underGradedRoad } from './roads.ts'
 import { harborDock, onDock } from './world.ts'
 import type { Point } from './world.ts'
 import { sampleBeach } from './worlds/starter/beach-landforms.ts'
@@ -18,8 +24,16 @@ const slopeSampleReachM = 0.4
 const generatedWetReachM = 0.35
 
 // The ground players, wheels and physics stand on: the natural ground with its roads graded in.
+const hillFoot = 15
+const shoulder = 35
+const hillside = 6
+
+// Grade first. A continuous monotone transform keeps the original drain
+// directions and the switchbacks, with unit slope at the foot of the hills.
 export function groundHeight(point: Point) {
-  return naturalGroundHeight(point) + roadDelta(point)
+  const height = naturalGroundHeight(point) + roadDelta(point)
+  const rise = Math.max(0, height - hillFoot)
+  return waterworks(point, height - rise * rise / (shoulder + rise))
 }
 
 function crossShoreSlope(point: Point, radius: number, rayLengthM: number) {
@@ -33,6 +47,22 @@ function crossShoreSlope(point: Point, radius: number, rayLengthM: number) {
 }
 
 export function coastalSurface(point: Point, height?: number) {
+  const beach = grounds.beach
+  const apron = summerKit.apron
+  const surface = coastLayers(point, height)
+  const half = 0.5
+  const dx = Math.abs(point.x - beach.x) - beach.w * half
+  const dz = Math.abs(point.z - beach.z) - beach.d * half
+  if (Math.max(dx, dz) > apron.feather + apron.fringe) return surface
+  // Extend the beach onto the low terrace, so the court runs into
+  // the existing sand and player prints and footsteps agree there.
+  const gap = Math.hypot(Math.max(0, dx), Math.max(0, dz))
+  const fringe = apron.fringe * (1 + apron.ebb * Math.sin(point.x * apron.ripple + point.z))
+  const share = smoothstep(1 - (gap - fringe) / apron.feather)
+  return { sand: Math.max(share, surface.sand), wet: surface.wet, duneGrass: surface.duneGrass * (1 - share), rock: Math.min(surface.rock, 1 - share) }
+}
+
+function coastLayers(point: Point, height?: number) {
   const bearing = coastBearing(point)
   const radius = coastRadiusAt(point, bearing)
   const keep = authoredShare(point, radius)
@@ -57,19 +87,34 @@ export function coastalSurface(point: Point, height?: number) {
 }
 
 export function waterDepth(point: Point) {
-  return Math.max(0, waterLevel - groundHeight(point))
+  return Math.max(0, waterAt(point) - groundHeight(point))
 }
 
-let fireWatchBase: number | undefined
+// Seat the first tread where the crew steps onto the tower.
+export function fireWatchBaseHeight(site = fireWatch) {
+  const { entrance } = site.geometry
+  return groundHeight({ x: site.x + entrance.x, z: site.z + entrance.z })
+}
 
-// The ground under the tower, which its stairs and deck rise from.
-export function fireWatchBaseHeight() {
-  fireWatchBase ??= groundHeight(fireWatch)
-  return fireWatchBase
+// The near mesh uses the a-d diagonal in every metre square. Interpolate
+// the three final graded vertices, not a smoothed point inside a rock cut.
+function hillsideFloor(point: Point) {
+  const height = groundHeight(point)
+  if (height <= hillside || authoredShare(point, originalCoastRadius(point)) > 0 || underGradedRoad(point)) return height
+  const cell = terrainTile.cellM
+  const x = Math.floor(point.x / cell) * cell, z = Math.floor(point.z / cell) * cell
+  const u = (point.x - x) / cell, v = (point.z - z) / cell
+  const a = groundHeight({ x, z }), d = groundHeight({ x: x + cell, z: z + cell })
+  if (u >= v) return a * (1 - u) + groundHeight({ x: x + cell, z }) * (u - v) + d * v
+  return a * (1 - v) + groundHeight({ x, z: z + cell }) * (v - u) + d * u
 }
 
 export function walkingHeight(point: Point) {
   if (onDock(point)) return harborDock.top
+  const deck = poolDeck(point) ?? millDeck(point)
+  if (deck !== undefined) return deck
+  const board = foldFloor(point)
+  if (board !== undefined) return groundHeight(fold) + board
   const tower = fireWatchFloor(point)
-  return tower === undefined ? groundHeight(point) : Math.max(groundHeight(point), fireWatchBaseHeight() + tower)
+  return tower === undefined ? hillsideFloor(point) : Math.max(groundHeight(point), fireWatchBaseHeight(closestWatch(point)) + tower)
 }

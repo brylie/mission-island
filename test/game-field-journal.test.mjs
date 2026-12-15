@@ -93,9 +93,21 @@ test('racing observations credit the crew once and survive reconnect and a disk 
   assert.deepEqual(partner.state.journal, journal)
 })
 
+test('a trunk that hides a hare in the field journal hides it on Mara’s outing too', (t) => {
+  const h = setup(t)
+  const { state } = h.join(tokens[0])
+  state.journal.heardMara = true
+  state.weather.rain = 1
+  state.juniper.hares = [{ x: 1.969, z: 5.694, behavior: 'sheltering' }]
+  const visible = (x) => fieldInteractions(state, player(0, { x, z: 76.8 })).some(({ record }) => record === 'sight:hare/sheltering')
+  assert.equal(visible(-55.5), false)
+  assert.equal(visible(-57), true)
+})
+
 test('the Juniper lookout records distinct live hare behavior, with stale and long-range requests refused', (t) => {
   const dry = setup(t, { players: [player(0, lookout), player(1)], arrange: (save) => {
     save.islandTime = 30
+    save.world.journal.heardMara = true
   } })
   const a = dry.join(tokens[0]), b = dry.join(tokens[1])
   const grazing = 'sight:hare/grazing', sheltering = 'sight:hare/sheltering'

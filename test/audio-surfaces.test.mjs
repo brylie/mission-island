@@ -58,3 +58,20 @@ test('a surface change is louder than step-to-step variation', () => {
   assert.ok(Math.abs(level('pavement', 1) - level('grass', 1)) > grassSpread)
   assert.ok(brightness(renderFootstep({ surface: 'litter', strength: 0.5 }, 1)) > brightness(renderFootstep({ surface: 'grass', strength: 0.5 }, 1)) * 0.8)
 })
+
+test('paving and open gangway override grass and shore only where they support the walker', () => {
+  for (const [x, z] of [[-21.5, -22.09], [-24.8, -28.19], [-19.9, -29.82], [-30, -32]]) {
+    assert.deepEqual(footGround({ x, z }, walker), { surface: 'pavement', damp: false })
+    assert.deepEqual(footGround({ x, z }, walker, 0.8), { surface: 'pavement', damp: true })
+  }
+  const point = { x: -32.02, z: -44.82 }
+  const player = { ...walker, y: 0.125 }
+  assert.deepEqual(footGround(point, player, 0, true), { surface: 'boards', damp: false })
+  assert.deepEqual(footGround(point, player, 0.9, true), { surface: 'boards', damp: true })
+  assert.notEqual(footGround(point, player, 0, false).surface, 'boards')
+  const shallows = { x: -30, z: -42 }
+  const below = { ...walker, y: -0.245 }
+  assert.equal(footGround(shallows, below, 0, true).surface, 'shallows')
+  assert.equal(footGround(shallows, below, 0, false).surface, 'shallows')
+  assert.equal(footGround(point, { ...player, swimming: true }, 0, true), null)
+})

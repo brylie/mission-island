@@ -44,8 +44,6 @@ export const residentRehearsal = {
   trust: { 0: 'Stranger', 1: 'Familiar', 3: 'Trusted' },
   remarkMaxSeed: 999,
   avatarId: 4,
-  walkCycleRate: 1.8,
-  walkStride: 0.65,
 } as const
 
 export const landscapeFurnishingControls = {

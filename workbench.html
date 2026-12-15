@@ -163,6 +163,32 @@
           <input id="biome-file" type="file" accept=".json,application/json" hidden />
           <p id="biome-file-status" class="codex-note" role="status"></p>
         </section>
+        <section id="loom" hidden>
+          <details id="loom-panel">
+            <summary>Make a wrap</summary>
+            <div class="stitch-row"><button id="loom-rear">Back</button><button id="loom-front">Front</button><button id="loom-remove">Take off</button></div>
+            <div id="loom-choices"></div>
+            <h2>Choose a part to dye</h2>
+            <div id="loom-bands"></div>
+            <div id="loom-pots"></div>
+            <output id="loom-dye"></output>
+            <h2>Draw your emblem</h2>
+            <div id="loom-tools"></div>
+            <div id="loom-paper" role="group" aria-label="Drawing grid. Click, drag or use arrow keys and Space."></div>
+            <div class="stitch-row"><button id="loom-undo">Undo</button><button id="loom-clear">Clear</button><button id="loom-boat">Boat</button></div>
+            <div class="stitch-row"><button id="loom-save">Save wrap</button><button id="loom-open">Open</button><button id="loom-png">PNG</button></div>
+            <input id="loom-file" type="file" accept=".json" hidden>
+            <p role="status" id="loom-note"></p>
+          </details>
+        </section>
+        <section id="optician" hidden>
+          <h2>Make glasses</h2>
+          <p>Pick frames, fit and finish below. Drag to turn, scroll to zoom.</p>
+          <button type="button" id="save-frames">Save glasses</button>
+          <button type="button" id="import-frames">Open design</button>
+          <input type="file" id="file-frames" accept=".json" hidden>
+          <p role="status" id="lens-note"></p>
+        </section>
         <section id="asset-inspector" hidden>
           <div class="section-heading"><h2 id="settings-heading">Asset settings</h2><button type="button" id="reset" class="reset">Reset</button></div>
           <div id="asset-controls"></div>

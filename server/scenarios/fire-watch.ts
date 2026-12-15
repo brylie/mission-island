@@ -1,3 +1,5 @@
+import { secondsAtIslandHour } from '../../src/residents/schedule.ts'
+import { fireSite } from '../../src/wildfire.ts'
 import { fireWatchEntrance } from '../../src/fire-watch.ts'
 import { daySeconds, weatherAt } from '../../src/weather.ts'
 import { extinguisherStations, offset } from '../../src/world.ts'
@@ -16,7 +18,7 @@ const fireWatchStation = extinguisherStations.find((station) => station.id === '
 export const fireWatchScenario: Scenario = {
   id: 'fire-watch',
   title: 'Fire watch · Smoke reported',
-  island: 'Starter Island',
+  island: 'Juniper Island',
   prepareWorld(state) {
     state.islandTime = morningSeconds
     state.weather = weatherAt(state.islandTime)
@@ -28,5 +30,34 @@ export const fireWatchScenario: Scenario = {
   placePlayer(player) {
     if (player.id === 0) standAt(player, fireWatchEntrance, 0)
     else standAt(player, offset({ ...fireWatchStation, heading: fireWatchStation.heading }, crewSpacingM, stationSetbackM), fireWatchStation.heading + Math.PI)
+  },
+}
+
+const glade = fireSite('pinewoods-glade')
+const sideApproach = 1.68
+const shoulder = 0.34
+const earlyEvening = 17.18
+const second = 2
+
+export const returnScenario: Scenario = {
+  id: 'returning-light',
+  title: 'Pinewoods · The day after',
+  island: 'Juniper Island',
+  prepareWorld(state) {
+    state.islandTime = daySeconds + secondsAtIslandHour(earlyEvening)
+    state.weather = weatherAt(state.islandTime)
+    Object.assign(state, { mission: 'complete', fire: 0 })
+    state.events = {
+      seed: scenarioSeed,
+      nextFireAt: null,
+      fire: null,
+      firesOut: second,
+      earlier: [{ id: 1, site: glade.id, endedAt: fourHoursAfterDawnSeconds, size: 'blaze', burned: glade.hotspots.map((_, i) => i), outcome: 'rained-out' }],
+      lastFire: { id: second, site: 'meadow-slope', endedAt: morningSeconds - daySeconds, size: 'spot', burned: [0], outcome: 'extinguished' },
+    }
+  },
+  placePlayer(player) {
+    const side = player.id ? 1 : -1
+    standAt(player, { x: glade.x + shoulder, z: glade.z + sideApproach * side }, Math.atan2(0, -side))
   },
 }

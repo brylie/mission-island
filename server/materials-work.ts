@@ -1,3 +1,4 @@
+import { calendarRate } from '../src/weather.ts'
 import type { MaterialsAction } from '../src/materials-interactions.ts'
 import { carriedMaterial, emptyMaterialPockets, materialRefillSeconds, repairMaterials, repairQuantity } from '../src/materials-work.ts'
 import type { Snapshot } from '../src/protocol.ts'
@@ -16,7 +17,7 @@ export function createMaterialsWork(state: Snapshot, notifyCrew: (message: CrewN
       const material = repairMaterials[subject]
       const pocket = member.player.materials ??= emptyMaterialPockets()
       pocket[material]++
-      state.materialsWork.readyAt[material] = state.islandTime + materialRefillSeconds
+      state.materialsWork.readyAt[material] = state.islandTime + materialRefillSeconds * calendarRate(state.dayMinutes)
       member.notify?.({ type: 'materials-step', step: 'gathered', material })
     },
     'return-material-sample'({ player }, subject) {

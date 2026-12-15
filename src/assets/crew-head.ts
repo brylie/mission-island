@@ -1,17 +1,27 @@
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { Mesh } from '@babylonjs/core/Meshes/mesh'
+import { portraitPaint } from './portrait-paint'
 import type { MeshFactory } from '../island-meshes'
 import { garment, sweptDetail } from './crew-shapes'
 import { coastalProfile } from './coastal-profiles'
 import { headSection, skull } from './crew-scalp'
 import { createCrewEar } from './crew-ear'
 import { createCrewHair } from './crew-hair'
-import { crewCanvasCap, crewFace, crewHeadFit, type FaceLinePoint } from './geometry/crew-face'
+import { crewCanvasCap, expressions, crewFace, crewHeadFit, type FaceLinePoint } from './geometry/crew-face'
 
 const positionComponents = 3
 const ellipsePower = 2
 const squaredDistance = 2
+
+function reliefAt(x: number, y: number) {
+  let offset = 0
+  for (const [anchor, height, spread, radius, depth] of crewFace.planes) {
+    const u = (Math.abs(x) - anchor) / spread, v = (y - height) / radius
+    offset += depth * Math.exp(-u * u - v * v)
+  }
+  return offset
+}
 
 export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: Mesh[]) {
   // Headwear, face and hair share this fitting space; the existing neck and grip pivots stay in world metres.
@@ -26,7 +36,7 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
     const line: Parameters<typeof sweptDetail>[4] = points.map(([x, y, width, relief]) => {
       const { center, width: radius, depth } = headSection(y)
       const z = center + depth * (1 - Math.abs(x / radius) ** (ellipsePower / softness)) ** (softness / ellipsePower)
-      return [x, y, z, width, relief]
+      return [x, y, z + reliefAt(x, y), width, relief]
     })
     return sweptDetail(meshes, head, name, color, line, features.normal)
   }
@@ -37,6 +47,7 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
   for (let i = 0; i < positions.length; i += positionComponents) {
     const yIndex = i + 1
     const x = Math.abs(positions[i]), y = positions[yIndex], z = positions[yIndex + 1]
+    if (z > 0)positions[yIndex + 1] += reliefAt(x, y)
     const lateral = (x - cheek.center.x) / cheek.spread.x
     const vertical = (y - cheek.center.y) / cheek.spread.y
     const forward = (z - cheek.center.z) / cheek.spread.z
@@ -44,28 +55,36 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
     const shade = baseTone + heightBlend * Math.min(1, y / toneRiseHeight)
     tones.push(shade, shade * (1 - cheek.greenAttenuation * blush), shade * (1 - cheek.blueAttenuation * blush), 1)
   }
+  face.setVerticesData(VertexBuffer.PositionKind, positions)
+  face.createNormals(false)
   face.setVerticesData(VertexBuffer.ColorKind, tones)
   skin.push(face)
 
   const nose = coastalProfile(meshes, head, 'Nose', base, noseShape.sections, noseShape.sides)
   nose.position.set(...noseShape.position)
   skin.push(nose)
-  const eyes: { pivot: TransformNode, fill: TransformNode }[] = [], brows: Mesh[] = []
+  const ears: Mesh[] = []
+  const eyes: { pivot: TransformNode, fill: TransformNode, pupil: TransformNode, iris: Mesh }[] = [], brows: Mesh[] = []
   const { position, heading, gazeOffsetX, white, iris, pupil, glint, upperLid } = eyeShape
   const { brow, mouth } = features
   for (const side of [-1, 1]) {
-    skin.push(createCrewEar(meshes, head, side, base))
+    const ear = createCrewEar(meshes, head, side, base)
+    skin.push(ear)
+    ears.push(ear)
     const eye = new TransformNode('Blink at lash line', meshes.scene)
     eye.parent = head
     eye.position.set(side * position.x, position.y, position.z)
     eye.rotation.y = side * heading
     const fill = new TransformNode('Eye under the upper lid', meshes.scene)
     fill.parent = eye
-    eyes.push({ pivot: eye, fill })
-    meshes.sphere(...white.center, ...white.size, white.color, fill, false, white.segments)
-    meshes.sphere(side * gazeOffsetX, iris.y, iris.z, ...iris.size, iris.color, fill, false, iris.segments)
-    meshes.sphere(side * gazeOffsetX, pupil.y, pupil.z, ...pupil.size, pupil.color, fill, false, pupil.segments)
-    meshes.sphere(...glint.center, ...glint.size, glint.color, fill, false, glint.segments)
+    const gaze = new TransformNode('Moving iris', meshes.scene)
+    gaze.parent = fill
+
+    meshes.sphere(...white.center, ...white.size, white.color, fill, false, white.segments).material = portraitPaint(meshes, white.color)
+    const color = meshes.sphere(side * gazeOffsetX, iris.y, iris.z, ...iris.size, iris.color, gaze, false, iris.segments)
+    eyes.push({ pivot: eye, fill, pupil: gaze, iris: color })
+    meshes.sphere(side * gazeOffsetX, pupil.y, pupil.z, ...pupil.size, pupil.color, gaze, false, pupil.segments)
+    meshes.sphere(...glint.center, ...glint.size, glint.color, gaze, false, glint.segments).material = portraitPaint(meshes, glint.color)
     sweptDetail(meshes, eye, 'Upper lid', upperLid.color, upperLid.path, upperLid.normal)
     // A slight lift over one eye carries through the neutral expression.
     const lift = side === 1 ? brow.rightSideLift : 0
@@ -73,6 +92,9 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
   }
   const smile = facialLine('Soft smile', mouth.color, mouth.softSmile)
   const grin = facialLine('Wide smile', mouth.color, mouth.wideSmile)
+  const shape = expressions.lip
+  const lip = meshes.sphere(...shape.center, ...shape.size, shape.color, head, false, shape.segments)
+  lip.setEnabled(false)
   const hair = createCrewHair(meshes, head)
 
   const { crown, brim: brimShape, strap: strapShape, keeper: keeperShape } = crewCanvasCap
@@ -99,5 +121,5 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
   // At face scale the island shadow map aliases lashes and the smile onto the cheeks.
   // Keep direct shape lighting and cast the head's silhouette onto the scene.
   for (const part of head.getChildMeshes()) part.receiveShadows = false
-  return { pivot: head, nose, eyes, brows, smile, grin, hair, cap, brim }
+  return { pivot: head, lip, nose, ears, eyes, brows, smile, grin, hair, cap, brim }
 }

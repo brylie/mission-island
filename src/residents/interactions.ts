@@ -5,8 +5,8 @@ import type { ResidentDefinition } from './definition.ts'
 import { activeFavor, isCustom, openOffer, pendingReport } from './favors.ts'
 import { atResident, residentAt } from './schedule.ts'
 
-const residentAimHeightM = 1.1
-const residentAimRadiusM = 0.55
+const residentAimHeightM = 1.31
+const residentAimRadiusM = 0.69
 
 export const residentActions = {
   'talk': 'explicit',
@@ -26,11 +26,20 @@ function residentTarget(resident: ResidentDefinition, state: Snapshot) {
 
 function handOver(resident: ResidentDefinition, state: Snapshot, player: Player, subject: number): InteractionOption<ResidentAction> | undefined {
   const favor = activeFavor(resident, state)
+  if (favor && 'notes' in favor.kind && favor.kind.notes.every((id) => state.journal.entries[id]?.first)) {
+    return { action: 'hand-over', subject, favor: favor.id, key: 'E', label: `Show field notes to ${resident.identity.name}`, ...residentTarget(resident, state) }
+  }
   if (!favor || !('goods' in favor.kind)) return undefined
   const { goods, quantity } = favor.kind
   if (player.goods[goods] < quantity) return undefined
   const noun = goods === 'carrots' && quantity === 1 ? 'carrot' : goods
   return { action: 'hand-over', subject, favor: favor.id, key: 'E', label: `Give ${quantity} ${noun} to ${resident.identity.name}`, ...residentTarget(resident, state) }
+}
+
+function acceptance(id: string, name: string) {
+  if (id === 'mara-supper') return 'Offer to bring carrots'
+  if (id === 'kit-sail') return 'Offer to deliver the crate'
+  return `Agree to help ${name}`
 }
 
 // A resident never takes E away from a service: the reticle on a resident picks them, and a bare press
@@ -47,7 +56,7 @@ export function residentInteractions(registry: readonly ResidentDefinition[], st
     const give = handOver(resident, state, player, subject)
     if (give) options.talk.push(give)
     options.talk.push(talk)
-    if (offer && !isCustom(offer)) options.accept.push({ action: 'accept-favor', subject, favor: offer.id, key: 'E', label: `Agree to help ${name}`, name })
+    if (offer && !isCustom(offer)) options.accept.push({ action: 'accept-favor', subject, favor: offer.id, key: 'E', label: acceptance(offer.id, name), name })
     // Reporting back is a choice in the conversation too: both answers are always offered side by side.
     const waiting = pendingReport(resident, state)
     if (waiting) {

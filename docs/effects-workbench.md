@@ -1,8 +1,12 @@
 # Effects Workbench
 
+**Reference · Game and Workbench · Last tended 2026-12-15**
+
 Open **Effects** in the Asset Workbench. The shelf has 52 presets. Each has a strength control, a footprint control, and a replay seed. Where available, the wind control changes how far an effect drifts. The reference crew, truck, skiff, eave, and fire bed show the effects at island scale.
 
 Press **Play** or drag the timeline. The standard emission window runs from 0.25 s to 2.90 s. Continuous effects build through that window, while contact effects burst when a boot, tool or other source moves. Takeoff feathers uses a single launch. All 52 previews clear before the 6.25 s loop restarts. **Copy setup link** retains the seed, controls, time, camera, and field site. The links below assume the default local development port. Use the running Workbench host and port when sharing between computers.
+
+**Rain streaks** is an isolated particle study. Both islands use a [world-space shower](craft/rendering-and-detail.md) for the weather. Try the **rain-race** landscape capture to compare the rain over the pond. Running the particle emitter beside the player as well would bring rain through the roof.
 
 ## Existing effects inventory
 
@@ -94,12 +98,12 @@ These setups stage the moment just before or after an action. Play them from the
 
 ## Effects in the island worlds
 
-41 of the 52 presets have a live placement or a gameplay trigger. The Starter Island multiplayer host sends confirmed farm actions. Fishing, cargo and fire effects follow changes in shared gameplay state. Small effects use bounded pools and fade with camera distance. The island overview skips the local details.
+The table lists the presets with live placements or gameplay triggers. The Juniper Island multiplayer host sends confirmed farm actions. Fishing, cargo and fire effects follow changes in shared gameplay state. Small effects use bounded pools and fade with camera distance. The island overview skips the local details.
 
 | Group | In the world |
 | --- | --- |
 | Water | Fernfall and Tarnstep waterfall spray, Driftwood shore splash, paddle droplets and skiff wake, wading crescents, swimmer bubbles, bobber bite dip and fish thrash, Tarnstep eddy foam, tire spray on wet surfaces, and wet boarding-plank footprints. |
-| Weather and air | Rain around the crew, roof drips and canvas runoff at Seabrook Market, puddle rings, dawn ground mist, window spatter on the Brinewick apartments, Pinewoods sunbeam dust, Driftwood sand skitter, moths around lit lamps, the Alder Timber Works roof vent, and a snuff curl from the Harbor Depot lantern at dawn. |
+| Weather and air | Roof drips and canvas runoff at Seabrook Market, puddle rings, dawn ground mist, window spatter on the Brinewick apartments, Pinewoods sunbeam dust, Driftwood sand skitter, moths around lit lamps, the Alder Timber Works roof vent, and a snuff curl from the Harbor Depot lantern at dawn. |
 | Vegetation and loose ground | Windblown leaves, pollen in flower patches, track dust, seed parachutes, droplets when brushing wet ferns, soil from the hoe and carrot harvest, feathers when gulls push off at the harbors or birds leave the Saltwind meadow, hive entrance traffic at Long Acre, clover petals underfoot, and loose slate by the mine path. |
 | Jobs | Forest Lookout embers, smoke, extinguisher plume and wet-ash steam, watering-can showers on confirmed watering, sawdust at Alder Timber Works, crate landing grit, and gravel chips under braking tires. |
 

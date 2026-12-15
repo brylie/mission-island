@@ -3,8 +3,9 @@ export const surfRecipe = {
   sampleRate: 12_000,
   durationSeconds: 3.2,
   strengthDurationSeconds: 1.4,
-  crestPhase: 0.34,
-  crestVariation: 0.06,
+  crestPhase: 0.282,
+  crestVariation: 0.177,
+  colour: { low: 0.71, width: 0.59, roll: 0.77, depth: 0.47 },
   body: { cutoffHz: 300, strengthCutoffHz: 120, secondCutoffHz: 520, crestCurve: 2, decayFraction: 0.32, gain: 1.3 },
   wash: {
     startBeforeCrest: 0.9,

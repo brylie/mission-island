@@ -1,16 +1,17 @@
 import { fullCheckpointCrewSeats, type TrialRun } from '../../src/live-checkpoints.ts'
-import { fieldOutingScenario } from './field-outing.ts'
+import { fieldOutingScenario, juniperScenario, kelpMorning, schoolyard, shipyard, marketSong, encore, loftScenario, lanternScenarios } from './field-outing.ts'
 import { ferryScenarios } from './ferry.ts'
-import { fireWatchScenario } from './fire-watch.ts'
+import { fireWatchScenario, returnScenario } from './fire-watch.ts'
 import { harborScenarios } from './harbor.ts'
 import { learnerScenarios } from './learner-vehicles.ts'
+import { fittingRoom } from './fitting-room.ts'
 import { materialsScenario } from './materials.ts'
 import { residentScenarios } from './residents.ts'
 import { ridgeScenarios } from './ridge.ts'
 import { wrenScenarios } from './wren.ts'
 
 // The first entry is the default for an unconfigured playtest host.
-const scenarios = [...wrenScenarios, ...harborScenarios, ...ridgeScenarios, ...residentScenarios, materialsScenario, ...ferryScenarios, fieldOutingScenario, fireWatchScenario, ...learnerScenarios]
+const scenarios = [...wrenScenarios, ...harborScenarios, ...ridgeScenarios, ...residentScenarios, materialsScenario, fittingRoom, ...ferryScenarios, fieldOutingScenario, juniperScenario, kelpMorning, schoolyard, shipyard, marketSong, encore, loftScenario, ...lanternScenarios, fireWatchScenario, returnScenario, ...learnerScenarios]
 const byId = new Map(scenarios.map((scenario) => [scenario.id, scenario]))
 if (byId.size !== scenarios.length) throw new Error('Live scenario IDs must be unique')
 

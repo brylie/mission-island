@@ -1,5 +1,7 @@
 # Highwood species references
 
+**Type: reference · Status: in use · Last tended 2026-12-15**
+
 The photos are stored with the models in `src/assets/geometry/tree-references.ts`, which is the source of truth. In the study, **Show reference photo** opens the photo for the chosen species and exposure. Each **Compare** link opens **Ecology → Plants → Highwood species** at the default development port. It shows four mature seeds of the species, with a Wikimedia Commons photograph in the reference pane. The link's photo description says what to compare. On another host or port, change the address before `workbench.html`. To review age or exposure, change them in the inspector and the photo stays in place. Check credit and licence on the file page before reusing a photo outside the Workbench.
 
 | Species | Workbench | Photograph, licence, author |
@@ -33,11 +35,11 @@ The [Workbench guide](workbench.md#compare-highwood-tree-species) describes the 
 
 ## How the generator is built
 
-- **Shape.** Each crown is 3 to 9 faceted, lobed clumps on weighted branch arcs. Value is baked into vertex colour: lighter on top, darker underneath and inside. The far tier merges limb groups into masses that keep the crown's extent, and the study switches tiers at 100 m.
-- **Tints.** Vertex colour multiplies the shared `bark`, `needles` or `broadleaf` recipe texture. Each tint is the wanted colour divided by that texture's baked mean, so the texture keeps its detail.
+- **Shape.** A tree crown has 3 to 9 groups on curved branches. Each supports many fine shoots. Distant trees use fewer, broader sprays per limb group. The study defaults to a 100 m switch.
+- **Tints.** Living trees share a two-panel bark sheet. Deadwood and shrub stems use the bark recipe. Foliage takes its shape from an atlas of drawn leaves and its colour from the plant. See the [printing plates](craft/procedural-flora.md#from-branch-to-spray).
 - **Seeds.** Species salts come from a hash of the species id, so adding or reordering species never rerolls a placed tree. Seeds are whole numbers, and a pinned test catches accidental changes.
 - **Collision.** `treeCollision(options)` sizes a template from the same draws the mesh uses, without growing it or loading texture code. Trees, snags and logs are solid; shrubs and bracken are soft cover.
-- **Sway.** Vertex alpha holds a sway weight from 0 at the ground to 1 at the top, and each mesh is tagged as trunk or crown. Nothing drives motion yet; a sway shader should get its own tree material rather than change the shared ones.
+- **Sway.** Vertex alpha weights a gust and a finer movement in the foliage. Wood holds still. Inspect the same branch at different wind strengths in the Workbench.
 - **Placement.** Habitat rules for each species are in [Highwood habitats](field-guide/highwood-habitats.md); the stand tables and how the forest is drawn are in [the backcountry forest notes](backcountry.md#forest). Exposed forms lean toward +x, so each placed plant turns to point downwind.
 
 **Triangle budgets** per template:

@@ -28,11 +28,7 @@ export const driftwoodSandpipers = {
 
 export const starterOffshoreSchools = {
   bearingsRad: [-2.17, 1.19],
-  coastRelativeRadius: 1.042,
-  offshoreSwing: 0.007,
-  bearingSwingRad: 0.115,
-  patrolRadPerSecond: 0.18,
-  minimumDepthM: 0.36,
+  coastRelativeRadius: 1.06,
 } as const
 
 export const starterBatFlock = {
@@ -43,4 +39,190 @@ export const starterBatFlock = {
   range: 9,
   count: 3,
   color: '#6f677e',
+} as const
+
+export const tidalShelfView = { x: -434.3, z: 216 }
+export const kelpCove = { x: 35, z: -43 }
+export const alderMarsh = {
+  shelf: { x: -434, z: 211 },
+  outlet: { x: -428, z: 230 },
+  reed: { x: -425.6, z: 227.3 },
+  refuges: [{ x: -424, z: 227.5 }, { x: -429.7, z: 228.9 }, { x: -422.4, z: 227.4 }],
+  quietBanks: [{ x: -441.45, z: 262.25 }, { x: -422, z: 258.1 }],
+  seed: 782,
+}
+
+// Guarantors of a good listening place. Local trees decide the actual
+// arrival points, including after a road edit. Other woods seed themselves.
+export const listeningPlaces = [
+  { id: 'westfell', x: -789, z: 416, seed: 45, deer: true },
+  { id: 'alder', x: -448, z: 246, seed: 79, deer: false },
+] as const
+
+export const listeningViews = [
+  { id: 'trunk-view', label: 'Westfell · south shoulder', point: { x: -781.5, z: 414.07 }, heading: -2.63 },
+  { id: 'limb-view', label: 'Westfell · north shoulder', point: { x: -778.91, z: 423.18 }, heading: -0.89 },
+] as const
+
+// Distances in metres, time in simulation seconds. Only the admission roll
+// looks at the survey lattice. A traveller keeps a position in world metres.
+export const woodland = {
+  ground: {
+    side: 64,
+    cell: 4,
+    wake: 105,
+    canopyRange: 25,
+    maxTrees: 6,
+    minSpacing: 4,
+    maxSlope: 0.46,
+    rockLimit: 0.6,
+    seed: 18374,
+    density: 0.76,
+    margin: 135,
+    step: 143,
+    scatter: 65,
+    west: -1090,
+    east: -65,
+    south: 157,
+    north: 751,
+    entryRange: 1.4,
+    shelterFloor: 0.93,
+    fallenReach: 4,
+  },
+  bark: { contact: 0.94, base: 1.4, climb: 1.33, tip: 0.48, branchWidth: 0.016, perchMin: 1.36, openBelow: 4.7 },
+  roe: {
+    radius: 0.39,
+    shore: 0.5,
+    maxGrade: 0.69,
+    walk: 1.05,
+    bound: 4.9,
+    stride: 0.26,
+    feel: 14,
+    bolt: 5.6,
+    hearing: 1.9,
+    engine: 13,
+    habituate: 5,
+    noiseLimit: 6,
+    turn: 1.68,
+    look: 3.2,
+    graze: 9,
+    rest: 13,
+    return: 24,
+    caution: 2.4,
+    minEscape: 2,
+    angles: [0, 0.45, -0.45, 0.86, -0.86, 1.44, -1.44, 2.14, -2.14],
+    hoofGap: 0.74,
+    trackLimit: 24,
+    trackSeconds: 65,
+    quiet: 0.54,
+    heavy: 0.67,
+  },
+  birds: {
+    alert: 6,
+    change: 19,
+    flutter: 6.7,
+    glide: 8.5,
+    swoop: 2.8,
+    jump: 0.155,
+    hop: 1.48,
+    ascent: 0.29,
+    watch: 3.1,
+    drum: 1.07,
+    song: 1.55,
+    pause: 4.3,
+    rain: 0.62,
+    approach: 1.3,
+    chase: 0.23,
+    owlHeight: 4.2,
+    owlLift: 0.5,
+    owlPace: 8.6,
+    disturb: 6.3,
+    shift: 0.38,
+    beat: 33,
+    bank: 0.23,
+    peck: 24,
+    stroke: 0.021,
+    wingAngle: 1.26,
+    trill: 27,
+    gape: 0.34,
+    aim: 0.53,
+    wing: 0.81,
+  },
+  view: { near: 19, bird: 46, deer: 72, glide: 50, smooth: 15, fizzle: 0.01 },
+} as const
+
+export const woodlandNotes = {
+  'sight:doe': { species: 'roe-deer', height: 0.53, radius: 0.87 },
+  'sight:pecker': { species: 'woodpecker', height: 0.06, radius: 0.28 },
+  'sight:jay': { species: 'jay', height: 0.09, radius: 0.31 },
+  'sight:crest': { species: 'crested-tit', height: 0.036, radius: 0.22 },
+  'sight:owl': { species: 'tawny-owl', height: 0.16, radius: 0.56 },
+} as const
+
+// Additional placed sites from the Travelling shoals study, in metres.
+// The two older sites retain their coast-relative anchors.
+export const placedShoals: readonly { x: number, z: number, roam: boolean }[] = []
+
+// The survey tests both sides of the actual mouth, favouring a shelf
+// with room for a school to turn and nearby shallower water for cover.
+export const shoalSurvey = {
+  seed: 96520,
+  density: 0.65,
+  step: 0.01,
+  rollLimit: 99999,
+  directions: 12,
+  distances: [4, 8, 12, 16, 20],
+  probes: 8,
+  probeRadius: 2.8,
+  edge: 0.52,
+  minimum: 0.85,
+  feeding: 1.25,
+  maximum: 3.8,
+  minimumClear: 0.75,
+  spacing: 118,
+  capacity: 4,
+  placedLimit: 4,
+  shelterBonus: 0.32,
+  slopeWeight: 0.41,
+  depthWeight: 0.34,
+  returnGap: 16,
+  travel: 0.39,
+  bankProbe: 0.66,
+  ramp: 7,
+  limits: { min: -1320, max: 1000, step: 0.1 },
+} as const
+
+// Local pocket reefs in metres. The seed belongs to the island, not a save or a client.
+export const seaGarden = {
+  east: 73856093,
+  north: 19349663,
+  salt: 83492791,
+  span: 18,
+  radius: 2,
+  samples: 19,
+  wrack: 0.43,
+  floor: 4.55,
+  light: 3.76,
+  edge: 0.91,
+  sand: 0.23,
+  aisle: 15,
+  probe: 0.53,
+  slope: 0.81,
+  swim: 1.12,
+  leave: 19,
+  merit: 0.49,
+  wake: 36,
+  perGuest: 2,
+  retention: 9,
+  cache: 192,
+  slots: 4,
+  altitude: 14,
+  fronds: 6,
+  blades: 3,
+  segments: 10,
+  spread: 2.45,
+  low: 0.37,
+  canopy: 1.85,
+  tint: 0.6,
+  shoal: 0.48,
 } as const

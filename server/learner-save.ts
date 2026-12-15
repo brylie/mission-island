@@ -3,7 +3,7 @@ import { itemStarts } from '../src/world.ts'
 import { makeItems } from './items.ts'
 import { saveVersions } from './save-version.ts'
 
-// Saving and loading the Starter Island learner fleet and its rescue gear,
+// Saving and loading the Juniper Island learner fleet and its rescue gear,
 // kept apart from the shared save rules so new features add their own module.
 
 function isRecord(value: unknown): value is Record<string, unknown> {

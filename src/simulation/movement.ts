@@ -1,6 +1,9 @@
+import { waterAt, poolDeck } from '../lantern-water.ts'
 import type { Input, Player } from '../protocol.ts'
 import { overlapsProp, propTop } from '../scenery.ts'
-import { groundHeight, maxWadeDepth, walkingHeight, waterLevel, withinSkiffBoundary } from '../terrain.ts'
+import { groundHeight, maxWadeDepth, walkingHeight, withinSkiffBoundary } from '../terrain.ts'
+import { diveDepth, divingSpeed } from '../diving.ts'
+import { foldCeiling } from '../sky-fold.ts'
 import { truckPoint, truckSurface } from '../truck-pose.ts'
 import type { TruckPose } from '../truck-pose.ts'
 import { buildings, chestSize, crewCarrySpeed, crewHomes, crewSprintMultiplier, crewWalkSpeed, jumpGravity, localPoint, offset, onDock, truckBed, truckHood, truckRoof, truckSideRails, truckTailLip } from '../world.ts'
@@ -26,7 +29,7 @@ const tailgateSideClearanceM = 0.12
 const tailgateEndClearanceM = 0.10
 const maxWadeSlowdown = 0.48
 const swimSpeedMps = 3.8
-const swimmerFeetDepthM = 0.52
+export const swimmerFeetDepthM = 0.52
 const baseStepUpM = 0.27
 const strideStepUpRatio = 1.2
 const swimEntryClearanceM = 0.25
@@ -44,7 +47,7 @@ export function canOccupyGround(point: Point, radius: number, minimumY: number) 
 }
 
 export function canWalkAt(point: Point, radius: number, minimumY: number) {
-  return canOccupyGround(point, radius, onDock(point) ? -Infinity : minimumY)
+  return canOccupyGround(point, radius, onDock(point) || poolDeck(point) !== undefined ? -Infinity : minimumY)
 }
 
 // A saved jump can land inside a moved building. Props also need recovery at ground level.
@@ -55,7 +58,7 @@ export function recoverSceneryOverlap(player: Player, extra: ExtraSurface = () =
   for (let radius = recoveryRingSpacingM; radius <= recoveryRadiusM; radius += recoveryRingSpacingM) {
     for (let direction = 0; direction < recoveryDirections; direction++) {
       const point = offset({ ...player, heading: Math.PI + direction * Math.PI / recoveryDirectionsPerHalfTurn }, 0, radius)
-      if (!canWalkAt(point, crewWallRadiusM, waterLevel - maxWadeDepth) || extra(point, crewWallRadiusM) > -Infinity) continue
+      if (!canWalkAt(point, crewWallRadiusM, waterAt(point) - maxWadeDepth) || extra(point, crewWallRadiusM) > -Infinity) continue
       Object.assign(player, point, { y: walkingHeight(point), grounded: true })
       return
     }
@@ -69,9 +72,9 @@ export function isInsideTruck(truck: Pose, point: Point, padding = 0) {
 
 const platforms = { roof: truckRoof, hood: truckHood, bed: truckBed } as const
 type Platform = keyof typeof platforms
-type Motor = { player: Pick<Player, 'x' | 'z' | 'y' | 'heading' | 'grounded' | 'onBed' | 'swimming' | 'truckSurface'>, verticalSpeed: number }
+type Motor = { player: Pick<Player, 'x' | 'z' | 'y' | 'heading' | 'grounded' | 'onBed' | 'swimming' | 'truckSurface' | 'under'>, verticalSpeed: number }
 type ExtraSurface = (point: Point, padding: number) => number
-export interface WalkLimit { pace?: number, allows(point: Pose): boolean }
+export interface WalkLimit { pace?: number, constrain?(target: Point): Point, allows(point: Pose): boolean }
 
 function truckPlatform(truck: TruckPose, point: Point, clearance: number) {
   for (const surface of Object.keys(platforms) as Platform[]) {
@@ -113,13 +116,14 @@ function moveHorizontally(
   if (!input.x && !input.z) return
   const { x, z, heading } = player
   player.heading = Math.atan2(input.x, input.z)
-  const depth = player.truckSurface ? 0 : Math.max(0, waterLevel - Math.max(walkingHeight(player), extra(player, 0)))
+  const depth = player.truckSurface ? 0 : Math.max(0, waterAt(player) - Math.max(walkingHeight(player), extra(player, 0)))
   const wading = 1 - maxWadeSlowdown * Math.min(1, depth / maxWadeDepth)
-  const pace = player.swimming ? swimSpeedMps : (limit?.pace ?? (carrying ? crewCarrySpeed : crewWalkSpeed)) * (input.sprint ? crewSprintMultiplier : 1) * wading
-  const walk = offset(player, 0, pace * dt)
+  const pace = player.swimming ? divingSpeed(input.mask, swimSpeedMps) : (limit?.pace ?? (carrying ? crewCarrySpeed : crewWalkSpeed)) * (input.sprint ? crewSprintMultiplier : 1) * wading
+  const goal = offset(player, 0, pace * dt)
+  const walk = limit?.constrain?.(goal) ?? goal
   const canWalk = (point: Point) => {
     if (!withinSkiffBoundary(point) || !clearFixedWalls(point, crewWallRadiusM)) return false
-    const originHeight = player.swimming ? waterLevel - swimmerFeetDepthM : Math.max(player.y, walkingHeight(player))
+    const originHeight = player.swimming ? waterAt(player) - swimmerFeetDepthM : Math.max(player.y, walkingHeight(player))
     const rise = walkingHeight(point) - originHeight
     const maxRise = baseStepUpM + Math.hypot(point.x - player.x, point.z - player.z) * strideStepUpRatio
     if (player.grounded && !player.truckSurface && rise > maxRise) return false
@@ -181,7 +185,11 @@ export function stepPlayerOnTerrain(
   const object = Math.max(propTop(player, 0), extra(player, 0))
   const deck = platform?.height ?? -Infinity
   const floor = Math.max(ground, object <= clearance + propTopLeewayM ? object : -Infinity, deck)
+  const waterLevel = waterAt(player)
   player.swimming = !platform && floor < waterLevel - maxWadeDepth && (player.grounded || clearance <= waterLevel + swimEntryClearanceM)
+  // The host keeps surface contact for wading and boarding. The
+  // additional depth locates the swimmer and lens below that datum.
+  swim(player, input, dt)
   if (player.swimming) {
     player.y = waterLevel - swimmerFeetDepthM
     player.grounded = true
@@ -197,4 +205,16 @@ export function stepPlayerOnTerrain(
   player.grounded = landed
   player.y = landed ? floor : nextFeet
   motion.verticalSpeed = landed ? 0 : motion.verticalSpeed - jumpGravity * dt
+  if (!landed && !platform) {
+    const limitY = ground + foldCeiling(player)
+    if (player.y > limitY) {
+      player.y = Math.max(floor, limitY)
+      motion.verticalSpeed = Math.min(0, motion.verticalSpeed)
+    }
+  }
+}
+
+function swim(player: Motor['player'], input: Input, dt: number) {
+  player.under = diveDepth(player, input.mask, dt)
+  if (player.under !== undefined && input.aim !== undefined) player.heading = input.aim
 }

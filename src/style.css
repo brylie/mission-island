@@ -1,5 +1,5 @@
 :root {
-  font-family: "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  font-family: system-ui, "Avenir Next", "Trebuchet MS", sans-serif;
   color: #f8edd3;
   background: #1a393b;
   font-synthesis: none;
@@ -100,7 +100,7 @@ button:focus-visible { outline: 2px solid #ffc560; outline-offset: 4px; }
 .graphics-status:empty { display: none; }
 .charge-meter {
   position: absolute;
-  top: calc(50% + 23px);
+  bottom: clamp(62px, 11%, 110px);
   left: 50%;
   width: 148px;
   transform: translateX(-50%);
@@ -115,6 +115,18 @@ button:focus-visible { outline: 2px solid #ffc560; outline-offset: 4px; }
   pointer-events: none;
 }
 .charge-meter progress { display: block; width: 100%; height: 9px; margin-top: 4px; accent-color: var(--amber); }
+.charge-meter[data-kind="throw"][data-guide]::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  height: 13px;
+  width: 3px;
+  transform: translateX(-50%);
+  background: #fff9d8;
+  box-shadow: 0 0 0 1px #132f30;
+  border-radius: 2px;
+}
 .charge-meter[data-kind="cast"] progress { accent-color: var(--teal); }
 
 #markers { overflow: hidden; pointer-events: none; }
@@ -160,11 +172,21 @@ button:focus-visible { outline: 2px solid #ffc560; outline-offset: 4px; }
   z-index: -1;
 }
 
+/* A shore answer lasts only a phrase. Pointer and keyboard focus can
+   always bring back either panel, and the action caption stays visible. */
+body[data-camping]:not(:has(dialog[open])) .mission:not(:hover, :focus-within),
+body[data-ferry-welcome] .crew-tag,
+body[data-ferry-welcome]:not(:has(dialog[open])) :is(.mission, .crew):not(:hover, :focus-within) { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .mission, .crew { transition: opacity 460ms ease; }
+  .mission:focus-within, .crew:focus-within, .mission:hover, .crew:hover { transition-duration: 70ms; }
+}
+
 .mission, .crew { position: absolute; top: clamp(12px, 2vw, 29px); }
 .mission {
   left: clamp(12px, 2.7vw, 38px);
   width: min(281px, calc(100% - 24px));
-  padding: 16px 19px 17px;
+  padding: 11px 14px;
   color: var(--ink);
   background: var(--cream);
   border: 1px solid #fff9e8;
@@ -175,18 +197,20 @@ button:focus-visible { outline: 2px solid #ffc560; outline-offset: 4px; }
 .eyebrow, .crew-heading { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 850; letter-spacing: 0.13em; }
 .eyebrow { color: #6d664f; }
 .mission-mark { width: 9px; height: 9px; border: 2px solid #a0692c; border-radius: 2px; transform: rotate(45deg); }
-.mission h1 { margin: 8px 0 7px; font-weight: 850; font-size: 25px; letter-spacing: -0.055em; line-height: 1; }
-.mission p { margin: 0; line-height: 1.38; font-size: 12px; font-weight: 620; color: var(--muted); }
+.mission h1 { margin: 8px 0 7px; font-weight: 720; font-size: 20px; letter-spacing: -0.025em; line-height: 1.12; }
+.mission p { margin: 0; line-height: 1.38; font-size: 13px; font-weight: 495; color: var(--muted); }
 .progress { display: grid; grid-template-columns: 1fr auto; gap: 9px; align-items: center; margin: 14px 0 12px; }
 .progress-track { display: flex; height: 6px; gap: 4px; }
 .progress-track i { flex: 1; background: #e6dcc0; border-radius: 3px; }
 .progress-track i.active { background: #39836a; }
 .progress span { font-size: 10px; font-weight: 800; color: #49695b; }
-.mission p.mission-step { border-top: 1px solid #dbcfaf; padding-top: 9px; font-size: 11px; font-weight: 780; color: #365d50; }
+.mission p.mission-step { border-top: 1px solid #dbcfaf; padding-top: 7px; font-size: 13px; font-weight: 560; color: #365d50; }
 .mission button { margin-top: 13px; padding: 7px 10px; background: #31584c; color: #fff5db; font-size: 12px; font-weight: 750; border: 0; border-radius: 4px; }
 .mission button span { margin-left: 5px; }
 .mission-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
-.mission-actions button { margin-top: 0; }
+.mission-actions button { margin-top: 0; padding: 6px 8px; font-weight: 600; }
+#mission-toggle { position: absolute; top: 5px; right: 7px; margin: 0; color: #305448; font-weight: 600; text-decoration: underline; background: transparent; padding: 5px 7px; }
+.mission .eyebrow { min-height: 17px; padding-right: 54px; }
 .mission-actions button:disabled { opacity: .55; }
 .farm-hud { margin-top: 8px; border-top: 1px solid #dbcfaf; padding-top: 6px; }
 .ridge-hud { margin-top: 11px; border-top: 1px solid #dbcfaf; padding-top: 8px; }
@@ -292,6 +316,9 @@ kbd {
   font-weight: 850;
   overflow-wrap: anywhere;
 }
+.prompt:has(#prompt-news:not([hidden])) { flex-wrap: wrap; justify-content: center; gap: 5px 9px; }
+.announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#prompt-news { flex-basis: 100%; color: #35514f; text-align: center; font-weight: 650; }
 .prompt kbd { min-width: 23px; padding: 4px 6px; white-space: nowrap; }
 .notice {
   top: 48%;
@@ -415,6 +442,16 @@ kbd {
 .crew-guide-dialog .resident-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .crew-guide-dialog .resident-choices button { margin: 0; }
 .crew-guide-dialog #resident-favor { color: var(--ink); font-weight: 600; }
+#crew-guide-dialog:has(#resident-conversation:not([hidden]))::backdrop { background: linear-gradient(90deg, transparent 30%, #10292961 95%); }
+body:has(#crew-guide-dialog[open] #resident-conversation:not([hidden])) :is(#prompt, .mission) { visibility: hidden; }
+#letter-buttons:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 15px 0; }
+#letter-buttons button { margin: 0; }
+#letter-switch { background: #e8d9b4; color: #28473d; }
+#resident-clues { margin-top: 12px; }
+#resident-clues summary { cursor: pointer; font-size: 13px; font-weight: 650; color: #295445; }
+#resident-line { font-size: 15px; color: var(--ink); }
+#resident-remark { font-style: italic; }
+.crew-guide-dialog #guide-favors:empty + section { border: 0; margin-top: 0; padding-top: 0; }
 #resident-field-notes:not(:empty) { margin-top: 12px; padding-top: 11px; border-top: 1px solid #dbcfaf; }
 
 .job-board-dialog { width: min(560px, calc(100% - 28px)); max-height: calc(100% - 30px); }
@@ -441,6 +478,8 @@ kbd {
   border-left: 5px double #d99b8c;
   font-family: "Bradley Hand", "Segoe Print", "Marker Felt", "Comic Sans MS", cursive;
 }
+.journal-dialog form { float: right; position: sticky; top: 0; }
+.journal-dialog form button { margin: 0; }
 .journal-dialog h2 { margin-bottom: 4px; }
 .journal-dialog p { margin: 0; font-size: 14px; line-height: 1.45; }
 .journal-dialog #journal-help { margin-top: 12px; color: #55524b; }
@@ -451,12 +490,13 @@ kbd {
 #journal-clues { margin: 10px 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.45; }
 #journal-clues li + li { margin-top: 6px; }
 #journal-list { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
-.journal-row { display: flex; gap: 10px; align-items: flex-start; padding: 7px 2px; border-bottom: 1px solid var(--rule); }
-.journal-behavior { padding-left: 28px; }
-.journal-box { flex: none; width: 17px; height: 17px; margin-top: 2px; border: 1.5px solid #6d685d; border-radius: 2px 4px 3px 4px; transform: rotate(-2deg); font-size: 19px; line-height: 12px; text-align: center; }
-.journal-row strong { display: block; font-size: 15px; font-weight: 400; color: #55524b; }
+.journal-row { display: flex; gap: 10px; align-items: flex-start; padding: 4px 2px; border-bottom: 1px solid var(--rule); }
+.journal-box { flex: none; width: 17px; height: 17px; border: 1.5px solid #6d685d; border-radius: 2px 4px 3px 4px; transform: rotate(-2deg); font-size: 19px; line-height: 12px; text-align: center; }
+.journal-row strong { font-size: 15px; font-weight: 400; color: #55524b; }
+.journal-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .journal-row[data-recorded] strong { font-weight: 700; color: var(--pencil); }
-.journal-row small { display: block; font-size: 13px; color: #55524b; }
+.journal-row small { font-size: 14px; color: #55524b; }
+.journal-row .journal-description { display: block; font-size: 13px; }
 
 @media (max-width: 830px), (max-height: 570px) {
   .masthead { height: 55px; }
@@ -605,7 +645,9 @@ kbd {
 .binoculars-readout {
   position: absolute;
   left: 50%;
-  top: calc(50% + 34px);
+  bottom: 13%;
+  max-width: 85%;
+  text-align: center;
   transform: translateX(-50%);
   padding: 3px 9px;
   border-radius: 4px;
@@ -613,7 +655,7 @@ kbd {
   color: #ffd98a;
   font: 800 15px/1.2 ui-monospace, "SF Mono", Menlo, monospace;
   letter-spacing: 0.03em;
-  white-space: nowrap;
+  white-space: normal;
 }
 .binoculars[data-ranged="false"] .binoculars-readout { color: #d3dccf; }
 .binoculars-status:empty { padding: 0; background: none; }
@@ -659,6 +701,8 @@ body[data-binoculars] .prompt { display: none; }
 #shader-site { max-width: 240px; }
 
 /* The ferry tally board lists one stage or contribution per line. */
+#resident-advice { white-space: pre-line; }
+
 #fisher-advice {
   white-space: pre-line;
 }
@@ -684,4 +728,105 @@ body.dev-capture header,
 body.dev-capture #playfield > :not(#island),
 body.dev-capture .debug-overlay-panel {
   display: none;
+}
+
+.snorkel .binoculars-field {
+  background: radial-gradient(ellipse at center, #148a941c 20%, #07657244 65%, #103737ee 83%);
+  mask: none;
+  border-radius: 12%;
+}
+.snorkel .binoculars-field { box-shadow: 0 0 0 25vw #103737; }
+.snorkel .binoculars-help, .snorkel .binoculars-reticle { display: none; }
+
+#workshop-dialog { width: min(568px, calc(100% - 28px)); max-height: calc(100% - 28px); }
+@media (min-width: 930px) {
+  #crew-guide-dialog:has(#resident-conversation:not([hidden])) {
+    width: min(37vw, 430px);
+    margin-right: 3vw;
+    margin-bottom: 5vh;
+  }
+}
+.snorkel .binoculars-readout { top: auto; bottom: 8%; width: max-content; max-width: 85%; white-space: normal; text-wrap: balance; text-align: center; }
+.green-stock {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+.green-stock button {
+  text-align: left;
+  margin: 0;
+  width: 100%;
+  position: relative;
+  font-size: 13px;
+  font-weight: 580;
+  border-left: 1.2rem solid var(--sample);
+  white-space: normal;
+  height: auto;
+  padding: 0.65rem;
+}
+.green-stock button:disabled { opacity: 0.7; }
+.green-stock button.installed { opacity: 1; background: #e8dfc7; color: var(--ink); }
+.green-stock button.checked-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0 100% 0 -1.2rem;
+  background: conic-gradient(from 90deg, #f3ddb0 25%, transparent 0 50%, #f3ddb0 0 75%, transparent 0) 0 0 / 1.2rem 1.2rem;
+}
+
+/* The fitting room keeps a live mirror next to one short group of choices. */
+.wardrobe-dialog :is(.tailor-tabs,.look-row,.wardrobe-views,#wear-design) { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+.wardrobe-dialog :is(.tailor-tabs,.look-row,.wardrobe-views,#wear-design) button { margin:0; padding:7px 10px; font-size:14px; }
+.wardrobe-dialog .tailor-tabs button[aria-pressed=false],.wardrobe-dialog .look-row button { color:#28463f; background:#ebe1c9; }
+.wardrobe-dialog .tailor-tabs { margin-bottom:10px; }
+.wardrobe-dialog .look-row { margin-top:10px; }
+.wardrobe-dialog .look-row label { margin:0 auto 0 0; gap:6px; }
+.wardrobe-dialog .look-row select { padding:5px; font:inherit; }
+#wear-design { margin-top:8px; }
+#wear-design a { color:#215849; font-size:14px; }
+#file-result { margin:0; font-size:13px; }
+.wardrobe-dialog [hidden] { display:none !important; }
+@media (max-width:640px) {
+  .wardrobe-dialog .wardrobe-layout { grid-template-columns:1fr; gap:8px; }
+  .wardrobe-dialog .wardrobe-stage canvas {height:clamp(150px,27vh,225px)}
+  .wardrobe-dialog .wardrobe-controls label { margin:4px 0; }
+}
+
+.options-dialog .dye-row { display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 8px; }
+.options-dialog .dye-row button { padding:0; margin:0; background:var(--swatch,#f1e7cf); color:#17382f; min-width:27px; height:27px; border-radius:50px; border:2px solid #fff9e9; box-shadow:0 0 0 1px #95836f; font-size:14px; }
+.options-dialog .dye-row button[aria-pressed=true] { box-shadow:0 0 0 3px #245e50; }
+.options-dialog .dye-row button:focus-visible { outline:3px dashed #6337a9; outline-offset:2px; }
+.shop-mirror { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.16fr); gap:10px; }
+.shop-mirror .counter-stock { display:block; max-height:min(45vh,395px); min-height:175px; }
+.shop-mirror .wardrobe-stage canvas {height:min(40vh,350px)}
+.shop-mirror .counter-item { display:grid; background:#f7ecd5; width:100%; text-align:left; color:#203e34; padding:6px; margin:0 0 6px; }
+.shop-mirror .counter-item[aria-pressed=true] { color:white; background:#296252; }
+.shop-mirror .counter-item img { width:clamp(44px,9vw,66px); }
+.shop-tray { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; margin-top:10px; gap:6px; }
+.shop-tray button { margin:0; }
+@media (max-width:540px){.shop-mirror .counter-item {grid-template-columns:1fr; gap:4px; font-size:13px; }.shop-mirror .wardrobe-views {flex-wrap:wrap}.shop-mirror .wardrobe-views button { padding:4px } }
+
+.wardrobe-dialog :is(.wardrobe-layout,.wardrobe-controls,.wardrobe-stage,fieldset) { min-width:0; }
+.wardrobe-dialog fieldset { margin-inline:0; }
+@media (max-width:640px) {
+  .wardrobe-dialog .wardrobe-layout {grid-template-columns:minmax(0,1fr);}
+  .wardrobe-dialog .wardrobe-controls select {max-width:64%}
+  .wardrobe-dialog .wardrobe-actions {padding:6px 0;}
+  .wardrobe-dialog .tailor-tabs button { padding:7px; }
+  .wardrobe-dialog .wardrobe-controls label {font-size:14px;}
+}
+
+/* Keep the actions outside the scrolling content, including at high zoom. */
+:is(.wardrobe-dialog,#clothing-counter-dialog)[open], .wardrobe-dialog form {display:flex;flex-direction:column;min-height:0;}
+:is(.wardrobe-dialog,#clothing-counter-dialog)[open] {max-height:calc(100dvh - 24px);}
+.fitting-scroll {min-height:88px;overflow:auto;overscroll-behavior:contain;scroll-padding-block:12px;padding:4px;}
+.wardrobe-dialog .wardrobe-stage {position:sticky;top:0;}
+.wardrobe-actions {flex:none;margin-top:8px;}
+.shop-tray {flex:none;}
+.shop-mirror .counter-stock {scroll-padding:8px;}
+@media (max-width:640px), (max-height:540px) {
+  .wardrobe-dialog .wardrobe-stage {position:static;}
+  :is(.wardrobe-dialog,#clothing-counter-dialog)[open] {padding:10px;}
+  :is(.wardrobe-dialog,#clothing-counter-dialog) h2 {margin-bottom:6px;font-size:19px;}
+  .wardrobe-actions button {margin:0;}
 }

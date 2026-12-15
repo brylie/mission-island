@@ -1,4 +1,6 @@
 export const crateSize = 0.89
+export const crateMount = { x: 0, y: 1.13, z: 0.89, windupLift: 0.41 } as const
+export const crateGrip = { x: 0.422, down: 0.043, pad: 0.009 } as const
 
 export const cargoCrateModel = {
   size: crateSize,

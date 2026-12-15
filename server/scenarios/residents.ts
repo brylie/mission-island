@@ -22,7 +22,7 @@ export const residentScenarios: Scenario[] = [
   {
     id: 'village-favors',
     title: 'Residents · Favors for Mara, Ines and Bram',
-    island: 'Starter Island',
+    island: 'Juniper Island',
     prepareWorld(state: Snapshot) {
       state.mission = 'complete'
       state.fire = 0
@@ -37,7 +37,7 @@ export const residentScenarios: Scenario[] = [
   {
     id: 'household-evening',
     title: 'Residents · Evening at Mara’s and Wren’s homes',
-    island: 'Starter Island',
+    island: 'Juniper Island',
     prepareWorld(state) {
       state.mission = 'complete'
       state.fire = 0

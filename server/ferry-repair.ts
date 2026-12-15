@@ -1,4 +1,5 @@
-import { donationAmount, emptyLedger, ferryStages, stageNeeds } from '../src/ferry-repair.ts'
+import { createBayBells } from './bay-bells.ts'
+import { donationAmount, emptyLedger, fitting, ferryProjectOpen, ferryStages, stageNeeds } from '../src/ferry-repair.ts'
 import type { FerryAction } from '../src/ferry-repair.ts'
 import type { Item, Snapshot } from '../src/protocol.ts'
 import type { createCargoPhysics } from '../src/simulation/cargo.ts'
@@ -14,6 +15,7 @@ export function createFerryRepair(
   physics: Pick<ReturnType<typeof createCargoPhysics>, 'remove' | 'relocate'>,
   notifyCrew: (message: CrewNotice) => void,
   creditCrate: (id: number) => void,
+  checkpoint?: () => void,
 ) {
   const repair = () => state.ferryRepair
 
@@ -52,7 +54,24 @@ export function createFerryRepair(
     notifyCrew({ type: 'ferry-order', crates })
   }
 
+  function fit(member: CrewMember, subject: number) {
+    const { player } = member
+    const part = fitting(state, player)
+    if (!part || part.subject !== subject || !player.materials) return
+    const current = repair()
+    const ledger = current.ledger[current.stage]
+    player.materials[part.material]--
+    const fitted = ledger.fitted ??= []
+    fitted.push({ slot: player.id, material: part.material })
+    ledger.crates[player.id]++
+    notifyCrew({ type: 'ferry-progress', kind: part.material === 'stone' ? 'stone' : 'board', player: player.id, amount: 1 })
+    advanceIfComplete()
+  }
+
+  const bells = createBayBells(state, notifyCrew, checkpoint)
   const interactions = {
+    'ferry-call': bells.call,
+    'ferry-fit': fit,
     'ferry-donate': donate,
     'ferry-order': orderTimber,
     'ferry-tally': (member) => member.notify?.({ type: 'ferry-tally' }),
@@ -70,5 +89,18 @@ export function createFerryRepair(
     advanceIfComplete()
   }
 
-  return { interactions, deliverCrate }
+  // A postal round funds the current stage only. Excess returns to the crew
+  // so a surprise sponsor cannot consume tomorrow's credit or overfill the ledger.
+  function sponsor(slot: number, coins: number) {
+    const needs = ferryProjectOpen(state) && stageNeeds(state)
+    if (!needs || !needs.coinsLeft) return 0
+    const amount = Math.min(coins, needs.coinsLeft)
+    const ledger = repair().ledger[repair().stage]
+    ledger.coins[slot] += amount
+    ledger.post = (ledger.post ?? 0) + amount
+    advanceIfComplete()
+    return amount
+  }
+
+  return { interactions, deliverCrate, sponsor, bells }
 }

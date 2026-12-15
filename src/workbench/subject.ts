@@ -21,6 +21,7 @@ interface Playback {
   seek: boolean
   lighting: LightingPreset
   camera: Point & { y: number }
+  track?: (point: Point, ground?: boolean, height?: number) => void
   delta: number
   light: number
   rain: number
@@ -40,6 +41,7 @@ export interface Entry {
   angle?: number
   cameraBeta?: number
   cameraRadius?: number
+  tracking?: { key: string, view: (values: Values) => { alpha: number, beta: number, radius: number } }
   cameraFocus?: readonly [number, number, number]
   headroom?: number
   topView?: boolean
@@ -88,7 +90,11 @@ export function applyRelatedOptions(inspector: HTMLElement, entry: Entry, values
     values[key] = next
     const input = inspector.querySelector<HTMLInputElement | HTMLSelectElement>(`[aria-labelledby="asset-setting-${key}"]`)
     if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = Boolean(next)
-    else if (input) input.value = String(next)
+    else if (input) {
+      input.value = String(next)
+      const readout = input.parentElement?.querySelector('output')
+      if (readout) readout.textContent = input.value
+    }
   }
   for (const control of entry.controls ?? []) {
     if (control.type !== 'select' || !control.displayValue) continue

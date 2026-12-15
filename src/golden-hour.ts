@@ -5,6 +5,8 @@
 
 import { goldenHourPreset, type Rgb } from './assets/recipes/golden-hour.ts'
 
+import { smoothstep } from './math/smoothstep.ts'
+
 export { goldenHourPreset }
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
@@ -36,4 +38,14 @@ export function goldenHourLight(sunElevation: number, rain: number, preset = gol
     sunScale: 1 + preset.sunBoost * amount,
     hazeAmount: preset.hazeStrength * amount,
   }
+}
+
+// Negative x is the morning side of the island's sun path. By the
+// time its sign changes the blend has already fallen to zero.
+export function firstLight(sun: { x: number, y: number }, rain: number) {
+  if (sun.x >= 0) return 0
+  const { before, peak, after, cloud } = goldenHourPreset.dawn
+  const morning = smoothstep((sun.y + before) / (before + peak))
+  const fading = smoothstep((after - sun.y) / (after - peak))
+  return morning * fading * (1 - cloud * rain)
 }

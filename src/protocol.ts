@@ -1,3 +1,4 @@
+import type { Sheets } from './windfish'
 import type { LiveTrial, ScenarioSummary } from './live-checkpoints.ts'
 import type { FreightTicket } from './ore-contracts'
 import type { AviationState, FlightResult } from './aviation'
@@ -40,11 +41,12 @@ export interface Input {
   raiseRightHand?: boolean
   flightTurn?: number
   flightPitch?: number
+  mask?: 'glide' | 'dive'
 }
 
 export interface Player extends Pose {
   deliveryXp?: number
-  // Career XP from Starter Island learner vehicles, personal to the driver.
+  // Career XP from Juniper Island learner vehicles, personal to the driver.
   drivingXp?: DrivingXp
   drivenCrates?: number[]
   freightTicket?: FreightTicket
@@ -61,7 +63,10 @@ export interface Player extends Pose {
   appearanceBase?: number
   connected: boolean
   sleeping: boolean
+  sitting?: number
   swimming: boolean
+  // A mask at the surface has depth zero. Absent without the lens.
+  under?: number
   seat: 'driver' | 'passenger' | 'port' | 'starboard' | null
   // Set while seated in a learner vehicle; a truck seat without it is the flatbed.
   vehicle?: LearnerVehicleId
@@ -108,7 +113,19 @@ export interface CultivationCue {
 }
 
 export interface Snapshot {
+  canvasUp?: boolean
+  sheets?: Sheets
+  play?: import('./recreation').Playground
+  handcart?: import('./goldfinch').Handcart
+  mailboat?: import('./penny-post').Mailboat
+  rig?: import('./boat-loft').Rig
+  greenLife?: import('./green-life').GreenLife
+  music?: Record<number, number>
+  bellAt?: number
   playtest?: LiveTrial
+  pier?: import('./simulation/pier-gulls').PierVisit[]
+  forest?: import('./simulation/forest-life').ForestFrame
+  frogs?: import('./animals/animal-behavior').AnimalSnapshot[]
   driftwood: DriftwoodFrame
   juniper: BiomeFrame
   type: 'state'
@@ -121,6 +138,7 @@ export interface Snapshot {
   practice: Record<LearnerVehicleId, number>
   // The tour each index belongs to, and what its drivers have earned on it so far.
   practiceTours: Record<LearnerVehicleId, PracticeTourRecord>
+  bellFloats?: Point[]
   skiff: Skiff
   items: Item[]
   mission: Mission
@@ -132,6 +150,7 @@ export interface Snapshot {
   cultivation?: CultivationCue[]
   weather: Weather
   islandTime: number
+  dayMinutes?: number
   jobs: JobBoardState
   gate: GardenGate
   gateRepair: GateRepair
@@ -168,6 +187,10 @@ export type ServerMessage =
   | { type: 'job-pay', coins: number, job: keyof typeof starterPay }
   | { type: 'order-pay', coins: number, id: JobId }
   | { type: 'order-unavailable' | 'starter-seed' | 'crew-note' | 'ferry-tally' | 'open-wardrobe' | 'open-clothing-counter' }
+  | { type: 'plan-yard' }
+  | { type: 'yard-result', text: string, saved: boolean }
+  | { type: 'green-shop' }
+  | { type: 'green-news', text: string, post?: number }
   | { type: 'resident-chat', resident: string }
   | { type: 'tide-staff', time: number }
   | { type: 'field-unavailable' }
@@ -179,7 +202,7 @@ export type ServerMessage =
   | { type: 'gate-step', step: GateStep }
   | { type: 'materials-step', step: 'gathered' | 'inspected' | 'timber-checked' | 'qualified', material: RepairMaterial }
   | { type: 'materials-step', step: 'delivered', material: RepairMaterial, remaining: number }
-  | { type: 'ferry-progress', kind: 'coins' | 'timber', player: number, amount: number }
+  | { type: 'ferry-progress', kind: 'coins' | 'timber' | 'stone' | 'board', player: number, amount: number }
   | { type: 'ferry-order', crates: number }
   | { type: 'ferry-stage', stage: number }
   | { type: 'angler-purchase', result: ClothingPurchaseResult }
@@ -197,12 +220,18 @@ export type WildfireNotice =
   | { type: 'wildfire', event: 'smoke' | 'burned-out' | 'rained-out', place: string, size: WildfireSize }
   | { type: 'wildfire', event: 'out', place: string, size: WildfireSize, coins: number }
   | { type: 'wildfire', event: 'spread', place: string, size: WildfireSize, burning: number }
+  | { type: 'wildfire', event: 'line', place: string, degrees: number }
+  | { type: 'wildfire', event: 'obscured', playerId: number }
   | { type: 'wildfire', event: 'located' | 'bearing', place: string, size: WildfireSize, degrees: number, direction: string, metres: number, playerId?: number }
   | { type: 'wildfire', event: 'clear', playerId: number }
 
-export type ClothingPurchaseResult = 'bought' | 'already-owned' | 'insufficient-funds' | 'away'
+export type ClothingPurchaseResult = 'rotated' | 'bought' | 'already-owned' | 'insufficient-funds' | 'away'
 
+// Includes the appearance command envelope and every allowed fitting. Never send the file itself.
+export const maxSocketPayloadBytes = 640
 export type ClientMessage =
+  | { type: 'sailbloom', move: import('./sailbloom').PetalMove }
+  | { type: 'arrange', decision: import('./yard').Decision }
   | { type: 'join', token: string }
   | { type: 'input', input: Input }
   | { type: 'appearance', appearance: CrewAppearance }

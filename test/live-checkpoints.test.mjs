@@ -56,7 +56,26 @@ for (const { id: checkpoint } of scenarioCatalog) {
       assert.equal(join(2).type, 'full')
       const state = game.tick()
       assert.equal(state.playtest.started, true)
-      if (checkpoint === 'wren-fit') {
+      if (checkpoint === 'summer') {
+        const ordinary = createGame()
+        for (let i = 0; i < seats; ++i) ordinary.join(tokens[i], () => {})
+        const morning = ordinary.tick()
+        const arrival = ({ id, x, y, z, heading, inventory, equipped }) => ({ id, x, y, z, heading, inventory, equipped })
+        assert.deepEqual(state.players.map(arrival), morning.players.map(arrival))
+        assert.deepEqual(state.residents, morning.residents)
+        assert.deepEqual(state.greenLife, morning.greenLife)
+        assert.equal(state.mission, 'delivery')
+      }
+      else if (checkpoint === 'returning-light') {
+        assert.match(actionHint(state, state.players[0])[1], /rose bells/)
+        if (b) assert.match(actionHint(state, state.players[1])[1], /gold cups/)
+        const who = b ?? a
+        who.dispatch({ type: 'interact' })
+        const brush = game.tick().events.earlier[0].refuge
+        assert.equal(brush.by, seats - 1)
+        assert.equal(brush.side, b ? 0 : 1)
+      }
+      else if (checkpoint === 'wren-fit') {
         const box = toolboxItem(state)
         assert.equal(box.holder, seats === 1 ? null : a.id)
         assert.equal(state.gateRepair.pinHolder, b?.id ?? a.id)

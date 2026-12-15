@@ -122,7 +122,7 @@ export function createAssetInspector(inspector: HTMLElement, panel: HTMLElement,
   function refreshActions() {
     const { asset, values } = current()
     panel.replaceChildren()
-    for (const action of asset.actions ?? []) {
+    for (const [index, action] of (asset.actions ?? []).entries()) {
       const button = document.createElement('button')
       button.type = 'button'
       button.textContent = action.label
@@ -132,7 +132,9 @@ export function createAssetInspector(inspector: HTMLElement, panel: HTMLElement,
         if (action.restart) restart()
         render()
         remember()
-        panel.querySelector<HTMLButtonElement>('button:enabled')?.focus()
+        const next = panel.querySelectorAll('button')[index]
+        if (next && !next.disabled && next.textContent === action.label) next.focus()
+        else panel.querySelector<HTMLButtonElement>('button:enabled')?.focus()
       })
       panel.append(button)
     }

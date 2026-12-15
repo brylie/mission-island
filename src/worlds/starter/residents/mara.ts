@@ -1,3 +1,4 @@
+import { firstPassage } from '../../../residents/penny-favors.ts'
 import { quarterTurnRadians } from '../../../math/angles.ts'
 import type { ResidentDefinition } from '../../../residents/definition.ts'
 import { maraFieldLines } from '../../../journal/outing.ts'
@@ -22,7 +23,7 @@ const commuteHours = 0.25
 export const mara: ResidentDefinition = {
   id: 'mara',
   identity: { name: 'Mara', role: 'Fisher' },
-  appearance: { look: { uniform: 'angler', skin: 'warm' }, dye: '#b9664a' },
+  appearance: { look: { uniform: 'default', shirt: 'oilskin', hat: 'amber', trousers: 'slate', shoes: 'kelp-boots', skin: 'warm', hair: 'bun', hairColor: 'chestnut', mouth: 'wide', eyes: 'narrow' }, dye: '#b9664a' },
   schedule: {
     home: { ...porch, heading: Math.PI, name: 'teal-roofed house by the depot trail' },
     work: { ...dock, heading: -quarterTurnRadians, name: 'the small fishing dock' },
@@ -56,5 +57,5 @@ export const mara: ResidentDefinition = {
     reminder: '“Two carrots from Island Farm, whenever you have them. No rush. The fish will keep.”',
     detail: 'Mara would like two carrots for a stew.',
     next: 'Grow carrots at Island Farm, then give two to Mara at the small fishing dock or her porch by the depot trail.',
-  }],
+  }, firstPassage],
 }

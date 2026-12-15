@@ -4,7 +4,7 @@ import { flowerBedFrame, rainBarrelGeometry, sawhorseGeometry, woodpileGeometry,
 import { fenceZ, front, gateway } from '../../gate-layout.ts'
 import { wrenCottage } from '../../world.ts'
 
-// These placements feed both the garden model and the Starter Island colliders.
+// These placements feed both the garden model and the Juniper Island colliders.
 const { x, z, d, w } = wrenCottage
 const half = 0.5
 const back = z + d * half

@@ -1,3 +1,6 @@
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
+import { outfitStall } from './outfit-stall'
+import { fallenWillow } from './willow-fall'
 import type { Material } from '@babylonjs/core/Materials/material'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { sitePropGeometry } from './geometry/site-props'
@@ -21,10 +24,16 @@ const firstTriangleCorner = 2
 const slopeSampleDistance = 1
 const slopeSampleSpan = slopeSampleDistance + slopeSampleDistance
 
-function featurePieces(meshes: MeshFactory, root: TransformNode) {
+function featurePieces(meshes: MeshFactory, root: TransformNode, site: Point) {
   const { leaves } = sitePropGeometry.planter
   return {
     paintRecipe: meshes.paintRecipe,
+    willow: (color: string) => {
+      const log = fallenWillow(color, site.x, site.z)
+      const mesh = meshes.surface('Heartwood', log.positions, log.indices, '#ffffff', root, undefined, log.normals)
+      mesh.setVerticesData(VertexBuffer.ColorKind, log.colors)
+      meshes.shadows.addShadowCaster(mesh, false)
+    },
     paintSurface: meshes.paintSurface,
     face: (vertices: number[], color: string) => {
       const indices = []
@@ -132,12 +141,8 @@ const models: Record<FeatureModel, (parts: Pieces, color: string) => void> = {
     box(meridian, '#d5b87d')
     box(crossbar, '#d5b87d')
   },
-  log({ round }, color) {
-    const { trunk, branch } = sitePropGeometry.log
-    round(trunk, color).rotation.z = quarterTurn
-    const twig = round(branch, wood)
-    twig.rotation.z = branch.tilt
-    twig.rotation.x = branch.rake
+  log({ willow }, color) {
+    willow(color)
   },
   cairn({ round }, color) {
     const { stones, topDiameterRatio, depthScale } = sitePropGeometry.cairn
@@ -264,7 +269,8 @@ export function poseSiteFeature(root: TransformNode, feature: SiteFeature, heigh
 
 export function createSiteFeature(meshes: MeshFactory, feature: SiteFeature) {
   const root = new TransformNode(feature.name, meshes.scene)
-  models[feature.model](featurePieces(meshes, root), feature.color)
+  if (feature.site === 'market' && feature.model === 'crates') outfitStall(meshes, root, feature.color)
+  else models[feature.model](featurePieces(meshes, root, feature), feature.color)
   return root
 }
 

@@ -2,6 +2,9 @@
 // so the same geometry can be measured in tests and uploaded by the Babylon wrapper.
 // Winding follows Babylon's ComputeNormals: cross(p1 - p2, p3 - p2) points outward.
 
+import { barkStudy } from '../geometry/stem-plate.ts'
+import { atlas, leafTiles } from '../geometry/boughs.ts'
+
 export type Vec3 = readonly [number, number, number]
 export type Rgb = readonly [number, number, number]
 
@@ -91,12 +94,15 @@ interface TubeStyle {
   // Per-vertex radial roughness, so a log or snag does not read as a machined pole.
   roughness?: (ring: number, side: number) => number
   // Close the far end with a fan, raised or ragged for a cut or broken end.
+  sleeve?: boolean
   cap?: { rise: (side: number) => number, color: Rgb }
 }
 
 export function addTube(mesh: MeshData, spine: readonly SpinePoint[], style: TubeStyle) {
   const { sides, color, roughness, cap } = style
   const basis = frames(spine)
+  const girth = fullTurn * spine[0].radius
+  const printWidth = Math.min(1, Math.max(barkStudy.grainFloor, girth / barkStudy.trunkCircumference))
   const first = mesh.positions.length / vertexStride
   let along = 0
   for (const [ring, { point, radius }] of spine.entries()) {
@@ -106,7 +112,7 @@ export function addTube(mesh: MeshData, spine: readonly SpinePoint[], style: Tub
       const angle = side / sides * fullTurn
       const radial = add(scale(normal, Math.cos(angle)), scale(binormal, Math.sin(angle)))
       const r = radius * (1 + (roughness?.(ring, side % sides) ?? 0))
-      vertex(mesh, add(point, scale(radial, r)), radial, side / sides * fullTurn * radius, along, color(ring, along, side % sides))
+      vertex(mesh, add(point, scale(radial, r)), radial, style.sleeve ? side / sides * printWidth : side / sides * girth, along, color(ring, along, side % sides))
     }
   }
   const stride = sides + 1
@@ -196,23 +202,30 @@ export function addPad(mesh: MeshData, shape: PadShape) {
 
 export interface FrondPoint { point: Vec3, width: number }
 
-// A double-sided blade around a curved midrib, for bracken fronds and similar flat leaves.
-export function addFrond(mesh: MeshData, spine: readonly FrondPoint[], across: Vec3, color: (along: number) => Rgb) {
+// Every sample stays inside its tile, including the seam vertices.
+export function leafUV(tile: number, u: number, v: number) {
+  const inside = (s: number) => atlas.inset + s * (1 - atlas.inset - atlas.inset)
+  return [(tile % atlas.columns + inside(u)) / atlas.columns, (Math.floor(tile / atlas.columns) + inside(v)) / atlas.columns] as const
+}
+
+// Both faces light through the same cutout. Bracken keeps a bare stipe.
+export function addFrond(mesh: MeshData, spine: readonly FrondPoint[], across: Vec3, color: (along: number) => Rgb, tile: number = leafTiles.bud) {
   const basis = frames(spine.map(({ point }) => ({ point, radius: 0 })))
-  for (const facing of [1, -1]) {
-    const first = mesh.positions.length / vertexStride
-    for (const [i, { point, width }] of spine.entries()) {
-      const along = i / (spine.length - 1)
-      const surface = normalize(cross(basis[i].tangent, across))
-      const normal = scale(surface, facing)
-      const edge = scale(across, width * half)
-      vertex(mesh, sub(point, edge), normal, -width * half, along, color(along))
-      vertex(mesh, add(point, edge), normal, width * half, along, color(along))
-    }
-    for (let i = 0; i < spine.length - 1; i++) {
-      const a = first + i * frondRow, b = a + frondRow
-      if (facing > 0) quad(mesh, a + 1, a, b + 1, b)
-      else quad(mesh, a, a + 1, b, b + 1)
-    }
+  const first = mesh.positions.length / vertexStride
+  for (const [i, { point, width }] of spine.entries()) {
+    const along = i / (spine.length - 1)
+    const surface = normalize(cross(basis[i].tangent, across))
+    const normal = surface
+    const edge = scale(across, width * half)
+    const fern = tile === leafTiles.bracken
+    const stem = fern && i <= 1
+    const v = fern ? Math.max(0, i - 1) / (spine.length - frondRow) : along
+    const margin = stem ? half - atlas.frond.pixel * half : 0
+    vertex(mesh, sub(point, edge), normal, ...leafUV(tile, margin, v), color(along))
+    vertex(mesh, add(point, edge), normal, ...leafUV(tile, 1 - margin, v), color(along))
+  }
+  for (let i = 0; i < spine.length - 1; i++) {
+    const a = first + i * frondRow, b = a + frondRow
+    quad(mesh, a + 1, a, b + 1, b)
   }
 }

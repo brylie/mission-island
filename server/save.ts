@@ -1,3 +1,9 @@
+import { layouts, type IslandLayout } from './juniper-layout.ts'
+import { validPace } from '../src/weather.ts'
+import { concertPaid } from './road-song.ts'
+import { toldTove } from './windfish.ts'
+import { postagePaid } from './penny-post.ts'
+import { validGreenLife } from './green-life.ts'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isFreightTicket } from '../src/ore-contracts.ts'
@@ -25,14 +31,15 @@ import { isSavedGear, isSavedLearnerFleet, isSavedLearnerPlayer, migrateRescueGe
 const privateDirectoryMode = 0o700
 const privateSaveFileMode = 0o600
 
-export type IslandSave = {
+export type IslandSave = IslandLayout & {
+  dayMinutes?: number
   version: typeof currentSaveVersion
   crewCoins: number
   lastStarterPay?: Snapshot['lastStarterPay']
   islandTime: number
   growth: number[]
   world: Pick<Snapshot, 'skiff' | 'items' | 'mission' | 'fire' | 'events' | 'farm' | 'lookoutFireClearedAt' | 'gate' | 'gateRepair' | 'residents' | 'lastFavorPay' | 'ferryRepair'>
-    & { truck: Pose, vehicles?: Partial<Record<LearnerVehicleId, Pose>>, practice?: Partial<Snapshot['practice']>, practiceTours?: Partial<Snapshot['practiceTours']>, jobs?: JobBoardState, aviation?: AviationProgress, journal?: Journal, produce?: FarmProgress, materialsWork?: Snapshot['materialsWork'] }
+    & { truck: Pose, vehicles?: Partial<Record<LearnerVehicleId, Pose>>, practice?: Partial<Snapshot['practice']>, practiceTours?: Partial<Snapshot['practiceTours']>, jobs?: JobBoardState, aviation?: AviationProgress, journal?: Journal, produce?: FarmProgress, greenLife?: Snapshot['greenLife'], materialsWork?: Snapshot['materialsWork'] }
   crew: { token: string, player: Player, reserved: boolean }[]
 }
 
@@ -196,13 +203,21 @@ function isSavedCrewMember(entry: unknown): entry is IslandSave['crew'][number] 
 
 // Shared repair work and island events: Wren's materials checkout, the ferry terminal and any wildfire.
 function isSavedProjects(world: Record<string, unknown>, islandTime: number) {
-  return isSavedMaterials(world, islandTime) && isFerryRepair(world.ferryRepair, islandTime) && isSavedEvents(world.events, islandTime)
+  const life = world.greenLife as Snapshot['greenLife']
+  return validGreenLife(life, islandTime) && concertPaid(world.residents as Snapshot['residents'], life?.song)
+    && toldTove(world.residents as Snapshot['residents'], life?.windfish)
+    && postagePaid(world.residents as Snapshot['residents'], life?.penny)
+    && isSavedMaterials(world, islandTime) && isFerryRepair(world.ferryRepair, islandTime) && isSavedEvents(world.events, islandTime)
 }
 
 type SaveFields = Omit<IslandSave, 'world'> & { world: Omit<IslandSave['world'], 'journal'> & { journal?: unknown } }
 
+const knownLayout = (value: Record<string, unknown>) => value.version === currentSaveVersion
+  && (value.dayMinutes === undefined || validPace(value.dayMinutes))
+  && layouts.every((key) => value[key] === undefined || value[key] === true)
+
 function isSave(value: unknown): value is SaveFields {
-  if (!isRecord(value) || value.version !== currentSaveVersion || !isCoinBalance(value.crewCoins)
+  if (!isRecord(value) || !knownLayout(value) || !isCoinBalance(value.crewCoins)
     || !validReceipt(value.lastStarterPay) || !isNumber(value.islandTime) || value.islandTime < 0
     || !Array.isArray(value.growth) || value.growth.length !== farmPlots.length || !value.growth.every(isNumber)
     || !Array.isArray(value.crew) || !value.crew.every(isSavedCrewMember) || !isRecord(value.world)) return false

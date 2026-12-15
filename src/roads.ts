@@ -5,7 +5,7 @@ import { roadLayer } from './assets/geometry/road-layer.ts'
 import { decodeRoadLayer } from './baked-roads.ts'
 import { fingerprint } from './fingerprint.ts'
 import { naturalGroundHeight } from './natural-ground.ts'
-import { depotLane, harborRoad } from './paved-roads.ts'
+import { depotLane, greenRoad, harborRoad } from './paved-roads.ts'
 import { createRoadGrading, rasterTileKey } from './road-grading.ts'
 import type { Point } from './world.ts'
 import { starterRoads, type StarterRoadLayout } from './worlds/starter/layout/roads.ts'
@@ -29,7 +29,7 @@ const halfWidth = 0.5
 const pavedReach = roadKinds.paved.width * halfWidth + roadKinds.paved.shoulderWidth
 // Past the paved formation by this much, so the terrain's cells crossing its edge are asked too.
 const pavedMarginM = 5
-const pavedLines = [harborRoad, depotLane]
+const pavedLines = [harborRoad, depotLane, greenRoad]
 // A box round the paved roads, so most points skip their segments.
 const pavedBox = (() => {
   const all = pavedLines.flat(), reach = pavedReach + pavedMarginM

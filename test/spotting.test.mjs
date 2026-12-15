@@ -5,12 +5,14 @@ import { finderReading } from '../src/wildfire.ts'
 import { fireFinder, fireWatch } from '../src/fire-watch.ts'
 import { fireWatchGeometry } from '../src/assets/geometry/fire-watch.ts'
 import {
+  behindBuilding,
   bearingDegrees,
   binocularEyeHeightM,
   canUseBinoculars,
   compassName,
   rangeFind,
   rangeReadout,
+  sightPosition,
   rangefinderReachM,
   withinMarkReach,
 } from '../src/spotting.ts'
@@ -34,6 +36,20 @@ test('the fire finder still reads its bearings through the shared helpers', () =
   assert.equal(reading.direction, compassName(reading.degrees))
   assert.ok(reading.degrees >= 0 && reading.degrees < 360)
   assert.ok(Number.isFinite(fireFinder.x))
+})
+
+test('the reading and crew mark follow the animal in front of the hillside', () => {
+  const eye = { x: -55, y: 10, z: 76 }
+  const bank = { x: -55, y: 3, z: 107, metres: 32, surface: 'ground' }
+  const fox = { x: -55, y: 7, z: 87 }
+  assert.equal(sightPosition(eye, bank), bank)
+  assert.equal(sightPosition(eye), undefined)
+  for (const behind of [undefined, bank]) {
+    const seen = sightPosition(eye, behind, fox)
+    assert.equal(seen.z, fox.z)
+    assert.equal(Math.round(seen.metres), 11)
+    assert.equal(bearingDegrees(eye, seen), 0)
+  }
 })
 
 test('the rangefinder meets the ground where a downward beam reaches it', () => {
@@ -97,4 +113,14 @@ test('the Fire Watch stops the beam from outside, but a lookout inside the cab r
   const out = rangeFind(inside, { x: -1, y: -0.2, z: 0 })
   assert.notEqual(out.surface, 'building')
   assert.ok(out.metres > 10, 'The reading is the ground beyond the deck')
+})
+
+test('the market screens the beach, leaves the street and skyline unobstructed and works from both sides', () => {
+  const atOrgan = { x: 43, y: 3, z: 12 }
+  const atCoast = { x: 35, y: 2, z: -7 }
+  assert.ok(behindBuilding(atOrgan, atCoast))
+  assert.ok(behindBuilding(atCoast, atOrgan))
+  assert.ok(!behindBuilding(atOrgan, { x: 40.7, y: 1.8, z: 5.9 }))
+  assert.ok(!behindBuilding(atOrgan, { ...atCoast, y: 26 }))
+  assert.ok(!behindBuilding(atOrgan, atOrgan))
 })

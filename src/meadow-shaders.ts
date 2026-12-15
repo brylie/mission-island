@@ -1,3 +1,9 @@
+import { meadowCups } from './assets/meadow-cups'
+import { windSeeds } from './assets/field-stands'
+import { blades, meadowTuft } from './assets/understory'
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
+import { bladeMotion, poseBlade } from './assets/effects/plant-contact'
 import { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase'
 import type { Material } from '@babylonjs/core/Materials/material'
 import { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial'
@@ -14,24 +20,27 @@ import { meadowDefaults, patchNoise, type MeadowSettings } from './shader-studie
 import type { Point } from './world'
 
 const componentsPerVertex = 3
+const absent = -10000
 
 const uniforms = 'uniform vec4 meadowControls; uniform vec3 meadowEye;'
 
 class MeadowShader extends MaterialPluginBase {
   private time = 0
+  private walkers: readonly Point[] = []
   private settings = meadowDefaults
   private eye?: Point & { y: number }
   private readonly pbr: boolean
 
   constructor(material: Material, private readonly blades: boolean) {
-    super(material, blades ? 'Stem wind' : 'Meadow distance', environmentalMaterialPriority)
+    super(material, blades ? 'Stem wind' : 'Meadow distance', environmentalMaterialPriority, blades ? { STEM_WIND: true } : { MEADOW_DISTANCE: true })
     this.pbr = material instanceof PBRMaterial
     // Fog comes from the scene-wide plugin in scene-fog.ts, which every material shares.
     this.registerForExtraEvents = true
     this._enable(true)
   }
 
-  pose(time: number, camera: Point & { y: number }, settings: MeadowSettings) {
+  pose(time: number, camera: Point & { y: number }, settings: MeadowSettings, walkers: readonly Point[] = []) {
+    this.walkers = walkers
     this.time = time
     this.eye = camera
     this.settings = settings
@@ -40,7 +49,7 @@ class MeadowShader extends MaterialPluginBase {
   override getClassName() { return this.name }
 
   override getUniforms() {
-    return { externalUniforms: ['meadowControls', 'meadowEye'] }
+    return { externalUniforms: ['meadowControls', 'meadowEye', 'meadowGuests'] }
   }
 
   override getAttributes(attributes: string[]) {
@@ -50,6 +59,10 @@ class MeadowShader extends MaterialPluginBase {
   override hardBindForSubMesh(_buffer: UniformBuffer, _scene: Scene, _engine: AbstractEngine, subMesh: SubMesh) {
     const { gust, grassDistance, patchContrast } = this.settings
     subMesh.effect?.setFloat4('meadowControls', this.time, gust, grassDistance, patchContrast)
+    if (this.blades) {
+      const [a, b] = this.walkers
+      subMesh.effect?.setFloat4('meadowGuests', a?.x ?? absent, a?.z ?? absent, b?.x ?? absent, b?.z ?? absent)
+    }
     if (this.eye) subMesh.effect?.setFloat3('meadowEye', this.eye.x, this.eye.y, this.eye.z)
   }
 
@@ -59,22 +72,13 @@ class MeadowShader extends MaterialPluginBase {
         CUSTOM_VERTEX_DEFINITIONS: this.blades
           ? `${uniforms}
           attribute vec3 bladeRoot;
+          uniform vec4 meadowGuests;
+          ${bladeMotion}
           varying vec2 stemXZ;
           ${patchNoise}`
           : '',
         CUSTOM_VERTEX_UPDATE_POSITION: this.blades
-          ? `
-          stemXZ = bladeRoot.xz;
-          vec3 blade = positionUpdated - bladeRoot;
-          float stemWeight = pow(max(0., blade.y), 2.) * 5.;
-          if (meadowControls.y > 0.) {
-            float gust = .44 + .56 * sin(dot(stemXZ, vec2(.37, .24)) - meadowControls.x * 2.7);
-            float flutter = .20 * sin(dot(stemXZ, vec2(-.63, .92)) - meadowControls.x * 5.5);
-            blade.xz += vec2(gust + flutter, gust * .53 - flutter) * stemWeight * meadowControls.y;
-          }
-          float limit = meadowControls.z;
-          if (limit > 0.) blade *= 1. - meadowFade(limit, distance(meadowEye, bladeRoot));
-          positionUpdated = bladeRoot + blade;`
+          ? poseBlade
           : '',
       }
     }
@@ -100,7 +104,13 @@ class MeadowShader extends MaterialPluginBase {
       #ifdef VERTEXCOLOR
         farAlbedo *= vColor.rgb;
       #endif
-      ${color} = mix(${color}, farAlbedo, far * .86);
+      ${color} = mix(${color}, farAlbedo, far * .74);
+      // The stems recede first. Preserve regions of wind-scoured thatch
+      // between the grass texture and the broad hill colour.
+      vec2 swath = vPositionW.xz * vec2(.74, 1.28);
+      float clover = studyNoise(swath + studyNoise(swath.yx*.37));
+      float straw = smoothstep(.49, .88, clover*.71 + .29*studyNoise(swath*3.1));
+      ${color} *= mix(vec3(.86,.95,.94),vec3(1.37,1.08,.88), straw);
       #ifdef NORMAL
         normalW = normalize(mix(normalW, normalize(vNormalW), far));
       #endif`
@@ -127,33 +137,25 @@ export function createMeadowSurface(material: Material) {
   return shader.pose.bind(shader)
 }
 
-export function createMeadowBlades(meshes: MeshFactory, points: Iterable<Point>, heightAt: (point: Point) => number, seed: number) {
-  const { color, bladesPerTuft, width: bladeWidth, height: bladeHeight, profile, triangles } = meadowBladeGeometry
-  const material = createIslandMaterial(meshes.scene, 'Meadow blades', color)
+export function createBendingBed(meshes: MeshFactory, name: string, out: ReturnType<typeof blades>, color = '#ffffff', root?: TransformNode) {
+  const material = createIslandMaterial(meshes.scene, name, color)
   material.backFaceCulling = false
   material.twoSidedLighting = true
   const shader = new MeadowShader(material, true)
-  const positions: number[] = [], roots: number[] = [], indices: number[] = []
-  const random = seededRandom(seed)
-  for (const point of points) {
-    const { x, z } = point
-    const y = heightAt(point)
-    const angle = random() * Math.PI
-    for (let k = 0; k < bladesPerTuft; k++) {
-      const theta = angle + k * Math.PI / bladesPerTuft
-      const width = bladeWidth.minimum + random() * bladeWidth.variation
-      const height = bladeHeight.minimum + random() * bladeHeight.variation
-      const dx = Math.cos(theta) * width, dz = Math.sin(theta) * width
-      const base = positions.length / componentsPerVertex
-      for (const [reach, rise] of profile) {
-        positions.push(x + dx * reach, y + height * rise, z + dz * reach)
-        roots.push(x, y, z)
-      }
-      for (const index of triangles) indices.push(base + index)
-    }
-  }
-  const mesh = meshes.surface('Meadow blades', positions, indices, material)
-  mesh.setVerticesData('bladeRoot', roots, false, componentsPerVertex)
-  mesh.freezeWorldMatrix()
+  const mesh = meshes.surface(name, out.positions, out.indices, material, root)
+  mesh.setVerticesData('bladeRoot', out.roots, false, componentsPerVertex)
+  mesh.setVerticesData(VertexBuffer.ColorKind, out.colors)
+  if (!root) mesh.freezeWorldMatrix()
   return shader.pose.bind(shader)
+}
+
+export function createMeadowBlades(meshes: MeshFactory, points: Iterable<Point>, heightAt: (point: Point) => number, seed: number, field = false) {
+  const random = seededRandom(seed)
+  const out = blades()
+  for (const point of points) meadowTuft(out, [point.x, heightAt(point) - meadowBladeGeometry.deep, point.z], random)
+  if (field) {
+    windSeeds(out)
+    meadowCups(out)
+  }
+  return createBendingBed(meshes, 'Meadow blades', out, meadowBladeGeometry.color)
 }

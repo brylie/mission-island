@@ -1,6 +1,12 @@
 import { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase'
 import type { Material } from '@babylonjs/core/Materials/material'
 import type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer'
+import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine'
+import type { Scene } from '@babylonjs/core/scene'
+import type { SubMesh } from '@babylonjs/core/Meshes/subMesh'
+import { sunInWater } from './water-sky'
+import { movingLight, sandWaves, refractLight } from './assets/effects/sea-window'
+import { rockFace } from './assets/effects/rock-face'
 import { groundNoise } from './assets/effects/ground-noise'
 import { groundVariation, highwoodGranite, highwoodGroundCover, starterShoreFinish } from './assets/geometry/starter-landscape'
 import { environmentalMaterialPriority } from './assets/recipes/island-shader-presets'
@@ -176,8 +182,15 @@ class BeachMaterial extends MaterialPluginBase {
   private readonly stone
   private readonly granite
   private readonly duff
+  time = 0
+  beams = 0
+  coast = 0
   constructor(material: Material, meshes: MeshFactory) {
-    super(material, 'Starter beach surface', beachPriority)
+    // Babylon only keeps the last plugin's automatic MATERIALPLUGIN key.
+    // The atmosphere joins later. Without our own key, bark and culverts
+    // can reuse this shader and sample the shadow map as granite.
+    super(material, 'Starter beach surface', beachPriority, { JUNIPER_COAST: true })
+    this.registerForExtraEvents = true
     this.grains = meshes.paintRecipe('dry-beach').albedoTexture
     this.stone = meshes.paintRecipe('sandstone').albedoTexture
     this.granite = meshes.paintRecipe('granite').albedoTexture
@@ -189,6 +202,15 @@ class BeachMaterial extends MaterialPluginBase {
 
   override getAttributes(attributes: string[]) { attributes.push(beachAttribute, groundCoverAttribute) }
   override getSamplers(samplers: string[]) { samplers.push('shoreGrains', 'shoreStone', 'shoreGranite', 'groundDuff') }
+
+  override getUniforms() {
+    return { fragment: 'uniform vec3 surfClock, surfSun;', externalUniforms: ['surfClock', 'surfSun'] }
+  }
+
+  override hardBindForSubMesh(_buffer: UniformBuffer, _scene: Scene, _engine: AbstractEngine, part: SubMesh) {
+    part.effect?.setVector3('surfSun', sunInWater(_scene))
+    part.effect?.setFloat3('surfClock', this.time, this.beams, this.coast)
+  }
 
   override bindForSubMesh(buffer: UniformBuffer) {
     buffer.setTexture('shoreGrains', this.grains)
@@ -211,6 +233,9 @@ class BeachMaterial extends MaterialPluginBase {
         uniform sampler2D shoreGranite;
         uniform sampler2D groundDuff;
         ${groundNoise}
+        ${movingLight}
+        ${refractLight}
+        ${rockFace}
         // Samples a texture from above and from both sides, weighted by the surface's facing.
         vec3 shoreTriplanar(sampler2D map, vec3 position, vec3 facing, mat2 turn, float repeats) {
           vec3 top = texture2D(map, turn * position.xz * repeats).rgb;
@@ -220,12 +245,18 @@ class BeachMaterial extends MaterialPluginBase {
         }
         ${graniteGround}`,
       CUSTOM_FRAGMENT_BEFORE_LIGHTS: `
-        vec2 groundAt = vPositionW.xz;
+        vec3 faceNormal = normalize(vNormalW);
+        float cliff = 1.-smoothstep(.48,.91,abs(faceNormal.y));
+        // Noise, lichen and fractures also need the vertical coordinate.
+        // Project gently uphill on scree and across the bedding on cliffs.
+        vec2 groundAt = vPositionW.xz + vec2(.32,.54)*vPositionW.y;
+        vec2 fractureAt = groundAt;
         float groundEye = distance(vPositionW, vEyePosition.xyz);
         float groundDetail = 1. - smoothstep(${f(groundVariation.detailFade[0])}, ${f(groundVariation.detailFade[1])}, groundEye);
         float groundRelief = 1. - smoothstep(${f(groundVariation.reliefFade[0])}, ${f(groundVariation.reliefFade[1])}, groundEye);
         vec3 groundBroad = groundNoise(groundAt * ${f(1 / groundVariation.broadM)});
-        vec3 groundMid = groundNoise(groundAt * ${f(1 / groundVariation.midM)} + 7.1);
+        vec2 meander = mat2(.79,.613,-.613,.79) * groundAt + groundBroad.yz * .38;
+        vec3 groundMid = groundNoise(meander * ${f(1 / groundVariation.midM)} + 7.1);
         // Fine mottling stays farther than clasts: a metre-wide patch is still a few pixels at 100 m.
         float groundFineReach = 1. - smoothstep(${f(groundVariation.fineFade[0])}, ${f(groundVariation.fineFade[1])}, groundEye);
         float groundFine = groundFineReach > 0. ? mix(.5, groundNoise(groundAt * ${f(1 / groundVariation.fineM)} + 3.7).x, groundFineReach) : .5;
@@ -250,12 +281,16 @@ class BeachMaterial extends MaterialPluginBase {
         // Bare rock breaks into the turf in patches rather than following the slope blend.
         // The noise moves the middle of the blend only: no rock stays none, full rock stays full.
         float rockEdge = 4. * shoreCover.y * (1. - shoreCover.y);
-        float rockShare = min(clamp(shoreCover.y + (groundMid.x * .6 + groundFine * .4 - .5) * rockEdge * ${f(swing * groundVariation.rockJitter)}, 0., 1.), 1. - shoreCover.x);
-        float coastAmount = shoreCover.x + rockShare;
+        float sandShare = shoreCover.x * smoothstep(.72,.966,faceNormal.y) * (1.-smoothstep(.42,1.63,vPositionW.y));
+        float rockShare = min(clamp(shoreCover.y + (groundMid.x * .6 + groundFine * .4 - .5) * rockEdge * ${f(swing * groundVariation.rockJitter)}, 0., 1.), 1. - sandShare);
+        rockShare = max(rockShare,cliff*(.89+.11*groundFine)*(1.-sandShare));
+        float coastAmount = sandShare + rockShare;
         if (coastAmount > 0.) {
           vec3 wetTint = 1. + shoreCover.z * vec3(-${wetSandTint.redLoss}, -${wetSandTint.greenLoss}, ${wetSandTint.blueGain});
           vec3 basinTint = 1. - shoreCover.w * vec3(${shellglass.redLoss}, ${shellglass.greenLoss}, ${shellglass.blueLoss});
-          vec3 grains = toLinearSpace(texture2D(shoreGrains, vPositionW.xz * ${sand.repeatsPerMetre}).rgb);
+          vec2 grainsAt = (groundAt + groundMid.yz*.087) * ${sand.repeatsPerMetre};
+          vec3 grains = toLinearSpace(mix(texture2D(shoreGrains, grainsAt).rgb,
+            texture2D(shoreGrains, mat2(.912,-.73,.73,.912)*grainsAt).rgb, .28+.46*groundBroad.x));
           vec3 facing = pow(abs(normalize(vNormalW)), vec3(${triplanar.sharpness.toFixed(1)}));
           facing /= facing.x + facing.y + facing.z;
           mat2 bedding = mat2(${rock.cos}, -${rock.sin}, ${rock.sin}, ${rock.cos});
@@ -266,27 +301,32 @@ class BeachMaterial extends MaterialPluginBase {
           if (graniteShare > 0. && rockShare > 0.) {
             vec3 crystals = shoreTriplanar(shoreGranite, vPositionW, facing, bedding, ${f(highwoodGranite.crystalRepeatsPerMetre)}) * ${vec3Of(highwoodGranite.tint)};
             float bedrock = smoothstep(${f(highwoodGranite.bedrockFrom)}, ${f(highwoodGranite.bedrockFull)}, shoreCover.y + (groundMid.x - .5) * ${f(highwoodGranite.bedrockJitter)});
-            vec3 graniteAlbedo = graniteGround(groundAt, bedrock, rockShare, groundDetail, crystals, groundBroad, groundMid, groundFine, stoneSlope);
+            vec3 graniteAlbedo = graniteGround(fractureAt, bedrock, rockShare, groundDetail, crystals, groundBroad, groundMid, groundFine, stoneSlope);
             stone = mix(sandstone, graniteAlbedo, graniteShare);
             stoneSlope *= graniteShare * groundRelief;
           }
+          vec3 planeSlope = vec3(0.);
+          if (cliff > 0.) {
+            planeSlope = rockFace(stone,vPositionW,faceNormal,cliff,groundEye,groundMid.x,groundFine,groundBroad.x);
+          }
           surfaceAlbedo = surfaceAlbedo * (1. - coastAmount)
-            + grains * wetTint * basinTint * shoreCover.x
+            + grains * wetTint * basinTint * sandShare
             + stone * wetTint * rockShare;
           #ifdef NORMAL
             // Stone takes the ground's own normal, tipped by its joints, blocks and clasts.
             vec3 groundNormal = normalize(vNormalW);
             // Sand flattens the turf's bump too, but only rock adds relief.
-            vec3 tip = vec3(stoneSlope.x, 0., stoneSlope.y) * rockShare / coastAmount;
+            vec3 tip = (vec3(stoneSlope.x, 0., stoneSlope.y) + planeSlope) * rockShare / coastAmount;
             tip -= groundNormal * dot(groundNormal, tip);
             vec3 stoneNormal = normalize(groundNormal - tip);
             normalW = normalize(mix(normalW, stoneNormal, coastAmount));
           #endif
-        }`,
+        }
+        ${sandWaves}`,
     }
   }
 }
 
 export function useBeachMaterial(material: Material, meshes: MeshFactory) {
-  new BeachMaterial(material, meshes)
+  return new BeachMaterial(material, meshes)
 }

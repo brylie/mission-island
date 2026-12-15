@@ -1,3 +1,5 @@
+import { readPetals } from '../src/sailbloom.ts'
+import { readDecision } from '../src/yard.ts'
 import { cleanCrewName, readAppearance } from '../src/crew-appearance.ts'
 import { isClothingId } from '../src/clothing-catalog.ts'
 import { isInteractionAction } from '../src/interaction-options.ts'
@@ -17,7 +19,7 @@ function readHeading(value: unknown) {
 
 function readInput(raw: unknown): Input {
   if (!raw || typeof raw !== 'object') return stopped
-  const { x, z, spray, aim, careful, sprint, brake, raiseRightHand, flightTurn, flightPitch } = raw as Record<string, unknown>
+  const { x, z, spray, aim, careful, sprint, brake, raiseRightHand, flightTurn, flightPitch, mask } = raw as Record<string, unknown>
   const axis = (value: unknown) => typeof value === 'number' && Number.isFinite(value)
     ? Math.max(-1, Math.min(1, value))
     : 0
@@ -32,6 +34,7 @@ function readInput(raw: unknown): Input {
     raiseRightHand: raiseRightHand === true,
     flightTurn: axis(flightTurn),
     flightPitch: axis(flightPitch),
+    ...(mask === 'dive' || mask === 'glide' ? { mask } : {}),
   }
 }
 
@@ -50,6 +53,22 @@ function readMark({ x, z }: Record<string, unknown>): CrewCommand | undefined {
   if (typeof x === 'number' && typeof z === 'number' && Number.isFinite(x) && Number.isFinite(z)) return { type: 'mark', x, z }
 }
 
+function readPress(raw: unknown): CrewCommand | undefined {
+  if (raw === undefined) return { type: 'interact' }
+  const choice = readChoice(raw)
+  if (choice) return { type: 'interact', choice }
+}
+
+function planting(raw: unknown): CrewCommand | undefined {
+  const move = readPetals(raw)
+  if (move) return { type: 'sailbloom', move }
+}
+
+function readLayout(raw: unknown): CrewCommand | undefined {
+  const decision = readDecision(raw)
+  if (decision) return { type: 'arrange', decision }
+}
+
 export function readCrewCommand(message: Record<string, unknown>): CrewCommand | undefined {
   switch (message.type) {
     case 'input':
@@ -61,6 +80,11 @@ export function readCrewCommand(message: Record<string, unknown>): CrewCommand |
       }
       return
     }
+    case 'sailbloom': {
+      return planting(message.move)
+    }
+    case 'arrange':
+      return readLayout(message.decision)
     case 'equip': {
       const item = starterTools.find((tool) => tool === message.item)
       if (item) return { type: 'equip', item }
@@ -75,11 +99,8 @@ export function readCrewCommand(message: Record<string, unknown>): CrewCommand |
     case 'buy-clothing':
       if (isClothingId(message.item)) return { type: message.type, item: message.item }
       return
-    case 'interact': {
-      if (message.choice === undefined) return { type: 'interact' }
-      const choice = readChoice(message.choice)
-      return choice ? { type: 'interact', choice } : undefined
-    }
+    case 'interact':
+      return readPress(message.choice)
     case 'mark':
       return readMark(message)
     case 'buy-angler':

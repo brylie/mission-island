@@ -26,10 +26,10 @@ export function renderWind(traits: WindTraits, seed: number): Float32Array {
     const { cutoffHz, secondCutoffHz } = windRecipe.low
     return normalize(seamlessNoise(length, random, (noise) => lowpass(lowpass(noise, cutoffHz, rate), secondCutoffHz, rate), fade))
   }
-  if (traits.layer === 'high') return normalize(seamlessNoise(length, random, (noise) => band(noise, ...windRecipe.high.bandHz, rate), fade))
+  if (traits.layer === 'high') return normalize(seamlessNoise(length, random, (noise) => lowpass(band(noise, ...windRecipe.high.bandHz, rate), windRecipe.high.bandHz[1], rate), fade))
   const { bandHz, flutter: wobble } = windRecipe[traits.layer]
   const [low, high] = bandHz
-  const canopy = seamlessNoise(length, random, (noise) => band(noise, low, high, rate), fade)
+  const canopy = seamlessNoise(length, random, (noise) => lowpass(band(noise, low, high, rate), high, rate), fade)
   flutter(canopy, wobble.cyclesPerLoop, wobble.depth, random)
   return normalize(canopy)
 }

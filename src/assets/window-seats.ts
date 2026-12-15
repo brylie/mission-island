@@ -1,0 +1,74 @@
+import type { StarterBuilding } from '../worlds/starter/layout/places.ts'
+import { coastalDetails } from './geometry/coastal-architecture.ts'
+import { householdPaper, sashSection } from './geometry/rooms.ts'
+import { roofCut } from '../roof-cut.ts'
+import { starterHouseModel, joinery } from './geometry/starter-house.ts'
+
+const { windows, chimney } = starterHouseModel
+const sides = [-1, 1]
+const half = 0.5
+
+export function sashWidth(w: number) {
+  const scale = w < sashSection.small ? sashSection.taper : 1
+  const centre = w < sashSection.small ? w * sashSection.tight : w * windows.sideFraction
+  return { centre, scale }
+}
+
+interface Opening {
+  x: number
+  y: number
+  z: number
+  scale: number
+  nx: number
+  nz: number
+  motif: number
+  large: boolean
+  attic?: boolean
+}
+
+export function openings({ w, d, h, frontage }: StarterBuilding, household: boolean) {
+  const motifs = householdPaper.building[frontage ?? 'boatwright']
+  const result: Opening[] = []
+  const available = householdPaper.valance.widths.map((_, i) => (motifs[1] + i) % householdPaper.valance.widths.length)
+    .filter((i) => !(motifs as readonly number[]).includes(i))
+  let next = 0
+  const y = h * windows.heightRatio
+  const side = coastalDetails.sideLights
+  const span = d * half - side.bay
+  for (const sign of sides) {
+    const main = sign < 0 ? motifs[0] : motifs[1]
+    const { centre, scale } = sashWidth(w)
+    const x = sign * centre
+    result.push({ scale, x, y, z: -d * half, nx: 0, nz: -1, motif: main, large: false })
+    result.push({ scale, x, y, z: d * half, nx: 0, nz: 1, motif: available[next++], large: false })
+    if (span < side.width * half) continue
+    for (const end of sides) {
+      result.push({ scale: 1, x: sign * w * half, y: h * side.rise, z: end * span, nx: sign, nz: 0, motif: available[next++], large: true })
+    }
+    if (household && d >= chimney.houseMinimumWidth) {
+      result.push({ scale: 1, x: sign * w * half, y, z: 0, nx: sign, nz: 0, motif: main, large: false })
+    }
+  }
+  return result
+}
+
+// The long glazed band in each net loft has two lights with one
+// central mullion apiece. The attic borrows the same pair of atlas layers.
+export function atticWindows({ frontage, w, h, d }: StarterBuilding) {
+  if (frontage !== 'blue' && frontage !== 'boatwright') return []
+  const l = coastalDetails.loft
+  const x = frontage === 'blue' ? w * joinery.repair.x : 0
+  const spacing = l.span / sides.length
+  const motifs = householdPaper.attic[frontage]
+  return sides.map((sign, index) => ({
+    x: x + sign * half * spacing,
+    z: -d * half,
+    y: h + roofCut(frontage).rise * half,
+    nx: 0,
+    nz: -1,
+    scale: 1,
+    large: false,
+    motif: motifs[index],
+    attic: true,
+  }))
+}

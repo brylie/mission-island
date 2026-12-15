@@ -20,7 +20,7 @@ export const furnishingStudies = starterFeatures.map((feature): Entry => ({
     { type: 'color', key: 'color', label: 'Accent color', value: feature.color, rebuild: true },
   ],
   angle: -(('heading' in feature ? feature.heading : 0)) - landscapeFurnishingControls.stageAngleOffset,
-  fieldSite: () => ({ name: 'Starter Island', offset: { x: feature.x, z: feature.z, y: walkingHeight(feature) }, replaceFeature: feature }),
+  fieldSite: () => ({ name: 'Juniper Island', offset: { x: feature.x, z: feature.z, y: walkingHeight(feature) }, replaceFeature: feature }),
   create(meshes, values) {
     const root = createSiteFeature(meshes, { ...feature, color: String(values.color) })
     const height = (p: Point) => walkingHeight({ x: feature.x + p.x, z: feature.z + p.z }) - walkingHeight(feature)

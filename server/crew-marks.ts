@@ -1,6 +1,7 @@
+import { waterAt } from '../src/lantern-water.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
 import { canUseBinoculars, markCooldownMs, withinMarkReach } from '../src/spotting.ts'
-import { walkingHeight, waterLevel } from '../src/terrain.ts'
+import { walkingHeight } from '../src/terrain.ts'
 import type { Point } from '../src/world.ts'
 import type { CrewCommand } from './commands.ts'
 import type { CrewBroadcast, CrewMember } from './crew.ts'
@@ -33,7 +34,7 @@ export function createCrewMarks(
     if (last !== undefined && now - last < markCooldownMs - networkLeewayMs) return
     lastMarkAt.set(player.id, now)
     // The host sets the height from its own ground, so the beacon stands on the island wherever the click came from.
-    const mark = { playerId: player.id, x: point.x, y: Math.max(walkingHeight(point), waterLevel), z: point.z }
+    const mark = { playerId: player.id, x: point.x, y: Math.max(walkingHeight(point), waterAt(point)), z: point.z }
     remove(player.id)
     state.marks.push(mark)
     // The fire's own notice goes first, so the crew's last word names who marked it.

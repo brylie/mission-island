@@ -1,7 +1,7 @@
 const footfallsPerStride = 2
 
 // Footsteps read the same walk cycle that poses the legs (walkGait in island-render-pose).
-// A foot lands at each half cycle, where the leg swing crosses zero.
+// A foot lands at each half cycle, when the heel arrives.
 
 // A rendered jump larger than this is a snap to a new pose, not walking.
 const maxStepMetres = 2

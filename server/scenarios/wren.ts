@@ -31,7 +31,7 @@ function outsideGate(player: Player, setback: number) {
 }
 
 const garden = {
-  island: 'Starter Island',
+  island: 'Juniper Island',
   placePlayer(player: Player) { outsideGate(player, repairGateSetbackM) },
   prepareWorld(state: Snapshot) {
     state.mission = 'complete'

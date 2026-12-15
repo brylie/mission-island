@@ -1,3 +1,4 @@
+import { almanacLength } from './lantern-moon.ts'
 import { landscapeControls } from './assets/recipes/workbench-landscape-views.ts'
 import { dryMarketRainAge } from './market-runoff.ts'
 import { maximumOrbitArm, maximumOrbitPitch, minimumOrbitArm, minimumOrbitPitch } from './second-island/view-settings.ts'
@@ -18,6 +19,7 @@ interface LandscapeView {
   camera: { target: number[], alpha: number, beta: number, radius: number, fov: number }
   hour: number
   rain: number
+  islandNight?: number
   marketRainAge?: number
   time: number
   grid: boolean
@@ -53,7 +55,7 @@ function encode(base: string, path: string, groups: Record<string, string | numb
 
 export function landscapeLink(base: string, v: LandscapeView) {
   const c = v.camera
-  return encode(base, 'workbench.html#landscape', { focus: v.focus, target: c.target, orbit: [c.alpha, c.beta, c.radius, c.fov], sky: [v.hour, v.rain, v.time], display: [+v.grid, +v.wireframe], ...(v.marketRainAge !== undefined && { runoff: [v.marketRainAge] }) })
+  return encode(base, 'workbench.html#landscape', { focus: v.focus, target: c.target, orbit: [c.alpha, c.beta, c.radius, c.fov], sky: [v.hour, v.rain, v.time], display: [+v.grid, +v.wireframe], ...(v.islandNight !== undefined && { moon: [v.islandNight] }), ...(v.marketRainAge !== undefined && { runoff: [v.marketRainAge] }) })
 }
 
 export function saltwindLink(base: string, v: SaltwindView) {
@@ -104,10 +106,12 @@ export function readLandscapeView(params: URLSearchParams): LandscapeView | unde
   const orbit = tuple(params, 'orbit', angle, [landscapeMinimumTilt, Math.PI - landscapeTopClearance], [landscapeMinimumRadius, landscapeMaximumRadius], [landscapeMinimumFov, landscapeMaximumFov])
   const sky = tuple(params, 'sky', [0, hoursPerDay], [0, 1], clock)
   const display = tuple(params, 'display', flag, flag)
+  const moon = tuple(params, 'moon', [1, almanacLength])
+  if (params.has('moon') && (!moon || !Number.isInteger(moon[0]))) return
   const runoff = tuple(params, 'runoff', [0, dryMarketRainAge])
   if (params.get('view') !== '1' || !focus || !target || !orbit || !sky || !display || (params.has('runoff') && !runoff)) return
   const [alpha, beta, radius, fov] = orbit
-  return { focus, camera: { target, alpha, beta, radius, fov }, hour: sky[0], rain: sky[1], time: sky[2], grid: Boolean(display[0]), wireframe: Boolean(display[1]), ...(runoff && { marketRainAge: runoff[0] }) }
+  return { focus, camera: { target, alpha, beta, radius, fov }, hour: sky[0], rain: sky[1], time: sky[2], grid: Boolean(display[0]), wireframe: Boolean(display[1]), ...(moon && { islandNight: moon[0] }), ...(runoff && { marketRainAge: runoff[0] }) }
 }
 
 export function readSaltwindView(params: URLSearchParams): SaltwindView | undefined {

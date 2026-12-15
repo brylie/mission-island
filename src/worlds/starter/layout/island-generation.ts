@@ -3,7 +3,7 @@
 // Distances are metres, heights are metres on the island's datum, and bearings
 // are the original coast's angles in degrees, counterclockwise from east.
 
-// Named places the generator pins or carves. The Fire Watch moves to Cairn Summit later.
+// Named places the generator pins or carves. Cairn carries the highest Fire Watch.
 export const highwoodPlaces = {
   // The summit pin's centre, and the crown the bake raises there (the pin is warped with the land).
   cairnSummit: { x: -95, z: 215 },
@@ -102,7 +102,7 @@ export const highwoodGeneration = {
   // north-east sea (`faceRadius`), a shorter shoulder the other way (`shoulderRadius`) where it
   // meets its ridge, and `radius` across. `plateau` is the share of the crag that stays near the
   // top. `shield` is how much of the crown erosion leaves alone.
-  pins: [{ ...highwoodPlaces.cairnSummit, height: 80, toward: { x: -45, z: 265 }, faceRadius: 24, shoulderRadius: 55, radius: 36, plateau: 0.2, shield: 0.2 }],
+  pins: [{ ...highwoodPlaces.cairnSummit, height: 80, toward: { x: -45, z: 265 }, faceRadius: 39, shoulderRadius: 72, radius: 34, plateau: 0.23, shield: 0.2 }],
 
   // Granite ridges: each crest runs through its points at their heights, and its flanks fall to
   // the land around over each point's `leftWidth` and `rightWidth` (left and right looking along
@@ -122,6 +122,23 @@ export const highwoodGeneration = {
       round: 0.3,
       shield: 0.4,
     },
+    // From Ferry Green the main ridge is end-on. Two weathered ribs run
+    // across it, separated by a saddle. Leave the switchback to the north.
+    {
+      crest: [
+        { x: -204, z: 191, height: 25, leftWidth: 46, rightWidth: 43 },
+        { x: -175, z: 198, height: 47, leftWidth: 65, rightWidth: 55 },
+        { x: -161, z: 192, height: 43, leftWidth: 58, rightWidth: 49 },
+        { x: -139, z: 204, height: 61, leftWidth: 60, rightWidth: 51 },
+        { x: -114, z: 210, height: 58, leftWidth: 47, rightWidth: 58 },
+        { x: -92, z: 224, height: 71, leftWidth: 56, rightWidth: 49 },
+        { x: -72, z: 238, height: 62, leftWidth: 49, rightWidth: 55 },
+        { x: -61, z: 254, height: 53, leftWidth: 58, rightWidth: 37 },
+        { x: -52, z: 255, height: 34, leftWidth: 41, rightWidth: 31 },
+      ],
+      round: 0.57,
+      shield: 0.26,
+    },
     // The granite neck joining Westfell to Fallow Ridge: the divide between Alder Creek and Pine Draw.
     {
       crest: [
@@ -134,6 +151,44 @@ export const highwoodGeneration = {
       shield: 0.9,
     },
   ] as readonly { crest: readonly { x: number, z: number, height: number, leftWidth: number, rightWidth: number }[], round: number, shield: number }[],
+
+  // Resistant ribs and worn cuts on the village-facing crag. Heights
+  // are residuals in metres. Bearings here are clockwise from north.
+  scarp: {
+    ribs: [
+      { x: -152, z: 204, width: 28, reach: 45, turn: 0.13, rise: 22 },
+      { x: -166, z: 208, width: 27, reach: 42, turn: -0.33, rise: 6 },
+      { x: -132, z: 206, width: 13, reach: 51, turn: -0.82, rise: -17 },
+      { x: -117, z: 195, width: 16, reach: 42, turn: -0.75, rise: -9 },
+      { x: -65, z: 229, width: 13, reach: 47, turn: -0.53, rise: -22 },
+      { x: -69, z: 207, width: 14, reach: 32, turn: -0.57, rise: -13 },
+      { x: -38, z: 206, width: 26, reach: 58, turn: -0.42, rise: 29 },
+      { x: -25, z: 208, width: 24, reach: 56, turn: -0.43, rise: 14 },
+      { x: -41, z: 241, width: 18, reach: 27, turn: 0.19, rise: 19 },
+      { x: -34, z: 244, width: 16, reach: 35, turn: 0.28, rise: 28 },
+      { x: -28, z: 249, width: 12, reach: 22, turn: 0.25, rise: 18 },
+      { x: -35, z: 228, width: 12, reach: 25, turn: -0.13, rise: 14 },
+      { x: -81, z: 202, width: 12, reach: 47, turn: -0.5, rise: 6 },
+      { x: -110, z: 208, width: 11, reach: 36, turn: -0.45, rise: -6 },
+      { x: -35, z: 201, width: 21, reach: 38, turn: -0.31, rise: 8 },
+    ],
+    west: -171,
+    east: -5,
+    south: 185,
+    north: 268,
+    eastSkirt: 12,
+    westSkirt: 16,
+    southSkirt: 14,
+    northSkirt: 24,
+    shore: 3,
+    bench: 8,
+    crown: 77,
+    shoulder: 11,
+    summitClear: 7,
+    summitSkirt: 5,
+    crinkle: { wavelength: 14, octaves: 3, lacunarity: 2.2, gain: 0.53 },
+    rough: 3.75,
+  },
 
   // Era 2: glaciers carved broad U-shaped valleys toward the sea. Each valley has
   // a flat floor of `floorWidth` and walls rising over `wallWidth`. A valley cuts `depth` metres

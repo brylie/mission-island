@@ -3,6 +3,7 @@ import { RegisterClass } from '@babylonjs/core/Misc/typeStore'
 import type { Material } from '@babylonjs/core/Materials/material'
 import type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer'
 import type { BaseTexture } from '@babylonjs/core/Materials/Textures/baseTexture'
+import { materialVariant } from './material-variant'
 import { groundNoise } from './assets/effects/ground-noise'
 import { roadNetwork } from './assets/geometry/road-kinds'
 import { dirtRoadModel, roadSurfaceModel } from './assets/geometry/route-profiles'
@@ -20,7 +21,7 @@ export const roadFieldsSize = 4
 
 const priority = environmentalMaterialPriority + 1
 const { tint, ruts } = dirtRoadModel
-const { breakup, edgeSoftM, rutWidth, rutStrength, asphalt, shoulder, tone } = roadSurfaceModel
+const { verge, breakup, edgeSoftM, rutWidth, rutStrength, asphalt, shoulder, tone } = roadSurfaceModel
 // The lane nearest the edge that the earth tints as crown.
 const innerLane = Math.max(...dirtRoadModel.lanes.filter((lane) => lane < 1))
 
@@ -31,7 +32,7 @@ const swing = 2
 
 class RoadMaterial extends MaterialPluginBase {
   constructor(material: Material, private readonly gravel?: BaseTexture | null) {
-    super(material, 'Road network surface', priority)
+    super(material, 'Road network surface', priority, { ROAD_SURFACE: true })
     this._enable(true)
   }
 
@@ -66,9 +67,14 @@ class RoadMaterial extends MaterialPluginBase {
         vec3 roadCoarse = toLinearSpace(texture2D(roadGravel, roadTurn * roadPlan * ${f(breakup.repeatsPerMetre)}).rgb);
         surfaceAlbedo = mix(surfaceAlbedo, roadCoarse, mix(${f(breakup.strength[0])}, ${f(breakup.strength[1])}, roadMid.x));
         surfaceAlbedo *= 1. + ${f(swing * tone.broad)} * (roadBroad.x - .5) + ${f(swing * tone.mid)} * (roadMid.x - .5);
-        float onCarriageway = roadInside(roadAt.x);
+        // Let loose material break up the two hard contours. Keep the
+        // actual central lane and its collision surface as surveyed.
+        float roadChip = groundNoise(roadPlan * ${f(1 / verge.short)}).x;
+        float roadWeed = groundNoise(roadPlan * ${f(1 / verge.wide)}).x;
+        float scuff = (roadWeed - .5) * ${f(verge.scatter)} + (roadChip - .5) * ${f(verge.grain)};
+        float onCarriageway = roadInside(roadAt.x + scuff);
         float onPaved = roadInside(roadAt.y);
-        float onGraded = roadInside(roadAt.z);
+        float onGraded = roadInside(roadAt.z + scuff);
         float inApron = 1. - smoothstep(${f(roadNetwork.apronM)} - ${f(edgeSoftM)}, ${f(roadNetwork.apronM)} + ${f(edgeSoftM)}, roadAt.y);
         float roadAsphalt = max(onPaved, inApron * onGraded);
         // Earth: crown in the middle, the edge tint at the carriageway's edge, ruts, then the verge.
@@ -81,6 +87,9 @@ class RoadMaterial extends MaterialPluginBase {
         earth = mix(${vec3Of(tint.verge)}, earth, onCarriageway);
         // A paved road's shoulder is gravel, not earth.
         vec3 roadTint = mix(earth, ${vec3Of(shoulder.tint)}, (1. - onGraded) * (1. - onPaved));
+        float grassLip = smoothstep(${f(verge.open)}, ${f(verge.edge)}, roadAt.x + scuff + (roadMid.x - .5) * ${f(verge.seam)});
+        vec3 stems = mix(${vec3Of(verge.tuft)}, ${vec3Of(verge.dry)}, roadWeed);
+        roadTint = mix(roadTint, stems, grassLip);
         // Asphalt: fine world-space speckle of its aggregate, in broad patches of wear and repair. Its
         // tone comes from noise, not the gravel texture, which streaks at grazing angles.
         float roadSpeckle = groundNoise(roadPlan * ${f(1 / asphalt.speckleM)} + 2.9).x;
@@ -94,9 +103,9 @@ class RoadMaterial extends MaterialPluginBase {
 // Registered, so a clone of the road material keeps its plugin.
 RegisterClass('BABYLON.RoadMaterial', RoadMaterial)
 
-// A road material: the gravel recipe's own material, cloned so footpaths sharing it are untouched.
+// A road material: the gravel recipe's own material, with its own shader so footpaths sharing it are untouched.
 export function createRoadMaterial(gravel: Material & { albedoTexture?: BaseTexture | null }) {
-  const material = gravel.clone('Road network') as Material & { albedoTexture?: BaseTexture | null }
+  const material = materialVariant(gravel, 'Road network') as Material & { albedoTexture?: BaseTexture | null }
   new RoadMaterial(material, material.albedoTexture ?? null)
   // The skirt is seen from either side.
   material.backFaceCulling = false

@@ -79,7 +79,7 @@ function oreDisplay(meshes: MeshFactory, truck: TransformNode) {
 
 function cabSign(status: DriverStatus | undefined, range: number) {
   if (!status) return 'Contacting dispatch…'
-  if (status.xp < haulerUnlockXp) return `Ore truck certification · ${status.xp}/${haulerUnlockXp} driver XP. Haul crates on Starter Island to earn XP when your crew delivers them.`
+  if (status.xp < haulerUnlockXp) return `Ore truck certification · ${status.xp}/${haulerUnlockXp} driver XP. Haul crates on Juniper Island to earn XP when your crew delivers them.`
   return 'Certified ore truck driver · ' + range + ' m to the cab.'
 }
 

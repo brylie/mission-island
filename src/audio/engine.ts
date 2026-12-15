@@ -1,9 +1,11 @@
+import { coveVoice as cove } from '../assets/audio/cove.ts'
 import { busGains, defaultSound, voiceBudget, type SoundSettings } from './mix.ts'
 import { workerRenderer, type RecipeRenderer } from './recipe-renderer.ts'
 import type { Rendered } from './recipes.ts'
 import { startLoopVoice, type LoopVoice } from './loop-voice.ts'
 
 const spatialSmoothingSeconds = 0.03
+const jumpMetres = 12
 const pannerReferenceMetres = 3
 const pannerRolloff = 1.1
 const pannerMaximumMetres = 90
@@ -121,7 +123,9 @@ function createVoicePool() {
       if (lane) gain.connect(lane.input)
       else if (position) {
         const panner = spatial(context)
-        place(panner, position, context.currentTime)
+        panner.positionX.value = position.x
+        panner.positionY.value = position.y
+        panner.positionZ.value = -position.z
         gain.connect(panner)
         panner.connect(output)
         source.addEventListener('ended', () => panner.disconnect())
@@ -161,7 +165,7 @@ function createLane(context: BaseAudioContext, bus: AudioNode, positioned: boole
   }
 }
 
-function placeListener(context: BaseAudioContext, point: Point3, forward: Point3) {
+function placeListener(context: BaseAudioContext, point: Point3, forward: Point3, jump: boolean) {
   const listener = context.listener
   const at = context.currentTime
   if (!listener.positionX) {
@@ -169,22 +173,65 @@ function placeListener(context: BaseAudioContext, point: Point3, forward: Point3
     listener.setOrientation(forward.x, forward.y, -forward.z, 0, 1, 0)
     return
   }
-  listener.positionX.setTargetAtTime(point.x, at, spatialSmoothingSeconds)
-  listener.positionY.setTargetAtTime(point.y, at, spatialSmoothingSeconds)
-  listener.positionZ.setTargetAtTime(-point.z, at, spatialSmoothingSeconds)
+  if (jump) {
+    // Following an old listener hundreds of metres through the island can
+    // briefly bring unrelated emitters right up to a player's ear.
+    for (const [param, value] of [[listener.positionX, point.x], [listener.positionY, point.y], [listener.positionZ, -point.z]] as const) {
+      param.cancelScheduledValues(at)
+      param.setValueAtTime(value, at)
+    }
+  }
+  else {
+    listener.positionX.setTargetAtTime(point.x, at, spatialSmoothingSeconds)
+    listener.positionY.setTargetAtTime(point.y, at, spatialSmoothingSeconds)
+    listener.positionZ.setTargetAtTime(-point.z, at, spatialSmoothingSeconds)
+  }
   listener.forwardX.setTargetAtTime(forward.x, at, spatialSmoothingSeconds)
   listener.forwardY.setTargetAtTime(forward.y, at, spatialSmoothingSeconds)
   listener.forwardZ.setTargetAtTime(-forward.z, at, spatialSmoothingSeconds)
+}
+
+// Only the surrounding air changes. Keep close actions, controls and
+// the player's chosen master / effects / ambience levels independent.
+function aboveWater(context: AudioContext, master: GainNode) {
+  const dry = context.createGain()
+  dry.connect(master)
+  const filter = context.createBiquadFilter?.()
+  if (!filter) return { bus: dry, muffle: () => {} }
+  const bus = context.createGain(), wet = context.createGain()
+  let previous: number = cove.air
+  wet.gain.value = 0
+  filter.type = 'lowpass'
+  filter.Q.value = cove.resonance
+  filter.frequency.value = cove.shallow
+  bus.connect(dry)
+  bus.connect(filter)
+  filter.connect(wet)
+  wet.connect(master)
+  function muffle(depth: number) {
+    const mix = Math.max(0, Math.min(1, depth / cove.fadeDepth))
+    const next = depth < cove.immersion ? cove.air : cove.shallow + (cove.dark - cove.shallow) * mix
+    if (Math.abs(next - previous) < cove.stepHz) return
+    const time = context.currentTime
+    const open = next === cove.air
+    if (!open) filter.frequency.setTargetAtTime(next, time, cove.immersion)
+    dry.gain.setTargetAtTime(open ? 1 : 0, time, cove.immersion)
+    wet.gain.setTargetAtTime(open ? 0 : cove.top, time, cove.immersion)
+    previous = next
+  }
+  return { bus, muffle }
 }
 
 type EngineOptions = { cacheSize?: number, makeRenderer?: () => RecipeRenderer }
 
 export function createAudioEngine(makeContext: () => AudioContext = () => new AudioContext(), { cacheSize = defaultBufferCacheEntries, makeRenderer = workerRenderer }: EngineOptions = {}) {
   let context: AudioContext | null = null
+  let previous: Point3 | undefined
   let renderer: RecipeRenderer | null = null
   // Stopping or hiding starts a new generation, so a buffer that finishes later cannot start an old cue.
   let generation = 0
   let buses: Record<'master' | Bus, GainNode> | null = null
+  let air: ReturnType<typeof aboveWater> | undefined
   let hidden = false
   let settings = defaultSound
   let reported: AudioState = 'locked'
@@ -223,7 +270,8 @@ export function createAudioEngine(makeContext: () => AudioContext = () => new Au
       return node
     }
     context = created
-    buses = { master, ambience: bus(), effects: bus() }
+    air = aboveWater(created, master)
+    buses = { master, ambience: air.bus, effects: bus() }
     created.onstatechange = report
     applySettings()
   }
@@ -308,8 +356,12 @@ export function createAudioEngine(makeContext: () => AudioContext = () => new Au
       if (context) for (const rendered of cues) void cache.load(context, rendered)
     },
     lane: (bus: Bus, positioned: boolean) => context && buses ? createLane(context, buses[bus], positioned) : null,
+    muffle: (depth: number) => air?.muffle(depth),
     setListener(point: Point3, forward: Point3) {
-      if (context) placeListener(context, point, forward)
+      if (!context) return
+      const jump = !previous || Math.hypot(previous.x - point.x, previous.y - point.y, previous.z - point.z) > jumpMetres
+      placeListener(context, point, forward, jump)
+      previous = { x: point.x, y: point.y, z: point.z }
     },
     setSettings(next: SoundSettings) {
       settings = next

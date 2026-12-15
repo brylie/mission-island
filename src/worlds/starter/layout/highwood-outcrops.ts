@@ -17,7 +17,7 @@ export const highwoodOutcropPlacement = {
   bedrockFrom: 0.62,
   bedrockFull: 0.86,
   // Chance a candidate on full bedrock grows an outcrop, before clustering.
-  outcropChance: 0.8,
+  outcropChance: 0.49,
   // Outcrops gather in groups along a face, not evenly: a smooth noise this wide in
   // metres must climb from `from` to `full` for the full chance.
   cluster: { wavelength: 48, octaves: 2, lacunarity: 2, gain: 0.5, from: 0.38, full: 0.62 },

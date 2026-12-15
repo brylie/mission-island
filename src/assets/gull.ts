@@ -1,81 +1,130 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { batchJoint } from '../animals/joint-batch'
 import type { gullAt } from '../gull-flight'
 import type { MeshFactory } from '../island-meshes'
-import { gullGeometry } from './geometry/gull'
+import { smoothRange } from '../wildlife-motion'
+import { coastalProfile } from './coastal-profiles'
+import { gullGeometry as g } from './geometry/gull'
+import { gullWings } from './gull-wings'
 
-const mirroredSides = [-1, 1] as const
-const half = 0.5
-const quarterTurn = Math.PI * half
-const tuckedLegLiftM = 0.132
-const tuckedLegPitchRad = -0.66
-const shoulderFoldSweepRad = 1.32
-const shoulderFoldDropRad = 0.16
-const shoulderFoldShortening = 0.31
-const wingtipRestSweepRad = 0.085
-const wingtipFoldSweepRad = 0.92
-const wingtipCounterFlap = 0.41
-const wingtipFoldDropRad = 0.04
+const detail = 5
+const headRings = 16
+const smallRings = 8
+const beam = 0.045
+const step = 0.031
+const tuckHeight = 0.189
+const tuckReach = 0.14
+const tuckPitch = 1.05
+const ankle = 0.014
+const blinkRate = 1.37
+const blinkThreshold = 0.988
+const lid = 0.92
+const period = 3.14
+const scan = 0.84
+const breathe = 0.002
+const lifePhase = 4.71
+const watchHeight = 0.017
+const chin = 0.045
+const curious = 0.29
+const soar = 0.048
+const headDown = 0.24
+const listen = 0.12
+const lean = 0.052
+const weight = 0.03
+const pivotSpeed = 1.87
+const turnSpeed = 0.62
+const quickLook = 0.24
+const ear = 0.43
+const sway = 0.069
+const eyeShade = 0.03
+const blinkDelay = 0.32
 
-export function createGull(meshes: MeshFactory, index: number) {
-  const { paint, body: anatomy, featherFaces, shoulder: upperWing, wingtip, feet } = gullGeometry
-  const root = new TransformNode('Harbor gull ' + (index + 1), meshes.scene)
-  const body = new TransformNode('Gull body', meshes.scene)
-  body.parent = root
-  for (const part of [anatomy.torso, anatomy.head, anatomy.throat]) {
-    const [x, y, z, width, height, depth] = part.ellipsoid
-    meshes.sphere(x, y, z, width, height, depth, paint.belly, body, false, part.segments)
-  }
-  const beak = meshes.cylinder(...anatomy.bill, paint.skin, body, false)
-  beak.rotation.x = quarterTurn
-  const { eye } = anatomy
-  for (const side of mirroredSides) {
-    meshes.sphere(side * eye.x, eye.y, eye.z, ...eye.size, paint.eye, body, false, eye.segments)
-  }
-  function feathers(name: string, points: readonly (readonly [number, number, number])[], color: string, parent: TransformNode, side = 1) {
-    const material = meshes.paint(color)
-    material.backFaceCulling = false
-    const vertices = points.flatMap(([x, y, z]) => [x === 0 ? x : side * x, y, z])
-    return meshes.surface(name, vertices, [...featherFaces], material, parent)
-  }
-  feathers('Gull tail', anatomy.tail, paint.belly, body)
-  const wings = mirroredSides.map((side) => {
-    const shoulder = new TransformNode('Gull shoulder', meshes.scene)
-    shoulder.parent = body
-    const [shoulderX, shoulderY, shoulderZ] = upperWing.pivot
-    shoulder.position.set(side * shoulderX, shoulderY, shoulderZ)
-    feathers('Gull inner wing', upperWing.feathers, paint.secondaryFeathers, shoulder, side)
-    const primary = new TransformNode('Gull wingtip hinge', meshes.scene)
-    primary.parent = shoulder
-    const [tipX, tipY, tipZ] = wingtip.pivot
-    primary.position.set(side * tipX, tipY, tipZ)
-    feathers('Tapered primary feathers', wingtip.feathers, paint.primaryFeathers, primary, side)
-    const { whitePatch } = wingtip
-    meshes.sphere(side * whitePatch.x, whitePatch.y, whitePatch.z, ...whitePatch.size, paint.belly, primary, false, whitePatch.segments)
-    return { side, shoulder, primary }
+function features(m: MeshFactory, young: boolean) {
+  const head = new TransformNode('Gull crown', m.scene)
+  const eyes = g.sides.map((side) => {
+    const eye = new TransformNode('Gull eyelids', m.scene)
+    m.sphere(0, 0, 0, ...g.eyeRim, young ? g.brow : g.lid, eye, false, detail)
+    m.sphere(0, 0, 0, ...g.iris, young ? g.primary : g.straw, eye, false, detail)
+    m.sphere(0, 0, 0, ...g.pupil, g.eye, eye, false, detail)
+    const [x, y, z, w, h, d] = g.glint
+    m.sphere(side * x, y, z, w, h, d, g.belly, eye, false, detail)
+    batchJoint(m, eye)
+    eye.parent = head
+    const [sideX, up, forward] = g.eyePivot
+    eye.position.set(side * sideX, up, forward)
+    eye.rotation.y = -side * ear
+    for (const spot of [g.nostril, g.flush]) {
+      const [u, v, f, a, b, c] = spot
+      m.sphere(u * side, v, f, a, b, c, spot === g.nostril || young ? g.ink : g.mandible, head, false, detail)
+    }
+    return eye
   })
-  const legs = new TransformNode('Gull legs and webbed toes', meshes.scene)
-  legs.parent = root
-  const { leg, toes } = feet
-  for (const x of feet.x) {
-    meshes.cylinder(x, leg.y, leg.z, leg.topDiameter, leg.bottomDiameter, leg.height, leg.sides, paint.skin, legs, false)
-    meshes.sphere(x, toes.y, toes.z, ...toes.size, paint.skin, legs, false, toes.segments)
-  }
+  coastalProfile(m, head, 'Forehead', young ? g.barred[0] : g.belly, g.crown, headRings)
+  coastalProfile(m, head, 'Hooked tip', young ? g.primary : g.straw, g.upper, smallRings)
+  coastalProfile(m, head, 'Lower bill', young ? g.ink : g.bill, g.lower, smallRings)
+  coastalProfile(m, head, 'Gape', g.ink, g.stripe, smallRings)
+  batchJoint(m, head)
+  return { head, eyes }
+}
+
+function feet(m: MeshFactory, root: TransformNode) {
+  const foot = g.leg
+  return g.sides.map((side) => {
+    const leg = new TransformNode('Gull web and hock', m.scene)
+    m.cylinder(...foot.shin, g.feet[0], leg, false).rotation.x = foot.slope
+    m.sphere(...foot.heel, g.feet[2], leg, false, detail)
+    m.sphere(...foot.drumstick, g.belly, leg, false, detail).rotation.x = foot.bend
+    coastalProfile(m, leg, 'Web', g.feet[0], foot.web, smallRings)
+    for (const yaw of foot.toes) coastalProfile(m, leg, 'Toe', g.feet[1], foot.toe, smallRings).rotation.y = yaw
+    batchJoint(m, leg)
+    leg.position.x = side * foot.x
+    leg.parent = root
+    return { leg, side }
+  })
+}
+
+type Pose = ReturnType<typeof gullAt> & { pivot?: number, attentive?: number }
+export function createGull(m: MeshFactory, index: number) {
+  const young = g.young.some((n) => index === n)
+  const root = new TransformNode('Harbor gull ' + (index + 1), m.scene)
+  root.scaling.setAll(g.scales[index % g.scales.length])
+  const body = new TransformNode('Gull breast', m.scene)
+  coastalProfile(m, body, 'Keel', young ? g.barred[0] : g.belly, g.breast, headRings)
+  coastalProfile(m, body, 'Mantle', young ? g.fleck : g.mantle, g.back)
+  coastalProfile(m, body, 'Tail fan', young ? g.barred[2] : g.washed, g.tail)
+  batchJoint(m, body)
+  body.parent = root
+  const spread = gullWings(m, body, young)
+  const { head, eyes } = features(m, young)
+  head.parent = body
+  const legs = feet(m, root)
+  const [x, y, z] = g.headPivot
+  const offset = index * lifePhase
   return {
     root,
-    pose(sample: ReturnType<typeof gullAt>) {
-      root.position.set(sample.x, sample.y, sample.z)
-      root.rotation.y = sample.heading
-      body.position.y = anatomy.restingPivotY - sample.crouch
-      body.rotation.set(sample.pitch, 0, sample.bank)
-      legs.position.y = sample.tuck * tuckedLegLiftM
-      legs.rotation.x = tuckedLegPitchRad * sample.tuck
-      for (const { side, shoulder, primary } of wings) {
-        shoulder.rotation.y = side * (sample.sweep + sample.fold * shoulderFoldSweepRad)
-        shoulder.rotation.z = side * (sample.flap - sample.fold * shoulderFoldDropRad)
-        shoulder.scaling.x = 1 - sample.fold * shoulderFoldShortening
-        primary.rotation.y = side * (wingtipRestSweepRad + sample.fold * wingtipFoldSweepRad)
-        primary.rotation.z = side * (-sample.flap * wingtipCounterFlap - sample.fold * wingtipFoldDropRad)
+    pose(p: Pose, time = 0) {
+      root.position.set(p.x, p.y, p.z)
+      root.rotation.y = p.heading
+      const t = time + offset, rest = p.fold, interest = p.attentive ?? 0
+      const turn = p.pivot ?? 0
+      const slow = Math.sin(t * turnSpeed)
+      const heft = Math.sin(t * pivotSpeed) * rest
+      const stretch = Math.sin(t * period)
+      const look = Math.tanh(period * (slow + quickLook * Math.cos(t * period)))
+      const blink = smoothRange(blinkThreshold, 1, Math.cos(t * blinkRate + slow + blinkDelay * stretch))
+      const dip = smoothRange(quickLook, 1, Math.cos(t * pivotSpeed))
+      body.position.y = g.bodyHeight - p.crouch + rest * (stretch * breathe + interest * watchHeight)
+      body.rotation.set(p.pitch + rest * (lean * dip - interest * beam), 0, p.bank + weight * heft)
+      head.position.set(x, y + interest * watchHeight - p.tuck * soar, z + p.tuck * beam)
+      head.rotation.set(chin + rest * (curious * dip - interest * headDown) - p.pitch, rest * scan * look * (1 - interest) - p.bank * listen, sway * heft - p.bank)
+      for (const eye of eyes) eye.scaling.y = 1 - lid * blink + eyeShade * interest
+      for (const { leg, side } of legs) {
+        leg.position.y = p.tuck * tuckHeight + step * turn * Math.max(0, Math.sin(t * period) * side)
+        leg.position.z = side * g.leg.offset - tuckReach * p.tuck
+        leg.rotation.x = p.tuck * tuckPitch
+        leg.rotation.y = side * ankle
       }
+      spread(p.flap, p.fold, p.sweep)
     },
   }
 }

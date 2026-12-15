@@ -5,7 +5,7 @@ import type { Point } from '../../src/world.ts'
 
 export interface Scenario extends ScenarioSummary {
   prepareWorld?(state: Snapshot): void
-  placePlayer(player: Player, state: Snapshot, seats: TrialRun['seats']): void
+  placePlayer?(player: Player, state: Snapshot, seats: TrialRun['seats']): void
   startCrew?(state: Snapshot, players: readonly Player[]): void
 }
 

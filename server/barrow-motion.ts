@@ -1,5 +1,6 @@
 import { fireWatchFloor } from '../src/fire-watch.ts'
 import { barrowClearance, barrowContains, pushedBarrowPose } from '../src/barrow.ts'
+import { yardSolids } from '../src/yard-space.ts'
 import { gateBlockers, solidTop } from '../src/gate-repair.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
 import { canOccupyGround, isInsideTruck } from '../src/simulation/movement.ts'
@@ -15,7 +16,7 @@ const crewClearancePadding = 0.29
 export function canPushBarrow(state: Snapshot, player: Player, destination: Pose) {
   const cart = pushedBarrowPose(destination)
   const ground = walkingHeight(destination)
-  const gate = gateBlockers(state)
+  const gate = [...gateBlockers(state), ...yardSolids(state)]
   return barrowClearance.every(({ x, z, radius }) => {
     const point = offset(cart, x, z)
     // The barrow stays off the Fire Watch stairs and deck.

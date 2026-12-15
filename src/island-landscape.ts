@@ -1,4 +1,8 @@
-import { highwoodGroundCover } from './worlds/starter/highwood-planting'
+import { deepBed } from './outer-sand'
+import { grounds } from './assets/geometry/recreation'
+import { inFlowerMargin } from './assets/meadow-cups'
+import { canGrow } from './assets/floor-community'
+import { meadowWash } from './verge-cover'
 import type { Material } from '@babylonjs/core/Materials/material'
 import { fernfallSheet, highwoodGroundFinish, starterMeadowFinish, starterOcean, terrainTile } from './assets/geometry/starter-landscape'
 import { meadowGroundTone } from './assets/surface-patterns'
@@ -11,22 +15,19 @@ import { CreateLineSystem } from '@babylonjs/core/Meshes/Builders/linesBuilder'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { seededRandom } from './seeded-random'
-import { distanceToRoads, distanceToRoute, footpaths, walkways } from './routes'
-import { inFerryYard } from './worlds/starter/ferry-terminal'
 import { driftwoodStrand, fernfallChannel, shoreStations } from './worlds/starter/layout/terrain'
 import { coastPoint, coastRadius, coastSegments, coastalSurface, falls, fernfallProfile, fernfallSection, grove, groundHeight, headland, meadowHill, originalCoastPoint, originalCoastRadius, pool, shoreProfile, streamX, waterLevel } from './terrain'
-import { roadClearance, roadFormation } from './roads'
+import { roadFormation } from './roads'
 import { authoredShare } from './worlds/starter/generation/protection'
 import { highwoodHeightmap } from './assets/geometry/highwood-heightmap'
 import { bakedSurface } from './worlds/starter/highwood-terrain'
-import { buildings, distance, harbor, island, lookout, town } from './world'
-import type { Point } from './world'
+import { distance, harbor, island, lookout, town, type Point } from './world'
 import type { MeshFactory } from './island-meshes'
-import { createOceanMaterial } from './ocean'
-import { beachAttribute, beachAttributeSize, beachVertex, useBeachMaterial } from './beach-material'
+import { createOceanMaterial, type SurfacePose } from './ocean'
+import { beachAttribute, beachAttributeSize, groundCoverAttribute, beachVertex, useBeachMaterial } from './beach-material'
 import { createMeadowBlades, createMeadowSurface } from './meadow-shaders'
 import { shoreDefaults, type ShoreSettings } from './shader-studies'
-import { tileMesh } from './terrain-tiles'
+import { tileDensity, tileMesh } from './terrain-tiles'
 import { roadSurfaceModel } from './assets/geometry/route-profiles'
 import { clipOutsideRoads } from './clip-under-roads'
 
@@ -61,7 +62,7 @@ function tintInfluence(point: Point, site: Point, reach: number) {
   return Math.max(0, 1 - distance(point, site) / reach) ** starterMeadowFinish.falloffPower
 }
 
-function appendMeadowColor(colors: number[], point: Point, wear: number) {
+function appendMeadowColor(colors: number[], cover: number[], point: Point, wear: number) {
   const { x, z } = point
   const { duff, woodland, exposedRidge, wetland, streamBank, dryGrass, greenGrass } = starterMeadowFinish
   const duffTint = tintInfluence(point, juniperCenter, duff.reach)
@@ -79,7 +80,7 @@ function appendMeadowColor(colors: number[], point: Point, wear: number) {
   const red = 1 + bank * streamBank.redGain - forestTint * woodland.redLoss + ridgeTint * exposedRidge.redGain + dryGrass.redGain * dry - greenGrass.redLoss * grass
   const green = 1 - duffTint * duff.greenLoss - bank * streamBank.greenLoss - forestTint * woodland.greenLoss - ridgeTint * exposedRidge.greenLoss - dryGrass.greenLoss * dry + greenGrass.greenGain * grass
   const blue = 1 - duffTint * duff.blueLoss + bank * streamBank.blueGain - forestTint * woodland.blueLoss - ridgeTint * exposedRidge.blueLoss + wetlandTint * wetland.blueGain - dryGrass.blueLoss * dry
-  colors.push(red, green, blue, 1)
+  meadowWash(point, colors, cover, red, green, blue)
 }
 
 function buildGround(meshes: MeshFactory, angles: readonly number[], rings: readonly number[], material: Material, wear: number) {
@@ -89,6 +90,7 @@ function buildGround(meshes: MeshFactory, angles: readonly number[], rings: read
   const beach: number[] = []
   const indices: number[] = []
   const owned: boolean[] = []
+  const cover: number[] = []
   // The terrain is cut to the roads' outline, so it stops at their edge at its true height.
   const field: number[] = []
   const segments = angles.length
@@ -101,7 +103,7 @@ function buildGround(meshes: MeshFactory, angles: readonly number[], rings: read
       field.push(roadFormation(point))
       owned.push(authoredShare(point, originalCoastRadius(point)) < fullyAuthored)
       uvs.push(x, z)
-      appendMeadowColor(colors, point, wear)
+      appendMeadowColor(colors, cover, point, wear)
       beach.push(...beachVertex(point, coastalSurface(point, height)))
     }
   }
@@ -116,11 +118,12 @@ function buildGround(meshes: MeshFactory, angles: readonly number[], rings: read
       if (!generated(a, a + segments, next + segments)) indices.push(a, a + segments, next + segments)
     }
   }
-  const clipped = clipOutsideRoads([{ values: positions, size: vertexStride }, { values: uvs, size: uvStride }, { values: colors, size: colorStride }, { values: beach, size: beachAttributeSize }], indices, field, roadSurfaceModel.terrainTuckM)
-  const [cutPositions, cutUvs, cutColors, cutBeach] = clipped.layers
+  const clipped = clipOutsideRoads([{ values: positions, size: vertexStride }, { values: uvs, size: uvStride }, { values: colors, size: colorStride }, { values: beach, size: beachAttributeSize }, { values: cover, size: beachAttributeSize }], indices, field, roadSurfaceModel.terrainTuckM)
+  const [cutPositions, cutUvs, cutColors, cutBeach, cutCover] = clipped.layers
   const mesh = meshes.surface('Starter Island terrain', cutPositions, clipped.indices, material, undefined, cutUvs)
   mesh.setVerticesData(VertexBuffer.ColorKind, cutColors)
   mesh.setVerticesData(beachAttribute, cutBeach, false, beachAttributeSize)
+  mesh.setVerticesData(groundCoverAttribute, cutCover, false, beachAttributeSize)
   mesh.freezeWorldMatrix()
 }
 
@@ -176,9 +179,10 @@ function tintByForm(positions: number[], slopes: number[], colors: number[], bea
 function buildGeneratedGround(meshes: MeshFactory, material: Material, wear: number) {
   const map = highwoodHeightmap
   const east = map.west + (map.columns - 1) * map.cell, north = map.south + (map.rows - 1) * map.cell
-  const steps = Math.round(tileMetres / tileCell)
   for (let tz = map.south; tz < north; tz += tileMetres) {
     for (let tx = map.west; tx < east; tx += tileMetres) {
+      const density = tileDensity(tx, tz), cell = tileCell / density
+      const steps = Math.round(tileMetres / cell)
       const positions: number[] = [], normals: number[] = [], slopes: number[] = [], uvs: number[] = [], colors: number[] = [], beach: number[] = [], cover: number[] = [], field: number[] = []
       const keep: boolean[] = []
       let wet = false
@@ -187,11 +191,11 @@ function buildGeneratedGround(meshes: MeshFactory, material: Material, wear: num
       // The grid's nodes plus one beyond each edge.
       const padded = steps + 1 + paddingNodes + paddingNodes
       const heights = new Float64Array(padded * padded)
-      for (let j = -1; j <= steps + 1; j++) for (let i = -1; i <= steps + 1; i++) heights[(j + 1) * padded + i + 1] = groundHeight({ x: Math.min(east, tx + i * tileCell), z: Math.min(north, tz + j * tileCell) })
+      for (let j = -1; j <= steps + 1; j++) for (let i = -1; i <= steps + 1; i++) heights[(j + 1) * padded + i + 1] = groundHeight({ x: Math.min(east, tx + i * cell), z: Math.min(north, tz + j * cell) })
       const heightAt = (i: number, j: number) => heights[(j + 1) * padded + i + 1]
       for (let j = 0; j <= steps; j++) {
         for (let i = 0; i <= steps; i++) {
-          const point = { x: Math.min(east, tx + i * tileCell), z: Math.min(north, tz + j * tileCell) }
+          const point = { x: Math.min(east, tx + i * cell), z: Math.min(north, tz + j * cell) }
           const share = authoredShare(point, originalCoastRadius(point))
           const height = heightAt(i, j)
           keep.push(share < fullyAuthored)
@@ -199,23 +203,21 @@ function buildGeneratedGround(meshes: MeshFactory, material: Material, wear: num
           positions.push(point.x, height - (share > 0 ? seamDip : 0), point.z)
           field.push(roadFormation(point))
           // The slope and normal of the ground itself, the same on both sides of a tile's edge.
-          const dx = (heightAt(i + 1, j) - heightAt(i - 1, j)) / (tileCell + tileCell)
-          const dz = (heightAt(i, j + 1) - heightAt(i, j - 1)) / (tileCell + tileCell)
+          const dx = (heightAt(i + 1, j) - heightAt(i - 1, j)) / (cell + cell)
+          const dz = (heightAt(i, j + 1) - heightAt(i, j - 1)) / (cell + cell)
           const length = Math.hypot(dx, 1, dz)
           slopes.push(dx, dz)
           normals.push(-dx / length, 1 / length, -dz / length)
           uvs.push(point.x, point.z)
-          appendMeadowColor(colors, point, wear)
+          appendMeadowColor(colors, cover, point, wear)
           beach.push(...beachVertex(point, coastalSurface(point, height)))
-          const layers = highwoodGroundCover(point)
-          cover.push(layers.litter, layers.heath, layers.moss, 1 - layers.bracken)
         }
       }
       tintByForm(positions, slopes, colors, beach, steps)
       if (!wet) continue
       const near = tileMesh(meshes, material, { positions, normals, uvs, colors, beach, cover, field }, keep, steps, 1)
       if (!near) continue
-      const far = tileMesh(meshes, material, { positions, normals, uvs, colors, beach, cover, field }, keep, steps, farStride)
+      const far = tileMesh(meshes, material, { positions, normals, uvs, colors, beach, cover, field }, keep, steps, farStride * density)
       if (far) near.addLODLevel(farTerrainM, far)
     }
   }
@@ -230,7 +232,8 @@ export function createIslandTerrain(meshes: MeshFactory, finish: { material: Mat
   wear: surfaceRecipe('meadow-turf').wear.amount,
 }) {
   const meadow = createMeadowSurface(finish.material)
-  useBeachMaterial(finish.material, meshes)
+  const bottom = deepBed(meshes, finish.material, seamDip)
+  const bed = useBeachMaterial(finish.material, meshes)
   const angles = coastAngles()
   const meadowRings = Array.from({ length: meadowRingIntervals + 1 }, (_, i) => {
     const ring = i / meadowRingIntervals * shoreStations.meadowEdge.radius
@@ -239,7 +242,7 @@ export function createIslandTerrain(meshes: MeshFactory, finish: { material: Mat
   }).flat()
   const beachRings = shoreProfile.slice(shoreProfile.indexOf(shoreStations.meadowEdge)).flatMap(({ radius }, i, rings) => {
     const next = rings[i + 1]?.radius
-    if (!next || radius >= shoreStations.shoal.radius) return [radius]
+    if (!next || radius >= shoreStations.seabed.radius) return [radius]
     const steps = Math.ceil((next - radius) / beachRingSpacing)
     return Array.from({ length: steps }, (_, j) => radius + (next - radius) * j / steps)
   })
@@ -247,7 +250,8 @@ export function createIslandTerrain(meshes: MeshFactory, finish: { material: Mat
   buildGeneratedGround(meshes, finish.material, finish.wear)
   const banks = driftwoodStrand.banks.map(({ angle, radius }) => coastPoint(angle, radius))
   dressStrand(meshes, 'Driftwood', banks, driftwoodStrand.scatterSeed, groundHeight, (p, y) =>
-    coastRadius(p) > driftwoodWrackMinRadius && y > waterLevel - driftwoodWrackMaxDepth && !onBeachTowel(p))
+    coastRadius(p) > driftwoodWrackMinRadius && y > waterLevel - driftwoodWrackMaxDepth && !onBeachTowel(p)
+    && (Math.abs(p.x - grounds.beach.x) > grounds.beach.w / halves || Math.abs(p.z - grounds.beach.z) > grounds.beach.d / halves))
   const water = createOceanMaterial(meshes.scene)
   const y = waterLevel
   const min = -starterOcean.halfExtent, max = starterOcean.halfExtent
@@ -257,8 +261,12 @@ export function createIslandTerrain(meshes: MeshFactory, finish: { material: Mat
   const poseCascade = createFernfallSurface(meshes)
   return {
     meadow,
-    pose(time: number, light: number, rain: number, shore: ShoreSettings = shoreDefaults, localWaterLevel = waterLevel) {
-      water.pose(time, light, rain, shore, localWaterLevel)
+    pose(time: number, light: number, rain: number, shore: ShoreSettings = shoreDefaults, localWaterLevel = waterLevel, bay?: import('./bay-bells').BayState, partner?: SurfacePose) {
+      bottom()
+      bed.time = time
+      bed.beams = light * (1 - rain)
+      bed.coast = waterLevel
+      water.pose(time, light, rain, shore, localWaterLevel, bay, partner)
       poseCascade(time)
     },
   }
@@ -346,14 +354,8 @@ const grassPlacementAttempts = 2290
 const islandGrassAttempts = 1900
 const meadowGrassExtentWidth = 29
 const meadowGrassExtentLength = 25
-const grassScatterCentre = 0.5
-const grassHarborClearance = 5
-const grassTownClearance = 8
+const grassHarborClearance = 5, grassTownClearance = 8
 const grassLookoutClearance = 5.5
-const grassRoadClearance = 4.2
-const grassYardClearance = 0.5
-const grassPathClearance = 0.3
-const grassBuildingClearance = 0.15
 const grassWaterClearance = 0.06
 
 export function createGrassTufts(meshes: MeshFactory) {
@@ -362,18 +364,15 @@ export function createGrassTufts(meshes: MeshFactory) {
   for (let i = 0; i < grassPlacementAttempts; i++) {
     const extent = i < islandGrassAttempts ? island : { width: meadowGrassExtentWidth, length: meadowGrassExtentLength }
     const center = i < islandGrassAttempts ? { x: 0, z: 0 } : meadowHill
-    const x = center.x + (random() - grassScatterCentre) * extent.width
-    const z = center.z + (random() - grassScatterCentre) * extent.length
+    const x = center.x + (random() - 1 / halves) * extent.width
+    const z = center.z + (random() - 1 / halves) * extent.length
     const point = { x, z }
-    if (onBeachTowel(point) || distance(point, harbor) < grassHarborClearance || distance(point, town) < grassTownClearance
-      || distance(point, lookout) < grassLookoutClearance || distanceToRoads(point) < grassRoadClearance || roadClearance(point) < grassRoadClearance || inFerryYard(point, grassYardClearance)
-      || footpaths.some(({ points, width }) => distanceToRoute(point, points) < width / halves + grassPathClearance)
-      || walkways.some(({ points, width }) => distanceToRoute(point, points) < width / halves + grassPathClearance)
-      || buildings.some((entry) => Math.abs(entry.x - x) < entry.w / halves + grassBuildingClearance && Math.abs(entry.z - z) < entry.d / halves + grassBuildingClearance)) continue
+    if (!canGrow(point) || inFlowerMargin(point) || distance(point, harbor) < grassHarborClearance
+      || distance(point, town) < grassTownClearance || distance(point, lookout) < grassLookoutClearance) continue
     const height = groundHeight(point)
     if (height <= waterLevel + grassWaterClearance) continue
     const { sand, rock } = coastalSurface(point, height)
     if (sand + rock < sandGrassExclusion) points.push(point)
   }
-  return createMeadowBlades(meshes, points, groundHeight, grassModelSeed)
+  return createMeadowBlades(meshes, points, groundHeight, grassModelSeed, true)
 }

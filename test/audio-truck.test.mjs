@@ -5,6 +5,7 @@ import { flatbedEngineRecipe } from '../src/assets/audio/flatbed-engine.ts'
 import { createAudioEngine } from '../src/audio/engine.ts'
 import { motorCue, renderMotor } from '../src/audio/motor-recipes.ts'
 import { inlineRenderer } from '../src/audio/recipe-renderer.ts'
+import { roadAudio } from '../src/audio/road-audio.ts'
 import { createTruckEngine } from '../src/audio/truck-engine.ts'
 import { engineEffort, engineInputs, engineTarget } from '../src/audio/truck-engine-model.ts'
 import { FakeContext } from './support/fake-audio.mjs'
@@ -76,4 +77,53 @@ test('the engine starts with a driver, follows the truck and fades out after the
   truck.frame(idle, at, 1 / 60)
   assert.equal(context.started.filter((entry) => entry.loop).length, 4, 'a returning driver restarts the engine')
   truck.dispose()
+})
+
+test('each driver starts their own engine at the right position, never a distant parked cab', async () => {
+  const context = new FakeContext()
+  const panners = []
+  const makePanner = context.createPanner.bind(context)
+  context.createPanner = () => {
+    const panner = makePanner()
+    panners.push(panner)
+    return panner
+  }
+  const engine = createAudioEngine(() => context, { makeRenderer: inlineRenderer })
+  const fleet = roadAudio(engine)
+  await engine.resumeFromGesture()
+  const positions = { flatbed: { x: 1, y: 1, z: 1 }, pickup: { x: 37, y: 1, z: -6 }, tractor: { x: -18, y: 4, z: -12 } }
+  const state = {
+    truck: idle,
+    vehicles: { pickup: { ...idle, speed: 4 }, tractor: { ...idle, speed: -2 } },
+    players: [{ connected: true, seat: 'driver', vehicle: 'pickup' }, { connected: true, seat: 'passenger', vehicle: 'pickup' }],
+    items: [{ kind: 'crate', onBed: true }],
+  }
+  assert.equal(engineInputs(state, 1).running, false)
+  assert.equal(engineInputs(state, 1, 'pickup').speed, 4)
+  assert.equal(engineInputs(state, 1, 'pickup').crates, 0)
+  async function render() {
+    fleet.frame(state, positions, 0)
+    await setImmediate()
+    fleet.frame(state, positions, 1 / 60)
+  }
+  await render()
+  assert.equal(context.started.filter((entry) => entry.loop).length, 2)
+  assert.deepEqual(panners.map((p) => p.positionX.value), [37])
+  positions.pickup.x = 39
+  state.players[1] = { connected: true, seat: 'driver', vehicle: 'tractor' }
+  await render()
+  assert.equal(context.started.filter((entry) => entry.loop).length, 4)
+  assert.deepEqual(panners.map((p) => p.positionX.value), [39, -18])
+  state.players[0].connected = false
+  assert.equal(engineInputs(state, 1, 'pickup').running, false)
+  for (let frame = 0; frame < 200; frame++) fleet.frame(state, positions, 1 / 60)
+  assert.equal(context.started.filter((entry) => entry.loop).length, 4)
+  fleet.dispose()
+  const keys = new Set()
+  for (const model of ['flatbed', 'tractor', 'pickup']) {
+    const traits = { model, layer: 'load', roughness: 0.6 }
+    keys.add(motorCue(traits, 1).key)
+    if (model !== 'flatbed') assert.notDeepEqual(renderMotor(traits, 1), renderMotor({ ...traits, model: 'flatbed' }, 1))
+  }
+  assert.equal(keys.size, 3)
 })

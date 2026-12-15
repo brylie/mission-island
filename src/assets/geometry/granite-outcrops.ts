@@ -102,6 +102,7 @@ export const graniteBlockForm = {
 // Colour multipliers over the granite recipe, matched to the terrain's granite
 // (highwoodGranite.tint): weathered tops carry lichen, sides stay buff-grey.
 export const graniteOutcropFinish = {
+  rind: { sample: 0.39, patch: 0.28, cuts: 2, toe: 0.13, rim: 0.85, lean: 0.39, cells: 0.76, seed: 20152, scale: 2.4, stain: 0.47, lichen: 0.75, main: 0.67, shade: 0.61, dark: 0.84, tone: 0.26, spark: 0.53, red: 0.37, green: 0.06, blue: 0.32 },
   top: [0.95, 0.93, 0.78],
   // Sides a little darker than the terrain's granite, so a block stands off the hill.
   side: [0.81, 0.75, 0.63],
@@ -113,4 +114,32 @@ export const graniteOutcropFinish = {
   repeatsPerMetre: 2.6,
   // Highwood's tile size: one merged mesh per tile, so off-screen tiles are culled.
   tileM: 64,
+} as const
+
+// Lowland stones keep the same overall width, depth and summit height.
+export const tideProfile = {
+  // Radii reach the walking width just as the long shoulder enters the soil.
+  shoulders: [[0, 0.88], [0.334, 1], [0.601, 0.9], [0.825, 0.72], [0.945, 0.44], [0.988, 0.22]],
+  crown: [[0, 0.87], [0.31, 1], [0.49, 0.92], [0.73, 0.703], [0.928, 0.414], [0.986, 0.224]],
+  radius: 1.046,
+  lean: 0.206,
+  sheer: 0.245,
+  worn: 1.81,
+  joint: 2.754,
+  tooth: 0.149,
+  cap: 0.42,
+  cheeks: 0.35,
+  side: [0.81, 0.797, 0.71],
+  top: [0.917, 0.888, 0.775],
+} as const
+
+export const strandFinish = {
+  slip: 0.096,
+  low: 0.13,
+  mark: 0.156,
+  day: 0.927,
+  green: 0.959,
+  blue: 0.973,
+  seam: 0.27,
+  stone: ['#a39c90', '#918f88'],
 } as const

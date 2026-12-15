@@ -1,3 +1,5 @@
+import { carriedPiece } from '../src/recreation.ts'
+import { startGameThrow, releaseGameThrow } from './recreation.ts'
 import { canCast, canSpray, inSkiff } from '../src/actions.ts'
 import { heldItem } from '../src/interactions/cargo.ts'
 import { biteSeconds, castTravelSeconds, chargePower } from '../src/charged-actions.ts'
@@ -40,6 +42,17 @@ function cultivateWithTool(state: Snapshot, player: Player) {
   return false
 }
 
+function changeTool(state: Snapshot, member: CrewMember, item: InventoryItem) {
+  const { player } = member
+  if (carriedPiece(state, player) || !player.inventory.includes(item) || heldItem(state, player) || (player.seat && !inSkiff(player.seat))) return
+  stopPrimary(member)
+  if (player.equipped === item) stowTool(member)
+  else {
+    player.casting = null
+    player.equipped = item
+  }
+}
+
 export function createEquipment(
   state: Snapshot,
   physics: Pick<ReturnType<typeof createCargoPhysics>, 'launch'>,
@@ -63,7 +76,7 @@ export function createEquipment(
 
   function startPrimary(member: CrewMember, now: number) {
     const { player } = member
-    if (member.primary || player.sleeping) return
+    if (member.primary || player.sleeping || startGameThrow(state, member, now)) return
     const item = heldItem(state, player)
     if (item && gear?.start(member, item, now)) return
     if (item?.kind === 'crate' && !player.seat) {
@@ -110,9 +123,10 @@ export function createEquipment(
       else fishResult(member, 'dry-cast')
     }
     if (primary.kind !== 'throw' || player.seat) return
+    if (primary.piece !== undefined) return releaseGameThrow(state, member, primary.piece, heading, power, now)
     const item = heldItem(state, player)
-    if (item && item.id === primary.itemId && gear?.release(member, item, heading, power, now)) return
-    if (!item || item.id !== primary.itemId || item.kind !== 'crate') return
+    if (!item || item.id !== primary.itemId) return
+    if (gear?.release(member, item, heading, power, now) || item.kind !== 'crate') return
     player.heading = heading
     item.heading = heading
     const front = offset(player, 0, heldCrateForwardM)
@@ -174,18 +188,7 @@ export function createEquipment(
     }
   }
 
-  function equip(member: CrewMember, item: InventoryItem) {
-    const { player } = member
-    if (!player.inventory.includes(item) || heldItem(state, player) || (player.seat && !inSkiff(player.seat))) return
-    stopPrimary(member)
-    if (player.equipped === item) stowTool(member)
-    else {
-      player.casting = null
-      player.equipped = item
-    }
-  }
-
-  return { handlePrimary, isReadyToCast, updateFishing, equip }
+  return { handlePrimary, isReadyToCast, updateFishing, equip: (member: CrewMember, item: InventoryItem) => changeTool(state, member, item) }
 }
 
 export function setAppearance(player: Player, appearance: CrewAppearance, mission: Snapshot['mission'], qualifiedFarmer: boolean) {

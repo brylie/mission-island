@@ -1,3 +1,5 @@
+import type { Point } from './world'
+import { localBeam } from './local-beam'
 import { SpotLight } from '@babylonjs/core/Lights/spotLight'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -18,13 +20,16 @@ export function createFlashlightBeams(scene: Scene, items: readonly { node: Tran
     light.setEnabled(false)
     return [{ id, light }]
   })
-  return (state: Snapshot | undefined, nightStrength: number) => {
+  return (state: Snapshot | undefined, nightStrength: number, eye: Point) => {
     for (const { id, light } of beams) {
       const item = state?.items[id]
       const held = item && item.holder !== null && !state.players.find((player) => player.id === item.holder)?.seat
       // By day the beam is too faint to see, so it only lights from dusk.
-      light.setEnabled(Boolean(held) && nightStrength > beam.minimumNight)
-      light.intensity = beam.nightIntensity * nightStrength
+      const reach = held && item ? localBeam(item, eye, beam.range) : 0
+      const active = reach > 0 && nightStrength > beam.minimumNight
+      if (light.isEnabled(false) !== active) light.setEnabled(active)
+      light.intensity = beam.nightIntensity * nightStrength * reach
     }
+    return beams.some(({ light }) => light.isEnabled())
   }
 }

@@ -26,6 +26,8 @@ Run `npm run playtest` and open the printed **Network** URL on both computers. *
 
 Press **O → Live playtest** or open **Live checkpoints** in the Workbench on the same host. Select a scenario and crew size. **Start checkpoint** sets up the world, places each player and waits for the requested crew. **Restart checkpoint** restores that scenario’s baseline for everyone. Refreshing a browser rejoins the current run. To change to solo, leave one browser connected.
 
+Choose **Market · Try on work clothes** (`fitting-room`) to compare both players’ mirrors at the same counter on a rainy morning. See [Meet me by the mirror](docs/playtests/juniper-family.md#meet-me-by-the-mirror) for the controls, budget and checks.
+
 **Playtest events** in the same menu start an island event without waiting for the host's schedule. **Start wildfire** lights a fire of the chosen size, site and heat, or a random one for each choice left on **Random**. **Start it already located** skips the search. **End wildfire** ends the current fire as a burnout, with no pay and a burn scar. Events start only after the checkpoint has started and the starter shift is complete. The host refuses them in a regular game. **Go to** moves you to a named place, such as the Fire Watch deck, Cairn Summit or a [Highwood hero view](docs/backcountry.md#hero-views); you must not be seated, flying or pushing the barrow.
 
 To show a code agent what you see, put the reticle on it and press **M** (the **,** key on AZERTY). Add what is wrong and what you expected, then press **Enter**. The host saves a screenshot and what the reticle was on into `playtest-notes/`. See [Playtest marks](docs/iteration-tooling.md#playtest-marks).
@@ -33,9 +35,12 @@ To show a code agent what you see, put the reticle on it and press **M** (the **
 | Scenario ID | Starting condition |
 | --- | --- |
 | `dock-fishing` | Each angler stands at the end of the fishing dock, facing open water with a rod equipped. Cast immediately to test the current fishing mechanic. |
+| `ferry-bells` | At dusk on the restored ramp. Light the Kite and swim out or have the second person beside the skiff press F to board and paddle. |
+| `ferry-charter` | Three friends and the post office have signed. Fit parts at the pallet, read the tally or order freight. |
 | `ferry-approach` | The ferry repair is open and the crew stands by the flatbed on the return road from Seabrook. Drive to the ferry without the map to try the approach. |
 | `ferry-restored` | The ferry ramp is open. The flatbed waits on Harbor Depot road, facing the terminal. |
 | `ferry-yard` | The flatbed is parked in the ferry freight yard with two timber crates behind it. Stack them by the yard pallet. |
+| `summer` | First morning at home. Ordinary cottage arrival, with no gifts or completed jobs. Set `MISSION_ISLAND_DAY_MINUTES=60` for normal summer time. The other test clock is still available. |
 | `harbor-delivery` | The crew starts beside the supply crates with the Harbor Depot delivery active. |
 | `learner-pickup` | The starter shift is done. The first player stands at the driver's door of the Fire and Rescue pickup by Fire Supplies, the second at the passenger door. Press **F** to board and drive to the ringed practice stop. |
 | `learner-tractor` | The starter shift is done. The first player stands beside the Island Farm tractor's seat. Press **F** to drive it to the first practice stop at Seabrook Market. |
@@ -48,7 +53,15 @@ To show a code agent what you see, put the reticle on it and press **M** (the **
 | `ridge-soaring` | A dry 10:30 with the crew qualified and the Mirror Pool survey done. Both players stand at the rack. Press **E** for an island survey flight and climb in the rising air. |
 | `village-favors` | At 09:30 after the starter shift, the crew stands beside Bram at the depot. Each crewmate carries two fish and two carrots for Ines's and Mara's favors. |
 | `household-evening` | At 18:30, one crewmate stands at Mara's porch with two carrots and the other stands outside Wren's cottage. Watch both residents go indoors, then compare the windows at bedtime and before departure. |
+| `pearl`, `starlight`, `rose` | Lantern Water at 20:03. Compare the same pier under a pearl full moon, a dark sky and the Rose Moon with the hour-long clock. Press **V** to look for bats. |
+| `encore` | The morning after helping Nell. Turn one handle of Goldfinch at the market. Can the other voice join while the first is playing? |
+| `goldfinch` | At the market with Ines. Listen to her story, try the pickup on Fire Road and look for the yellow scarf. Can your crew free the little wheeled organ? |
+| `shipyard` | The day after a sailcloth crossing. Talk to Kit and check both prints with the chests open. Try the brass stamp at Hall • Post. |
+| `schoolyard` | By the basketball on the community court. E to pick it up, hold left click about halfway facing the hoop, release. Tap for a pass. Try Go to for the other three pitches. |
+| `loft` | Next morning at the shared home. Approach the middle of the Weather Boat, then use both lines to help the passenger down. |
+| `juniper` | At 10:00 after the starter shift, meet Tove outside the library. One or two players can accept her clue, walk south to the middle umbrella, record the fish and return to unlock a shared mask. |
 | `field-outing` | At 07:30, both players stand near Mara on the fishing dock with a fresh field journal. Follow her leads to Shellglass and Juniper, then look for sheltering hares during the first late-morning shower. |
+| `returning-light` | A dry evening in Pinewoods. Each player stands by a different set of buds. Shelter one, sleep at home, then return in sunlight. A newer scar lies east at Windstone meadow slope. |
 | `fire-watch` | Smoke is reported on a morning that stays dry; a grass fire burns on Windstone meadow slope. One crewmate stands at the foot of the Fire Watch stairs and the other by its fire station. Climb the tower, sight the fire finder, then take an extinguisher west and put the fire out. |
 
 Agents can use the same scenario IDs from the shell. For example, to try fishing alone:

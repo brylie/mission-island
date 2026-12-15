@@ -1,6 +1,6 @@
 # Graded roads
 
-**Type: explanation (craft). Status: preview** (Workbench and game). **Last tended 2026-11-25.** Model purpose: **illustrate** how a built road sits in a hillside, not engineer one.
+**Type: explanation (craft). Status: playable** (Workbench and game). **Last tended 2026-12-15.** Model purpose: **illustrate** how a built road sits in a hillside, not engineer one.
 
 How Mission Island fits roads into its hills while the game loads: how a road finds its line and height, how the ground is cut and filled around it, how roads meet, where water goes, and how the surface is drawn without seams. The island's ground is a *heightfield*: one height for every point on the map. So a road can't tunnel or bridge. It can only reshape the ground. For the real practice behind all of this, read the [forest roads](../field-guide/practices/forest-roads.md) field guide entry. For the data and what other code may rely on, read [graded roads](../architecture.md#graded-roads) in the architecture guide.
 
@@ -101,6 +101,14 @@ There is one ground. `groundHeight` in [`terrain.ts`](../../src/terrain.ts) is `
 - **Planting**: `roadClearance(point)` is the distance to the nearest graded formation edge. Village trees, grass and Highwood's plants each keep their own distance from it; Highwood's is 3 m (`highwoodRouteClearanceM`). `roadEarthworks(point)` is how far the grading moved the ground. Through `clearOfEarthworks`, every Highwood plant except understory, and every granite outcrop, keeps off ground moved more than 0.15 m (`highwoodEarthworksM`, in [`highwood-planting.ts`](../../src/worlds/starter/layout/highwood-planting.ts)). Understory may grow on a bank no steeper than 40° (`highwoodBankCoverSlope`, through `coverCanGrow`), because steeper batters rarely green over. `plantFits` in [`highwood-clearings.ts`](../../src/worlds/starter/highwood-clearings.ts) puts these together; the planting bake, the forest, the walking solids and the granite outcrops all read it. Banks are left to grass and ferns, as builders leave them. The northern regions' scattered trees and rocks (`northernProps` in [`src/scenery.ts`](../../src/scenery.ts)) keep 5.2 m (`roadTreeClearance`) from a formation edge, each prop's size drawn first so the props kept stay put.
 
 Anything about the land before roads, such as the terrain bake, its drainage tests and Suggest route, reads `naturalGroundHeight`.
+
+### Tyres at a crossing
+
+A driver can see the difference between a dust trail on gravel and spray on wet paving. The [surface query](../../src/tyre-surface.ts) checks graded material first. A route classified solely by distance to a road could call an earth track paved. At a ford, the contact follows the width of the local discharge on the smoothed streamline, with the same minimum visible strip as the water ribbon. It approximates the depth at the crossing. It does not evaluate the exact water triangle under a tread.
+
+The [contact height](../../src/route-contact.ts) uses the network’s signed formation edge and its single lift on the shoulders, asphalt and tracks. The separate shoulder and asphalt ribbons in the route study have different heights. Using those here caused a false step in the barrow wheel. Sample the built mesh on both sides of that former seam. On slopes the elevation is a ground sample plus the lift, so the triangulated road can still differ slightly between samples.
+
+Sample both axles on both sides, using the visible narrower front track on the farm tractor. Keep one emitter per side. Water under a wheel wins over grit under another. Otherwise braking can switch which tyre is sampled, playing the splash a full wheelbase late or twice in one crossing. Compare [the wheel tests](../../test/tyre-contact.test.mjs) with **Wheel contact** on the [sound stage](../workbench.md) and a real drive west.
 
 ## Measuring
 

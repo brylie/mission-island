@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#172f31" />
-    <title>Mission Island</title>
+    <title>Mission Island · Juniper Island</title>
     <link rel="icon" href="data:," />
     <style>
       html { background: #172f31; }
@@ -26,7 +26,7 @@
   <body data-booting>
     <div id="boot-status">
       <h1>Mission Island</h1>
-      <p id="boot-message" role="status">Loading the island…</p>
+      <p id="boot-message" role="status">Loading Juniper Island…</p>
       <div class="boot-activity" aria-hidden="true"></div>
       <button id="boot-retry" type="button" hidden>Reload</button>
     </div>
@@ -46,7 +46,7 @@
     <header class="masthead">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true"><i></i></div>
-        <div><strong>MISSION ISLAND</strong><small>ISLAND SERVICE CREW</small></div>
+        <div><strong>MISSION ISLAND</strong><small>JUNIPER ISLAND</small></div>
       </div>
       <div class="top-actions">
         <button id="checkpoint-banner" class="camera" type="button" aria-haspopup="dialog" aria-controls="options-dialog" hidden>Live checkpoint</button>
@@ -59,7 +59,7 @@
     </header>
 
     <main class="playfield" id="playfield">
-      <canvas id="island" aria-label="Third-person view of Mission Island"></canvas>
+      <canvas id="island" tabindex="-1" aria-label="Third-person view of Mission Island"></canvas>
       <div id="markers" aria-hidden="true"></div>
       <section id="shader-review" aria-label="Shader field review" hidden>
         <label>Field view
@@ -104,6 +104,8 @@
       <section class="mission" aria-label="Shared mission">
         <div class="eyebrow"><span class="mission-mark" aria-hidden="true"></span><span id="mission-label">MISSION 01 / 02</span></div>
         <h1 id="mission-title">Harbor delivery</h1>
+        <button id="mission-toggle" type="button" aria-controls="mission-info" aria-expanded="true">Less detail</button>
+        <div id="mission-info">
         <p id="mission-description">Bring three supply crates from Harbor Depot to Seabrook.</p>
         <div id="mission-progress" class="progress">
           <div id="progress-track" class="progress-track" role="progressbar" aria-label="Crates delivered" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
@@ -111,6 +113,7 @@
             <i hidden></i>
           </div>
           <span id="progress-label">0 / 3 delivered</span>
+        </div>
         </div>
         <p id="mission-step" class="mission-step">Pick up crates and load the flatbed.</p>
         <div class="mission-actions">
@@ -140,7 +143,8 @@
         </div>
       </aside>
 
-      <div class="prompt" id="prompt" hidden aria-live="polite"><kbd id="prompt-key"></kbd><span id="prompt-action"></span></div>
+      <div class="announcement" id="announcement" aria-live="polite" aria-atomic="false"><span id="spoken-news"></span> <span id="spoken-action"></span></div>
+      <div class="prompt" id="prompt" hidden><span id="prompt-news"></span><kbd id="prompt-key"></kbd><span id="prompt-action"></span></div>
       <div class="notice" id="notice" hidden role="status"></div>
       <button id="controls-toggle" class="controls-toggle" type="button" aria-expanded="false" aria-controls="game-controls">Controls</button>
       <footer id="game-controls" class="controls" aria-label="Game controls" hidden>
@@ -176,26 +180,38 @@
     </dialog>
 
     <dialog id="crew-guide-dialog" class="options-dialog crew-guide-dialog" aria-labelledby="guide-title">
-      <h2 id="guide-title">Crew guide</h2>
+      <h2 id="guide-title" tabindex="-1">Crew guide</h2>
       <div id="guide-note">
+        <button id="follow-penny" hidden type="button" aria-pressed="false">Follow Penny Post</button>
+        <button id="follow-song" hidden type="button" aria-pressed="false">Follow the music</button>
+        <button id="follow-post" hidden type="button" aria-pressed="false">Follow the village post</button>
+        <div id="guide-favors"></div>
         <section>
           <h3 id="guide-home"></h3>
-          <p>From Seabrook, follow the main road west to Harbor Depot. Look for “Your home” at the cottages on the north side. Press E at your tool chest to take or store tools, or at your wardrobe to change clothes. Your first visit to the chest includes a carrot seed.</p>
-          <p>At night, press E at your own door. Dawn starts when every connected crewmate turns in. Press E again or walk away to cancel.</p>
+          <p>From Seabrook, follow the main road west to Harbor Depot. Your tool chest and wardrobe are on the porch.</p>
+          <p>Walk between the cottages, then left to the boat loft. Each take a line. Walk back to lift your end of the ferry to the lamp. E ties a line so you can switch ends.</p>
+          <details>
+            <summary>Home, garden and the village</summary>
+            <p>Press E at the chest for tools and a carrot seed. Try the garden room behind your cottage.</p>
+            <p>Find Tove and the brass post pocket at the clock hall in Seabrook. Walk north to Ferry Green for furniture.</p>
+            <p>At night, press E at your own door. Dawn starts when every connected crewmate turns in. Press E again or walk away to cancel.</p>
+          </details>
         </section>
         <section>
           <h3 id="guide-work-title"></h3>
           <p id="guide-work"></p>
-          <p id="guide-pay"></p>
+          <details>
+            <summary>Crew pay and driving skills</summary>
+            <p id="guide-pay"></p>
+          </details>
         </section>
-        <div id="guide-favors"></div>
         <details>
           <summary>Where to find neighbors</summary>
           <ul id="guide-neighbors"></ul>
         </details>
         <section>
           <h3>Between shifts</h3>
-          <p>Harbor Depot road runs past the ferry freight yard to the closed ferry terminal. Once the crew has finished four harbor orders, the tally board by the barrier explains the repair.</p>
+          <p>Harbor Depot road runs past the freight yard to the ferry. Orders and neighbours can sign the charter. Read the tally by the barrier. Once the ramp opens, look for three shapes on the last plank.</p>
           <p>Take a seed to Island Farm off the beach trail south of Seabrook. Equip the hoe to till a plot, then press E to plant.</p>
           <p>Look for the orange rack on Windstone Ridge, the rocky headland north of Seabrook on the minimap. It lends a free glider. A successful checkout opens the Mirror Pool survey for both players.</p>
           <p id="guide-lead">Follow the depot trail past the depot crate stack to the small wooden fishing dock. Mara works there after dawn and heads home at dusk.</p>
@@ -204,24 +220,37 @@
       </div>
       <div id="resident-conversation" hidden>
         <p id="resident-line" role="status"></p>
-        <p id="resident-remark"></p>
+        <div id="letter-buttons" hidden>
+          <button type="button" id="letter-more"></button>
+          <button type="button" id="letter-help" hidden>We’ll help</button>
+          <button type="button" id="letter-switch"></button>
+        </div>
         <p id="resident-advice"></p>
+        <div id="ferry-slips" class="resident-choices" hidden>
+          <button type="button" id="ferry-donate" hidden></button>
+          <button type="button" id="ferry-order" hidden></button>
+        </div>
+        <p id="resident-remark"></p>
         <p id="resident-favor" hidden></p>
-        <section id="resident-field-notes" aria-label="Field clues"></section>
         <div class="resident-choices">
           <button id="resident-accept" type="button" hidden></button>
           <button id="resident-report-sound" type="button" hidden></button>
           <button id="resident-report-fault" type="button" hidden></button>
         </div>
+        <details id="resident-clues" hidden>
+          <summary>Ask about places to explore</summary>
+          <section id="resident-field-notes" aria-label="Field clues"></section>
+        </details>
       </div>
       <form method="dialog"><button type="submit" autofocus>Close</button></form>
     </dialog>
 
     <dialog id="journal-dialog" class="options-dialog journal-dialog" aria-labelledby="journal-title">
+      <form method="dialog"><button type="submit" autofocus>Close</button></form>
       <h2 id="journal-title">Field journal</h2>
       <p id="journal-tally" role="status"></p>
       <div class="journal-pages" role="group" aria-label="Journal pages">
-        <button type="button" data-page="fish" aria-pressed="true">Fish <span></span></button>
+        <button type="button" data-page="fish" aria-pressed="true">Catches <span></span></button>
         <button type="button" data-page="places" aria-pressed="false">Places <span></span></button>
         <button type="button" data-page="nature" aria-pressed="false">Nature <span></span></button>
         <button type="button" data-page="outing" aria-pressed="false">Mara’s outing <span></span></button>
@@ -229,7 +258,6 @@
       <ul id="journal-clues" aria-label="Clues from Mara" hidden></ul>
       <ul id="journal-list"></ul>
       <p id="journal-help">The journal notes a fish when you land it and a place when you walk there. Aim at an animal, a plant or a landmark and press E to record it. Both of you share one journal.</p>
-      <form method="dialog"><button type="submit" autofocus>Close</button></form>
     </dialog>
 
     <dialog id="job-board-dialog" class="options-dialog job-board-dialog" aria-labelledby="board-title">
@@ -314,9 +342,41 @@
       </form>
     </dialog>
 
+    <dialog id="yard-dialog" aria-label="Arrange our garden">
+      <section class="yard-shelf">
+        <header><h2>Our garden</h2><button data-yard="done">Done</button></header>
+        <div id="yard-inventory" data-yard="stock" tabindex="0" role="group" aria-label="Our things"></div>
+        <footer><span data-yard="bank"></span><button data-yard="more" aria-controls="yard-inventory">More ↓</button></footer>
+      </section>
+      <section data-flower="panel" aria-label="Sailflowers">
+        <header><h2>Sailflowers</h2><button data-flower="back">Back</button></header>
+        <div class="petal-row">
+          <button data-flower="left"></button><button data-flower="right"></button>
+        </div>
+        <button data-flower="grow">Grow together</button>
+        <button data-flower="show"></button>
+        <div data-flower="choices" role="group" aria-label="Saved flowers"></div>
+        <p data-flower="hint" role="status"></p>
+      </section>
+      <div data-yard="lawn" tabindex="0" role="group" aria-label="Garden layout">
+        <div data-yard="outline"><div data-yard="selection" hidden></div></div>
+      </div>
+      <section class="yard-tools">
+        <div><strong data-yard="name"></strong><span data-yard="status" role="status"></span></div>
+        <div data-yard="colours" role="group" aria-label="Paint"></div>
+        <button data-flower="open" hidden>Grow flowers</button>
+        <button data-yard="turn">Turn</button>
+        <button data-yard="place">Place</button>
+        <button data-yard="store">Put away</button>
+        <button data-yard="cancel">Cancel</button>
+      </section>
+    </dialog>
+    <dialog id="workshop-dialog" class="options-dialog" aria-labelledby="workshop-name"></dialog>
+
     <dialog id="wardrobe-dialog" class="options-dialog wardrobe-dialog" aria-labelledby="wardrobe-title">
-      <h2 id="wardrobe-title">Crew wardrobe</h2>
+      <h2 id="wardrobe-title">My wardrobe</h2>
       <form>
+        <div class="fitting-scroll">
         <div class="wardrobe-layout">
           <div class="wardrobe-stage">
             <canvas aria-label="Crew preview. Drag to orbit or use the Front and Back buttons."></canvas>
@@ -324,18 +384,56 @@
             <div class="wardrobe-views">
               <button type="button" data-view="front">Front</button>
               <button type="button" data-view="back">Back</button>
+              <button type="button" data-view="close">Face</button>
+              <button type="button" data-walk aria-pressed="false">Walk</button>
             </div>
           </div>
           <div class="wardrobe-controls">
+            <div class="tailor-tabs" role="group" aria-label="What to change">
+              <button type="button" data-section="everyday-pieces">Clothes</button>
+              <button type="button" data-section="personal-parts">Face</button>
+              <button type="button" data-section="hair-parts">Hair</button>
+              <button type="button" data-section="lens-parts">Glasses</button>
+              <button type="button" data-section="wrap-parts">Wrap</button>
+            </div>
+            <div id="uniform-line">
             <label><span>Outfit</span><select name="uniform" aria-describedby="outfit-requirement"><option value="default">Everyday clothes</option></select></label>
-            <p id="outfit-requirement" role="status"></p>
+            </div>
             <fieldset id="everyday-pieces"><legend>Everyday pieces</legend></fieldset>
+            <fieldset id="hair-parts"><legend>Hair</legend></fieldset>
+            <fieldset id="lens-parts"><legend>Glasses</legend>
+              <div id="wear-design">
+                <input hidden type="file" accept=".json" id="read-design">
+                <button type="button" id="wear-frames">Open design</button>
+                <a target="_blank" rel="noopener" href="/workbench.html#crew">Make glasses ↗</a>
+                <p id="file-result" role="status"></p>
+              </div>
+            </fieldset>
+            <fieldset id="wrap-parts">
+              <legend>Shoulder wrap</legend>
+              <p>Wear your drawing on your back. It comes off for a swim.</p>
+              <input type="hidden" name="wrap" id="wrap-code">
+              <input type="file" id="read-wrap" accept=".json" hidden>
+              <button type="button" id="wear-wrap">Open wrap</button>
+              <button type="button" id="sample-wrap">Try sailboat</button>
+              <button type="button" id="unpin-wrap">Take off</button>
+              <p><a href="/workbench.html#crew" target="_blank" rel="noopener">Design a wrap ↗</a></p>
+              <p role="status" id="wrap-note"></p>
+            </fieldset>
             <fieldset id="personal-parts">
-              <legend>Face and hair</legend>
+              <legend>Face and build</legend>
               <label><span>Skin tone</span><select name="skin"><option value="default">Crew default</option></select></label>
             </fieldset>
           </div>
         </div>
+        <div class="look-row">
+          <label>Try a look <select id="style-picker"><option value="">Choose…</option><option>Sunbeam</option><option>Poet</option><option>Skipper</option><option>Plum</option></select></label>
+          <button type="button" id="pin-look">★ Save favourite</button>
+          <button type="button" id="load-look">Try favourite</button>
+          <button type="button" id="reset-look">Undo all</button>
+        </div>
+        </div>
+        <p id="outfit-requirement" role="status"></p>
         <div class="wardrobe-actions">
           <button type="button" data-close>Cancel</button>
           <button type="submit">Apply</button>
@@ -345,6 +443,7 @@
 
     <dialog id="clothing-counter-dialog" class="options-dialog" aria-labelledby="counter-title">
       <h2 id="counter-title">Seabrook clothing counter</h2>
+      <div class="fitting-scroll">
       <div class="counter-account">
         <p id="counter-balance"></p>
         <p id="counter-owner"></p>
@@ -360,7 +459,21 @@
           <option value="uniform">Outfits</option>
         </select>
       </label>
-      <ul id="counter-stock" class="counter-stock"></ul>
+      <div class="shop-mirror">
+        <div class="wardrobe-stage">
+          <canvas aria-label="Fitting mirror. Drag to turn."></canvas>
+          <div class="wardrobe-views">
+            <button type="button" data-front>Front</button>
+            <button type="button" data-turn>Back</button>
+          </div>
+        </div>
+        <ul id="counter-stock" class="counter-stock"></ul>
+      </div>
+      </div>
+      <div class="shop-tray">
+        <strong id="counter-selection" aria-live="polite"></strong>
+        <button type="button" id="counter-pay" hidden></button>
+      </div>
       <p id="counter-note" role="status"></p>
       <div class="wardrobe-actions">
         <button type="button" data-close>Close</button>

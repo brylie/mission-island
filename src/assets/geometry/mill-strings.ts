@@ -1,0 +1,33 @@
+// Mill coordinates, facing the door. The soundboard is built out of
+// the edge of the old counting table, just behind its front apron.
+export const millStrings = {
+  table: { x: -1.42, z: 3.208, y: 0.944, top: 0.091, w: 1.17, depth: 0.416, trim: 0.021, fret: 0.019, wood: '#90432c', pine: '#dd9956', edge: '#543932', bone: '#f4ce81', inlay: '#436668' },
+  string: { bridge: 0.396, step: 0.044, first: 0.136, height: 0.028, silver: '#f0d9b2', bass: '#c87e45', gauge: 0.0035, pin: 0.014, sides: 12, start: 0.469, taper: 0.013 },
+  hole: { sides: 24, x: 0, depth: 0.003, rim: 0.153, rosette: 0.118, cut: 0.086, inside: '#422325', count: 8, mark: 0.017, border: 0.003, iris: 0.067 },
+  play: {
+    shirt: '#346875',
+    braid: '#f4be5e',
+    rig: 17,
+    stand: 3.72,
+    lean: 0.209,
+    look: 0.333,
+    phase: 1.6,
+    sway: 0.034,
+    nod: 0.052,
+    palm: 0.137,
+    picks: { crest: 0.078, fat: 0.037, tip: 0.009, sides: 8, horn: '#fde6a5' },
+    reach: 0.269,
+    lift: 0.048,
+    rest: 0.063,
+    curl: 0.791,
+    turn: 0.149,
+    swivel: 0.796,
+    pick: 0.035,
+    arrival: 0.058,
+    pause: 0.012,
+    screen: 1.69,
+    stride: 0.31,
+    listen: 6.79,
+    ease: 0.041,
+  },
+} as const

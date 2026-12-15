@@ -1,3 +1,4 @@
+import type { FootContacts } from '../foot-contact'
 import { Constants } from '@babylonjs/core/Engines/constants'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -14,6 +15,7 @@ import type { Point, Pose } from '../world'
 export { boundaryFade } from '../assets/effects/light-and-water-studies'
 
 export interface EffectFrame {
+  steps?: FootContacts
   time: number
   camera: Point & { y: number }
   weather: Weather

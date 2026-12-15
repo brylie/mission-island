@@ -120,10 +120,10 @@ const activeAudition = () => audition ??= createAudition()
 
 export const audioStudy: Entry = {
   id: 'starter-audio',
-  name: 'Starter Island sound',
+  name: 'Juniper Island sound',
   group: 'Sound',
   source: 'src/audio/recipes.ts',
-  description: 'Audition the surf, footstep and crate recipes used on Starter Island at a chosen seed and listening distance.',
+  description: 'Audition the surf, footstep and crate recipes used on Juniper Island at a chosen seed and listening distance.',
   readout: 'Audition',
   duration: auditionDuration,
   angle: audioStage.angle,

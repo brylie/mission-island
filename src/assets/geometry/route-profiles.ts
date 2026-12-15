@@ -74,6 +74,8 @@ export const roadSurfaceModel = {
   uvPerMetre: 2.5,
   breakup: { repeatsPerMetre: 0.37, turn: 0.6, strength: [0.25, 0.6] },
   edgeSoftM: 0.08,
+  // World-space breakup of the outer shoulder, beyond the wheel lanes.
+  verge: { open: 0.141, edge: 0.62, scatter: 0.23, grain: 0.13, seam: 0.41, wide: 0.71, short: 0.21, tuft: [0.287, 0.32, 0.107], dry: [0.465, 0.428, 0.206] },
   rutWidth: 0.07,
   rutStrength: 0.85,
   rutFadeM: [5, 14],

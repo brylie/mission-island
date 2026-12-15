@@ -1,4 +1,4 @@
-import { PointLight } from '@babylonjs/core/Lights/pointLight'
+import { SpotLight } from '@babylonjs/core/Lights/spotLight'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -9,14 +9,21 @@ import { groundHeight } from './terrain'
 import { distance } from './world'
 import type { Point } from './world'
 
-const lightRange = 22
+const streetPriority = -2
+const lightRange = 8.6
+const beamAngle = 3.075
+const tilt = 0.235
+const skirt = 1.2
+const spill = 14
 const nearestLampSearchRadius = 26
 const minimumNightStrength = 0.04
-const nightIntensity = 2.15
+const nightIntensity = 1.27
 
 export function createStreetLights(meshes: MeshFactory) {
   const { scene, paint } = meshes
-  const fill = new PointLight('Nearest street lamp', Vector3.Zero(), scene)
+  const fill = new SpotLight('Nearest street lamp', Vector3.Zero(), new Vector3(0, -1, tilt).normalize(), beamAngle, skirt, scene)
+  fill.shadowEnabled = false
+  fill.renderPriority = streetPriority
   fill.diffuse = Color3.FromHexString('#ffcc88')
   fill.range = lightRange
   fill.setEnabled(false)
@@ -25,7 +32,7 @@ export function createStreetLights(meshes: MeshFactory) {
   const bulbs = new TransformNode('Streetlamp bulbs', scene)
   const globes = posts.map((point) => createStreetLamp(meshes, { ...point, y: groundHeight(point) }, glass, bulbs))
   let lit = false
-  return (camera: Point, strength: number) => {
+  return (camera: Point, strength: number, reserved: boolean) => {
     let nearest = -1
     let range = nearestLampSearchRadius
     for (const [index, post] of posts.entries()) {
@@ -39,9 +46,10 @@ export function createStreetLights(meshes: MeshFactory) {
       lit = night
       for (const globe of globes) globe.material = lit ? glow : glass
     }
-    fill.setEnabled(night && nearest >= 0)
-    if (nearest < 0 || !night) return
+    const active = !reserved && night && nearest >= 0
+    if (fill.isEnabled() !== active) fill.setEnabled(active)
+    if (!active) return
     fill.position.copyFrom(globes[nearest].position)
-    fill.intensity = strength * nightIntensity
+    fill.intensity = strength * nightIntensity * Math.min(1, (nearestLampSearchRadius - range) / spill)
   }
 }

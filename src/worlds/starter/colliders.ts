@@ -1,3 +1,12 @@
+import { foldSolids } from '../../sky-fold.ts'
+import { marketCover } from '../../outfitter-site.ts'
+import { lockerSolids } from '../../oilskin-locker.ts'
+import { postSolids } from '../../post-perches.ts'
+import { pastureSolids } from '../../pasture-solids.ts'
+import { passageSolids } from '../../passage-solids.ts'
+import { playgroundSolids } from '../../playgrounds.ts'
+import { millSupports } from '../../mill-hall.ts'
+import { greenFootprints } from '../../garden-sites.ts'
 import { fireStationGeometry } from '../../assets/geometry/fire-station.ts'
 import { lichenStoneProfile, sitePropGeometry, type SupportBox } from '../../assets/geometry/site-props.ts'
 import { fenceHeight, fenceRuns } from '../../gate-layout.ts'
@@ -7,7 +16,7 @@ import { jobBoard } from '../../jobs.ts'
 import { beachUmbrellas, lampPosts, ridgeLichenRocks, ridgeLichenSite, shellRocks, starterFeatures } from './sites.ts'
 import { ridgeLandingSign, ridgeRack, ridgeWindsock } from './ridge-scout.ts'
 import { flowerBeds, rainBarrel, sawhorse, woodpile } from './wren-garden.ts'
-import { fireWatchRails } from '../../fire-watch.ts'
+import { fireWatchRails, fireWatches } from '../../fire-watch.ts'
 import { fireWatchBaseHeight, walkingHeight } from '../../terrain.ts'
 import { extinguisherStations, localPoint, mendingBench, offset } from '../../world.ts'
 import type { Point } from '../../world.ts'
@@ -39,6 +48,7 @@ function solidsAt({ x, z, geometry, heading = 0, scale = 1 }: SupportedProp) {
 }
 
 export const starterSolids = [
+  ...[...foldSolids, marketCover, ...lockerSolids, ...postSolids, ...pastureSolids, ...passageSolids, ...playgroundSolids, ...millSupports, ...greenFootprints].flatMap(({ x, z, w, d, h }) => solidsAt({ x, z, geometry: { supportBoxes: [[w, d, h]] } })),
   ...juniperSolids.flatMap((s) => solidsAt({ ...s, geometry: { supportBoxes: [[s.width, s.depth, s.height]] } })),
   ...starterFeatures.flatMap((feature) => solidsAt({ ...feature, geometry: sitePropGeometry[feature.model] })),
   ...solidsAt(jobBoard),
@@ -54,7 +64,7 @@ export const starterSolids = [
   ...solidsAt(ridgeRack),
   ...solidsAt(ridgeWindsock),
   ...solidsAt(ridgeLandingSign),
-  ...fireWatchRails(fireWatchBaseHeight()),
+  ...fireWatches.flatMap((site) => fireWatchRails(fireWatchBaseHeight(site), site)),
   ...extinguisherStations.flatMap((station) => solidsAt({ ...station, geometry: fireStationGeometry })),
 ]
 

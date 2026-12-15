@@ -1,6 +1,18 @@
 # Crew character art direction
 
-**Approved visual direction.** The first in-engine fitting keeps the shared crew’s existing standing height, shoulder and hip pivots, and tool grip locations. Aim for a small, sturdy islander you would recognize from behind at the end of the pier. Take warmth, expressive faces and readability at a distance from Animal Crossing. Find Mission Island’s own character in the cut of a harbor work shirt, a well-worn pair of deck boots, and how someone shifts their weight to lift a crate.
+**Playable · Last tended 2026-12-15.** Start by the cottages, with the two regular-height islanders in amber and blue. Look for the chestnut sweep on one and copper ponytail on the other. When a player makes a choice, their own hair and hat take precedence. Residents use their own fittings.
+
+## The current silhouette
+
+At the middle setting the [hip](../../src/assets/geometry/crew-clothing.ts) is 0.786 m above the soles. With a 0.524 vertical head scale and the 0.56 high [skull](../../src/assets/geometry/crew-scalp.ts), the unadorned figure is about six heads high. The leg patterns extend between ankle and hip. Before skinning, we remap each garment’s vertices to the new knee height and keep the boot rigid. We solve the [stride](../../src/assets/crew-stride.ts) against the new knee and ankle lengths. The original host walk speed, collision envelope and interaction radii remain in effect. Sitting uses the same raised hip reference.
+
+Follow the part from the forehead into the nape. Each [swept lock](../../src/assets/brushed.ts) follows cross sections from the same head as the cheeks. It has a ridge, darker edges and a tapered tip. A shorter layer fits the underside of a cap. A weak breeze in the ends calms as the hair gets wet. The brow, cheek and nose bridge get local relief rather than a single ring of highlight across the face. The lips and brows sample the same surface when fitted.
+
+At the market, try turning the instrument with a partner. The [arm solver](../../src/assets/crew-reach.ts) converts each world-space grip target to the scaled torso’s local coordinates. The shoulder glides forward at the end of the reach. The sleeve follows the shoulder at one end and the upper back at the other. Without this adjustment a hand could miss the knob by several centimetres. The host, the hand targets and the Workbench use [one crate mount](../../src/assets/geometry/supply-props.ts). The three host offsets stay the same at 0.89 m forward, 1.13 m high and a further 0.41 m of lift when winding up. Sweep **Carry crate** and **Throw crate** with different builds before adjusting either hand. Test the hand targets, shoulders and boots together in motion. Cloth and hair are lightweight animated surfaces and can still intersect in extreme poses.
+
+## Archive of the early fittings
+
+The images and dimensions in the following studies show how the earlier body and poses developed. For current proportions use the live **Crew character** preview.
 
 ![Front, side and back concept views of an islander with swept dark hair, a soft square chin, sea-green work shirt, ochre cuffs, straight navy trousers and flat-soled boots.](../images/crew-character-turnaround.jpg)
 
@@ -10,7 +22,7 @@ This generated concept explores one person and one outfit. The broad shapes and 
 
 | Part | First fitting |
 | --- | --- |
-| Figure | Try roughly four heads from sole to crown. Keep the current standing height and grip positions in world space. Give the shoulders a short slope, leave air between elbows and waist, and plant the soles flat. |
+| Figure | The first model tried roughly four heads from sole to crown. Keep the current standing height and grip positions in world space. Give the shoulders a short slope, leave air between elbows and waist, and plant the soles flat. |
 | Face | Let the forehead flow into full cheeks and a softly squared chin. Give the face a shallow front plane so the eyes and mouth sit on the face. Let a small wedge nose break the profile. Movable brows, an occasional blink and a slight smile should carry an expression with very little geometry. |
 | Hair and headwear | Group hair into a few broad locks. A part, fringe or curl should make a person recognizable from the side. Fit a cap to the crown and keep enough hair at the temple or nape to preserve identity. Try close-cropped and tightly curled styles as well as the sweep on the sheet. |
 | Clothes and hands | Give a shirt a shoulder seam, a cuff opening and a weighted hem. A gently boxy jacket paired with tapered sleeves makes the torso readable from behind. Shape the hand around a palm and thumb so a paddle or handle appears held. |
@@ -23,7 +35,7 @@ The shared crew factory now builds a canvas shirt with a weighted hem, rolled cu
 
 ![In-engine crew fitting at the Workbench, front and rear bareheaded, carrying a crate in uniform, and seated with a paddle.](../images/crew-first-fitting.jpg)
 
-## Approved silhouette and facial style
+## Earlier silhouette and facial style
 
 ![Front, side and back comparisons of the revised swept curls. Each pair shows the live model on the left and the illustrated reference on the right.](../images/crew-turnaround-comparison.jpg)
 
@@ -37,7 +49,7 @@ The **Swept curls** style has a rolled forelock above one brow, staggered tips a
 
 The face uses a slightly raised brow, compact eyes with a warm iris and one small catchlight, a rounded wedge nose, and an off-center smile. Each ear is a small, smooth shape with a fuller upper edge and a tapered lobe that meets the cheek. Keep the inner surface quiet enough to read at follow-camera distance. The soft and wide smiles each follow the cheeks. Lip color follows skin tone, and a closed blink leaves a short lash line. Compare both smiles and eye shapes in the Workbench across the skin palette under **Daylight** and **Golden hour**.
 
-The revised shirt hem sits about 0.77 m above the soles. The shoulder, hip and tool-grip pivots stay in their existing positions so the same base can carry a crate, paddle and swim. Try a cap, change the hair and skin colors, then switch to swimwear and bare feet. The Lagoon swimsuit has two broad straps across the inner shoulders, a scooped neckline in front and back, and bare outer shoulders. The straps share vertices with the body of the suit, which continues through both legs. Check the shoulder line and the hip silhouette with arms lowered, through the swim stroke, and seated in the skiff. The approved silhouette is the base for new wardrobe fittings.
+In this study the shirt hem sat about 0.77 m above the soles. The shoulder, hip and tool-grip pivots stayed in their earlier positions so the same base can carry a crate, paddle and swim. Try a cap, change the hair and skin colors, then switch to swimwear and bare feet. The Lagoon swimsuit has two broad straps across the inner shoulders, a scooped neckline in front and back, and bare outer shoulders. The straps share vertices with the body of the suit, which continues through both legs. Check the shoulder line and the hip silhouette with arms lowered, through the swim stroke, and seated in the skiff. The approved silhouette is the base for new wardrobe fittings.
 
 ## Motion and wardrobe fitting
 
@@ -55,7 +67,7 @@ Switch to **Paddle skiff** and orbit along the gunwale. The lower hand works the
 
 ![Five outfits on the crew character, standing from the front and walking away. Left to right are the Squid Slicker, Star Chart Sweater, Kelpwing Vest, Beacon Jersey and Dune Fox Pullover.](../images/seabrook-collection-fitting.jpg)
 
-In **Wardrobe → Crew character**, mix the counter items using **Hat**, **Shirt or swimsuit**, **Bottoms** and **Shoes**. All forty pieces are available here before purchase. For an in-game check, buy an item at Seabrook’s clothing counter and apply it in the wardrobe.
+In **Wardrobe → Crew character**, mix the counter items using **Hat**, **Shirt or swimsuit**, **Bottoms** and **Shoes**. All forty everyday pieces and the four rotating work tops are available here before purchase. For an in-game check, buy an item at Seabrook’s clothing counter and apply it in the wardrobe.
 
 - Pair the **Reedlight Crown** with each hairstyle and use **Carry crate**. Check the open weave against the crown of the head as the player looks down.
 - Wear the **Kelpwing Vest** and **Shellstrap Sandals** during **Swim**. Orbit behind the figure and check the bare shoulders as the arms gather, then the straps over the toes as the ankles turn.
@@ -66,6 +78,25 @@ In **Wardrobe → Crew character**, mix the counter items using **Hat**, **Shirt
 
 Try the **Picnic Straw Boater** with **Rail Stripe Jeans**, or the **Bramble Beret** with the original **Beacon Jersey**. Pay attention to the brim against the hairline and to whether the fabric pattern still reads when a crewmate walks away.
 
+## One cast, many walks
+
+The pictures above record earlier fittings. Compare the current [crew](../../src/assets/crew.ts) and [Seabrook neighbours](../../src/assets/neighbours.ts) on the same orbit. Cover the name. Who would you recognise on the other side of Ferry Green? What did you notice first?
+
+- Kit has a short, broad-cheeked face, a pencil tucked by the cap and an inky hand that comes up in conversation. Mara wears a sea-coloured scarf. They share freckles. The two people who remember a little boat should look like they belong to the same place.
+- Tove has round spectacles with a narrow bridge. Ines has a work apron and pocket. Look for a matching pair of earrings on Ines and Nell. Wren has a deep blue scarf, a gold stud and a longer face. Bram's moustache follows the curve of his upper lip.
+- A glance has a limit. Someone passing close by can draw a look and lift an eyebrow. Walk behind them and the head eases forward. A villager who stops to listen turns to the speaker. Conversation adds a little motion in the mouth, chin, brow and hand. A shoulder dipping under the weight of the ropes gives the eyes a different expression again. These are local performances. A listener can see the same job from a different angle without needing a network message for every blink.
+
+### Testing a silhouette in motion
+
+Freeze the moment of contact. The heel of a boot, a hand on a handle or the lower edge of a crate reveals more than a flattering idle portrait.
+
+1. Pause **Walk** and move the time by small amounts. Look for a bent knee as the weight comes down, the opposite shoulder coming forward, then the heel lifting. In the field, check the foot supporting the body against a painted stripe on the road. Compare a stop on a sloping verge. Knees, ankles and feet are solved independently on each side.
+2. In **Carry crate**, check a hand from the side. The fingers spread down the face of the box and the hips sink. During **Throw crate** watch the box rise as the weight shifts. The existing interaction points still belong to the simulation. The renderer solves posture around them.
+3. Switch between a canvas shirt, the Bramble Argyle Cardigan and bare shoulders. All three follow the same shoulder bridge. On a tight bend a long sleeve ends over the wrist. The rest of the hidden forearm is omitted. Each hand has four tapered fingers and an opposing thumb. Their rounded pads spread, relax or curl around the same point used for a tool. Check the palm from the inside in addition to the silhouette.
+4. Try **Haul Goldfinch** from behind and at three-quarter view. The arm carrying the line trails behind the body. The other helps with balance. Then inspect **Market day** in [Two Left Boots](../workbench.md#two-left-boots). The two players use opposite hands on the forward extension keys. As the tune starts, circle the group. Nell should look toward the performers even when the camera is behind her.
+
+The upright body is stylised. Heel and toe placement approximate the support plane under a shoe. The solver does not simulate friction, full body dynamics, finger collision or a different grip for every prop. Tight turns, steps at a cliff edge and fast changes of pose need a separate check in play.
+
 ## Review with one playable figure
 
 1. Open **Wardrobe → Crew character** in the Asset Workbench. Save the current front, side and rear views. Compare one proposed base in the same light and camera, first bareheaded, then with the existing cap. Use the third-person rear view for the deciding shot.
@@ -74,3 +105,23 @@ Try the **Picnic Straw Boater** with **Rail Stripe Jeans**, or the **Bramble Ber
 4. At normal play distance, compare the existing crew and the first fitting. Ask each player which feels more at home by the ferry and which details helped them decide. Choose the head size and shoulder shape together before fitting shop clothing or career uniforms.
 
 Use the same base and attachment points for everyday clothes, work uniforms and swim gear. The shirt, hair and skin tone in the sheet are one possible combination. A player should still look like themselves when a raincoat or rescue vest covers most of their outfit.
+
+## The fittings belong to the person
+
+Glasses, ears, facial hair, nose and gathered locks share the moving head fitting. Braid and tail roots stay on the skull while the ends respond to movement. Ear scale stays centred near the attachment. Shoulder and face widths are visual choices. Speed, floor, collision, camera and the host’s interaction distances stay fixed. A dive mask temporarily hides the frames. A uniform can replace the clothes while leaving the person identifiable.
+
+The same rig serves the two crew slots, the residents, the mirror and the Workbench. Keep saved choices intact. A missing choice uses the current default for that crew palette. Check new combinations in profile and from behind with both a cap and bare head, then looking at a partner through the mask and after surfacing.
+
+### Under the awning
+
+See the [shared tailor](../../src/assets/tailor.ts), [fabric maps](../../src/assets/weave.ts) and [patterns](../../src/assets/geometry/tailor.ts). The cut of the collar, placket, pockets, shoulder coverage, braces and tie makes a garment legible before its color does. The four counter pictures are close views of the production shirts on the same invisible stand, rendered at 704 pixels and reduced to 176. If a cut changes, check its picture too. Try the hood from the back in rain, the checked apron while sitting, the lapels in profile and the smock on a broad frame. The fire crew wears its own colors.
+
+The torso stretches about the hips. The head compensates for that stretch. All statures share the same inseam and ground solution. At the surface the body bobs a little higher for a shorter swimmer. No choice changes a collision shape, reach check or movement speed. Hands aim for points on the head and lap in their moving frames, with a different rhythm for each person. The idle gesture yields to walking and active hands. Landing compresses the body briefly.
+
+Only the lower part of the new shells ripples with stride. Damp cloth darkens, catches light and moves less. The players use local rain exposure, shelter and immersion. Dampness and hair movement are visual, with no penalties or saved wet state. Compare at the same moment in the [Workbench](../workbench.md#make-a-wearable-pair-of-glasses). This is a lightweight approximation. At extreme bends or with a thick hat, small intersections are still possible.
+
+### A small moving canvas
+
+A drawn emblem goes on the back because it faces the person doing most of the walking. The [wrap surface](../../src/assets/wind-wrap.ts) bends from a fixed neckline. The folds gather above the shoulders. The slicker has extra room for a hood. The outer rows move with stride and flutter less in damp cloth. A collar, bound seam, knot and pin carry the colors around to the front. During a swim the wrap is stowed. This avoids covering the mask or stiffening behind a diving swimmer.
+
+The moving grid has 20 × 22 quads. It shares a mipmapped print with [the drawing tool](../workbench.md#draw-a-wrap-for-your-partner). Changing a stitch replaces texture data while keeping the cloth mesh. Changes to the cut or yarns rebuild only the wrap. Inspect the edges over a tied apron, the rear of a hood, the tablet-sized mirror and a low camera behind a running friend.

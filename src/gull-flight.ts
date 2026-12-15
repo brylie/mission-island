@@ -1,4 +1,4 @@
-import { harborGullCircuit, harborGullFlightStyle } from './assets/recipes/harbor-gull-flight.ts'
+import { harborGullCircuit, harborGullFlightStyle, type FlightLeg } from './assets/recipes/harbor-gull-flight.ts'
 import type { Weather } from './protocol.ts'
 import { smoothRange } from './wildlife-motion.ts'
 import type { Point } from './world.ts'
@@ -6,7 +6,7 @@ import type { Point } from './world.ts'
 type Position = Point & { y: number }
 export interface GullPerch extends Position { heading: number }
 type GullPhase = 'Resting' | 'Settling' | (typeof harborGullCircuit)[number]['phase']
-type ControlPoints = (typeof harborGullCircuit)[number]['controlPoints']
+type ControlPoints = FlightLeg['controlPoints']
 
 const cycleBaseS = 48
 const timingGroups = 3
@@ -73,6 +73,11 @@ export function gullAt(time: number, index: number, perch: GullPerch, weather: W
   const group = index % timingGroups
   const launch = sheltered ? shelteredLaunchS + group * shelteredLaunchStaggerS : fairLaunchS + group * fairLaunchStaggerS
   const arrival = (sheltered ? shelteredArrivalS : fairArrivalS) + group * arrivalStaggerS
+  return sampleGullFlight(age, index, perch, launch, arrival, sheltered, dark)
+}
+
+export function sampleGullFlight(age: number, index: number, perch: GullPerch, launch: number, arrival: number, sheltered: boolean, dark: boolean, circuit: readonly FlightLeg[] = harborGullCircuit, scale = 1) {
+  const group = index % timingGroups
   if (dark || age < launch || age >= arrival) {
     const after = age - arrival
     const settling = !dark && after >= 0 && after < settleDurationS
@@ -85,13 +90,13 @@ export function gullAt(time: number, index: number, perch: GullPerch, weather: W
   }
 
   const progress = (age - launch) / (arrival - launch)
-  const leg = harborGullCircuit.findIndex(({ end }) => progress <= end)
-  const { controlPoints, end, phase } = harborGullCircuit[leg]
-  const from = harborGullCircuit[leg - 1]?.end ?? 0
+  const leg = circuit.findIndex(({ end }) => progress <= end)
+  const { controlPoints, end, phase } = circuit[leg]
+  const from = circuit[leg - 1]?.end ?? 0
   const u = (progress - from) / (end - from)
   const t = phase === 'Push-off' ? u ** pathEasing.pushOffPower : phase === 'Flare' ? 1 - (1 - u) ** pathEasing.flarePower : u
   const vertical = sheltered ? shelteredCircuitScale : 1
-  const reach = vertical * (1 + (group - 1) * circuitReachVariation)
+  const reach = scale * vertical * (1 + (group - 1) * circuitReachVariation)
   const x = positionAt(controlPoints, t, sidewaysAxis) * reach
   const z = positionAt(controlPoints, t, forwardAxis) * reach
   const tx = tangentAt(controlPoints, t, sidewaysAxis), tz = tangentAt(controlPoints, t, forwardAxis)
@@ -104,7 +109,7 @@ export function gullAt(time: number, index: number, perch: GullPerch, weather: W
   const pitch = Math.max(pitchStyle.minRad, Math.min(pitchStyle.maxRad, -Math.atan2(tangentAt(controlPoints, t, verticalAxis) * vertical, Math.hypot(tx, tz) * reach)))
     - flare.pitchRad * smoothRange(flare.riseFrom, flare.riseTo, progress) * (1 - smoothRange(flare.levelFrom, 1, progress))
   const beats = wingbeat.glideWeight + wingbeat.climbWeight * (1 - smoothRange(wingbeat.climbFadeFrom, wingbeat.climbFadeTo, progress))
-  const flap = Math.sin((time - launch + offset) * wingbeat.speedRadPerSecond) * wingbeat.amplitudeRad * beats
+  const flap = Math.sin((age - launch) * wingbeat.speedRadPerSecond) * wingbeat.amplitudeRad * beats
     * smoothRange(0, wingbeat.engageTo, progress)
   const tuck = smoothRange(tuckStyle.raiseFrom, tuckStyle.raiseTo, progress) * (1 - smoothRange(tuckStyle.lowerFrom, tuckStyle.lowerTo, progress))
   const sweep = sweepStyle.glideRad * (1 - beats) + sweepStyle.landingRad * smoothRange(sweepStyle.landingFrom, sweepStyle.landingTo, progress)

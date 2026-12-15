@@ -1,4 +1,4 @@
-import { flatbedEngineDrive as drive } from '../assets/audio/flatbed-engine.ts'
+import { flatbedEngineDrive as drive, roadVoices, type MotorModel } from '../assets/audio/flatbed-engine.ts'
 import type { AudioEngine, Lane, Point3 } from './engine.ts'
 import type { LoopVoice } from './loop-voice.ts'
 import { motorCue, type MotorLayer } from './motor-recipes.ts'
@@ -7,11 +7,12 @@ import { engineEffort, engineTarget, type EngineInputs } from './truck-engine-mo
 const silentStopMultiplier = 2
 const layers: MotorLayer[] = ['idle', 'load']
 
-// The flatbed's engine, heard from the truck by everyone. Two loops glide in pitch and level as the
+// One vehicle's engine, heard from its chassis by everyone. Two loops glide in pitch and level as the
 // truck idles, pulls away, cruises and slows; they fade out when the driver leaves.
 export function createTruckEngine(engine: AudioEngine, seed = 1) {
   let lane: Lane | null = null
   const voices: Record<MotorLayer, LoopVoice | null> = { idle: null, load: null }
+  let model: MotorModel = 'flatbed'
   let effort = 0
   let startedAt = -Infinity
   let quietFor = 0
@@ -19,7 +20,7 @@ export function createTruckEngine(engine: AudioEngine, seed = 1) {
   function ensure(layer: MotorLayer, roughness: number) {
     const current = voices[layer]
     if (current?.alive()) return current
-    const started = lane ? engine.loop(motorCue({ layer, roughness }, seed), lane) : null
+    const started = lane ? engine.loop(motorCue({ layer, roughness, model }, seed), lane) : null
     if (started) {
       started.setRate(drive.startRate, 0)
       startedAt = engine.now()
@@ -36,8 +37,14 @@ export function createTruckEngine(engine: AudioEngine, seed = 1) {
   }
 
   return {
-    frame(inputs: EngineInputs, at: Point3, delta: number, roughness: number = drive.roughness) {
+    frame(inputs: EngineInputs, at: Point3, delta: number, roughness: number = roadVoices[inputs.model ?? 'flatbed'].rough) {
       if (engine.state() !== 'running') return
+      if (!inputs.running && !voices.idle && !voices.load) return
+      if (model !== (inputs.model ?? 'flatbed')) {
+        silence()
+        model = inputs.model ?? 'flatbed'
+        effort = 0
+      }
       lane ??= engine.lane('effects', true)
       if (!lane) return
       lane.setGain(1, drive.levelSeconds)

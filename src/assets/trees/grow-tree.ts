@@ -1,7 +1,12 @@
+import { barkStudy } from '../geometry/stem-plate.ts'
+import { boughs, woodHabit } from '../geometry/boughs.ts'
+import { braces, brokenStubs, habitFor, landingSpur, socket } from './wood-grain.ts'
 import { smoothstep } from '../../math/smoothstep.ts'
-import { treeDetail, treeGrowth, type TreeForm } from '../geometry/tree-species.ts'
-import { add, addPad, addTube, emptyMesh, normalize, scale, type MeshData, type Rgb, type SpinePoint, type Vec3 } from './tree-mesh.ts'
-import { blendColor, emitPad, limbMasses, shade, tint, type FoliageLook, type FoliagePad } from './tree-kit.ts'
+import { leafFringe } from '../geometry/leaflet.ts'
+import { addSprays } from './leaf-fringe.ts'
+import { templateBudgets, treeDetail, treeGrowth, type TreeForm } from '../geometry/tree-species.ts'
+import { add, addTube, triangleCount, emptyMesh, normalize, scale, type MeshData, type Rgb, type SpinePoint, type Vec3 } from './tree-mesh.ts'
+import { blendColor, emitPad, limbMasses, shade, stalk, tint, type FoliageLook, type FoliagePad } from './tree-kit.ts'
 import {
   authoredAge,
   between,
@@ -24,7 +29,6 @@ const childKey = 50
 const accentKey = 90_000
 const bandKey = 70_000
 const breakKey = 80_000
-const humpKey = 60_000
 const snapKey = 50_000
 const forkChildren = [-1, 1] as const
 const mainStem = 0
@@ -47,13 +51,13 @@ function aging(form: TreeForm, options: TreeTemplateOptions, streams: Streams) {
     flatten: old ? form.old.flatten : 0,
     top: snapped ? treeGrowth.old.breakAt : 1,
     broken: snapped,
-    humps: Boolean(old),
   }
 }
 
 interface Grower {
   form: TreeForm
   options: TreeTemplateOptions
+  habit: ReturnType<typeof habitFor>
   age: ReturnType<typeof aging>
   detail: TreeDetail
   exposed: boolean
@@ -64,7 +68,7 @@ interface Grower {
   // Clumps still available under the per-tree limit, spent when a limb divides.
   spare: number
   barkColor: (height: number, ring: number, side: number) => Rgb
-  limbs: { length: number, spine: SpinePoint[] }[]
+  limbs: { limb: number, spine: SpinePoint[] }[]
 }
 
 function barkPainter(form: TreeForm, height: number, streams: Streams) {
@@ -74,9 +78,9 @@ function barkPainter(form: TreeForm, height: number, streams: Streams) {
   const marks = wobble(noiseKey(streams, bandKey), 1)
   return (y: number, ring: number, side: number): Rgb => {
     const t = smoothstep((y / height - form.bark.transition * half) / form.bark.transition)
-    const base = blendColor(lower, upper, t)
+    const base = shade(blendColor(lower, upper, t), band ? barkStudy.tone.light : 1)
     if (!blotch || !band || marks(ring, side) * half + half > band.chance) return base
-    return blendColor(base, blotch, treeGrowth.barkBandShade * t)
+    return blendColor(base, blotch, barkStudy.tone.band * t)
   }
 }
 
@@ -96,14 +100,14 @@ function makeStem(grower: Grower, index: number, stems: number, height: number, 
     point: (t) => {
       const along = Math.max(0, t), y = t * stemHeight
       const spread = offset + Math.tan(lean) * Math.max(0, y)
-      const bow = sweep * along ** treeGrowth.bendPower
+      const bow = sweep * along ** treeGrowth.bendPower + stemHeight * grower.habit.curve * Math.sin(Math.PI * along)
       return [
         Math.cos(azimuth) * (spread + bow) + Math.sin(t * Math.PI * treeGrowth.meanderWaves + phase) * meander * along + wind * along ** treeGrowth.bendPower,
         y,
         Math.sin(azimuth) * (spread + bow) + Math.cos(t * Math.PI * treeGrowth.meanderWaves + phase) * meander * along,
       ]
     },
-    radius: (t) => radius * mix(1, form.trunk.topRadius, Math.max(0, t)) * (1 + form.trunk.flare * (1 - Math.min(1, Math.max(0, t) * treeGrowth.flareFalloff)) ** treeGrowth.flareCurve),
+    radius: (t) => radius * mix(1, form.trunk.topRadius, Math.max(0, t) ** woodHabit.taper) * (1 + form.trunk.flare * (1 - Math.min(1, Math.max(0, t) * treeGrowth.flareFalloff)) ** treeGrowth.flareCurve),
   }
 }
 
@@ -117,12 +121,23 @@ function emitStem(grower: Grower, stem: Stem, main: boolean) {
     const t = ring === 0 ? below : top * ((ring - 1) / (rings - 1)) ** (1 / treeGrowth.bendPower)
     return { point: stem.point(t), radius: stem.radius(t) }
   })
+  if (main && grower.options.tier === 'near') {
+    const t = boughs.collar.rise
+    const collarRing = 2
+    spine[1].radius *= boughs.collar.flare
+    spine.splice(collarRing, 0, { point: stem.point(t), radius: stem.radius(t) })
+  }
   const jag = wobble(noiseKey(grower.streams, breakKey), half)
   addTube(grower.bark, spine, {
     sides,
-    color: (ring, _along, side) => grower.barkColor(spine[ring].point[1], ring, side),
+    sleeve: true,
+    color: (ring, _along, side) => {
+      const stain = ring <= 1 ? boughs.collar.shadow : 1
+      return shade(grower.barkColor(spine[ring].point[1], ring, side), stain)
+    },
     cap: main && grower.age.broken && grower.options.tier === 'near' ? { rise: (side) => (jag(0, side) + half) * treeGrowth.old.jag, color: tint('bark', grower.form.bark.lower) } : undefined,
   })
+  return spine
 }
 
 interface Limb { origin: Vec3, direction: Vec3, length: number, radius: number, rise: number, droop: number, lift: number, key: number, limb: number }
@@ -133,7 +148,8 @@ function limbPoint(grower: Grower, limb: Limb, t: number): Vec3 {
   const tip = arc.liftFrom < 1 ? Math.max(0, (t - arc.liftFrom) / (1 - arc.liftFrom)) : 0
   const height = limb.length * (limb.rise * t - limb.droop * t * t + limb.lift * tip * tip)
   const drift = grower.exposed ? grower.form.exposure.drift * limb.length * t * t : 0
-  return add(add(limb.origin, scale(limb.direction, limb.length * t)), [drift, height, 0])
+  const elbow = Math.sin(t * Math.PI) * limb.length * grower.habit.turn
+  return add(add(limb.origin, scale(limb.direction, limb.length * t)), [drift + elbow * limb.direction[2], height, -elbow * limb.direction[0]])
 }
 
 function growLimb(grower: Grower, limb: Limb, depth: number) {
@@ -148,9 +164,9 @@ function growLimb(grower: Grower, limb: Limb, depth: number) {
     const t = ring / rings * end
     return { point: limbPoint(grower, limb, t), radius: limb.radius * mix(1, treeGrowth.branchTipRadius, t) }
   })
-  if (grower.options.tier === 'near' || depth === 0) grower.limbs.push({ length: limb.length, spine })
+  if (grower.options.tier === 'near' || depth === 0) grower.limbs.push({ limb: limb.limb, spine })
   if (!forks) {
-    addClump(grower, limb, random)
+    addClump(grower, limb, random, spine)
     return
   }
   grower.spare--
@@ -170,12 +186,14 @@ function growLimb(grower: Grower, limb: Limb, depth: number) {
   }
 }
 
-function addClump(grower: Grower, limb: Limb, random: Stream) {
+function addClump(grower: Grower, limb: Limb, random: Stream, spine: SpinePoint[]) {
   const { clump } = grower.form.crown
   const colors = grower.form.leaves.colors.map((hex) => tint(grower.form.foliage, hex))
-  const size = grower.crownRadius * clump.size * between(random, treeGrowth.padSize) * Math.min(1, limb.length / grower.crownRadius + half)
+  const size = grower.crownRadius * grower.habit.crown * clump.size * between(random, treeGrowth.padSize) * Math.min(1, limb.length / grower.crownRadius + half)
   grower.pads.push({
-    center: add(limbPoint(grower, limb, clump.at), [0, size * clump.lift, 0]),
+    sockets: spine.slice(Math.floor(spine.length * half)).map(({ point }) => point),
+    root: spine[Math.round((spine.length - 1) * clump.at)].point,
+    center: add(limbPoint(grower, limb, clump.at * grower.habit.draw), [0, size * clump.lift, 0]),
     radius: [size, size * clump.height * between(random, treeGrowth.clumpThickness), size * between(random, treeGrowth.padSize)],
     color: colors[Math.min(colors.length - 1, Math.floor(random() * colors.length))],
     flatten: clump.flatten,
@@ -184,10 +202,10 @@ function addClump(grower: Grower, limb: Limb, random: Stream) {
   })
 }
 
-function layoutCrown(grower: Grower, stem: Stem, stemIndex: number, count: number) {
+function layoutCrown(grower: Grower, stem: Stem, stemIndex: number, count: number, spine: SpinePoint[]) {
   const { form, options, exposed, age } = grower
   const { crown, exposure } = form
-  const base = crown.base[authoredAge(options.age)]
+  const base = crown.base[authoredAge(options.age)] * grower.habit.base
   const whorls = crown.whorl ? Math.ceil(count / crown.whorl) : count
   // Wind and age both flatten a crown; together they compound rather than add.
   const flatten = 1 - (1 - (exposed ? exposure.flatten : 0)) * (1 - age.flatten)
@@ -203,11 +221,11 @@ function layoutCrown(grower: Grower, stem: Stem, stemIndex: number, count: numbe
     const wind = exposed ? mix(exposure.windward, exposure.leeward, (Math.cos(azimuth) + 1) * half) : 1
     const t = mix(base, treeGrowth.topReach * (snapped ? age.top : 1), u)
     growLimb(grower, {
-      origin: stem.point(t),
+      origin: socket(spine, stem.height * t),
       direction: normalize([Math.cos(azimuth) + (exposed ? exposure.drift : 0), 0, Math.sin(azimuth)]),
       length: grower.crownRadius * reach * wind * between(random, treeGrowth.lengthJitter),
-      radius: Math.max(treeGrowth.minimumBranchRadius, stem.radius(t) * crown.branchRadius * age.limb),
-      rise: crown.arc.rise * (1 - flatten),
+      radius: Math.max(treeGrowth.minimumBranchRadius, stem.radius(t) * grower.habit.heft * woodHabit.shoulder * crown.branchRadius * age.limb),
+      rise: (crown.arc.rise + grower.habit.climb) * (1 - flatten),
       droop: crown.arc.droop * age.droop,
       lift: crown.arc.lift * (1 - flatten * half),
       key,
@@ -216,8 +234,9 @@ function layoutCrown(grower: Grower, stem: Stem, stemIndex: number, count: numbe
   }
   if (snapped) return
   const top = stem.point(1)
-  const size = grower.crownRadius * crown.top.size * (stemIndex === mainStem ? 1 : treeGrowth.stemHeight[0])
+  const size = grower.crownRadius * grower.habit.crown * crown.top.size * (stemIndex === mainStem ? 1 : treeGrowth.stemHeight[0])
   grower.pads.push({
+    root: top,
     center: add(top, [0, size * crown.top.height * half, 0]),
     radius: [size, size * crown.top.height * (1 - flatten * half), size],
     color: tint(form.foliage, form.leaves.colors[2]),
@@ -236,41 +255,45 @@ function profileAt(profile: readonly (readonly [number, number])[], u: number) {
   return profile[profile.length - 1][1]
 }
 
-// Old trunks heave the ground around them with a few root humps.
-function addRootHumps(grower: Grower, radius: number) {
-  const old = treeGrowth.old
-  const random = grower.streams(humpKey)
-  const color = shade(tint('bark', grower.form.bark.lower), treeGrowth.old.humpShade)
-  for (let i = 0; i < old.humps; i++) {
-    const angle = i / old.humps * fullTurn + centered(random, half), r = radius * between(random, old.humpSize)
-    const reach = radius * old.humpReach
-    addPad(grower.bark, {
-      center: [Math.cos(angle) * reach, 0, Math.sin(angle) * reach],
-      radius: [r, r * old.humpHeight, r],
-      segments: treeDetail.far.padSegments,
-      rings: 1,
-      flatten: 1,
-      jitter: wobble(noiseKey(grower.streams, humpKey + i), treeGrowth.padJitter),
-      color: () => color,
-    })
-  }
-}
-
 function emitAccents(grower: Grower, foliage: MeshData, look: FoliageLook) {
   const accent = grower.form.accent
   if (!accent || grower.options.age === 'young' || grower.options.tier !== 'near') return
   const random = grower.streams(accentKey)
   const color = tint(grower.form.foliage, accent.color)
   const outer = grower.pads.filter(({ limb }) => limb >= 0)
-  const detail = { padSegments: treeDetail.near.accentSegments, padRings: 1 }
+  const fruit = boughs.fruit
+  const detail = { padSegments: treeDetail.near.accentSegments, padRings: fruit.rings }
   for (let i = 0; i < accent.clusters && outer.length; i++) {
     const pad = outer[Math.floor(random() * outer.length)]
+    const r = accent.size * grower.form.height.mature[1] * fruit.size
+    const base = pad.root ?? pad.center
+    const join = add(base, [0, -pad.radius[1] * fruit.lift, 0])
+    stalk(foliage, base, join, r)
     for (let berry = 0; berry < treeGrowth.accentBerries; berry++) {
-      const center = add(pad.center, [pad.radius[0] * centered(random, treeGrowth.accentSpread), -pad.radius[1] * treeGrowth.accentSpread, pad.radius[2] * centered(random, treeGrowth.accentSpread)])
-      const r = accent.size * grower.form.height.mature[1]
+      const turn = fullTurn * berry / treeGrowth.accentBerries
+      const center = add(join, [Math.cos(turn) * r * fruit.spread, -r * between(random, fruit.fall), Math.sin(turn) * r * fruit.spread])
+      stalk(foliage, join, center, r)
       emitPad(foliage, { center, radius: [r, r, r], color, flatten: 0, key: noiseKey(grower.streams, accentKey + i * treeGrowth.accentBerries + berry), limb: pad.limb }, detail, { ...look, inner: 1 })
     }
   }
+}
+
+function silhouettes({ pads, form }: Grower) {
+  return [
+    ...limbMasses(pads.filter(({ limb }) => limb >= 0), form.far.masses, form.far.mass),
+    ...pads.filter(({ limb }) => limb < 0),
+  ]
+}
+
+function limbSupports(grower: Grower, pads: FoliagePad[]) {
+  // Secondary leaders already run through their own top mass. Other
+  // distant groups are rooted where their main branch leaves the stem.
+  return pads.flatMap(({ limb, center }) => {
+    const support = grower.limbs.find((line) => line.limb === limb)
+    if (!support) return []
+    const [start, tip] = support.spine
+    return [{ limb, spine: [start, { point: center, radius: tip.radius }] }]
+  })
 }
 
 export function growTree(form: TreeForm, options: TreeTemplateOptions, streams: Streams) {
@@ -280,13 +303,15 @@ export function growTree(form: TreeForm, options: TreeTemplateOptions, streams: 
   const exposed = options.exposure === 'exposed'
   const { fullHeight, height, baseRadius, collision } = treeSize(form, options, random)
   const stems = Math.round(between(random, form.trunk.stems[authored]))
-  const total = Math.max(age.fewestLimbs, Math.round(between(random, form.crown.branches[authored]) * age.branches))
+  const habit = habitFor(options, streams)
+  const total = Math.max(habit.limbs, age.fewestLimbs, Math.round(between(random, form.crown.branches[authored]) * age.branches))
   const tops = age.broken ? stems - 1 : stems
   // At least one limb per stem, even when many stems crowd the clump limit.
   const roomPerStem = Math.max(1, Math.floor((treeGrowth.clumpLimit - tops) / stems))
   const perStem = Math.min(roomPerStem, Math.max(Math.min(total, treeGrowth.minimumStemBranches), Math.round(total / stems)))
   const detail = treeDetail[options.tier]
   const grower: Grower = {
+    habit,
     form,
     options,
     age,
@@ -295,33 +320,39 @@ export function growTree(form: TreeForm, options: TreeTemplateOptions, streams: 
     streams,
     bark: emptyMesh(),
     pads: [],
-    crownRadius: fullHeight * form.crown.radius[authored] * age.spread,
+    crownRadius: fullHeight * form.crown.radius[authored] * age.spread * habit.spread,
     spare: treeGrowth.clumpLimit - perStem * stems - tops,
     barkColor: barkPainter(form, height, streams),
     limbs: [],
   }
+  let trunk: SpinePoint[] = []
   for (let index = 0; index < stems; index++) {
     const stem = makeStem(grower, index, stems, height, baseRadius)
-    emitStem(grower, stem, index === mainStem)
-    layoutCrown(grower, stem, index, perStem)
+    const spine = emitStem(grower, stem, index === mainStem)
+    if (index === mainStem) trunk = spine
+    layoutCrown(grower, stem, index, perStem, spine)
   }
-  if (age.humps && options.tier === 'near') addRootHumps(grower, baseRadius)
-  const drawn = options.tier === 'near' ? grower.limbs : [...grower.limbs].sort((a, b) => b.length - a.length).slice(0, treeGrowth.farLimbs)
+  if (!habit.dense && options.tier === 'near') {
+    braces(grower.bark, trunk, baseRadius, form.bark.lower, streams)
+    brokenStubs(grower.bark, trunk, baseRadius, tint('bark', form.bark.lower), streams)
+  }
+  const pads = options.tier === 'near' ? grower.pads : silhouettes(grower)
+  const drawn = options.tier === 'near' ? grower.limbs : limbSupports(grower, pads)
   for (const { spine } of drawn) {
     const sides = options.tier === 'near' && spine[0].radius > treeGrowth.minimumBranchRadius * treeGrowth.roundLimbRatio ? detail.branchSides : detail.twigSides
-    addTube(grower.bark, spine, { sides, color: (ring, _along, side) => grower.barkColor(spine[ring].point[1], ring, side) })
+    addTube(grower.bark, spine, { sleeve: true, sides, color: (ring, _along, side) => grower.barkColor(spine[ring].point[1], ring, side) })
   }
+  const bare = landingSpur(grower, trunk, height)
   const foliage = emptyMesh()
   const crownMid = form.crown.base[authored] + (1 - form.crown.base[authored]) * half
   const crownCenter: Vec3 = [exposed ? form.exposure.lean * height * crownMid : 0, height * crownMid, 0]
   const look: FoliageLook = { underside: form.leaves.underside, inner: form.leaves.inner, softCenter: crownCenter, reach: grower.crownRadius, far: options.tier === 'far' }
-  const pads = options.tier === 'near'
-    ? grower.pads
-    : [
-        ...limbMasses(grower.pads.filter(({ limb }) => limb >= 0), form.far.masses, form.far.mass),
-        ...grower.pads.filter(({ limb }) => limb < 0),
-      ]
-  for (const pad of pads) emitPad(foliage, pad, detail, look)
   emitAccents(grower, foliage, look)
-  return { bark: grower.bark, foliage, collision, clumps: grower.pads.length }
+  {
+    const room = templateBudgets[form.budget][options.tier][1] - triangleCount(grower.bark) - triangleCount(foliage)
+    addSprays(foliage, pads, room, streams(leafFringe.key), form.foliage === 'needles', options.species, options.tier === 'far')
+  }
+  // The climb and landing surfaces come from the same tube rings as the mesh.
+  const anchors = { trunk, limbs: [...bare, ...drawn.map(({ spine }) => spine)] }
+  return { bark: grower.bark, foliage, collision, clumps: grower.pads.length, anchors }
 }

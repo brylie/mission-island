@@ -1,3 +1,8 @@
+import { insideYard } from '../recreation'
+import { contactDuration, treadsPerWalker } from '../foot-contact'
+import { foldFloor } from '../sky-fold'
+import { inPool, millFloor, onCircle, waterAt } from '../lantern-water'
+import { highwoodGroundCover } from '../worlds/starter/highwood-planting'
 import { interactiveWorldLook as look } from '../assets/recipes/interactive-world-effects'
 import { starterShaderSites } from '../worlds/starter/layout/places'
 import { streetLampGeometry } from '../assets/geometry/site-props'
@@ -5,11 +10,14 @@ import type { MeshFactory } from '../island-meshes'
 import type { MarketRunoff } from '../market-runoff'
 import type { Player, Snapshot } from '../protocol'
 import type { ShaderQuality } from '../shader-studies'
+import { laneMarkingModel } from '../assets/geometry/route-profiles'
 import { coastalSurface, groundHeight, tidePool, waterDepth, waterLevel } from '../terrain'
 import { beachHasSand } from '../worlds/starter/beach-landforms'
 import { onBeachTowel } from '../worlds/starter/sites'
-import { daylight, nightLighting } from '../weather'
-import { harborDock } from '../world'
+import { daylight, motionTime, nightLighting } from '../weather'
+import { roadSurfaceAt } from '../road-surface-at'
+import { distanceToRoads, distanceToRoute, walkways } from '../routes'
+import { harborDock, onDock } from '../world'
 import type { Pose } from '../world'
 import { interactiveStudies, saltBloomPile, type StudyId } from './catalog'
 import { demonstrationLamp, studyBuilders } from './effects'
@@ -30,11 +38,14 @@ interface WorldSignals extends StudyActors {
 export interface StudyActors {
   snapshot?: Snapshot
   waterCrew?: readonly Player[]
+  surfacePose?: import('../ocean').SurfacePose
   skiffPose?: Pose
   inspection?: StudyInspection
 }
 
 const half = 0.5
+const rippleDepth = 0.66
+const surfaceMovement = (under = 0) => Math.max(0, 1 - under / rippleDepth)
 const wadingIdleStrength = 0.23
 const verticalViewRatio = 0.75
 const headlampReach = 2.22
@@ -60,6 +71,7 @@ const objectY: Partial<Record<StudyId, number>> = {
   'waterfall-shear': 0,
   'timber-salt-bloom': (saltBloomPile.top + saltBloomPile.bottom) * half,
   'window-parallax': look.placementHeight.window,
+  'road-retroreflector': laneMarkingModel.y,
   'rope-fiber-sheen': harborDock.top + look.placementHeight.ropeLift,
   'streetlamp-droplets': streetLampGeometry.bulb.y,
   'fernfall-rainbow': look.placementHeight.rainbow,
@@ -99,11 +111,19 @@ function naturalResponses(frame: EffectFrame, { runoff, snapshot }: WorldSignals
   }
 }
 
+const pavedShoulder = 3.4
+const halfWidth = 0.5
+const softBank = 1.8
 function stampCandidate(player: Player) {
   const beach = starterShaderSites.sand.footprints
-  return player.connected && player.grounded && !player.sleeping && !player.seat && !player.truckSurface
-    && player.x > beach.minX && player.z < beach.maxZ
-    && !onBeachTowel(player) && waterDepth(player) < beach.maxDepth && beachHasSand(coastalSurface(player))
+  if (!player.connected || !player.grounded || player.sleeping || player.seat || player.truckSurface || player.swimming
+    || millFloor(player) || foldFloor(player) !== undefined || onCircle(player) || onDock(player) || onBeachTowel(player) || waterDepth(player) >= beach.maxDepth || distanceToRoads(player) < pavedShoulder
+    || walkways.some((walk) => distanceToRoute(player, walk.points) < walk.width * halfWidth)) return false
+  const road = roadSurfaceAt(player)
+  if (road === 'asphalt' || insideYard(player, 'hoops') || insideYard(player, 'bowls')) return false
+  const shore = coastalSurface(player)
+  const floor = highwoodGroundCover(player)
+  return inPool(player) || floor.moss + floor.litter + floor.bracken > halfWidth || road === 'earth' || beachHasSand(shore) || (groundHeight(player) < softBank && shore.rock < halfWidth)
 }
 
 function activeHeadlamp(snapshot: Snapshot | undefined): EffectFrame['lamp'] {
@@ -135,6 +155,8 @@ export function createIslandShaderEffects(meshes: MeshFactory, includeCottage: b
   const tracks = walkers.effect as ReturnType<typeof createFootprintTrail>
   const secondTracks = createFootprintTrail(meshes, walkers.origin, false)
   const secondRipple = studyBuilders['wading-rings'](meshes, { ...tidePool, y: waterLevel }, false)
+  const ripples = [tracks, secondTracks].map(() => Array.from({ length: treadsPerWalker }, () =>
+    studyBuilders['wading-rings'](meshes, { ...tidePool, y: waterLevel }, false)))
   const lastWaders = new Map<number, { point: Pose, time: number, strength: number }>()
   let trailDemo = false
 
@@ -161,9 +183,27 @@ export function createIslandShaderEffects(meshes: MeshFactory, includeCottage: b
     const live = signals.quality !== 'off'
     for (const [index, trail] of [tracks, secondTracks].entries()) {
       const scripted = index === 0 && demo
-      if (!scripted) trail.step(players.find((player) => player.id === index), frame.time)
-      trail.root.setEnabled(live && sameSiteAsCamera(frame.camera, walkers.origin, trailViewRange))
+      const walker = players.find((player) => player.id === index)
+      const mark = frame.steps?.[index][0]
+      if (!scripted && frame.steps) {
+        if (walker && mark?.age === 0 && mark.wet === undefined) trail.impress(mark, frame.time)
+      }
+      else if (!scripted) trail.step(walker, frame.time)
+      trail.root.setEnabled(live && (scripted || trail.visible(frame.camera, trailViewRange, frame.time)))
       if (trail.root.isEnabled()) trail.pose(frame, scripted ? signals.inspection!.value : look.tracks, Number(scripted))
+    }
+  }
+
+  function footRings(frame: EffectFrame, index: number, signals: WorldSignals, demo: boolean) {
+    const live = !demo && signals.quality !== 'off'
+    for (const [slot, wave] of ripples[index].entries()) {
+      const mark = frame.steps?.[index][slot]
+      const active = mark?.wet !== undefined && live
+        && sameSiteAsCamera(frame.camera, { ...mark, y: mark.wet }, wadingViewRange)
+      wave.root.setEnabled(active)
+      if (!active || mark.wet === undefined) continue
+      setSurfaceOrigin(wave.root, mark, mark.wet + look.interfaceLift.liveWader)
+      wave.pose(frame, mark.force, 1 + mark.age / contactDuration)
     }
   }
 
@@ -171,21 +211,22 @@ export function createIslandShaderEffects(meshes: MeshFactory, includeCottage: b
     const first = entries.find(({ id }) => id === 'wading-rings')!
     const demo = signals.inspection?.id === first.id
     for (const [index, ripple] of [first.effect, secondRipple].entries()) {
+      footRings(frame, index, signals, demo)
       const swimmer = signals.waterCrew?.find((player) => player.id === index)
       const scripted = index === 0 && demo
       if (!swimmer) lastWaders.delete(index)
-      if (!swimmer && !scripted) {
+      if ((!swimmer || (frame.steps && !swimmer.swimming)) && !scripted) {
         ripple.root.setEnabled(false)
         continue
       }
       const actor = scripted ? { ...first.origin, heading: 0 } : swimmer!
       const level = Math.hypot(actor.x - tidePool.x, actor.z - tidePool.z) < tidePoolBlendRadius
         ? Math.max(waterLevel, signals.tideLevel)
-        : waterLevel
+        : waterAt(actor)
       setSurfaceOrigin(ripple.root, actor, level + look.interfaceLift.liveWader)
       let strength = signals.inspection?.value ?? 0
       if (swimmer && !scripted) {
-        const time = signals.snapshot?.islandTime ?? frame.time
+        const time = signals.snapshot ? motionTime(signals.snapshot) : frame.time
         const previous = lastWaders.get(index)
         strength = previous?.strength ?? wadingStartStrength
         if (previous && time > previous.time) {
@@ -193,6 +234,7 @@ export function createIslandShaderEffects(meshes: MeshFactory, includeCottage: b
           strength = strength * wadingPreviousWeight + Math.min(1, wadingBaseStrength + velocity * wadingVelocityGain) * wadingSpeedWeight
         }
         lastWaders.set(index, { point: swimmer, time, strength })
+        strength *= surfaceMovement(swimmer.under)
       }
       ripple.root.setEnabled(signals.quality !== 'off' && strength > 0 && sameSiteAsCamera(frame.camera, ripple.root.position, wadingViewRange))
       if (ripple.root.isEnabled()) ripple.pose(frame, strength)

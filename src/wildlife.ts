@@ -1,3 +1,5 @@
+import type { ShaderQuality } from './shader-studies'
+import type { FootContacts } from './foot-contact'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { createSchoolFish } from './assets/fish'
 import { wingedAnimalGeometry } from './assets/geometry/winged-animal'
@@ -12,7 +14,20 @@ export interface WildlifeFrame {
   time: number
   delta: number
   seek?: boolean
+  steps?: FootContacts
+  // The study camera follows the rendered translation between snapshots.
+  onVisitorPose?: (name: string, at: Point & { y: number }) => void
+  recovery?: { events: import('./fire-ground').BurntGround, seconds: number, minutes?: number }
+  floorSeed?: number
+  floorQuality?: ShaderQuality
   weather: Weather
+  mill?: { rill: import('./moss-rill').Rill, clock: number }
+  schoolSail?: boolean
+  windfish?: import('./windfish').Windfish
+  camp?: { show: import('./sky-fold').ShadowPlay, time: number }
+  farmTime?: number
+  pasture?: import('./simulation/pasture').Pasture
+  pier?: import('./protocol').Snapshot['pier']
   weatherAt?: (time: number) => Weather
   camera: { x: number, y: number, z: number }
   threats: readonly Point[]

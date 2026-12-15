@@ -1,3 +1,4 @@
+import { storyFavor } from '../../../residents/penny-favors.ts'
 import { quarterTurnRadians } from '../../../math/angles.ts'
 import { farmOrderStatus, farmOffer } from '../../../farm-orders.ts'
 import type { ResidentDefinition } from '../../../residents/definition.ts'
@@ -5,6 +6,8 @@ import { inesHome } from '../layout/places.ts'
 import { starterHouseholdHours, starterResidentSites } from '../layout/sites.ts'
 import { inesRemarks } from './remarks.ts'
 
+const concertPay = 7
+export const firstConcert = storyFavor('ines-goldfinch', 'Music for market day', concertPay, 'Nell and Goldfinch are out of the mud.', 'Listen for them at the market.')
 const marketOpensHour = 7.5
 const marketClosesHour = 18
 const marketWalkMetresPerHour = 40
@@ -17,7 +20,7 @@ const { porch, squareCorner, stall } = starterResidentSites.ines
 export const ines: ResidentDefinition = {
   id: 'ines',
   identity: { name: 'Ines', role: 'Shopkeeper' },
-  appearance: { look: { uniform: 'default', skin: 'medium', shirt: 'lagoon', hair: 'coils', hairColor: 'black', hat: 'none', trousers: 'slate' } },
+  appearance: { look: { uniform: 'default', skin: 'medium', shirt: 'amber', shoes: 'dark', hair: 'coils', hairColor: 'black', hat: 'none', trousers: 'slate' } },
   schedule: {
     home: { ...porch, heading: Math.PI, name: 'coral house across Seabrook square' },
     work: { ...stall, heading: quarterTurnRadians, name: 'Seabrook Market' },
@@ -50,5 +53,5 @@ export const ines: ResidentDefinition = {
     reminder: '“Two fresh fish for the display, when you have a catch. Mara can show you the best spot on the dock.”',
     detail: 'Ines needs two fresh fish for the morning display.',
     next: 'Catch two fish, then give them to Ines at the Seabrook Market stall or her coral house across the square.',
-  }],
+  }, firstConcert],
 }

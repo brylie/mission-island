@@ -32,11 +32,14 @@ import { whinchatBehavior } from '../assets/recipes/whinchat-behavior.ts'
 import { tawnyOwlBehavior } from '../assets/recipes/tawny-owl-behavior.ts'
 import { pearlBorderedFritillaryBehavior } from '../assets/recipes/pearl-bordered-fritillary-behavior.ts'
 
+import type { CoatRecipe } from './coat-recipe.ts'
+
 type Vec = readonly [x: number, y: number, z: number]
 
 export type AnimalShape = { paint: string, tilt?: Vec, bothSides?: boolean } & (
   | { kind: 'ellipsoid', at: Vec, size: Vec }
   | { kind: 'cone', at: Vec, top: number, bottom: number, height: number, sides: number }
+  | { kind: 'loft', axis: 'y' | 'z', rings: readonly (readonly [along: number, centre: number, halfWidth: number, radius: number])[] }
   | { kind: 'fan', points: readonly Vec[] }
 )
 
@@ -47,9 +50,10 @@ export interface AnimalJoint {
   shapes: readonly AnimalShape[]
 }
 
-// A leg is two joints. The kit plants its foot from the two lengths (hip to knee, knee to sole).
+// upperM + lowerM spans the hip to the sole. An optional extra joint splits
+// upperM into upperM - middleM and middleM. padM limits toe-off at the foot.
 // `bend` is the way the middle joint points when the leg folds: 1 forward (a deer's fore knee), -1 backward (a hock, a bird's ankle).
-export interface AnimalLeg { upper: string, lower: string, upperM: number, lowerM: number, bend: 1 | -1 }
+export interface AnimalLeg { flex?: number, middle?: string, middleM?: number, padM?: number, upper: string, lower: string, upperM: number, lowerM: number, bend: 1 | -1 }
 
 export interface AnimalModel {
   name: string
@@ -58,6 +62,7 @@ export interface AnimalModel {
   // Nose to tail, which sets the study's camera distance and ground marks.
   lengthM: number
   segments: number
+  coat?: CoatRecipe
   paint: Readonly<Record<string, string>>
   joints: Readonly<Record<string, AnimalJoint>>
   legs: Readonly<Record<string, AnimalLeg>>

@@ -13,6 +13,7 @@ export const swimShoulder = {
     [0.023, -0.114, -0.031, 0.081, 0.093],
     [0.042, -0.148, -0.033, 0.042, 0.054],
   ] satisfies readonly ShoulderRing[],
+  canvas: { sideShift: 0.072, drop: 0.058, tangent: [0.52, -0.018, 0.01] },
   entry: { sideShift: 0.058, drop: 0.031, tangent: [0.32, 0.074, 0.007] },
-  exitTangentY: -0.195,
+  exitTangentY: -0.424,
 } as const

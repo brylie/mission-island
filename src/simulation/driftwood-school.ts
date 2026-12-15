@@ -1,3 +1,7 @@
+import { shoalWalk } from './shoal-walk.ts'
+import { distance, type Point } from '../world.ts'
+import { accessibleShelf, feedingGrounds, feedingRun, weighShelf, type FishingGround } from './feeding-grounds.ts'
+import { placedShoals, shoalSurvey, starterOffshoreSchools } from '../worlds/starter/layout/wildlife.ts'
 import { inSkiff } from '../actions.ts'
 import { coastPoint, waterDepth, waterLevel } from '../terrain.ts'
 import type { Player, Skiff } from '../protocol.ts'
@@ -15,9 +19,41 @@ const skiffDisturbanceRadiusM = 2.9
 // Offshore from the middle Driftwood parasol, where the wading shelf meets open water.
 export const driftwoodShallows = coastPoint(schoolBearingRad, schoolCoastRadiusRatio)
 
-export function createDriftwoodSchool(seed: number) {
+const offshoreWakeM = 115
+const authoredSchools = starterOffshoreSchools.bearingsRad.map((angle) => coastPoint(angle, starterOffshoreSchools.coastRelativeRadius))
+
+const fixed = placedShoals.map((p) => ({ ...weighShelf(p), roam: p.roam })).filter(accessibleShelf).slice(0, shoalSurvey.placedLimit)
+const anchors = [...authoredSchools, ...fixed]
+export const surveyedSchools = feedingGrounds()
+export const offshoreSites = [...anchors, ...surveyedSchools]
+
+export function createDriftwoodSchool(seed: number, preview = false, survey: FishingGround[] = surveyedSchools) {
   const school = createCoastalSchool(seed, driftwoodShallows, waterDepth)
-  function step(players: readonly Player[], skiff?: Skiff) {
+  const sites = [...anchors, ...survey]
+  const walk = shoalWalk([driftwoodShallows, ...sites])
+  const offshore = sites.map((point, index) => {
+    const place = fixed[index - authoredSchools.length]
+    const shelf = place?.roam ? place : survey[index - anchors.length]
+    return createCoastalSchool(seed + index + 1, point, waterDepth, shelf && feedingRun(shelf))
+  })
+  // The host sleeps distant groups. A landscape seek must instead recover the
+  // same positions however the camera got there, even while time is paused.
+  const ticks = new Map<typeof school, number>()
+  function previewAt(target: number, camera?: Point): DriftwoodFrame {
+    function advance(group: typeof school) {
+      let tick = ticks.get(group) ?? 0
+      while (tick < target) {
+        group.step([])
+        tick++
+      }
+      ticks.set(group, tick)
+      return group.frame()
+    }
+    const groups = offshore.map((other, index) => !camera || distance(camera, sites[index]) < offshoreWakeM ? advance(other) : null)
+    return { ...advance(school), wild: camera ? walk([camera], [], target) : undefined, offshore: groups.some(Boolean) ? groups : undefined }
+  }
+  const frame = (): DriftwoodFrame => ({ ...school.frame(), offshore: preview ? offshore.map((other) => other.frame()) : undefined })
+  function step(players: readonly Player[], skiff?: Skiff, camera?: Point) {
     const threats: SchoolThreat[] = []
     for (const p of players) {
       if (p.connected && !p.sleeping && !p.seat && (p.swimming || (p.y <= waterLevel + waderSurfaceLeewayM && waterDepth(p) > waderMinimumDepthM))) {
@@ -29,8 +65,15 @@ export function createDriftwoodSchool(seed: number) {
       threats.push({ x: skiff.x, z: skiff.z, range: skiffDisturbanceRadiusM })
     }
     school.step(threats)
-    return school.frame()
+    const near = (site: Point) => (preview && (!camera || distance(camera, site) < offshoreWakeM)) || players.some((p) => p.connected && distance(p, site) < offshoreWakeM)
+    const groups = offshore.map((other, index) => {
+      if (!near(sites[index])) return null
+      other.step(threats)
+      return other.frame()
+    })
+    const guests = preview && camera ? [camera] : players.filter((p) => p.connected)
+    return { ...school.frame(), wild: walk(guests, threats), offshore: groups.some(Boolean) ? groups : undefined }
   }
-  return { step, frame: school.frame }
+  return { step, frame, previewAt }
 }
-export type DriftwoodFrame = CoastalSchoolFrame
+export type DriftwoodFrame = CoastalSchoolFrame & { offshore?: (CoastalSchoolFrame | null)[], wild?: (CoastalSchoolFrame & { key: number })[] }

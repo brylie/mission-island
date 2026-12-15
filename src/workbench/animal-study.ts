@@ -5,6 +5,7 @@ import { animalKitReview } from '../assets/recipes/workbench-wildlife-studies'
 import type { AnimalClip } from '../assets/recipes/animal-motion'
 import { animalBehavior, createAnimalRun, isDaylight, snapshotPose, type AnimalSnapshot, type AnimalStimuli } from '../animals/animal-behavior'
 import { clipPose } from '../animals/animal-pose'
+import { roeStance } from '../animals/roe-stance'
 import { createAnimal } from '../animals/animal-rig'
 import type { MeshFactory } from '../island-meshes'
 import { groundHeight } from '../terrain'
@@ -55,6 +56,35 @@ function createGroundMarks(meshes: MeshFactory, parent: TransformNode, bodyLengt
   }
 }
 
+// A repeatable pass through both transitions, with the same clips,
+// stance and blend times as the glade. Live still follows the animal.
+const browsePeriod = 6
+const lowerAt = 1
+const riseAt = 4
+function browsing(time: number): AnimalSnapshot {
+  const t = time % browsePeriod
+  const down = t >= lowerAt && t < riseAt
+  return {
+    x: 0,
+    z: 0,
+    heading: 0,
+    state: down ? 'grazing' : 'watching',
+    previous: down ? 'watching' : 'grazing',
+    sinceS: down ? t - lowerAt : t < lowerAt ? t + browsePeriod - riseAt : t - riseAt,
+  }
+}
+
+function readout(id: AnimalId, chosen: string, snapshot: AnimalSnapshot | undefined, speed: number, hour: number, rain: number) {
+  if (chosen === 'browse' && snapshot) {
+    const down = snapshot.state === 'grazing'
+    const moving = snapshot.sinceS < (animalBehavior(id).browseBlendS ?? 0)
+    const phase = down ? (moving ? 'Lowering' : 'Grazing') : (moving ? 'Lifting' : 'Watching')
+    return `Scripted browse · ${phase}`
+  }
+  const daylight = isDaylight(hour) ? 'day' : 'night'
+  return describe(id, snapshot?.state ?? chosen, snapshot, speed) + (snapshot ? ` · ${daylight}, rain ${rain}%` : '')
+}
+
 function animalStudy(id: AnimalId): Entry {
   const model = animalModels[id]
   const { states, clips } = animalBehavior(id)
@@ -62,6 +92,7 @@ function animalStudy(id: AnimalId): Entry {
   // Room above the standing animal for its highest clip, so a bird in flight stays in the frame.
   const flightM = Math.max(0, ...clipList.map((clip) => (clip.root?.lift?.[0] ?? 0) + Math.abs(clip.root?.lift?.[1] ?? 0)))
   const stateNames: Record<string, string> = Object.fromEntries(Object.entries(states).map(([key, { label }]) => [key, label]))
+  if (id === 'roe-deer') stateNames.browse = 'Watch, browse and look up'
   return {
     id: subjectIds[id] ?? id,
     name: model.name,
@@ -121,21 +152,21 @@ function animalStudy(id: AnimalId): Entry {
         }
         const stimuli = stimuliFrom(values)
         const chosen = String(values.behavior)
-        const snapshot = chosen === live ? run.at(time, stimuli) : undefined
+        const snapshot = chosen === live ? run.at(time, stimuli) : chosen === 'browse' ? browsing(time) : undefined
         const pose = snapshot ? snapshotPose(id, snapshot, time) : clipPose(id, states[chosen].clip, time)
         const at = snapshot ?? { x: 0, z: pose.speed * time, heading: 0 }
         const centred = Boolean(values.follow)
+        if (id === 'roe-deer') roeStance(pose, at, () => 0, Number(!pose.speed))
         animal.pose(pose)
         animal.root.rotation.y = at.heading
         animal.root.position.set(centred ? 0 : at.x, 0, centred ? 0 : at.z)
         slide(centred ? at.x : 0, centred ? at.z : 0)
-        const near = snapshot ? stimuli.threat : undefined
+        const near = chosen === live ? stimuli.threat : undefined
         if (near) figure ??= meshes.box(0, 0, 0, walker.widthM, walker.heightM, walker.widthM, walker.color, stage, false)
         figure?.setEnabled(Boolean(near))
         if (near) figure?.position.set(near.x - (centred ? at.x : 0), walker.heightM * half, near.z - (centred ? at.z : 0))
         for (const pivot of pivots) pivot.setEnabled(Boolean(values.joints))
-        const daylight = isDaylight(stimuli.hour) ? 'day' : 'night'
-        observe(describe(id, snapshot?.state ?? chosen, snapshot, pose.speed) + (snapshot ? ` · ${daylight}, rain ${values.rain}%` : ''))
+        observe(readout(id, chosen, snapshot, pose.speed, stimuli.hour, Number(values.rain)))
       }
     },
   }

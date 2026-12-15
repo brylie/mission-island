@@ -44,7 +44,7 @@ Either player could return to put the gate right. Wren might thank them and stil
 
 ## The harbor steward, freight yard and ferry terminal
 
-**Playable foundation.** Harbor Depot stages the starter freight and houses the job board. Harbor Depot road runs straight past the ferry freight yard onto the ferry ramp. After four orders, a tally board at the yard's corner explains the three-stage repair, records each crewmate's coins and timber, and shows the next step. The terminal changes with each stage. The small dock near the cottages still serves the skiff. Until a steward arrives, the tally board stands in for them. [Ferry terminal](../mechanics/ferry-terminal.md)
+**Playable foundation.** Harbor Depot stages the starter freight and houses the job board. Harbor Depot road runs straight past the ferry freight yard onto the ferry ramp. A tally board at the yard’s corner shows the names of friends who have signed for the landing. After the opening shift and four signatures or orders it records each crewmate’s coins, shipments and fitted parts. The terminal changes with each stage. The small dock near the cottages still serves the skiff. At the depot Bram remembers the names and, after the ramp opens, tells you about a gull that shared his lunch. [Ferry terminal](../mechanics/ferry-terminal.md)
 
 **Playable resident.** Bram, the harbor steward, lives above the depot office and keeps the freight tally beside the job board from 06:30 to 16:30. After the starter shift, his first favor asks the crew to set one crate in the yellow staging bay beside the depot, clear of Harbor Depot road. Once it is kept, Bram names what the ferry terminal needs.
 

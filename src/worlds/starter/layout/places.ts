@@ -18,15 +18,16 @@ export const crewSpawnSetback = 1.34
 
 // Home order is also the crew slot order.
 export const crewHomes = [
-  { name: 'Amber cottage', building: { x: -52, z: -4.65, ...crewCottageShell, wall: '#f2d5a4', roof: '#a85d36' }, chest: { x: -50.65, z: -7.52 }, wardrobe: { x: -53.35, z: -7.27 } },
-  { name: 'Blue cottage', building: { x: -45, z: -4.65, ...crewCottageShell, wall: '#d5e9dc', roof: '#477986' }, chest: { x: -43.65, z: -7.52 }, wardrobe: { x: -46.35, z: -7.27 } },
+  { name: 'Amber cottage', building: { frontage: 'amber' as const, x: -52, z: -4.65, ...crewCottageShell, wall: '#f2d5a4', roof: '#a85d36' }, chest: { x: -50.65, z: -7.52 }, wardrobe: { x: -53.35, z: -7.27 } },
+  { name: 'Blue cottage', building: { frontage: 'blue' as const, x: -45, z: -4.65, ...crewCottageShell, wall: '#d5e9dc', roof: '#477986' }, chest: { x: -43.65, z: -7.52 }, wardrobe: { x: -46.35, z: -7.27 } },
 ]
 
-export const wrenCottage = { x: -35.8, z: -2.4, ...cottageFootprint, h: 3.3, wall: '#e9d6c3', roof: '#6c5c86' }
+export const wrenCottage = { frontage: 'wren' as const, x: -35.8, z: -2.4, ...cottageFootprint, h: 3.3, wall: '#e9d6c3', roof: '#6c5c86' }
 
 export interface StarterBuilding {
   x: number
   z: number
+  frontage?: 'amber' | 'blue' | 'wren' | 'bram' | 'mara' | 'ines' | 'hall' | 'tea' | 'clinic' | 'market' | 'school' | 'gardener' | 'weaver' | 'boatwright' | 'baker' | 'keeper'
   heading?: number
   w: number
   d: number
@@ -35,23 +36,30 @@ export interface StarterBuilding {
   roof: string
 }
 
-export const bramHome = { x: -50, z: -22, w: 8, d: 5, h: 4.65, wall: '#f3c78e', roof: '#a84632' }
-export const maraHome = { x: -38, z: -20, w: 6, d: 5, h: 4.1, wall: '#f7e3a1', roof: '#1b7773' }
-export const inesHome = { x: 43, z: 22, w: 6, d: 5, h: 5.25, wall: '#eb9973', roof: '#9e3c39' }
+export const bramHome = { frontage: 'bram' as const, x: -50, z: -22, w: 8, d: 5, h: 4.65, wall: '#f3c78e', roof: '#a84632' }
+export const maraHome = { frontage: 'mara' as const, x: -38, z: -20, w: 6, d: 5, h: 4.1, wall: '#f7e3a1', roof: '#1b7773' }
+export const inesHome = { frontage: 'ines' as const, x: 43, z: 22, w: 6, d: 5, h: 5.25, wall: '#eb9973', roof: '#9e3c39' }
+
+export const teaRoom: StarterBuilding = { x: 50, z: 21.4, w: 4, d: 4, h: 4.1, wall: '#ffe8b7', roof: '#236b75', frontage: 'tea' }
 
 export const publicBuildings: StarterBuilding[] = [
   bramHome,
   maraHome,
-  { x: 35, z: 22, w: 6, d: 5, h: 4.8, wall: '#f4ce91', roof: '#b74635' },
+  { frontage: 'hall', x: 35, z: 22, w: 6, d: 5, h: 4.8, wall: '#f4ce91', roof: '#b74635' },
   inesHome,
-  { x: 50, z: 21.4, w: 4, d: 4, h: 4.1, wall: '#ffe8b7', roof: '#236b75' },
-  { x: 39, z: 2.6, heading: Math.PI, w: 6, d: 5, h: 4.9, wall: '#f5e3b2', roof: '#b74e36' },
-  { x: 48, z: 2.6, heading: Math.PI, w: 5, d: 5, h: 4.35, wall: '#76b7a3', roof: '#25585f' },
-  { x: 25, z: 18, w: 4, d: 4, h: 4.1, wall: '#e47c63', roof: '#a02e30' },
+  teaRoom,
+  { frontage: 'market', x: 39, z: 2.6, heading: Math.PI, w: 6, d: 5, h: 4.9, wall: '#f5e3b2', roof: '#b74e36' },
+  { frontage: 'clinic', x: 48, z: 2.6, heading: Math.PI, w: 5, d: 5, h: 4.35, wall: '#76b7a3', roof: '#25585f' },
+  { frontage: 'school', x: 25, z: 18, w: 4, d: 4, h: 4.1, wall: '#e47c63', roof: '#a02e30' },
 ]
 
-// The Fire Watch tower stands beside Fire Supplies, north-east of the lookout. Its stairs run south to the trail.
-export const fireWatchSite = { x: 21, z: 36, heading: 0 }
+// Keep order stable. Old playtest links target the main cab on Cairn.
+export const retiredWatch = { x: 21, z: 36 }
+export const watchSites = [
+  { id: 'cairn', name: 'Cairn', x: -100, z: 227, heading: 0 },
+  { id: 'west', name: 'West Spur', x: -119, z: 98, heading: 0 },
+  { id: 'windstone', name: 'Windstone', x: 41, z: 142, heading: 0 },
+] as const
 
 // Supply order defines the initial item IDs.
 export const crateStarts = [
@@ -150,3 +158,11 @@ export const learnerVehicleLayout = {
     ],
   },
 } as const
+
+export const greenHomes: StarterBuilding[] = [
+  { frontage: 'gardener', x: 37, z: 68, w: 6, d: 5, h: 3.35, wall: '#e5cc98', roof: '#446857' },
+  { frontage: 'weaver', x: 47, z: 68.5, w: 6, d: 5, h: 4.65, wall: '#e9b69a', roof: '#764536' },
+  { frontage: 'boatwright', x: 57, z: 68, w: 6, d: 5, h: 3.55, wall: '#a1c5bd', roof: '#3e5962' },
+  { frontage: 'baker', x: 74, z: 38, heading: Math.PI / 2, w: 5, d: 5, h: 4.2, wall: '#efcc8e', roof: '#ae4b34' },
+  { frontage: 'keeper', x: 74, z: 52, heading: Math.PI / 2, w: 5, d: 5, h: 3.5, wall: '#e4e0cc', roof: '#53666d' },
+]

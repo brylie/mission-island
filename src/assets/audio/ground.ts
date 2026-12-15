@@ -1,4 +1,4 @@
-// Where each footstep surface begins on Starter Island, in metres unless noted.
+// Where each footstep surface begins on Juniper Island, in metres unless noted.
 export const groundSurfaces = {
   roadHalfWidthMetres: 3.3,
   // Wading water splashes from ankle deep up to the depth where a crewmate starts to swim.

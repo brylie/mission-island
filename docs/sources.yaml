@@ -212,6 +212,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for common juniper."
+      quote: "Juniperus communis"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "Juniper has declined across the UK."
       quote: "has been declining throughout the UK in range and abundance"
       quote-match: exact (2026-11-23)
@@ -248,6 +251,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for heather."
+      quote: "Calluna vulgaris"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "Heather attracts nectar-feeding insects."
       quote: "attract all kinds of nectar-loving insects"
       quote-match: unfetchable (2026-11-23)
@@ -2137,6 +2143,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for roe deer."
+      quote: "Capreolus capreolus"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "Roe deer are red-brown in summer and duller brown in winter."
       quote: "They have bright red-brown fur in summer, fading to a duller shade of brown in winter."
       quote-match: exact (2026-12-03)
@@ -2374,6 +2383,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for red fox."
+      quote: "Vulpes vulpes"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "A fox stands about 0.4 m at the shoulder."
       quote: "stand around 40cm at the shoulder"
       quote-match: exact (2026-12-03)
@@ -2504,6 +2516,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for common frog."
+      quote: "Rana temporaria"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "Most common frogs are brown, olive green or grey."
       quote: "most are brown, olive green or grey"
       quote-match: exact (2026-12-03)
@@ -2594,12 +2609,20 @@
   publisher: Trees for Life
   url: https://treesforlife.org.uk/into-the-forest/trees-plants-animals/birds/crested-tit/
   archived:
-  accessed: 2026-12-03
+  accessed: 2026-12-15
   opened: true
   tier: 2
   region: Scotland
   note: Tier is an agent's judgement (conservation charity's species account); a person should confirm.
   supports:
+    - claim: "Crested tits use moss as nest material."
+      quote: "making the nest from moss"
+      quote-match: exact (2026-12-15)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "Their voices include a soft trill."
+      quote: "a soft, purring trill"
+      quote-match: exact (2026-12-15)
+      used-in: field-guide/highwood-animals.md#crested-tit
     - claim: "It is 11 to 12 cm long."
       quote: "a small bird between 11-12 cm. in length"
       quote-match: exact (2026-12-03)
@@ -3057,6 +3080,9 @@
   tier: 1
   region: United Kingdom
   supports:
+    - claim: "Name used in the island register for tawny owl."
+      quote: "Strix aluco"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "It has a rounded head, large dark eyes and a hooked beak."
       quote: "Tawny owls have classic owl features, with a rounded head, large dark eyes and a hooked beak."
       used-in: field-guide/highwood-animals.md#tawny-owl
@@ -3590,6 +3616,9 @@
   region: United Kingdom
   note: Says the bank vole's ears are large for a vole, where the Mammal Society says they are usually hidden in the fur.
   supports:
+    - claim: "Name used in the island register for bank vole."
+      quote: "Myodes glareolus"
+      used-in: design/juniper-stewardship.md#field-register
     - claim: "It is a small chestnut-brown rodent with a cream belly and a short hairy tail."
       quote: "Bank voles are small chestnut-brown rodents with a cream-coloured underbelly and a short hairy tail."
       used-in: field-guide/highwood-animals.md#bank-vole
@@ -3713,3 +3742,339 @@
     - claim: "Small rodents open a hazelnut by nibbling a neat round hole in the shell."
       quote: "Small rodents all open hazel nuts by nibbling a relatively neat round hole in the shell."
       used-in: field-guide/highwood-animals.md#bank-vole
+
+- id: fife-pittenweem
+  title: Pittenweem Conservation Area Appraisal
+  publisher: Fife Council
+  url: https://www.fife.gov.uk/__data/assets/pdf_file/0025/297223/Pittenweem-final.pdf#page=13
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: Scotland
+  supports:
+    - claim: Pittenweem has distinct market and harbour centres linked by a lane, with houses at plot fronts.
+      quote: "The historic village had two centres ... Houses were built to the front of standard burgage plots"
+      used-in: design/juniper-island.md#frontage-and-movement
+
+- id: trusts-reedbeds
+  title: Reedbed
+  publisher: The Wildlife Trusts
+  url: https://www.wildlifetrusts.org/habitats/wetlands/reedbed
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: Common reed spreads through underground stems at wet margins.
+      quote: "Reeds have modified stems that run horizontally underground and grow multiple, densely spaced upright shoots each year."
+      used-in: field-guide/places/water-margins.md#the-edge-of-a-reedbed
+    - claim: Plant litter can gradually dry a bed.
+      quote: "gradually dry out through the build-up of litter"
+      used-in: field-guide/places/water-margins.md#the-edge-of-a-reedbed
+
+- id: trusts-reedmace
+  title: Great reedmace
+  publisher: The Wildlife Trusts
+  url: https://www.wildlifetrusts.org/wildlife-explorer/grasses-sedges-and-rushes/great-reedmace
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: Great reedmace has a distinctive upright head and wide, flat leaves near water.
+      quote: "tall stems, sausage-like, brown flower heads and green, flat leaves at the water's edge"
+      used-in: field-guide/places/water-margins.md#the-edge-of-a-reedbed
+
+- id: trusts-kelp
+  title: Kelp forests
+  publisher: The Wildlife Trusts
+  url: https://www.wildlifetrusts.org/habitats/marine/kelp-forests
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: Kelp can shelter small sea creatures and young fish.
+      quote: "offering shelter to a host of sea life from tiny worms to juvenile fish"
+      used-in: field-guide/places/water-margins.md#a-forest-under-the-surface
+    - claim: The holdfast anchors kelp.
+      quote: "a branching holdfast that roots it to the seabed"
+      used-in: field-guide/places/water-margins.md#a-forest-under-the-surface
+
+- id: woodland-trust-great-spotted
+  title: Great spotted woodpecker
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/birds/great-spotted-woodpecker/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for great spotted woodpecker."
+      quote: "Dendrocopos major"
+      used-in: design/juniper-stewardship.md#field-register
+    - claim: Great spotted woodpeckers can reach prey beneath bark.
+      quote: "A powerful beak allows great spotted woodpeckers to reach insects below tree bark."
+      used-in: field-guide/highwood-animals.md#great-spotted-woodpecker
+
+- id: woodland-trust-jay
+  title: Jay
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/animals/birds/jay/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for jay."
+      quote: "Garrulus glandarius"
+      used-in: design/juniper-stewardship.md#field-register
+    - claim: A jay has a bright blue wing panel.
+      quote: "Its wings are black and white with a panel of distinctive electric-blue feathers."
+      used-in: field-guide/highwood-animals.md#jay
+
+- id: bct-common-pipistrelle
+  title: Common pipistrelle
+  publisher: Bat Conservation Trust
+  url: https://www.bats.org.uk/about-bats/what-are-bats/uk-bats/common-pipistrelle
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for common pipistrelle."
+      quote: "Pipistrellus pipistrellus"
+      used-in: design/juniper-stewardship.md#field-register
+    - claim: A common pipistrelle may emerge about twenty minutes after sunset.
+      quote: "They generally emerge from their roost around 20 minutes after sunset"
+      used-in: field-guide/highwood-animals.md#common-pipistrelle
+    - claim: A tree crevice is one possible summer roost.
+      quote: "Common pipistrelle is also known to roost in tree holes and crevices"
+      used-in: field-guide/highwood-animals.md#common-pipistrelle
+
+- id: nasa-moon-phases
+  title: Moon Phases
+  publisher: NASA Science
+  url: https://science.nasa.gov/moon/moon-phases/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: Global
+  supports:
+    - claim: A full Moon comes up at about sunset.
+      quote: "The full Moon rises at sunset and sets at sunrise."
+      used-in: field-guide/processes/night-sky.md#the-moon
+    - claim: At new Moon, moonrise broadly coincides with sunrise.
+      quote: "The new Moon rises and sets with the Sun"
+      used-in: field-guide/processes/night-sky.md#the-moon
+
+- id: woodtrust-scots-pine
+  title: "Scots pine"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/scots-pine/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for scots pine."
+      quote: "Pinus sylvestris"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: woodtrust-aspen
+  title: "Aspen"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/aspen/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for aspen."
+      quote: "Populus tremula"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: woodtrust-silver-birch
+  title: "Silver birch"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/silver-birch/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for silver birch."
+      quote: "Betula pendula"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: woodtrust-rowan
+  title: "Rowan"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/rowan/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for rowan."
+      quote: "Sorbus aucuparia"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: woodtrust-grey-willow
+  title: "Grey willow"
+  publisher: Woodland Trust
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/british-trees/a-z-of-british-trees/grey-willow/
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for grey willow."
+      quote: "Salix cinerea"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: rhs-typha-latifolia
+  title: "Bulrush"
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/plants/18566/typha-latifolia/details
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for bulrush."
+      quote: "Typha latifolia"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: rhs-pteridium-aquilinum
+  title: "Bracken"
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/plants/119104/pteridium-aquilinum/details
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for bracken."
+      quote: "Pteridium aquilinum"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: rhs-alnus-glutinosa
+  title: "Common alder"
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/plants/897/alnus-glutinosa/details
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for common alder."
+      quote: "Alnus glutinosa"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: trusts-bilberry
+  title: "Bilberry"
+  publisher: The Wildlife Trusts
+  url: https://www.wildlifetrusts.org/wildlife-explorer/trees-and-shrubs/bilberry
+  accessed: 2026-12-14
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Name used in the island register for bilberry."
+      quote: "Vaccinium myrtillus"
+      used-in: design/juniper-stewardship.md#field-register
+
+- id: illinois-subdivision
+  title: Subdivision Surfaces
+  publisher: University of Illinois Urbana-Champaign, CS 418
+  url: https://courses.grainger.illinois.edu/cs418/sp2018/slides/Subdivision.pdf#page=53
+  accessed: 2026-12-15
+  opened: true
+  tier: 2
+  region: United States
+  note: Slide 53. Our implementation uses closed cages and one pass.
+  supports:
+    - claim: "The vertex rule uses adjacent face points, edge points and the old vertex, weighted by valence."
+      quote: "Average of neighboring face points"
+      used-in: craft/animal-kit.md#one-skin-over-many-joints
+
+- id: trusts-white-clover
+  title: White clover
+  publisher: The Wildlife Trusts
+  url: https://www.wildlifetrusts.org/wildlife-explorer/wildflowers/white-clover
+  accessed: 2026-12-15
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "White clover usually has three leaflets and rounded flower heads."
+      quote: "three green leaflets, often bearing white markings. The white, sometimes pinkish, flowers have rounded heads."
+      used-in: field-guide/highwood-plants.md#an-opening-at-juniper-hollow
+
+- id: trusts-wavy-hair-grass
+  title: Wavy hair-grass
+  publisher: The Wildlife Trusts
+  url: https://www.wildlifetrusts.org/wildlife-explorer/grasses-sedges-and-rushes/wavy-hair-grass
+  accessed: 2026-12-15
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Wavy hair-grass provides a comparison for fine leaves and an open flower head."
+      quote: "fine leaves and drooping stems that hold loose flower heads"
+      used-in: field-guide/highwood-plants.md#an-opening-at-juniper-hollow
+
+- id: naturescot-gulls
+  title: What Gull Is That?
+  publisher: NatureScot
+  url: https://www.nature.scot/sites/default/files/2021-02/HTML%20-%20Guidance%20-%20Gull%20Identification%20Guide.pdf
+  accessed: 2026-12-15
+  opened: true
+  tier: 1
+  region: Scotland
+  note: "Herring gull (Larus argentatus), adult in breeding plumage. No archive request made during local-only development."
+  supports:
+    - claim: "Pale grey back, dark tips with white mirrors and pink legs provide comparison marks for adult herring gulls."
+      quote: "paler grey back, with black wing tips and white spots (‘mirrors’)"
+      used-in: field-guide/places/dock-gulls.md#on-the-piling
+    - claim: "The leg colour is another identification clue."
+      quote: "flesh coloured, pink legs"
+      used-in: field-guide/places/dock-gulls.md#on-the-piling
+    - claim: "Plumage can vary in younger birds."
+      quote: "plumage is very variable in immature and sub-adult birds"
+      used-in: field-guide/places/dock-gulls.md#on-the-piling
+
+- id: adw-sheep
+  title: "Ovis aries"
+  publisher: Animal Diversity Web, University of Michigan
+  url: https://animaldiversity.org/accounts/Ovis_aries/
+  accessed: 2026-12-15
+  opened: true
+  tier: 2
+  region: Global
+  note: "C. Reavill (2000). Use the domestic behaviour and food habits sections. No archive request made during local-only development."
+  supports:
+    - claim: "Domestic sheep have a strong tendency to move in a flock."
+      quote: "has a highly developed flocking or herding instinct"
+      used-in: field-guide/places/two-bells-meadow.md#who-went-first
+    - claim: "Grazing alternates with resting and chewing again."
+      quote: "then retire to rest and rechew the ingested matter"
+      used-in: field-guide/places/two-bells-meadow.md#who-went-first
+
+- id: umn-resting-grass
+  title: Managing established horse pastures
+  publisher: University of Minnesota Extension
+  url: https://extension.umn.edu/agriculture/animals-and-livestock/horse/managing-established-horse-pastures
+  accessed: 2026-12-15
+  opened: true
+  tier: 1
+  region: Minnesota, United States
+  note: "Grass recovery comparison only, not a prescription for sheep or game timing."
+  supports:
+    - claim: "A break between grazing visits allows grass to regrow."
+      quote: "resting the pasture is key to vigorous forage regrowth"
+      used-in: field-guide/places/two-bells-meadow.md#a-trace-in-the-grass
+    - claim: "Rest periods vary with season and rainfall."
+      quote: "2 weeks of rest and regrowth per paddock in the spring or during rainy periods"
+      used-in: field-guide/places/two-bells-meadow.md#a-trace-in-the-grass

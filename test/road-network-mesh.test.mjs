@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { roadNetwork } from '../src/assets/geometry/road-kinds.ts'
 import { buildRoadNetworkMesh } from '../src/assets/road-network-mesh.ts'
+import { routeContactHeight } from '../src/route-contact.ts'
 import { groundHeight } from '../src/terrain.ts'
 import { gradedRoads, roadSurfaceSource } from '../src/roads.ts'
 
@@ -108,4 +109,16 @@ test('the formation never jumps where a branch\'s strip runs back to its host, s
     }
   }
   assert.deepEqual(jumps.slice(0, 5), [])
+})
+
+test('wheel support follows actual paved and shoulder vertices across the former asphalt seam', () => {
+  const compared = new Set()
+  for (const i of new Set(mesh.indices.slice(0, mesh.surfaceIndices))) {
+    const p = at(i)
+    if (p.x !== 25 || p.z < 8.4 || p.z > 12) continue
+    const y = mesh.positions[i * coordinates + 1]
+    assert.ok(Math.abs(routeContactHeight(p) - y) < 1e-6, 'z=' + p.z)
+    compared.add(p.z < 9 ? 'shoulder' : 'asphalt')
+  }
+  assert.deepEqual(compared, new Set(['shoulder', 'asphalt']))
 })

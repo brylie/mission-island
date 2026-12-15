@@ -62,3 +62,36 @@ test('both crewmates hear the same calls at the same moments', async () => {
   const second = await listen(grove, 60)
   assert.deepEqual(second, first)
 })
+
+test('the quieter second stroke still carries air past the listener', () => {
+  for (let seed = 0; seed < 4; seed++) {
+    const sound = renderBird({ call: 'flap' }, seed)
+    const rms = (start) => {
+      const window = sound.slice(start * recipeRate, (start + 0.13) * recipeRate)
+      return Math.sqrt(window.reduce((sum, value) => sum + value * value, 0) / window.length)
+    }
+    const ratio = rms(0.924) / rms(0.36)
+    assert.ok(ratio > 0.24 && ratio < 0.58, 'second wingbeat ' + ratio)
+  }
+})
+
+test('live dock visits share overlapping flap level, no burst on a late join or at roost', () => {
+  const calls = []
+  const birds = createBirdCalls({ state: () => 'running', play: (cue, at) => calls.push({ cue, at }) })
+  const post = starterGullPerches[0]
+  const pier = starterGullPerches.map((_, i) => ({ wet: false, depart: i < 2 ? 10 : undefined }))
+  const sample = (t) => birds.frame(post, t, noon, undefined, 1, pier)
+  sample(9.9)
+  assert.equal(calls.length, 0)
+  sample(10.03)
+  const flaps = calls.filter((entry) => entry.cue.key.startsWith('bird:flap'))
+  assert.equal(flaps.length, 2)
+  assert.equal(flaps[0].at.gain, flaps[1].at.gain)
+  assert.ok(flaps[0].at.gain < 0.4)
+  calls.length = 0
+  sample(11.02)
+  assert.equal(calls.length, 0)
+  for (const visit of pier) visit.depart = undefined
+  for (let t = 20; t < 100; t += 0.1) birds.frame(post, t, { hour: 21, rain: 0 }, undefined, 1, pier)
+  assert.equal(calls.length, 0)
+})

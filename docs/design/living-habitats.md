@@ -1,6 +1,6 @@
 # Living habitats
 
-**Type: design. Status: first slice built in the Workbench; not yet in the game. Last tended 2026-12-05.**
+**Design · Active in the game and Workbench · 15 December 2026**
 
 The island's wildlife should feel like a natural system that players explore, not a set of animals standing at marked spots. This page says how the game models that system, what the first slice builds, and what is still to decide. Try it in the [living habitat sandbox](../workbench.md#run-a-living-habitat).
 
@@ -8,7 +8,7 @@ The island's wildlife should feel like a natural system that players explore, no
 
 ## The idea
 
-No animal has a set place. The ground decides what grows. What grows decides what food and shelter there is. Animals are put down by a seed where the ground suits them, and from then on each one decides what to do from its hunger, the hour, the rain, the cover around it, the other animals and any walker nearby. What a player sees on a given evening follows from all of that, so two evenings on the same slope differ.
+The crew can return to a familiar habitat and find different animals there. The ground decides what grows. What grows decides what food and shelter there is. Animals are put down by a seed where the ground suits them, and from then on each one decides what to do from its hunger, the hour, the rain, the cover around it, the other animals and any walker nearby. What a player sees on a given evening follows from all of that, so two evenings on the same slope differ.
 
 The model has four layers. Each reads only the layer below it.
 
@@ -58,7 +58,7 @@ Each animal carries a short reason for what it is doing ("hungry", "heavy rain",
 
 ## Time
 
-An island day is 480 seconds, eight minutes ([conventions](../conventions.md)). The model works on three time scales.
+An island day spans 480 calendar units. Those take eight minutes in a quick run and an hour on a new host ([conventions](../conventions.md)). The model works on three time scales.
 
 | Scale | What changes |
 | --- | --- |
@@ -70,13 +70,29 @@ An island day is 480 seconds, eight minutes ([conventions](../conventions.md)). 
 
 The simulation is deterministic: the same seed and the same surroundings give the same run. That is what makes it testable, lets a save carry on exactly where it stopped, and lets the Workbench replay a moment.
 
-Variety comes from three places. The game will pick a new seed for each world, so every crew's island has different animals in different places. Within a world, the weather, the day and above all the crew's own movements feed back into every animal's choices, and the population turns over as animals arrive and leave. And nothing is authored: there is no list of animal sites to repeat.
+**Finding a listening place.** [The survey](../../src/woodland-sites.ts) visits scattered sample points once when the world opens. It tests slope, woodland cover, exposure, wetness and rock. The island recipe holds the roll fixed when you edit density. Two authored glades ensure that an outing from the ford or the west track always has somewhere worth watching. Neither pins an animal to a coordinate. The current seed admits five other woods. A day number offsets the seed when a patch first wakes.
+
+**Between the glades.** The [canopy survey](../../src/simulation/canopy-flight.ts) groups mature trees that already grew on Juniper, including the coastal stands. Seeded candidates need three spaced trees within 19 m, away from other groups and with room past building footprints. A bird needs usable bark and bough contacts. The host resolves one tree per wildlife step near either player. A jay or woodpecker can fly across search buckets, shift away from footsteps or shelter at night and in heavy rain. These smaller ranges add no deer or food-web patches. The 46 m bird draw limit is shared across quality levels. A transmitted bird may still be hidden by leaves or ground.
+
+**Watching the wood.** Either player within 105 m starts a 64 m sampled patch. The [game adapter](../../src/simulation/forest-life.ts) passes both walkers, hour and rain into the Workbench's existing food web ten times a second. Voles use extra cover near the fallen bough when it has regrown enough shelter. Each owl selects a real branch. The client bends grass near the closest observed deer so two players in different clearings each see a response. Each call starts once per action. Moving in and out of earshot changes what a player hears without restarting the action. The deer chooses between canopy shelter and fresh browse and traces a cloven path. The most disturbing approach wins, so a passenger arriving by truck can change a distant partner's view. The grazing model and its tracks cross 4 m cells freely. They can leave the grid. A crew following a deer or its visible tracks keeps the site awake even past the original radius. A wet or roosting bird can still take flight if disturbed. Voles and the hunting simulation still have a finite home patch and can leave the population through its edge.
+
+**Saving a memory.** Both clients get the same positions, actions and tracks. When nobody is near, the host keeps the patch in memory and pauses it. Reconnecting to that host preserves the encounter. A server restart recreates populations. Notebook discoveries, the island clock and storm-wood choices survive in saves. A bird may have moved when you return.
+
+**At different scales.** The same terrain-driven ground cover supplies the near grass. A moving window keeps up to 25 eight-metre tiles at full detail. It adds at most three per frame and bends near feet. Long views and low settings reduce that work. Wildlife has its own visibility range so binoculars can still pick out a deer. Wings and legs animate from a shared action. The phase of an individual wingbeat can differ on two screens.
 
 **The host owns animal state.** Decided on 2026-12-05. In co-op, every screen must show the same animals doing the same things, so two players can point at the same owl and share the discovery. The host steps the simulation and sends each animal's place, heading and activity; each screen poses the kit model from that. This is how Juniper Hollow's hares and fox already work. The alternative, replaying each animal from a seed on every screen, only reproduces while nothing the animal senses has changed, and a walker is always changing it.
 
+## Tidal shelves
+
+**In play · 14 December 2026.** Driftwood and two older coastal sites keep a reliable encounter. All use the same [individual school simulation](../../src/simulation/fish-school.ts) as the trial. A second source of life is the [shelf survey](../../src/simulation/feeding-grounds.ts). At each terminal reach, the survey tests 60 probes. Eight surrounding depths measure turning room, shelter and the strongest downward slope. A separate random draw orders suitable mouths. At most four win, separated by at least 118 m. A designer can also reserve up to four additional fixed sites. [Try both in the Workbench](../workbench.md#travelling-shoals).
+
+A moving school can cross a survey boundary as it follows a changing feeding centre. Ahead of it the survey chooses one course of up to 16 m with water beneath it, favouring the contour. The steering pulls gently back towards this centre. Each fish still has its own speed, neighbours, turn, alarm and route around a bank. A paddled or occupied skiff is one disturbance. Two people in the water are two. One shared sighting records the school. Its return after a disturbance is something to watch together. The grid is a measuring aid.
+
+**What persists.** The host keeps current positions through a rejoin. A restarted host retains discovery notes and regenerates sites from the same world data. It starts new fish motion. Driftwood keeps running. The others sleep with no connected player inside 115 m of their origin. A camera draws a school inside 75 m of its first fish. The extra space allows for travel and the follow camera. A school has six bodies created on first approach. The foraging route does not model tides, plankton growth or migration. The separate isolated trial can replay a drawn skiff route. The game uses its actual skiff and players. Saltwind retains its earlier fish presentation.
+
 ## Scope and order of work
 
-The model is island-wide by design and Highwood-first in practice. A patch is built from any function that says, for a point, whether it is land, its habitat shares and its soil water. Highwood has baked ground to answer that. The southern half of Starter Island and Saltwind do not yet, so they need their own samplers before they can join.
+The model is island-wide by design and Highwood-first in practice. A patch is built from any function that says, for a point, whether it is land, its habitat shares and its soil water. Highwood has baked ground to answer that. The southern half of Juniper Island and Saltwind do not yet, so they need their own samplers before they can join.
 
 Built in this slice:
 
@@ -87,7 +103,7 @@ Built in this slice:
 
 Later steps, in a likely order:
 
-1. Run it on the host. Step the patches around the crew, send animal frames in the snapshot, and pose them on each screen. Save the state with the world. The same rule should reach the wildlife each screen still makes up for itself today (bats, gulls and sandpipers): what one player sees, the other should see.
+1. Carry patch state through a full host restart. The same rule should reach the wildlife each screen still makes up for itself today (bats, gulls and sandpipers): what one player sees, the other should see.
 2. A far-field layer. Ground the crew is not near keeps only numbers per cell, and animals are made from those numbers as the crew approaches, so an owl seen leaving one glen can be the one that turns up in the next.
 3. The other twelve kit animals, and plants as things animals use: violets and bugle for the fritillary, perches for the owl and whinchat, burrows and runways for the vole.
 4. Replace the fixed scenes. Juniper Hollow's clearing and the `habitatSites` review list in the animal studies are the old pattern. Juniper Hollow becomes a patch like any other, and the list stays only as a place to open a study.
@@ -99,13 +115,29 @@ Later steps, in a likely order:
 - **Should a hunt end in a catch?** Decided on 2026-12-05: yes. The owl can catch a vole: the vole is gone, with no blood and no animation of the kill, and the owl sits for a while. That is honest about how a wood works, and it is what makes vole numbers respond to the owl. Juniper Hollow counts escapes and close encounters and never shows a catch. The sandbox keeps a setting that turns every strike into a near miss, to compare.
 - **Do the tawny owl and the pearl-bordered fritillary belong on a small island?** Still open; see [open questions](../open-questions.md).
 
+On both banks of Lantern Water a frog can wander within its refuge. Compare every position with the local water height. A dry centre can still let the next hop put the head below the surface. The two upper refuges sit far enough up the bank to keep even the outer edges dry.
+
+At the ford, each frog uses a much smaller pocket. The animal kit stops at the wet lip and folds the legs. It can retreat again if a second walker approaches from the other side. The nearest threat is measured from the frog the family sees. Projecting the drawing back onto the bank after the simulation had left it once caused leaps in place and missed approaches.
+
 ## What the model gets wrong
 
 - Three species stand in for a food web of hundreds. The owl eats only voles, where a real one also takes birds, amphibians, young rabbits, and insects and worms when food is scarce (*source: woodtrust-tawny-owl*).
 - A vole that is caught simply disappears, and young voles appear full-grown. There is no nest, litter or growth.
-- The owl listens from the ground, because the kit has no perches yet.
+- The stand-alone sandbox has a flat stage. In Juniper, the owl travels from a low bough. A chase uses distance across the ground, so a catch can resolve before the last wingbeat.
 - Owls come and go with the voles, where real pairs probably never leave their territory (*source: rspb-tawny-owl*).
 - Voles have no tunnels or burrows to bolt into (*source: woodtrust-bank-vole*); a cell's cover stands in for them.
 - Animals that leave go to "the wider island", which does not exist yet as a model. Newcomers arrive whenever the patch has room and food, as if the land beyond were always full.
 - Food is two numbers per cell, "seeds" and "nectar", not plants. The fritillary's real need, violets in sparse vegetation with leaf litter (*source: bc-pearl-bordered-fritillary*), is stood in for by how well bracken and edge suit it.
 - Animals choose among whole cells and walk straight to them. They do not follow runways, avoid roads or path around trees.
+
+### Walking through tall pasture
+
+Grass streaming and the outer fade share a centre 7.5 metres along the camera's forward vector, projected onto the horizontal plane. With the usual trailing camera that puts the centre just ahead of the walker. Turning around someone keeps the plants at their feet in range. Looking straight down centres the patch under the lens. Close clipping still uses the eye itself.
+
+The [ground layer](../../src/assets/ground-layer.ts) budgets 1.65 ms per frame for planting, yielding between pairs of rows. A single batch or mesh upload can take longer. A tile stays resident when its last grass roots pass beyond the fade, but its grass draw sleeps. On return it picks up the latest grazed heights. Within a visible tile, distant tufts skip wind and contact calculations. Leaf litter and blossoms keep their own geometry.
+
+### Beyond the named coves
+
+[Sea gardens](../../src/sea-garden.ts) use the island coastline seed and integer map coordinates. Each 18 m square tries 19 places. Sea depth, sand, slope, shelter and rocky ground influence where the strand collects shells and where waving fronds grow. The pond, main kelp lane and dry paths keep their own arrangements. Each client builds one batch per frame around the camera, retaining at most 25 cells. Cells are a drawing budget.
+
+[Travelling shoals](../../src/simulation/shoal-walk.ts) try the same pockets. Up to two nearby schools per player join the existing named and estuary groups. Both people receive the same individual swimmers from the host, including their responses to a boat or either swimmer. They can swim past a cell edge. A group that leaves both active neighbourhoods restarts from its seed on return. The journal keeps a single silver fish entry. The Workbench landscape uses the same generator, with a replay clock and without live swimmers.

@@ -1,3 +1,6 @@
+import { defaultAppearance, type CrewAppearance } from '../crew-appearance'
+import { createCrew } from '../assets/crew'
+import { poseRoadCrew, roadSeat, type RoadModel } from '../assets/crew-riders'
 import { flatbedReview, skiffReview } from '../assets/recipes/workbench-building-vehicle-studies'
 import { Quaternion } from '@babylonjs/core/Maths/math.vector'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -16,6 +19,39 @@ import { control, range, type Entry } from './subject'
 const halves = 2
 const degreesPerHalfTurn = 180
 
+function cabControl(model: RoadModel) {
+  const choices: Record<string, string> = { empty: 'Empty', driver: 'Driving solo' }
+  if (model !== 'tractor') choices.pair = 'Riding together'
+  if (model !== 'tractor') choices.fit = 'Short driver and tall passenger'
+  choices.wave = model === 'tractor' ? 'Waving' : 'Passenger waving'
+  return control('crew', 'At the wheel', 'empty', choices)
+}
+
+const mixed: CrewAppearance[] = [
+  { uniform: 'amber', skin: 'cocoa', stature: 'low', hair: 'puff', glasses: 'wing', enamel: 'rose', hat: 'none' },
+  { uniform: 'blue', skin: 'ivory', stature: 'tall', hair: 'plaits', hairColor: 'copper', glasses: 'round', enamel: 'jade', hat: 'none' },
+]
+
+function cabStudy(meshes: Parameters<Entry['create']>[0], parent: TransformNode, model: RoadModel) {
+  const riders = (model === 'tractor' ? [0] : [0, 1]).map((id) => {
+    const crew = createCrew(meshes, id)
+    crew.root.parent = parent
+    crew.root.position.copyFrom(roadSeat(model, id === 0))
+    for (const leg of crew.legs) leg.setEnabled(model === 'tractor')
+    return crew
+  })
+  return (time: number, turn: number, choice: string) => {
+    const pair = model !== 'tractor' && (choice === 'pair' || choice === 'wave' || choice === 'fit')
+    for (const [id, crew] of riders.entries()) {
+      crew.root.setEnabled(choice !== 'empty' && (!id || pair))
+      if (!crew.root.isEnabled()) continue
+      crew.setAppearance(choice === 'fit' ? mixed[id] : defaultAppearance)
+      crew.blink(time)
+      poseRoadCrew(crew, model, !id, turn, choice === 'wave' && Boolean(id || !pair), pair)
+    }
+  }
+}
+
 export const flatbedStudy: Entry = {
   id: 'flatbed',
   name: 'Flatbed truck',
@@ -27,12 +63,14 @@ export const flatbedStudy: Entry = {
   controls: [
     control('state', 'State', 'parked', { parked: 'Parked', driving: 'Driving', turning: 'Turning' }),
     range('steering', 'Steering angle', ...flatbedReview.steering),
+    cabControl('flatbed'),
     { type: 'checkbox', key: 'cargo', label: 'Show bed cargo', value: false },
     { type: 'checkbox', key: 'lights', label: 'Running lights', value: false },
     { type: 'checkbox', key: 'brake', label: 'Brake lights', value: false },
   ],
   create(meshes) {
     const truck = createFlatbed(meshes, { merge: false })
+    const cab = cabStudy(meshes, truck.root, 'flatbed')
     const crates = cargoSlots.map((z) => {
       const crate = createSupply(meshes, 'crate')
       crate.parent = truck.root
@@ -42,6 +80,7 @@ export const flatbedStudy: Entry = {
     return ({ time }, values) => {
       const turn = Number(values.steering) * Math.PI / degreesPerHalfTurn
       poseFlatbed(truck, values.state === 'parked' ? 0 : time * Math.PI * flatbedReview.wheelHalfTurnsPerSecond, values.state === 'turning' ? turn : 0)
+      cab(time, values.state === 'turning' ? turn : 0, String(values.crew))
       truck.setLights(values.lights ? 1 : 0, Boolean(values.brake))
       for (const crate of crates) crate.setEnabled(Boolean(values.cargo))
     }
@@ -94,16 +133,19 @@ function learnerStudy(id: string, vehicle: LearnerVehicleId, source: string, des
       range('steering', 'Steering angle', ...flatbedReview.steering),
       { type: 'checkbox', key: 'lights', label: 'Running lights', value: false },
       { type: 'checkbox', key: 'brake', label: 'Brake lights', value: false },
+      cabControl(vehicle),
       ...(vehicle === 'pickup' ? [{ type: 'checkbox' as const, key: 'gear', label: 'Show rescue gear', value: true }] : []),
     ],
     create(meshes) {
       const model = create(meshes)
+      const cab = cabStudy(meshes, model.root, vehicle)
       const gear = vehicle === 'pickup' ? stowGear(meshes, model.root) : []
       return ({ time }, values) => {
         for (const node of gear) node.setEnabled(Boolean(values.gear))
         const vehicle = model
         const turn = Number(values.steering) * Math.PI / degreesPerHalfTurn
         vehicle.pose(values.state === 'parked' ? 0 : time * Math.PI * flatbedReview.wheelHalfTurnsPerSecond, values.state === 'turning' ? turn : 0)
+        cab(time, values.state === 'turning' ? turn : 0, String(values.crew))
         vehicle.setLights(values.lights ? 1 : 0, Boolean(values.brake))
       }
     },

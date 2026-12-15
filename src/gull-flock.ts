@@ -1,5 +1,6 @@
 import { createGull } from './assets/gull'
-import { gullAt, type GullPerch } from './gull-flight'
+import { pierGull } from './simulation/pier-gulls'
+import type { GullPerch } from './gull-flight'
 import { gullsPerLift, thermalGullAt } from './gull-thermals'
 import type { MeshFactory } from './island-meshes'
 import type { WildlifeFrame } from './wildlife'
@@ -19,7 +20,7 @@ export function createGullFlock(meshes: MeshFactory, perches: readonly GullPerch
   const birds = perches.map((perch, index) => ({ perch, model: createGull(meshes, index), grounded: false }))
   const effects = createMovingEffects(meshes.scene)
   let previousTime = -Infinity
-  return ({ time, weather, weatherAt, camera, seek }: WildlifeFrame) => {
+  return ({ time, weather, weatherAt, camera, seek, pier }: WildlifeFrame) => {
     const continuous = !seek && time > previousTime && time - previousTime < continuousFrameSeconds
     previousTime = time
     effects.begin(time, camera, !seek)
@@ -31,12 +32,12 @@ export function createGullFlock(meshes: MeshFactory, perches: readonly GullPerch
         bird.grounded = false
         continue
       }
-      const pose = gullAt(time, index, perch, weather, weatherAt)
+      const pose = pierGull(time, index, perch, weather, weatherAt, pier?.[index])
       if (continuous && bird.grounded && pose.phase === 'Push-off') {
         effects.burst('takeoff-feathers', { x: pose.x, y: pose.y + takeoffFeatherHeight, z: pose.z }, takeoffFeatherStrength, takeoffFeatherFootprint, takeoffFeatherSeconds)
       }
       bird.grounded = pose.grounded
-      model.pose(pose)
+      model.pose(pose, time)
     }
     effects.finish()
   }
@@ -52,7 +53,7 @@ export function createThermalGulls(meshes: MeshFactory, sites: readonly LiftSite
       const near = Math.hypot(camera.x - site.x, camera.z - site.z) < thermalDrawRadius
       const pose = near ? thermalGullAt(time, siteIndex, site, index, weather, weatherAt) : null
       model.root.setEnabled(Boolean(pose))
-      if (pose) model.pose(pose)
+      if (pose) model.pose(pose, time)
     }
   }
 }

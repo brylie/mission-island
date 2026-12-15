@@ -40,7 +40,10 @@ const detour: Leg[] = [
 export const backPath = [backDoor, backCorner, backExit]
 const shortcut: Leg[] = [{ point: home }, { point: gateway }, { point: lane }, ...roadToFerry]
 
+export const teaDrive = detour.slice(0, detour.findIndex((leg) => leg.point === backExit))
+
 export const wrenSchedule: ScheduleTrait = {
+  gardenPath: teaDrive,
   home: { ...home, heading: Math.PI, name: 'lilac-roofed cottage east of the Blue cottage' },
   work: { ...work, heading: Math.PI * half, name: 'the mending bench by the ferry yard' },
   household: { building: wrenCottage, ...starterHouseholdHours.wren },

@@ -21,7 +21,7 @@ export const natureEntries: Entry[] = [
       { type: 'range', key: 'growth', label: 'Mature size (%)', ...scalePercent },
     ],
     create(meshes, settings) {
-      const patch = createGroundCover(meshes, id === 'tussock', Number(settings.seed))
+      const { mesh: patch } = createGroundCover(meshes, id === 'tussock', Number(settings.seed))
       return (_, values) => patch.scaling.setAll(Number(values.growth) / scalePercent.value)
     },
   })),

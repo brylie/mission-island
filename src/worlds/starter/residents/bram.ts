@@ -1,6 +1,9 @@
 import { quarterTurnRadians } from '../../../math/angles.ts'
 import type { ResidentDefinition } from '../../../residents/definition.ts'
 import { bramRemarks } from './remarks.ts'
+import { song } from '../../../bay-bells.ts'
+import { ferrySignatures } from '../../../ferry-charter.ts'
+import { ferryProjectOpen, ferryServiceRestored } from '../../../ferry-repair.ts'
 import { jobBoard } from '../../../jobs.ts'
 import { bramHome } from '../layout/places.ts'
 import { starterHouseholdHours, starterResidentSites } from '../layout/sites.ts'
@@ -21,7 +24,7 @@ export const stagingBay = starterResidentSites.bram.stagingBay
 export const bram: ResidentDefinition = {
   id: 'bram',
   identity: { name: 'Bram', role: 'Harbor steward' },
-  appearance: { look: { uniform: 'courier', skin: 'light', hair: 'short', hairColor: 'chestnut', hat: 'none' } },
+  appearance: { look: { uniform: 'courier', skin: 'light', eyes: 'narrow', hair: 'short', hairColor: 'chestnut', hat: 'none' } },
   schedule: {
     home: { ...officeDoor, heading: 0, name: 'rear door of the depot office' },
     work: { ...tally, heading: -quarterTurnRadians, name: 'the Harbor Depot tally spot' },
@@ -34,6 +37,30 @@ export const bram: ResidentDefinition = {
   remarks: bramRemarks,
   conversation: {
     lines({ state, kept }) {
+      const welcome = state.ferryRepair?.tune
+      if (welcome?.first && welcome.refrain) {
+        const first = song(welcome.first)
+        const latest = song(welcome.refrain)
+        return [
+          '“' + first + '. I caught myself whistling your tune over breakfast.”',
+          latest === first
+            ? '“Did you see the flags? Kestrel’s crew hoisted them in that order.”'
+            : '“Now it’s ' + latest + '. But I can still hear the first one from your loft.”',
+        ]
+      }
+      if (ferryServiceRestored(state)) return [
+        '“I took my lunch out to the very last plank today. Had to share it with a gull.”',
+        '“Try the shapes on that plank. I wonder if Kestrel still answers the three bells.”',
+      ]
+      if (ferryProjectOpen(state)) return [
+        '“I’ve put your names up at the end of the depot road. Will you take on the landing?”',
+        '“Order timber there, or bring local pieces to the pallet. We can use stone for the feet and the counterweights.”',
+      ]
+      const names = ferrySignatures(state)
+      if (names.length && state.mission === 'complete') return [
+        '“Signatures for the landing? Let me see. ' + names.join(', ') + '. I keep this paper in my hat when it rains.”',
+        '“Every order puts another mark on it. Or visit someone new. Four marks and we can get started.”',
+      ]
       if (kept.includes('bram-staging')) {
         return ['“That staged load went out on time, and the road stayed clear. That’s how a yard should run.”', '“The ferry terminal needs new planks for the landing before any ferry can tie up. When the crew is ready, I’ll tally what it takes.”']
       }

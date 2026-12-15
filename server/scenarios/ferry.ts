@@ -1,14 +1,25 @@
-import { ferryStages } from '../../src/ferry-repair.ts'
+import { bay } from '../../src/assets/geometry/bay-bells.ts'
+import { deckTop, ferryStages } from '../../src/ferry-repair.ts'
 import type { FerryLedger } from '../../src/ferry-repair.ts'
 import type { Player, Snapshot } from '../../src/protocol.ts'
 import { groundHeight } from '../../src/terrain.ts'
 import { secondIslandGoal } from '../../src/jobs.ts'
 import { crateHalfSize } from '../../src/simulation/cargo.ts'
-import { ferryTerminal, offset } from '../../src/world.ts'
+import { ferryTerminal, harborDock, offset, skiffStart } from '../../src/world.ts'
 import type { Pose } from '../../src/world.ts'
-import { yardDrop } from '../../src/worlds/starter/ferry-terminal.ts'
+import { firstGreen } from '../../src/green-life.ts'
+import { keepFavor } from '../../src/residents/trust.ts'
+import { mara } from '../../src/worlds/starter/residents/mara.ts'
+import { ines } from '../../src/worlds/starter/residents/ines.ts'
+import { tove } from '../../src/worlds/starter/residents/tove.ts'
+import { tallyBoard, yardDrop } from '../../src/worlds/starter/ferry-terminal.ts'
 import { standAt, type Scenario } from './scenario.ts'
 
+const charterTime = 87
+const callingTime = 263
+const padOffset = 1.15
+const skiffSide = 1.43
+const workshopOffset = 1.91
 const availableCrewCoins = 14
 const cabSideLateralM = -1.9
 const tailgateForwardM = -2.2
@@ -52,9 +63,27 @@ const returnRoad: Pose = { x: returnRoadX, z: returnRoadZ, heading: returnRoadHe
 
 export const ferryScenarios: Scenario[] = [
   {
+    id: 'ferry-charter',
+    title: 'Ferry · A stone from home',
+    island: 'Juniper Island',
+    prepareWorld(state) {
+      readyCrew(state)
+      state.islandTime = charterTime
+      state.jobs.completed = 0
+      for (const neighbour of [mara, ines, tove]) keepFavor(state, neighbour, neighbour.favors[0])
+      const green = state.greenLife ??= firstGreen()
+      green.post = { count: 1, last: 'weather', completedDay: 0 }
+    },
+    placePlayer(player) {
+      const spot = player.id === 0 ? yardDrop : tallyBoard
+      standAt(player, { x: spot.x, z: spot.z + workshopOffset }, Math.PI)
+      player.materials = { timber: 1, stone: 1 }
+    },
+  },
+  {
     id: 'ferry-approach',
     title: 'Ferry · Find the ramp from the truck',
-    island: 'Starter Island',
+    island: 'Juniper Island',
     prepareWorld(state) {
       readyCrew(state)
       park(state, returnRoad)
@@ -64,7 +93,7 @@ export const ferryScenarios: Scenario[] = [
   {
     id: 'ferry-yard',
     title: 'Ferry · Stack the timber',
-    island: 'Starter Island',
+    island: 'Juniper Island',
     prepareWorld(state) {
       readyCrew(state)
       state.ferryRepair = { stage: yardStage, ledger: [finished(0), { coins: [yardCrewDonationCoins, yardCrewDonationCoins], crates: [0, 0] }], haul: yardTimberCrates }
@@ -77,9 +106,26 @@ export const ferryScenarios: Scenario[] = [
     placePlayer: besideTruck,
   },
   {
+    id: 'ferry-bells',
+    title: 'Ferry · Three bells home',
+    island: 'Juniper Island',
+    prepareWorld(state) {
+      readyCrew(state)
+      state.islandTime = callingTime
+      state.ferryRepair = { stage: ferryStages.length, ledger: ferryStages.map((_, i) => finished(i)), haul: 0, restoredAt: state.islandTime }
+    },
+    placePlayer(player) {
+      if (player.id === 0) {
+        standAt(player, { x: bay.stations[0].boardX, z: bay.deckZ + padOffset }, Math.PI)
+        player.y = deckTop(player)
+      }
+      else standAt(player, { x: harborDock.x - skiffSide, z: skiffStart.z }, Math.PI)
+    },
+  },
+  {
     id: 'ferry-restored',
     title: 'Ferry · Drive onto the open ramp',
-    island: 'Starter Island',
+    island: 'Juniper Island',
     prepareWorld(state) {
       readyCrew(state)
       state.ferryRepair = { stage: ferryStages.length, ledger: ferryStages.map((_, i) => finished(i)), haul: 0, restoredAt: state.islandTime }

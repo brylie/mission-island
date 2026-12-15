@@ -1,4 +1,4 @@
-import { graniteBlockForm as form, graniteOutcropShape as shape } from './assets/geometry/granite-outcrops.ts'
+import { tideProfile as shore, graniteBlockForm as form, graniteOutcropShape as shape } from './assets/geometry/granite-outcrops.ts'
 import type { GraniteRock, GraniteSlab } from './highwood-outcrops.ts'
 import { seededRandom } from './seeded-random.ts'
 import { groundHeight } from './terrain.ts'
@@ -54,12 +54,15 @@ const blockStream = (rock: GraniteRock, index: number) => seededRandom(Math.floo
 
 // The flat triangles of one block of a rock. `foot` sinks the block's lowest ring into the
 // ground under it, for the lowest block of a stack; upper blocks get a closed underside.
-function graniteBlockFacets(rock: GraniteRock, slab: GraniteSlab, foot: boolean, random: () => number): RockFacet[] {
+function graniteBlockFacets(rock: GraniteRock, slab: GraniteSlab, foot: boolean, random: () => number, worn: boolean): RockFacet[] {
   const kind = slab.form ?? 'block'
   // A lowest block grows straight out of its foot, without the pinch of a joint under it;
   // a boulder keeps its rounded underside.
-  const sides = form.sides[kind], rings = foot && kind === 'block' ? form.rings[kind].slice(1) : form.rings[kind]
-  const flare = form.footRadius[kind] / rings[0][1]
+  const sides = form.sides[kind]
+  const rings = worn
+    ? (kind === 'block' ? shore.shoulders : shore.crown)
+    : foot && kind === 'block' ? form.rings[kind].slice(1) : form.rings[kind]
+  const flare = (worn ? shore.radius : form.footRadius[kind]) / rings[0][1]
   const { n, tiltU, tiltV } = blockLean(random, kind)
   const waves = form.waves.map((wave) => ({ ...wave, phase: random() * turn, drift: spread(random, wave.driftRad) }))
   const sagAngle = random() * turn, sag = random() * form.crownSag * slab.height
@@ -77,11 +80,24 @@ function graniteBlockFacets(rock: GraniteRock, slab: GraniteSlab, foot: boolean,
   // The block is scaled so its widest point just meets its footprint, and so its walking solid.
   const fit = 1 / Math.max(...radii.flat())
   const ring = ([share]: readonly [number, number], level: number) => angles.map((angle, k) => {
-    const [along, across] = superellipse(angle, n)
+    const [along, across] = superellipse(angle, worn ? (kind === 'block' ? shore.joint : shore.worn) : n)
     const r = radii[level][k] * fit
     const dip = sag * share * share * (1 + Math.cos(angle - sagAngle)) * half
+    if (worn) {
+      // Displace the high rings laterally along the bedding. The crown
+      // follows the same shift. Only one face falls away to the ground.
+      const offset = shoreOffset(share)
+      const lip = Math.max(0, Math.cos(angle - sagAngle))
+      const face = 1 - shore.tooth * lip * lip
+      const fall = shore.sheer * slab.height * r * share * lip
+      return place(along * face * r * slab.length * half + offset.u, across * face * r * slab.width * half + offset.v, baseY + share * slab.height - fall)
+    }
     return place(along * r * slab.length * half, across * r * slab.width * half, baseY + share * slab.height - dip)
   })
+  function shoreOffset(share: number) {
+    const cap = shore.lean * share * share
+    return { u: -Math.cos(sagAngle) * cap * slab.length, v: -Math.sin(sagAngle) * cap * slab.width }
+  }
   const layers = rings.map(ring)
   if (foot) {
     // The foot spreads into the ground under each point and sinks below it, or below the ring
@@ -114,7 +130,11 @@ function graniteBlockFacets(rock: GraniteRock, slab: GraniteSlab, foot: boolean,
       else facets.push(facet(low[k], low[j], high[k]), facet(low[j], high[j], high[k]))
     }
   }
-  const crown = place(0, 0, baseY + slab.height - sag * half), top = layers.at(-1) ?? []
+  const displacement = shoreOffset(1)
+  const crown = worn
+    ? place(displacement.u, displacement.v, baseY + slab.height)
+    : place(0, 0, baseY + slab.height - sag * half)
+  const top = layers.at(-1) ?? []
   for (let k = 0; k < sides; k++) facets.push(facet(crown, top[k], top[(k + 1) % sides]))
   if (!foot) {
     // A shallow rounded underside, like the crown turned over.
@@ -125,8 +145,8 @@ function graniteBlockFacets(rock: GraniteRock, slab: GraniteSlab, foot: boolean,
 }
 
 // The facets of a rock's block at `index`, from that block's own random stream.
-export function rockBlockFacets(rock: GraniteRock, index: number): RockFacet[] {
-  return graniteBlockFacets(rock, rock.slabs[index], index === 0, blockStream(rock, index))
+export function rockBlockFacets(rock: GraniteRock, index: number, seat = index === 0, worn = false): RockFacet[] {
+  return graniteBlockFacets(rock, rock.slabs[index], seat, blockStream(rock, index), worn)
 }
 
 // How the drawn top of a rock's block at `index` leans, per metre along and across its heading.

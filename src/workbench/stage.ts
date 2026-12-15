@@ -1,13 +1,13 @@
 import { createDevTools } from '../dev-tools'
 import { useSceneFog } from '../scene-fog'
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera'
-import type { Engine } from '@babylonjs/core/Engines/engine'
+import { Engine } from '@babylonjs/core/Engines/engine'
 import { Color3, Color4 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { CreateLineSystem } from '@babylonjs/core/Meshes/Builders/linesBuilder'
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
 import { Scene } from '@babylonjs/core/scene'
-import { studioCamera, studioCrewLighting, studioFieldAtmosphere, studioGrid, studioSunlight } from '../assets/recipes/workbench-stage'
+import { studioAnimals, studioCamera, studioCrewLighting, studioFieldAtmosphere, studioGrid, studioSunlight } from '../assets/recipes/workbench-stage'
 import { createIslandLighting, createMeshFactory } from '../island-meshes'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { brinewickRainRoof } from '../second-island/brinewick-market-art'
@@ -42,6 +42,21 @@ const indicesPerTriangle = 3
 const percentScale = 100
 const quarterTurn = Math.PI / halves
 
+function previewGrid(scene: Scene, center: Vector3, groundSize: number, step: number) {
+  const gridY = center.y
+  const directions = Array.from({ length: Math.floor(groundSize / step) + 1 }, (_, i) => (i * step) - groundSize / halves)
+  const half = groundSize / halves
+  const lines = directions.flatMap((offset) => [
+    [new Vector3(center.x + offset, gridY, center.z - half), new Vector3(center.x + offset, gridY, center.z + half)],
+    [new Vector3(center.x - half, gridY, center.z + offset), new Vector3(center.x + half, gridY, center.z + offset)],
+  ])
+  const grid = CreateLineSystem('Preview grid', { lines }, scene)
+  grid.color = Color3.FromHexString(studioGrid.color)
+  grid.alpha = studioGrid.opacity
+  grid.isPickable = false
+  return grid
+}
+
 function stageAtmosphere(scene: Scene, lighting: ReturnType<typeof createIslandLighting>, entry: Entry, field?: FieldSite) {
   if (entry.landscape || entry.weather) scene.fogMode = Scene.FOGMODE_LINEAR
   if (!entry.landscape && entry.id !== 'biome' && !entry.weather) return
@@ -56,10 +71,20 @@ function stageWeather(entry: Entry, time: number, settings: Values) {
   }
 }
 
+function floorDrop(entry: Entry, shadows: ReturnType<typeof createIslandLighting>['shadows']) {
+  if (entry.group !== 'Animals') return studioGrid.ground.drop
+  shadows.bias = studioAnimals.bias
+  shadows.normalBias = studioAnimals.normalBias
+  shadows.setDarkness(studioAnimals.darkness)
+  return studioAnimals.drop
+}
+
 function applyStageLighting(sceneLighting: ReturnType<typeof createIslandLighting>, preset: LightingPreset, crew: boolean) {
   const { ambient, sun, color, direction } = lightingPresets[preset]
   const { sky, sunlight, shadows } = sceneLighting
-  sky.intensity = crew && preset === 'daylight' ? studioCrewLighting.ambientDaylight : ambient
+  sky.intensity = ambient
+  if (crew && preset === 'daylight') sky.intensity = studioCrewLighting.ambientDaylight
+  if (crew && preset === 'dusk') sky.intensity = studioCrewLighting.ambientDusk
   sunlight.intensity = sun
   sunlight.diffuse = Color3.FromHexString(color)
   const key = crew ? new Vector3(direction.x, direction.y, studioCrewLighting.keyDirectionZ) : direction
@@ -128,6 +153,32 @@ function renderWithDev(scene: Scene, dev: ReturnType<typeof createDevTools>, isl
   scene.render()
 }
 
+// Give distant terrain enough depth precision to stay above the sea.
+function setNearPlane(camera: ArcRotateCamera, landscape?: boolean, field?: FieldSite) {
+  const { fieldNear, near, lookoutNear, fieldNearDivisor } = studioCamera.clipping
+  const arm = camera.radius / fieldNearDivisor
+  if (field?.surface) camera.minZ = Math.max(fieldNear, arm)
+  else if (landscape) camera.minZ = Math.max(near, Math.min(lookoutNear, arm))
+}
+
+export function createStudioEngine(canvas: HTMLCanvasElement) {
+  const engine = new Engine(canvas, true, { stencil: true })
+  // Workbench can retire a scene every few frames during edits. Finish links
+  // before disposal to avoid stale program queries in Chromium on Metal.
+  engine.getCaps().parallelShaderCompile = undefined
+  return engine
+}
+
+function trackingView(entry: Entry, values: Values, camera: ArcRotateCamera, setCamera: (shot: CameraState) => void) {
+  let following = entry.tracking && values[entry.tracking.key]
+  return (settings: Values) => {
+    const mode = entry.tracking
+    if (!mode || following === settings[mode.key]) return
+    following = settings[mode.key]
+    setCamera({ ...mode.view(settings), target: camera.target.asArray() })
+  }
+}
+
 export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: Entry, values: Values, reportError: (error: string) => void, draft: ReturnType<typeof createLandscapeDraft>, field?: FieldSite, showFigure = false) {
   const scene = useSceneFog(new Scene(engine))
   const dev = createDevTools(scene, canvas)
@@ -173,23 +224,15 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
         }))
       : undefined
 
-    const directions = Array.from({ length: Math.floor(groundSize / step) + 1 }, (_, i) => (i * step) - groundSize / halves)
     if (!entry.landscape && !field) {
       const floor = createIslandMaterial(scene, 'Workbench floor', entry.ground?.color ?? '#374a48')
-      const ground = meshes.box(center.x, groundHeight - studioGrid.ground.drop, center.z, groundSize, studioGrid.ground.thickness, groundSize, floor, undefined, false)
+      const drop = floorDrop(entry, shadows)
+      const ground = meshes.box(center.x, groundHeight - drop, center.z, groundSize, studioGrid.ground.thickness, groundSize, floor, undefined, false)
       ground.receiveShadows = true
     }
     const gridY = (entry.landscape ? Math.max(waterLevel, terrainHeight(center)) : groundHeight) + studioGrid.lift
     const gridOrigin = new Vector3(center.x, gridY, center.z)
-    const half = groundSize / halves
-    const lines = directions.flatMap((offset) => [
-      [new Vector3(center.x + offset, gridY, center.z - half), new Vector3(center.x + offset, gridY, center.z + half)],
-      [new Vector3(center.x - half, gridY, center.z + offset), new Vector3(center.x + half, gridY, center.z + offset)],
-    ])
-    const grid = CreateLineSystem('Preview grid', { lines }, scene)
-    grid.color = Color3.FromHexString(studioGrid.color)
-    grid.alpha = studioGrid.opacity
-    grid.isPickable = false
+    const grid = previewGrid(scene, gridOrigin, groundSize, step)
 
     const studioCrew = entry.id === 'crew' && !field
     sunlight.position.set(center.x + studioSunlight.x, Math.max(studioSunlight.minimumHeight, size), center.z + (studioCrew ? studioCrewLighting.lightZ : studioSunlight.z))
@@ -234,6 +277,9 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
       frame(alpha, beta)
     }
 
+    const follow = trackingView(entry, values, camera, setCamera)
+    const track = (point: Point, ground = false, height = center.y) => camera.target.set(point.x, ground ? terrainHeight(point) + focusHeight : height, point.z)
+
     function updateLandscapeFocus(settings: Values) {
       const point = { x: Number(settings.x), z: Number(settings.z) }
       const height = Number(settings.focusHeight ?? studioCamera.landscapeFocusHeight)
@@ -260,18 +306,20 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
       draw(time: number, rate: number, seek: boolean, settings: Values, turntable: boolean, delta: number) {
         if (turntable) camera.alpha += delta * studioCamera.orbit.turntableRate
         if (entry.landscape) updateLandscapeFocus(settings)
-        if (field?.surface) camera.minZ = Math.max(studioCamera.clipping.fieldNear, camera.radius / studioCamera.clipping.fieldNearDivisor)
+        setNearPlane(camera, entry.landscape, field)
         const weather = stageWeather(entry, time, settings)
         const shaftIntensity = settings.sunShafts === false ? 0 : Number(settings.shaftIntensity ?? percentScale) / percentScale
         camera.getViewMatrix()
         const position = camera.globalPosition
-        const light = atmosphere?.update(time, weather, position, true, { shaftIntensity, fogScale: field?.saltwindSubject ? studioFieldAtmosphere.saltwindFogScale : 1 }) ?? 1
-        update?.({ time, rate, seek, lighting, camera: position, light, rain: weather.rain, delta }, settings)
+        const clock = Number(settings.clockStart ?? 0) + time
+        const light = atmosphere?.update(time, weather, position, true, { shaftIntensity, clock, wind: clock, nightIndex: Number(settings.islandNight ?? 1) - 1, fogScale: field?.saltwindSubject ? studioFieldAtmosphere.saltwindFogScale : 1 }) ?? 1
+        follow(settings)
+        update?.({ time, rate, seek, lighting, camera: position, track, light, rain: weather.rain, delta }, settings)
         surroundings?.update({ time, delta: rate * delta, seek, weather: { hour: entry.weather ? weather.hour : studioFieldAtmosphere.defaultHour, rain: weather.rain }, camera: position, threats: [] }, light)
         layout?.update(delta, time)
         subject.forEach(applyWireframe)
         layout?.meshes().forEach(applyWireframe)
-        renderWithDev(scene, dev, Number(settings.clockStart ?? 0) + time, time)
+        renderWithDev(scene, dev, clock, time)
         // Measured after the render, which brings every parent's world matrix up to date.
         if (subjectSize?.refresh(settings, rate && entry.duration ? undefined : time)) {
           if (figureFrame) figureFrame = fitFigure(true)

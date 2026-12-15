@@ -18,7 +18,7 @@ export function roundedPebble(meshes: MeshFactory, x: number, y: number, z: numb
 }
 
 // Each fan opens from a narrow hinge. Alternating ribs continue over the domed crown to the lip.
-function appendScallop(positions: number[], indices: number[], colors: number[], at: Point, size: number, heading: number, tint: string, bed: (point: Point) => number) {
+export function appendScallop(positions: number[], indices: number[], colors: number[], at: Point, size: number, heading: number, tint: string, bed: (point: Point) => number) {
   const start = positions.length / coordinatesPerVertex
   const { r: red, g: green, b: blue } = Color3.FromHexString(tint)
   const { ribs, rows, hinge, baseClearance } = scallop

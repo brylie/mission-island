@@ -4,7 +4,7 @@ import { smoothstep } from '../math/smoothstep.ts'
 import { seededRandom } from '../seeded-random.ts'
 import { isNight } from '../weather.ts'
 import type { Point } from '../world.ts'
-import { animalClips, blendPose, clipPose, clipSpeed } from './animal-pose.ts'
+import { animalClips, blendPose, clipPose, clipSpeed, type AnimalPose } from './animal-pose.ts'
 
 // One animal's behaviour: a state machine stepped at a fixed rate from a seed and what it senses
 // (docs/craft/animal-kit.md). The same seed and stimuli always give the same run.
@@ -81,7 +81,12 @@ const turnToward = (heading: number, target: number, limit: number) => {
   return heading + Math.max(-limit, Math.min(limit, turn))
 }
 
-export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0, z: 0 }) {
+interface Refuge {
+  radius: number
+  settle: string
+}
+
+export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0, z: 0 }, refuge?: Refuge) {
   const behavior = animalBehavior(id)
   const states: Readonly<Record<string, BehaviorState>> = behavior.states
   const reactions: readonly Reaction[] = behavior.reactions
@@ -90,6 +95,7 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
   let dwellS = 0
   let drift = 0
   let now: AnimalSnapshot
+  let cornered = false
 
   function enter(state: string, cue?: string) {
     const [shortest, longest] = states[state].dwellS
@@ -99,14 +105,23 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
   function reset() {
     random = seededRandom(seed)
     clock = 0
+    cornered = false
     now = { state: behavior.start, previous: behavior.start, sinceS: 0, x: home.x, z: home.z, heading: random() * fullTurn }
     enter(behavior.start)
     drift = 0
   }
   function decide(stimuli: AnimalStimuli) {
     // A state lasts at least one blend, which doubles as a reaction time and keeps poses from snapping.
-    if (now.sinceS < behavior.blendS) return
+    if (now.sinceS < transitionSeconds(id, now.previous, now.state)) return
     const reactionFrom = (name: string) => reactions.find(({ when, from }) => (!from || from.includes(name)) && holds(when, now, stimuli))
+    if (cornered) {
+      // A walker between us and home blocks the retreat. If they
+      // approach from the bank instead, leap back into the pocket.
+      const p = stimuli.threat
+      const inward = p && (p.x - now.x) * (home.x - now.x) + (p.z - now.z) * (home.z - now.z)
+      if (inward && inward > 0 && reactionFrom(now.state)) return
+      cornered = false
+    }
     const reaction = reactionFrom(now.state)
     if (reaction && reaction.to !== now.state) return enter(reaction.to, reaction.cue)
     const state = states[now.state]
@@ -145,10 +160,18 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
     const speed = clipSpeed(animalClips(id)[state.clip]) * settled
     now.x += Math.sin(now.heading) * speed * stepS
     now.z += Math.cos(now.heading) * speed * stepS
+    if (refuge && Math.hypot(now.x - home.x, now.z - home.z) > refuge.radius) {
+      now.x -= Math.sin(now.heading) * speed * stepS
+      now.z -= Math.cos(now.heading) * speed * stepS
+      now.heading = Math.atan2(home.x - now.x, home.z - now.z)
+      cornered = true
+      enter(refuge.settle, 'reached cover')
+    }
   }
   reset()
 
   return {
+    position: (): Point => ({ x: now.x, z: now.z }),
     // Advances to `time`. Asking for an earlier time replays from the start, so scrubbing stays exact.
     at(time: number, stimuli: AnimalStimuli): AnimalSnapshot {
       if (time < clock) reset()
@@ -159,11 +182,23 @@ export function createAnimalRun(id: AnimalId, seed: number, home: Point = { x: 0
   }
 }
 
+// Take time over a quiet head dip and lift. Leave the startle and
+// travelling transitions responsive to activity in the clearing.
+function transitionSeconds(id: AnimalId, before: string, after: string) {
+  const { blendS, browseBlendS } = animalBehavior(id)
+  const browsing = (after === 'grazing' && before !== 'resting') || (before === 'grazing' && after === 'watching')
+  return before !== after && browsing && browseBlendS ? browseBlendS : blendS
+}
+
 export function snapshotPose(id: AnimalId, snapshot: AnimalSnapshot, time: number) {
-  const { states, blendS } = animalBehavior(id)
+  const { states } = animalBehavior(id)
+  const blendS = transitionSeconds(id, snapshot.previous, snapshot.state)
   const target = clipPose(id, states[snapshot.state].clip, time)
   if (snapshot.sinceS >= blendS || snapshot.previous === snapshot.state) return target
-  return blendPose(clipPose(id, states[snapshot.previous].clip, time), target, smoothstep(snapshot.sinceS / blendS))
+  const source = clipPose(id, states[snapshot.previous].clip, time)
+  // The stride settles at its usual pace, even on a leisurely dip.
+  const bodyS = source.speed ? animalBehavior(id).blendS : blendS
+  return blendPose(id, source, target, smoothstep(snapshot.sinceS / blendS), smoothstep(snapshot.sinceS / bodyS))
 }
 
 // Poses an animal whose behaviour is decided elsewhere, such as by a habitat simulation. It remembers the
@@ -171,7 +206,8 @@ export function snapshotPose(id: AnimalId, snapshot: AnimalSnapshot, time: numbe
 // quick change of mind cannot snap, and plays a travelling clip at the pace of the animal's real speed
 // (smoothed by createSpeedMeter) so its feet keep their grip. A state the animal does not have is an error, not a silent fallback.
 export function createPoseBlender(id: AnimalId) {
-  const { states, start, blendS, stopped } = animalBehavior(id)
+  const { states, start, stopped, blendS } = animalBehavior(id)
+  let interrupted: AnimalPose | undefined
   let state: string | undefined
   let previous = start
   let changedAt = 0
@@ -187,11 +223,17 @@ export function createPoseBlender(id: AnimalId) {
     // An animal the simulation has stopped, whatever it calls the behaviour, stands rather than stepping on the spot.
     const wanted = speedMps !== undefined && speedMps < strideSpeed(asked) * stoppedShare ? (states[asked].movement === 'away' ? cornered : standing) : asked
     if (state === undefined || time < last) {
+      interrupted = undefined
       state = previous = wanted
       changedAt = -Infinity
       phase = last = time
     }
     else if (wanted !== state && time - changedAt >= blendS) {
+      // A passer-by can interrupt a leisurely browse. Take off from
+      // this exact pose instead of waiting for the whole dip to finish.
+      interrupted = !interrupted && time - changedAt < transitionSeconds(id, previous, state)
+        ? snapshotPose(id, { state, previous, sinceS: time - changedAt, x: 0, z: 0, heading: 0 }, phase)
+        : undefined
       previous = state
       state = wanted
       changedAt = time
@@ -200,6 +242,10 @@ export function createPoseBlender(id: AnimalId) {
     const pace = speedMps === undefined || clipMps === 0 ? 1 : Math.min(maxPace, speedMps / clipMps)
     phase += (time - last) * pace
     last = time
+    if (interrupted) {
+      const weight = smoothstep((time - changedAt) / blendS)
+      return blendPose(id, interrupted, clipPose(id, states[state].clip, phase), weight)
+    }
     return snapshotPose(id, { state, previous, sinceS: time - changedAt, x: 0, z: 0, heading: 0 }, phase)
   }
 }

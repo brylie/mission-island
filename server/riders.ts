@@ -1,12 +1,15 @@
 import { canBoardSkiff, inSkiff } from '../src/actions.ts'
+import { solidTop } from '../src/gate-repair.ts'
+import { yardSolids } from '../src/yard-space.ts'
 import { heldItem } from '../src/interactions/cargo.ts'
 import type { Snapshot } from '../src/protocol.ts'
-import { walkingHeight } from '../src/terrain.ts'
+import { finsReady } from '../src/diving.ts'
+import { maxWadeDepth, waterDepth, waterLevel, walkingHeight } from '../src/terrain.ts'
 import { truckPoint } from '../src/truck-pose.ts'
 import { distance, offset, truckSeatSpeed } from '../src/world.ts'
 import { stopPrimary, stowTool, type CrewMember } from './crew.ts'
 import { updateHeldItems } from './items.ts'
-import { canOccupyGround } from '../src/simulation/movement.ts'
+import { canOccupyGround, swimmerFeetDepthM } from '../src/simulation/movement.ts'
 import { skiffExit } from './skiff.ts'
 import { flatbedHasSeat, learnerVehicles, nearestBoardableLearner, openLearnerSeat, seatOffset, type LearnerSeat } from '../src/learner-vehicles.ts'
 
@@ -25,7 +28,7 @@ const cabSeatHeightM = 1.05
 
 // Where a seated rider can step out, or nothing while the ride is still moving.
 function seatExit(state: Snapshot, player: Snapshot['players'][number]) {
-  if (inSkiff(player.seat)) return skiffExit(state.skiff, player.seat)
+  if (inSkiff(player.seat)) return skiffExit(state.skiff, player.seat, finsReady(state), state.players)
   const learner = player.vehicle
   const ride = learner ? state.vehicles[learner] : state.truck
   if (Math.abs(ride.speed) > truckSeatSpeed) return
@@ -35,7 +38,9 @@ function seatExit(state: Snapshot, player: Snapshot['players'][number]) {
     : [offset(state.truck, side * cabDoorExitLateralM, cabDoorExitForwardM), offset(state.truck, 0, truckRearExitM)]
   // Each rider leaves a learner vehicle by their own door first: driver left, passenger right.
   if (learner && side > 0) [doors[0], doors[1]] = [doors[1], doors[0]]
-  return doors.find((point) => canOccupyGround(point, cabExitClearanceRadiusM, cabExitMinimumGroundY))
+  const garden = yardSolids(state)
+  return doors.find((point) => canOccupyGround(point, cabExitClearanceRadiusM, cabExitMinimumGroundY)
+    && solidTop(garden, point, cabExitClearanceRadiusM) === -Infinity)
 }
 
 // Board whichever road vehicle in reach is closest: a learner vehicle or the flatbed.
@@ -60,12 +65,13 @@ export function toggleSeat(state: Snapshot, member: CrewMember) {
   if (player.seat) {
     const exit = seatExit(state, player)
     if (!exit) return
+    const swim = inSkiff(player.seat) && waterDepth(exit) > maxWadeDepth && walkingHeight(exit) < waterLevel - maxWadeDepth
     player.seat = null
     player.vehicle = undefined
     stopPrimary(member)
     player.casting = null
     player.rowing = false
-    Object.assign(player, exit, { y: walkingHeight(exit), grounded: true, onBed: false })
+    Object.assign(player, exit, { swimming: swim, y: swim ? waterLevel - swimmerFeetDepthM : walkingHeight(exit), grounded: true, onBed: false })
     updateHeldItems(state)
     return
   }
@@ -97,6 +103,7 @@ export function updateRiders(state: Snapshot) {
       player.onBed = false
       player.truckSurface = undefined
       player.swimming = false
+      player.under = undefined
       continue
     }
     const learner = player.vehicle

@@ -1,8 +1,13 @@
+import { chargeHint } from './recreation'
+import { bindToolSlots } from './tool-slots'
+import { gardenDrawer } from './yard-ui'
+import { createGreenShop } from './green-shop'
 import { bindCheckpointControls } from './live-checkpoint-ui'
 import { careerXpLabels } from './learner-vehicles'
 import './style.css'
 import { drawIslandMap } from './island-map'
-import { actionHint, inSkiff, interactRequest } from './actions'
+import { actionPrompt } from './action-prompt'
+import { actionHint, interactRequest } from './actions'
 import { heldItem } from './interactions/cargo'
 import { atClothingCounter } from './interactions/home'
 import { createRidgeHud, flightInput, ridgeActionHint } from './ridge-ui'
@@ -19,14 +24,14 @@ import { createReticleFocus } from './reticle-ui'
 import { createJobBoard } from './job-board-ui'
 import { createJournalPage } from './journal-ui'
 import { atJobBoard } from './jobs'
-import { starterTools, toolNames, type InventoryItem } from './inventory'
+import { starterTools, type InventoryItem } from './inventory'
 import type { ClientMessage, Input, Player, ServerMessage, Snapshot } from './protocol'
 import { createRenderer } from './scene'
 import { bindLanInvite } from './lan-invite'
 import { bindPlaytestCopy } from './playtest-link'
 import { createIslandConnection } from './island-connection'
 import { starterNoticeFeedback } from './starter-notice-feedback'
-import { isNight } from './weather'
+import { clockTime, isNight } from './weather'
 import { createClothingCounter, createWardrobe } from './wardrobe-ui'
 import { showCrewRoster } from './crew-roster-ui'
 import { bindBinoculars } from './binoculars-ui'
@@ -37,8 +42,6 @@ const tokenHexRadix = 16
 const tokenHexDigitsPerByte = 2
 const residentNewsDurationMs = 4200
 const percentScale = 100
-const minutesPerHour = 60
-const clockDigits = 2
 const hudRainThreshold = 0.3
 const dawnNoticeMinHourJump = 2
 const dawnNoticeDurationMs = 2400
@@ -68,6 +71,7 @@ const board = createJobBoard(boardDialog, (id) => send({ type: 'take-job', id })
 const journal = createJournalPage(element('journal-dialog'), element('open-journal'), () => live && !modalOpen(), () => pauseControls())
 const guideButton = element<HTMLButtonElement>('open-crew-guide')
 const guideDialog = element<HTMLDialogElement>('crew-guide-dialog')
+guideDialog.addEventListener('close', () => renderer?.frameSpeaker(false))
 const guide = createCrewGuide(guideDialog, (dismissed) => {
   leadDismissed = dismissed
   writeStorage('localStorage', leadKey(), dismissed ? 'yes' : null)
@@ -75,6 +79,7 @@ const guide = createCrewGuide(guideDialog, (dismissed) => {
 const respawn = element<HTMLButtonElement>('respawn')
 bindControlsToggle(element<HTMLButtonElement>('controls-toggle'), element('game-controls'))
 const spray = element('spray-control')
+let listening = false
 const updateMission = createMissionHud(element, boardButton, spray)
 const cameraButton = element<HTMLButtonElement>('camera')
 const orbitControl = element('orbit-control')
@@ -86,7 +91,7 @@ const joinName = element<HTMLInputElement>('join-name')
 const editCrewName = element<HTMLButtonElement>('edit-crew-name')
 const lookSettings = bindLookOptions((settings) => renderer?.setLook(settings))
 // Registered before the game's own key and mouse listeners, so the binoculars take input first while raised.
-const binoculars = bindBinoculars({ playfield, send, look: lookSettings, ready: () => live && follow && !modalOpen() && !renderer?.isReviewing(), crew: () => snapshot && { state: snapshot, id }, aim: () => renderer?.viewRay(), raise: () => {
+const binoculars = bindBinoculars({ playfield, send, stroke: sendInput, look: lookSettings, ready: () => live && follow && !modalOpen() && !renderer?.isReviewing(), crew: () => snapshot && { state: snapshot, id }, aim: () => renderer?.viewRay(), raise: () => {
   keys.clear()
   cancelMouseActions()
   sendInput()
@@ -94,19 +99,20 @@ const binoculars = bindBinoculars({ playfield, send, look: lookSettings, ready: 
 } })
 const soundSettings = bindSoundOptions((settings) => renderer?.setSound(settings))
 const reticle = createReticleFocus(playfield, document.querySelector('.reticle'))
+const greenDialog = element<HTMLDialogElement>('workshop-dialog')
+const drawer = gardenDrawer(element('yard-dialog'), () => renderer?.planner, send)
+const greenShop = createGreenShop(greenDialog, send)
 const openWardrobe = element<HTMLButtonElement>('open-wardrobe')
 const wardrobeDialog = element<HTMLDialogElement>('wardrobe-dialog')
 const counterDialog = element<HTMLDialogElement>('clothing-counter-dialog')
 const wardrobe = createWardrobe(wardrobeDialog, (appearance) => send({ type: 'appearance', appearance }))
-const counter = createClothingCounter(counterDialog, (item) => send({ type: 'buy-clothing', item }))
+const counter = createClothingCounter(counterDialog, (item) => send({ type: 'buy-clothing', item }), (appearance) => send({ type: 'appearance', appearance }))
 const fishingWallet = element('fishing-wallet')
 const toolSlots = element('tool-slots')
 const chargeMeter = element('charge-meter')
 const chargeLabel = element('charge-label')
 const chargePower = element<HTMLProgressElement>('charge-power')
-const prompt = element('prompt')
-const promptKey = element('prompt-key')
-const promptAction = element('prompt-action')
+const showAction = actionPrompt(element('prompt'), element('prompt-key'), element('prompt-action'), element('prompt-news'), element('spoken-news'), element('spoken-action'))
 const ridgeHud = createRidgeHud(element('ridge-hud'))
 const map = element<HTMLCanvasElement>('map')
 // Playtest marks (M) exist only on the dev and playtest servers, which save them; a production build drops them.
@@ -121,7 +127,7 @@ let message = ''
 let snapshot: Snapshot | undefined
 let follow = readStorage('sessionStorage', 'mission-island-follow') !== 'false'
 const keys = new Set<string>()
-let primary = false
+let primary: 'mouse' | 'keyboard' | undefined
 let rightButtonHeld = false
 let wasPointerLocked = false
 const crewKey = import.meta.env.MODE === 'playtest' ? 'mission-playtest-crew' : 'mission-island-crew'
@@ -138,20 +144,7 @@ const checkpointControls = bindCheckpointControls(optionsDialog, () => token)
 let offerJoinName = false
 let editingName: { id: number, token: string, name: string } | undefined
 let actionFeedback: { key: string, label: string, until: number } | undefined
-const toolButtons = starterTools.map((item, index) => {
-  const button = document.createElement('button')
-  const key = document.createElement('kbd')
-  button.type = 'button'
-  button.setAttribute('aria-pressed', 'false')
-  key.textContent = String(index + 1)
-  button.append(key, ` ${toolNames[item]}`)
-  button.addEventListener('click', () => {
-    equip(item)
-    button.blur()
-  })
-  toolSlots.append(button)
-  return button
-})
+const updateSlots = bindToolSlots(toolSlots, equip)
 function newToken() {
   return Array.from(crypto.getRandomValues(new Uint8Array(clientTokenBytes)), (byte) => byte.toString(tokenHexRadix).padStart(tokenHexDigitsPerByte, '0')).join('')
 }
@@ -181,6 +174,8 @@ drawIslandMap(map, id)
 function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player | undefined) {
   const news = journal.update(state, player, earlier)
   if (news) actionFeedback = { key: '', label: news, until: performance.now() + residentNewsDurationMs }
+  greenShop.update(state, player)
+  drawer.update(state, player)
   wardrobe.update(state, player)
   if (counterDialog.open) counter.update(state, player, atClothingCounter(player) && !heldItem(state, player))
   const coins = state.crewCoins
@@ -194,13 +189,7 @@ function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player 
     .filter(Boolean).join(' · ')
   if (fishingWallet.textContent !== contents) fishingWallet.textContent = contents
   fishingWallet.hidden = false
-  toolSlots.hidden = !player.inventory.length
-  const handsFull = Boolean(heldItem(state, player) || (player.seat && !inSkiff(player.seat)))
-  for (const [index, button] of toolButtons.entries()) {
-    button.hidden = !player.inventory.includes(starterTools[index])
-    button.disabled = handsFull
-    button.setAttribute('aria-pressed', String(player.equipped === starterTools[index]))
-  }
+  updateSlots(state, player)
   const fight = player.casting?.fight
   chargeMeter.hidden = !player.charge && !fight
   if (fight) {
@@ -210,8 +199,9 @@ function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player 
   }
   else if (player.charge) {
     chargeMeter.dataset.kind = player.charge.kind
-    const label = player.charge.kind === 'throw' ? 'Throw power' : 'Cast power'
+    const label = player.charge.kind === 'throw' ? chargeHint(state, player) : 'Cast power'
     if (chargeLabel.textContent !== label) chargeLabel.textContent = label
+    chargeMeter.toggleAttribute('data-guide', ['Pass', 'Toss', 'Shot', 'Bank shot'].includes(label))
     chargePower.value = player.charge.power
   }
 }
@@ -223,17 +213,16 @@ function update(state: Snapshot) {
   snapshot = state
   checkpointControls.update(state.playtest)
   const hours = Math.floor(state.weather.hour)
-  const minutes = Math.floor((state.weather.hour - hours) * minutesPerHour)
-  clock.textContent = `${String(hours).padStart(clockDigits, '0')}:${String(minutes).padStart(clockDigits, '0')} · ${state.weather.rain > hudRainThreshold ? 'Rain' : isNight(hours) ? 'Night' : 'Daylight'}`
+  clock.textContent = `${clockTime(state.weather.hour)} · ${state.weather.rain > hudRainThreshold ? 'Rain' : isNight(hours) ? 'Night' : 'Daylight'}`
   if (previousHour !== undefined && isNight(previousHour) && !isNight(hours) && Math.abs(previousHour - hours) > dawnNoticeMinHourJump) {
     actionFeedback = { key: '', label: 'Morning on the island', until: performance.now() + dawnNoticeDurationMs }
   }
-  renderer?.update(state, id, follow)
-  drawIslandMap(map, id, state)
+  listening = updateMission(state, id, follow)
+  renderer?.update(state, id, follow, listening)
+  drawIslandMap(map, id, state, listening)
   const connected = state.players.filter((player) => player.connected)
-  showCrewRoster(crewRows, crewCount, connected, id)
+  showCrewRoster(crewRows, crewCount, connected, id, state.weather.hour)
 
-  updateMission(state, id)
   const player = connected.find((entry) => entry.id === id)
   ridgeHud.update(state, player)
   if (player) {
@@ -256,27 +245,13 @@ function update(state: Snapshot) {
   const focus = reticle.update(state, player, renderer?.aimRay())
   renderer?.pinTip(reticle.tip, focus?.at)
   const ridgeHint = player && ridgeActionHint(state, player)
-  const [key, action] = ridgeHint ?? (player?.charge
-    ? ['', 'Release left click']
-    : actionFeedback && performance.now() < actionFeedback.until
-      ? [actionFeedback.key, actionFeedback.label]
-      : player ? actionHint(state, player, focus) : ['', ''])
-  const waiting = checkpointControls.waitingPrompt(state.playtest)
-  prompt.hidden = !action && !waiting
-  promptKey.hidden = !key || Boolean(waiting)
-  promptKey.textContent = key
-  promptAction.textContent = waiting ?? action
-}
-
-// A new connection starts a fresh listening run; shared crate impacts play from each viewer's position.
-function hearNotice(message: ServerMessage) {
-  if (message.type === 'welcome') renderer?.resetSound()
-  else if (message.type === 'crate-impact') renderer?.hearImpact(message)
+  const binding = ridgeHint ?? (player?.charge ? ['', primary === 'keyboard' ? 'Release G' : 'Release left click'] : player ? actionHint(state, player, focus, listening) : ['', ''])
+  showAction(binding, checkpointControls.waitingPrompt(state.playtest), actionFeedback)
 }
 
 function receive(incoming: ServerMessage) {
-  hearNotice(incoming)
-  const feedback = starterNoticeFeedback(incoming, id, snapshot)
+  renderer?.hearNotice(incoming)
+  const feedback = starterNoticeFeedback(incoming, id, snapshot, listening)
   if (feedback) actionFeedback = binoculars.echo(feedback)
   switch (incoming.type) {
     case 'welcome':
@@ -309,6 +284,16 @@ function receive(incoming: ServerMessage) {
       writeStorage('sessionStorage', crewKey, token)
       leadDismissed = readStorage('localStorage', leadKey()) === 'yes'
       break
+    case 'yard-result':
+      drawer.result(incoming)
+      break
+    case 'plan-yard': case 'green-shop':
+      if (live && snapshot && !modalOpen()) {
+        pauseControls()
+        if (incoming.type === 'plan-yard') drawer.open(snapshot)
+        else greenShop.open(snapshot, id)
+      }
+      break
     case 'crew-note':
       openGuide()
       break
@@ -336,16 +321,14 @@ function receive(incoming: ServerMessage) {
 function disconnected() {
   live = false
   offerJoinName = false
-  if (joinNameDialog.open) joinNameDialog.close()
-  if (wardrobeDialog.open) wardrobeDialog.close()
-  if (counterDialog.open) counterDialog.close()
+  for (const panel of [joinNameDialog, greenDialog, drawer.dialog, wardrobeDialog, counterDialog]) if (panel.open) panel.close()
   respawn.disabled = true
   writeStorage('sessionStorage', reloadKey, 'yes')
   actionFeedback = undefined
   chargeMeter.hidden = true
   openWardrobe.disabled = true
   keys.clear()
-  primary = false
+  primary = undefined
   rightButtonHeld = false
   light.dataset.online = 'false'
   status.textContent = 'Reconnecting'
@@ -360,7 +343,7 @@ function send(message: ClientMessage) {
   connection.send(message)
 }
 
-const keyBindings = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'KeyB', 'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyF', 'KeyC', 'KeyR', 'Space', 'Digit1', 'Digit2', 'Digit3'])
+const keyBindings = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'KeyB', 'KeyG', 'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyF', 'KeyC', 'KeyR', 'Space', 'Digit1', 'Digit2', 'Digit3'])
 
 // The heading the reticle faces, from the camera's view ray.
 function aimHeading() {
@@ -377,10 +360,8 @@ function sendInput() {
   const pressed = (key: string, alias: string) => Number(keys.has(key) || keys.has(alias))
   const x = pressed('KeyD', 'ArrowRight') - pressed('KeyA', 'ArrowLeft')
   const z = pressed('KeyW', 'ArrowUp') - pressed('KeyS', 'ArrowDown')
-  if (snapshot?.aviation.flight?.pilotId === id) {
-    send({ type: 'input', input: flightInput(x, z) })
-    return
-  }
+  const special = snapshot?.aviation.flight?.pilotId === id ? flightInput(x, z) : binoculars.swim()
+  if (special) return send({ type: 'input', input: special })
   const seat = snapshot?.players.find((player) => player.id === id)?.seat
   const direction = follow && !seat ? renderer?.walkInput(x, z) : undefined
   const shift = keys.has('ShiftLeft') || keys.has('ShiftRight')
@@ -421,7 +402,7 @@ function pauseControls() {
 }
 
 function updateBoard(state: Snapshot, player = state.players.find((entry) => entry.id === id)) {
-  board.update(state.jobs, Boolean(player && atJobBoard(player) && !player.sleeping && !heldItem(state, player)), live)
+  board.update(state, Boolean(player && atJobBoard(player) && !player.sleeping && !heldItem(state, player)), live)
 }
 
 function openJobBoard() {
@@ -433,7 +414,7 @@ function openJobBoard() {
 
 function modalOpen() {
   return optionsDialog.open || boardDialog.open || guideDialog.open || joinNameDialog.open
-    || wardrobeDialog.open || counterDialog.open || journal.dialog.open || Boolean(marks?.dialog.open)
+    || drawer.dialog.open || greenDialog.open || wardrobeDialog.open || counterDialog.open || journal.dialog.open || Boolean(marks?.dialog.open)
 }
 
 function openClothing(fromWardrobe: boolean) {
@@ -450,6 +431,7 @@ function openGuide(talking: string | false = false) {
   const player = snapshot.players.find((entry) => entry.id === id)
   if (!player) return
   pauseControls()
+  renderer?.frameSpeaker(talking)
   guide.open(snapshot, player, talking, leadDismissed)
 }
 
@@ -472,6 +454,16 @@ function blocksGameKeys() {
   return optionsDialog.open || renderer?.isReviewing()
 }
 
+function buttonKey(event: KeyboardEvent) {
+  if (event.target instanceof HTMLButtonElement) {
+    // Let Space activate a tabbed button. Once play resumes, put focus
+    // back in the world so braking cannot reopen a dismissed panel.
+    if (event.code === 'Space') return true
+    if (!event.code.startsWith('Shift')) canvas.focus({ preventScroll: true })
+  }
+  return false
+}
+
 applyCamera()
 window.addEventListener('keydown', (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey) return
@@ -487,21 +479,22 @@ window.addEventListener('keydown', (event) => {
     cancelMouseActions()
   }
   if (!keyBindings.has(event.code)) return
-  if (event.code === 'Space' && event.target instanceof HTMLButtonElement) return
+  if (buttonKey(event)) return
   event.preventDefault()
   keys.add(event.code)
   if (event.repeat) return
   sendInput()
   if (event.code === 'KeyC') toggleCamera()
   else if (follow && live && event.key !== 'Shift') renderer?.captureMouse()
-  if (live && event.code === 'KeyB') send({ type: 'buy-seed' })
+  if (event.code === 'KeyG') startPrimary('keyboard')
+  if (event.code === 'KeyB' && live) send({ type: 'buy-seed' })
   if (live && event.code === 'KeyE') {
     const player = snapshot?.players.find((entry) => entry.id === id)
-    const request = snapshot && player ? interactRequest(snapshot, player, reticle.focus()) : { type: 'interact' as const }
+    const request = snapshot && player ? interactRequest(snapshot, player, reticle.focus(), listening) : { type: 'interact' as const }
     if (request === 'open-job-board') openJobBoard()
     else send(request)
   }
-  if (live && event.code === 'KeyF') send({ type: 'seat' })
+  if (event.code === 'KeyF') trySeat()
   if (live && event.code === 'Space' && !snapshot?.players.find((player) => player.id === id)?.seat) send({ type: 'jump' })
   if (event.code.startsWith('Digit')) {
     const slot = starterTools[Number(event.code.slice(-1)) - 1]
@@ -509,11 +502,12 @@ window.addEventListener('keydown', (event) => {
   }
 })
 window.addEventListener('keyup', (event) => {
+  if (event.code === 'KeyG' && primary === 'keyboard') finishPrimary('release')
   if (keys.delete(event.code)) sendInput()
 })
 function finishPrimary(phase: 'release' | 'cancel') {
   if (!primary) return
-  primary = false
+  primary = undefined
   if (live) send({ type: 'primary', phase, aim: aimHeading() })
 }
 
@@ -539,13 +533,19 @@ function beginMouseAction(event: MouseEvent) {
     setRightButton(true)
     return
   }
-  if (event.button !== 0 || primary) return
-  primary = true
+  if (event.button === 0) startPrimary('mouse')
+}
+function trySeat() {
+  if (live) send({ type: 'seat' })
+}
+function startPrimary(input: 'mouse' | 'keyboard') {
+  if (!live || primary) return
+  primary = input
   sendInput()
   send({ type: 'primary', phase: 'start' })
 }
 function endMouseAction(event: MouseEvent) {
-  if (event.button === 0) finishPrimary('release')
+  if (event.button === 0 && primary === 'mouse') finishPrimary('release')
   if (event.button === secondaryMouseButton) setRightButton(false)
 }
 window.addEventListener('pointerdown', beginMouseAction, true)

@@ -4,10 +4,11 @@ import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { test } from 'node:test'
 import { RaycastVehicle } from 'cannon-es'
+import { fireWatch } from '../src/fire-watch.ts'
 import { fireWatchGeometry } from '../src/assets/geometry/fire-watch.ts'
 import { highwoodHeightmap } from '../src/assets/geometry/highwood-heightmap.ts'
 import { createCargoPhysics } from '../src/simulation/cargo.ts'
-import { authoredGroundHeight, coastBounds, coastRadius, groundHeight, naturalGroundHeight, originalCoastRadius, waterLevel } from '../src/terrain.ts'
+import { authoredGroundHeight, coastBounds, coastRadius, fireWatchBaseHeight, groundHeight, naturalGroundHeight, originalCoastRadius, walkingHeight, waterLevel } from '../src/terrain.ts'
 import { authoredShare } from '../src/worlds/starter/generation/protection.ts'
 import { highwoodGeneration, highwoodPlaces } from '../src/worlds/starter/layout/island-generation.ts'
 import { coastlineDimension, shorelineStatistics, slopeShares } from '../src/worlds/starter/generation/island-metrics.ts'
@@ -53,11 +54,52 @@ test('the generated island reads like a real coast', () => {
   assert.ok(bounds.east - bounds.west > 500 && bounds.north - bounds.south > 600, JSON.stringify(bounds))
 })
 
+test('low shoulders and an eastern saddle read from the bell at Ferry Green', () => {
+  const green = { x: 48.5, z: 42 }
+  const eye = groundHeight(green) + eyeHeight
+  const degrees = 180 / Math.PI
+  // Use the nearest visible skyline, including nearer ground that might
+  // hide a cut. A summit-only height check missed the old conical profile.
+  const skyline = (bearing) => {
+    const theta = bearing / degrees
+    let rise = 0
+    for (let r = 5; r <= 460; r++) {
+      const y = groundHeight({ x: green.x + r * Math.sin(theta), z: green.z + r * Math.cos(theta) })
+      rise = Math.max(rise, (y - eye) / r)
+    }
+    return Math.atan(rise) * degrees
+  }
+  // A crest may move a degree during erosion. Find the high point and
+  // low point in each small angular sector instead of sampling a pixel.
+  const sector = (bearing) => [-1, 0, 1].map((step) => skyline(bearing + step))
+  const crown = Math.max(...sector(-39))
+  for (const rib of [-52, -28]) {
+    const height = Math.max(...sector(rib))
+    assert.ok(crown > height && crown - height < 2, `Cairn should rise above the shoulder at ${rib}°`)
+  }
+  assert.ok(crown < 11 && crown - Math.min(...sector(-31)) > 1)
+})
+
+test('footing follows both visible triangles across the upper east flank', () => {
+  for (let x = -88; x < -73; x++) for (let z = 215; z < 230; z++) {
+    for (const [u, v] of [[0.72, 0.31], [0.31, 0.72]]) {
+      const p = { x: x + u, z: z + v }
+      const corner = groundHeight({ x: x + Number(u > v), z: z + Number(v > u) })
+      const surface = groundHeight({ x, z }) * 0.28 + corner * 0.41 + groundHeight({ x: x + 1, z: z + 1 }) * 0.31
+      assert.ok(Math.abs(walkingHeight(p) - surface) < 1e-6, JSON.stringify(p))
+    }
+  }
+})
+
 test('Cairn Summit tops Highwood and Fallow Ridge hides Pine Draw from the tower deck', () => {
   const summit = highwoodPlaces.cairnCrown
   const top = groundHeight(summit)
-  assert.ok(top > 40, `summit ${top}`)
-  const eye = { ...summit, y: top + fireWatchGeometry.deck.top + eyeHeight }
+  assert.ok(top > 34 && top < 40, `summit ${top}`)
+  // Changing the peak by a metre changes the packing of the whole
+  // height field. Only a deliberate change to its range should do so.
+  const ceiling = highwoodHeightmap.heightMin + highwoodHeightmap.heightStep * 65535
+  assert.ok(Math.abs(ceiling - 79.889885) < 0.00001, `height scale drifted to ${ceiling}`)
+  const eye = { ...fireWatch, y: fireWatchBaseHeight(fireWatch) + fireWatchGeometry.deck.top + eyeHeight }
   const draw = highwoodPlaces.pineDraw
   const floor = groundHeight(draw)
   const blocked = (targetY) => {

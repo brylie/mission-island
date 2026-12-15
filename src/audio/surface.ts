@@ -1,5 +1,11 @@
+import { onFerryBoards, quayHeight } from '../landing-surface.ts'
+import { insideYard } from '../recreation.ts'
+import { foldFloor } from '../sky-fold.ts'
+import { millFloor, onCircle } from '../lantern-water.ts'
 import { groundSurfaces } from '../assets/audio/ground.ts'
 import type { Player } from '../protocol.ts'
+import { onRose } from '../green-crossing.ts'
+import { clinicRamp, schoolPaving } from '../school-paving.ts'
 import { distanceToRoads, distanceToRoute, footpaths, walkways } from '../routes.ts'
 import { islandTrees, northernRegions } from '../scenery.ts'
 import { coastalSurface, waterDepth } from '../terrain.ts'
@@ -17,7 +23,7 @@ const within = (point: Point, path: { width: number, points: readonly Point[] })
   distanceToRoute(point, path.points) < path.width / halfWidthDivisor
 const onPath = (point: Point, surface: string) => footpaths.some((path) => path.surface === surface && within(point, path))
 const paved = (point: Point) =>
-  onPath(point, 'pavement') || walkways.some((path) => within(point, path)) || distanceToRoads(point) < groundSurfaces.roadHalfWidthMetres
+  onRose(point) || schoolPaving(point) || clinicRamp(point) > 0 || onPath(point, 'pavement') || walkways.some((path) => within(point, path)) || distanceToRoads(point) < groundSurfaces.roadHalfWidthMetres
 
 function wooded(point: Point) {
   const { treeReachMetres, nearbyTrees, highwoodCover } = groundSurfaces.litter
@@ -34,10 +40,14 @@ function wooded(point: Point) {
 
 // The ground surface without people or weather: what a boot lands on at this point.
 export function groundSurface(point: Point): FootSurface {
-  if (onDock(point)) return 'boards'
+  if (Number.isFinite(quayHeight(point))) return 'pavement'
+  if (onDock(point) || millFloor(point) || foldFloor(point) !== undefined) return 'boards'
   const depth = waterDepth(point)
   if (depth > groundSurfaces.shallows.minDepthMetres && depth < groundSurfaces.shallows.maxDepthMetres) return 'shallows'
-  if (onPath(point, 'gravel')) return 'gravel'
+  if (insideYard(point, 'hoops')) return 'pavement'
+  if (insideYard(point, 'bowls')) return 'gravel'
+  if (insideYard(point, 'shoes')) return 'fallback'
+  if (onCircle(point) || onPath(point, 'gravel')) return 'gravel'
   // Pavement wins where a dirt road joins a sealed one.
   const road = roadSurfaceAt(point)
   if (paved(point) || road === 'asphalt') return 'pavement'
@@ -54,11 +64,11 @@ export function groundSurface(point: Point): FootSurface {
 
 // The surface a grounded crewmate is standing on and whether rain or the tide has soaked it,
 // or null when no footstep should sound.
-export function footGround(point: Point, player: Pick<Player, 'seat' | 'grounded' | 'swimming' | 'truckSurface'>, rain = 0): Ground | null {
+export function footGround(point: Point, player: Pick<Player, 'y' | 'seat' | 'grounded' | 'swimming' | 'truckSurface'>, rain = 0, ferryOpen = false): Ground | null {
   if (player.seat || !player.grounded || player.swimming) return null
   // Supporting boards win over the terrain beneath them.
   if (player.truckSurface) return { surface: 'boards', damp: false }
-  const surface = groundSurface(point)
+  const surface = onFerryBoards(point, player.y, ferryOpen) ? 'boards' : groundSurface(point)
   const { damp } = groundSurfaces
   const soaked = surface === 'pavement' || surface === 'boards' ? rain >= damp.pavingRain : rain >= damp.rain
   return { surface, damp: soaked || (surface === 'sand' && coastalSurface(point).wet >= damp.wetSand) }

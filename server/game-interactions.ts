@@ -1,3 +1,11 @@
+import { lanternStage } from '../src/sky-fold.ts'
+import { createGoldfinch } from './goldfinch.ts'
+import { createWindfish } from './windfish.ts'
+import { createMailboat } from './penny-post.ts'
+import { createRecreation } from './recreation.ts'
+import { createLoft } from './boat-loft.ts'
+import { createPost } from './island-post.ts'
+import { createGreenLife } from './green-life.ts'
 import type { Snapshot } from '../src/protocol.ts'
 import type { createCargoPhysics } from '../src/simulation/cargo.ts'
 import { mergeDisjoint } from '../src/interactions/definition.ts'
@@ -41,20 +49,42 @@ export function createGameInteractions(
   const gate = createGateRepair(state, notifyCrew, () => residents.keep(wren, wren.favors[0]))
   const swell = createGateSwell(state, notifyCrew)
   const residents = createResidents(state, starterResidents, physics, notifyCrew, {
-    talk: { wren: gate.talk, mara: journal.hearMara },
+    talk: {
+      wren: gate.talk,
+      mara: (member) => {
+        journal.hearMara()
+        mail.fisher(member)
+      },
+      ines: (member) => music.market(member),
+      kit: (member) => mail.builder(member),
+      tove: (member) => windfish.librarian(member),
+    },
     ...swell.hooks,
   }, checkpoint)
+  const windfish = createWindfish(state, residents.keep, checkpoint)
+  const music = createGoldfinch(state, notifyCrew, residents.keep, checkpoint)
+  const mail = createMailboat(state, notifyCrew, residents.keep, checkpoint)
   const farm = createFarmOrders(state, notifyCrew, clock, checkpoint, metrics)
   const wildfire = createWildfire(state, notifyCrew, checkpoint)
   const marks = createCrewMarks(state, clock, notifyCrew, wildfire.sightMark)
   const materials = createMaterialsWork(state, notifyCrew, () => residents.keep(wren, repairSupplyFavor))
-  const ferry = createFerryRepair(state, physics, notifyCrew, freight.creditCrate)
+  const ferry = createFerryRepair(state, physics, notifyCrew, freight.creditCrate, checkpoint)
   const cargo = cargoInteractions(state, physics, {
     ferry: ferry.deliverCrate,
     delivery: orders.deliverCrate,
     resident: residents.stageCrate,
   })
+  const play = createRecreation(state)
+  const stage = lanternStage()
+  const loft = createLoft(state, notifyCrew, checkpoint)
   const interactions = createInteractions(state, mergeDisjoint(
+    windfish.interactions,
+    music.interactions,
+    mail.interactions,
+    loft.interactions,
+    play.interactions,
+    createGreenLife(state, notifyCrew, checkpoint),
+    createPost(state, notifyCrew, ferry.sponsor, checkpoint),
     gate.interactions,
     swell.interactions,
     ferry.interactions,
@@ -71,6 +101,17 @@ export function createGameInteractions(
   ), physics, checkpoint, metrics)
   return {
     interactions,
+    loft,
+    mail,
+    music,
+    windfish,
+    lanterns: {
+      tick(dt: number) {
+        if (stage(state, dt)) checkpoint?.()
+      },
+    },
+    bells: ferry.bells,
+    play,
     gate,
     residents,
     farm,

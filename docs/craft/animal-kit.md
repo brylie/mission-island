@@ -1,8 +1,8 @@
 # The animal kit
 
-**Type: explanation (craft), with a how-to at the end. Status: preview** (Workbench, and Juniper Hollow's hares and foxes in the game). **Last tended 2026-12-05.** Model purpose: **illustrate** how an animal moves and how it changes its mind, so a player can recognise the animal and read what it is doing. It does not predict real animal movement.
+**Type: explanation (craft), with a how-to at the end. Status: preview** (Workbench and selected Juniper habitats). **Last tended 2026-12-15.** Model purpose: **illustrate** how an animal moves and how it changes its mind, so a player can recognise the animal and read what it is doing. It does not predict real animal movement.
 
-The animal kit builds an animal from three kinds of data and three small pieces of code. It was made for the Highwood animals in the [field guide](../field-guide/highwood-animals.md), and the Workbench's [animal studies](../workbench.md#model-and-animate-animals) are where you shape and check one.
+The animal kit builds an animal from a model, a set of clips and a behaviour table. It was made for the Highwood animals in the [field guide](../field-guide/highwood-animals.md), and the Workbench's [animal studies](../workbench.md#model-and-animate-animals) are where you shape and check one.
 
 ## Goal
 
@@ -27,16 +27,20 @@ The kit has three layers. Each can be used without the one above it.
 
 ### The model: joints and shapes
 
-A model is a tree of **joints**. Each joint has a pivot, a parent, and a few simple shapes: stretched spheres for muscle and fur, tapered cylinders for shins and antlers, and flat fans for feathers. A joint marked `mirrored` is written once for the animal's right side and built on both.
+A **joint** is a pivot in a tree of transforms. Small details can ride directly on it. A loft joins elliptical rings, while a fan can make a feather. Parts that always move together can share a draw, with their colours baked into the vertices. A joint marked `mirrored` is written once on the right and built on both sides. The neutral model stands at zero, with measurements in metres.
 
-Models are in real metres with the feet on the ground at zero, so a 20 cm squirrel and a 70 cm deer stand correctly beside the crew.
+#### One skin over many joints
 
-A **leg** names two joints, their two lengths, and which way the middle joint points when the leg folds. That last value matters more than any other for making a leg look right:
+Look at the fox from behind as it curls. The white brush is continuous with the rump, and a change of heading pulls on the surface between them. The hare and roe deer share this method. Each has one deforming surface running from tail end through cheeks to muzzle, branching into all four legs. The head carries separate accents including a pair of eyes that blink. The deer’s ears swivel out of step. Broad strokes of coat colour are evaluated once in the neutral pose. They travel with the animal.
 
-- A deer's or fox's **hind** leg bends *backward* at the joint you can see. That joint is the **hock**, which is the animal's ankle. Its true knee, the *stifle*, sits high against the belly, so the model draws it as the forward bulge of the thigh rather than as a joint.
-- Their **fore** leg bends *forward* at the visible joint, which is the wrist (the *carpus*, often called the knee).
-- A hare or squirrel sits on long hind feet, so its visible hind joint is a true knee and points forward.
-- A bird's visible leg joint is also its ankle and points backward.
+1. Edit [a coat](../../src/animals/coat-recipe.ts) in the appropriate model under `src/assets/geometry`. Each spine row gives a centre above and ahead of the body pivot, two radii, pitch, joint or weighted pair, and optional upper and lower colours and transition height. The 16 points run around the animal starting on its right flank. The row at `station` lies across a pair of shoulders or hips. Leave at least two rows each side of the opening. The rings down the leg use height **from the sole** and distance ahead of the upper pivot.
+2. [Join the rings](../../src/animals/coat-surface.ts). Each leg reuses the 16 vertices round its opening. Filling that hole first leaves an extra face inside the animal. Tests catch that by counting directed edges. A closed surface here has one of each direction at every edge.
+3. [Refine once](../../src/math/subdivision.ts) with Catmull–Clark subdivision. Average each face, build a point across each shared edge, then move each old vertex using the surrounding faces, edge midpoints and its original position. Average from the untouched rows. Using an already updated neighbour gave one side of a symmetrical cage a different shape. See [Illinois CS 418, subdivision surfaces, slide 53](https://courses.grainger.illinois.edu/cs418/sp2018/slides/Subdivision.pdf#page=53) and source `illinois-subdivision`.
+4. Refine colours and joint weights in the same pass. Keep the four strongest influences and normalise them. [Bind the surface](../../src/animals/coat-mesh.ts) to the same nodes the joint overlay shows. Each instance has its own skeleton, with the neutral surface cached per authored recipe. Release the skeleton on disposal.
+
+#### Bending a limb
+
+`upperM + lowerM` gives the extended reach. On deer and fox, `middleM` is the part of `upperM` below the added elbow or stifle. Set the two upper pivots accordingly. The wrist points forward and the hock back. The joint above each folds the other way. The hare has two segments above a long supporting hind foot. A foot pivot levels the sole at touchdown and limits toe rotation as the foot leaves the ground.
 
 ### The clip: waves and planted feet
 
@@ -51,7 +55,7 @@ A **clip** is one loopable motion, such as a walk or a head-down graze. It has t
 - `liftM`: how high the foot is lifted on its way forward.
 - Each leg's place in the cycle, and how far its left side trails its right.
 
-From these the kit works out where each foot is. While a foot is down it moves backward under the body at exactly the body's speed, so on the ground it does not move at all. Then a two-bone solver finds the hip and knee angles that reach it, using the law of cosines.
+For a planted step, sweep the sole backwards in the body frame at the speed the animal moves forward. Use the law of cosines to fold the limb to that point. On a three-part leg, locate the wrist or hock first, then fold the upper pair the other way. A leg can take more of its bend in the upper pair (`flex`). Offset a pair with `staggerM` at rest so one forefoot sits ahead of the other. In the first close grazing study the buck knelt with both wrists nearly touching its face. A longer neck, lower neck pivot, less pitch through the body and a stagger of 11 cm per side let it browse on its feet.
 
 A clip with a gait has **no authored travel speed**. Its speed is `stepM ÷ (duty × cycleS)`, so the speed and the footfalls cannot disagree. A clip with no gait, such as a flight, has no footfalls to agree with, so its speed is authored as `speedMps`. Leave that out and the animal flaps on the spot.
 
@@ -65,6 +69,24 @@ Gaits differ only in timing:
 | Two-footed hop | Both feet land together, down for about a third of the cycle. | Crested tit, whinchat |
 
 A clip with no planted legs poses the legs with waves instead. That is how an animal lies down, or tucks its feet to fly. The tawny owl has no gait at all: it stands with both feet planted, or flies. The pearl-bordered fritillary has no legs, so all its clips are waves.
+
+### When a fixed bone still looks longer
+
+Compare the same buck standing, reaching across the grass and lifting its head again. At first the mesh shared the turn between just two bones, body and neck. A vertex half attached to each moved along a chord, taking the short cut inside the bend. The neck bone stayed the same length but a cross section over the chest shrank from about 24 cm to 13 cm. At grazing height the head seemed to be out on a thin stalk.
+
+Three intermediate bands at the withers, collar and nape now turn about nearby pivots. The colour strokes stay on their original vertices. The same marks on the ground support the standing and grazing clips. The nose leads as the neck passes through level, then follows the bank beneath it. Solve for the ground first and ease the correction once. Easing inside every iteration introduced a visible tug at the end of the dip.
+
+A quiet browse takes 1.12 seconds to settle. The last stride finishes at its usual pace. A nearby disturbance can interrupt the slower dip from the pose reached so far. The shared [pasture rig](../two-bells-meadow.md) still uses its own fleece and face. Its grazing reach must match the turf the host actually crops.
+
+To check the [skin as well as the skeleton](../../test/animal-coat.test.mjs), follow opposite pairs of vertices through eight sections from the shoulder to the skull. Join the midpoints and compare their total length with the starting pose. A curved neck has a longer outside edge than inside edge. Test the arc through the middle and the depth of each section independently. Sweep the feet and muzzle at 60 samples per second on flat ground and on ten Westfell slopes. Also step sideways in the [Workbench](../workbench.md#model-and-animate-animals) to see if the nearer knee hides the farther one. These are measurements of this game rig.
+
+### Forest contact
+
+[The slope solver](../../src/animals/roe-stance.ts) keeps the clip’s fore and aft steps. It pitches the shoulders with the hill and lowers the hips until all four legs can reach. It samples the heel, toe and sides of each hoof, tips the sole, then limits toe-off by the clearance left after planting. The planted hoof can rock a little on a crease. Follow the actual position of the nose when checking the feeding pose. The head can reach a different part of a slope than the feet. A separate [local plane](../../src/animals/bank-angles.ts) tilts small mammals in the Hollow and the bank vole in the Workbench habitat sandbox.
+
+The [surface test](../../test/animal-coat.test.mjs) applies Babylon’s actual bone matrices to the weighted vertices. Across 150 points and headings in Westfell, the lowest visible hoof point on a planted foot must stay within 5 mm of the mathematical terrain for each of five clips. The body transform, blended foot targets and total joint sweep share one support weight. For the buck, this finishes the last stride in 0.45 seconds while the head dip takes 1.12 seconds. Folding to blended foot positions fixed a problem where the middle of a transition could drive a foot through the floor by nearly 8 cm even though each end of the animation passed.
+
+For a tree bird, use the actual rings under its toes. The tree generator returns the spine of the trunk and each drawn limb. [Bird seats](../../src/woodland-sites.ts) turn them with the planted tree, apply its size and sink the root to the same footing. The woodpecker braces against the interpolated radius, hopping in small increments and drawing its head back before probing. The jay folds its wing against its side and the owl roosts above a weathered lower limb. The birds share the joint builder. The two tree birds take movement from the host instead of the standalone animal catalogue.
 
 ### The behaviour: states, dwell times and reactions
 
@@ -81,13 +103,13 @@ Not every animal reads that way, and the differences are data, not code. The pin
 
 A state can also hold on while a condition lasts, so a fleeing deer keeps running until the walker is well behind it.
 
-When the state changes, the pose cross-fades from the old clip to the new one over a fraction of a second. A state always lasts at least one cross-fade. That gives the animal a short reaction time and means a pose never jumps.
+When the state changes, the pose cross-fades from the old clip to the new one. The standalone **Live** run waits for the full blend before switching again. In the island clearing the pose blender can interrupt a slow dip after the usual 0.45 seconds. The startled buck leaves from the posture it has reached.
 
 ## Why it works
 
 - **Recognition comes from proportion and joint direction**, which data holds well. Smooth skin does not matter at the distances players see wildlife.
 - **Solving the legs removes the commonest fault in simple animal animation**: feet that slide or float. A waved leg slides by about a third of each step. A solved one cannot, as long as the animal travels at the clip's own stride speed, which the kit's behaviour always does.
-- **Everything is a function of time, a seed and what the animal senses.** The same seed with the same settings held throughout gives the same animal, so a setup link reproduces a behaviour and scrubbing backward works: the run replays from the start, at about 0.02 ms per simulated second. This holds for a Workbench study, where the walker, hour and rain are constants. It does not yet make two players agree in the game. A replay applies *today's* stimuli to the whole past, so a player who joins late, after a walker has come and gone, would compute a different animal. That is decided: the host owns each animal's state and sends it to every screen ([living habitats](../design/living-habitats.md#never-the-same-twice-and-still-the-same-for-both-players)). The [living habitat simulation](../../src/habitat/habitat-sim.ts) is built that way; it is not yet wired to the host.
+- **Everything is a function of time, a seed and what the animal senses.** The same seed with the same settings held throughout gives the same animal, so a setup link reproduces a behaviour and scrubbing backward works: the run replays from the start, at about 0.02 ms per simulated second. This holds for a Workbench study, where the walker, hour and rain are constants. It does not yet make two players agree in the game. A replay applies *today's* stimuli to the whole past, so a player who joins late, after a walker has come and gone, would compute a different animal. That is decided: the host owns each animal's state and sends it to every screen ([living habitats](../design/living-habitats.md#never-the-same-twice-and-still-the-same-for-both-players)). The [living habitat simulation](../../src/habitat/habitat-sim.ts) is built that way; Juniper runs it on the host near either player. A reload retains the journal while the living patch starts again.
 
 ## What failed
 
@@ -111,16 +133,15 @@ When the state changes, the pose cross-fades from the old clip to the new one ov
 
 ## Cost and limits
 
-- **One mesh per shape.** A deer is 46 meshes and about 17,000 triangles. That is fine for a handful of animals near the player and too much for a herd. Before animals are placed across Highwood, the rig needs merged meshes per joint and a simpler far tier.
-- **Legs move in the side-on plane only.** Animals do not lean into turns, place feet on slopes, or step sideways.
-- **Flat ground.** A foot is planted at the animal's own ground height, so on a steep slope the downhill feet float.
-- **Ground only.** The pine marten cannot climb and the crested tit cannot perch on a branch or cling to a trunk, though the real marten is a great climber and the real tit feeds on trunks and branches. The common lizard cannot climb, the meadow pipit cannot perch on a rock or post, and the otter cannot swim. The tawny owl and the whinchat stand on the ground, though the real owl roosts on a branch and hunts from a perch and the real whinchat watches from the top of a stem. Animals need a way to stand on something other than the ground, and to enter water, before these are true to life.
-- **A flat leap.** In a bound all four feet are off the ground for part of each cycle, but the body rises only a little, so the frog's long leap and the marten's arched bound are flatter than life. The fore and hind pairs land exactly half a cycle apart, so the bound reads the same forwards and backwards.
-- **Rigid feet.** A foot is part of the lower leg. The capercaillie's toes tip up as the leg swings, and the hare sits on its toes instead of on its long hind feet. A foot joint that levels in stance is the next addition to the rig.
-- **Slower than the player.** The fastest clips travel at 6 m/s (tawny owl, flying), 5 (meadow pipit and whinchat, flying), 4.4 (deer), 4 (crested tit, flying), 2.9 (fox), 2.8 (hare), 2.5 (otter), 2 (pearl-bordered fritillary, flying), 1.8 (pine marten), 1.75 (squirrel), 0.8 (bank vole), 0.5 (frog) and 0.44 (common lizard), and a crew member walks at 8 m/s. Only the capercaillie's flush, at 9 m/s, is faster. Every animal but the capercaillie can be walked down. Before animals are placed on Highwood, either the flee clips need longer strides or fleeing animals need cover to vanish into.
-- **No habituation.** A walker who stands still inside the alert distance keeps an animal alert for ever.
-- **No spine.** The body is rigid, so a bounding deer or a running fox does not flex its back.
-- **One walker.** Reactions read the nearest threat only, and every animal treats a person the same way.
+- **Budget.** One skinned coat takes 3,426 vertices for a hare, 4,962 for a fox and 5,986 for a roe deer. Moving details such as eyes and ears add draws. The Hollow switches its small group off beyond 148 m from the camera. The host can keep moving animals out of view. There is no separate distant skin.
+- **Footing.** The legs bend in the side plane. The Hollow uses a tangent under each body, so one foot can still miss on a sharp break or while crossing a log. The terrain mesh can differ slightly from the sampled height. Turns and changes in speed can slide a planted foot.
+- **Perches.** A listening place supplies real branch anchors for the owl and jay and trunk contact for the woodpecker. The standalone marten, tit and otter studies have no climbing or swimming route.
+- **Other bodies.** Most kit animals still have separate rigid parts. Their leaps and changes in posture are simplified. In particular the capercaillie has toes attached to the shin.
+
+- **Study speeds.** The standalone fox’s fastest stride is about 2.9 m/s. A crewmate can walk at 8 m/s. In the standalone study a walker inside the alert radius can keep an animal watching indefinitely. The live woodland and Hollow simulations each set their own travel and responses.
+
+- **Spine and senses.** Fox chest, rump and brush turn separately. The deer has a flexible neck but its body remains stiff along the back. A solo animal study has one simulated walker. On Juniper, the animals can react to either member of a crew.
+
 - **No seasons, sexes or ages.** The capercaillie is always an adult male, the hare is always in summer coat. Reactions have no season condition, so the whinchat, a summer visitor, and the pearl-bordered fritillary, which flies from late April to June, are out all year.
 - **An animal with no legs.** A model's `legs` table can be empty. The pearl-bordered fritillary rests on its body and only its wings move, with the fore and hind wing on each side as one joint. It cannot walk, cling to a flower or hold its wings at different angles.
 
@@ -164,3 +185,5 @@ Then look at it. In the Workbench, open the animal under **Ecology → Animals**
 4. Add both to the catalog. The Workbench study and the tests pick the animal up from there.
 5. Run `npm test`. If a foot floats, the body is too high for the step: lower the clip's `root.lift` or shorten `stepM`.
 6. Write the animal's [field guide](../field-guide/highwood-animals.md) entry, and say there what the model leaves out.
+
+The two tree visitors are joint assemblies controlled by the listening place. Tree rings give the climber a surface to grip, a paired set of toes and the folded tail steady it against the stem. The owl uses a separate set of branches throughout departure and landing so the jay cannot arrive on a sleeping owl. An individual bird can still pass behind leaves. Look across the clearing before moving closer.

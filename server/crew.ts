@@ -7,11 +7,12 @@ import { groundHeight, withinSkiffBoundary } from '../src/terrain.ts'
 import { spawns } from '../src/world.ts'
 import type { createCargoPhysics } from '../src/simulation/cargo.ts'
 import { recoverSceneryOverlap } from '../src/simulation/movement.ts'
+import { yardSolids } from '../src/yard-space.ts'
 import { gateBlockers, solidTop } from '../src/gate-repair.ts'
 import { learnerSolids } from '../src/learner-vehicles.ts'
 import { ferrySolids } from '../src/ferry-repair.ts'
 import type { IslandSave } from './save.ts'
-import { restingHeight } from './items.ts'
+import { restingHeight, settleTool } from './items.ts'
 
 const disconnectedSkiffReservationMs = 120_000
 const disconnectedCrewReservationMs = 12_000
@@ -30,7 +31,7 @@ export interface CrewMember {
   throwUntil: number
   // When a crewmate turned back by a flooded stream may be told why again.
   floodNoticeAt?: number
-  primary: { kind: ChargeKind | 'reach' | 'spray' | 'reel', since: number, itemId?: number } | null
+  primary: { kind: ChargeKind | 'reach' | 'spray' | 'reel', since: number, itemId?: number, piece?: number } | null
   disconnectedAt: number
   verticalSpeed: number
 }
@@ -43,7 +44,7 @@ export function stopPrimary(member: CrewMember) {
 // Stands a crewmate at a spot as if they had just arrived on foot: out of any
 // seat, off the truck bed and the water, awake, hands empty of actions, still.
 export function standCrewmate(member: CrewMember, spot: { x: number, y: number, z: number, heading: number }) {
-  Object.assign(member.player, { ...spot, seat: null, vehicle: undefined, grounded: true, onBed: false, truckSurface: undefined, swimming: false, sleeping: false, casting: null, reaching: false, rightHandRaised: false, throwing: false, rowing: false })
+  Object.assign(member.player, { ...spot, seat: null, sitting: undefined, vehicle: undefined, grounded: true, onBed: false, truckSurface: undefined, swimming: false, under: undefined, sleeping: false, casting: null, reaching: false, rightHandRaised: false, throwing: false, rowing: false })
   stopPrimary(member)
   member.input = stopped
   member.verticalSpeed = 0
@@ -68,13 +69,15 @@ function restingPlayer(player: Player) {
     rightHandRaised: false,
     throwing: false,
     sleeping: false,
+    sitting: undefined,
     swimming: player.swimming ?? false,
+    under: undefined,
     rowing: false,
   }
 }
 
 export function createCrewRoster(
-  state: Pick<Snapshot, 'items' | 'players' | 'gate' | 'gateRepair' | 'ferryRepair' | 'vehicles'>,
+  state: Pick<Snapshot, 'items' | 'players' | 'gate' | 'gateRepair' | 'ferryRepair' | 'greenLife' | 'vehicles'>,
   savedCrew: IslandSave['crew'],
   clock: () => number,
   physics: Pick<ReturnType<typeof createCargoPhysics>, 'release'>,
@@ -98,6 +101,11 @@ export function createCrewRoster(
     }
   }
 
+  function clearArrival(player: Player) {
+    const solids = [...gateBlockers(state), ...ferrySolids(state), ...yardSolids(state), ...learnerSolids(state.vehicles)]
+    recoverSceneryOverlap(player, (point, padding) => solidTop(solids, point, padding))
+  }
+
   for (const { token, player, reserved } of savedCrew) {
     const restored = restingPlayer(structuredClone(player))
     // Inside the boundary the normal movement step handles changed depth,
@@ -106,8 +114,7 @@ export function createCrewRoster(
       const spawn = spawns[restored.id]
       Object.assign(restored, spawn, { y: groundHeight(spawn), grounded: true, swimming: false })
     }
-    const solids = [...gateBlockers(state), ...ferrySolids(state), ...learnerSolids(state.vehicles)]
-    recoverSceneryOverlap(restored, (point, padding) => solidTop(solids, point, padding))
+    clearArrival(restored)
     profiles.set(token, restored)
     if (reserved) {
       crew.set(token, crewMember(restored))
@@ -149,6 +156,8 @@ export function createCrewRoster(
           throwing: false,
           ownsAngler: false,
         })
+    // After the reservation expires the lawn can change under a saved profile.
+    if (!existing && profile) clearArrival(member.player)
     if (!existing) state.players.push(member.player)
     crew.set(token, member)
     profiles.set(token, member.player)
@@ -166,7 +175,10 @@ export function createCrewRoster(
       if (item) {
         item.holder = null
         if (item.kind === 'crate') physics.release(item, item)
-        else item.y = restingHeight(item)
+        else {
+          item.y = restingHeight(item)
+          settleTool(state, item, member.player)
+        }
       }
       member.player.seat = null
       member.player.vehicle = undefined
@@ -199,6 +211,7 @@ export function disconnect(member: CrewMember, now: number) {
   member.player.casting = null
   member.reachUntil = 0
   member.player.connected = false
+  member.player.sitting = undefined
   member.player.sleeping = false
   member.disconnectedAt = now
 }

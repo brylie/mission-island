@@ -13,6 +13,8 @@ import { northernRegions, starterDiscoveries } from './scenery'
 import { boundaryBuoys, buoyBoundaryPoint, coastBounds, coastSegments, coastalSurface, groundHeight, offshoreLimitMetres, waterLevel } from './terrain'
 import { gradedRoads } from './roads'
 import { crewHomes, ferryTerminal, harbor, lookout } from './world'
+import { fireWatches } from './fire-watch'
+import { bearingReach, radians } from './watch-bearings'
 import { fireCentre } from './wildfire'
 import { playerColors } from './assets/crew'
 
@@ -104,7 +106,7 @@ function drawIslandPaths(drawRoute: (points: readonly { x: number, z: number }[]
 
 // Learner vehicles carry a letter as well as their paint, and the stop for
 // anyone aboard draws as a hollow ring.
-function drawLearners(ink: CanvasRenderingContext2D, state: Snapshot, local: Player | undefined, mx: (x: number) => number, mz: (z: number) => number) {
+function drawLearners(ink: CanvasRenderingContext2D, state: Snapshot, local: Player | undefined, mx: (x: number) => number, mz: (z: number) => number, freeDrive: boolean) {
   const { learners, practiceStop: ring } = look
   ink.textAlign = 'center'
   ink.textBaseline = 'middle'
@@ -116,7 +118,7 @@ function drawLearners(ink: CanvasRenderingContext2D, state: Snapshot, local: Pla
     ink.fillStyle = learners.letterColor
     ink.fillText(learners.letters[vehicleId], mx(x), mz(z))
   }
-  if (!local?.seat || !local.vehicle) return
+  if (!local?.seat || !local.vehicle || freeDrive) return
   const stop = practiceStop(local.vehicle, state.practice[local.vehicle])
   if (!stop) return
   ink.lineWidth = ring.lineWidth
@@ -154,7 +156,7 @@ function drawMarks(ink: CanvasRenderingContext2D, state: Snapshot, mx: (x: numbe
   }
 }
 
-export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapshot) {
+export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapshot, freeDrive = false) {
   const ink = map.getContext('2d')
   if (!ink) return
   const { width, height } = map
@@ -219,10 +221,19 @@ export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapsh
     ink.arc(mx(x), mz(z), radius, 0, fullTurn)
     ink.stroke()
   }
+  if (state.events.fire) for (const watch of fireWatches) {
+    ring(watch.x, watch.z, look.wildfire.ring, look.wildfire.radius)
+    const degrees = state.events.fire.bearings?.[watch.id]
+    if (degrees === undefined) continue
+    ink.beginPath()
+    ink.moveTo(mx(watch.x), mz(watch.z))
+    ink.lineTo(mx(watch.x + Math.sin(radians(degrees)) * bearingReach), mz(watch.z + Math.cos(radians(degrees)) * bearingReach))
+    ink.stroke()
+  }
   drawShift(state, dot, ring)
   ink.fillStyle = look.truck.color
   ink.fillRect(mx(state.truck.x) - look.truck.width * half, mz(state.truck.z) - look.truck.height * half, look.truck.width, look.truck.height)
-  drawLearners(ink, state, local, mx, mz)
+  drawLearners(ink, state, local, mx, mz, freeDrive)
   if (state.skiff) dot(state.skiff.x, state.skiff.z, look.skiff.color, look.skiff.radius)
   dot(farm.x, farm.z, look.farm.color, look.farm.radius)
   dot(ferryTerminal.x, ferryTerminal.z, look.ferry.color, look.ferry.radius)

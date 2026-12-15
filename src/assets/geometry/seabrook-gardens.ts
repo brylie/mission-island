@@ -1,0 +1,77 @@
+// Root coordinates are shared with collision, save migration and the town planting.
+export const approachBirch = [46.03, 49.94, 5.7, 'birch'] as const
+export const junctionRowan = [58.25, 25.25, 4.9, 'rowan'] as const
+export const shoreTrees = [
+  [39.76, -6.94, 5.67, 'rowan'],
+  [47.32, -4.74, 6.72, 'birch'],
+  [48.74, -14.92, 4.93, 'rowan'],
+  [39.12, -16.38, 6.05, 'birch'],
+] as const
+export const greenTrees = [
+  [39.9, 41.3, 5.6, 'birch'],
+  [41.38, 40.1, 4.8, 'rowan'],
+  [55.6, 40.8, 6.35, 'rowan'],
+  [57.4, 42.7, 5, 'birch'],
+  [39.9, 51.2, 6.05, 'birch'],
+  [42.1, 52.9, 4.4, 'rowan'],
+  [58.36, 50.1, 5.3, 'rowan'],
+  approachBirch,
+  [32.15, 65.2, 5.1, 'rowan'],
+  [41.8, 66, 6.5, 'birch'],
+  [51.8, 67, 5.2, 'rowan'],
+  [62.9, 65.4, 6.35, 'birch'],
+  [72.1, 44, 5.6, 'rowan'],
+  [72.5, 47.6, 6.2, 'birch'],
+  [28.2, 26.4, 5.8, 'birch'],
+  [32.1, 26.8, 5.3, 'rowan'],
+  [54.8, 22.8, 5.7, 'birch'],
+  junctionRowan,
+  [45.7, 26, 4.65, 'rowan'],
+  [21.37, 19.8, 5.4, 'birch'],
+  [-55.3, -1.6, 5.8, 'rowan'],
+  [-42.1, 1.01, 5.31, 'birch'],
+  ...shoreTrees,
+] as const
+
+// Start, length, heading in quarter turns, and the dominant flower hue.
+export const cuttingBeds = [
+  [34.4, 64.26, 1.36, 0, 0],
+  [38.5, 64.4, 3.9, 0, 0],
+  [42.8, 65.13, 3.12, 0, 1],
+  [48.36, 65.12, 3.37, 0, 1],
+  [52.33, 64.9, 3.12, 0, 2],
+  [58.44, 64.9, 2.71, 0, 2],
+  [70.94, 36.3, 4.05, 1, 3],
+  [71.11, 42.63, 2.76, 1, 3],
+  [71.1, 50.21, 4.04, 1, 1],
+  [71.3, 56, 2.31, 1, 1],
+  [29.4, 18.4, 2.62, 0, 3],
+  [36.41, 18.86, 1.39, 0, 2],
+  [46.16, 19.38, 2.28, 0, 1],
+  [45.11, 5.16, 1.71, 1, 0],
+  [49.05, 5.81, 2.5, 0, 2],
+  [52.29, 18.96, 2.7, 0, 3],
+  [41.47, 51.46, 4.6, 0, 3],
+  [52.33, 50.63, 3.19, 0, 2],
+  [42.1, 39.9, 3.4, 0, 0],
+  [51.24, 40.28, 3.2, 0, 1],
+  [-54.57, -5.99, 2.5, -1, 2],
+  [-47.59, -5.52, 2.3, -1, 3],
+  [-42.41, -4.25, 2.42, -1, 2],
+] as const
+
+export const gardens = {
+  trunkWidth: 0.32,
+  variants: 3,
+  seed: 782,
+  branchAngle: 2.399,
+  verge: { counts: 14, spread: 0.67, height: 0.27, depth: 0.56, width: 0.62, segments: 4, reach: 0.17 },
+  post: { height: 0.74, width: 0.098, spacing: 1.19, rail: 0.068, offset: 0.31, rises: [0.31, 0.56] },
+  blossom: { height: 0.41, span: 0.39, stem: 0.023, petal: 0.071, centre: 0.049, bend: 0.085, taper: 0.034, petals: 4, spike: 5, turn: 1.43 },
+  greens: ['#486335', '#758b39', '#426b4c', '#5a793c'],
+  blooms: [['#efe4b2', '#f4bd38'], ['#996dbb', '#c3b0d1'], ['#e69b4c', '#a6493d'], ['#ea9da4', '#eee2cc']],
+  path: { y: 0.032, width: 1.13, depth: 0.42, step: 0.49, count: 5, tilt: 0.09 },
+  approaches: [[37, 63.87, 0], [47, 63.83, 0], [57, 63.83, 0], [70.46, 38, 1], [70.46, 52, 1]],
+  crossing: { count: 6, step: 0.88, depth: 0.41, width: 1.62, y: 0.011, paint: '#ded4af' },
+  crossings: [[49, 34, 0], [48, 58, 0], [64, 46, 1], [32, 46, 1]],
+} as const

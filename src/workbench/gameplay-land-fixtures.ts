@@ -81,7 +81,7 @@ export function cloverStepFixture(meshes: MeshFactory): Fixture {
   for (let i = 0; i < patches.count; i++) {
     const x = patches.x + Math.sin(i * patches.xFrequency) * patches.xVariation
     const z = patches.z + i * patches.spacing + Math.sin(i * patches.zFrequency) * patches.zVariation
-    const patch = createGroundCover(meshes, false)
+    const { mesh: patch } = createGroundCover(meshes, false, i)
     patch.position.set(x, 0, z)
   }
   const { contact, walk, source } = cloverStepMotion

@@ -19,7 +19,7 @@ export const lookoutRecoveryStudy: Entry = {
   duration: lookoutReview.duration,
   angle: lookoutReview.angle,
   ground: { height: 0, color: '#87945c' },
-  fieldSite: () => ({ name: 'Forest Lookout, Starter Island', offset: { x: 0, y: 0, z: 0 } }),
+  fieldSite: () => ({ name: 'Forest Lookout, Juniper Island', offset: { x: 0, y: 0, z: 0 } }),
   weather: () => ({ hour: lookoutReview.hour, rain: 0 }),
   controls: [
     control('visit', 'Visit', 'ash', { incident: 'Active fire', ash: 'Just extinguished', shoots: 'First dawn', established: 'Third dawn' }),

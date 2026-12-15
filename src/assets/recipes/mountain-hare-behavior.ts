@@ -13,17 +13,17 @@ export const mountainHareBehavior = {
   clips: {
     graze: {
       cycleS: 1.2,
-      root: { pitch: [0.2, 0.02, 0], lift: [-0.042] },
-      legs: { fore: { phaseTurns: 0, sidePhaseTurns: 0, restZM: 0.02 }, hind: { phaseTurns: 0, sidePhaseTurns: 0, restZM: 0.03 } },
+      root: { pitch: [0.183, 0.011, 0], lift: [-0.034] },
+      legs: { fore: { phaseTurns: 0, sidePhaseTurns: 0, restZM: 0.032 }, hind: { phaseTurns: 0, sidePhaseTurns: 0, restZM: 0.03 } },
       joints: {
-        head: { x: [0.55, 0.06, 0, 3] },
-        ear: { x: [-0.9], z: [-0.12, 0.08, 0.2] },
+        head: { x: [1.335, 0.04, 0, 3], y: [0, 0.094, 0.3] },
+        ear: { x: [-1.75, 0.12, 0, 2], z: [-0.19, 0.11, 0.2], sidePhaseTurns: 0.26 },
       },
     },
     hop: {
       cycleS: 0.5,
-      root: { lift: [-0.032, 0.015, 0.5, 2], pitch: [0, 0.06, 0.2] },
-      gait: { stepM: 0.12, duty: 0.35, liftM: 0.04 },
+      root: { lift: [0.003, 0.009, 0.39, 2], pitch: [0, 0.115, -0.39] },
+      gait: { stepM: 0.12, duty: 0.35, liftM: 0.029 },
       legs: smallBound,
       joints: {
         head: { x: [0.05, 0.05, 0.4] },
@@ -32,25 +32,22 @@ export const mountainHareBehavior = {
     },
     sprint: {
       cycleS: 0.26,
-      root: { lift: [-0.06, 0.022, 0.5, 2], pitch: [0, 0.1, 0.2] },
-      gait: { stepM: 0.18, duty: 0.25, liftM: 0.07 },
+      root: { lift: [0.017, 0.012, 0.51, 2], pitch: [0, 0.224, -0.36] },
+      gait: { stepM: 0.18, duty: 0.25, liftM: 0.047 },
       legs: smallBound,
       joints: {
-        head: { x: [0.1] },
+        head: { x: [0.04, 0.17, 0.14] },
         ear: { x: [-1.25], z: [-0.04] },
       },
     },
     // Pressed into its form, ears flat along the back.
     crouch: {
       cycleS: 2.2,
-      root: { lift: [-0.075, 0.003, 0], pitch: [0.04] },
+      root: { lift: [-0.067, 0.003, 0], pitch: [0.04] },
+      legs: { fore: { phaseTurns: 0, sidePhaseTurns: 0, restZM: 0.009 }, hind: { phaseTurns: 0, sidePhaseTurns: 0, restZM: 0.028 } },
       joints: {
         head: { x: [0.1] },
         ear: { x: [-1.5], z: [-0.03] },
-        foreUpper: { x: [-1.35] },
-        foreLower: { x: [1.5] },
-        hindUpper: { x: [-1.2] },
-        hindLower: { x: [1.25] },
       },
     },
     sitUp: {
@@ -59,9 +56,10 @@ export const mountainHareBehavior = {
       legs: { hind: { phaseTurns: 0, sidePhaseTurns: 0, restZM: 0.05 } },
       joints: {
         head: { x: [0.7], y: [0, 0.3, 0] },
-        ear: { x: [0.1], y: [0, 0.3, 0.2, 2], z: [0.12] },
-        foreUpper: { x: [0.45] },
-        foreLower: { x: [-0.5] },
+        ear: { x: [0.55, 0.09, 0.4], y: [0, 0.3, 0.2, 2], z: [-0.17, 0.08], sidePhaseTurns: 0.41 },
+        foreUpper: { x: [1.32] },
+        foreLower: { x: [-1.2] },
+        foreFoot: { x: [1.35] },
       },
     },
   },

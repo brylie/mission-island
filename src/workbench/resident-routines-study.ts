@@ -1,3 +1,6 @@
+import { walkGait } from '../island-render-pose'
+import { daySeconds, hoursPerDay } from '../weather'
+import { personalise } from '../assets/neighbours'
 import { residentRehearsal } from '../assets/recipes/workbench-place-studies'
 import { restoreFarmWork } from '../farm-orders'
 import { createCrew, poseCrew } from '../assets/crew'
@@ -70,7 +73,7 @@ export const residentRoutinesStudy: Entry = {
   fieldSite: (values) => {
     const { schedule, identity } = resident(values)
     const spot = residentAt(schedule, rehearsal(values))
-    const name = `${identity.name}, Starter Island`
+    const name = `${identity.name}, Juniper Island`
     if (!frameHousehold(schedule, spot)) return { name, offset: { x: spot.x, y: walkingHeight(spot), z: spot.z } }
     const { building } = schedule.household
     return { name, offset: { x: building.x, y: 0, z: building.z }, replaceBuilding: buildings.indexOf(building) }
@@ -81,6 +84,7 @@ export const residentRoutinesStudy: Entry = {
     control('trust', 'Crew trust', '0', residentRehearsal.trust),
     control('favor', 'First favor', 'open', favorStates),
     control('standing', 'Standing', 'steady', standings),
+    { type: 'checkbox', key: 'speaking', label: 'In conversation', value: false },
     { type: 'checkbox', key: 'rain', label: 'Raining', value: false },
     { type: 'number', key: 'seed', label: 'Remark seed', min: 0, max: residentRehearsal.remarkMaxSeed, step: 1, value: 1 },
   ],
@@ -88,6 +92,7 @@ export const residentRoutinesStudy: Entry = {
     const subject = resident(values)
     const rig = createCrew(meshes, residentRehearsal.avatarId)
     rig.setAppearance(subject.appearance.look, { dye: subject.appearance.dye })
+    personalise(meshes, rig, subject.id)
     const spot = residentAt(subject.schedule, rehearsal(values))
     if (frameHousehold(subject.schedule, spot)) {
       const household = subject.schedule.household
@@ -98,9 +103,11 @@ export const residentRoutinesStudy: Entry = {
     }
     rig.root.setEnabled(!spot.indoors)
     rig.root.rotation.y = spot.heading
+    const pace = subject.schedule.pace * hoursPerDay / daySeconds / rig.root.scaling.z
+    const gait = walkGait(spot.walking ? pace : 0, 1, false)
     return ({ time }, current) => {
+      poseCrew(rig, time * gait.cycles, gait.stride, false, undefined, 0, 1, 0, false, false, { interest: Number(current.speaking), talking: !!current.speaking })
       rig.blink(time)
-      poseCrew(rig, time * residentRehearsal.walkCycleRate, spot.walking ? residentRehearsal.walkStride : 0, false, undefined, 0, 1)
       if (spot.stop === 'home' && spot.indoors) {
         const activity = spot.windowLit ? 'awake inside with the windows lit' : 'asleep with the windows dark'
         observe(`${subject.identity.name} is ${activity}. ${residentVisitingHours(subject.schedule)}`)
