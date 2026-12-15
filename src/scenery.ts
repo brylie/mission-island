@@ -66,7 +66,7 @@ function scatterNorthernProps() {
         || (region.id === 'fernfall' && Math.abs(point.x - falls.x) < fernfallBankClearance)) continue
       const size = northernScatter.scale.min + northernRandom() * northernScatter.scale.span
       // Drawn before the road check, so a prop kept off a graded road leaves the others where they were.
-      if (roadClearance(point) < roadTreeClearance) continue
+      if (roadClearance(point) < roadTreeClearance || nearFireWatch(point, region.trees ? lookoutTreeClearance : undefined)) continue
       props.push({ ...point, y: groundHeight(point), size, angle, index, tree: region.trees })
     }
     return props

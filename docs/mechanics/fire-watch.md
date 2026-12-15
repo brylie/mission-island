@@ -19,7 +19,7 @@ Anyone can pick up an extinguisher at any time. A full one holds 16 seconds of s
 
 ## The Fire Watch tower
 
-Follow the [Juniper map](../design/juniper-island.md) to three cabins. Cairn stands on the summit (−100, 227), West Spur overlooks the fire road (−119, 98) and Windstone stands uphill from the flight school (41, 142). Enter from the south beside the east rail. Follow three switchback flights up 7.2 m. The view moves to eye height on the stairs. Look down at the next step or raise your eyes almost vertically to follow a soaring bird.
+Follow the [Juniper map](../design/juniper-island.md) to three cabins. Cairn stands on the summit (−100, 227), West Spur overlooks the fire road (−119, 98) and Windstone stands uphill from the flight school (41, 142). Enter from the south beside the east rail. Follow three switchback flights up 9.6 m. The ridge approaches keep their original coordinates, with a canopy opening for looking over the surrounding woods. The view moves to eye height on the stairs. Look down at the next step or raise your eyes almost vertically to follow a soaring bird.
 
 **Press E at the brass fire finder.** Call the bearing to your partner. A line appears on the map, starting at your tower. Have someone else try from a different ridge, or go there yourself. A second reading across the first locates the smoke. If the lines run nearly parallel, try the third lookout or use binoculars. The same cabin can only update its own line. The crew keeps these bearings through a save until this fire ends.
 
