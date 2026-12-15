@@ -1,5 +1,5 @@
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
-import { crewHipHeight } from './geometry/crew-clothing'
+import { patternHip, rise } from './geometry/crew-clothing'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { isStockPiece, shopBottoms, shopShoes, shopTops } from '../wardrobe-stock'
 import { createShopAttachments, wornStock } from './shop-garments'
@@ -79,9 +79,8 @@ export function createCrew(meshes: MeshFactory, id: number) {
   const shop = createShopAttachments(meshes, { root: body, head: head.pivot, arms: kit.arms, hands: kit.hands, sleeves: [], legs: kit.legs, knees: knees.map((knee) => knee.skeleton) })
   const { paint } = meshes
   let masked = false, inWater = false
-  let showCap = true, hatEquipped = true
-  let worn: CrewAppearance | undefined
-  let lastBase = id, lastDye: string | undefined
+  let showCap = true, hatEquipped = true, worn: CrewAppearance | undefined
+  let lastBase = id, lastDye: string | undefined, portrait = defaultAppearance
 
   function fitHat() {
     salonFit.hide(masked)
@@ -89,7 +88,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     const stockHat = shop.setHatVisible(visible)
     head.cap.setEnabled(visible && !stockHat)
     head.brim.setEnabled(visible && !stockHat)
-    head.hair(hairColors[worn?.hairColor ?? 'chestnut'], worn?.hair ?? 'short', visible, visible && worn?.hat === 'reed-crown' && stockHat)
+    head.hair.fit(hairColors[portrait.hairColor ?? 'chestnut'], portrait.hair ?? 'short', visible, visible && worn?.hat === 'reed-crown' && stockHat)
   }
   function setCap(visible: boolean) {
     if (showCap === visible) return
@@ -192,6 +191,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
       && lastDye === dyeKey && appearancePartKeys.every((key) => worn?.[key] === appearance[key])) return
     inWater = swimming
     worn = appearance
+    portrait = everydayPortrait(appearance, base)
     lastBase = base
     lastDye = dyeKey
     shop.sync(swimming ? { ...appearance, shoes: 'bare' } : appearance, dye)
@@ -200,10 +200,10 @@ export function createCrew(meshes: MeshFactory, id: number) {
     const palette = (hat === 'blue' || hat === 'amber') ? everydayColors[hat] : uniformPalette(appearance.uniform, base)
     head.cap.material = paint(dye ?? palette.color)
     head.brim.material = paint(dyeTrim ?? palette.trim)
-    salonFit.fit(appearance)
-    hatEquipped = hat !== 'none'
+    salonFit.fit(portrait)
+    hatEquipped = portrait.hat !== 'none' && hat !== 'none'
     fitHat()
-    const brow = paint(crewBrowColor(appearance.hairColor))
+    const brow = paint(crewBrowColor(portrait.hairColor))
     for (const mesh of head.brows) mesh.material = brow
     head.smile.setEnabled(appearance.mouth !== 'wide')
     head.grin.setEnabled(appearance.mouth === 'wide')
@@ -214,6 +214,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     express(time)
     const wet = tailor.update(time, rain, inWater) ?? rain
     const pace = Math.min(1, Math.abs(kit.legs[0].rotation.x - kit.legs[1].rotation.x))
+    head.hair.breeze(time, pace, inWater ? 1 : wet)
     salonFit.air(time, pace, inWater ? 1 : wet)
     wrap.move(time, pace, wet)
   }
@@ -234,12 +235,22 @@ export function createCrew(meshes: MeshFactory, id: number) {
   return { root, pelvis, body, beat, head, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitSwimwear, knees: knees.map((knee) => knee.bend), look }
 }
 
+// The default look follows a returning profile's original palette, even after
+// a seat swap. Explicit choices and the residents' authored looks win.
+function everydayPortrait(look: CrewAppearance, base: number): CrewAppearance {
+  if (base > 1 || look.uniform !== 'default') return look
+  return base === 1
+    ? { hair: 'tail', hairColor: 'copper', iris: 'moss', hat: 'none', ...look }
+    : { hair: 'short', iris: 'sea', hat: 'none', ...look }
+}
+
 function crewCore(meshes: MeshFactory, id: number) {
   const root = new TransformNode(crewNodeName(id), meshes.scene)
   const pelvis = new TransformNode('Balance', meshes.scene)
   pelvis.parent = root
   const body = new TransformNode('Spine', meshes.scene)
   body.parent = pelvis
-  body.setPivotPoint(new Vector3(0, crewHipHeight, 0))
+  body.position.y = rise
+  body.setPivotPoint(new Vector3(0, patternHip, 0))
   return { root, pelvis, body }
 }

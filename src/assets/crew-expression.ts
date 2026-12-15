@@ -1,6 +1,7 @@
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { CrewAppearance } from '../crew-appearance'
 import type { createCrewHead } from './crew-head'
+import { rise } from './geometry/crew-clothing'
 import { crewHeadFit, expressions as e } from './geometry/crew-face'
 
 // The gaze leads a turn. Brow, cheeks and lips answer at a slower tempo.
@@ -56,7 +57,7 @@ export function expression(head: Head, body: TransformNode, id: number, read: ()
   function blink(time: number) {
     beat.time = time
     const breath = Math.sin(time * e.breath.speed + beat.seed * e.breath.phase)
-    body.position.y = e.breath.travel * breath
+    body.position.y = rise + e.breath.travel * breath
     head.pivot.position.y = crewHeadFit.position[1] + e.breath.travel * breath
     breathPitch = e.breath.nod * breath + speak(head, beat)
     idleYaw = e.breath.yaw * Math.sin(time * e.breath.look + id) * (1 - beat.interest)

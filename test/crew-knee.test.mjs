@@ -5,6 +5,7 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js'
 import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { Scene } from '@babylonjs/core/scene.js'
+import { cut, crewHipHeight } from '../src/assets/geometry/crew-clothing.ts'
 import { bindLegMesh, rigCrewKnee } from '../src/assets/crew-knee.ts'
 
 test('swapping leg garments while seated preserves the knee and rigid shoe fitting', (t) => {
@@ -26,10 +27,16 @@ test('swapping leg garments while seated preserves the knee and rigid shoe fitti
   assert.equal(trousers.skeleton, calf.skeleton)
   for (const mesh of garments) {
     const weights = mesh.getVerticesData(VertexBuffer.MatricesWeightsKind)
+    const positions = mesh.getVerticesData(VertexBuffer.PositionKind)
+    assert.ok(Math.abs(positions[4] + cut.knee) < 0.00001)
     assert.equal(weights[0], 1)
     assert.ok(Math.abs(weights[5] - 0.5) < 0.00001)
     assert.equal(weights[9], 1)
   }
+  const sole = new Mesh('Outsole', scene)
+  sole.setVerticesData(VertexBuffer.PositionKind, [0, -0.68, 0])
+  bindLegMesh(sole, skeleton)
+  assert.ok(Math.abs(sole.getVerticesData(VertexBuffer.PositionKind)[1] + crewHipHeight) < 0.00001)
   const shin = trousers.skeleton.bones[1]
   pose(1.05, 1)
   trousers.setEnabled(false)

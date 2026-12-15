@@ -47,6 +47,7 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
   const entry = new Vector3(startX - side * neck.sideShift, startY - neck.drop, startZ)
   const entryTangent = new Vector3(side * neck.tangent[0], neck.tangent[1], neck.tangent[2])
   const travel = profile.map(([y]) => Math.min(1, (startY - y) / (startY - endY)))
+  const advance = Vector3.Zero()
   let lastX = NaN, lastYaw = NaN, lastZ = NaN, lastBend = NaN
   const joint = crewArmClothing.elbow
   const bendBand = 0.102
@@ -81,13 +82,15 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
   function fitPose() {
     const { x, y: yaw, z } = arm.rotation
     const bend = hand?.rotation.x ?? 0
-    if (!mesh.isEnabled() || (x === lastX && yaw === lastYaw && z === lastZ && bend === lastBend)) return
+    if (!mesh.isEnabled() || (arm.position.x === mesh.position.x + advance.x && arm.position.y === mesh.position.y + advance.y && arm.position.z === mesh.position.z + advance.z && x === lastX && yaw === lastYaw && z === lastZ && bend === lastBend)) return
+    arm.position.subtractToRef(mesh.position, advance)
     lastX = x
     lastYaw = yaw
     lastZ = z
     lastBend = bend
     Matrix.RotationYawPitchRollToRef(yaw, x, z, matrix)
     Vector3.TransformCoordinatesFromFloatsToRef(endX, endY, endZ, matrix, exit)
+    exit.addInPlace(advance)
     Vector3.TransformNormalFromFloatsToRef(0, swimShoulder.exitTangentY, 0, matrix, exitTangent)
     const width = sides * coordinatesPerVertex
     for (let ring = 0; ring <= forearm.length; ring++) {
@@ -96,7 +99,7 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
       for (let i = ring * width; i < (ring + 1) * width; i += coordinatesPerVertex) {
         const y = rest[i + 1] - joint.y, z = rest[i + depthCoordinate] - joint.z
         Vector3.TransformCoordinatesFromFloatsToRef(rest[i], joint.y + y * cos - z * sin, joint.z + z * cos + y * sin, matrix, point)
-        point.toArray(positions, i)
+        point.addInPlace(advance).toArray(positions, i)
       }
     }
     for (let ring = forearm.length + 1; ring < profile.length; ring++) {

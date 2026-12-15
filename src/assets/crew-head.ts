@@ -14,6 +14,15 @@ const positionComponents = 3
 const ellipsePower = 2
 const squaredDistance = 2
 
+function reliefAt(x: number, y: number) {
+  let offset = 0
+  for (const [anchor, height, spread, radius, depth] of crewFace.planes) {
+    const u = (Math.abs(x) - anchor) / spread, v = (y - height) / radius
+    offset += depth * Math.exp(-u * u - v * v)
+  }
+  return offset
+}
+
 export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: Mesh[]) {
   // Headwear, face and hair share this fitting space; the existing neck and grip pivots stay in world metres.
   const head = new TransformNode('Head fitting', meshes.scene)
@@ -27,7 +36,7 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
     const line: Parameters<typeof sweptDetail>[4] = points.map(([x, y, width, relief]) => {
       const { center, width: radius, depth } = headSection(y)
       const z = center + depth * (1 - Math.abs(x / radius) ** (ellipsePower / softness)) ** (softness / ellipsePower)
-      return [x, y, z, width, relief]
+      return [x, y, z + reliefAt(x, y), width, relief]
     })
     return sweptDetail(meshes, head, name, color, line, features.normal)
   }
@@ -38,6 +47,7 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
   for (let i = 0; i < positions.length; i += positionComponents) {
     const yIndex = i + 1
     const x = Math.abs(positions[i]), y = positions[yIndex], z = positions[yIndex + 1]
+    if (z > 0)positions[yIndex + 1] += reliefAt(x, y)
     const lateral = (x - cheek.center.x) / cheek.spread.x
     const vertical = (y - cheek.center.y) / cheek.spread.y
     const forward = (z - cheek.center.z) / cheek.spread.z
@@ -45,6 +55,8 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
     const shade = baseTone + heightBlend * Math.min(1, y / toneRiseHeight)
     tones.push(shade, shade * (1 - cheek.greenAttenuation * blush), shade * (1 - cheek.blueAttenuation * blush), 1)
   }
+  face.setVerticesData(VertexBuffer.PositionKind, positions)
+  face.createNormals(false)
   face.setVerticesData(VertexBuffer.ColorKind, tones)
   skin.push(face)
 

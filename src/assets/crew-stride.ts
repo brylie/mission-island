@@ -1,4 +1,4 @@
-import { crewLegClothing } from './geometry/crew-clothing.ts'
+import { cut, crewLegClothing } from './geometry/crew-clothing.ts'
 
 // A cycle travels the same ground as the host walk. The sole rolls
 // heel to toe, the airborne heel folds under the thigh, and the next
@@ -7,8 +7,8 @@ const half = 0.5
 const pair = 2
 const turn = pair * Math.PI
 const hip = crewLegClothing.pivot.y
-export const thigh = 0.305
-const ankle = 0.112
+export const thigh = cut.knee
+const ankle = cut.ankle
 export const shin = hip - ankle - thigh
 const length = thigh + shin
 const jointMargin = 0.0009
@@ -25,7 +25,7 @@ const plantedFraction = 0.444
 const paceFloor = 0.05
 const reachLead = 0.53
 const releaseLead = 0.57
-export const soleSpacing = 0.148
+export const soleSpacing = cut.stance + crewLegClothing.bootOutsole.contour[0][1] * cut.leg
 const hipSway = 0.023
 const recovery = 0.195
 const follow = 0.65

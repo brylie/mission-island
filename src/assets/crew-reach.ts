@@ -1,5 +1,6 @@
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { crateGrip, crateMount, crateSize } from './geometry/supply-props.ts'
 import { crewArmClothing } from './geometry/crew-clothing.ts'
 import { crewToolGrip } from './geometry/crew-equipment.ts'
 import { compactTractorBody } from './geometry/compact-tractor.ts'
@@ -21,15 +22,29 @@ export function knobAt(sign: number, age: number) {
   return new Vector3(goldfinch.market.x + sign * key.x - Math.sin(angle) * key.sweep, key.y + Math.cos(angle) * key.sweep, goldfinch.market.z + key.z + key.reach)
 }
 
-// Work in the upper body's space so the hand doesn't leave its mark
-// when the player leans into the crank. The elbow hinge turns around X.
-// Solve the bend from shoulder-to-pad distance, accounting for the
-// authored offsets of both joints. Roll, then pitch the whole arm.
+const reachMargin = 0.0001
+
+export function releaseShoulder(arm: TransformNode, sign: number) {
+  const { x, y, z } = crewArmClothing.pivot
+  arm.position.set(x * sign, y, z)
+}
+
+// Solve in the moving body frame, first bending the elbow, then rolling
+// and pitching the whole arm. Always start at the shoulder's resting pivot.
 export function holdPoint(arm: TransformNode, target: Vector3, sign: number) {
+  releaseShoulder(arm, sign)
   const e = crewArmClothing.elbow
   const p = Vector3.TransformCoordinates(target, Matrix.Invert(arm.parent!.computeWorldMatrix(true))).subtractInPlace(arm.position)
   const gx = crewToolGrip.offsetX * sign
   const by = crewToolGrip.y - e.y, bz = crewToolGrip.z - e.z
+  // The shoulder can glide forward at the end of a reach. Keep the two
+  // segment lengths fixed, moving the sleeve socket along the reach axis.
+  const length = Math.hypot(gx, Math.hypot(e.y, e.z) + Math.hypot(by, bz)) - reachMargin
+  const distance = p.length()
+  if (distance > length) {
+    p.scaleAndAddToRef(1 - length / distance, arm.position)
+    p.scaleInPlace(length / distance)
+  }
   const dot = e.y * by + e.z * bz, cross = e.y * bz - e.z * by
   const reach = p.lengthSquared() - gx * gx - e.y * e.y - e.z * e.z - by * by - bz * bz
   const elbow = Math.atan2(cross, dot) + Math.acos(clamp(reach / (twice * Math.hypot(dot, cross))))
@@ -39,6 +54,11 @@ export function holdPoint(arm: TransformNode, target: Vector3, sign: number) {
   const low = y * Math.cos(roll) + gx * Math.sin(roll)
   const pitch = Math.atan2(z, -low) - Math.atan2(p.z, -p.y)
   return { arm: pitch, side: roll * sign, elbow }
+}
+
+export function holdCrate(arm: TransformNode, root: TransformNode, sign: number, wind: number) {
+  const local = new Vector3(crateGrip.x * sign, crateMount.y - crateGrip.down + crateMount.windupLift * wind, crateMount.z - crateSize / twice - crateGrip.pad)
+  return holdPoint(arm, Vector3.TransformCoordinates(local, root.computeWorldMatrix(true)), sign)
 }
 
 export function reachKnob(arm: TransformNode, sign: number, age: number, rest: { arm: number, side: number, elbow: number }) {

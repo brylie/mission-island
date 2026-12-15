@@ -1,6 +1,18 @@
 # Crew character art direction
 
-**Approved visual direction · Last tended 2026-12-15** The original fitting is the middle height. The hip pivot and tool grip targets remain shared across sizes. Aim for a small, sturdy islander you would recognize from behind at the end of the pier. Take warmth, expressive faces and readability at a distance from Animal Crossing. Find Mission Island’s own character in the cut of a harbor work shirt, a well-worn pair of deck boots, and how someone shifts their weight to lift a crate.
+**Playable · Last tended 2026-12-15.** Start by the cottages, with the two regular-height islanders in amber and blue. Look for the chestnut sweep on one and copper ponytail on the other. When a player makes a choice, their own hair and hat take precedence. Residents use their own fittings.
+
+## The current silhouette
+
+At the middle setting the [hip](../../src/assets/geometry/crew-clothing.ts) is 0.786 m above the soles. With a 0.524 vertical head scale and the 0.56 high [skull](../../src/assets/geometry/crew-scalp.ts), the unadorned figure is about six heads high. The leg patterns extend between ankle and hip. Before skinning, we remap each garment’s vertices to the new knee height and keep the boot rigid. We solve the [stride](../../src/assets/crew-stride.ts) against the new knee and ankle lengths. The original host walk speed, collision envelope and interaction radii remain in effect. Sitting uses the same raised hip reference.
+
+Follow the part from the forehead into the nape. Each [swept lock](../../src/assets/brushed.ts) follows cross sections from the same head as the cheeks. It has a ridge, darker edges and a tapered tip. A shorter layer fits the underside of a cap. A weak breeze in the ends calms as the hair gets wet. The brow, cheek and nose bridge get local relief rather than a single ring of highlight across the face. The lips and brows sample the same surface when fitted.
+
+At the market, try turning the instrument with a partner. The [arm solver](../../src/assets/crew-reach.ts) converts each world-space grip target to the scaled torso’s local coordinates. The shoulder glides forward at the end of the reach. The sleeve follows the shoulder at one end and the upper back at the other. Without this adjustment a hand could miss the knob by several centimetres. The host, the hand targets and the Workbench use [one crate mount](../../src/assets/geometry/supply-props.ts). The three host offsets stay the same at 0.89 m forward, 1.13 m high and a further 0.41 m of lift when winding up. Sweep **Carry crate** and **Throw crate** with different builds before adjusting either hand. Test the hand targets, shoulders and boots together in motion. Cloth and hair are lightweight animated surfaces and can still intersect in extreme poses.
+
+## Archive of the early fittings
+
+The images and dimensions in the following studies show how the earlier body and poses developed. For current proportions use the live **Crew character** preview.
 
 ![Front, side and back concept views of an islander with swept dark hair, a soft square chin, sea-green work shirt, ochre cuffs, straight navy trousers and flat-soled boots.](../images/crew-character-turnaround.jpg)
 
@@ -10,7 +22,7 @@ This generated concept explores one person and one outfit. The broad shapes and 
 
 | Part | First fitting |
 | --- | --- |
-| Figure | Try roughly four heads from sole to crown. Keep the current standing height and grip positions in world space. Give the shoulders a short slope, leave air between elbows and waist, and plant the soles flat. |
+| Figure | The first model tried roughly four heads from sole to crown. Keep the current standing height and grip positions in world space. Give the shoulders a short slope, leave air between elbows and waist, and plant the soles flat. |
 | Face | Let the forehead flow into full cheeks and a softly squared chin. Give the face a shallow front plane so the eyes and mouth sit on the face. Let a small wedge nose break the profile. Movable brows, an occasional blink and a slight smile should carry an expression with very little geometry. |
 | Hair and headwear | Group hair into a few broad locks. A part, fringe or curl should make a person recognizable from the side. Fit a cap to the crown and keep enough hair at the temple or nape to preserve identity. Try close-cropped and tightly curled styles as well as the sweep on the sheet. |
 | Clothes and hands | Give a shirt a shoulder seam, a cuff opening and a weighted hem. A gently boxy jacket paired with tapered sleeves makes the torso readable from behind. Shape the hand around a palm and thumb so a paddle or handle appears held. |
@@ -23,7 +35,7 @@ The shared crew factory now builds a canvas shirt with a weighted hem, rolled cu
 
 ![In-engine crew fitting at the Workbench, front and rear bareheaded, carrying a crate in uniform, and seated with a paddle.](../images/crew-first-fitting.jpg)
 
-## Approved silhouette and facial style
+## Earlier silhouette and facial style
 
 ![Front, side and back comparisons of the revised swept curls. Each pair shows the live model on the left and the illustrated reference on the right.](../images/crew-turnaround-comparison.jpg)
 
@@ -37,7 +49,7 @@ The **Swept curls** style has a rolled forelock above one brow, staggered tips a
 
 The face uses a slightly raised brow, compact eyes with a warm iris and one small catchlight, a rounded wedge nose, and an off-center smile. Each ear is a small, smooth shape with a fuller upper edge and a tapered lobe that meets the cheek. Keep the inner surface quiet enough to read at follow-camera distance. The soft and wide smiles each follow the cheeks. Lip color follows skin tone, and a closed blink leaves a short lash line. Compare both smiles and eye shapes in the Workbench across the skin palette under **Daylight** and **Golden hour**.
 
-The revised shirt hem sits about 0.77 m above the soles. The shoulder, hip and tool-grip pivots stay in their existing positions so the same base can carry a crate, paddle and swim. Try a cap, change the hair and skin colors, then switch to swimwear and bare feet. The Lagoon swimsuit has two broad straps across the inner shoulders, a scooped neckline in front and back, and bare outer shoulders. The straps share vertices with the body of the suit, which continues through both legs. Check the shoulder line and the hip silhouette with arms lowered, through the swim stroke, and seated in the skiff. The approved silhouette is the base for new wardrobe fittings.
+In this study the shirt hem sat about 0.77 m above the soles. The shoulder, hip and tool-grip pivots stayed in their earlier positions so the same base can carry a crate, paddle and swim. Try a cap, change the hair and skin colors, then switch to swimwear and bare feet. The Lagoon swimsuit has two broad straps across the inner shoulders, a scooped neckline in front and back, and bare outer shoulders. The straps share vertices with the body of the suit, which continues through both legs. Check the shoulder line and the hip silhouette with arms lowered, through the swim stroke, and seated in the skiff. The approved silhouette is the base for new wardrobe fittings.
 
 ## Motion and wardrobe fitting
 
@@ -98,13 +110,13 @@ Use the same base and attachment points for everyday clothes, work uniforms and 
 
 Glasses, ears, facial hair, nose and gathered locks share the moving head fitting. Braid and tail roots stay on the skull while the ends respond to movement. Ear scale stays centred near the attachment. Shoulder and face widths are visual choices. Speed, floor, collision, camera and the host’s interaction distances stay fixed. A dive mask temporarily hides the frames. A uniform can replace the clothes while leaving the person identifiable.
 
-The same rig serves the two crew slots, the residents, the mirror and the Workbench. Keep old looks readable by leaving missing fields at their original defaults. Check new combinations in profile and from behind with both a cap and bare head, then looking at a partner through the mask and after surfacing.
+The same rig serves the two crew slots, the residents, the mirror and the Workbench. Keep saved choices intact. A missing choice uses the current default for that crew palette. Check new combinations in profile and from behind with both a cap and bare head, then looking at a partner through the mask and after surfacing.
 
 ### Under the awning
 
 See the [shared tailor](../../src/assets/tailor.ts), [fabric maps](../../src/assets/weave.ts) and [patterns](../../src/assets/geometry/tailor.ts). The cut of the collar, placket, pockets, shoulder coverage, braces and tie makes a garment legible before its color does. The four counter pictures are close views of the production shirts on the same invisible stand, rendered at 704 pixels and reduced to 176. If a cut changes, check its picture too. Try the hood from the back in rain, the checked apron while sitting, the lapels in profile and the smock on a broad frame. The fire crew wears its own colors.
 
-The torso stretches about the hips. The head compensates for that stretch. Legs keep their original length and ground solution. At the surface the body bobs a little higher for a shorter swimmer. No choice changes a collision shape, reach check or movement speed. Hands aim for points on the head and lap in their moving frames, with a different rhythm for each person. The idle gesture yields to walking and active hands. Landing compresses the body briefly.
+The torso stretches about the hips. The head compensates for that stretch. All statures share the same inseam and ground solution. At the surface the body bobs a little higher for a shorter swimmer. No choice changes a collision shape, reach check or movement speed. Hands aim for points on the head and lap in their moving frames, with a different rhythm for each person. The idle gesture yields to walking and active hands. Landing compresses the body briefly.
 
 Only the lower part of the new shells ripples with stride. Damp cloth darkens, catches light and moves less. The players use local rain exposure, shelter and immersion. Dampness and hair movement are visual, with no penalties or saved wet state. Compare at the same moment in the [Workbench](../workbench.md#make-a-wearable-pair-of-glasses). This is a lightweight approximation. At extreme bends or with a thick hat, small intersections are still possible.
 

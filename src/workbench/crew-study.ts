@@ -1,4 +1,5 @@
 import { poseListener } from '../assets/crew-poses'
+import { crateMount } from '../assets/geometry/supply-props'
 import { crewHipHeight } from '../assets/geometry/crew-clothing'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { haulingLine } from '../assets/trace'
@@ -17,7 +18,7 @@ import { crewCarrySpeed, crewSprintMultiplier, crewWalkSpeed, jumpGravity, jumpS
 import { control, range, type Entry } from './subject'
 import { crewClothingSlots, relatedCrewOptions, shownCrewChoice } from './crew-outfit'
 
-const { duration, skiff, seabrook, crate: crateMount, extinguisher, jump, paddle } = crewStudyStage
+const { duration, skiff, seabrook, extinguisher, jump, paddle } = crewStudyStage
 const halves = 2
 const thinkingStart = 3.12
 const studyTime = (time: number, state: unknown) => state === 'thinking' ? time + thinkingStart : time

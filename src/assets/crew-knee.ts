@@ -1,3 +1,4 @@
+import { cut, patternHip, rise } from './geometry/crew-clothing.ts'
 import { Bone } from '@babylonjs/core/Bones/bone.js'
 import { Skeleton } from '@babylonjs/core/Bones/skeleton.js'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer.js'
@@ -11,6 +12,8 @@ import { smoothstep } from '../math/smoothstep.ts'
 // All leg garments are authored in the hip's local space. The same knee bends
 // bare calves and trouser cloth, while shoes below the joint remain rigid.
 const height = -upper
+const ankle = patternHip - cut.ankle
+const calfSpan = ankle - cut.patternKnee
 const ankleStart = -0.53
 const ankleSpan = 0.044
 const blendHalfSpan = 0.078
@@ -46,11 +49,20 @@ export function rigCrewKnee(hip: TransformNode) {
 }
 
 export function bindLegMesh(mesh: Mesh, skeleton: Skeleton) {
-  const positions = mesh.getVerticesData(VertexBuffer.PositionKind)!
+  const positions = mesh.getVerticesData(VertexBuffer.PositionKind, true, true)!
   const indices: number[] = [], weights: number[] = []
   for (let i = 1; i < positions.length; i += verticesStride) {
-    if (positions[i] < ankleStart) {
-      const roll = smoothstep((ankleStart - positions[i]) / ankleSpan)
+    const distance = -positions[i]
+    // Remap the flat pattern once before skinning. The boot stays rigid,
+    // the knee folds at its new height, and all garments retain the same weights.
+    const extra = distance < cut.patternKnee
+      ? Math.max(0, distance) * (upper / cut.patternKnee - 1)
+      : rise - Math.max(0, ankle - distance) * (calf / calfSpan - 1)
+    positions[i] -= extra
+    positions[i - 1] *= cut.leg
+    positions[i + 1] *= cut.calf
+    if (-distance < ankleStart) {
+      const roll = smoothstep((ankleStart + distance) / ankleSpan)
       indices.push(1, ankleIndex, 0, 0)
       weights.push(1 - roll, roll, 0, 0)
       continue
@@ -59,6 +71,7 @@ export function bindLegMesh(mesh: Mesh, skeleton: Skeleton) {
     indices.push(0, 1, 0, 0)
     weights.push(1 - flex, flex, 0, 0)
   }
+  mesh.setVerticesData(VertexBuffer.PositionKind, positions)
   mesh.setVerticesData(VertexBuffer.MatricesIndicesKind, indices)
   mesh.setVerticesData(VertexBuffer.MatricesWeightsKind, weights)
   mesh.numBoneInfluencers = legBoneInfluences

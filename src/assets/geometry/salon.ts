@@ -2,7 +2,7 @@ export const salon = {
   iris: { brown: '#844927', moss: '#548249', dark: '#392422', sea: '#337ba3', amber: '#c68621' },
   build: { lean: 0.857, medium: 1, broad: 1.17 },
   chest: { lean: 0.902, medium: 1, broad: 1.133 },
-  stature: { low: 0.807, medium: 1, tall: 1.18 },
+  stature: { low: 0.802, medium: 0.966, tall: 1.114 },
   ear: { small: 0.8, regular: 1, large: 1.29 },
   earAnchor: [0.246, 0.213, 0],
   face: { oval: [1, 1], round: [1.115, 0.965], long: [0.92, 1.08] },

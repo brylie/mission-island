@@ -7,7 +7,7 @@ import type { createCrew } from './crew'
 import { organKit } from './geometry/goldfinch'
 import { balance as b } from './geometry/crew-balance'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
-import { holdPoint, reachKnob } from './crew-reach'
+import { holdCrate, holdPoint, reachKnob, releaseShoulder } from './crew-reach'
 import { craft } from './geometry/crew-craft'
 import { crewLegClothing } from './geometry/crew-clothing'
 import { stridePose, type Floor } from './crew-stride'
@@ -31,12 +31,11 @@ const half = 0.5
 const none: Attention = {}
 
 export function settle(crew: Crew, grip = 1) {
-  crew.beat.strain = 0
-  crew.beat.interest = 0
-  crew.beat.talking = false
+  Object.assign(crew.beat, { strain: 0, interest: 0, talking: false })
   crew.body.rotation.setAll(0)
   crew.pelvis.position.setAll(0)
   for (const [i, leg] of crew.legs.entries()) {
+    releaseShoulder(crew.arms[i], i ? 1 : -1)
     leg.position.x = (i ? 1 : -1) * crewLegClothing.pivot.x
     crew.hands[i].rotation.x = 0
     crew.fingers[i].curl(grip, 1)
@@ -53,10 +52,10 @@ function shoulders(carrying: Load | undefined, turn: number, amount: number, swa
   return { x: b.lean * amount, y: -b.twist * turn * moving, z: -b.roll * sway, low: 0 }
 }
 
-function hold(carry: Load | undefined, i: number, arm: number, side: number, elbow: number, wind: number, throwing: boolean) {
+function hold(crew: Crew, carry: Load | undefined, i: number, arm: number, side: number, elbow: number, wind: number, throwing: boolean) {
   if (throwing) return { arm: b.box.follow, side: b.box.side, elbow: 0 }
   if (carry === 'barrow') return { arm: b.barrow, side: 0, elbow: 0 }
-  if (carry === 'crate') return { arm: b.box.arm - wind * b.box.wind, side: b.box.side, elbow: b.box.elbow }
+  if (carry === 'crate') return holdCrate(crew.arms[i], crew.root, i ? 1 : -1, wind)
   if (carry === 'line') return i ? { arm: arm + b.trace.other, side, elbow } : b.trace
   if (carry === 'toolbox' && !i) return { arm: 0, side: 0, elbow: 0 }
   if (carry === 'gear' && i) return b.palm
@@ -189,6 +188,7 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
   const { walk, response } = plant(crew, cycle, stride, airborne, carrying, focus, pose.low, amount, idle, blend)
   for (const [i, leg] of crew.legs.entries()) {
     const sign = i ? 1 : -1
+    releaseShoulder(crew.arms[i], sign)
     leg.position.x = sign * crewLegClothing.pivot.x - pelvis.position.x
     const foot = airborne
       ? { hip: sign * b.air.hip, knee: b.air.bend, ankle: 0 }
@@ -199,7 +199,7 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
     const swing = b.rest.arm + b.rest.easy * easy - sign * turn * b.travel.step + amount * b.travel.trail
     const elbow = b.rest.elbow + (b.rest.change + idle * b.rest.easy) * easy + b.travel.elbow * amount * (1 + sign * turn) * half
     const side = (free ? b.rest.side * (1 - amount) + b.rest.angle * easy : 0) + b.travel.side * amount + idle * sign * b.idle.glance
-    const target = airborne && !carrying ? b.air : hold(carrying, i, swing, side, elbow, winding, throwing)
+    const target = airborne && !carrying ? b.air : hold(crew, carrying, i, swing, side, elbow, winding, throwing)
     const aim = reflect(crew, gesture(crew, i, duck(target, stoop, i), i ? Number(rightHandRaised) : reach, focus), i * thought)
     crew.fingers[i].curl(Math.max(i ? thought * b.thinking.curl : stoop, gripAt(carrying, i, focus.crank?.hand === i, reach)), blend)
     const arm = crew.arms[i].rotation

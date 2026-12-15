@@ -3,47 +3,57 @@ export type FaceLinePoint = readonly [x: number, y: number, halfWidth: number, r
 // The cheek mesh uses the skull sections in crew-scalp. This fitting space also
 // carries the eye pivots, hair, and both everyday and purchased hats.
 export const crewHeadFit = {
-  position: [0, 1.346, 0.014],
-  scale: [0.78, 0.813, 0.865],
+  position: [0, 1.354, 0.027],
+  scale: [0.467, 0.524, 0.542],
 } as const
 
 const skinBase = '#dfac83'
 const forward = [0, 0, 1] as const
 const noseSections: [z: number, centerY: number, halfWidth: number, halfHeight: number][] = [
-  [-0.025, 0.034, 0.034, 0.083],
-  [-0.002, 0.023, 0.040, 0.068],
-  [0.012, 0.004, 0.046, 0.049],
-  [0.026, -0.009, 0.052, 0.035],
-  [0.037, -0.012, 0.045, 0.031],
-  [0.046, -0.014, 0.034, 0.026],
-  [0.052, -0.013, 0.019, 0.018],
-  [0.055, -0.012, 0.007, 0.009],
+  [-0.025, 0.039, 0.03, 0.091],
+  [-0.002, 0.028, 0.030, 0.075],
+  [0.012, 0.02, 0.032, 0.061],
+  [0.026, -0.003, 0.042, 0.035],
+  [0.037, -0.01, 0.04, 0.027],
+  [0.049, -0.014, 0.028, 0.022],
+  [0.060, -0.013, 0.019, 0.015],
+  [0.064, -0.012, 0.007, 0.009],
 ]
 
 export const crewFace = {
   base: skinBase,
   // Warm bounce light, strongest when a face turns away from low sun.
   bounce: { dusk: 0.33, studio: 0.64, candle: 0.12, sky: 0.36, value: 0.26, warm: [1, 0.94, 0.91] },
-  skull: { softness: 0.9, sides: 52 },
+  skull: { softness: 0.9, sides: 64 },
+  // Anchor, horizontal spread, vertical spread and relief on the front plane.
+  planes: [
+    [0.105, 0.258, 0.071, 0.034, -0.006],
+    [0.138, 0.19, 0.081, 0.042, 0.01],
+    [0.088, 0.31, 0.09, 0.028, 0.006],
+    [0, 0.237, 0.036, 0.068, 0.016],
+    [0.053, 0.13, 0.06, 0.043, 0.006],
+    [0.028, 0.094, 0.042, 0.012, 0.006],
+    [0.027, 0.034, 0.068, 0.026, 0.006],
+  ],
   complexion: {
     cheek: {
-      center: { x: 0.166, y: 0.183, z: 0.2 },
+      center: { x: 0.161, y: 0.198, z: 0.2 },
       spread: { x: 0.091, y: 0.053, z: 0.109 },
-      greenAttenuation: 0.166,
-      blueAttenuation: 0.133,
+      greenAttenuation: 0.103,
+      blueAttenuation: 0.112,
     },
     baseTone: 0.79,
     heightBlend: 0.21,
     toneRiseHeight: 0.16,
   },
-  nose: { sections: noseSections, position: [0, 0.203, 0.232], sides: 24 },
+  nose: { sections: noseSections, position: [0, 0.203, 0.224], sides: 24 },
   eye: {
-    position: { x: 0.107, y: 0.257, z: 0.219 },
+    position: { x: 0.107, y: 0.257, z: 0.215 },
     heading: 0.335,
     gazeOffsetX: -0.003,
     white: { center: [0, 0, 0.002], size: [0.113, 0.065, 0.023], color: '#ecdabc', segments: 20 },
-    iris: { y: 0, z: 0.013, size: [0.065, 0.062, 0.014], color: '#844927', segments: 18 },
-    pupil: { y: 0.003, z: 0.019, size: [0.048, 0.052, 0.010], color: '#271c1a', segments: 16 },
+    iris: { y: 0, z: 0.013, size: [0.057, 0.056, 0.014], color: '#844927', segments: 18 },
+    pupil: { y: 0.003, z: 0.019, size: [0.037, 0.044, 0.010], color: '#271c1a', segments: 16 },
     glint: { center: [-0.009, 0.012, 0.022], size: [0.014, 0.015, 0.004], color: '#fff6e6', segments: 9 },
     upperLid: {
       color: '#543a30',
@@ -64,8 +74,8 @@ export const crewFace = {
       rightSideLift: 0.005,
       path: [
         [0.047, 0.319, 0.008, 0.007],
-        [0.079, 0.328, 0.016, 0.010],
-        [0.120, 0.333, 0.015, 0.009],
+        [0.079, 0.328, 0.012, 0.008],
+        [0.120, 0.333, 0.012, 0.008],
         [0.158, 0.325, 0.011, 0.007],
         [0.188, 0.307, 0.003, 0.003],
       ] satisfies readonly FaceLinePoint[],
@@ -73,12 +83,12 @@ export const crewFace = {
     mouth: {
       color: '#824d3e',
       softSmile: [
-        [-0.095, 0.124, 0.002, 0.002],
+        [-0.095, 0.113, 0.002, 0.002],
         [-0.072, 0.108, 0.006, 0.005],
-        [-0.014, 0.101, 0.007, 0.005],
+        [-0.014, 0.104, 0.004, 0.005],
         [0.046, 0.107, 0.006, 0.005],
         [0.083, 0.120, 0.005, 0.004],
-        [0.098, 0.137, 0.002, 0.002],
+        [0.098, 0.126, 0.002, 0.002],
       ] satisfies readonly FaceLinePoint[],
       wideSmile: [
         [-0.122, 0.140, 0.002, 0.002],

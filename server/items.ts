@@ -1,3 +1,4 @@
+import { crateMount } from '../src/assets/geometry/supply-props.ts'
 import { yardSolids } from '../src/yard-space.ts'
 import { solidTop } from '../src/gate-repair.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
@@ -11,9 +12,9 @@ import { crateHalfSize } from '../src/simulation/cargo.ts'
 import { itemStarts, localPoint, offset } from '../src/world.ts'
 import { carryPose, floats, isVehicleGear, stowedPose, uprightAtSide } from '../src/rescue-gear.ts'
 
-export const heldCrateForwardM = 0.89
-const heldCrateLiftM = 1.13
-const crateWindupLiftM = 0.41
+export const heldCrateForwardM = crateMount.z
+const heldCrateLiftM = crateMount.y
+const crateWindupLiftM = crateMount.windupLift
 const heldToolboxLateralM = -0.43
 const heldToolboxForwardM = 0.08
 const heldToolboxLiftM = 0.36

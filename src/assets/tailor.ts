@@ -130,7 +130,13 @@ export function createTailor(m: MeshFactory, body: TransformNode, kit: Rig) {
     waxed = cut === 'oilskin'
     const cloth = kit.torso.material
     for (const part of kit.cloth) if (part.material === cloth)part.material = fabric
+    // Give the everyday shirt the same thread scale from shoulder to hem.
+    for (const part of kit.cloth) {
+      if (part.material === fabric && !part.isVerticesDataPresent(VertexBuffer.UVKind))clothMap(part, 'canvas')
+    }
+    fabric.diffuseTexture = null
     if (plain) {
+      fabric.diffuseTexture = clothMap(kit.torso, 'canvas')
       kit.torso.material = fabric
       return
     }

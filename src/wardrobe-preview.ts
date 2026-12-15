@@ -15,7 +15,7 @@ const mirrorFill = 0.81
 const orbitRadius = 3.15
 const orbitTargetY = 0.94
 const minimumOrbitRadius = 0.66
-const faceTarget = 1.55
+const faceTarget = 1.574
 const faceRadius = 0.93
 const nearPlane = 0.024
 const walkSpeed = 1.4
@@ -52,7 +52,7 @@ export function createWardrobePreview(canvas: HTMLCanvasElement, id: number) {
   resize.observe(canvas)
   let walking = false
   let eyeLine = faceTarget
-  const lift = 0.142
+  const lift = 0.109
   const started = performance.now()
   engine.runRenderLoop(() => {
     const time = (performance.now() - started) / millisecondsPerSecond

@@ -1,4 +1,6 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { cloud } from './brushed'
+import { cut } from './geometry/crew-clothing'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import type { MeshFactory } from '../island-meshes'
 import { hairColors, type CrewAppearance } from '../crew-appearance'
@@ -52,14 +54,6 @@ function spectacles(m: MeshFactory, parent: TransformNode, a: CrewAppearance) {
 
 function locks(m: MeshFactory, parent: TransformNode, style: CrewAppearance['hair'], color: string) {
   const moving: TransformNode[] = []
-  if (style === 'waves') {
-    sweptDetail(m, parent, 'Side part', color, s.part, front)
-    const nape = new TransformNode('Windblown ends', m.scene)
-    nape.parent = parent
-    sweptDetail(m, nape, 'Back waves', color, s.fall, front)
-    for (const sign of [-1, 1])sweptDetail(m, nape, 'Soft fringe', color, s.waves.map(([x, y, z, w, d]) => [sign * x, y, z, w, d]), front)
-    return [nape]
-  }
   if (style !== 'plaits' && style !== 'tail' && style !== 'puff') return moving
   const shadow = m.paint(Color3.FromHexString(color).scale(s.shade).toHexString())
   for (const side of style === 'tail' ? [1] : [-1, 1]) {
@@ -69,11 +63,7 @@ function locks(m: MeshFactory, parent: TransformNode, style: CrewAppearance['hai
     root.position.x *= side
     moving.push(root)
     if (style === 'puff') {
-      for (let i = 0; i < s.fluff; i++) {
-        const angle = i * tau / s.fluff
-        const curl = m.sphere(s.puff * Math.cos(angle), s.puff * Math.sin(angle), s.tuft * Math.cos(angle * s.turn), s.puffSize, s.puffSize, s.puffSize, color, root, true, s.fluff)
-        if (i % s.turn)curl.material = shadow
-      }
+      cloud(m, root, color)
       m.sphere(0, 0, 0, s.puffSize, s.puffSize, s.puffSize, color, root)
     }
     else if (style === 'plaits') {
@@ -111,10 +101,10 @@ export function fittingsFor(m: MeshFactory, head: Head, body: TransformNode) {
     const root = details = new TransformNode('Personal details', m.scene)
     root.parent = head.pivot
     const [x, y, z] = crewHeadFit.scale, [w, h] = s.face[a.face ?? 'oval']
-    const width = s.build[a.build ?? 'medium']
+    const width = cut.width * s.build[a.build ?? 'medium']
     // Grow around the hip joint. Keep the legs, ground plane and face proportions independent.
     const height = s.stature[a.stature ?? 'medium']
-    const depth = s.chest[a.build ?? 'medium']
+    const depth = cut.depth * s.chest[a.build ?? 'medium']
     body.scaling.set(width, height, depth)
     head.pivot.scaling.set(x * w / width, y * h / height, z / depth)
     for (const eye of head.eyes)eye.iris.material = m.paint(s.iris[a.iris ?? 'brown'])

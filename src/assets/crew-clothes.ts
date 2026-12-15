@@ -8,7 +8,7 @@ import type { MeshFactory } from '../island-meshes'
 import { garment, sweptDetail } from './crew-shapes'
 import { createSwimArm } from './crew-swim-arm'
 import { createSwimsuit } from './crew-swimsuit'
-import { crewArmClothing, crewExposedSkin, crewLegClothing, crewShirt } from './geometry/crew-clothing'
+import { cut, rise, crewArmClothing, crewExposedSkin, crewLegClothing, crewShirt } from './geometry/crew-clothing'
 import { crewSwimsuit } from './geometry/crew-swimwear'
 
 type Contour = Parameters<typeof garment>[4]
@@ -104,6 +104,10 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
   const seat = form(pelvis, 'Trouser seat', crewLegClothing.seat)
   const torso = form(root, 'Canvas shirt body', torsoContour)
   tintBack(torso, torsoContour)
+  for (const join of [fold, seat]) {
+    join.scaling.set(cut.leg, 1, cut.calf)
+    join.position.y = rise
+  }
   const swimsuit = createSwimsuit(meshes, root, legs, blank)
   // The exposed skin across the collarbone fills the neckline and joins the deltoids.
   const { neck, swimCollarbone } = crewExposedSkin
