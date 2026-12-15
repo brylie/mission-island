@@ -75,8 +75,9 @@ export const greenModel = {
   stall: {
     post: 0.12,
     height: 2.95,
-    brace: 0.79,
-    tilt: -0.74,
+    brace: 0.636,
+    stock: 0.092,
+    tilt: 0.7854,
     edge: 0.24,
     lip: 0.085,
     cloth: { strips: 9, drop: 0.21, thickness: 0.049, overhang: 0.49, tilt: -0.15 },
@@ -84,9 +85,6 @@ export const greenModel = {
     reveal: 0.062,
     ring: 0.093,
     plank: 0.07,
-    samples: 6,
-    swatch: [0.31, 0.089, 0.49],
-    sampleGap: 0.41,
     target: { width: 2.4, stroke: 0.088, y: 0.036 },
   },
   bell: {

@@ -5,6 +5,8 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { laneMarkingModel } from './geometry/route-profiles'
 import { cuttingBeds, gardens as g } from './geometry/seabrook-gardens'
+import { windRose } from './geometry/wind-rose'
+import { roseInlay } from './wind-rose'
 import { greenModel } from './geometry/green-life'
 import { facetBatch, type Corner } from './stone-facets'
 import type { MeshFactory } from '../island-meshes'
@@ -37,7 +39,7 @@ function spray(bank: Batch, origin: Corner, angle: number, reach: number, rise: 
   }
 }
 
-function bed(bank: Batch, [east, north, length, turns, kind]: typeof cuttingBeds[number] | typeof cottageWalk.beds[number] | typeof shoreMeadow.flowers[number], random: () => number) {
+function bed(bank: Batch, [east, north, length, turns, kind]: typeof cuttingBeds[number] | typeof cottageWalk.beds[number] | typeof shoreMeadow.flowers[number] | typeof windRose.bulbs[number], random: () => number) {
   const heading = turns * quarterTurnRadians
   const count = Math.ceil(verge.counts * length)
   for (let i = 0; i < count; i++) {
@@ -84,6 +86,9 @@ export function villageGardens(m: MeshFactory) {
     bed(bank, site, random)
     border(m, site)
   }
+  roseInlay(m)
+  const greenRandom = seededRandom(windRose.seed)
+  for (const site of windRose.bulbs) bed(bank, site, greenRandom)
   const shoreRandom = seededRandom(shoreMeadow.seed)
   for (const site of shoreMeadow.flowers) bed(bank, site, shoreRandom)
   const cottageRandom = seededRandom(cottageWalk.wear.seed)

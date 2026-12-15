@@ -275,6 +275,8 @@ Open **Ecology → Habitats → Woodland listening places** (`workbench.html#lis
 
 ### The Weather Boat
 
+In **Construction → Site furnishings → Kit’s workshop** (`workbench.html#print-room`), turn the stall so the daylight falls on the sample boards. Try all three **Print** settings and choose **Front** to look under the hem at the model boat. Toggle **Sailcloth delivered** separately. Getting the canopy is an errand, while getting a print depends on [Penny’s voyage](mechanics/ferry-green.md#penny-post).
+
 Open **Construction → Site furnishings → The Weather Boat** (`workbench.html#boat-loft`). Try all four **Passenger** settings, then move one end of the hull at a time. Check paws on the cabin, the two flag patterns, and the hangers against the brass guides. Compare **Button** under **Island calls and music** with the gull's longer mew. [The shared loft](mechanics/ferry-green.md#the-weather-boat) uses these models, notes and lights.
 
 A Weather Boat's cabin stays lit after its first crossing. The three beam lamps count catches in the current attempt. Moving the catch slider during a passenger visit brings the hull and kitten to that point in the descent. In the building study select the hall and change the clock hour. The same [clock hands](../src/hall-clock.ts) read the host's hour on the street.

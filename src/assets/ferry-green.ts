@@ -1,5 +1,8 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
-import { gathering, greenModel, houseStock, joinerRoute } from './geometry/green-life'
+import { printRoom } from './print-room'
+import { printRoom as room } from './geometry/print-room'
+import { paintedStock } from './painted-stock'
+import { gathering, greenModel, joinerRoute } from './geometry/green-life'
 import { assembly, benchBoard, settleFrame } from './garden-room'
 import type { MeshFactory } from '../island-meshes'
 import type { GreenLife } from '../green-life'
@@ -39,30 +42,39 @@ function bellMetal(m: MeshFactory, root: TransformNode) {
   m.sphere(0, -b.drop, 0, b.clapper, b.clapper, b.clapper, f.shadow, root)
 }
 
-function market(m: MeshFactory, part: TransformNode) {
+export function market(m: MeshFactory, part: TransformNode) {
   const { w, h, d } = stall
   const width = w / s.drawers
   for (const side of sides) {
     const x = side * (w * half - s.post)
     m.box(x, s.height * half, 0, s.post, s.height, s.post, f.dark, part)
-    m.box(x - side * s.edge, s.height - s.edge, 0, s.post, s.brace, s.post, f.wood, part).rotation.z = s.tilt * side
-    m.box(x, h * half, 0, s.post, h, d, f.spruce, part)
+    m.box(x - side * s.edge, s.height - s.edge, 0, s.stock, s.brace, s.stock, f.wood, part).rotation.z = s.tilt * side
+    m.box(x, h * half, 0, s.post, h, d - s.post - s.stock, f.spruce, part)
   }
   m.box(0, s.height, 0, w + s.edge, s.post, s.post, f.dark, part)
   m.box(0, h, 0, w, s.lip, d, f.wood, part)
   m.box(0, h * half, 0, w - s.post, h, d - s.post, f.spruce, part)
+  const c = room.cabinet
+  const z = -(d + s.plank) * half
+  const dy = (h - s.edge) * half - c.trim
+  const dx = (width - s.reveal) * half - c.trim
   for (let i = 0; i < s.drawers; i++) {
     const x = width * (i + half) - w * half
-    m.box(x, h * half, -d * half, width - s.reveal, h - s.edge, s.plank, f.wood, part)
-    m.box(x, h - s.edge, -d * half - s.plank, s.ring, s.ring, s.ring, f.gold, part)
+    const colour = c.panelling[i]
+    m.box(x, h * half, -d * half, width - s.reveal, h - s.edge, s.plank, colour, part)
+    for (const sign of sides) {
+      m.box(x, h * half + sign * dy, z, dx + dx, c.trim, c.rim, f.wood, part)
+      m.box(x + sign * dx, h * half, z, c.trim, dy + dy + c.trim, c.back, f.wood, part)
+    }
+    const y = h - s.edge - c.step
+    m.cylinder(x, y, z, c.plate, c.plate, c.setting, c.sides, f.dark, part).rotation.x = Math.PI * half
+    m.cylinder(x, y, z - c.setting, c.neck, c.neck, c.neck, c.sides, f.brass, part).rotation.x = Math.PI * half
+    m.sphere(x, y, z - c.neck, s.ring, s.ring, c.knob, f.gold, part)
   }
-  for (let i = 0; i < s.samples; i++) {
-    const x = s.sampleGap * (i + half - s.samples * half)
-    m.box(x, h + s.lip, 0, ...s.swatch, houseStock[i].colour, part).rotation.x = s.cloth.tilt
-  }
+  printRoom(m, part)
 }
 
-function sail(m: MeshFactory, root: TransformNode) {
+export function sail(m: MeshFactory, root: TransformNode) {
   const { strips, drop, thickness, overhang, tilt } = s.cloth
   const width = (stall.w + overhang) / strips
   const depth = stall.d + overhang + overhang
@@ -70,8 +82,19 @@ function sail(m: MeshFactory, root: TransformNode) {
     const x = width * (i + half - strips * half)
     const dye = i % sides.length ? f.cream : f.berry
     m.box(x, s.height + s.lip, 0, width, thickness, depth, dye, root).rotation.x = tilt
-    m.box(x, s.height + s.lip + Math.sin(tilt) * depth * half - drop * half, -depth * half * Math.cos(tilt), width, drop, thickness, dye, root)
+    const hem = s.height + s.lip + Math.sin(tilt) * depth * half
+    const front = -depth * half * Math.cos(tilt)
+    m.box(x, hem - drop * half, front, width, drop, thickness, dye, root)
+    m.box(x, hem - drop - room.hood.welting * half, front, width, room.hood.welting, thickness, f.gold, root)
+    if (i === room.hood.repair) {
+      m.box(x, hem - drop * half, front - thickness * half, ...room.hood.patch, f.cream, root).rotation.z = room.hood.slope
+    }
   }
+  for (const side of sides) {
+    const x = side * (stall.w * half - s.post)
+    m.box(x, s.height, 0, room.hood.leg, room.hood.leg, depth, f.dark, root).rotation.x = tilt
+  }
+  paintedStock(root)
 }
 
 function cargoSquare(m: MeshFactory, root: TransformNode) {

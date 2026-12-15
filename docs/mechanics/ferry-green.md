@@ -20,6 +20,8 @@ A silver fish on the shelf remembers the first outing with Tove. A brass ferry r
 2. Fit two pieces of timber to the bench. One player can fit both, or share the job. The source Wren teaches and a storm-broken bough above the ford both work. Each use fits one plank in the order shown. Once the bench stands again it stays whole.
 3. Return when the [ferry terminal](ferry-terminal.md) is open. Ringing the bell adds a brass boat at both homes. You can play again whenever you visit.
 
+A stone compass rose joins the two paths. Its red and ochre point aims at the ferry. Follow it when you leave for the harbour. From the middle you can see the bell, the bench and the little model of Penny above Kit’s paint samples. The model stays the same as a reminder of how Kit imagined the boat would look.
+
 Kit also has an errand after the starter shift. Agree to bring a depot crate to the brass square beside the workshop. The old sail goes up on delivery. The host reserves the depot crates for an active delivery or ferry timber haul. A waiting favour resumes when they are free again. The late crew member sees the sail from Kit's kept favour, independent of the order in which the village loads.
 
 ## The reply in the brass pocket
@@ -87,7 +89,7 @@ Mara and Kit used to post letters across Lantern Water by toy boat. One letter s
 
 Use **E** by the inlet below the footbridge to launch. Moving to the other bank changes the course. A swimmer can deflect Penny with a wake, catch her in open water with **E**, or leave her for their friend at the pier. The toy waits beside the east edge of the deck indefinitely. Try again with the same repair as often as you like. One person can run both ends. Try landing without anyone getting wet.
 
-Mara remembers who mended the boat, how, who launched and who met it. Take the old invitation to her, then see Kit after the next dawn. Each conversation earns a single favour, one trust and five or four coins respectively. No other accepted favour needs to be dropped. The crew’s first repair determines the woodcut above both cottage chests. Look for a new keel or a patched sail. The next free round at Hall • Post carries a new stamp, with a folded clue to a place off the road. Finishing it uses the usual village post rules. Until the crew finds the stone, the guide keeps the ticket and its directions. On any active round **Crew guide → Put away the village post** gives that player the shift directions again. The other player can keep following the letter.
+Mara remembers who mended the boat, how, who launched and who met it. Take the old invitation to her, then see Kit after the next dawn. Each conversation earns a single favour, one trust and five or four coins respectively. No other accepted favour needs to be dropped. The crew’s first repair determines the [woodcut](../../src/assets/woodcut.ts) Kit hangs at the workshop and beside both cottage doors. Look for a new keel or a patched sail. The next free round at Hall • Post carries a new stamp, with a folded clue to a place off the road. Finishing it uses the usual village post rules. Until the crew finds the stone, the guide keeps the ticket and its directions. On any active round **Crew guide → Put away the village post** gives that player the shift directions again. The other player can keep following the letter.
 
 </details>
 

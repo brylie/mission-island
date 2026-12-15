@@ -1,3 +1,4 @@
+import { onRose, roseHeight } from './green-crossing.ts'
 import { civic } from './assets/geometry/civic.ts'
 import { civicStep, clinicRamp, schoolPaving } from './school-paving.ts'
 import { cottageWalk } from './assets/geometry/cottage-threshold.ts'
@@ -48,6 +49,7 @@ export function routeContactHeight(point: Point) {
   let height = walkingHeight(point)
   const civic = Math.max(civicStep(point), clinicRamp(point))
   if (civic > 0) height = Math.max(height, civic)
+  if (onRose(point)) height = Math.max(height, roseHeight)
   if (schoolPaving(point)) height = Math.max(height, forecourt.y)
   const { west, east, kerb, back, height: flags } = cottageWalk.paving
   if (x >= west && x <= east && z >= kerb && z <= back) height = Math.max(height, flags)

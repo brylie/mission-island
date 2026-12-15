@@ -9,7 +9,7 @@ import { postSolids } from '../src/post-perches.ts'
 import { pastureSolids } from '../src/pasture-solids.ts'
 import { passageSolids } from '../src/passage-solids.ts'
 import { playgroundSolids } from '../src/playgrounds.ts'
-import { greenFootprints } from '../src/garden-sites.ts'
+import { greenFootprints, printStand } from '../src/garden-sites.ts'
 import { fireWatches } from '../src/fire-watch.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
 import { groundHeight, walkingHeight } from '../src/terrain.ts'
@@ -42,6 +42,7 @@ const footprints = [
 
 const waterfront = [...walkFootings, ...shoreTrees.map(([x, z]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth }))]
 const newLots = [
+  ['printStand', [printStand]],
   ['shoreWalk', waterfront],
   ['outfitter', [marketCover]],
   ['lockers', lockerSolids],

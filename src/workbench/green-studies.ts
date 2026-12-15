@@ -1,5 +1,8 @@
 import { boatStudy } from './boat-study'
-import { gardenRoomModel } from '../assets/garden-room'
+import { printRoom } from '../assets/geometry/print-room'
+import { market, sail } from '../assets/ferry-green'
+import { proofPlate, woodcut } from '../assets/woodcut'
+import { assembly, gardenRoomModel } from '../assets/garden-room'
 import { houseStock } from '../assets/geometry/green-life'
 import { stormGrove } from '../assets/storm-grove'
 import type { HouseItem } from '../green-life'
@@ -12,6 +15,28 @@ const choices = (category: string) => Object.fromEntries(houseStock.filter((item
 const finish = (value: string | number | boolean): HouseItem => houseStock.find(({ id }) => id === value)!.id
 export const greenStudies: Entry[] = [
   boatStudy,
+  {
+    id: 'print-room',
+    group: 'Site furnishings',
+    name: 'Kit’s workshop',
+    description: 'Bring the old sailcloth and compare the two first voyages. The same picture goes home with each crewmate.',
+    source: 'src/assets/ferry-green.ts',
+    cameraBeta: Math.PI / (1 + 1),
+    angle: -Math.PI / (1 + 1),
+    controls: [
+      control('proof', 'Print', 'unmade', { unmade: 'No voyage yet', sail: 'Patched sail', wood: 'New keel' }, true),
+      { type: 'checkbox', key: 'delivered', label: 'Sailcloth delivered', value: true, rebuild: true },
+    ],
+    create(meshes, values) {
+      assembly(meshes, 'Ferry Green stall', (root) => market(meshes, root))
+      if (values.delivered) assembly(meshes, 'Kit’s sail', (root) => sail(meshes, root))
+      if (values.proof === 'unmade') return
+      const proof = woodcut(meshes, proofPlate(meshes, values.proof === 'sail'))
+      const hook = printRoom.printed
+      proof.position.set(hook.x, hook.y, hook.z)
+      proof.rotation.z = hook.slant
+    },
+  },
   {
     id: 'garden-room',
     group: 'Site furnishings',

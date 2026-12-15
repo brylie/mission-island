@@ -2,6 +2,7 @@ import { insideYard } from '../recreation.ts'
 import { millFloor, onCircle } from '../lantern-water.ts'
 import { groundSurfaces } from '../assets/audio/ground.ts'
 import type { Player } from '../protocol.ts'
+import { onRose } from '../green-crossing.ts'
 import { clinicRamp, schoolPaving } from '../school-paving.ts'
 import { distanceToRoads, distanceToRoute, footpaths, walkways } from '../routes.ts'
 import { islandTrees, northernRegions } from '../scenery.ts'
@@ -20,7 +21,7 @@ const within = (point: Point, path: { width: number, points: readonly Point[] })
   distanceToRoute(point, path.points) < path.width / halfWidthDivisor
 const onPath = (point: Point, surface: string) => footpaths.some((path) => path.surface === surface && within(point, path))
 const paved = (point: Point) =>
-  schoolPaving(point) || clinicRamp(point) > 0 || onPath(point, 'pavement') || walkways.some((path) => within(point, path)) || distanceToRoads(point) < groundSurfaces.roadHalfWidthMetres
+  onRose(point) || schoolPaving(point) || clinicRamp(point) > 0 || onPath(point, 'pavement') || walkways.some((path) => within(point, path)) || distanceToRoads(point) < groundSurfaces.roadHalfWidthMetres
 
 function wooded(point: Point) {
   const { treeReachMetres, nearbyTrees, highwoodCover } = groundSurfaces.litter
