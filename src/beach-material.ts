@@ -1,6 +1,11 @@
 import { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase'
 import type { Material } from '@babylonjs/core/Materials/material'
 import type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer'
+import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine'
+import type { Scene } from '@babylonjs/core/scene'
+import type { SubMesh } from '@babylonjs/core/Meshes/subMesh'
+import { sunInWater } from './water-sky'
+import { movingLight, sandWaves, refractLight } from './assets/effects/sea-window'
 import { rockFace } from './assets/effects/rock-face'
 import { groundNoise } from './assets/effects/ground-noise'
 import { groundVariation, highwoodGranite, highwoodGroundCover, starterShoreFinish } from './assets/geometry/starter-landscape'
@@ -177,11 +182,15 @@ class BeachMaterial extends MaterialPluginBase {
   private readonly stone
   private readonly granite
   private readonly duff
+  time = 0
+  beams = 0
+  coast = 0
   constructor(material: Material, meshes: MeshFactory) {
     // Babylon only keeps the last plugin's automatic MATERIALPLUGIN key.
     // The atmosphere joins later. Without our own key, bark and culverts
     // can reuse this shader and sample the shadow map as granite.
     super(material, 'Starter beach surface', beachPriority, { JUNIPER_COAST: true })
+    this.registerForExtraEvents = true
     this.grains = meshes.paintRecipe('dry-beach').albedoTexture
     this.stone = meshes.paintRecipe('sandstone').albedoTexture
     this.granite = meshes.paintRecipe('granite').albedoTexture
@@ -193,6 +202,15 @@ class BeachMaterial extends MaterialPluginBase {
 
   override getAttributes(attributes: string[]) { attributes.push(beachAttribute, groundCoverAttribute) }
   override getSamplers(samplers: string[]) { samplers.push('shoreGrains', 'shoreStone', 'shoreGranite', 'groundDuff') }
+
+  override getUniforms() {
+    return { fragment: 'uniform vec3 surfClock, surfSun;', externalUniforms: ['surfClock', 'surfSun'] }
+  }
+
+  override hardBindForSubMesh(_buffer: UniformBuffer, _scene: Scene, _engine: AbstractEngine, part: SubMesh) {
+    part.effect?.setVector3('surfSun', sunInWater(_scene))
+    part.effect?.setFloat3('surfClock', this.time, this.beams, this.coast)
+  }
 
   override bindForSubMesh(buffer: UniformBuffer) {
     buffer.setTexture('shoreGrains', this.grains)
@@ -215,6 +233,8 @@ class BeachMaterial extends MaterialPluginBase {
         uniform sampler2D shoreGranite;
         uniform sampler2D groundDuff;
         ${groundNoise}
+        ${movingLight}
+        ${refractLight}
         ${rockFace}
         // Samples a texture from above and from both sides, weighted by the surface's facing.
         vec3 shoreTriplanar(sampler2D map, vec3 position, vec3 facing, mat2 turn, float repeats) {
@@ -301,11 +321,12 @@ class BeachMaterial extends MaterialPluginBase {
             vec3 stoneNormal = normalize(groundNormal - tip);
             normalW = normalize(mix(normalW, stoneNormal, coastAmount));
           #endif
-        }`,
+        }
+        ${sandWaves}`,
     }
   }
 }
 
 export function useBeachMaterial(material: Material, meshes: MeshFactory) {
-  new BeachMaterial(material, meshes)
+  return new BeachMaterial(material, meshes)
 }

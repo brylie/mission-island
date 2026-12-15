@@ -56,3 +56,5 @@ export const sunShafts = {
   mistBoost: 0.06,
   visibilityThreshold: 0.001,
 } as const
+
+export const waterShafts = { high: 18, low: 10, samples: 2, webgl: 2, threshold: 0.001, horizon: 0.035, gain: 0.49, wet: 0.19, storm: 2.6, strength: 0.64 } as const

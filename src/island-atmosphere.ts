@@ -1,6 +1,7 @@
 import { islandLightingPreset } from './assets/recipes/island-lighting'
 import { almanac } from './assets/recipes/lantern-moon'
 import { lanternMoon } from './lantern-moon'
+import { throughWater } from './water-columns'
 import { copySky, moonUniforms, shareSky } from './water-sky'
 import { forestSun } from './assets/trees/crown-light'
 import { Atmosphere } from '@babylonjs/addons/atmosphere'
@@ -118,6 +119,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
   const updateSunShafts = physical && !engine.isWebGPU && shadows.usePercentageCloserFiltering
     ? createSunShafts(scene, shadows)
     : undefined
+  const waterLight = throughWater(scene, shadows.usePercentageCloserFiltering)
   let physicalReady = false
   let drawPhysicalSky = false
   let incidentSunIntensity = Math.PI
@@ -173,7 +175,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
   }
 
   return {
-    supportsSunShafts: Boolean(updateSunShafts),
+    supportsSunShafts: Boolean(updateSunShafts) || waterLight.supported,
     update(time: number, weather: Weather, camera: Vector3, close: boolean, { shaftIntensity = 1, fogScale = 1, nightIndex, wind, clock }: { wind?: number, clock?: number, nightIndex?: number, shaftIntensity?: number, fogScale?: number } = {}) {
       const theta = solarAngle(weather.hour)
       sun.set(-Math.cos(theta), Math.sin(theta), solar.azimuthOffset).normalize()
@@ -192,7 +194,8 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
       const moon = skyFrame(scene, material, nightIndex, weather, sun, horizon)
       forestSun(scene, sun, golden.amount, light, moon, time, wind, clock)
       physicalReady ||= physical?.isReady() ?? false
-      const submerged = camera.y < waterAt(camera)
+      const level = waterAt(camera)
+      const submerged = camera.y < level
       drawPhysicalSky = !submerged && physicalReady && scene.activeCamera?.mode === Camera.PERSPECTIVE_CAMERA
       scene.fogColor.copyFrom(horizon)
       if (drawPhysicalSky) scene.clearColor.set(0, 0, 0, 1)
@@ -221,6 +224,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
       sunlight.direction.copyFrom(sun).scaleInPlace(-1)
       if (!physical) sunlight.direction.y = -Math.max(solar.minimumGroundElevation, sun.y)
       placeShadow(camera, close, sunlight, sun, rainRoof)
+      waterLight.update(wind ?? time, camera.y, level, sun, weather.rain, shaftIntensity)
       updateSunShafts?.(drawPhysicalSky ? sun.y : 0, weather, groundSunColor, shaftIntensity)
       rain(!submerged && close ? weather.rain : 0, wind ?? time, clock ?? time, camera, light)
       return visualLight.minimum + light * visualLight.daylightGain + moon.light * almanac.ground

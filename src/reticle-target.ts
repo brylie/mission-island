@@ -17,14 +17,16 @@ export function aimedInteraction(options: readonly Interaction[], ray: AimRay | 
   let nearest = Infinity
   for (const option of options) {
     if (!option.at) continue
-    const offset = { x: option.at.x - ray.origin.x, y: option.at.y - ray.origin.y, z: option.at.z - ray.origin.z }
-    const along = offset.x * ray.direction.x + offset.y * ray.direction.y + offset.z * ray.direction.z
-    if (along <= 0 || along > ray.reach) continue
-    const miss = Math.hypot(offset.x - ray.direction.x * along, offset.y - ray.direction.y * along, offset.z - ray.direction.z * along)
-    const radius = (option.radius ?? defaultTargetRadius) + (previous && sameChoice(option, previous) ? stickiness : 0)
-    if (miss <= radius && along < nearest) {
-      best = option
-      nearest = along
+    for (const at of option.members ?? [option.at]) {
+      const offset = { x: at.x - ray.origin.x, y: at.y - ray.origin.y, z: at.z - ray.origin.z }
+      const along = offset.x * ray.direction.x + offset.y * ray.direction.y + offset.z * ray.direction.z
+      if (along <= 0 || along > ray.reach) continue
+      const miss = Math.hypot(offset.x - ray.direction.x * along, offset.y - ray.direction.y * along, offset.z - ray.direction.z * along)
+      const radius = (option.radius ?? defaultTargetRadius) + (previous && sameChoice(option, previous) ? stickiness : 0)
+      if (miss <= radius && along < nearest) {
+        best = option.members ? { ...option, at } : option
+        nearest = along
+      }
     }
   }
   return best
@@ -39,6 +41,7 @@ export function lensSubject(fresh: readonly Interaction[], seen: readonly Intera
   const note = aimedInteraction(fresh, ray)
   if (!note) return { known: aimedInteraction(seen, ray) }
   const foreground = seen.map((item) => ({ ...item, radius: Math.min(closeFocus, item.radius ?? defaultTargetRadius) }))
-  const target = aimedInteraction([note, ...foreground], ray)
-  return target === note ? { note } : { known: target }
+  const focus = note.members ? { ...note, members: undefined } : note
+  const target = aimedInteraction([focus, ...foreground], ray)
+  return target === focus ? { note } : { known: target }
 }

@@ -1,3 +1,4 @@
+import { waterAt } from '../lantern-water'
 import { treeCalls } from '../audio/island-audio'
 import { auditionPiece } from '../audio/garden'
 import { hearSail } from '../audio/westfell'
@@ -76,6 +77,7 @@ function setup(scene: Scene) {
       const forward = cam.getDirection(Vector3.Forward())
       clock += delta
       engine.setListener(listener, forward)
+      engine.muffle(waterAt(listener) - listener.y)
       if (animals.camp) sail(listener, clock, animals.camp.show)
       if (animals.mill) spring(listener, animals.mill.clock, animals.mill.rill, animals.forest)
       shelf(listener, animals.garden)

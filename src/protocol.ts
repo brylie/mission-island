@@ -40,6 +40,7 @@ export interface Input {
   raiseRightHand?: boolean
   flightTurn?: number
   flightPitch?: number
+  mask?: 'glide' | 'dive'
 }
 
 export interface Player extends Pose {
@@ -63,6 +64,8 @@ export interface Player extends Pose {
   sleeping: boolean
   sitting?: number
   swimming: boolean
+  // A mask at the surface has depth zero. Absent without the lens.
+  under?: number
   seat: 'driver' | 'passenger' | 'port' | 'starboard' | null
   // Set while seated in a learner vehicle; a truck seat without it is the flatbed.
   vehicle?: LearnerVehicleId

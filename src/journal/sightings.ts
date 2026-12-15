@@ -1,3 +1,4 @@
+import { hasMask } from '../diving.ts'
 import { onLanding } from '../lantern-water.ts'
 import { batFlight } from '../simulation/twilight.ts'
 import { roost } from '../assets/geometry/roost.ts'
@@ -22,7 +23,7 @@ const frogHead = 0.04
 const reedHeight = 1.15
 const reedRadius = 0.85
 export const maskReach = 3.6
-const schoolAimRadiusM = 1.3
+const fishAim = 0.34
 const hareHeight = 0.17
 const foxHeight = 0.37
 const hollowAnimalAimRadiusM = 0.7
@@ -39,8 +40,8 @@ const ferryAimRadiusM = 3
 
 // The pier is a quiet spot. Offer wildlife notes only when a player
 // intentionally raises binoculars. Nothing changes the host's validation.
-export const onFootOption = (player: Point, option: { action: string, subject?: number }) =>
-  option.action !== 'record' || (!onLanding(player) && (option.subject ?? 0) < pineBase)
+export const onFootOption = (player: Point & { swimming?: boolean }, option: { action: string, subject?: number }) =>
+  option.action !== 'record' || (!player.swimming && !onLanding(player) && (option.subject ?? 0) < pineBase)
 
 export const sightingActions = {
   record: 'explicit',
@@ -50,7 +51,7 @@ export type SightingAction = keyof typeof sightingActions
 const watchingDistance = 41
 type World = Pick<Snapshot, 'pier' | 'forest' | 'driftwood' | 'frogs' | 'juniper' | 'islandTime' | 'dayMinutes' | 'weather' | 'journal'>
 // Where one animal, plant or landmark is right now.
-interface Instance { at: Point & { y: number }, radius: number, range?: number, choice?: number }
+interface Instance { members?: (Point & { y: number })[], at: Point & { y: number }, radius: number, range?: number, choice?: number }
 
 // How far a walker can be from something and still record it. Closer than `besideRange`, no aim is needed.
 export const sightingRange = 14
@@ -140,13 +141,14 @@ function instances(state: World, subject: SubjectId, player: Observer): (Instanc
     case 'sight:reed': return [{ at: raised(alderMarsh.reed, reedHeight), radius: reedRadius }]
     case 'sight:frog': return (state.frogs ?? []).map((frog) => ({ at: raised(frog, frogHead), radius: frogRadius }))
     case 'sight:school': {
-      // Keep the target centered on the school as it selects a new leader.
+      // Use the school centre for reach. The reticle follows each moving body.
       return [state.driftwood, ...state.driftwood.offshore ?? []].map((school) => {
         if (!school?.fish.length) return undefined
         const { fish } = school
         const x = fish.reduce((sum, one) => sum + one.x, 0) / fish.length
         const z = fish.reduce((sum, one) => sum + one.z, 0) / fish.length
-        return { at: { x, y: waterLevel, z }, radius: schoolAimRadiusM }
+        const members = fish.map((f) => ({ x: f.x, y: waterLevel - (f.depth ?? 0), z: f.z }))
+        return { at: { x, y: waterLevel, z }, members, radius: fishAim }
       })
     }
     case 'sight:hare':
@@ -176,11 +178,9 @@ export function sightingEntries(state: World, player: Observer, choice: number) 
   return { ids: state.journal.entries[subject.id] ? [] : [subject.id], at: instance.at }
 }
 
-// Offer a note for everything in range that would add a line. The reticle picks one by aiming at it.
-export function hasMask(state: Pick<Snapshot, 'residents'>) {
-  return state.residents?.tove?.kept.includes('tove-silver') ?? false
-}
+export { hasMask }
 
+// Offer a note for everything in range that would add a line. The reticle picks one by aiming at it.
 export function journalInteractions(state: World & Partial<Pick<Snapshot, 'residents'>>, player: Player, visibility: 'new' | 'recorded' = 'new'): InteractionOption<SightingAction>[] {
   const options: InteractionOption<SightingAction>[] = []
   for (const [kind, subject] of journalSubjects.entries()) {
@@ -197,6 +197,7 @@ export function journalInteractions(state: World & Partial<Pick<Snapshot, 'resid
         key: 'E',
         at: instance.at,
         radius: instance.radius,
+        members: instance.members,
         name: subject.name,
         label: 'Jot a note',
       })

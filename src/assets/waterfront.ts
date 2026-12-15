@@ -165,6 +165,7 @@ export function createHarborBoat(meshes: MeshFactory) {
   const triangles: number[] = []
   for (let i = firstFanTriangleEnd; i < outline.length; i++) triangles.push(0, i - 1, i)
   surface('Cockpit floor', decking, triangles, floor.color, boat)
+  surface('Keel', hullVertices, triangles.map((i) => i * verticesPerPair).reverse(), outer.color, boat)
   const wood = paintSurface('wood', gunwale.color)
   buildGunwale(meshes, boat, wood)
   for (const z of thwart.stations) {

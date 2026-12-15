@@ -1,3 +1,4 @@
+import { deepBed } from './outer-sand'
 import { grounds } from './assets/geometry/recreation'
 import { inFlowerMargin } from './assets/meadow-cups'
 import { canGrow } from './assets/floor-community'
@@ -22,7 +23,7 @@ import { highwoodHeightmap } from './assets/geometry/highwood-heightmap'
 import { bakedSurface } from './worlds/starter/highwood-terrain'
 import { distance, harbor, island, lookout, town, type Point } from './world'
 import type { MeshFactory } from './island-meshes'
-import { createOceanMaterial } from './ocean'
+import { createOceanMaterial, type SurfacePose } from './ocean'
 import { beachAttribute, beachAttributeSize, groundCoverAttribute, beachVertex, useBeachMaterial } from './beach-material'
 import { createMeadowBlades, createMeadowSurface } from './meadow-shaders'
 import { shoreDefaults, type ShoreSettings } from './shader-studies'
@@ -231,7 +232,8 @@ export function createIslandTerrain(meshes: MeshFactory, finish: { material: Mat
   wear: surfaceRecipe('meadow-turf').wear.amount,
 }) {
   const meadow = createMeadowSurface(finish.material)
-  useBeachMaterial(finish.material, meshes)
+  const bottom = deepBed(meshes, finish.material, seamDip)
+  const bed = useBeachMaterial(finish.material, meshes)
   const angles = coastAngles()
   const meadowRings = Array.from({ length: meadowRingIntervals + 1 }, (_, i) => {
     const ring = i / meadowRingIntervals * shoreStations.meadowEdge.radius
@@ -240,7 +242,7 @@ export function createIslandTerrain(meshes: MeshFactory, finish: { material: Mat
   }).flat()
   const beachRings = shoreProfile.slice(shoreProfile.indexOf(shoreStations.meadowEdge)).flatMap(({ radius }, i, rings) => {
     const next = rings[i + 1]?.radius
-    if (!next || radius >= shoreStations.shoal.radius) return [radius]
+    if (!next || radius >= shoreStations.seabed.radius) return [radius]
     const steps = Math.ceil((next - radius) / beachRingSpacing)
     return Array.from({ length: steps }, (_, j) => radius + (next - radius) * j / steps)
   })
@@ -259,8 +261,12 @@ export function createIslandTerrain(meshes: MeshFactory, finish: { material: Mat
   const poseCascade = createFernfallSurface(meshes)
   return {
     meadow,
-    pose(time: number, light: number, rain: number, shore: ShoreSettings = shoreDefaults, localWaterLevel = waterLevel, bay?: import('./bay-bells').BayState) {
-      water.pose(time, light, rain, shore, localWaterLevel, bay)
+    pose(time: number, light: number, rain: number, shore: ShoreSettings = shoreDefaults, localWaterLevel = waterLevel, bay?: import('./bay-bells').BayState, partner?: SurfacePose) {
+      bottom.setEnabled((meshes.scene.activeCamera?.position.y ?? Infinity) < waterLevel)
+      bed.time = time
+      bed.beams = light * (1 - rain)
+      bed.coast = waterLevel
+      water.pose(time, light, rain, shore, localWaterLevel, bay, partner)
       poseCascade(time)
     },
   }

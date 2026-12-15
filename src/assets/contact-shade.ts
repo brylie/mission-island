@@ -44,8 +44,8 @@ export function patches() {
   }
   // Fit a soft skirt to the actual ground. One small patch per rock in
   // the existing contact batch also keeps the feet dark on cloudy days.
-  function bed({ x, z, size }: Point & { size: number }) {
-    const { dark, edge, steps, fill, breathe } = g.boulder
+  function bed({ x, z, size }: Point & { size: number }, style: { dark: number, edge: number, steps: number, fill: number, breathe: number } = g.boulder) {
+    const { dark, edge, steps, fill, breathe } = style
     const radius = fill * size
     const gap = size * edge
     const step = (radius + gap) * secondSide / steps
@@ -120,10 +120,10 @@ export function groundWalkers(m: MeshFactory, material: ShaderMaterial, actors: 
   soles.add(0, 0, 0, walk.step, 0, { edge: walk.body, dark: walk.shade })
   for (const side of sides) soles.add(side * walk.step, 0, 0, walk.heel, walk.toe, walk)
   const feet = actors.map(({ root }) => ({ root, patch: soles.draw(m, material, 'Foot contact') }))
-  return (camera: Point, ferryOpen = false) => {
-    for (const { root, patch } of feet) {
+  return (camera: Point, ferryOpen = false, crew?: readonly { id: number, swimming?: boolean }[]) => {
+    for (const [i, { root, patch }] of feet.entries()) {
       const at = root.position
-      const near = root.isEnabled() && distance(at, camera) < walk.range
+      const near = root.isEnabled() && distance(at, camera) < walk.range && !crew?.some((p) => p.id === i && p.swimming)
       const floor = near ? Math.max(routeContactHeight(at), ferryOpen ? deckTop(at) : -Infinity) : 0
       const strength = 1 - Math.abs(at.y - floor) / walk.fade
       patch.setEnabled(near && strength > 0)

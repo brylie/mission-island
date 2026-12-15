@@ -304,7 +304,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     shore.quality = quality
     const { tide, near } = shellglass(frame, light, tideTime, shore)
     const enabled = quality !== 'off'
-    water.pose(frame.time, light, frame.weather.rain, shore, near ? tide.level : waterLevel, welcome ?? snapshot)
+    water.pose(frame.time, light, frame.weather.rain, shore, near ? tide.level : waterLevel, welcome ?? snapshot, actors?.surfacePose)
     const meadow = enabled ? meadowDefaults : calm
     water.meadow(frame.time, frame.camera, meadow)
     blades(frame.time, frame.camera, meadow, walkers ?? frame.threats)

@@ -22,6 +22,8 @@ import { fireWatchBaseHeight } from './terrain'
 export interface BinocularLook {
   // Compass heading of the view in radians, clockwise from north (+z).
   mask?: boolean
+  submerged?: number
+  diving?: boolean
   yaw: number
   // Radians above the horizon.
   pitch: number
@@ -34,6 +36,7 @@ export const binocularFieldOfView = Math.atan(Math.tan(followFieldOfView * half)
 // The lenses sit just in front of the face, so the crewmate's own head stays behind the view.
 const maskDepth = 0.22
 const lensForwardM = 0.3
+const maskForwardM = 0.13
 const nearPlaneM = 0.12
 // The cab's posts and rails stand this far outside the deck edge; the near plane never reaches past this, so the ground stays.
 const cabWallClearanceM = 0.3
@@ -51,7 +54,8 @@ export function lookDirection({ yaw, pitch }: BinocularLook) {
 // The eye point the binoculars look out from, for a crewmate standing at `feet`.
 export function binocularEye(feet: { x: number, y: number, z: number }, view: BinocularLook) {
   const ahead = lookDirection(view)
-  return { x: feet.x + ahead.x * lensForwardM, y: view.mask ? waterAt(feet) - maskDepth : feet.y + binocularEyeHeightM + ahead.y * lensForwardM, z: feet.z + ahead.z * lensForwardM }
+  const offset = view.mask ? maskForwardM : lensForwardM
+  return { x: feet.x + ahead.x * offset, y: view.mask ? waterAt(feet) - maskDepth - (view.submerged ?? 0) : feet.y + binocularEyeHeightM + ahead.y * lensForwardM, z: feet.z + ahead.z * offset }
 }
 
 type ColumnLook = typeof look.core | typeof look.halo
@@ -112,6 +116,7 @@ export function createBinocularView(meshes: MeshFactory, markers: HTMLElement) {
   const beacons = new Map<number, TransformNode>()
   const tags = new Map<number, HTMLElement>()
   let viewing = false
+  let mask = false
 
   function tag(playerId: number) {
     let element = tags.get(playerId)
@@ -131,6 +136,7 @@ export function createBinocularView(meshes: MeshFactory, markers: HTMLElement) {
     frame({ local, subject, review }: { local?: Player, subject?: TransformNode, review?: unknown }, binoculars?: (drawn?: Vector3) => BinocularLook | undefined) {
       const view = binoculars?.(subject?.position)
       viewing = Boolean(local && !local.seat && subject && view && !review)
+      mask = viewing && Boolean(view?.mask)
       if (!viewing || !subject || !view) return undefined
       const eye = binocularEye(subject.position, view)
       const ahead = lookDirection(view)
@@ -141,7 +147,8 @@ export function createBinocularView(meshes: MeshFactory, markers: HTMLElement) {
       meshes.scene.activeCamera = camera
       return camera
     },
-    fogScale: () => viewing ? viewingFogScale : 1,
+    self: (subject?: TransformNode) => mask && subject?.isEnabled() ? subject : undefined,
+    fogScale: () => viewing && !mask ? viewingFogScale : 1,
     // Beacons and tags follow the snapshot. A tag reads the distance from whoever is looking.
     show(state: Snapshot | undefined, local: Player | undefined, locate: (element: HTMLElement, x: number, y: number, z: number) => void) {
       const marks = state?.marks ?? []

@@ -4,6 +4,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { isStockPiece, shopBottoms, shopShoes, shopTops } from '../wardrobe-stock'
 import { createShopAttachments, wornStock } from './shop-garments'
 import { rigCrewKnee } from './crew-knee'
+import { borrowMask, type SwimMode } from './crew-dive'
 import { createCrewClothes } from './crew-clothes'
 import { createCrewHead } from './crew-head'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -78,12 +79,13 @@ export function createCrew(meshes: MeshFactory, id: number) {
   const head = createCrewHead(meshes, body, kit.skin)
   const shop = createShopAttachments(meshes, { root: body, head: head.pivot, arms: kit.arms, hands: kit.hands, sleeves: [], legs: kit.legs, knees: knees.map((knee) => knee.skeleton) })
   const { paint } = meshes
+  let masked = false
   let showCap = true, hatEquipped = true
   let worn: CrewAppearance | undefined
   let lastBase = id, lastDye: string | undefined
 
   function fitHat() {
-    const visible = showCap && hatEquipped
+    const visible = showCap && hatEquipped && !masked
     const stockHat = shop.setHatVisible(visible)
     head.cap.setEnabled(visible && !stockHat)
     head.brim.setEnabled(visible && !stockHat)
@@ -207,7 +209,13 @@ export function createCrew(meshes: MeshFactory, id: number) {
     fitSwimwear()
   }
   const { beat, look, blink } = expression(head, body, id, () => worn)
-  function fitSwimwear(listening = false) {
+  const wearMask = borrowMask(meshes, head.pivot, kit.legs, knees)
+  function fitSwimwear(listening = false, mode?: SwimMode) {
+    if (masked !== Boolean(mode)) {
+      masked = Boolean(mode)
+      fitHat()
+    }
+    wearMask(mode)
     kit.fold.setEnabled(listening && !!worn && !wearsSwimsuit(worn))
     if (!worn) return
     kit.swimsuit.fitPose()

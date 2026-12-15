@@ -356,3 +356,7 @@ The [seated interval](../src/garden-guest.ts) drives both the invitation to sit 
 ### Making room for Westfell
 
 The [layout flags](../server/juniper-layout.ts) distinguish a crew that parked on bare rock before the shelter existed from one that chose a place nearby afterwards. A save without `westFold` tests [the new footprints](../src/sky-fold.ts) once. [The shared search](../server/juniper-save.ts) moves a blocked vehicle with its riders and stacked load, preserving their offsets, then checks loose gear and walkers. The [regression](../test/sky-fold.test.mjs) starts with every earlier layout marked current and loads the result twice. The layout flag and the family's remembered picture are separate.
+
+### Below the Driftwood surface
+
+The [mask](../src/binoculars-ui.ts) uses the existing first-person lens, with a separate swim input. Key transitions send immediately between heartbeats, so a short change of direction need not wait for the next periodic update. The [host](../server/crew-motion.ts) rechecks loans and held items. Optional depth travels with the player snapshot and is cleared on rejoin. The [swimming page](mechanics/swimming.md#a-window-through-the-waves) describes both perspectives. The [mix](../src/audio/engine.ts) follows local listening depth. The [stroke and bubble voices](../src/audio/cove.ts) use each visible swimmer's movement and depth independently. See the [rendering notes](craft/rendering-and-detail.md#a-window-through-moving-water) for the corresponding light and contact cues.

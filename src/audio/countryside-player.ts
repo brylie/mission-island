@@ -182,7 +182,7 @@ function swimming(emit: Emit) {
       const delta = last ? distance(last, p) : 0
       const next = { x: p.x, z: p.z, metres: 0, count: last?.count ?? 0, wet: Boolean(p.swimming) }
       swimmers.set(p.id, next)
-      if (!last || !p.swimming || delta > s.maxStride) continue
+      if (!last || !p.swimming || p.under !== undefined || delta > s.maxStride) continue
       const at = { x: p.x, z: p.z, y: waterAt(p) + s.lift }
       next.metres = last.metres + delta
       if (!last.wet) emit('plunge', at, p.id, 1, true)

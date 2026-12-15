@@ -8,9 +8,6 @@ import type { Point } from './world'
 const scaleMinimum = 0.87
 const scaleVariants = 4
 const scaleIncrement = 0.08
-const schoolDepth = 0.21
-const depthVariants = 3
-const depthIncrement = 0.014
 const cameraHeightLimit = 47
 const drawRadius = 75
 const poseResponse = 24
@@ -25,7 +22,6 @@ export function createCoastalFish(meshes: MeshFactory, origin: Point, waterLevel
     const body = createSchoolFish(meshes, paint)
     body.setEnabled(false)
     body.scaling.setAll(scaleMinimum + id % scaleVariants * scaleIncrement)
-    body.position.y = waterLevel - schoolDepth - depthIncrement * (id % depthVariants)
     return body
   })
   let bodies: ReturnType<typeof spawn> = []
@@ -47,6 +43,7 @@ export function createCoastalFish(meshes: MeshFactory, origin: Point, waterLevel
         tails[id](frame.time + id)
         const heading = fishHeadingOffset - fish.heading
         body.rotation.y += Math.atan2(Math.sin(heading - body.rotation.y), Math.cos(heading - body.rotation.y)) * blend
+        body.position.y += (waterLevel - fish.depth - body.position.y) * blend
         body.position.x += (fish.x - body.position.x) * blend
         body.position.z += (fish.z - body.position.z) * blend
       }

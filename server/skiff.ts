@@ -1,6 +1,6 @@
 import type { Input, Player, Skiff } from '../src/protocol'
-import { waterDepth, waterLevel, withinSkiffBoundary } from '../src/terrain.ts'
-import { dockEndZ, harborDock, offset, skiffStart } from '../src/world.ts'
+import { maxWadeDepth, waterDepth, waterLevel, withinSkiffBoundary } from '../src/terrain.ts'
+import { localPoint, dockEndZ, harborDock, offset, skiffStart } from '../src/world.ts'
 import type { Point, Pose } from '../src/world'
 import { canWalkAt } from '../src/simulation/movement.ts'
 
@@ -60,4 +60,28 @@ export function skiffExit(skiff: Skiff, seat: Player['seat']) {
   const side = seat === 'port' ? -1 : 1
   const locations = [offset(skiff, side * sideExitLateralM, sideExitForwardM), offset(skiff, -side * sideExitLateralM, sideExitForwardM), offset(skiff, 0, bowExitM), offset(skiff, 0, sternExitM)]
   return locations.find((point) => canWalkAt(point, exitClearanceRadiusM, waterLevel - maximumExitDepthM))
+}
+
+const keelRoom = 0.94
+const portRoom = 1.49
+const firstStation = -1.32
+const lastStation = 1.54
+const deepRoom = 3.2
+
+// A fin stroke can pass underneath. A change of depth, reconnect or
+// passing skiff lets the swimmer come up beside the rail, in reach of F.
+export function surfaceAlongside(player: Player, skiff: Skiff) {
+  if (!player.swimming || (player.under ?? 0) >= keelRoom) return
+  if (Math.abs(player.x - skiff.x) > deepRoom || Math.abs(player.z - skiff.z) > deepRoom) return
+  const p = localPoint(skiff, player)
+  const station = Math.max(firstStation, Math.min(lastStation, p.z))
+  const dz = p.z - station
+  const distance = Math.hypot(p.x, dz)
+  if (distance >= portRoom) return
+  const side = p.x < 0 ? -portRoom : portRoom
+  const scale = distance ? portRoom / distance : 0
+  const nearest = distance ? offset(skiff, p.x * scale, station + dz * scale) : offset(skiff, side, station)
+  const free = [nearest, offset(skiff, side, station), offset(skiff, -side, station)].find((at) =>
+    navigable(at) && waterDepth(at) > maxWadeDepth && canWalkAt(at, exitClearanceRadiusM, -Infinity))
+  if (free) Object.assign(player, free)
 }

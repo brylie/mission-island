@@ -23,6 +23,9 @@ export function shareSky(scene: Scene, moon: ReturnType<typeof lanternMoon>, sun
 
 export const moonUniforms = ['moonDirection', 'moonTint', 'moonLight', 'moonPhase', 'moonStrength', 'skySun']
 const unlit = makeSky()
+export function sunInWater(scene: Scene) {
+  return (skies.get(scene) ?? unlit).sun
+}
 export function copySky(scene: Scene, material: ShaderMaterial) {
   const sky = skies.get(scene) ?? unlit
   material.setVector3('moonDirection', sky.direction)

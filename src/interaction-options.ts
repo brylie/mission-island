@@ -67,7 +67,11 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
   if (player.sleeping || player.seat) return []
   if (player.sitting !== undefined) return greenInteractions(state, player)
   // Rescue gear keeps priority over a borrowed mask.
-  if (player.swimming) return heldItem(state, player) ? [] : [...floatingPickupOptions(state, player), ...mailOptions(state, player), ...journalInteractions(state, player)]
+  if (player.swimming) {
+    if (heldItem(state, player)) return []
+    if (player.under !== undefined) return journalInteractions(state, player)
+    return [...floatingPickupOptions(state, player), ...mailOptions(state, player), ...journalInteractions(state, player)]
+  }
   const held = heldItem(state, player)
   const farm = farmInteractions(state.farmWork, player, Boolean(held))
   if (state.farmWork.barrow?.handler === player.id) return farm

@@ -31,7 +31,7 @@ import { createMarkView } from './playtest-mark-view'
 import type { OverlayContext } from './debug-overlays/registry'
 import { createIslandAudio } from './audio/island-audio'
 import type { SoundSettings } from './audio/mix'
-import { createIslandLabels } from './place-labels'
+import { createIslandLabels, personLabel } from './place-labels'
 import type { LookSettings } from './look-options-ui'
 import { createRidgeAviationView, ridgeCameraMode } from './ridge-aviation-view'
 import { createDeliveryWayfindingView } from './delivery-wayfinding-view'
@@ -75,11 +75,17 @@ function createItemNodes(meshes: ReturnType<typeof createMeshFactory>) {
 }
 
 // Dev tools draw overlays and can pin the camera; a shader review renders its own split view.
-function renderView(scene: Scene, review: ReturnType<typeof createShaderReview>, dev: ReturnType<typeof createDevTools>, context: OverlayContext, time: number) {
+function renderView(scene: Scene, review: ReturnType<typeof createShaderReview>, dev: ReturnType<typeof createDevTools>, context: OverlayContext, time: number, diver?: { setEnabled(enabled: boolean): void }) {
   dev?.frame(context, time)
   if (review) return review.render()
   if (dev?.camera) scene.activeCamera = dev.camera
-  scene.render()
+  diver?.setEnabled(false)
+  try {
+    scene.render()
+  }
+  finally {
+    diver?.setEnabled(true)
+  }
 }
 
 function crewFigures(meshes: ReturnType<typeof createMeshFactory>) {
@@ -142,7 +148,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const showDeliveryRoute = createDeliveryWayfindingView(meshes)
   const shaderTier = createGraphicsQuality(engine, lighting.sunlight, forest)
   const showFarmOrder = createFarmOrderView(meshes, crew.map((character) => character.root))
-  const { contacts, farmTools, skiffGear, update: updateCrew } = createCrewPresentation(meshes, crew, boat, (...args) => aviation.pose(...args), (...args) => audio.footsteps(...args))
+  const { contacts, farmTools, skiffGear, waterline, update: updateCrew } = createCrewPresentation(meshes, crew, boat, (...args) => aviation.pose(...args), (...args) => audio.footsteps(...args))
   const items = createItemNodes(meshes)
 
   const sprays = new Map(itemStarts.flatMap(({ kind }, id) => kind === 'extinguisher' ? [[id, createExtinguisherSpray(scene, rendering.spraySeed + id)] as const] : []))
@@ -236,7 +242,8 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       const spread = !close && last?.players.some((player) => player.id !== actor.id && sharingRide(player, actor))
         ? (id - rendering.skiffSeatMidpoint) * rendering.skiffLabelSpread
         : 0
-      locate(tag, viewport, position.x + spread, position.y + (boating ? rendering.skiffLabelHeight : actor.seat ? seatedHeight : rendering.standingLabelHeight), position.z)
+      const tagHeight = boating ? rendering.skiffLabelHeight : actor.seat ? seatedHeight : personLabel(actor)
+      locate(tag, viewport, position.x + spread, position.y + tagHeight, position.z)
     }
   }
 
@@ -269,7 +276,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   }
 
   function drawEnvironment(delta: number, factor: number, { camera, close, field, livePlayer }: EnvironmentView) {
-    shadeFeet(camera.position, last?.ferryRepair.restoredAt !== undefined)
+    shadeFeet(camera.position, last?.ferryRepair.restoredAt !== undefined, last?.players)
     const climate = sceneWeather(field?.weather ?? dev?.weather, last?.weather)
     const { weather } = climate
     const { clock, next, weatherAt, pier, flightTime } = ambience(last, time, ambientTime, delta, climate, field?.time)
@@ -294,7 +301,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       grips,
       playersAtMill,
       equipmentLight: flashlights(last, strength, frame.camera) || roadLight,
-      actors: { snapshot: last, waterCrew: crewInWater, inspection: field?.inspection, skiffPose: { x: boat.position.x, z: boat.position.z, heading: boat.rotation.y } },
+      actors: { surfacePose: waterline(last, livePlayer), snapshot: last, waterCrew: crewInWater, inspection: field?.inspection, skiffPose: { x: boat.position.x, z: boat.position.z, heading: boat.rotation.y } },
     })
   }
 
@@ -324,7 +331,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const camera = lens.frame(binocularView.frame({ local, subject, review: field }, binoculars) ?? field?.camera ?? pinned(normalCamera))
     const close = Boolean(field || subject)
     drawEnvironment(delta, factor, { camera, close, field, livePlayer: !field && subject ? local : undefined })
-    renderView(scene, review, dev, { islandTime: last?.islandTime ?? ambientTime, state: last }, time)
+    renderView(scene, review, dev, { islandTime: last?.islandTime ?? ambientTime, state: last }, time, binocularView.self(subject))
     const viewport = camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight())
     labels.update(last, local, close, camera.position, (element, x, y, z) => locate(element, viewport, x, y, z))
     updateCrewTags(close, viewport)

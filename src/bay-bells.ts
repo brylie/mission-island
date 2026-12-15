@@ -29,6 +29,7 @@ export function song(notes: BellNote[]) {
   return notes.map(({ bell }) => bay.stations[bell].name).join(' · ')
 }
 
+const floatReach = 0.79
 // The host moves the float as the bow reaches it. Pull it gently back
 // toward its anchor between ticks. Use the previous lateral position to
 // stay on the same side during a passage directly over the anchor.
@@ -36,10 +37,11 @@ export function settleBuoy(site: Point, state: BayState, previous = site) {
   const { spring, tie, bow, stern, slack } = bay.mooring
   const centre = { x: previous.x + (site.x - previous.x) * spring, z: previous.z + (site.z - previous.z) * spring }
   for (const p of state.players) {
-    if (!p.connected || !p.swimming || distance(centre, p) >= bay.nudge) continue
+    const nudge = bay.nudge * Math.max(0, 1 - (p.under ?? 0) / floatReach)
+    if (!p.connected || !p.swimming || distance(centre, p) >= nudge) continue
     const theta = Math.atan2(centre.x - p.x, centre.z - p.z)
-    centre.x = p.x + Math.sin(theta) * bay.nudge
-    centre.z = p.z + Math.cos(theta) * bay.nudge
+    centre.x = p.x + Math.sin(theta) * nudge
+    centre.z = p.z + Math.cos(theta) * nudge
   }
   const boat = state.skiff
   const dx = centre.x - boat.x, dz = centre.z - boat.z

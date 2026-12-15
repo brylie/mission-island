@@ -123,6 +123,11 @@ function placeTag(scene: Scene, element: HTMLElement, viewport: Viewport, x: num
   element.style.visibility = point.z >= 0 && point.z <= 1 ? 'visible' : 'hidden'
 }
 
+export function personLabel(actor: Player) {
+  if (!actor.swimming) return rendering.standingLabelHeight
+  return actor.under === undefined ? rendering.floatingLabelHeight : rendering.maskLabelHeight
+}
+
 function createTags(markers: HTMLElement) {
   return playerColors.map((_, id) => {
     const tag = document.createElement('span')

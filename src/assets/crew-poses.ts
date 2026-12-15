@@ -1,5 +1,7 @@
 import { barrowLegPose } from '../barrow-gait'
 import { strideCycleMetres } from '../island-render-pose'
+import { divingKit as lens } from './geometry/crew-dive'
+import type { SwimMode } from './crew-dive'
 import { waterLevel } from '../terrain'
 import type { createCrew } from './crew'
 import { organKit } from './geometry/goldfinch'
@@ -222,11 +224,40 @@ const swimHipAlternate = 0.05
 const swimKneeBend = 0.13
 const swimKneeKick = 0.33
 const swimKneeKickSpeedScale = 0.42
-const swimmerDepth = 1.01
+const swimmerDepth = 1.235
+const toeClearance = 0.045
+const scull = 0.225
+const letGo = 0.118
 const swimBobHeight = 0.036
 
-export function poseSwimming(crew: Crew, time: number, speed: number, blend = 1) {
+function glide(crew: Crew, time: number, speed: number, blend: number, mode: SwimMode) {
+  const { feet, arm } = lens
+  const phase = time * Math.PI * halfTurnsPerTurn / swimCycleSeconds
+  const roll = speed * b.water.rotation * Math.sin(phase)
+  crew.root.rotation.x = lens.turn
+  crew.pelvis.position.y = -lens.centre
+  crew.body.rotation.z = roll
+  crew.body.rotation.y = -roll * half
+  crew.look(-lens.neck + lens.glance * Math.sin(phase * half), lens.glance * Math.cos(phase * half), -roll * half, blend)
+  for (const [i, upper] of crew.arms.entries()) {
+    const side = i ? 1 : -1
+    const gathering = half * (1 - side * Math.cos(phase))
+    const pull = gathering * speed
+    const pitch = -arm.reach + arm.pull * pull
+    const spread = side * (arm.angle + arm.span * pull + arm.rest * (1 - speed))
+    upper.rotation.x += (pitch - upper.rotation.x) * blend
+    upper.rotation.z += (spread - upper.rotation.z) * blend
+    crew.hands[i].rotation.x = -arm.elbow * Math.sin(gathering * Math.PI)
+    const kick = side * Math.sin(phase * halfTurnsPerTurn)
+    crew.legs[i].rotation.x = -feet.shift + (feet.rest + feet.thrust * speed) * kick
+    crew.knees[i](feet.bend * (1 - kick), blend, feet.ankle)
+  }
+  crew.fitSwimwear(false, mode)
+}
+
+export function poseSwimming(crew: Crew, time: number, speed: number, blend = 1, mode?: SwimMode) {
   settle(crew, 0)
+  if (mode) return glide(crew, time, speed, blend, mode)
   const stroke = time * Math.PI * halfTurnsPerTurn / swimCycleSeconds
   crew.root.rotation.x = swimPitch + swimPitchSpeedScale * speed
   const roll = b.water.rotation * speed * Math.sin(stroke)
@@ -239,18 +270,20 @@ export function poseSwimming(crew: Crew, time: number, speed: number, blend = 1)
     const gathering = half * (1 - Math.cos(beat))
     crew.hands[i].rotation.x = -b.water.bend - b.water.curl * gathering * (half + half * speed)
     const reach = swimArmPitch - Math.cos(beat) * (swimReachBase + swimReachSpeedScale * speed)
-    const sweep = side * (swimSweepBase + Math.sin(beat) * swimSweepVariation)
+    const sweep = side * (swimSweepBase + letGo + Math.sin(beat) * swimSweepVariation)
     arm.rotation.x += (reach - arm.rotation.x) * blend
     arm.rotation.z += (sweep - arm.rotation.z) * blend
     const kick = kickMidpoint + kickMidpoint * Math.cos(stroke)
-    crew.legs[i].rotation.x = swimHipPitch - kick * (swimHipKick + swimHipKickSpeedScale * speed) + side * swimHipAlternate * Math.sin(stroke)
-    crew.knees[i](swimKneeBend + kick * (swimKneeKick + swimKneeKickSpeedScale * speed), blend)
+    crew.legs[i].rotation.x = swimHipPitch - kick * (swimHipKick + swimHipKickSpeedScale * speed) + side * (swimHipAlternate + scull * (1 - speed)) * Math.sin(stroke)
+    crew.knees[i](swimKneeBend + kick * (swimKneeKick + swimKneeKickSpeedScale * speed) + (1 - speed) * (scull + side * letGo * Math.sin(stroke)), blend)
   }
   crew.fitSwimwear()
 }
 
-export function swimmingHeight(time: number, surface: number = waterLevel) {
-  return surface - swimmerDepth + swimBobHeight * Math.sin(time * Math.PI * halfTurnsPerTurn / swimCycleSeconds)
+export function swimmingHeight(time: number, surface: number = waterLevel, under?: number, floor = -Infinity) {
+  const centre = surface - (under === undefined ? swimmerDepth : lens.rise + under)
+  const bob = swimBobHeight * Math.sin(time * Math.PI * halfTurnsPerTurn / swimCycleSeconds)
+  return Math.max(floor + toeClearance, centre + bob)
 }
 
 const fishingLookPitch = 0.10

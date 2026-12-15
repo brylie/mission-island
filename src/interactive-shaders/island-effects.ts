@@ -37,11 +37,14 @@ interface WorldSignals extends StudyActors {
 export interface StudyActors {
   snapshot?: Snapshot
   waterCrew?: readonly Player[]
+  surfacePose?: import('../ocean').SurfacePose
   skiffPose?: Pose
   inspection?: StudyInspection
 }
 
 const half = 0.5
+const rippleDepth = 0.66
+const surfaceMovement = (under = 0) => Math.max(0, 1 - under / rippleDepth)
 const wadingIdleStrength = 0.23
 const verticalViewRatio = 0.75
 const headlampReach = 2.22
@@ -229,6 +232,7 @@ export function createIslandShaderEffects(meshes: MeshFactory, includeCottage: b
           strength = strength * wadingPreviousWeight + Math.min(1, wadingBaseStrength + velocity * wadingVelocityGain) * wadingSpeedWeight
         }
         lastWaders.set(index, { point: swimmer, time, strength })
+        strength *= surfaceMovement(swimmer.under)
       }
       ripple.root.setEnabled(signals.quality !== 'off' && strength > 0 && sameSiteAsCamera(frame.camera, ripple.root.position, wadingViewRange))
       if (ripple.root.isEnabled()) ripple.pose(frame, strength)

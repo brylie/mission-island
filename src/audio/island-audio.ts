@@ -18,6 +18,7 @@ import { distance } from '../world.ts'
 import { groundHeight } from '../terrain.ts'
 import { starterResidentSites } from '../worlds/starter/layout/sites.ts'
 import type { Player, ServerMessage, Snapshot, Weather } from '../protocol.ts'
+import { hearCove } from './cove.ts'
 import { createAudioEngine, type Point3 } from './engine.ts'
 import { createImpactInbox } from './impact-inbox.ts'
 import { footstepRecipe } from '../assets/audio/footsteps.ts'
@@ -129,6 +130,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
   const wind = createWindPlayer(engine)
   const country = countrysidePlayer(engine)
   const birds = createBirdCalls(engine)
+  let cove = hearCove(engine)
   let neighbourhood = localCalls(engine)
   const foliage = createFoliageContacts(plants)
   let brushes = 0
@@ -155,6 +157,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       ear = undefined
       engine.stopAll()
       country.reset()
+      cove = hearCove(engine)
       neighbourhood = localCalls(engine)
       lastStep.clear()
       inbox.reset()
@@ -200,6 +203,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
     frame: guarded(({ pier, actor, listener, forward, weather, weatherAt, time, delta, state, truckAt }: AudioFrame) => {
       ear = listener
       engine.setListener(listener, forward)
+      cove(listener, state)
       rain = weather.rain
       const cover = roofShare(actor ?? listener)
       const { lee, birds: level } = harbourMix(listener, state, cover)

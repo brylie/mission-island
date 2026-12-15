@@ -51,7 +51,7 @@ export const tove: ResidentDefinition = {
   conversation: {
     lines({ kept }) {
       if (kept.includes('tove-chorus')) return ['“Your frog page is the most borrowed book in Seabrook.”', '“Go back in rain. Does the valley sound different?”']
-      if (kept.includes('tove-return')) return ['“The children drew a forest under the sea. They put your little silver fish between the fronds.”', '“My oldest field book ends with a sound, somewhere past the fire road.”']
+      if (kept.includes('tove-return')) return ['“The children drew a forest under the sea. They put your little silver fish between the fronds.”', '“Try these fins. In your mask, Space takes you down through the kelp and back up.”']
       if (kept.includes('tove-silver')) return ['“So that silver patch was a whole school! I’ve put your sketch in the library.”', '“Borrow our snorkel mask. Press V when swimming off the middle umbrella.”']
       return ['“I’m Tove. We lend books here. Some pages are still blank.”', '“Take the path opposite the hall past the farm to the beach. The middle umbrella is my favourite lookout.”']
     },

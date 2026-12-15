@@ -1,3 +1,4 @@
+import { recordEntry } from '../../src/journal/journal.ts'
 import { goldfinch } from '../../src/assets/geometry/goldfinch.ts'
 import { ines, firstConcert } from '../../src/worlds/starter/residents/ines.ts'
 import { firstPassage } from '../../src/residents/penny-favors.ts'
@@ -46,6 +47,34 @@ export const juniperScenario: Scenario = {
   placePlayer(player) {
     const { work } = tove.schedule
     standAt(player, { x: work.x + (player.id === 0 ? firstCrewLateralM : secondCrewLateralM), z: work.z - librarySetback })
+  },
+}
+
+const coveMorning = 58
+const middleShadeX = 33.5
+const seaEdge = -38
+const swimmersApart = 1.95
+const skiffEast = 45.5
+const skiffSouth = -48.25
+const coveSkiff = { x: skiffEast, z: skiffSouth, heading: Math.PI }
+export const kelpMorning: Scenario = {
+  id: 'kelp',
+  title: 'Through the kelp · Driftwood with fins',
+  island: 'Juniper Island',
+  prepareWorld(state) {
+    juniperScenario.prepareWorld!(state)
+    state.islandTime = coveMorning
+    Object.assign(state.skiff, coveSkiff)
+    for (const id of ['tove-silver', 'tove-return']) {
+      const loan = tove.favors.find((favor) => favor.id === id)
+      if (loan) keepFavor(state, tove, loan)
+    }
+    for (const id of ['sight:school', 'sight:kelp']) {
+      recordEntry(state.journal, id, { t: fieldOutingSeconds, at: 'Driftwood Beach' })
+    }
+  },
+  placePlayer(player) {
+    standAt(player, { z: seaEdge, x: middleShadeX + player.id * swimmersApart }, Math.PI)
   },
 }
 

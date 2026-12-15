@@ -91,7 +91,7 @@ const joinName = element<HTMLInputElement>('join-name')
 const editCrewName = element<HTMLButtonElement>('edit-crew-name')
 const lookSettings = bindLookOptions((settings) => renderer?.setLook(settings))
 // Registered before the game's own key and mouse listeners, so the binoculars take input first while raised.
-const binoculars = bindBinoculars({ playfield, send, look: lookSettings, ready: () => live && follow && !modalOpen() && !renderer?.isReviewing(), crew: () => snapshot && { state: snapshot, id }, aim: () => renderer?.viewRay(), raise: () => {
+const binoculars = bindBinoculars({ playfield, send, stroke: sendInput, look: lookSettings, ready: () => live && follow && !modalOpen() && !renderer?.isReviewing(), crew: () => snapshot && { state: snapshot, id }, aim: () => renderer?.viewRay(), raise: () => {
   keys.clear()
   cancelMouseActions()
   sendInput()
@@ -360,10 +360,8 @@ function sendInput() {
   const pressed = (key: string, alias: string) => Number(keys.has(key) || keys.has(alias))
   const x = pressed('KeyD', 'ArrowRight') - pressed('KeyA', 'ArrowLeft')
   const z = pressed('KeyW', 'ArrowUp') - pressed('KeyS', 'ArrowDown')
-  if (snapshot?.aviation.flight?.pilotId === id) {
-    send({ type: 'input', input: flightInput(x, z) })
-    return
-  }
+  const special = snapshot?.aviation.flight?.pilotId === id ? flightInput(x, z) : binoculars.swim()
+  if (special) return send({ type: 'input', input: special })
   const seat = snapshot?.players.find((player) => player.id === id)?.seat
   const direction = follow && !seat ? renderer?.walkInput(x, z) : undefined
   const shift = keys.has('ShiftLeft') || keys.has('ShiftRight')

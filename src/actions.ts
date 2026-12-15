@@ -32,7 +32,7 @@ export function sharingRide(a?: Player, b?: Player) {
 }
 
 export function canBoardSkiff(state: Snapshot, player: Player) {
-  return !player.seat && player.grounded && !player.onBed && !heldItem(state, player)
+  return !player.seat && player.under === undefined && player.grounded && !player.onBed && !heldItem(state, player)
     && Math.abs(state.skiff.speed) < skiffBoardSpeed && distance(state.skiff, player) < skiffBoardReach
     && state.players.filter((crew) => inSkiff(crew.seat)).length < skiffSeatCount
 }
@@ -132,6 +132,7 @@ export function actionHint(state: Snapshot, player: Player, focus?: Interaction,
     const letter = defaultInteraction(state, player)
     if (letter?.action === 'catch-mailboat') return [letter.key, letter.label]
   }
+  if (player.swimming && heldItem(state, player)) return ['WASD', 'Swim ashore to set it down']
   if (player.swimming) return canBoardSkiff(state, player) ? ['F', 'Climb into skiff'] : hasMask(state) ? ['V', 'Snorkel mask · WASD to swim'] : ['WASD', 'Swim to shore']
   const fight = player.casting?.fight
   if (fight) return ['Left click', fight.pulling ? 'Fish pulling · release to ease tension' : 'Fish hooked · hold to reel']

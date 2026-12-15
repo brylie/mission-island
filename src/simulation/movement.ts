@@ -2,6 +2,7 @@ import { waterAt, poolDeck } from '../lantern-water.ts'
 import type { Input, Player } from '../protocol.ts'
 import { overlapsProp, propTop } from '../scenery.ts'
 import { groundHeight, maxWadeDepth, walkingHeight, withinSkiffBoundary } from '../terrain.ts'
+import { diveDepth, divingSpeed } from '../diving.ts'
 import { foldCeiling } from '../sky-fold.ts'
 import { truckPoint, truckSurface } from '../truck-pose.ts'
 import type { TruckPose } from '../truck-pose.ts'
@@ -71,7 +72,7 @@ export function isInsideTruck(truck: Pose, point: Point, padding = 0) {
 
 const platforms = { roof: truckRoof, hood: truckHood, bed: truckBed } as const
 type Platform = keyof typeof platforms
-type Motor = { player: Pick<Player, 'x' | 'z' | 'y' | 'heading' | 'grounded' | 'onBed' | 'swimming' | 'truckSurface'>, verticalSpeed: number }
+type Motor = { player: Pick<Player, 'x' | 'z' | 'y' | 'heading' | 'grounded' | 'onBed' | 'swimming' | 'truckSurface' | 'under'>, verticalSpeed: number }
 type ExtraSurface = (point: Point, padding: number) => number
 export interface WalkLimit { pace?: number, constrain?(target: Point): Point, allows(point: Pose): boolean }
 
@@ -117,7 +118,7 @@ function moveHorizontally(
   player.heading = Math.atan2(input.x, input.z)
   const depth = player.truckSurface ? 0 : Math.max(0, waterAt(player) - Math.max(walkingHeight(player), extra(player, 0)))
   const wading = 1 - maxWadeSlowdown * Math.min(1, depth / maxWadeDepth)
-  const pace = player.swimming ? swimSpeedMps : (limit?.pace ?? (carrying ? crewCarrySpeed : crewWalkSpeed)) * (input.sprint ? crewSprintMultiplier : 1) * wading
+  const pace = player.swimming ? divingSpeed(input.mask, swimSpeedMps) : (limit?.pace ?? (carrying ? crewCarrySpeed : crewWalkSpeed)) * (input.sprint ? crewSprintMultiplier : 1) * wading
   const goal = offset(player, 0, pace * dt)
   const walk = limit?.constrain?.(goal) ?? goal
   const canWalk = (point: Point) => {
@@ -186,6 +187,9 @@ export function stepPlayerOnTerrain(
   const floor = Math.max(ground, object <= clearance + propTopLeewayM ? object : -Infinity, deck)
   const waterLevel = waterAt(player)
   player.swimming = !platform && floor < waterLevel - maxWadeDepth && (player.grounded || clearance <= waterLevel + swimEntryClearanceM)
+  // The host keeps surface contact for wading and boarding. The
+  // additional depth locates the swimmer and lens below that datum.
+  swim(player, input, dt)
   if (player.swimming) {
     player.y = waterLevel - swimmerFeetDepthM
     player.grounded = true
@@ -208,4 +212,9 @@ export function stepPlayerOnTerrain(
       motion.verticalSpeed = Math.min(0, motion.verticalSpeed)
     }
   }
+}
+
+function swim(player: Motor['player'], input: Input, dt: number) {
+  player.under = diveDepth(player, input.mask, dt)
+  if (player.under !== undefined && input.aim !== undefined) player.heading = input.aim
 }

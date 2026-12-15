@@ -101,6 +101,7 @@ export function updateRiders(state: Snapshot) {
       player.onBed = false
       player.truckSurface = undefined
       player.swimming = false
+      player.under = undefined
       continue
     }
     const learner = player.vehicle

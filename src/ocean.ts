@@ -1,8 +1,10 @@
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { rampDeck } from './worlds/starter/ferry-terminal'
 import { ferryTerminal } from './worlds/starter/layout/places'
 import { ferryLandingModel, ferryWorkshop } from './assets/geometry/ferry-terminal-model'
 
 import { bellForm } from './assets/geometry/bay-bells'
+import { underside, meeting } from './assets/effects/sea-window'
 import { seaLights } from './assets/effects/sea-lights'
 import { type BayState, buoyPosition, packetPosition, lastBell } from './bay-bells'
 import { motionTime, calendarRate } from './weather'
@@ -22,6 +24,7 @@ import { shoreDefaults, type ShoreSettings } from './shader-studies'
 
 const half = 0.5
 const fullShaderQuality = 2
+const surfaceReach = 0.62
 const previewFogStart = 500
 const previewFogEnd = 600
 const basinCoordinateDecimals = 3
@@ -104,6 +107,7 @@ float noise(vec2 p) {
   return mix(mix(hash(c), hash(c + vec2(1,0)), q.x),
              mix(hash(c + vec2(0,1)), hash(c + vec2(1,1)), q.x), q.y);
 }
+${meeting}
 void main() {
   vec2 p = point.xz * waveScale;
   // The derivatives include field of view, so a distant wave resolves again
@@ -124,6 +128,10 @@ void main() {
   float crossWave = sin(dot(ocean, vec2(-2.07, 1.54)) - time * 2.7 + chop * 3.8 + swellBand*8.);
   float ripples = sin(phase) * 0.36 + crossWave * 0.22 + (chop - 0.5) * 0.56;
   ripples = mix((swellBand - .5) * .54, ripples, detail);
+  vec2 meeting = max(contact(firstWake,swell,chop), contact(secondWake,swell,chop));
+  #ifndef SHELLGLASS_WASH
+    ${underside}
+  #endif
   float flecks = nearSparkle * smoothstep(.12,.64,ruffle) * pow(max(0.0, sin(phase + crossWave * 0.7)), 8.0) * smoothstep(0.47, 0.78, chop);
   vec3 color = mix(vec3(0.080, 0.37, 0.44), vec3(0.20, 0.57, 0.64), 0.52 + ripples * 0.63 * choppiness);
   color += vec3(0.28, 0.35, 0.34) * flecks * (0.38 + gust) * choppiness;
@@ -170,6 +178,8 @@ void main() {
     foam = min(0.78, breakers * 0.87 + wash * 0.62);
   }
 #endif
+  color *= 1.-.53*meeting.x;
+  foam = max(foam,meeting.y);
   foam *= mix(.34, 1., detail);
   color = mix(color, vec3(0.86, 0.96, 0.91), foam);
   color += (tint - vec3(0.1373, 0.4902, 0.5451)) * 0.72;
@@ -192,11 +202,29 @@ void main() {
   float nearby = 1. - smoothstep(13., 28., distanceToEye);
   float through = smoothstep(.05, .6, dot(view, normalize(slope)));
   float window = nearby * through * smoothstep(.0, 1.35, clarity) * (1.-.35*rain);
-  transmission = mix(transmission, max(transmission, .54 + .10*through), window);
+  transmission = mix(transmission, max(transmission, .47 + .1*through), window);
+  transmission *= 1.-.16*window;
 #endif
-  gl_FragColor = vec4(mix(color, fogColor, fog), max(max(1. - transmission, foam + .19), fog) * opacity);
+  gl_FragColor = vec4(mix(color, fogColor, fog), max(max(1. - transmission*(1.-meeting.x*.74), foam + .19), fog) * opacity);
 }
 `
+
+export interface SurfacePose {
+  face: TransformNode
+  arms: TransformNode[]
+  hands: TransformNode[]
+}
+
+const outsideBay = -50
+const emptyLens = new Vector3(0, outsideBay, 0)
+function showSwimmer(material: ShaderMaterial, pose?: SurfacePose) {
+  material.setVector3('friendFace', pose?.face.getAbsolutePosition() ?? emptyLens)
+  if (!pose) return
+  material.setVector3('leftShoulder', pose.arms[0].getAbsolutePosition())
+  material.setVector3('rightShoulder', pose.arms[1].getAbsolutePosition())
+  material.setVector3('leftPalm', pose.hands[0].getAbsolutePosition())
+  material.setVector3('rightPalm', pose.hands[1].getAbsolutePosition())
+}
 
 export function createOceanMaterial(scene: Scene, mode: 'ocean' | 'preview' | 'wash' = 'ocean') {
   const preview = mode === 'preview'
@@ -204,16 +232,14 @@ export function createOceanMaterial(scene: Scene, mode: 'ocean' | 'preview' | 'w
   if (mode === 'wash') defines.push('#define SHELLGLASS_WASH')
   const material = new ShaderMaterial(mode === 'wash' ? 'Shellglass depth and foam' : 'Island water', scene, { vertexSource, fragmentSource }, {
     attributes: ['position'],
-    uniforms: [...moonUniforms, 'world', 'worldViewProjection', 'shipLine', 'signalLight', 'islandRadii', 'eye', 'fogColor', 'fogStart', 'fogEnd', 'time', 'waveScale', 'choppiness', 'tint', 'daylight', 'rain', 'clarity', 'foamReach', 'quality', 'coastBounds', 'basinBounds', 'tideLift'],
+    uniforms: [...moonUniforms, 'firstWake', 'secondWake', 'hull', 'friendFace', 'leftShoulder', 'rightShoulder', 'leftPalm', 'rightPalm', 'world', 'worldViewProjection', 'shipLine', 'signalLight', 'islandRadii', 'eye', 'fogColor', 'fogStart', 'fogEnd', 'time', 'waveScale', 'choppiness', 'tint', 'daylight', 'rain', 'clarity', 'foamReach', 'quality', 'coastBounds', 'basinBounds', 'tideLift'],
     samplers: preview ? [] : ['coastDepth', 'basinDepth'],
     defines,
     needAlphaBlending: !preview,
   })
   material.setVector2('islandRadii', new Vector2(island.width * half, island.length * half))
-  if (mode === 'wash') {
-    material.backFaceCulling = false
-    material.disableDepthWrite = true
-  }
+  if (!preview) material.backFaceCulling = false
+  if (mode === 'wash') material.disableDepthWrite = true
   material.setFloat('waveScale', 1)
   material.setFloat('choppiness', 1)
   material.setColor3('tint', Color3.FromHexString('#237d8b'))
@@ -225,7 +251,21 @@ export function createOceanMaterial(scene: Scene, mode: 'ocean' | 'preview' | 'w
   }
   const origin = Vector3.Zero()
   const ship = Vector4.Zero(), lamp = Vector3.Zero()
+  const mouths = [Vector3.Zero(), Vector3.Zero()]
+  const hull = Vector4.Zero()
+  function waterlines(state?: BayState) {
+    for (const [i, line] of mouths.entries()) {
+      const swimmer = state?.players.find((p) => p.id === i && p.connected && p.swimming && !p.seat)
+      if (swimmer) line.set(swimmer.x, swimmer.z, Math.max(0, 1 - (swimmer.under ?? 0) / surfaceReach))
+      else line.setAll(0)
+    }
+    const boat = state?.skiff
+    if (boat) hull.set(boat.x, boat.z, Math.sin(boat.heading), Math.cos(boat.heading))
+    else hull.setAll(0)
+    material.setVector3('firstWake', mouths[0]).setVector3('secondWake', mouths[1]).setVector4('hull', hull)
+  }
   function welcome(state?: BayState) {
+    waterlines(state)
     ship.setAll(0)
     lamp.setAll(0)
     if (state?.ferryRepair.restoredAt !== undefined) {
@@ -250,7 +290,8 @@ export function createOceanMaterial(scene: Scene, mode: 'ocean' | 'preview' | 'w
       material.setFloat('waveScale', 1 / size)
       material.setFloat('choppiness', choppiness)
     },
-    pose(this: void, time: number, daylight = 1, rain = 0, shore: ShoreSettings = shoreDefaults, localWaterLevel = waterLevel, state?: BayState) {
+    pose(this: void, time: number, daylight = 1, rain = 0, shore: ShoreSettings = shoreDefaults, localWaterLevel = waterLevel, state?: BayState, partner?: SurfacePose) {
+      showSwimmer(material, partner)
       welcome(state)
       copySky(scene, material)
       material.setFloat('tideLift', localWaterLevel - waterLevel)

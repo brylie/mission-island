@@ -1,10 +1,12 @@
+import { heldItem } from './interactions/cargo'
+import { maskAvailable, finsReady, swimmingStroke } from './diving'
 import { fold } from './assets/geometry/sky-fold'
 import { lensSubject } from './reticle-target'
-import { interactions } from './interaction-options'
+import { interactions, type Interaction } from './interaction-options'
 import { interactionChoice } from './interactions/definition'
 import { distance } from './world'
 import { kelpCove } from './worlds/starter/layout/wildlife'
-import { hasMask, maskReach, journalInteractions } from './journal/sightings'
+import { maskReach, journalInteractions } from './journal/sightings'
 import { binocularEye, binocularFieldOfView, lookDirection, type BinocularLook } from './binocular-view'
 import { lookPitchSensitivity, lookYawSensitivity } from './island-camera'
 import type { LookSettings } from './look-options-ui'
@@ -21,9 +23,15 @@ interface Options {
   // The camera's view through the reticle, so the binoculars come up on what it points at.
   aim: () => { origin: Spot, direction: Spot } | undefined
   // Stops walking and any held action, and captures the mouse for looking.
+  stroke: () => void
   raise: () => void
 }
 
+const depthResponse = 20
+const shallowSight = 4
+function stopAt(hit?: ReturnType<typeof rangeFind>) {
+  return (hit?.metres ?? rangefinderReachM) + (hit?.surface === 'water' ? shallowSight : 1)
+}
 const snorkelPitch = -0.31
 const kelpFocus = 2.45
 function maskLook(player: Snapshot['players'][number]) {
@@ -37,6 +45,7 @@ const millisecondsPerSecond = 1000
 const longestFrameSeconds = 0.1
 // The rangefinder updates its readout ten times a second, like a scanning laser rangefinder.
 const readoutIntervalMs = 100
+const fishGlanceMs = 570
 const missedNote = 'No new note here'
 const statusDurationMs = 2400
 // The view tilts no further than this above or below the horizon.
@@ -131,35 +140,91 @@ function returnBearing(visible: boolean, person?: { state: Snapshot, player: Sna
   return ' · Pickup ' + bearingDegrees(player, state.truck) + '°'
 }
 
+function swallow(event: Event) {
+  event.preventDefault()
+  event.stopImmediatePropagation()
+}
+
+function panView(view: BinocularLook, player: Snapshot['players'][number], settings: LookSettings, seconds: number, sweeping: boolean, panning: Set<string>) {
+  if (view.mask) {
+    const depth = player.under ?? 0
+    const previous = view.submerged ?? depth
+    view.submerged = Math.min(depth, previous + (depth - previous) * (1 - Math.exp(-depthResponse * seconds)))
+  }
+  const step = keyPanRadPerSecond * (view.mask ? binocularMagnification : 1) * seconds * (sweeping ? sweepMultiplier : 1)
+  for (const code of panning) {
+    const [yaw, pitch] = panKeys[code]
+    view.yaw += yaw * step * (settings.invertHorizontal ? -1 : 1)
+    view.pitch = clampPitch(view.pitch + pitch * step * (settings.invertVertical ? -1 : 1))
+  }
+}
+
+function maskReadout(diving?: boolean, state?: Snapshot) {
+  const control = state && finsReady(state) ? diving ? ' · Space up' : ' · Space dive' : ''
+  return 'WASD swim · Arrows look' + control + ' · V surface'
+}
+
 function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTMLElement, crewmate: () => { state: Snapshot, player: Snapshot['players'][number] } | undefined, setTarget: (target?: { x: number, z: number }) => void) {
+  // Keep the moment of recognition briefly as a shoal passes. Only an
+  // option still offered by the host can be recorded. Never latch a mark.
+  let school: { lens: BinocularLook, subject?: number, expires: number } | undefined
+  function glimpse(current: BinocularLook, notes: Interaction[], note?: Interaction, known?: Interaction) {
+    const now = performance.now()
+    if (note?.members) school = { lens: current, subject: note.subject, expires: now + fishGlanceMs }
+    else if (note || known) school = undefined
+    if (note || school?.lens !== current || now >= school.expires) return note
+    return notes.find((item) => item.members && item.subject === school?.subject)
+  }
   return (feet: { x: number, y: number, z: number }, current: BinocularLook) => {
     const eye = binocularEye(feet, current)
     const ahead = lookDirection(current)
     const person = crewmate()
     const hit = current.mask ? undefined : rangeFind(eye, ahead)
     const notes = person ? interactions(person.state, person.player).filter(({ action }) => action === 'record' || action === 'inspect-field') : []
-    const ray = { origin: eye, direction: ahead, reach: (hit?.metres ?? rangefinderReachM) + 1 }
+    const ray = { origin: eye, direction: ahead, reach: stopAt(hit) }
     const { note, known } = current.mask || !person
       ? { note: notes[0], known: undefined }
       : lensSubject(notes, journalInteractions(person.state, person.player, 'recorded'), ray)
-    if ((note || known) && status.textContent === missedNote) status.textContent = ''
+    const page = glimpse(current, notes, note, known)
+    if ((page || known) && status.textContent === missedNote) status.textContent = ''
     const point = current.mask ? undefined : sightPosition(eye, hit, note?.at ?? known?.at)
     setTarget(point && { x: point.x, z: point.z })
     // The compass reads the bearing of the ranged point, or of the line of sight when nothing is in range.
     const degrees = bearingDegrees(feet, point ?? { x: feet.x + ahead.x, z: feet.z + ahead.z })
     // Written only when it changes; the readout is not a live region, so a screen reader reads it on request.
-    const summary = current.mask ? 'Mask · V to surface' : rangeReadout(point?.metres, degrees)
+    const summary = current.mask ? maskReadout(current.diving, person?.state) : rangeReadout(point?.metres, degrees)
     const away = returnBearing(!current.mask, person)
-    const text = note ? `E Record · ${note.name} · ${summary}` : known ? `${known.name} · ${summary}` : summary + away
+    const text = page ? `E Record · ${page.name} · ${summary}` : known ? `${known.name} · ${summary}` : summary + away
     if (readout.textContent !== text) readout.textContent = text
-    overlay.dataset.ranged = String(Boolean(point || note))
-    return { note, known }
+    overlay.dataset.ranged = String(Boolean(point || page))
+    return { note: page, known }
   }
+}
+
+function lensWearer(current: ReturnType<Options['crew']>, view: BinocularLook | undefined, ready: boolean) {
+  const player = current?.state.players.find((entry) => entry.id === current.id)
+  if (!current || !player || !ready) return
+  const mask = player.swimming && maskAvailable(current.state, Boolean(heldItem(current.state, player))) && player.connected && !player.seat && !player.sleeping
+  if (view && Boolean(view.mask) !== mask) return
+  if (mask || canUseBinoculars(current.state, player)) return { state: current.state, player }
+}
+
+function releaseKeys(strokes: Set<string>, panning: Set<string>, stroke: () => void, shift: (value: boolean) => void, reset: () => void) {
+  // A key released outside the page sends no keyup, so leaving the page stops any pan.
+  window.addEventListener('blur', reset)
+  window.addEventListener('keyup', (event) => {
+    shift(event.shiftKey)
+    if (strokes.delete(event.code)) {
+      event.stopImmediatePropagation()
+      stroke()
+    }
+    else if (panning.delete(event.code)) event.stopImmediatePropagation()
+  }, true)
 }
 
 // Handheld 8× binoculars with a laser rangefinder and compass. V raises them on foot; while raised they take the
 // mouse and keyboard first, so the game's walking, clicking and interaction keys stay quiet.
-export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise: prepare }: Options) {
+export function bindBinoculars({ playfield, send, look, ready, crew, aim, stroke, raise: prepare }: Options) {
   const overlay = overlayMarkup()
   playfield.append(overlay)
   const readout = overlay.querySelector('output') as HTMLOutputElement
@@ -170,14 +235,10 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
   let view: BinocularLook | undefined
   let target: { x: number, z: number } | undefined
   let sweeping = false
+  const strokes = new Set<string>()
 
   function crewmate() {
-    const current = crew()
-    const player = current?.state.players.find((entry) => entry.id === current.id)
-    if (!current || !player || !ready()) return
-    const mask = player.swimming && hasMask(current.state) && player.connected && !player.seat && !player.sleeping
-    if (view && Boolean(view.mask) !== mask) return
-    if (mask || canUseBinoculars(current.state, player)) return { state: current.state, player }
+    return lensWearer(crew(), view, ready())
   }
 
   function raise() {
@@ -199,6 +260,8 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
   }
 
   function lower() {
+    if (view?.mask) send({ type: 'input', input: { x: 0, z: 0, spray: false, careful: false, sprint: false } })
+    strokes.clear()
     view = undefined
     target = undefined
     panning.clear()
@@ -216,11 +279,6 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
     status.textContent = ''
     status.textContent = text
     statusUntil = performance.now() + statusDurationMs
-  }
-
-  // Always asks the host, which knows about a mark the snapshot has not shown yet and answers when there is none.
-  function clearMark() {
-    send({ type: 'clear-mark' })
   }
 
   // Ranges again at the click, so the mark is always where the reticle is now, not at the last readout.
@@ -250,13 +308,7 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
     const now = performance.now()
     const seconds = Math.min(longestFrameSeconds, (now - lastFrame) / millisecondsPerSecond)
     lastFrame = now
-    const settings = look()
-    const step = keyPanRadPerSecond * (view.mask ? binocularMagnification : 1) * seconds * (sweeping ? sweepMultiplier : 1)
-    for (const code of panning) {
-      const [yaw, pitch] = panKeys[code]
-      view.yaw += yaw * step * (settings.invertHorizontal ? -1 : 1)
-      view.pitch = clampPitch(view.pitch + pitch * step * (settings.invertVertical ? -1 : 1))
-    }
+    panView(view, current.player, look(), seconds, sweeping, panning)
     if (now > statusUntil && status.textContent) status.textContent = ''
     if (now - lastReading >= readoutIntervalMs) {
       lastReading = now
@@ -265,9 +317,23 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
     return view
   }
 
-  function swallow(event: Event) {
-    event.preventDefault()
-    event.stopImmediatePropagation()
+  function activate(view: BinocularLook, code: string) {
+    if (view.mask && code === 'Space') {
+      const current = crewmate()
+      if (current && finsReady(current.state)) {
+        view.diving = !view.diving
+        stroke()
+      }
+    }
+    else if (code === 'KeyV' || code === 'Escape') lower()
+    else if (code === 'Enter' || code === 'NumpadEnter') mark()
+    else if (code === 'KeyE') {
+      const person = crewmate()
+      const sight = person && range(feet ?? person.player, view)
+      if (sight?.note) send({ type: 'interact', choice: interactionChoice(sight.note) })
+      else if (!sight?.known) say(missedNote)
+    }
+    else if (code === 'KeyX' && !view.mask) send({ type: 'clear-mark' })
   }
 
   window.addEventListener('keydown', (event) => {
@@ -286,32 +352,27 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
     }
     swallow(event)
     sweeping = event.shiftKey
-    if (event.code in panKeys) panning.add(event.code)
-    if (event.repeat) return
-    if (event.code === 'KeyV' || event.code === 'Escape') lower()
-    else if (event.code === 'Enter' || event.code === 'NumpadEnter') mark()
-    else if (event.code === 'KeyE') {
-      const person = crewmate()
-      const sight = person && range(feet ?? person.player, view)
-      if (sight?.note) send({ type: 'interact', choice: interactionChoice(sight.note) })
-      else if (!sight?.known) say(missedNote)
+    if (view.mask && event.code.startsWith('Key') && event.code in panKeys) {
+      strokes.add(event.code)
+      if (!event.repeat) stroke()
     }
-    else if (event.code === 'KeyX' && !view.mask) clearMark()
+    else if (event.code in panKeys) panning.add(event.code)
+    if (event.repeat) return
+    activate(view, event.code)
   }, true)
-  // A key released outside the page sends no keyup, so leaving the page stops any pan.
-  window.addEventListener('blur', () => {
+  releaseKeys(strokes, panning, stroke, (value) => {
+    sweeping = value
+  }, () => {
+    if (view?.mask) lower()
     panning.clear()
     sweeping = false
   })
-  window.addEventListener('keyup', (event) => {
-    sweeping = event.shiftKey
-    if (panning.delete(event.code)) event.stopImmediatePropagation()
-  }, true)
 
   bindMouse(playfield, look, { view: () => view, mark, lower })
 
   return {
     view: frame,
+    swim: () => view?.mask ? swimmingStroke(strokes, view.yaw, Boolean(view.diving)) : undefined,
     // Shows a game notice in the binoculars while they are up, and hands it on for the prompt.
     echo<T extends { label: string }>(feedback: T) {
       if (view && feedback.label) say(feedback.label)

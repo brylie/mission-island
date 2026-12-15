@@ -275,3 +275,9 @@ Leave one cushion free, with room in front of it and a clear path from the east.
 **Development run · 15 December 2026.** A fresh two-seat morning led to a Honey dusk fan from a Copper dusk fan and Honey sun star. Both players kept the picture and put an Indigo dusk star on display. Wren noticed the star when she sat down. One visitor heard about thread while their partner joined her. Our first attempt hid that conversation among unrelated gate errands. Wren now brings up the garden herself, with **Something else…** for her usual topics. The design has three possible walking approaches. Crowding the furniture together can prevent a visit. We haven’t watched a family discover this on their own.
 
 On a second two-browser walk we turned the barrel four ways. The Copper flower stayed on the left in the close view. We tried changing both parents at once. One player saw “The flowers changed. Take another look.” and could choose again. A new picture opened, both players could switch the centre flower, and Wren left an indigo star stitched on the cushion. We checked the narrow layout with a browser viewport. The test used a nearby bench and lamp. The tall bookcase exclusion was checked in code only.
+
+## A swim before lunch
+
+Try the [outing for Tove](../mechanics/field-journal.md#the-silver-page) or choose **Through the kelp** on a fresh playtest host. Walk out from the middle umbrella until you are swimming. **V** puts on the mask. **WASD** swims, the mouse or arrows look around and **Space** switches between gliding near the top and dipping down with the fins. **V** brings you back.
+
+Let one person choose a gap between the leaves. Can the other describe the same place looking up from below? Try exchanging views. Compare the sound of entering the water with hearing your friend swim by. Check the same place after the morning weather changes.

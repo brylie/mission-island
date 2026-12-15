@@ -19,7 +19,7 @@ function readHeading(value: unknown) {
 
 function readInput(raw: unknown): Input {
   if (!raw || typeof raw !== 'object') return stopped
-  const { x, z, spray, aim, careful, sprint, brake, raiseRightHand, flightTurn, flightPitch } = raw as Record<string, unknown>
+  const { x, z, spray, aim, careful, sprint, brake, raiseRightHand, flightTurn, flightPitch, mask } = raw as Record<string, unknown>
   const axis = (value: unknown) => typeof value === 'number' && Number.isFinite(value)
     ? Math.max(-1, Math.min(1, value))
     : 0
@@ -34,6 +34,7 @@ function readInput(raw: unknown): Input {
     raiseRightHand: raiseRightHand === true,
     flightTurn: axis(flightTurn),
     flightPitch: axis(flightPitch),
+    ...(mask === 'dive' || mask === 'glide' ? { mask } : {}),
   }
 }
 

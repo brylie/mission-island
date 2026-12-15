@@ -137,7 +137,7 @@ Use neighbouring places as a pair. The walk in between is a chance to change the
 
 | Place and time | Something two people can do | What survives the visit |
 | --- | --- | --- |
-| Seabrook, any morning | One player asks Tove about the missing page. The other tries a shore observation. Return together, then go back in the water. | The journal, relationship and borrowed mask. |
+| Seabrook, any morning | One player asks Tove about the missing page. The other tries a shore observation. Return together, then go back in the water. | The journal, relationship, borrowed mask and [shared fins](../mechanics/swimming.md). |
 | Island Farm, daylight | Ring one bell while your partner stands beside a tuft on the other side. Trade places and try again. | The chosen side, positions, mouthfuls and returning grass. |
 | Fire road, an open sky | Compare a signal from two high decks. Use the third if a shoulder obscures one view. The same person can visit both. | The current incident keeps accepted bearings. |
 | West track, after a storm | Decide what to do with the loose bough. A neighbour can contribute material earned elsewhere. | The bough and shelter follow the storm cycle. A repaired seat on the Green lasts. |

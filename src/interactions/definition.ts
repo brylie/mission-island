@@ -34,6 +34,8 @@ export interface InteractionOption<Action extends string> extends InteractionCho
   label: string
   name: string
   at?: Point & { y: number }
+  // A single journal choice, with one optical target per moving member.
+  members?: (Point & { y: number })[]
   radius?: number
 }
 

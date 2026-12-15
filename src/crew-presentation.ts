@@ -1,3 +1,4 @@
+import { finsReady } from './diving'
 import { fireSite } from './wildfire'
 import { movingBrush } from './simulation/brush-shelter'
 import { attentionTo, shoesAt } from './crew-floor'
@@ -98,6 +99,12 @@ function sit(state: Snapshot, player: Player, rig: CrewRig, place: Cushion, blen
   poseListener(rig, blend, close ? Math.sign(gaze) : 0)
 }
 
+function stroke(character: CrewRig, time: number, step: number, { factor, delta }: CrewFrame, state: Snapshot, player: Player) {
+  const mode = player.under === undefined ? undefined : finsReady(state) ? 'fins' : 'snorkel'
+  const speed = Math.min(1, step / Math.max(rendering.minimumSpeedSampleSeconds, delta * rendering.swimStrokeSpeed))
+  poseSwimming(character, time, speed, factor, mode)
+}
+
 export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boat: TransformNode, posePilot: PosePilot, footsteps: Footsteps) {
   const contacts = footContacts()
   const strides = crew.map(walkingStride)
@@ -114,7 +121,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     node.rotation.z = 0
     const pushing = state.farmWork.barrow?.handler === id
     const { x, z } = node.position
-    moveTo(node, player, player.swimming ? swimmingHeight(time + id, waterAt(player)) : player.y + rendering.crewGroundClearance, factor)
+    moveTo(node, player, player.swimming ? swimmingHeight(time + id, waterAt(player), player.under, walkingHeight(player)) : player.y + rendering.crewGroundClearance, factor)
     if (player.grounded && !player.onBed && !player.swimming) {
       const floor = pushing ? routeContactHeight(node.position) : walkingHeight(node.position)
       node.position.y = Math.max(node.position.y, floor + rendering.crewGroundClearance)
@@ -131,7 +138,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     footsteps(footfalls, player, node.position, pace, id === viewer, ferryOpen)
     const game = carriedPiece(state, player)
     const winding = player.charge?.kind === 'throw' ? player.charge.power : 0
-    if (player.swimming) poseSwimming(character, time + id, Math.min(1, step / Math.max(rendering.minimumSpeedSampleSeconds, delta * rendering.swimStrokeSpeed)), factor)
+    if (player.swimming) stroke(character, time + id, step, frame, state, player)
     else {
       const load = loadPose(state, player, pushing, held && carryPose(held.kind))
       const reaching = Number(Boolean(player.reaching || held?.spraying || player.casting))
@@ -166,7 +173,8 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
         continue
       }
       const seatIndex = player.seat === 'port' ? 0 : 1
-      const rod = player.equipped === 'fishing-rod' && !player.rowing
+      const equipped = player.swimming ? undefined : player.equipped
+      const rod = equipped === 'fishing-rod' && !player.rowing
       const gripIndex = boating ? seatIndex : rod ? 0 : -1
       gear.forEach((tool, index) => {
         tool.grip.setEnabled(gripIndex === index)
@@ -174,8 +182,8 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
         tool.paddle.setEnabled(!rod)
       })
       const { hoe, can } = farmTools[id]
-      hoe.setEnabled(!boating && player.equipped === 'hoe')
-      can.setEnabled(!boating && player.equipped === 'watering-can')
+      hoe.setEnabled(!boating && equipped === 'hoe')
+      can.setEnabled(!boating && equipped === 'watering-can')
       const wasVisible = node.isEnabled()
       character.setAppearance(player.appearance, { base: player.appearanceBase })
       character.blink(time)
@@ -195,5 +203,16 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     }
   }
 
-  return { contacts, farmTools, skiffGear, update }
+  // Only the other swimmer can break this camera's surface. Follow the
+  // animated shoulders and palms, including the last part of each stroke.
+  function waterline(last?: Snapshot, viewer?: Player) {
+    if (viewer?.under === undefined) return
+    const friend = last?.players.find((p) => p.connected && p.id !== viewer.id && p.swimming && !p.seat)
+    if (!friend) return
+    const { head, arms } = crew[friend.id]
+    const { gear } = skiffGear[friend.id]
+    return { face: head.nose, arms, hands: gear.map((hand) => hand.grip) }
+  }
+
+  return { contacts, farmTools, skiffGear, waterline, update }
 }

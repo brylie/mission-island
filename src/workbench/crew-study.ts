@@ -1,3 +1,4 @@
+import { crewHipHeight } from '../assets/geometry/crew-clothing'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { haulingLine } from '../assets/trace'
 import { crewToolGrip } from '../assets/geometry/crew-equipment'
@@ -49,7 +50,7 @@ export const crewStudy: Entry = {
   description: 'Preview a full work uniform or select individual items to switch to everyday clothes.',
   relatedOptions: relatedCrewOptions,
   controls: [
-    control('state', 'Animation', 'walk', { idle: 'Idle', chat: 'In conversation', walk: 'Walk', line: 'Haul Goldfinch', sprint: 'Sprint', jump: 'Jump', paddle: 'Paddle skiff', swim: 'Swim', tread: 'Tread water', reach: 'Left reach', raise: 'Raise right hand', carry: 'Carry crate', throw: 'Throw crate', spray: 'Use extinguisher' }, true),
+    control('state', 'Animation', 'walk', { idle: 'Idle', chat: 'In conversation', walk: 'Walk', line: 'Haul Goldfinch', sprint: 'Sprint', jump: 'Jump', paddle: 'Paddle skiff', swim: 'Swim', snorkel: 'Mask', fins: 'Dive with fins', tread: 'Tread water', reach: 'Left reach', raise: 'Raise right hand', carry: 'Carry crate', throw: 'Throw crate', spray: 'Use extinguisher' }, true),
     control('uniform', 'Outfit preset', 'amber', Object.fromEntries(Object.entries(uniforms).map(([id, uniform]) => [id, uniform.name])), true),
     control('skin', 'Skin tone', 'light', Object.fromEntries(Object.entries(skinTones).map(([id, tone]) => [id, tone.name]))),
     ...appearancePartKeys.map((key) => {
@@ -115,7 +116,7 @@ export const crewStudy: Entry = {
       const power = windup ? chargePower('throw', time) : 0
       crew.root.rotation.x = 0
       if (paddling) poseSkiffCrew(crew, Math.sin(time * paddle.beatsPerLoop * Math.PI / duration), -1, false, 1)
-      else if (values.state === 'swim' || values.state === 'tread') poseSwimming(crew, time, Number(values.state === 'swim'))
+      else if (['snorkel', 'fins', 'swim', 'tread'].includes(String(values.state))) swimming(crew, time, String(values.state))
       else poseCrew(crew, time * pace / strideCycleMetres(stride), stride, elevation > jump.airborneHeight, carrying ? 'crate' : spraying ? 'extinguisher' : hauling ? 'line' : undefined, reach, 1, power, throwing, values.state === 'raise', { talking: values.state === 'chat', interest: Number(values.state === 'chat'), gaze: Number(values.glance) })
       alignPaddle?.()
       if (hauling) {
@@ -129,4 +130,12 @@ export const crewStudy: Entry = {
       tool.setEnabled(spraying)
     }
   },
+}
+
+function swimming(crew: ReturnType<typeof createCrew>, time: number, state: string) {
+  if (state === 'snorkel' || state === 'fins') {
+    crew.root.position.y = crewHipHeight
+    poseSwimming(crew, time, 1, 1, state)
+  }
+  else poseSwimming(crew, time, Number(state === 'swim'))
 }

@@ -17,6 +17,8 @@ import { ferrySolids } from '../src/ferry-repair.ts'
 import { barrowWalk } from '../src/barrow-gait.ts'
 import { barrowTop } from '../src/barrow.ts'
 import { canPushBarrow } from './barrow-motion.ts'
+import { surfaceAlongside } from './skiff.ts'
+import { allowedSwim, diveSpace } from '../src/diving.ts'
 import { stepPlayer, type WalkLimit } from '../src/simulation/movement.ts'
 import { streamsInFlood, wadesIntoFlood } from '../src/stream-flow.ts'
 import { millisecondsPerSecond } from './host-time.ts'
@@ -67,6 +69,7 @@ function walkLimit(state: Snapshot, { player }: CrewMember, pushing: boolean) {
   // Slide along the arc of a taut rope. Rejecting X and Z separately
   // used to jam the walker at an angle when steering around a root.
   function constrain(target: Point) {
+    if (player.swimming) return diveSpace(player, state.players, target)
     if (!cord) return nearby === g.market ? footboardStep(player, target) : target
     const radius = distance(cord, target)
     if (radius <= g.tether) return target
@@ -82,7 +85,7 @@ function walkLimit(state: Snapshot, { player }: CrewMember, pushing: boolean) {
   const { progress } = state.farmWork
   const limit: WalkLimit | undefined = pushing
     ? { pace: progress.load ? barrowWalk.loadedSpeed : barrowWalk.emptySpeed, allows: (pose) => canPushBarrow(state, player, pose) && wading(pose) }
-    : cord ? { pace: g.walking, constrain, allows: wading } : flood || nearby ? { constrain, allows: wading } : undefined
+    : cord ? { pace: g.walking, constrain, allows: wading } : flood || nearby || player.swimming ? { constrain, allows: wading } : undefined
   return { limit, turnedBack: () => stopped }
 }
 
@@ -106,7 +109,8 @@ export function walkCrew(
   const extraSurface = (point: Point, margin: number) =>
     Math.max(looseCargoTop(state.items, point, margin), solidTop(solids, point, margin), barrow && !pushing ? barrowTop(barrow, point, margin) : -Infinity)
   const { limit, turnedBack } = walkLimit(state, member, pushing)
-  stepPlayer(member, before, truck, connected ? walkingInput : stopped, Boolean(item), tickSeconds, extraSurface, limit)
+  stepPlayer(member, before, truck, connected ? allowedSwim(state, walkingInput, Boolean(item)) : stopped, Boolean(item), tickSeconds, extraSurface, limit)
+  surfaceAlongside(player, state.skiff)
   if (turnedBack() && now >= (member.floodNoticeAt ?? 0)) {
     member.floodNoticeAt = now + floodNoticeMs
     member.notify?.({ type: 'stream-flood' })

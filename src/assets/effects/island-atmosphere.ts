@@ -39,11 +39,10 @@ float cloudDensity(vec3 direction) {
 void main() {
   vec3 d = normalize(ray);
   if (submerged > .5) {
-    vec2 wave = d.xz / (abs(d.y)+.42);
-    float ribs = sin(wave.x*22. + time + 2.1*cos(wave.y*13.-time*.72));
-    float lace = pow(.5+.5*cos(wave.y*38.+time*1.6+ribs*2.), 4.);
-    float shaft = smoothstep(-.36,.97,d.y);
-    gl_FragColor = vec4(horizon * (1. + shaft*.85) + vec3(.45,.32,.28)*shaft*(.6+.4*lace)*light,1.);
+    // Below the horizon the distant ocean meets the sky at the fog
+    // colour. The actual moving surface supplies the overhead light.
+    float shaft = smoothstep(.08,.98,d.y);
+    gl_FragColor = vec4(horizon * (1. + shaft*.85) + vec3(.33,.36,.28)*shaft*light,1.);
     return;
   }
   float haze = 1.-smoothstep(-.02,.17,d.y);
