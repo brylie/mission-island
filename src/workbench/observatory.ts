@@ -5,12 +5,12 @@ import { waterAt } from '../lantern-water'
 import { seededRandom } from '../seeded-random'
 import { driftwoodShallows } from '../simulation/driftwood-school'
 import { grazingStep } from '../simulation/pasture'
-import { coastBounds, groundHeight } from '../terrain'
+import { coastBounds, groundHeight, offshoreLimitMetres, waterDepth, waterLevel, withinSkiffBoundary } from '../terrain'
 import { clockTime } from '../weather'
 import type { Census } from '../wildlife-frame'
 import { distance, forest, town, type Point } from '../world'
 import { listeningPlaces } from '../worlds/starter/layout/wildlife'
-import { homeMark, observerMap, sourceMarks } from './observer-map'
+import { homeMark, observerMap, seaMarks, sourceMarks } from './observer-map'
 import { fieldBook, fieldSample, type RecordLine } from './wildlife-preview'
 
 document.title = 'Juniper wildlife · Asset Workbench'
@@ -23,6 +23,8 @@ const text = (id: string, value: string) => {
 const source = select('source'), kind = select('kind')
 const live = () => source.value === 'live'
 const marks = sourceMarks()
+const permanent = marks.length
+let surveyed: Point | undefined
 const places: [string, Point][] = [['Westfell', listeningPlaces[0]], ['Alder', listeningPlaces[1]], ['Pinewoods', forest], ['Seabrook', town], ['Juniper Hollow', juniperCenter], ['Driftwood', driftwoodShallows]]
 places.forEach(([name], i) => void select('place').add(new Option(name, String(i))))
 const surveySeed = 410
@@ -74,6 +76,15 @@ function list(rows: RecordLine[]) {
 }
 
 function render() {
+  const ocean = waterAt(pin) === waterLevel && waterDepth(pin) > 0
+  if (surveyed !== pin) {
+    marks.length = permanent
+    if (ocean) marks.push(...seaMarks(pin))
+    surveyed = pin
+  }
+  const outside = ocean && !withinSkiffBoundary(pin)
+  ;(el('move') as HTMLButtonElement).disabled = outside
+  const depth = ocean ? waterDepth(pin).toFixed(1) + ' m deep · ' + (outside ? 'Beyond buoys' : (marks.length - permanent) + ' sea pockets nearby') : ''
   const rows = [...book.lines.values()].filter((r) => !kind.value || kind.value === r.animal.species)
   const current = rows.filter((r) => r.present)
   const record = book.lines.get(selected)
@@ -83,7 +94,7 @@ function render() {
   text('clock', frame ? clockTime(frame.hour) + (frame.rain ? '  ·  Rain' : '  ·  Clear') : 'No current reports')
   const near = current.filter((r) => distance(r.animal, pin) <= c.close)
   const mark = marks.reduce((a, b) => distance(a, pin) < distance(b, pin) ? a : b)
-  text('pin', coords(pin) + '  ·  ' + near.length + (near.length === 1 ? ' report' : ' reports') + ' within 25 m\n' + mark.name + ' · ' + Math.round(distance(mark, pin)) + ' m away')
+  text('pin', coords(pin) + '  ·  ' + near.length + (near.length === 1 ? ' report' : ' reports') + ' within 25 m\n' + (depth || mark.name + ' · ' + Math.round(distance(mark, pin)) + ' m away'))
   text('count', current.length + (current.length === 1 ? ' report' : ' reports'))
   el('detail').hidden = !record
   if (record) {
@@ -162,6 +173,17 @@ el('random').onclick = () => {
   do {
     p = { x: bounds.west + roll() * (bounds.east - bounds.west), z: bounds.south + roll() * (bounds.north - bounds.south) }
   } while (groundHeight(p) <= waterAt(p))
+  visit(p)
+}
+el('ocean').onclick = () => {
+  const span = offshoreLimitMetres
+  let p
+  do {
+    p = {
+      x: bounds.west - span + roll() * (bounds.east - bounds.west + span + span),
+      z: bounds.south - span + roll() * (bounds.north - bounds.south + span + span),
+    }
+  } while (waterAt(p) !== waterLevel || !waterDepth(p) || !withinSkiffBoundary(p))
   visit(p)
 }
 el('move').onclick = () => {

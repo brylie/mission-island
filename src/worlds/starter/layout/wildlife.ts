@@ -203,6 +203,7 @@ export const seaGarden = {
   wrack: 0.43,
   floor: 4.55,
   light: 3.76,
+  openChance: 0.18,
   edge: 0.91,
   sand: 0.23,
   aisle: 15,

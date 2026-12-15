@@ -1,3 +1,6 @@
+import { boundaryBuoys, buoyBoundaryPoint, coastSegments } from '../terrain'
+import { seaGarden } from '../worlds/starter/layout/wildlife'
+import { shoalSite } from '../simulation/shoal-walk'
 import { meadow } from '../assets/geometry/pasture'
 import { starterGullPerches } from '../gull-sites'
 import { juniperCenter } from '../juniper-habitat'
@@ -37,6 +40,16 @@ function atlas() {
     }
     ink.stroke()
   }
+  ink.strokeStyle = c.bank
+  ink.lineWidth = c.twig
+  ink.setLineDash([c.radius, c.dot])
+  ink.beginPath()
+  for (let i = 0; i < coastSegments; i++) {
+    const { u, v } = pointOnMap(buoyBoundaryPoint(i * c.ratio * Math.PI / coastSegments))
+    ink.lineTo(u * tile.width, v * tile.height)
+  }
+  ink.closePath()
+  ink.stroke()
   return tile
 }
 
@@ -53,7 +66,22 @@ export function sourceMarks() {
   ]
 }
 
-export function homeMark(marks: ReturnType<typeof sourceMarks>, { id, origin }: RecordLine['animal']) {
+const reserved = [driftwoodShallows, ...offshoreSites]
+export function seaMarks(at: Point) {
+  const { span, radius, wake } = seaGarden
+  const cx = Math.floor(at.x / span), cz = Math.floor(at.z / span)
+  const sites = []
+  for (let x = cx - radius; x <= cx + radius; x++) {
+    for (let z = cz - radius; z <= cz + radius; z++) {
+      const spot = shoalSite(x, z, reserved)
+      if (spot && distance(at, spot.site) < wake) sites.push({ ...spot.site, key: 'tide' + spot.key, name: 'Sea pocket', generated: true })
+    }
+  }
+  return sites
+}
+
+export function homeMark(marks: ReturnType<typeof sourceMarks>, { id, origin, home }: RecordLine['animal']) {
+  if (home) return { ...home, name: 'Sea pocket' }
   const key = origin === 'Juniper Hollow' ? origin : id.split('/')[0]
   return marks.find((m) => m.key && m.key === key)
 }
@@ -176,6 +204,10 @@ export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof 
     ink.textAlign = 'center'
     ink.textBaseline = 'middle'
     ink.font = '600 ' + c.label + 'px system-ui'
+    for (const buoy of boundaryBuoys) {
+      const p = screen(buoy)
+      circle(p, c.small, c.buoy, c.ink)
+    }
     if (habitat) for (const m of marks) {
       const p = screen(m)
       if (m.generated) circle(p, zoom > c.detail ? c.dot : c.small, c.shadow, c.generated)

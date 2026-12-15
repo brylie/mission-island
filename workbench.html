@@ -306,7 +306,7 @@
         <section>
           <canvas id="chart" tabindex="0" aria-label="Wildlife map. Arrow keys pan, Enter pins the centre. Use zoom controls to change scale."></canvas>
           <nav aria-label="Map controls"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit island</button></nav>
-          <div class="key"><b>●</b> Animal <i>●</i> Shoal <span>○ Generated</span><span>□ Planned</span><span>◌ 25 m around walker</span></div>
+          <div class="key"><b>●</b> Animal <i>●</i> Shoal <span>○ Generated</span><span>□ Planned</span><span>◌ 25 m around walker</span><span class="buoy">● Buoy</span></div>
         </section>
         <aside>
           <small id="status" role="status"></small><h2 id="clock"></h2>
@@ -317,7 +317,8 @@
           </div>
           <hr>
           <small>Field pin</small>
-          <div class="row"><select id="place" aria-label="Explore a location"><option value="">Pick a place…</option></select><button id="random">Random land</button></div>
+          <div class="row"><select id="place" aria-label="Explore a location"><option value="">Pick a place…</option></select></div>
+          <div class="row"><button id="random">Random land</button><button id="ocean">Random sea</button></div>
           <p id="pin"></p>
           <button id="move">Move preview walker here</button>
           <p id="hint">Click to pin. Only moving the walker changes which local groups wake.</p>
@@ -326,7 +327,7 @@
           <div id="detail" hidden><strong id="name"></strong><p id="info"></p><button id="follow">Follow</button> <button id="first-mark">First seen</button> <button id="home-mark">Home site</button> <button id="clear">Clear</button></div>
           <p id="distance-key"></p><div id="list"></div>
           <details><summary>How to read this map</summary>
-          <p>Hollow marks show potential woodland, canopy, frog or school sites. A site without a dot may be dormant, outside reporting range or still preparing. Nearest-site text refers to the pin.</p>
+          <p>Pin the sea inside the buoy line to survey nearby pockets. Darker blue means deeper water. Hollow marks show potential woodland, canopy, frog or school sites. A site without a dot may be dormant, outside reporting range or still preparing. Nearest-site text refers to the pin.</p>
           <p>Solid dots are reported animals or whole shoals. Numbers group overlapping dots. Pale dots are last known positions for up to 15 simulation seconds. First report means first sampled in this view, never birth.</p>
           <p>Distances ignore terrain, leaves and camera direction. Only shared wildlife is tracked. Scenery flocks, insects, bats and private story companions are outside this view.</p></details>
         </aside>

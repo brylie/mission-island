@@ -1,3 +1,4 @@
+import { seaGarden } from '../worlds/starter/layout/wildlife'
 import { waterAt } from '../lantern-water'
 import { chart } from '../assets/geometry/observer-chart'
 import { landscapeMapArt, landscapeMapGuides, landscapeMapTracking } from '../assets/geometry/workbench-map-art'
@@ -14,7 +15,8 @@ const fullTurn = Math.PI * halves
 
 function relief(elevation: number, surface: number, light: number) {
   const dry = elevation - surface
-  if (dry < -chart.shoal) return chart.sea
+  if (dry < -seaGarden.light) return chart.sea
+  if (dry < -chart.shoal) return '#2b626b'
   if (dry < 0) return '#427471'
   const rise = Math.min(1, elevation / chart.ridge)
   const { lowland, elevationTint } = landscapeMapArt.terrain

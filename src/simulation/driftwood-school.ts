@@ -76,4 +76,4 @@ export function createDriftwoodSchool(seed: number, preview = false, survey: Fis
   }
   return { step, frame, previewAt }
 }
-export type DriftwoodFrame = CoastalSchoolFrame & { offshore?: (CoastalSchoolFrame | null)[], wild?: (CoastalSchoolFrame & { key: number })[] }
+export type DriftwoodFrame = CoastalSchoolFrame & { offshore?: (CoastalSchoolFrame | null)[], wild?: (CoastalSchoolFrame & { key: number, home?: Point })[] }

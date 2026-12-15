@@ -15,6 +15,7 @@ export interface Track extends Point {
   state: string
   origin: string
   fish?: Point[]
+  home?: Point
 }
 type Sample = Pick<Snapshot, 'weather' | 'dayMinutes' | 'islandTime' | 'juniper' | 'forest' | 'pier' | 'frogs' | 'driftwood' | 'greenLife'>
 export interface Census {
@@ -51,16 +52,16 @@ export function census(s: Sample, visitors: readonly Point[]): Census {
     const a = pierGull(motionTime(s), i, starterGullPerches[i], s.weather, undefined, visit)
     put('pier' + i, 'gull', a, a.grounded ? 'perched' : 'flying', 'Harbour piles')
   })
-  function school(group: CoastalSchoolFrame, id: string, origin: string) {
+  function school(group: CoastalSchoolFrame, id: string, origin: string, home?: Point) {
     const fish = group.fish.map(point)
     const sum = fish.reduce((a, p) => ({ x: a.x + p.x, z: a.z + p.z }), { x: 0, z: 0 })
     const state = group.fish.some((p) => p.startled) ? 'scattering' : group.regrouping ? 'regrouping' : 'schooling'
-    if (fish.length) tracks.push({ id, species: 'shoal', origin, state, fish, x: sum.x / fish.length, z: sum.z / fish.length })
+    if (fish.length) tracks.push({ id, species: 'shoal', origin, state, fish, home, x: sum.x / fish.length, z: sum.z / fish.length })
   }
   school(s.driftwood, 'driftwood', 'Driftwood')
   s.driftwood.offshore?.forEach((group, i) => {
     if (group) school(group, 'shelf' + i, surveyedSchools.includes(offshoreSites[i] as typeof surveyedSchools[number]) ? 'Surveyed shelf' : 'Planned shelf')
   })
-  for (const group of s.driftwood.wild ?? []) school(group, 'tide' + group.key, 'Generated coast')
+  for (const group of s.driftwood.wild ?? []) school(group, 'tide' + group.key, 'Generated sea', group.home)
   return { tracks, walkers: visitors.map(point), time: motionTime(s), hour: s.weather.hour, rain: s.weather.rain }
 }

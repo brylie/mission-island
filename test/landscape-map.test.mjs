@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { coastPoint } from '../src/terrain.ts'
+import { boundaryBuoys, coastPoint } from '../src/terrain.ts'
 import {
   fullMapView,
   mapPointInView,
@@ -14,6 +14,10 @@ import {
 } from '../src/workbench/landscape-map-projection.ts'
 
 test('the landscape map fits the coastline and maps pointer coordinates north-up', () => {
+  for (const buoy of boundaryBuoys) {
+    const { u, v } = pointOnMap(buoy)
+    assert.ok(u > 0 && u < 1 && v > 0 && v < 1)
+  }
   for (let i = 0; i < 256; i++) {
     const point = coastPoint(i * Math.PI / 128)
     const { u, v } = pointOnMap(point)

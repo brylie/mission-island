@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { seaTile } from '../src/sea-garden.ts'
-import { coastPoint, waterLevel, groundHeight, waterDepth } from '../src/terrain.ts'
+import { buoyBoundaryPoint, withinSkiffBoundary, coastPoint, waterLevel, groundHeight, waterDepth } from '../src/terrain.ts'
 import { createDriftwoodSchool } from '../src/simulation/driftwood-school.ts'
 import { seaGarden } from '../src/worlds/starter/layout/wildlife.ts'
 
@@ -36,4 +36,32 @@ test('crewmates share a wild shoal and either can scatter it, with a bounded rem
   const both = sea.step([eye, other]).wild
   assert.ok(both.length > frame.length && both.length <= seaGarden.slots)
   assert.equal(sea.step([]).wild, undefined)
+})
+
+test('open water has shared moving visitors and real gaps right out to the buoy line', () => {
+  const sea = createDriftwoodSchool(21)
+  const sites = []
+  let near = 0
+  for (let i = 0; i < 64; i++) {
+    const bearing = (i + 0.28) * Math.PI / 32
+    const a = coastPoint(bearing), b = buoyBoundaryPoint(bearing)
+    const p = { x: a.x + (b.x - a.x) * 0.98, z: a.z + (b.z - a.z) * 0.98, connected: true }
+    const groups = sea.step([p]).wild ?? []
+    if (groups.some((g) => g.fish.some((f) => Math.hypot(f.x - p.x, f.z - p.z) < 12))) near++
+    for (const g of groups) {
+      assert.ok(withinSkiffBoundary(g.home))
+      if (waterDepth(g.home) >= seaGarden.light) sites.push(p)
+    }
+  }
+  assert.ok(near >= 12 && near < 32)
+  assert.ok(sites.length > 10)
+  const left = sites[0], right = sites[Math.floor(sites.length / 2)]
+  sea.step([])
+  const first = sea.step([left]).wild
+  assert.deepEqual(sea.step([]).wild, undefined)
+  assert.deepEqual(sea.step([left, left]).wild, first)
+  const both = sea.step([left, right]).wild
+  assert.ok(both.length > first.length && both.length <= seaGarden.slots)
+  assert.equal(new Set(both.map((g) => g.key)).size, both.length)
+  assert.notDeepEqual(both.find((g) => g.key === first[0].key).fish, first[0].fish)
 })
