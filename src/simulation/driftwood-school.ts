@@ -53,7 +53,7 @@ export function createDriftwoodSchool(seed: number, preview = false, survey: Fis
     return { ...advance(school), wild: camera ? walk([camera], [], target) : undefined, offshore: groups.some(Boolean) ? groups : undefined }
   }
   const frame = (): DriftwoodFrame => ({ ...school.frame(), offshore: preview ? offshore.map((other) => other.frame()) : undefined })
-  function step(players: readonly Player[], skiff?: Skiff, camera?: Point) {
+  function step(players: readonly Pick<Player, 'connected' | 'sleeping' | 'seat' | 'swimming' | 'y' | 'x' | 'z'>[], skiff?: Skiff, camera?: Point) {
     const threats: SchoolThreat[] = []
     for (const p of players) {
       if (p.connected && !p.sleeping && !p.seat && (p.swimming || (p.y <= waterLevel + waderSurfaceLeewayM && waterDepth(p) > waderMinimumDepthM))) {

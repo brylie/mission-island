@@ -1,3 +1,4 @@
+import { census } from '../src/wildlife-frame.ts'
 import type { TrialRun } from '../src/live-checkpoints.ts'
 import { prepareTrial } from './live-checkpoints.ts'
 import { neighborhood } from './neighborhood.ts'
@@ -179,13 +180,18 @@ function changeLook(state: Snapshot, member: CrewMember, message: Extract<CrewCo
   else setAppearance(member.player, message.appearance, state.mission, farmingQualified(state.farmWork.progress.stage))
 }
 
+function observeWildlife(state: Snapshot) {
+  const connected = state.players.filter((p) => p.connected)
+  if (!connected.length || (state.playtest && !state.playtest.started)) return null
+  return census(state, connected.filter((p) => !p.sleeping))
+}
+
 export function createGame({ dayMinutes, clock = Date.now, random = Math.random, save: original, checkpoint, playtest, metrics, prepare }: GameOptions = {}) {
-  const save = prepareJuniperSave(original), physics = createCargoPhysics(), marsh = createMarsh(), forest = neighborhood(), juniper = createJuniperHabitat(), driftwood = createDriftwoodSchool(clock() >>> 0)
+  const save = prepareJuniperSave(original), physics = createCargoPhysics(), pier = createPierGulls(), marsh = createMarsh(), forest = neighborhood(), juniper = createJuniperHabitat(), driftwood = createDriftwoodSchool(clock() >>> 0)
   const { state, growth } = restoreIsland(physics, juniper, driftwood.frame(), save, random, dayMinutes)
   const fleet = createLearnerFleet(state, physics, (notice) => crew.notifyAll(notice), checkpoint)
   const trial = playtest && settleTrial(state, physics, fleet, prepareTrial(state, playtest), prepare)
   let wildlifeTick = 0
-  const pier = createPierGulls()
   const crew = createCrewRoster(state, save?.crew ?? [], clock, physics, checkpoint, playtest?.seats)
   const freight = createFreight(crew, state, clock, checkpoint)
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
@@ -322,6 +328,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
     freight,
     playtestEvent: (event: PlaytestEvent, token?: string) => runPlaytestEvent(state, { wildfire, crew }, event, token),
     snapshotForSave: () => saveIsland(state, growth, aviation.groundSavedPilot(crew.savedProfiles())),
+    observeWildlife: () => observeWildlife(state),
     get crewCoins() { return state.crewCoins },
   }
 }

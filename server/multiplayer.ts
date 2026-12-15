@@ -1,3 +1,4 @@
+import type { Census } from '../src/wildlife-frame.ts'
 import { maxSocketPayloadBytes } from '../src/protocol.ts'
 import { hostPace } from './island-clock.ts'
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
@@ -19,6 +20,30 @@ import { millisecondsPerSecond } from './host-time.ts'
 import { readPlaytestEvent } from '../src/playtest-events.ts'
 import { playtestMarkPath } from '../src/playtest-mark.ts'
 import { playtestMarkHandler } from './playtest-marks.ts'
+
+const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
+const forbidden = 403
+const cacheMs = 180
+
+function observatory(read: () => Census | null) {
+  let sampled = -Infinity, body = ''
+  return (req: IncomingMessage, res: ServerResponse) => {
+    res.setHeader('Cache-Control', 'no-store')
+    if (req.method !== 'GET' || !loopback.has(req.socket.remoteAddress ?? '')
+      || !['127.0.0.1', 'localhost', '[::1]'].includes((req.headers.host ?? '').replace(/:[0-9]+$/u, ''))
+      || req.headers['sec-fetch-site'] !== 'same-origin' || req.headers['x-island-view'] !== 'wildlife') {
+      res.writeHead(forbidden).end()
+      return
+    }
+    const now = performance.now()
+    if (now - sampled >= cacheMs) {
+      body = JSON.stringify(read())
+      sampled = now
+    }
+    res.setHeader('Content-Type', 'application/json')
+    res.end(body)
+  }
+}
 
 const httpOk = 200
 const httpBadRequest = 400
@@ -141,6 +166,7 @@ function attachGame(server: NonNullable<ViteDevServer['httpServer']>, middleware
   const saved = archive?.load()
   const dayMinutes = hostPace(process.env.MISSION_ISLAND_DAY_MINUTES, Boolean(saved || trialMode))
   let game = createGame({ save: saved, dayMinutes, checkpoint, playtest, metrics: metrics?.(playtest) })
+  middlewares.use('/api/island-wildlife', observatory(() => game.observeWildlife()))
   // Saltwind's survey can read the same bank without reserving a Juniper Island crew slot.
   middlewares.use('/api/crew-bank', (request, response) => {
     response.setHeader('Cache-Control', 'no-store')

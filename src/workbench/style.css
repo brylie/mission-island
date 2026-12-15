@@ -342,7 +342,10 @@ input[type="color"] { width: 34px; height: 25px; padding: 2px; background: #2636
   .inspector { border-left: none; border-top: 1px solid var(--line); grid-column: 2; }
 }
 @media (max-width: 550px) {
-  .masthead { height: 64px; }
+  .masthead { height: 64px; gap: 4px; padding: 0 6px; }
+  .masthead .brand-symbol, .masthead .game-link span { display: none; }
+  .masthead .game-link { font-size: 11px; padding: 7px 4px; white-space: normal; }
+  .masthead .identity h1 { font-size: 15px; }
   .workbench { grid-template-columns: 1fr; }
   .library, .inspector { grid-column: 1; grid-row: auto; }
   .library { padding: 10px; }

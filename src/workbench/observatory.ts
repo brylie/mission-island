@@ -1,0 +1,208 @@
+import './observatory.css'
+import { chart as c } from '../assets/geometry/observer-chart'
+import { juniperCenter } from '../juniper-habitat'
+import { waterAt } from '../lantern-water'
+import { seededRandom } from '../seeded-random'
+import { driftwoodShallows } from '../simulation/driftwood-school'
+import { grazingStep } from '../simulation/pasture'
+import { coastBounds, groundHeight } from '../terrain'
+import { clockTime } from '../weather'
+import type { Census } from '../wildlife-frame'
+import { distance, forest, town, type Point } from '../world'
+import { listeningPlaces } from '../worlds/starter/layout/wildlife'
+import { homeMark, observerMap, sourceMarks } from './observer-map'
+import { fieldBook, fieldSample, type RecordLine } from './wildlife-preview'
+
+document.title = 'Juniper wildlife · Asset Workbench'
+const el = (id: string) => document.getElementById(id)!
+const select = (id: string) => el(id) as HTMLSelectElement
+const enabled = (id: string) => (el(id) as HTMLInputElement).checked
+const text = (id: string, value: string) => {
+  if (el(id).textContent !== value) el(id).textContent = value
+}
+const source = select('source'), kind = select('kind')
+const live = () => source.value === 'live'
+const marks = sourceMarks()
+const places: [string, Point][] = [['Westfell', listeningPlaces[0]], ['Alder', listeningPlaces[1]], ['Pinewoods', forest], ['Seabrook', town], ['Juniper Hollow', juniperCenter], ['Driftwood', driftwoodShallows]]
+places.forEach(([name], i) => void select('place').add(new Option(name, String(i))))
+const surveySeed = 410
+const roll = seededRandom(surveySeed), bounds = coastBounds()
+const pollMs = 300
+const clockMs = 1000
+const deadline = 3500
+const coords = (p: Point) => Math.round(p.x) + ', ' + Math.round(p.z)
+const nice = (s: string) => s.replaceAll('-', ' ').replace(/^./u, (x) => x.toUpperCase())
+let pin: Point = juniperCenter, walker = pin, selected = '', following = false, paused = false
+let frame: Census | null = null, book = fieldBook(), next: ReturnType<typeof fieldSample> | undefined
+let generation = 0, timer = 0, note = '', signature = ''
+const map = observerMap(el('chart') as HTMLCanvasElement, marks, (p, lines) => {
+  pin = p
+  following = false
+  selected = lines[0]?.animal.id ?? ''
+  if (lines.length > 1) map.focus(p, c.jump)
+  render()
+}, () => {
+  following = false
+  requestAnimationFrame(render)
+})
+
+function choose(id: string) {
+  selected = id
+  following = false
+  const row = book.lines.get(id)
+  if (row) map.focus(row.animal, row.animal.fish ? c.dive : c.fine)
+  render()
+}
+
+function list(rows: RecordLine[]) {
+  const key = rows.map((r) => r.animal.id).join('|')
+  if (key !== signature) {
+    signature = key
+    const buttons = rows.map(({ animal }) => {
+      const button = document.createElement('button')
+      button.onclick = () => choose(animal.id)
+      return button
+    })
+    el('list').replaceChildren(...buttons)
+  }
+  rows.forEach(({ animal: a, present }, i) => {
+    const button = el('list').children[i]
+    const value = nice(a.species) + ' · ' + (present ? a.state : 'last seen') + '  ' + Math.round(distance(a, pin)) + ' m'
+    if (button.textContent !== value) button.textContent = value
+    button.classList.toggle('chosen', selected === a.id)
+  })
+}
+
+function render() {
+  const rows = [...book.lines.values()].filter((r) => !kind.value || kind.value === r.animal.species)
+  const current = rows.filter((r) => r.present)
+  const record = book.lines.get(selected)
+  if (record && following) map.focus(record.animal)
+  map.draw(rows, selected, pin, frame?.walkers ?? [], enabled('sites'), enabled('tails'))
+  text('status', (live() ? 'Live game' : 'Preview') + ' · ' + (paused ? 'View paused' : note))
+  text('clock', frame ? clockTime(frame.hour) + (frame.rain ? '  ·  Rain' : '  ·  Clear') : 'No current reports')
+  const near = current.filter((r) => distance(r.animal, pin) <= c.close)
+  const mark = marks.reduce((a, b) => distance(a, pin) < distance(b, pin) ? a : b)
+  text('pin', coords(pin) + '  ·  ' + near.length + (near.length === 1 ? ' report' : ' reports') + ' within 25 m\n' + mark.name + ' · ' + Math.round(distance(mark, pin)) + ' m away')
+  text('count', current.length + (current.length === 1 ? ' report' : ' reports'))
+  el('detail').hidden = !record
+  if (record) {
+    const { animal: a, first } = record
+    text('name', nice(a.species) + ' · ' + (record.present ? a.state : 'last seen'))
+    text('info', a.origin + (a.fish ? ' · ' + a.fish.length + ' fish' : '') + '\n' + a.id + ' at ' + coords(a) + '\nFirst report at ' + coords(first) + ' · ' + Math.round(record.last - record.since) + ' s tracked')
+    el('home-mark').hidden = !homeMark(marks, a)
+    text('follow', following ? 'Stop following' : 'Follow')
+  }
+  text('distance-key', rows.length ? 'Distance from field pin · one dot per shoal' : 'No reports in this selection')
+  list(rows.sort((a, b) => distance(a.first, pin) - distance(b.first, pin)))
+}
+
+async function sample(epoch: number) {
+  if (epoch !== generation || paused) return
+  try {
+    let report: Census | null
+    if (live()) {
+      const response = await fetch('/api/island-wildlife', { headers: { 'X-Island-View': 'wildlife' }, signal: AbortSignal.timeout(deadline) })
+      if (!response.ok) throw new Error('Host unavailable')
+      report = await response.json() as Census | null
+    }
+    else report = next!()
+    if (generation !== epoch) return
+    frame = report
+    if (!frame) book = fieldBook()
+    else {
+      book.read(frame)
+      for (const { species } of frame.tracks) {
+        if (![...kind.options].some((o) => o.value === species)) kind.add(new Option(nice(species), species))
+      }
+    }
+    note = live() ? frame ? 'Reading host' : 'Waiting for crew' : 'Walker at ' + coords(walker)
+  }
+  catch {
+    if (generation !== epoch) return
+    note = live() ? 'Disconnected · retrying' : 'Sample unavailable'
+    frame = null
+    book = fieldBook()
+  }
+  render()
+  timer = window.setTimeout(() => void sample(epoch), live() ? pollMs : grazingStep * clockMs)
+}
+
+function start() {
+  clearTimeout(timer)
+  paused = false
+  text('pause', 'Pause')
+  frame = null
+  book = fieldBook()
+  selected = ''
+  following = false
+  kind.length = 1
+  note = 'Loading'
+  for (const id of ['move', 'lab']) el(id).hidden = live()
+  text('hint', live() ? 'Read only · open the game on this computer to see shared activity.' : 'Hollow marks are habitat. Local groups sleep out of range. Pin a spot, then move the walker to sample it.')
+  next = live() ? undefined : fieldSample(walker, Number(select('hour').value), Number(select('rain').value))
+  render()
+  void sample(++generation)
+}
+
+function visit(p: Point) {
+  selected = ''
+  following = false
+  pin = p
+  map.focus(pin, c.jump)
+  render()
+}
+select('place').onchange = () => {
+  const place = select('place')
+  if (place.value) visit(places[Number(place.value)][1])
+  place.value = ''
+}
+el('random').onclick = () => {
+  let p
+  do {
+    p = { x: bounds.west + roll() * (bounds.east - bounds.west), z: bounds.south + roll() * (bounds.north - bounds.south) }
+  } while (groundHeight(p) <= waterAt(p))
+  visit(p)
+}
+el('move').onclick = () => {
+  walker = pin
+  start()
+}
+el('reset').onclick = start
+source.onchange = start
+select('hour').onchange = start
+select('rain').onchange = start
+kind.onchange = () => choose('')
+el('clear').onclick = () => choose('')
+for (const id of ['first-mark', 'home-mark']) el(id).onclick = () => {
+  const row = book.lines.get(selected)
+  if (!row) return
+  const p = id === 'first-mark' ? row.first : homeMark(marks, row.animal)
+  following = false
+  if (p) map.focus(p, c.fine)
+  render()
+}
+el('follow').onclick = () => {
+  following = !following
+  const row = book.lines.get(selected)
+  if (following && row) map.focus(row.animal, row.animal.fish ? c.dive : c.fine)
+  render()
+}
+el('pause').onclick = () => {
+  paused = !paused
+  text('pause', paused ? 'Resume' : 'Pause')
+  clearTimeout(timer)
+  generation++
+  if (!paused) void sample(generation)
+  render()
+}
+el('fit').onclick = () => {
+  following = false
+  map.fit()
+  render()
+}
+el('plus').onclick = () => map.enlarge(c.step)
+el('minus').onclick = () => map.enlarge(1 / c.step)
+el('sites').onchange = el('tails').onchange = render
+window.onresize = render
+start()

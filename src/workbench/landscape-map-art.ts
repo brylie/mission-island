@@ -1,3 +1,5 @@
+import { waterAt } from '../lantern-water'
+import { chart } from '../assets/geometry/observer-chart'
 import { landscapeMapArt, landscapeMapGuides, landscapeMapTracking } from '../assets/geometry/workbench-map-art'
 import { footpaths, roads, walkways } from '../routes'
 import { islandTrees, northernProps } from '../scenery'
@@ -10,7 +12,18 @@ import { landscapeMapSize, pointInWorld, pointOnMap } from './landscape-map-proj
 const halves = 2
 const fullTurn = Math.PI * halves
 
-export function paintLandscapeMap(ink: CanvasRenderingContext2D) {
+function relief(elevation: number, surface: number, light: number) {
+  const dry = elevation - surface
+  if (dry < -chart.shoal) return chart.sea
+  if (dry < 0) return '#427471'
+  const rise = Math.min(1, elevation / chart.ridge)
+  const { lowland, elevationTint } = landscapeMapArt.terrain
+  const sand = Math.max(0, 1 - dry / chart.sand)
+  const colour = [lowland.red + elevationTint.red * rise, lowland.green + elevationTint.green * rise, lowland.blue + elevationTint.blue * rise]
+  return 'rgb(' + colour.map((channel, i) => Math.round(channel * (1 - sand) + chart.shore[i] * sand + light)).join(',') + ')'
+}
+
+export function paintLandscapeMap(ink: CanvasRenderingContext2D, wildlife = false) {
   const { sea, terrain, tree: treeMark, prop: propMark, paths, road, dock, building } = landscapeMapArt
   const { width, height } = ink.canvas
   const scale = width / landscapeMapSize.width
@@ -38,8 +51,8 @@ export function paintLandscapeMap(ink: CanvasRenderingContext2D) {
 
   ink.save()
   coast(terrain.coastInset)
-  ink.clip()
-  const tile = terrain.samplePixels
+  if (!wildlife) ink.clip()
+  const tile = wildlife ? chart.pixel : terrain.samplePixels
   const { lowland, elevationTint } = terrain
   for (let y = 0; y < height; y += tile) {
     for (let x = 0; x < width; x += tile) {
@@ -48,9 +61,11 @@ export function paintLandscapeMap(ink: CanvasRenderingContext2D) {
       const rise = Math.max(0, elevation) / terrain.elevationScale
       const slope = groundHeight({ x: point.x - terrain.slopeSampleOffset, z: point.z + terrain.slopeSampleOffset }) - elevation
       const light = Math.max(terrain.minLight, Math.min(terrain.maxLight, slope * terrain.slopeContrast))
-      ink.fillStyle = elevation < waterLevel
-        ? terrain.submerged
-        : `rgb(${Math.round(lowland.red + rise * elevationTint.red + light)}, ${Math.round(lowland.green + rise * elevationTint.green + light)}, ${Math.round(lowland.blue + rise * elevationTint.blue + light)})`
+      ink.fillStyle = wildlife
+        ? relief(elevation, waterAt(point), light)
+        : elevation < waterLevel
+          ? terrain.submerged
+          : `rgb(${Math.round(lowland.red + rise * elevationTint.red + light)}, ${Math.round(lowland.green + rise * elevationTint.green + light)}, ${Math.round(lowland.blue + rise * elevationTint.blue + light)})`
       ink.fillRect(x, y, tile, tile)
     }
   }

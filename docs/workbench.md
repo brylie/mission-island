@@ -17,6 +17,16 @@ Choose a workspace to narrow the library to one job. Search matches words in sub
 
 See the [Effects shelf and field checks](effects-workbench.md) for the preview sheet, shared setups, and on/off timing results. To render Workbench views headlessly, draw debug overlays or compare two revisions, see [Iteration tooling](iteration-tooling.md).
 
+## Watch wildlife across Juniper
+
+Choose **Wildlife map** in the Workbench header or open [the map](../workbench.html?view=wildlife). Drag or use arrow keys to pan. Zoom with the wheel or + and −. Click the land or press Enter to pin the centre. **Fit island** returns to the whole coast. Coordinates are island metres (east, north).
+
+- **Seeded preview** starts with a stationary visitor at Juniper Hollow. Pick a place or use **Random land** to sample the island bounds, rejecting water only. Inspect the pin, then **Move preview walker here** to start a new sample. The camera alone never wakes wildlife. Changing weather or time restarts that sample. The preview runs the game’s animal routines on its short clock, without vehicles in motion, saved events or a second visitor.
+- **Live game** reads the current game on the same local host. Open the game separately and start playing. Use localhost or 127.0.0.1 on the host computer. The map uses no crew seat and sends no game controls. It requests a small view about three times a second. Pause freezes this view only. Neither mode edits a save.
+- Hollow circles show generated candidates and squares show authored sites. These cover surveyed woodland, possible canopy routes, frog refuges and fixed school origins. A tree group still needs suitable branch contacts. Roaming coastal schools can appear beyond the marked sites. Out-of-range groups can pause or stop reporting. A gap does not prove absence.
+- Solid marks show current reports. Pick a dot or a list row and **Follow** to see a short trail. Numbers group overlapping marks. Each shoal counts once at its centre, with individual fish at close zoom. An arrow on a moving selection shows recent travel. Pale marks remain for up to 15 simulation seconds. **First seen** centres the white marker at the beginning of continuous observation, even after the trail fades. **Home site** centres the known habitat anchor or starting point when available (gold outline). Neither is evidence of a birth. A group returning to range starts a new trail.
+- The list gives distance from the pin. The rings around visitors measure 25 metres. Neither measures line of sight. Try rain near Pinewoods, look at the same place in play and compare what leaves conceal. The view tracks shared woodland, Hollow, pasture, marsh, pier, post and shoal activity. It omits decorative flocks, bats, insects and companions. The static terrain layer shows the shipped landscape. Road and site drafts are outside its scope.
+
 ## From the garden to the road
 
 In **Landscape Workbench**, start at x −45, z 16 behind the cottages. Look along the stones, then towards the houses at x −31, z 16. Compare the seed heads, fine grass and flowers at noon and dusk. Compare the near and far sides of the track at Pinewoods around x −30, z 26. The [field survey](design/juniper-stewardship.md#the-old-fields) is part of the production scene.
