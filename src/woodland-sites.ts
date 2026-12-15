@@ -1,3 +1,4 @@
+import { treeFaces } from './bark-contact.ts'
 import type { TreeTemplateOptions } from './assets/trees/tree-catalog.ts'
 import { generateTreeGeometry } from './assets/trees/tree-geometry.ts'
 import type { SpinePoint } from './assets/trees/tree-mesh.ts'
@@ -16,7 +17,7 @@ const half = 0.5
 export interface ListeningPlace extends Point { id: string, seed: number, deer: boolean }
 export interface FlightPoint extends Point { y: number }
 export interface Seat extends FlightPoint { radius: number }
-export interface BirdTree { plant: Planting, stem: Seat[], perch: Seat, heading: number }
+export interface BirdTree { plant: Planting, stem: Seat[], line: Seat[], perch: Seat, heading: number }
 
 export function weighWood(point: Point) {
   const ground = highwoodGroundAt(point)
@@ -60,7 +61,10 @@ function treeSeat(plant: Planting, centre: Point): BirdTree | undefined {
   const cost = (p: Seat) => (p.y - y) * half + distance(p, centre) - distance(p, plant) * half
   const best = limbs[0]?.y < y + bark.openBelow ? limbs[0] : limbs.sort((a, b) => cost(a) - cost(b))[0]
   if (!best || !stem.length) return
-  return { plant, stem, heading, perch: { ...best, y: best.y + best.radius * bark.contact } }
+  const face = treeFaces(geometry.bark, plant, y, heading)
+  const line = climbingLine(plant, heading, stem, face)
+  if (line.length <= 1) return
+  return { plant, stem, line, heading, perch: { ...best, y: best.y + face(best, true) } }
 }
 
 export function birdTrees(point: Point) {
@@ -75,16 +79,35 @@ export function birdTrees(point: Point) {
   return trees
 }
 
-// Interpolate the actual two tube rings either side of the toes. Origin is
-// the foot contact, the bird looks into the tree and braces its tail below.
-export function grip(tree: BirdTree, height: number) {
-  const { stem, heading } = tree
-  const y = Math.min(groundHeight(tree.plant) + height, stem[stem.length - 1].y)
+function section(stem: Seat[], y: number) {
   const index = Math.max(1, stem.findIndex((p) => p.y >= y))
   const a = stem[index - 1], b = stem[index]
   const t = (y - a.y) / (b.y - a.y)
   const mix = (start: number, end: number) => start + (end - start) * t
-  const axis = { x: mix(a.x, b.x), z: mix(a.z, b.z), heading }
-  const radius = mix(a.radius, b.radius) * bark.contact
-  return { ...offset(axis, 0, radius), y, heading: heading + Math.PI }
+  return { x: mix(a.x, b.x), z: mix(a.z, b.z), y, radius: mix(a.radius, b.radius) }
+}
+
+// Cache only a narrow vertical strip of contact points. The mesh used
+// to align the claws can be collected once the tree has been surveyed.
+const margin = woodland.birds.jump
+const detail = 6
+function climbingLine(plant: Planting, heading: number, stem: Seat[], face: ReturnType<typeof treeFaces>) {
+  const base = groundHeight(plant) + bark.base - margin
+  const height = Math.min(stem[stem.length - 1].y - base, bark.climb + margin + margin)
+  const count = Math.floor(height * detail / woodland.birds.jump)
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const point = section(stem, base + i * woodland.birds.jump / detail)
+    const radius = face(point)
+    return { ...offset({ ...point, heading }, 0, radius), y: point.y, radius }
+  })
+}
+
+const brace = 0.103
+
+export function grip(tree: BirdTree, height: number) {
+  const { line, heading } = tree
+  const y = Math.min(groundHeight(tree.plant) + height, line[line.length - 1].y)
+  const here = section(line, y), low = section(line, y - brace), high = section(line, y + brace)
+  const forward = (low.x - high.x) * Math.sin(heading) + (low.z - high.z) * Math.cos(heading)
+  return { x: here.x, y, z: here.z, heading: heading + Math.PI, lean: Math.atan2(forward, brace + brace) }
 }

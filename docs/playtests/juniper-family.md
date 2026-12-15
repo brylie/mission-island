@@ -2,6 +2,12 @@
 
 **Playtest guide · Ready for family review · Last tended 2026-12-15**
 
+## Two different viewpoints
+
+In [Bark and bough](../bark-and-bough.md), try using only your partner’s description of a sound to decide which direction to look. Then swap. Can you pick out the beak hitting the wood and the jay calling without a marker? In the working tree the two **Westfell** shoulder presets make this easy to repeat.
+
+On 15 December two automated Chromium players used the daylight Juniper checkpoint, jumped to opposite shoulders, raised the glasses, aimed at the moving birds and recorded each from about 7 m. Both journals gained both kinds. The clients held about 60 fps in the first run and 47–49 fps during paired canvas and sound recordings. A repeat with a concurrent coverage run measured 43 fps. The same taps were louder on the trunk side. These are local results with a shared GPU. The visit used test jumps, not the journey from home.
+
 ## Start at the cottages
 
 For a fresh, save-free family test, use a separate loopback port and the normal hour-long day.

@@ -115,11 +115,11 @@ function song(random: () => number) {
 
 function bark(random: () => number) {
   const r = birdRecipe.bark
-  const out = samples(r.spacing * r.knocks)
+  const out = samples(r.spacing * r.impacts.length)
   const stick = jitter(random, r.pitchJitter)
-  for (let n = 0; n < r.knocks; n++) {
-    const at = r.spacing * (n + random() * r.irregular)
-    const gain = (1 - r.tail * n / r.knocks) * jitter(random, r.irregular)
+  for (let n = 0; n < r.impacts.length; n++) {
+    const at = r.impacts[n]
+    const gain = (1 - r.tail * n / r.impacts.length) * jitter(random, r.irregular)
     const tip = band(whiteNoise(Math.round(r.spacing * recipeRate), random), ...r.scrape)
     mixInto(out, shape(tip, strike(...r.tip)), gain, Math.round(at * recipeRate))
     for (const [hz, decay, level] of r.wood) addMode(out, hz * stick, decay, gain * level, at)

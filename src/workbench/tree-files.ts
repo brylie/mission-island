@@ -42,6 +42,8 @@ export function downloadTreeRecipe(recipe: TreeTemplateOptions) {
       source: source + '/stem-plate.ts',
       size,
       repeatVMetres: metre,
+      wrapCircumferenceMetres: barkStudy.trunkCircumference,
+      minimumWidthFraction: barkStudy.grainFloor,
     },
     otherWood: 'Deadwood and shrub stems use the bark recipe in src/assets/recipes/standard-surfaces.ts',
   })

@@ -64,7 +64,7 @@ export const landscapeStudy: Entry = {
     // Highwood's streams as a steady storm at the rain slider's share of a cloudburst.
     const showStreams = createStreamView(meshes.scene)
     let habitat = createJuniperHabitat()
-    let trackedFerry = false
+    let trackedFerry = false, trackedBird = false
     let previousSky = ''
     return ({ time, delta, rate, camera, track, light, rain, seek }, settings) => {
       poseFloating(world.boat, time)
@@ -73,14 +73,21 @@ export const landscapeStudy: Entry = {
       const under = walk?.(time, settings)
       const clock = Number(settings.clockStart ?? 0) + time
       const pasture = pastureView(time, settings, weather)
-      const frame = { pasture, farmTime: time, time: clock, pier: quietPier(clock, weather), delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
+      const wood = settings.policy ? preview(time, settings) : undefined
+      const bird = wood?.frame.animals.find((a) => a.species === settings.watchBird)
+      let focus: { x: number, y: number, z: number } | undefined = bird
+      const onVisitorPose = bird
+        ? (id: string, at: NonNullable<typeof focus>) => {
+            if (id === bird.id) focus = at
+          }
+        : undefined
+      const frame = { onVisitorPose, pasture, farmTime: time, time: clock, pier: quietPier(clock, weather), delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
       const sky = weather.hour + '/' + rain
       if (previousSky !== sky) habitat = createJuniperHabitat()
       previousSky = sky
       world.juniper(habitat(time, weather, []), time)
       showStreams({ rain }, time, light, rain)
       const runoff = marketRunoffPreview(rain, Number(settings.marketRainAge ?? dryMarketRainAge))
-      const wood = settings.policy ? preview(time, settings) : undefined
       const match = settings.pitch ? court(time, settings) : undefined
       const shelf = settings.shelf ? offshore(time, settings) : undefined
       const letter = settings.penny ? post(time, settings, rain) : undefined
@@ -90,7 +97,14 @@ export const landscapeStudy: Entry = {
       const tide = world.updateEnvironment(frame, light, true, runoff, { song: song?.sample, letter, welcome: welcome?.state, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, pier: frame.pier, flightTime: clock, pasture, farmTime: time }, match?.game, letter, welcome?.state, song?.sample) })
       // Each focussed study can own the framing and the readout.
       describe()
+      function followBird() {
+        if (!wood) return
+        if (focus) track?.(focus, false, focus.y)
+        else if (trackedBird) track?.({ x: Number(settings.x), z: Number(settings.z) }, true)
+        trackedBird = Boolean(bird)
+      }
       function describe() {
+        followBird()
         if (settings.pastureBell) {
           const { at, label } = followFlock(settings, pasture)
           track?.(at, true)

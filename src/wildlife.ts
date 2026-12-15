@@ -15,6 +15,8 @@ export interface WildlifeFrame {
   delta: number
   seek?: boolean
   steps?: FootContacts
+  // The study camera follows the rendered translation between snapshots.
+  onVisitorPose?: (name: string, at: Point & { y: number }) => void
   floorSeed?: number
   floorQuality?: ShaderQuality
   weather: Weather

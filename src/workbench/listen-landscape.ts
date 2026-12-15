@@ -1,3 +1,4 @@
+import { treeCalls } from '../audio/island-audio'
 import { hearPasture } from '../audio/pasture'
 import type { Pasture } from '../simulation/pasture'
 import { roadSong, musicSpace } from '../audio/road-song'
@@ -28,6 +29,7 @@ function setup(scene: Scene) {
   let voices = afterDark(engine)
   const wind = createWindPlayer(engine)
   let farm = hearPasture(engine)
+  let trees = treeCalls(engine)
   const birds = createBirdCalls(engine)
   const surf = createSurfPlayer(engine)
   const country = countrysidePlayer(engine)
@@ -53,6 +55,7 @@ function setup(scene: Scene) {
       engine.stopAll()
       country.reset()
       farm = hearPasture(engine)
+      trees = treeCalls(engine)
       bells = baySounds(engine, ferryCue)
       organ = roadSong(engine)
       voices = afterDark(engine)
@@ -65,6 +68,7 @@ function setup(scene: Scene) {
       clock += delta
       engine.setListener(listener, forward)
       farm(listener, animals.farmTime, animals.pasture, animals.pasture?.rang)
+      trees(listener, { islandTime: animals.farmTime, forest: animals.forest })
       voices(listener, { islandTime: clock, weather, ...animals })
       country.frame(listener, clock, delta, weather)
       country.court(play, listener, delta)

@@ -82,7 +82,7 @@ function burrs(c: Ink, random: Stream, paper: boolean) {
   for (let i = 0; i < eye.count; i++) {
     c.save()
     c.translate(random() * wide, random() * size)
-    c.rotate(centered(random, warp.phase))
+    c.rotate(centered(random, warp.tilt))
     const r = between(random, eye.size)
     for (const [radius, light] of [[1, eye.lip], [eye.scale, eye.depth], [eye.inner, pith.tip]]) {
       c.beginPath()

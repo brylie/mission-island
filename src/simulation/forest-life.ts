@@ -20,6 +20,9 @@ export interface WoodAnimal extends Point {
   y: number
   heading: number
   activity: string
+  lean?: number
+  spread?: number
+  phrase?: number
   speed: number
 }
 

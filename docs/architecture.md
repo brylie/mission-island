@@ -291,6 +291,10 @@ A [curved shoulder bridge](../src/assets/crew-swim-arm.ts) joins the torso to th
 
 The host names the current winders in the transient handcart snapshot. The saved song keeps credit for earlier help, with no active pose on reload. Standing at a coloured end turns a player to face the instrument when starting. From farther away the player works a cord. Both actions put away the equipped tool. Nell turns toward the players winding the handles, then the nearby audience, then the instrument. The view on either screen uses those same positions. The key completes its turn if the actor leaves. During conversation and playing the name badges recede from the close camera. The crew roster remains available. Check both ends of a turn in [the rig test](../test/crew-reach.test.mjs), and see the [fitting guide](design/crew-character-art.md#one-cast-many-walks) for inspecting the motion.
 
+### From a triangle to a foothold
+
+[Bark and bough](bark-and-bough.md) measures each perch against the transformed near-tree mesh in the shared site description. The host can look up a foot position and a slope during a hop without a renderer or a per-frame ray test. A snapshot carries pose, wing extension and phrase age. Both the local audio scheduler and the animated bill read the same phrase. These temporary motions leave the older shared nature entries intact.
+
 ### A meadow that remembers its visitors
 
 [Two bells meadow](two-bells-meadow.md) stores grass growth and three grazing poses in the existing island-specific `greenLife` save. At the wildlife cadence the host evaluates the ground under prospective mouth positions and reads the last accepted bell selection. Players send the ordinary validated interaction. The second player gets the same preference and forage state. A fixed-size printable age field is the common source for the distant colour mesh and streaming near grass. The Workbench replays this host step with an optional call, a stable hour and rain value, and no contact with a live save. See the [walk and measurement](playtests/juniper-family.md#two-bells-on-the-way-to-plant-carrots).

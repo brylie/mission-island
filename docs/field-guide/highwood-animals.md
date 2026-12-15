@@ -241,13 +241,13 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 
 **In the woods.** Its bill can reach insects under the bark (*source woodland-trust-great-spotted*).
 
-**On Juniper.** Look for a patch of white that moves up the dark side of a pine. Watch the feet stay in place while the head moves. The bird makes short climbing hops between visits to the bark. The little tapping sound marks a feeding probe. We have no insects inside the tree and no seasonal display.
+**On Juniper.** Look for a patch of white that moves up the dark side of a pine. Watch the feet stay in place while the head moves. The bird makes short climbing hops between visits to the bark. The little tapping sound marks a feeding probe. The [game rhythm](../bark-and-bough.md) gives you five short chances to see the bill meet the tree. We have no insects inside the tree and no seasonal display.
 
 ## Jay
 
 **In the woods.** Look for a brilliant blue stripe among black and white wing feathers (*source woodland-trust-jay*).
 
-**On Juniper.** A jay can give away a quiet place. Look up from the base of a trunk while the bird calls. A sudden flight near a walker may make a deer stop feeding. The phrase is a game sound, unsuitable for identifying a real bird.
+**On Juniper.** A jay can give away a quiet place. Look up from the base of a trunk while the bird calls. The call follows its own rhythm. A walker who comes close may send the bird flying and make a deer stop feeding. The [blue patch](../bark-and-bough.md) opens out with the wing when it leaves a perch. The phrase is a game sound, unsuitable for identifying a real bird.
 
 ## Common pipistrelle
 

@@ -211,10 +211,10 @@ test('vertex alpha carries a sway weight from the ground to the top', () => {
 
 test('a pinned template keeps its shape, so placed trees never reroll unnoticed', () => {
   const geometry = generateTreeGeometry({ species: 'scots-pine', age: 'mature', exposure: 'sheltered', seed: 1, tier: 'near' })
-  // Six root braces, four broken stubs and a jay perch. The remaining
-  // triangles carry 207 bent sprays at four triangles apiece.
-  assert.equal(geometry.bark.indices.length / 3, 672)
-  assert.equal(geometry.triangles, 672 + 207 * 4)
+  // Six root braces, four broken stubs and a bent jay perch with a stub. The remaining
+  // triangles carry 198 bent sprays at four triangles apiece.
+  assert.equal(geometry.bark.indices.length / 3, 701)
+  assert.equal(geometry.triangles, 701 + 198 * 4)
   assert.deepEqual(geometry.foliage.positions.slice(0, 3).map((value) => Number(value.toFixed(4))), [0.7233, 5.9046, -0.7697])
   assert.equal(Number(geometry.collision.height.toFixed(4)), 11.6624)
   // Seeds are whole numbers: a fraction grows the same tree as its integer part.

@@ -2,6 +2,7 @@
 // so the same geometry can be measured in tests and uploaded by the Babylon wrapper.
 // Winding follows Babylon's ComputeNormals: cross(p1 - p2, p3 - p2) points outward.
 
+import { barkStudy } from '../geometry/stem-plate.ts'
 import { atlas, leafTiles } from '../geometry/boughs.ts'
 
 export type Vec3 = readonly [number, number, number]
@@ -100,6 +101,8 @@ interface TubeStyle {
 export function addTube(mesh: MeshData, spine: readonly SpinePoint[], style: TubeStyle) {
   const { sides, color, roughness, cap } = style
   const basis = frames(spine)
+  const girth = fullTurn * spine[0].radius
+  const printWidth = Math.min(1, Math.max(barkStudy.grainFloor, girth / barkStudy.trunkCircumference))
   const first = mesh.positions.length / vertexStride
   let along = 0
   for (const [ring, { point, radius }] of spine.entries()) {
@@ -109,7 +112,7 @@ export function addTube(mesh: MeshData, spine: readonly SpinePoint[], style: Tub
       const angle = side / sides * fullTurn
       const radial = add(scale(normal, Math.cos(angle)), scale(binormal, Math.sin(angle)))
       const r = radius * (1 + (roughness?.(ring, side % sides) ?? 0))
-      vertex(mesh, add(point, scale(radial, r)), radial, style.sleeve ? side / sides : side / sides * fullTurn * spine[0].radius, along, color(ring, along, side % sides))
+      vertex(mesh, add(point, scale(radial, r)), radial, style.sleeve ? side / sides * printWidth : side / sides * girth, along, color(ring, along, side % sides))
     }
   }
   const stride = sides + 1

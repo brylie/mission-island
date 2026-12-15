@@ -59,6 +59,11 @@ export const listeningPlaces = [
   { id: 'alder', x: -448, z: 246, seed: 79, deer: false },
 ] as const
 
+export const listeningViews = [
+  { id: 'trunk-view', label: 'Westfell · south shoulder', point: { x: -781.5, z: 414.07 }, heading: -2.63 },
+  { id: 'limb-view', label: 'Westfell · north shoulder', point: { x: -778.91, z: 423.18 }, heading: -0.89 },
+] as const
+
 // Distances in metres, time in simulation seconds. Only the admission roll
 // looks at the survey lattice. A traveller keeps a position in world metres.
 export const woodland = {

@@ -150,6 +150,8 @@ For a reproducible tree, keep the JSON beside the matching source revision and m
 
 ## Model and animate animals
 
+Compare [Bark and bough](bark-and-bough.md) with **Woodland listening places**. Watch a bill reach the wood in isolation, then follow that bird from the base of a real tree to its next perch. See how the white spots and blue bars stay with a wing as it opens. The quick study uses a simple support. The woodland view samples the bark of each planted tree. Its Follow camera uses the rendered body position between simulation updates, including in flight.
+
 In **World → Two bells meadow**, [follow the lamb](two-bells-meadow.md#compare-two-returns) or step back to see the next patch of grass grow in.
 
 **[Harbor gull landing](harbor-gull-landings.md)** lets you compare the same bird in the air and resting on wood. Change **Bird**, then **Circuit** to compare a quiet departure with a footfall two seconds into the scene. The landscape shot **Harbor gulls at the pilings** shows five individual visits at once and positions the sounds at each post or in flight.

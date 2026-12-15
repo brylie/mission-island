@@ -18,6 +18,8 @@ What happens if I step into the shoal? Can you see where the fish went? A short 
 
 **Family checks.** Start without a guide. Find something to try together near home. Trade who leads part way through, spend an evening away and return the next day. Name one person or place you want to revisit. Try another outing with no mission at all. The [family route](../playtests/juniper-family.md) includes more specific checks. Neither collecting every species nor winning a game on the Green is a condition for going further. Juniper must stand on its own.
 
+**A listening walk.** Follow [Bark and bough](../bark-and-bough.md) in seven working woodland habitats. A partner can tell you where the tapping comes from while you watch the jay. A short approach on foot can change what both birds do. Bring the binoculars or simply listen.
+
 **A short shared stop.** On the way from home to plant your first carrot, try [Two bells meadow](../two-bells-meadow.md) by the school road. One person can read the trail through the grass while the other calls the flock. Which way does the lamb turn when the ewe moves?
 
 **A walk without a job.** Stand on opposite sides of the Juniper Hollow clearing and watch one patch of clover. Can you tell each other where to look without moving closer? Follow the far road on another day and watch the deer on a Westfell slope. The [continuous coats, footprints and feeding poses](../craft/animal-kit.md#forest-contact) belong in ordinary play. More layered ground cover, varied woodland silhouettes and recovery after disturbance are still in progress.

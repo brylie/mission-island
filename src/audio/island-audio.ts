@@ -231,14 +231,14 @@ export function treeCalls(engine: ReturnType<typeof createAudioEngine>) {
   const volume = 0.39
   const falloff = 32
   let previous = new Set<string>()
-  return (listener: Point3, state: Snapshot) => {
+  return (listener: Point3, state: Pick<Snapshot, 'forest' | 'islandTime'>) => {
     if (!state.forest && !previous.size) return
     const voices = new Set<string>()
     for (const animal of state.forest?.animals ?? []) {
       const call = animal.activity === 'probing' ? 'bark' : animal.activity === 'calling' ? 'jay' : undefined
       if (!call) continue
       voices.add(animal.id)
-      if (!previous.has(animal.id) && distance(listener, animal) <= falloff) engine.play(birdCue({ call }, Math.floor(state.islandTime) % variants), { bus: 'ambience', position: animal, gain: volume * (1 - distance(listener, animal) / falloff) })
+      if (!previous.has(animal.id) && !animal.phrase && distance(listener, animal) <= falloff) engine.play(birdCue({ call }, Math.floor(state.islandTime) % variants), { bus: 'ambience', position: animal, gain: volume * (1 - distance(listener, animal) / falloff) })
     }
     previous = voices
   }

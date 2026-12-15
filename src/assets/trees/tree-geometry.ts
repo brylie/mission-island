@@ -72,7 +72,7 @@ export function generateTreeGeometry(options: TreeTemplateOptions): TreeGeometry
   const grown = grow(options)
   const bark = facet(grown.bark), foliage = facet(grown.foliage)
   if (treeSpecies[options.species].habit === 'tree') {
-    // One wrap at every ring, irrespective of radius. The other axis runs
+    // Each sleeve samples a constant strip of the plate. The other axis runs
     // along the wood in metres. Shift adjacent trees so knots rarely line up.
     const { metre, pad } = barkStudy
     const silver = options.species.startsWith('birch') || options.species === 'aspen'

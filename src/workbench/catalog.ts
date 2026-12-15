@@ -20,6 +20,7 @@ import { dyeLineupStudy } from './dye-lineup-study'
 import { effectStudies } from './effect-studies'
 import { farmStudy } from './farm-study'
 import { animalStudies } from './animal-study'
+import { branchStudy } from './branch-study'
 import { gullStudy } from './gull-study'
 import { greenStudies } from './green-studies'
 import { furnishingStudies } from './furnishing-studies'
@@ -58,6 +59,7 @@ export const entries: Entry[] = [
   ...coastalModelStudies,
   longAcreStudy,
   gullStudy,
+  branchStudy,
   ...animalStudies,
   brinewickMarketStudy,
   ...mechanicStudies,

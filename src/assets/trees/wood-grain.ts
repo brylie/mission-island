@@ -1,3 +1,5 @@
+import { leafFringe } from '../geometry/leaflet.ts'
+import type { TreeForm } from '../geometry/tree-species.ts'
 import { boughs, woodHabit as wood } from '../geometry/boughs.ts'
 import { add, addTube, type MeshData, type Rgb, type SpinePoint, type Vec3 } from './tree-mesh.ts'
 import { between, centered, mix, type Streams, type TreeTemplateOptions } from './tree-catalog.ts'
@@ -97,4 +99,52 @@ export function brokenStubs(bark: MeshData, trunk: SpinePoint[], radius: number,
       { point: point(1, bearing + centered(random, stub.fork), 1), radius: thick * stub.cut },
     ], { sleeve: true, sides: stub.sides, color: () => weathered, cap: { rise: () => random(), color: lower } })
   }
+}
+
+interface PerchWood {
+  streams: Streams
+  form: TreeForm
+  options: TreeTemplateOptions
+  bark: MeshData
+  barkColor: (height: number, ring: number, side: number) => Rgb
+}
+
+export function landingSpur(grower: PerchWood, trunk: SpinePoint[], height: number) {
+  const { streams, options, form } = grower
+  // The weathered remains of a shed bough below the living crown. A
+  // separate seed leaves the existing canopy, silhouette and solids alone.
+  const spur = leafFringe.snag
+  const bare: SpinePoint[][] = []
+  if (options.tier === 'near' && height > spur.minimum && options.age !== 'young') {
+    const random = streams(spur.key)
+    const up = spur.height + random() * spur.jitter
+    const origin = socket(trunk, up)
+    const bearing = turn * random()
+    const length = spur.reach * (1 + centered(random, spur.bend))
+    const branch = (reach: number, rise: number, turn: number, radius: number) => ({
+      point: add(origin, [Math.cos(bearing + turn) * reach, rise, Math.sin(bearing + turn) * reach]),
+      radius,
+    })
+    const twig = leafFringe.elbow
+    const elbow = branch(length * twig.offset, twig.lift, twig.angle, twig.girth)
+    const spine = [
+      { point: origin, radius: spur.thickness },
+      elbow,
+      branch(length - spur.bend, spur.bend, 0, spur.seat),
+      branch(length, spur.bend - twig.sag + centered(random, twig.curl), spur.fork, spur.end),
+    ]
+    addTube(grower.bark, spine, { sleeve: true, sides: spur.sides, color: (ring, _along, side) => grower.barkColor(up, ring, side) })
+    const shoot = branch(length * twig.offset + twig.stub, twig.lift + twig.bud, twig.angle - spur.fork, twig.end)
+    const knot = shade(tint('bark', form.bark.lower), twig.shade)
+    addTube(grower.bark, [{ point: elbow.point, radius: twig.base }, shoot], {
+      sleeve: true,
+      sides: twig.twig,
+      color: () => knot,
+      cap: { rise: () => 0, color: tint('bark', form.bark.upper) },
+    })
+    // Give the bird the same low landing. The elbow is just inside the fork.
+    const [root, , seat, tip] = spine
+    bare.push([root, seat, tip])
+  }
+  return bare
 }

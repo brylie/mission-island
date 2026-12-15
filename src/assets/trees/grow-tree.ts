@@ -1,6 +1,6 @@
 import { barkStudy } from '../geometry/stem-plate.ts'
 import { boughs, woodHabit } from '../geometry/boughs.ts'
-import { braces, brokenStubs, habitFor, socket } from './wood-grain.ts'
+import { braces, brokenStubs, habitFor, landingSpur, socket } from './wood-grain.ts'
 import { smoothstep } from '../../math/smoothstep.ts'
 import { leafFringe } from '../geometry/leaflet.ts'
 import { addSprays } from './leaf-fringe.ts'
@@ -342,28 +342,7 @@ export function growTree(form: TreeForm, options: TreeTemplateOptions, streams: 
     const sides = options.tier === 'near' && spine[0].radius > treeGrowth.minimumBranchRadius * treeGrowth.roundLimbRatio ? detail.branchSides : detail.twigSides
     addTube(grower.bark, spine, { sleeve: true, sides, color: (ring, _along, side) => grower.barkColor(spine[ring].point[1], ring, side) })
   }
-  // The weathered remains of a shed bough below the living crown. A
-  // separate seed leaves the existing canopy, silhouette and solids alone.
-  const spur = leafFringe.snag
-  const bare: SpinePoint[][] = []
-  if (options.tier === 'near' && height > spur.minimum && options.age !== 'young') {
-    const random = streams(spur.key)
-    const up = spur.height + random() * spur.jitter
-    const origin = socket(trunk, up)
-    const bearing = fullTurn * random()
-    const length = spur.reach * (1 + centered(random, spur.bend))
-    const branch = (reach: number, rise: number, turn: number, radius: number) => ({
-      point: add(origin, [Math.cos(bearing + turn) * reach, rise, Math.sin(bearing + turn) * reach]),
-      radius,
-    })
-    const spine = [
-      { point: origin, radius: spur.thickness },
-      branch(length - spur.bend, spur.bend, 0, spur.seat),
-      branch(length, spur.bend + centered(random, spur.fork), spur.fork, spur.end),
-    ]
-    addTube(grower.bark, spine, { sleeve: true, sides: spur.sides, color: (ring, _along, side) => grower.barkColor(up, ring, side) })
-    bare.push(spine)
-  }
+  const bare = landingSpur(grower, trunk, height)
   const foliage = emptyMesh()
   const crownMid = form.crown.base[authored] + (1 - form.crown.base[authored]) * half
   const crownCenter: Vec3 = [exposed ? form.exposure.lean * height * crownMid : 0, height * crownMid, 0]

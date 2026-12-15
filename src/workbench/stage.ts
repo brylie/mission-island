@@ -276,7 +276,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
     }
 
     const follow = trackingView(entry, values, camera, setCamera)
-    const track = (point: Point, ground = false) => camera.target.set(point.x, ground ? terrainHeight(point) + focusHeight : center.y, point.z)
+    const track = (point: Point, ground = false, height = center.y) => camera.target.set(point.x, ground ? terrainHeight(point) + focusHeight : height, point.z)
 
     function updateLandscapeFocus(settings: Values) {
       const point = { x: Number(settings.x), z: Number(settings.z) }

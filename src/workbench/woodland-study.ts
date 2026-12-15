@@ -27,6 +27,7 @@ const subject = (values: Values): ListeningPlace => ({
 
 export const woodlandControls: Control[] = [
   control('location', 'Listening place', initial.id, { westfell: 'Westfell', alder: 'Alder above ford', custom: 'Custom' }),
+  control('watchBird', 'Follow', 'clearing', { clearing: 'Whole glade', woodpecker: 'Woodpecker', jay: 'Jay' }),
   control('policy', 'Placement', 'authored', { authored: 'Plant a site here', natural: 'Survey island' }),
   { type: 'number', key: 'x', label: 'Centre X (m)', value: initial.x, ...sky.coordinateLimits },
   { type: 'number', key: 'z', label: 'Centre Z (m)', value: initial.z, ...sky.coordinateLimits },
