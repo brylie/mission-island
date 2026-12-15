@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/knip/schema.json",
   "entry": [
-    "src/workbench/main.ts",
+    "src/workbench/entry.ts",
     "src/second-island/main.ts",
     "src/audio/recipe-worker.ts",
     "test/**/*.test.mjs",
