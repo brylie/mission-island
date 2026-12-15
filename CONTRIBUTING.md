@@ -38,6 +38,7 @@ To show a code agent what you see, put the reticle on it and press **M** (the **
 | `ferry-approach` | The ferry repair is open and the crew stands by the flatbed on the return road from Seabrook. Drive to the ferry without the map to try the approach. |
 | `ferry-restored` | The ferry ramp is open. The flatbed waits on Harbor Depot road, facing the terminal. |
 | `ferry-yard` | The flatbed is parked in the ferry freight yard with two timber crates behind it. Stack them by the yard pallet. |
+| `summer` | First morning at home. Ordinary cottage arrival, with no gifts or completed jobs. Set `MISSION_ISLAND_DAY_MINUTES=60` for normal summer time. The other test clock is still available. |
 | `harbor-delivery` | The crew starts beside the supply crates with the Harbor Depot delivery active. |
 | `learner-pickup` | The starter shift is done. The first player stands at the driver's door of the Fire and Rescue pickup by Fire Supplies, the second at the passenger door. Press **F** to board and drive to the ringed practice stop. |
 | `learner-tractor` | The starter shift is done. The first player stands beside the Island Farm tractor's seat. Press **F** to drive it to the first practice stop at Seabrook Market. |

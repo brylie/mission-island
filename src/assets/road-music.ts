@@ -204,7 +204,8 @@ function traces(m: MeshFactory, root: TransformNode) {
 }
 
 // The same footprint, grip positions, wheels and phrases drive both views.
-// Construct the detailed rig only when a visitor comes within the stand.
+// Build the cabinet textures and the musician with the other scenery.
+// Crossing the visibility boundary must never stop a passing vehicle.
 export function roadMusic(m: MeshFactory, contact: ShaderMaterial) {
   const prints = wheelPrints(m, contact)
   const fallback = emptySong(), stopped = emptyCart()
@@ -217,7 +218,8 @@ export function roadMusic(m: MeshFactory, contact: ShaderMaterial) {
     if (active) cast ??= playersAtKeys(m, contact)
     cast?.(frame.camera, active, frame.time, bass, treble)
   }
-  let stage: ReturnType<typeof build> | undefined, clues: ReturnType<typeof pages> | undefined, boards: TransformNode | undefined
+  const stage = build()
+  let clues: ReturnType<typeof pages> | undefined, boards: TransformNode | undefined
   return (frame: WildlifeFrame, sample?: MusicFrame, grips?: readonly TransformNode[]) => {
     const { camera, weather, time } = frame
     const view = sample ?? { song: fallback, cart: stopped, hour: weather.hour, time, now: time }
@@ -237,8 +239,6 @@ export function roadMusic(m: MeshFactory, contact: ShaderMaterial) {
     }
     const at = atMarket ? g.market : cartPose(song)
     const show = distance(camera, at) <= k.show
-    if (!stage && !show) return
-    stage ??= build()
     rehearsal(frame, show && Boolean(view.rehearsal), bass, treble)
     const { root, handles, double, nell, runners, turns, leaders, leads, birds } = stage
     root.setEnabled(show)

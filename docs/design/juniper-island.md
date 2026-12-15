@@ -45,7 +45,7 @@ Use these tests when adding an outing.
 
 [Coordinates and time](../conventions.md) · [Terrain](island-generation.md) · [Habitat plan](starter-island-biomes.md) · [Roads and streams](../backcountry.md)
 
-Westfell now has a quiet glade beyond the track. The Cairn saddle and western ribs broaden the high skyline. Actual creek mouths, slope and planted branch locations guide encounters. Leave the far headlands roadless. Use the Workbench survey to compare likely woods and deliberate encounters before adding a service route.
+Westfell now has a quiet glade beyond the track. Cairn has two [lower crests and a pair of saddles](island-generation.md#keeping-the-settled-south) behind Ferry Green. Preserve the opening across the school lawn. The sea cuts into the east face just beyond it. Actual creek mouths, slope and planted branch locations guide encounters. Leave the far headlands roadless. Use the Workbench survey to compare likely woods and deliberate encounters before adding a service route.
 
 The sampled coastline at f529dcf spans x −1208 to 109 and z −55 to 810. The original 134 × 92 island parameters only seed part of that outline. Treat that footprint as provisional. Measure isolation on the west track before extending the bake. The contrast between a short trip across town and the long bends of the fire road makes a trip into Highwood a decision.
 

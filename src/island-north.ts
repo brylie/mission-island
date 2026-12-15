@@ -20,7 +20,7 @@ export function createNorthernScenery(meshes: MeshFactory) {
         // Keep a subset of the same stones on the skyline. Their skirts
         // meet the downslope even when the camera drops the smaller rocks.
         const group = index % silhouette.every === 0 ? far : near
-        shoreStone(meshes, { x, y: y + size * centerHeightRatio, z }, size * widthRatio, size, size * depthRatio, angle, meshes.paintSurface('stone', zone.color), group, true)
+        shoreStone(meshes, { x, y: y + size * centerHeightRatio, z }, size * widthRatio, size, size * depthRatio, angle, meshes.paintRecipe('granite'), group, true)
       }
     }
 

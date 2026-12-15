@@ -145,8 +145,9 @@ function restoreItems(state: Snapshot, physics: Pick<ReturnType<typeof createCar
     // Ground that has risen since the save (Highwood) lifts loose gear back onto it. Highwood's
     // ground can also have dropped, under a road cut or the reshaped Cairn, so gear left there
     // settles back down; elsewhere gear may rest on a dock or a crate above the ground.
-    const sunk = authoredShare(item, originalCoastRadius(item)) < highwoodAuthoredLimit && item.y > restingHeight(item) + settleToleranceM
-    if (item.y < walkingHeight(item) || sunk) item.y = restingHeight(item)
+    const floor = restingHeight(item)
+    const sunk = authoredShare(item, originalCoastRadius(item)) < highwoodAuthoredLimit && item.y > floor + settleToleranceM
+    if (item.y < floor || sunk) item.y = floor
   }
 }
 

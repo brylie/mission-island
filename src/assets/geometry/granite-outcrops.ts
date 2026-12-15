@@ -102,6 +102,7 @@ export const graniteBlockForm = {
 // Colour multipliers over the granite recipe, matched to the terrain's granite
 // (highwoodGranite.tint): weathered tops carry lichen, sides stay buff-grey.
 export const graniteOutcropFinish = {
+  rind: { sample: 0.39, patch: 0.28, cuts: 2, toe: 0.13, rim: 0.85, lean: 0.39, cells: 0.76, seed: 20152, scale: 2.4, stain: 0.47, lichen: 0.75, main: 0.67, shade: 0.61, dark: 0.84, tone: 0.26, spark: 0.53, red: 0.37, green: 0.06, blue: 0.32 },
   top: [0.95, 0.93, 0.78],
   // Sides a little darker than the terrain's granite, so a block stands off the hill.
   side: [0.81, 0.75, 0.63],

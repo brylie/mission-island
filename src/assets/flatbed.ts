@@ -162,14 +162,20 @@ export function createFlatbed(meshes: MeshFactory, { merge = true } = {}) {
     batchRigidParts(meshes, truck, new Set(lamps.map(({ mesh }) => mesh)))
     for (const { spin } of wheels) batchRigidParts(meshes, spin)
   }
+  // Each light enable invalidates the scene's mesh/light membership.
+  // Vary intensity through twilight, but only switch at the boundary.
+  let wasLit: boolean | undefined, wasBraking: boolean | undefined
   return {
     root: truck,
     wheels,
     setLights(strength: number, braking = false) {
       const lit = strength > headlightEnableThreshold
-      beam.setEnabled(lit)
       beam.intensity = strength * headlightIntensityGain
-      brakeBeam.setEnabled(braking)
+      if (lit === wasLit && braking === wasBraking) return
+      if (lit !== wasLit) beam.setEnabled(lit)
+      if (braking !== wasBraking) brakeBeam.setEnabled(braking)
+      wasLit = lit
+      wasBraking = braking
       for (const lamp of lamps) lamp.mesh.material = braking && lamp.braking ? lamp.braking : lit ? lamp.lit : lamp.unlit
     },
   }

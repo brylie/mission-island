@@ -197,3 +197,68 @@ test('both bank refuges stay dry across the whole frog run and are visible from 
     for (const frog of frogs.slice(-2)) assert.equal(waterDepth(frog), 0)
   }
 })
+
+test('broken shelves close into the real banks, carry weight and leave both approaches open', async () => {
+  const { exposedBanks } = await import('../src/assets/mill-ledges.ts')
+  const { lensFloor } = await import('../src/camera-clearance.ts')
+  const { ledgeTop } = await import('../src/ledge-top.ts')
+  const { bankSprays } = await import('../src/bank-sprays.ts')
+  const { groundHeight } = await import('../src/terrain.ts')
+  const { propTop } = await import('../src/scenery.ts')
+  const point = ([x,, z]) => ({ x, z })
+  for (const { sections } of exposedBanks()) {
+    let count = 0
+    for (const [i, row] of sections.entries()) {
+      for (const [j, corner] of row.entries()) {
+        const p = point(corner)
+        const above = corner[1] - groundHeight(p)
+        if (!i || !j || i === sections.length - 1 || j === row.length - 1) assert.ok(above < -0.39)
+        if (above <= 0.06 || !i || !j) continue
+        const a = sections[i - 1][j - 1], b = sections[i - 1][j]
+        // A point strictly inside a triangle, clear of the shared edge.
+        const centre = corner.map((v, k) => (v + a[k] + b[k]) / 3)
+        const hit = point(centre)
+        if (centre[1] <= groundHeight(hit)) continue
+        assert.ok(ledgeTop(hit) >= centre[1] - 1e-6, 'falling through stone at ' + JSON.stringify(hit))
+        assert.ok(propTop(hit, 0) >= centre[1] - 1e-6)
+        assert.ok(lensFloor(hit) >= centre[1] - 1e-6)
+        count++
+      }
+    }
+    assert.ok(count > 0)
+  }
+  assert.equal(lensFloor(site.deck), site.deck.y)
+  assert.equal(lensFloor({ ...site.deck, z: 259 }), site.level)
+  assert.ok(lensFloor(site.crossing) < site.crossing.y, 'players can look through the arches')
+  const plants = bankSprays()
+  assert.deepEqual(plants, bankSprays())
+  for (const p of plants) {
+    assert.ok(groundHeight(p) > site.level + 1.2)
+    assert.ok(Math.abs(site.x - p.x) > site.crossing.w / 2)
+  }
+  for (const p of [site.grate, site.inlet, site.deck, site.crossing, site.workingBank]) assert.equal(ledgeTop(p), -Infinity)
+})
+
+test('previewing a track through the west bank cuts its ledges and undo restores the same surface', async () => {
+  const { ledgeTop } = await import('../src/ledge-top.ts')
+  const { previewRoadLayouts } = await import('../src/roads.ts')
+  const { starterRoads } = await import('../src/worlds/starter/layout/roads.ts')
+  const draft = { id: 'shelf-study', name: 'Shelf study', kind: 'track', points: [{ x: -446, z: 231 }, { x: -446, z: 296 }], bends: [0] }
+  const point = { x: -447, z: 259.1 }
+  const { groundHeight } = await import('../src/terrain.ts')
+  const surface = () => Math.max(groundHeight(point), ledgeTop(point))
+  const first = surface()
+  const lip = { x: -444.5, z: 255.7 }
+  const exposed = ledgeTop(lip)
+  try {
+    previewRoadLayouts([...starterRoads, draft])
+    assert.ok(Number.isFinite(ledgeTop(lip)) && ledgeTop(lip) < exposed - 2)
+    assert.ok(surface() < first - 2)
+    assert.equal(surface(), groundHeight(point), 'a buried ledge should not be left standing across the track')
+  }
+  finally {
+    previewRoadLayouts(starterRoads)
+  }
+  assert.equal(surface(), first)
+  assert.equal(ledgeTop(lip), exposed)
+})

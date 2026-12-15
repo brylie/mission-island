@@ -1,6 +1,6 @@
 # A walk up Alder Creek
 
-**Juniper Island field and stewardship plan** • Working edition, 14 December 2026
+**Juniper Island field and stewardship plan** • Working edition, 15 December 2026
 [Island plan](juniper-island.md) · [Measured inventory](juniper-inventory.md) · [Field guide](../field-guide/README.md) · [Family walk](../playtests/juniper-family.md)
 
 Stand at the ford in the morning. Look for a break in the rushes downstream. Turn around. The light on the higher water gives away a second destination. The shortest route to a swimming spot is also a walk back through the valley's history.
@@ -23,6 +23,8 @@ Keep room for that walk. Give the village enough work and pleasure to fill a day
 
 **How the land got here.** The [terrain recipe](../../src/worlds/starter/layout/island-generation.ts) raises ridges, cuts branching channels and relaxes steep ground. The [ground material](../../src/beach-material.ts) uses rock exposure and local slope to break up steep faces. Road cuts and fills, the low swimming shelf and the level floor of the old mill come later. Read pale ledges as a hint of former surfaces. We do not date the rocks, infer a real soil series or claim an ice history from their shape.
 
+**Measured from the latest terrain bake.** The footprint is still about 0.563 km². Roughly 31% of sampled land rises by more than 60 cm per metre. The [ledger](juniper-inventory.md) records 20 culverts and 33,504 plants in the wider Highwood bake. A local layer follows the broken edges at Lantern Water. Look for pockets of bilberry, heather, birch shoots and low windswept juniper between the cuts. Those small [groups](../../src/bank-sprays.ts) are chosen by a placement rule at the ledges. They carry no new collision or biological simulation. A walker descending from above meets the stone itself. Compare wet and clear days from the mouth of the inlet, then from the deck.
+
 **A limit worth keeping in mind.** The game stores one ground height per horizontal point. A deep tunnel cannot share that surface with the ridge overhead. A shallow recess built against a bank could have a separate interior, collision surfaces and a camera boundary. A traversable cave beneath a road would also need a portal through the terrain, a second walkable floor and tests for water, visibility, vehicles and rejoining below ground. Leave that underground route on paper for now.
 
 ### Plate 2 • Three walks along the same road
@@ -33,8 +35,8 @@ Keep room for that walk. Give the village enough work and pleasure to fill a day
 | --- | --- | --- |
 | The first 10 m of fire road | A depression near (5, 19) has no lower outlet within the road solver's search. | Do not put an outlet repair there. Compare what the ground does around it with the next cut. |
 | West track, 78–88 m along | Three inlet points, around (−345, 287), (−348, 286) and (−354, 282), drain toward two almost coincident outlets near (−352, 267) in basin 5. | A possible shared ditch story. Three dots are not evidence of three separate jobs. |
-| Alder Creek | In basin 1, reach 39 runs south under the timber bridge (−432, 283.5), through Lantern Water (−432, 264) and over the ford (−430, 234). Its last reach sample is (−428, 230). The basin outlet is the neighbouring grid point (−428, 228). | Keep the creek, pond, ford and brackish-looking fringe readable as one sequence. The shallow sea beyond the mouth is outside the numbered basin. |
-| Last bend, 222–228 m along | The upper outlet at (−472, 230) lands at the next inlet. The second runs out near (−470, 228). The mill and these pockets are in basin 19. | A good two-person survey. A blockage here must not change the swimming hole in basin 1. |
+| Alder Creek | In basin 1, reach 40 runs south under the timber bridge (−432, 283.5), through Lantern Water (−432, 264) and over the ford (−430, 234). Its last reach sample is (−428, 230). The basin outlet is the neighbouring grid point (−428, 228). | Keep the creek, pond, ford and brackish-looking fringe readable as one sequence. The shallow sea beyond the mouth is outside the numbered basin. |
+| Last bend, 222–228 m along | The upper outlet at (−472, 230) lands at the next inlet. The second runs out near (−470, 228). The mill and these pockets are in basin 18. | A good two-person survey. A blockage here must not change the swimming hole in basin 1. |
 
 **In play.** At the bridge, compare the moving stream with the broad slower-looking surface under the roost. Go down to the dock. A board sounds hollow. Footfalls give way to a plunge, then spaced strokes. Wade out on the shelf. At the lower crossing a storm can put water over the track. The [storm model](../../src/stream-flow.ts) compresses catchments and elapsed time. The pond uses a local water level. Its reflection follows the banks and sky.
 

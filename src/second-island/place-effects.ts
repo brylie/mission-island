@@ -32,7 +32,6 @@ const maxContinuousStep = 2
 const strideDistance = 0.78
 const wadingDepthMax = 0.74
 const wadingDepthMin = 0.05
-const rainVisibleAt = 0.075
 
 const daylightDry = ({ weather }: WildlifeFrame) => daylight(weather.hour) * (1 - weather.rain)
 const working = ({ weather }: WildlifeFrame) => weather.hour >= workStartsHour && weather.hour < workEndsHour && weather.rain < workRainCutoff
@@ -140,7 +139,6 @@ function createWalkingEffects(meshes: MeshFactory) {
         effects.burst('loose-slate-tumble', { x: point.x, z: point.z, y: point.y + steps.slate.rise, floor: point.y + steps.slate.floor }, ...steps.slate.emission)
       }
     }
-    if (frame.weather.rain > rainVisibleAt) effects.emit('rain-streaks', 'walker', { x: point.x, z: point.z, y: point.y + steps.rain.height, floor: point.y + steps.rain.floor }, { strength: frame.weather.rain * steps.rain.strength, footprint: steps.rain.footprint })
     effects.finish()
   }
 }

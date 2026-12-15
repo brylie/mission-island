@@ -1,6 +1,7 @@
 import { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase'
 import type { Material } from '@babylonjs/core/Materials/material'
 import type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer'
+import { rockFace } from './assets/effects/rock-face'
 import { groundNoise } from './assets/effects/ground-noise'
 import { groundVariation, highwoodGranite, highwoodGroundCover, starterShoreFinish } from './assets/geometry/starter-landscape'
 import { environmentalMaterialPriority } from './assets/recipes/island-shader-presets'
@@ -214,6 +215,7 @@ class BeachMaterial extends MaterialPluginBase {
         uniform sampler2D shoreGranite;
         uniform sampler2D groundDuff;
         ${groundNoise}
+        ${rockFace}
         // Samples a texture from above and from both sides, weighted by the surface's facing.
         vec3 shoreTriplanar(sampler2D map, vec3 position, vec3 facing, mat2 turn, float repeats) {
           vec3 top = texture2D(map, turn * position.xz * repeats).rgb;
@@ -228,8 +230,6 @@ class BeachMaterial extends MaterialPluginBase {
         // Noise, lichen and fractures also need the vertical coordinate.
         // Project gently uphill on scree and across the bedding on cliffs.
         vec2 groundAt = vPositionW.xz + vec2(.32,.54)*vPositionW.y;
-        vec2 section = vec2(dot(vPositionW.xz,vec2(.714,-.7)), vPositionW.y);
-        float vertical = 1.-smoothstep(.38,.76,abs(faceNormal.y));
         vec2 fractureAt = groundAt;
         float groundEye = distance(vPositionW, vEyePosition.xyz);
         float groundDetail = 1. - smoothstep(${f(groundVariation.detailFade[0])}, ${f(groundVariation.detailFade[1])}, groundEye);
@@ -285,13 +285,9 @@ class BeachMaterial extends MaterialPluginBase {
             stone = mix(sandstone, graniteAlbedo, graniteShare);
             stoneSlope *= graniteShare * groundRelief;
           }
+          vec3 planeSlope = vec3(0.);
           if (cliff > 0.) {
-            float bedding = section.y + dot(vPositionW.xz,vec2(.17,.08)) + .33*groundMid.y;
-            float layer = .5+.5*sin(bedding*4.6+.38*sin(bedding*2.7));
-            float joint = smoothstep(.68,.94,layer)*groundFineReach;
-            float seep = (1.-smoothstep(.28,.65,groundMid.y+.23*faceNormal.z))*(1.-vertical*.5);
-            stone = mix(stone,stone*vec3(.46,.79,.53),seep*cliff);
-            stone *= 1. - cliff*(joint*.26+.26*groundBroad.z);
+            planeSlope = rockFace(stone,vPositionW,faceNormal,cliff,groundEye,groundMid.x,groundFine,groundBroad.x);
           }
           surfaceAlbedo = surfaceAlbedo * (1. - coastAmount)
             + grains * wetTint * basinTint * sandShare
@@ -300,7 +296,7 @@ class BeachMaterial extends MaterialPluginBase {
             // Stone takes the ground's own normal, tipped by its joints, blocks and clasts.
             vec3 groundNormal = normalize(vNormalW);
             // Sand flattens the turf's bump too, but only rock adds relief.
-            vec3 tip = vec3(stoneSlope.x, 0., stoneSlope.y) * rockShare / coastAmount;
+            vec3 tip = (vec3(stoneSlope.x, 0., stoneSlope.y) + planeSlope) * rockShare / coastAmount;
             tip -= groundNormal * dot(groundNormal, tip);
             vec3 stoneNormal = normalize(groundNormal - tip);
             normalW = normalize(mix(normalW, stoneNormal, coastAmount));

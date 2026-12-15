@@ -11,7 +11,7 @@ import { grounds } from './geometry/recreation.ts'
 import { millFloor, onCircle, waterAt } from '../lantern-water.ts'
 import { loftDeck } from '../boat-loft.ts'
 import { greenFootprints } from '../garden-sites.ts'
-import { nearGradedRoad, roadClearance } from '../roads.ts'
+import { nearGradedRoad, roadClearance, roadFormation } from '../roads.ts'
 import { distanceToRoute, footpaths, roads, walkways } from '../routes.ts'
 import { clamp, valueNoise } from '../math/noise.ts'
 import { seededRandom } from '../seeded-random.ts'
@@ -62,6 +62,7 @@ export function canGrow(p: Point) {
   if (p.z > g.rural || p.x < -g.rural) return true
   const edges = routeCells.get(cell(p.x) * g.offset + cell(p.z))
   return !edges?.some(({ edge, margin }) => distanceToRoute(p, edge) <= margin)
+    && roadFormation(p) > g.gutter
     && !inFerryYard(p, g.gap) && !onBeachTowel(p)
     && !keepOff.some((b) => Math.abs(b.x - p.x) < b.w * half + g.gap && Math.abs(b.z - p.z) < b.d * half + g.gap)
 }

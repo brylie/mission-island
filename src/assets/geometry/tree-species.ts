@@ -244,7 +244,7 @@ export const willow: TreeForm = {
   },
   exposure: { lean: 0.16, height: 0.7, windward: 0.5, leeward: 1.2, flatten: 0.4, drift: 0.3 },
   bark: { lower: '#5d594f', upper: '#7d796b', transition: 0.3 },
-  leaves: { colors: ['#7a8b72', '#90a088', '#a9b7a1'], underside: 0.76, inner: 0.86 },
+  leaves: { colors: ['#53664a', '#677d58', '#8c9c7a'], underside: 0.68, inner: 0.76 },
   far: { masses: 3, mass: 1.15 },
   old: { breakChance: 0, flatten: 0.1 },
 }

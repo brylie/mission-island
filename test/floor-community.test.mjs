@@ -13,7 +13,7 @@ import { canOccupyGround } from '../src/simulation/movement.ts'
 import { groundHeight } from '../src/terrain.ts'
 import { roadKinds } from '../src/assets/geometry/road-kinds.ts'
 import { footpaths, roads, walkways } from '../src/routes.ts'
-import { roadClearance } from '../src/roads.ts'
+import { roadClearance, roadFormation } from '../src/roads.ts'
 import { waterAt } from '../src/lantern-water.ts'
 import { millPath, millStep, millVerge } from '../src/mill-path.ts'
 import { millDoor } from '../src/mill-hall.ts'
@@ -156,4 +156,15 @@ test('same shore changes from scrub to wet-margin greens and thins on steep rock
   assert.equal(scrub.wet, false)
   assert.ok(water.growth > scrub.growth && scrub.growth > rock.growth)
   assert.ok(rock.abundance < scrub.abundance)
+})
+
+test('tufts leave both rounded shoulders clear where Ferry Green meets High Street', () => {
+  for (const mouth of [34, 58]) {
+    for (let i = -40; i <= 40; ++i) {
+      for (let j = -40; j <= 40; ++j) {
+        const point = { x: 64 + i / 5, z: mouth + j / 5 }
+        if (roadFormation(point) <= 0.16) assert.equal(canGrow(point), false, JSON.stringify(point))
+      }
+    }
+  }
 })

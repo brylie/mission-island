@@ -100,8 +100,8 @@ export function createTree(m: MeshFactory, x: number, z: number, height: number,
   m.batchModel(root)
 }
 
-export function createRock(meshes: MeshFactory, x: number, z: number, size: number, angle: number, light: boolean, ground = 0) {
+export function createRock(meshes: MeshFactory, x: number, z: number, size: number, angle: number, light: boolean, ground = 0, embedded = false) {
   const { centerHeightRatio, heightRatio, depthRatio } = islandRockGeometry
   const finish = meshes.paintSurface('stone', light ? '#bbb9a6' : '#96978f')
-  return shoreStone(meshes, { x, z, y: size * centerHeightRatio + ground }, size, size * heightRatio, size * depthRatio, angle, finish)
+  return shoreStone(meshes, { x, z, y: size * centerHeightRatio + ground }, size, size * heightRatio, size * depthRatio, angle, finish, undefined, embedded)
 }

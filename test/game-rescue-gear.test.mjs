@@ -155,3 +155,28 @@ test('gear carried into danger goes back into the pickup bed on respawn', (t) =>
   assert.equal(flashlight.stowed, true)
   assert.ok(distance(flashlight, crew.state.vehicles.pickup) < 3)
 })
+
+test('tools set on a shelf at Lantern Water stay above the stone and within reach, even on restore', async (t) => {
+  const { ledgeTop } = await import('../src/ledge-top.ts')
+  const { itemGroundClearance } = await import('../server/items.ts')
+  const { groundHeight } = await import('../src/terrain.ts')
+  const site = { x: -418.1363246763, z: 265.82928932 }
+  const who = player(0, site, { y: groundHeight(site), heading: 7 * Math.PI / 4 })
+  const { join, advance } = setup(t, { players: [who], arrange: holding('extinguisher') })
+  const crew = join(tokens[0]), id = gearId('extinguisher')
+  advance()
+  crew.request('interact', { choice: { action: 'put-down' } })
+  advance()
+  const item = crew.state.items[id]
+  const top = ledgeTop(item)
+  assert.ok(top > groundHeight(item) + 1, JSON.stringify(item))
+  assert.equal(item.holder, null)
+  assert.equal(item.y, top + itemGroundClearance)
+  crew.request('interact', { choice: { action: 'pick-up', subject: id } })
+  advance()
+  assert.equal(crew.state.items[id].holder, 0)
+  const { game } = setup(t, { arrange: (save) => {
+    Object.assign(save.world.items[id], { x: item.x, y: groundHeight(item) + itemGroundClearance, z: item.z, holder: null, stowed: undefined })
+  } })
+  assert.equal(game.snapshotForSave().world.items[id].y, top + itemGroundClearance)
+})

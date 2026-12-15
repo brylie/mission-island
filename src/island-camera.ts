@@ -1,8 +1,8 @@
 import { truckLift } from './truck-camera'
 import { conversationFrame } from './conversation-camera'
-import { visibleArm } from './camera-clearance'
+import { lensFloor, visibleArm } from './camera-clearance'
 import { shoulderRig, followPitch, skyElevation, landingBlend, landingPitch } from './shoulder-rig'
-import { onLanding, waterAt } from './lantern-water'
+import { onLanding } from './lantern-water'
 import { loftCamera } from './loft-camera'
 import { Camera } from '@babylonjs/core/Cameras/camera'
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
@@ -12,7 +12,7 @@ import { Scene } from '@babylonjs/core/scene'
 import { nearFireWatch } from './fire-watch'
 import { binocularEyeHeightM } from './spotting'
 import { coastBounds, groundHeight } from './terrain'
-import { distance, spawns, type Pose } from './world'
+import { distance, spawns, type Pose, type Point } from './world'
 import type { LookSettings } from './look-options-ui'
 import { ridgeHeading } from './worlds/starter/ridge-scout'
 
@@ -81,7 +81,7 @@ function terrainClearance(origin: Vector3, destination: Vector3, maximum: number
     const x = origin.x + (destination.x - origin.x) * along
     const z = origin.z + (destination.z - origin.z) * along
     const y = origin.y + (destination.y - origin.y) * along
-    if (y < Math.max(waterAt({ x, z }), groundHeight({ x, z })) + rayTerrainClearance) break
+    if (y < lensFloor({ x, z }) + rayTerrainClearance) break
     clear = along
   }
   return clear
@@ -167,9 +167,10 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
   let vehicleBlend = 0
   const loft = loftCamera(follow, target, anchor)
   let arm = 1
-  let deck = 0
+  let deck = 0, landingView = false
 
   const mouse = followMouse(canvas, () => tracking, loft.pan, (yaw, up) => {
+    if (up) landingView = false
     orbitYaw += yaw
     orbitPitch = clampPitch(orbitPitch + up, lookout)
   })
@@ -188,7 +189,17 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
     }
     if (!tracking && !landing) return
     orbitYaw = subject.rotation.y
+    landingView = landing
     orbitPitch = landing ? landingPitch : 0
+  }
+  function pitchAfterLanding(point: Point, aboardVehicle: boolean, ridge?: RidgeView) {
+    // Release the low, moon-facing shot at the edge. Otherwise the
+    // return swim disappears behind the boards. Keep a manual tilt.
+    if (landingView && (!onLanding(point) || aboardVehicle || ridge)) {
+      landingView = false
+      orbitPitch = 0
+    }
+    if (ridge && ridge !== ridgeView) orbitPitch = ridgePitch
   }
   function lineHeading(onLine: boolean | Pose) {
     return typeof onLine === 'object' ? onLine.heading : 0
@@ -213,7 +224,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
         return overview
       }
 
-      if (ridge && ridge !== ridgeView) orbitPitch = ridgePitch
+      pitchAfterLanding(subject.position, aboardVehicle, ridge)
       const snap = !tracking || Vector3.DistanceSquared(anchor, subject.position) > trackingSnapDistanceSquared
       const blend = snap ? 1 : 1 - Math.exp(-delta * trackingBlendPerSecond)
       const seated = aboardVehicle || ridge === 'flight'
@@ -255,7 +266,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
         const clear = terrainClearance(pivot, desired, visibleArm(pivot, desired))
         arm = snap ? clear : Math.min(clear, arm + (clear - arm) * blend)
         Vector3.LerpToRef(pivot, desired, arm, follow.position)
-        follow.position.y = Math.max(Math.max(groundHeight(follow.position), waterAt(follow.position)) + followTerrainClearance, follow.position.y)
+        follow.position.y = Math.max(lensFloor(follow.position) + followTerrainClearance, follow.position.y)
         // Aim through the pivot from wherever the camera ended up, even when the ground lifted it.
         pivot.subtractToRef(follow.position, target)
         if (target.lengthSquared() < aimFallbackLengthSquared) target.set(forwardX * Math.cos(elevation), -Math.sin(elevation), forwardZ * Math.cos(elevation))

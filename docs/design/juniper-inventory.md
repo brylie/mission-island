@@ -1,37 +1,37 @@
 # Juniper • survey ledger
 
-**Game measurements · 14 December 2026.** Use these numbers to compare the cost and reach of different layouts. Generated with [survey-juniper.mjs](../../scripts/survey-juniper.mjs). Read alongside the [field plan](juniper-stewardship.md). Positions use east and north in metres. Only the displayed numbers are rounded.
+**Game measurements · 15 December 2026.** Use these numbers to compare the cost and reach of different layouts. Generated with [survey-juniper.mjs](../../scripts/survey-juniper.mjs). Read alongside the [field plan](juniper-stewardship.md). Positions use east and north in metres. Only the displayed numbers are rounded.
 
 ## Highwood
 
-Dominant habitat in a 4 m sample grid. A hectare means 10,000 square metres in game space. The sampled area excludes the designed south, the sea and the first 20 cm of exposed land. Counts include the entire planted population. Individual templates or draws in a single view are different measures.
+Dominant habitat in a 4 m sample grid. A hectare means 10,000 square metres in game space. The sampled area excludes the designed south, the sea and the first 20 cm of exposed land. The layer counts include all 33504 placements from the Highwood bake. There are also 464 local shrubs and saplings by the ledges at Lantern Water, excluded from those counts. Individual templates or draws in a single view are different measures.
 
 | Habitat | Samples | Approx. ha |
 | --- | ---: | ---: |
-| pinewood | 17597 | 28.2 |
-| birch | 3547 | 5.7 |
-| heath | 2857 | 4.6 |
-| edge | 2406 | 3.8 |
-| shore | 2258 | 3.6 |
-| wet | 1960 | 3.1 |
-| bracken | 1483 | 2.4 |
-| ridge | 805 | 1.3 |
+| pinewood | 17598 | 28.2 |
+| birch | 3531 | 5.6 |
+| heath | 2858 | 4.6 |
+| edge | 2391 | 3.8 |
+| shore | 2262 | 3.6 |
+| wet | 1945 | 3.1 |
+| bracken | 1482 | 2.4 |
+| ridge | 855 | 1.4 |
 
 | Layer and model | Placed |
 | --- | ---: |
-| understory · bilberry | 9261 |
-| understory · bracken | 6127 |
-| understory · heather | 5230 |
-| canopy · scots-pine | 5113 |
-| canopy · birch | 1623 |
-| understory · birch-sapling | 1363 |
-| understory · juniper | 1352 |
-| understory · pine-sapling | 867 |
-| canopy · rowan | 813 |
-| understory · willow | 771 |
+| understory · bilberry | 9254 |
+| understory · bracken | 6112 |
+| understory · heather | 5254 |
+| canopy · scots-pine | 5115 |
+| canopy · birch | 1615 |
+| understory · juniper | 1364 |
+| understory · birch-sapling | 1359 |
+| understory · pine-sapling | 863 |
+| canopy · rowan | 811 |
+| understory · willow | 761 |
 | canopy · aspen | 393 |
-| canopy · alder | 215 |
-| deadwood · pine-snag | 147 |
+| canopy · alder | 211 |
+| deadwood · pine-snag | 148 |
 | canopy · willow | 144 |
 | deadwood · deadfall-log | 100 |
 
@@ -66,11 +66,11 @@ Centreline in plan, sampled at the game's road spacing. The numbers omit rise an
 | fire-road | 10 | 5, 19 | No outlet | 0 |
 | fire-road | 169 | -119, 110 | -109, 112 | 10 |
 | fire-road | 327 | -234, 215 | -242, 206 | 0 |
-| west-track | 222 | -472, 230 | -470, 228 | 19 |
-| west-track | 228 | -479, 236 | -472, 230 | 19 |
+| west-track | 222 | -472, 230 | -470, 228 | 18 |
+| west-track | 228 | -479, 236 | -472, 230 | 18 |
 | summit-spur | 20 | -266, 254 | -275, 247 | 0 |
-| summit-spur | 208 | -179, 268 | -191, 264 | 0 |
-| summit-spur | 195 | -181, 276 | -193, 275 | 0 |
+| summit-spur | 208 | -179, 268 | -191, 264 | 19 |
+| summit-spur | 195 | -181, 276 | -193, 275 | 19 |
 | west-track | 88 | -354, 282 | -352, 267 | 5 |
 | west-track | 81 | -348, 286 | -352, 266 | 5 |
 | west-track | 78 | -345, 287 | -352, 267 | 5 |
@@ -86,7 +86,7 @@ Centreline in plan, sampled at the game's road spacing. The numbers omit rise an
 
 ## Drainage
 
-108 reaches, 30 terminal reaches. The baked basin index keeps the 20 largest. Zero denotes the unnumbered coastal ground. This reports the catchments before local building, pond and road grading.
+109 reaches, 31 terminal reaches. The baked basin index keeps the 21 largest. Zero denotes the unnumbered coastal ground. This reports the catchments before local building, pond and road grading.
 
 | Basin | Outlet | Catchment ha |
 | --- | --- | ---: |
@@ -106,7 +106,8 @@ Centreline in plan, sampled at the game's road spacing. The numbers omit rise an
 | 14 | -70, 336 | 0.7 |
 | 15 | -1140, 472 | 0.7 |
 | 16 | -418, 794 | 0.6 |
-| 17 | -218, 144 | 0.6 |
-| 18 | -596, 602 | 0.5 |
-| 19 | -448, 212 | 0.5 |
-| 20 | 6, 132 | 0.5 |
+| 17 | -596, 602 | 0.5 |
+| 18 | -448, 212 | 0.5 |
+| 19 | -278, 184 | 0.5 |
+| 20 | -218, 144 | 0.5 |
+| 21 | 6, 132 | 0.5 |

@@ -1,6 +1,7 @@
 import { waterAt } from '../src/lantern-water.ts'
 import type { Item, Snapshot } from '../src/protocol.ts'
 import type { Point } from '../src/world.ts'
+import { ledgeTop } from '../src/ledge-top.ts'
 import { groundHeight, walkingHeight } from '../src/terrain.ts'
 import { crateHalfSize } from '../src/simulation/cargo.ts'
 import { itemStarts, localPoint, offset } from '../src/world.ts'
@@ -50,7 +51,7 @@ export function makeItems(): Item[] {
 
 // A set-down item rests on the ground; a ring buoy or throw bag floats on water.
 export function restingHeight(item: Pick<Item, 'kind' | 'x' | 'z'>) {
-  const ground = walkingHeight(item) + itemGroundClearance
+  const ground = Math.max(walkingHeight(item), ledgeTop(item)) + itemGroundClearance
   return floats(item.kind) ? Math.max(ground, waterAt(item)) : ground
 }
 

@@ -267,6 +267,8 @@ A Weather Boat's cabin stays lit after its first crossing. The three beam lamps 
 
 The local landscape presets `lantern-water`, `pool-turn`, `walking-circle`, `walking-above`, `mill-door`, `mill-supper` and `copper-pines` compare the Alder valley at water, walking and canopy heights. Use the landscape time and weather controls to see the light cross the clearing.
 
+For a reproducible view of the skyline, run `npm run capture -- --preset green-arrival,ridge-shoulders,school-court,crag-flight --mode color`. Watch where the tower disappears behind a real crown. At the water compare `rain-race` with `lantern-water` and `rose-moon`. Use `--weather rain` with `mill-inside` to look for rain through the window and for stray drops under the roof. Look at a slow pan too. A still can hide drops that follow the camera.
+
 ### A return to Lantern Water
 
 In Landscape, change **Night of the almanac** from 1 to 5 to 9 at 20.05 island hours with no rain. Bookmark the camera to repeat the comparison. A link written before the almanac opens on night 1. In the repo, run `npm run capture -- --preset full-moon,new-moon,rose-moon --mode color` for exactly the same framing on each night. The clock is in decimal hours, so 20.05 means 20:03. Turn the rain up to test overcast skies independently of the live weather sequence.

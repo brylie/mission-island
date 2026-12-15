@@ -19,7 +19,7 @@ export const millWalls = [
 ]
 export const millDoor = { x: h.x, z: h.z - rear }
 export const millApproach = { x: h.x, z: millDoor.z - mill.gap }
-export const millShelter = { x: h.x, z: h.z, width: h.w, depth: h.d, y: h.y + heights.eaves }
+export const millShelter = { x: h.x, z: h.z, width: h.w, depth: h.d, y: h.y + heights.eaves, ridge: h.y + heights.ridge }
 // A camera can pass below the timber lintel, never through an end wall.
 export function millBounds(pad: number) {
   function box({ x, z, w, d, h: height }: ReturnType<typeof wall>, start = 0) {

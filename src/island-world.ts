@@ -215,7 +215,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   const buoys = boundaryBuoys.map(({ x, z }) => createBuoy(meshes, x, z))
 
   for (const { x, z, size, angle, light, ground } of islandRocks()) {
-    createRock(meshes, x, z, size, angle, light, ground)
+    createRock(meshes, x, z, size, angle, light, ground, true)
   }
   const juniper = createBiomeScenery(meshes, juniperLayout, juniperCenter, groundHeight)
   const northernScenery = createNorthernScenery(meshes)

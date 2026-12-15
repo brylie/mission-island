@@ -2,6 +2,20 @@
 
 **Playtest guide · Ready for family review · Last tended 2026-12-15**
 
+## Start at the cottages
+
+For a fresh, save-free family test, use a separate loopback port and the normal hour-long day.
+
+```sh
+MISSION_ISLAND_CHECKPOINT=summer MISSION_ISLAND_DAY_MINUTES=60 MISSION_ISLAND_CREW_SIZE=2 MISSION_ISLAND_SAVE=off ./node_modules/.bin/vite --mode playtest --host 127.0.0.1 --port 5331 --strictPort
+```
+
+Open [the morning game](http://127.0.0.1:5331/) in a separate browser profile for each person. To play alone, keep only one profile connected and choose **O → Live playtest → Crew → Solo → Start checkpoint**. The first morning has the ordinary start, with trial names and a clock that waits for the crew. A new checkpoint replaces this outing for both people. Choose **Juniper · First morning at home** to start again.
+
+* **Try the ordinary start first.** Each open a chest with **E**. Walk together to the fishing dock behind the trucks or look for the market across from the clock hall after 07:30. Which person makes the first discovery? Does the other spot a way to help?
+* **An animal close up.** Under **O → Playtest events → Go to** choose **Westfell edge** and press **Go there** on each screen. Before moving, watch the gap between the birches uphill. Press **V**, then use **W** to lift your view through the grass and **A** to pan a little left, towards 310° northwest. A roe deer often browses here. Try again in daylight for a clearer view of its coat. At **Juniper Hollow · feeding ground**, look low behind the fallen wood. Compare what you can see when one person moves.
+* **A duet.** If the crew wants to try the ending first, choose **Two Left Boots · One handle each** and start. Try **E** at one handle, listen, then let the other player respond. For the story that gets you there, try **Two Left Boots · Music for market day**.
+
 ## Eight minutes with no job
 
 With dependencies installed, start this separate local playtest. It keeps no campaign save.
@@ -10,7 +24,7 @@ With dependencies installed, start this separate local playtest. It keeps no cam
 MISSION_ISLAND_CHECKPOINT=schoolyard MISSION_ISLAND_CREW_SIZE=2 MISSION_ISLAND_SAVE=off ./node_modules/.bin/vite --mode playtest --host 127.0.0.1 --port 5330 --strictPort
 ```
 
-Open [the yard](http://127.0.0.1:5330/) in two browser profiles on the same machine. For one player use **O → Live playtest → Crew → Solo → Start checkpoint**. Starting or restarting replaces the test session for both players.
+Open [the yard](http://127.0.0.1:5330/) in a separate browser profile for each person on the same machine. To play alone, keep only one profile connected and use **O → Live playtest → Crew → Solo → Start checkpoint**. Starting or restarting replaces the test session for both players.
 
 1. With **E** take the basketball. Try **G** or the left button. Face your friend and tap. Give them a chance to send it back. Face the hoop and release near the middle mark. Try a deliberate miss off the board. Can your partner catch the rebound?
 2. Either chase the ball or wait for it to stop and press **E** away from it to return the set. Invent a rule. The other player gets to change it. For [another pitch](../mechanics/afternoon-yard.md), use **O → Playtest events → Go to** on each screen. Try **Ferry Green bocce**, **Mill horseshoes** or **Driftwood volleyball**. At the west end of the lane, can both of you see the throwing hand and follow the pallino with the default camera? Have one person hold Blue while Coral rolls. Both should see the result.
@@ -131,3 +145,13 @@ Start together at **Meeting room** in a night checkpoint. Walk backwards from th
 **Foreground pass, 2026-12-15.** Two local Chromium profiles, 1250 × 810 each, using the playtest stops and real movement keys. Both reached the road, returned to the lit entrance and repeated the route in daylight. During a High → Low → High change the visible grass range switched from 16.5 to 9.25 to 16.5 metres. The driver reported no WebGL errors. The approach still passes close to a leafy branch at camera height.
 
 An eastward pass from the Hollow covered 56 m of camera travel at 55 fps with a 22 ms 95th-percentile frame. At Westfell a 56 m walk averaged 56 fps on High and 60 on Low. There the 95th percentiles were 22 and 20 ms, and the slowest frames were 58 and 25 ms. A separate westbound attempt from the Hollow reached an obstruction after 3.5 m and included a 149 ms hitch. The distant Cairn view in rain averaged 44 fps on High. These short samples cover one machine. They include streaming and movement and exclude the initial world load. Watch for hitches and check performance on older devices.
+
+## From the bell to the mill
+
+Look northwest from the bell at Ferry Green. Which shoulder is under the tower? Try to keep the nearest saddle in sight as you leave by the school lawn. Compare the road approach, the shadows as the sun drops and the flight back. At Lantern Water, let one player swim away from the boards while the other walks inside the mill. Look across the water from both positions after it rains. Try turning the camera before leaving the boards.
+
+**Landscape pass, 2026-12-15.** In two local Chromium profiles at 1250 × 810 with real playtest controls, **Juniper · The silver page** put one player on the landing and the other outside the mill via **Go to**. In the first recording the boards hid the swimmer on departure. The new camera came up over the boards and kept the swimmer visible on the way out and back. The two sides of the pond still have very different costs. At the landing in rain, the first High view averaged 44 fps with 5.36 million active triangles. Culling distant shrubs separately from canopy reduced that to 4.98 million at 47 fps, about 2,010 draws. Facing down the basin from the water gave 57 fps on High and 60 on Low. Low used 534 draws there. These brief local comparisons include the other open browser and use different weather instants. They give no guarantee for a particular GPU.
+
+After warming the organ and changing the vehicle lamp only on transitions, a repeat of the 3.47 m walk into cover had a worst frame of 61 ms, then 24 ms on a second pass. Walking 56 m east from the Hollow averaged 55 fps with a 21 ms 95th-percentile frame. At Westfell over 56 m, High averaged 58 fps (21 ms) and Low 60 (20 ms). Both seats were connected. This follow-up preceded the village corner correction and closer sampling of the stain on broad shore stones.
+
+The first shelter comparison was misleading. Hiding every weather ribbon still left the old player-centred particle shower inside the mill. With the duplicate removed the player could see dry bunting in the room at full rain. When trying another shelter, look up under its gable as well as straight through its doors.

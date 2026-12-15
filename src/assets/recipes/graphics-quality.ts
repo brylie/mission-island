@@ -2,7 +2,7 @@
 // older computers, such as a laptop with integrated graphics, at 30 fps or more.
 // `renderScale` divides the render resolution (1.5 draws about 44% of the pixels),
 // and the forest ranges are metres from the camera to the nearest point of a forest
-// tile (see highwood-forest.ts).
+// tile. Shrubs also have a radial cap (see highwood-forest.ts).
 export const graphicsTiers = {
   high: { renderScale: 1, shadows: true, forestNearM: 80, understoryM: 45 },
   low: { renderScale: 1.5, shadows: false, forestNearM: 40, understoryM: 20 },

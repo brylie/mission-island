@@ -14,5 +14,4 @@ export const saltwindPlaceLooks = {
 export const saltwindWalkingLooks = {
   wading: { rise: 0.023, emission: [0.76, 0.83, 0.095] },
   slate: { rise: 0.082, floor: 0.012, emission: [0.48, 0.7, 0.11] },
-  rain: { height: 4.1, floor: 0.03, strength: 0.47, footprint: 1.35 },
 } as const

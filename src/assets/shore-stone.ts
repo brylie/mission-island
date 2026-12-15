@@ -3,10 +3,53 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { rockBlockFacets } from '../granite-blocks'
 import type { MeshFactory } from '../island-meshes'
 import { graniteOutcropFinish } from './geometry/granite-outcrops'
-import { facetBatch } from './stone-facets'
+import { valueNoise } from '../math/noise'
+import { smoothstep } from '../math/smoothstep'
+import { facetBatch, type Corner } from './stone-facets'
 
 const half = 0.5
 const seedStretch = 1.618034
+const { rind } = graniteOutcropFinish
+
+// Colour the actual vertices. A small outcrop has no need for another
+// texture lookup or a per-frame material just for patches of lichen.
+function weathering(centre: number, height: number, tone: number) {
+  const values = new Map<Corner, Corner>()
+  return (corner: Corner): Corner => {
+    const known = values.get(corner)
+    if (known) return known
+    const [x, y, z] = corner
+    const up = (y - centre) / height + half
+    const high = smoothstep((up - rind.toe) / (rind.rim - rind.toe))
+    const grain = valueNoise(x + y * rind.lean, z - y, rind.cells, rind.seed, rind.cells, false)
+    const spot = valueNoise(x - z, y + z * rind.lean, rind.scale, rind.seed, rind.scale, false)
+    const leaf = smoothstep((grain * rind.main + spot * (1 - rind.main) - rind.stain) / (rind.lichen - rind.stain))
+    const damp = 1 - (1 - high) * rind.shade
+    const gain = damp * (rind.dark + rind.tone * tone + (spot - half) * rind.spark)
+    const dye: Corner = [gain * (1 - leaf * rind.red), gain * (1 + leaf * rind.green), gain * (1 - leaf * rind.blue)]
+    values.set(corner, dye)
+    return dye
+  }
+}
+
+// Preserve each facet's original plane. Add samples on long, exposed
+// triangles only, so damp streaks can cross a slab between its corners.
+function colourFace(batch: ReturnType<typeof facetBatch>, corners: Corner[], tint: readonly [number, number, number], phase: number, budget: number) {
+  const [a, b, c] = corners
+  const area = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2])
+  const rise = Math.max(a[1], b[1], c[1]) - Math.min(a[1], b[1], c[1])
+  if (!budget || (rise < rind.sample && Math.abs(area) < rind.patch)) {
+    batch.face(corners, tint, phase)
+    return
+  }
+  const ab = midway(a, b), ac = midway(a, c), bc = midway(b, c)
+  for (const piece of [[a, ab, ac], [ab, b, bc], [ac, bc, c], [ab, bc, ac]]) {
+    colourFace(batch, piece, tint, phase, budget - 1)
+  }
+}
+function midway(a: Corner, b: Corner): Corner {
+  return [(a[0] + b[0]) * half, (a[1] + b[1]) * half, (a[2] + b[2]) * half]
+}
 
 // Share the upland joint block's superellipse rings, lean and fracture normals.
 // A portable specimen has a closed underside and no dependency on the height
@@ -16,10 +59,10 @@ export function shoreStone(m: MeshFactory, origin: { x: number, y: number, z: nu
   const tone = Math.abs(Math.sin(origin.x * seedStretch + origin.z + width + heading))
   const slab = { dx: 0, dz: 0, base: -height * half, width: depth, length: width, height, heading: -heading, form: tone > half ? 'block' as const : 'boulder' as const }
   const facets = rockBlockFacets({ x: origin.x, z: origin.z, kind: 'clitter', ground: origin.y, slabs: [slab], reach: width, top: origin.y + height * half, tone }, 0, embedded)
-  const batch = facetBatch(graniteOutcropFinish.repeatsPerMetre)
+  const batch = facetBatch(graniteOutcropFinish.repeatsPerMetre, weathering(origin.y, height, tone))
   for (const { corners, normal } of facets) {
     const top = normal[1] / Math.hypot(...normal) > graniteOutcropFinish.topNormalY
-    batch.face(corners, top ? graniteOutcropFinish.top : graniteOutcropFinish.side, tone)
+    colourFace(batch, corners, top ? graniteOutcropFinish.top : graniteOutcropFinish.side, tone, rind.cuts)
   }
   const rock = batch.mesh(m, 'Wave-worn stone', finish, root)
   if (!parent) m.batchModel(root)

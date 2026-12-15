@@ -9,6 +9,9 @@ const secondCrewDockLateralM = 0.65
 const crewDockEndOffsetM = 0.2
 
 export const harborScenarios: Scenario[] = [
+  // No setup or relocation. Keep the two real home starts, tools and
+  // jobs so families can restart the ordinary adventure in a trial.
+  { id: 'summer', title: 'Juniper · First morning at home', island: 'Juniper Island' },
   {
     id: 'harbor-delivery',
     title: 'Harbor · Load the flatbed',

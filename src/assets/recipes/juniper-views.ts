@@ -1,4 +1,7 @@
 export const juniperViews = {
+  'ridge-shoulders': { label: 'Three shoulders across Ferry Green', kind: 'landscape', eye: { x: 48.5, z: 42, height: 1.6 }, look: { x: 39.9, z: 52.3, height: 4.93 }, fov: 0.53, hour: 16.25, weather: 'clear' },
+  'crag-flight': { label: 'The cuts and the watch from the east', kind: 'landscape', eye: { x: -18, z: 144, height: 110 }, look: { x: -101.4, z: 215.7, height: -19 }, fov: 1.37, hour: 8.2, weather: 'clear' },
+  'rain-race': { label: 'A shower at the swimming steps', kind: 'landscape', eye: { x: -435.3, z: 252.5, height: 2.4 }, look: { x: -431, z: 273, height: 2.62 }, fov: 1.06, hour: 14.15, weather: 'rain' },
   'community-above': { label: 'Crossing to Ferry Green', kind: 'landscape', eye: { x: 34.35, z: 25.3, height: 38 }, look: { x: 39.9, z: 44.37, height: 0.11 }, fov: 1.24, hour: 15.4, weather: 'clear' },
   'school-court': { label: 'After school', kind: 'landscape', eye: { x: 22.35, z: 31.23, height: 2.26 }, look: { x: 20.15, z: 37.3, height: 1.54 }, fov: 1.13, hour: 15.65, weather: 'clear' },
   'green-bocce': { label: 'Last roll at Ferry Green', kind: 'landscape', eye: { x: 47.15, z: 51.25, height: 1.39 }, look: { x: 52.7, z: 52.39, height: 0.66 }, fov: 1.07, hour: 16.25, weather: 'clear' },

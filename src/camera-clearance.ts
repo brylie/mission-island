@@ -3,7 +3,9 @@ import { millWorks } from './assets/geometry/lantern-water.ts'
 import { millBounds } from './mill-hall.ts'
 import { fireWatches, fireWatchRoofBounds } from './fire-watch.ts'
 import { fireWatchBaseHeight, groundHeight } from './terrain.ts'
-import { buildings, houseRoofRise } from './world.ts'
+import { ledgeTop } from './ledge-top.ts'
+import { onLanding, waterAt } from './lantern-water.ts'
+import { buildings, houseRoofRise, type Point } from './world.ts'
 import { beachUmbrellas } from './worlds/starter/sites.ts'
 
 type Lens = { x: number, y: number, z: number }
@@ -12,6 +14,11 @@ const wallOrbitPadding = 0.39
 const buildingFloor = -0.2
 const roofOrbitPadding = 0.2
 const rayParallelTolerance = 0.0001
+
+export function lensFloor(point: Point) {
+  const deck = onLanding(point) ? lanternWater.deck.y : -Infinity
+  return Math.max(waterAt(point), groundHeight(point), ledgeTop(point), deck)
+}
 
 function bridgeBounds(padding: number, roof: number) {
   const { x, z, y, w, d } = lanternWater.crossing

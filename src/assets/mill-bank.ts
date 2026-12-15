@@ -4,7 +4,7 @@ import { seededRandom } from '../seeded-random'
 import { groundHeight } from '../terrain'
 import { lanternWater as pond } from './geometry/lantern-site'
 import { millWorks as a } from './geometry/lantern-water'
-import { shoreStone } from './shore-stone'
+import { exposedBanks } from './mill-ledges'
 import { facetBatch, type Corner } from './stone-facets'
 
 const half = 0.5
@@ -47,41 +47,18 @@ export function trestle(m: MeshFactory, root: TransformNode) {
 }
 
 export function escarpment(m: MeshFactory, root: TransformNode) {
-  const rock = a.bankStone
-  const random = seededRandom(a.way.seed)
-  for (let i = 0; i < rock.count; i++) {
-    const t = random() * fullTurn
-    const radius = rock.start + random() * rock.scatter
-    const x = pond.x + Math.cos(t) * radius * pond.west
-    const z = pond.z + Math.sin(t) * radius * pond.north
-    const y = groundHeight({ x, z })
-    // Joint faces break out of the high side of the cut. Leave the low shelf
-    // and both bridge approaches open, including a way under the trestle.
-    if (y < pond.level + rock.minimum || Math.abs(z - pond.crossing.z) < pond.crossing.d || z < pond.z - rock.mouth * pond.north) continue
-    const size = rock.minimum + random() * rock.peak
-    const toe = { x: x + (pond.x - x) * rock.offset * size / pond.west, z }
-    const at = { x, y: Math.min(y - rock.offset * size, groundHeight(toe)), z }
-    const grain = m.paintRecipe('granite')
-    const s = a.scree
-    const turn = rock.turn + rock.spread * random()
-    shoreStone(m, at, size * rock.length, size * rock.face, size * rock.width, turn, grain, root, true)
-    // A seam daylights in the bank. Flank each head with a lower shelf
-    // and a fan of chips that follow the fall line towards water.
-    for (const sign of sides) {
-      let scale = size
-      for (let k = 1; k <= s.steps; k++) {
-        const part = scale * (s.taper + s.grain * random())
-        const radius = Math.max(0, 1 - k * size * s.fall / pond.west)
-        const px = pond.x + (x - pond.x) * radius
-        const pz = z + sign * (s.side + random() * s.shelf) * size
-        const py = groundHeight({ x: px, z: pz })
-        if (py <= pond.level + s.cap || Math.abs(pz - pond.crossing.z) < pond.crossing.d) break
-        const origin = { x: px, z: pz - random() * s.grain, y: py - rock.offset * part }
-        shoreStone(m, origin, part * s.reach, part, part * rock.width, turn, grain, root, true)
-        scale *= s.fall
+  const { tints, scale } = a.ledges
+  const batch = facetBatch(scale)
+  for (const { sections, tones } of exposedBanks()) {
+    for (let i = 1; i < sections.length; i++) {
+      const first = sections[i - 1], next = sections[i]
+      for (const [k, [r, g, b]] of tints.entries()) {
+        const value = tones[i]
+        batch.face([first[k], first[k + 1], next[k + 1], next[k]], [r * value, g * value, b * value], tones[0])
       }
     }
   }
+  batch.mesh(m, 'Ledges above the old mill', m.paintRecipe('granite'), root)
 }
 
 // A handful of broken corners defines each local stone. Two skewed rings

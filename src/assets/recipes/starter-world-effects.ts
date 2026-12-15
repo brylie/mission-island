@@ -20,7 +20,6 @@ export const starterTrailLooks = {
   brakeChips: { strength: 0.61, footprint: 0.8 },
   tireDust: { strength: 0.49, footprint: 0.79 },
   paddle: { rise: 0.035, portYawRatio: 0.9, tuning: { strength: 0.69, footprint: 0.81 } },
-  rain: { fallHeight: 4.1, floorGap: 0.03, strength: 0.48, footprint: 1.34 },
   bubbles: { belowWater: 0.37, tuning: { strength: 0.66, footprint: 0.74 } },
 } as const
 

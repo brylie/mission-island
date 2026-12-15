@@ -36,6 +36,23 @@ float breeze(vec2 p) {
   return mix(mix(shadeHash(i),shadeHash(i+vec2(1.,0.)),q.x),
              mix(shadeHash(i+vec2(0.,1.)),shadeHash(i+1.),q.x),q.y);
 }
+// A passing shower marks the surface at game scale. Each circle grows
+// and dies inside its own patch. A second sparse field crosses the gaps.
+// Fade the individual lips into a soft chop as they become subpixel.
+vec2 raindrop(vec2 p, float t, float pixel) {
+  vec2 cell = floor(p);
+  float id = shadeHash(cell);
+  float cycle = t + id;
+  float age = fract(cycle);
+  vec2 jitter = vec2(shadeHash(cell+floor(cycle)),shadeHash(cell.yx-7.1*floor(cycle)+21.7));
+  vec2 v = fract(p) - (.29 + jitter*.42);
+  float d = length(v);
+  float radius = age * .28;
+  float wave = (d - radius) / (.028 + pixel);
+  float ripple = wave*exp(-wave*wave) + .42*exp(-pow(abs(wave+1.6),2.));
+  float fade = (1.-age)*(1.-smoothstep(.19,.28,d));
+  return v / max(d,.002) * ripple * fade;
+}
 vec3 valleyLook(vec2 origin, vec3 ray, float distortion, out float openSky) {
   // Coarse reflections follow the terrain horizon. At grazing angles even a
   // low shrub occludes the sky, while below the camera one sees into water.
@@ -79,12 +96,17 @@ void main() {
   float longWave = sin(dot(p,vec2(.78,2.77)) + time*1.41 + wind*3.4);
   float west = sin(dot(p,vec2(-2.31,5.1)) + time*1.78 + longWave*.8);
   float gust = breeze(p*vec2(.84,3.8) + vec2(-.43,.71)*time);
-  float cap = cos(dot(p,vec2(2.24,17.1)) + time*2.7 + gust*3.7);
+  float cap = cos(dot(p,vec2(2.24,17.1)) + time*2.7 + gust*3.7 + west*1.35);
   float grain = (lowCost > .5 ? .5 : breeze(p*vec2(4.2,17.)+vec2(.64,1.17)*time));
   vec2 ripples = vec2(.36*west+.23*longWave,.58*longWave+.29*west);
   ripples += crisp*vec2(.35*cap+gust-.5, (gust-.5)*1.58+.51*cap);
   ripples += (grain-.5)*fine*vec2(.48,1.3);
-  ripples *= (.021 + .029*wind + .053*reach + .049*rain)*(.65+.35*margin);
+  ripples *= (.019 + .027*wind + .046*reach + .015*rain)*(.65+.35*margin);
+  if (rain > .01 && crisp > .01) {
+    vec2 drops = raindrop(p*1.4,time*1.81,footprint);
+    if (lowCost < .5) drops += raindrop(p*1.63+5.33,time*1.56,footprint);
+    ripples += drops * .27 * rain * crisp * crisp;
+  }
   // The two diverging crests are local to the moving hull. Bend the
   // reflection with them so the wake reads equally well in moonlight.
   float wake = 0.;
@@ -103,6 +125,17 @@ void main() {
   vec3 light = valleyLook(point.xz,ray,wind,openSky);
   float sheen = pow(1.-clamp(dot(view,normal),.0,1.),3.);
   vec3 jade = mix(vec3(.37,.438,.294),clearColor,smoothstep(.03,1.82,depth));
+  if (view.y > 0. && lowCost < .5 && depth > 0. && depth < 1.86) {
+    // Look through the shallows onto the same submerged slope. Offset
+    // only the sampled bottom, never the actual wet/dry boundary.
+    vec3 through = refract(-view,normal,.75);
+    vec2 foot = point.xz + through.xz * depth / max(.45,-through.y);
+    float below = -heightOverWater(texture2D(valley,millUV(foot)).r);
+    float grit = breeze(foot*2.37) + .28*breeze(foot*14.3)*fine;
+    vec3 pebbles = mix(vec3(.23,.265,.19),vec3(.5,.46,.32),grit);
+    float floorLight = (1.-smoothstep(.06,1.86,depth)) * (1.-smoothstep(.03,1.92,below));
+    jade = mix(jade,pebbles,floorLight*(1.-rain*.61)*.72);
+  }
   jade *= (.88+.2*wind+.037*west+.019*cap*crisp)*daylight;
   vec3 waterColor = mix(jade,light,.12+.71*sheen);
   float foam = reach*smoothstep(.54,.91,gust*.63+grain*.37);

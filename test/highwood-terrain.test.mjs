@@ -53,10 +53,40 @@ test('the generated island reads like a real coast', () => {
   assert.ok(bounds.east - bounds.west > 500 && bounds.north - bounds.south > 600, JSON.stringify(bounds))
 })
 
+test('the two lesser crests and both saddles read from the bell at Ferry Green', () => {
+  const green = { x: 48.5, z: 42 }
+  const eye = groundHeight(green) + eyeHeight
+  const degrees = 180 / Math.PI
+  // Use the nearest visible skyline, including nearer ground that might
+  // hide a cut. A summit-only height check missed the old conical profile.
+  const skyline = (bearing) => {
+    const theta = bearing / degrees
+    let rise = 0
+    for (let r = 5; r <= 460; r++) {
+      const y = groundHeight({ x: green.x + r * Math.sin(theta), z: green.z + r * Math.cos(theta) })
+      rise = Math.max(rise, (y - eye) / r)
+    }
+    return Math.atan(rise) * degrees
+  }
+  // A crest may move a degree during erosion. Find the high point and
+  // low point in each small angular sector instead of sampling a pixel.
+  const sector = (bearing) => [-1, 0, 1].map((step) => skyline(bearing + step))
+  const crown = Math.max(...sector(-39))
+  for (const [rib, saddle] of [[-52, -48], [-28, -31]]) {
+    const height = Math.max(...sector(rib))
+    assert.ok(crown - height > 2, `Cairn should rise above the shoulder at ${rib}°`)
+    assert.ok(height - Math.min(...sector(saddle)) > 2, `missing skyline dip at ${saddle}°`)
+  }
+})
+
 test('Cairn Summit tops Highwood and Fallow Ridge hides Pine Draw from the tower deck', () => {
   const summit = highwoodPlaces.cairnCrown
   const top = groundHeight(summit)
   assert.ok(top > 40, `summit ${top}`)
+  // Changing the peak by a metre changes the packing of the whole
+  // height field. Only a deliberate change to its range should do so.
+  const ceiling = highwoodHeightmap.heightMin + highwoodHeightmap.heightStep * 65535
+  assert.ok(Math.abs(ceiling - 79.889885) < 0.00001, `height scale drifted to ${ceiling}`)
   const eye = { ...summit, y: top + fireWatchGeometry.deck.top + eyeHeight }
   const draw = highwoodPlaces.pineDraw
   const floor = groundHeight(draw)

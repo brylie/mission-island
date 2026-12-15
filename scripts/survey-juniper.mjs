@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs'
 import { crc32, deflateSync } from 'node:zlib'
 import { fieldPlates as p } from '../src/assets/recipes/field-plates.ts'
 import { pngFormat } from '../src/assets/geometry/island-preview.ts'
+import { bankSprays } from '../src/bank-sprays.ts'
 import { highwoodPlanting } from '../src/worlds/starter/highwood-planting.ts'
 import { highwoodGroundAt, habitatFromGround, dominantHabitat } from '../src/worlds/starter/highwood-habitat.ts'
 import { onHighwood } from '../src/worlds/starter/highwood-habitat-source.ts'
@@ -148,11 +149,11 @@ const length = (route) => route.slice(1).reduce((s, at, i) => s + distance(at, r
 const area = (m) => (m / hectare).toFixed(digits)
 const ledger = `# Juniper • survey ledger
 
-**Game measurements · 14 December 2026.** Use these numbers to compare the cost and reach of different layouts. Generated with [survey-juniper.mjs](../../scripts/survey-juniper.mjs). Read alongside the [field plan](juniper-stewardship.md). Positions use east and north in metres. Only the displayed numbers are rounded.
+**Game measurements · 15 December 2026.** Use these numbers to compare the cost and reach of different layouts. Generated with [survey-juniper.mjs](../../scripts/survey-juniper.mjs). Read alongside the [field plan](juniper-stewardship.md). Positions use east and north in metres. Only the displayed numbers are rounded.
 
 ## Highwood
 
-Dominant habitat in a ${step} m sample grid. A hectare means 10,000 square metres in game space. The sampled area excludes the designed south, the sea and the first 20 cm of exposed land. Counts include the entire planted population. Individual templates or draws in a single view are different measures.
+Dominant habitat in a ${step} m sample grid. A hectare means 10,000 square metres in game space. The sampled area excludes the designed south, the sea and the first 20 cm of exposed land. The layer counts include all ${patches.length} placements from the Highwood bake. There are also ${bankSprays().length} local shrubs and saplings by the ledges at Lantern Water, excluded from those counts. Individual templates or draws in a single view are different measures.
 
 | Habitat | Samples | Approx. ha |
 | --- | ---: | ---: |

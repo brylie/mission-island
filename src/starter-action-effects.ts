@@ -72,7 +72,6 @@ const cloverStepReach = 0.41
 const plantCooldown = 0.52
 const cueHistory = 24
 const cultivationHistory = 8
-const minimumVisibleRain = 0.05
 const clover = juniperLayout.patches.filter((p) => p.kind === 'clover')
   .map((p) => ({ x: juniperCenter.x + p.x, z: juniperCenter.z + p.z }))
 
@@ -216,14 +215,6 @@ export function createStarterActionEffects(scene: Scene, rigs: Rigs) {
           if (cue.id === 'crate-landing-grit') effects.burst('crate-grains', cue.source, cue.strength, bursts.crateGrainFootprint)
         }
         for (const cue of cultivation) cultivate(effects, cue, rigs, state)
-        if (local && state.weather.rain > minimumVisibleRain) {
-          const floor = Math.max(waterAt(local), walkingHeight(local))
-          const look = trails.rain
-          effects.emit('rain-streaks', 'crew', { x: local.x, z: local.z, y: floor + look.fallHeight, floor: floor + look.floorGap }, {
-            strength: state.weather.rain * look.strength,
-            footprint: look.footprint,
-          })
-        }
         wake(effects, rigs.boat, state.skiff)
         wheelEffects(effects, state.truck, state.weather.rain)
         for (const player of state.players) {

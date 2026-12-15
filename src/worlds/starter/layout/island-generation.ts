@@ -152,6 +152,44 @@ export const highwoodGeneration = {
     },
   ] as readonly { crest: readonly { x: number, z: number, height: number, leftWidth: number, rightWidth: number }[], round: number, shield: number }[],
 
+  // Resistant ribs and worn cuts on the village-facing crag. Heights
+  // are residuals in metres. Bearings here are clockwise from north.
+  scarp: {
+    ribs: [
+      { x: -152, z: 204, width: 28, reach: 45, turn: 0.13, rise: 22 },
+      { x: -166, z: 208, width: 27, reach: 42, turn: -0.33, rise: 6 },
+      { x: -132, z: 206, width: 13, reach: 51, turn: -0.82, rise: -17 },
+      { x: -117, z: 195, width: 16, reach: 42, turn: -0.75, rise: -9 },
+      { x: -65, z: 229, width: 13, reach: 47, turn: -0.53, rise: -22 },
+      { x: -69, z: 207, width: 14, reach: 32, turn: -0.57, rise: -13 },
+      { x: -38, z: 206, width: 26, reach: 58, turn: -0.42, rise: 29 },
+      { x: -25, z: 208, width: 24, reach: 56, turn: -0.43, rise: 14 },
+      { x: -41, z: 241, width: 18, reach: 27, turn: 0.19, rise: 19 },
+      { x: -34, z: 244, width: 16, reach: 35, turn: 0.28, rise: 28 },
+      { x: -28, z: 249, width: 12, reach: 22, turn: 0.25, rise: 18 },
+      { x: -35, z: 228, width: 12, reach: 25, turn: -0.13, rise: 14 },
+      { x: -81, z: 202, width: 12, reach: 47, turn: -0.5, rise: 6 },
+      { x: -110, z: 208, width: 11, reach: 36, turn: -0.45, rise: -6 },
+      { x: -35, z: 201, width: 21, reach: 38, turn: -0.31, rise: 8 },
+    ],
+    west: -171,
+    east: -5,
+    south: 185,
+    north: 268,
+    eastSkirt: 12,
+    westSkirt: 16,
+    southSkirt: 14,
+    northSkirt: 24,
+    shore: 3,
+    bench: 8,
+    crown: 77,
+    shoulder: 11,
+    summitClear: 7,
+    summitSkirt: 5,
+    crinkle: { wavelength: 14, octaves: 3, lacunarity: 2.2, gain: 0.53 },
+    rough: 3.75,
+  },
+
   // Era 2: glaciers carved broad U-shaped valleys toward the sea. Each valley has
   // a flat floor of `floorWidth` and walls rising over `wallWidth`. A valley cuts `depth` metres
   // into the land, or, with `floors`, down to its own floor height at each point, with the

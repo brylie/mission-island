@@ -11,7 +11,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder'
-import { CreateLineSystem } from '@babylonjs/core/Meshes/Builders/linesBuilder'
+import { fallingRain, type RainRoof } from './falling-rain'
 import type { Scene } from '@babylonjs/core/scene'
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight'
 import type { HemisphericLight } from '@babylonjs/core/Lights/hemisphericLight'
@@ -19,20 +19,14 @@ import type { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGener
 import type { Weather } from './protocol'
 import { goldenHourLight, goldenHourPreset } from './golden-hour'
 import { createSunShafts } from './island-sun-shafts'
-import { seededRandom } from './scenery'
 import { dawnHour, solarAngle, weatherAt } from './weather'
 import { skyFragment, skyVertex } from './assets/effects/island-atmosphere'
 import { waterAt } from './lantern-water'
-import { millShelter } from './mill-hall'
 import { islandAtmosphere } from './assets/recipes/island-atmosphere'
 
 export function sceneWeather(fixed?: Weather, live?: Weather) {
   return fixed ? { weather: fixed } : { weather: live ?? { hour: dawnHour, rain: 0 }, weatherAt: live && weatherAt }
 }
-
-const halfSpan = 0.5
-
-interface RainRoof { x: number, y: number, z: number, width: number, depth: number }
 
 // Align only the two light-space coordinates that address shadow texels.
 // Motion along the sun ray is free, even on a steep hill.
@@ -99,7 +93,7 @@ function valleyMoon(scene: Scene) {
 }
 
 export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: DirectionalLight, shadows: ShadowGenerator, diameter: number = islandAtmosphere.dome.diameter, rainRoof?: RainRoof) {
-  const { dome: skyDome, scatteringMinimum, sun: solar, tint, zenith: zenithTint, fog, visualLight, rain: rainfall } = islandAtmosphere
+  const { dome: skyDome, scatteringMinimum, sun: solar, tint, zenith: zenithTint, fog, visualLight } = islandAtmosphere
   const engine = scene.getEngine()
   const key = valleyMoon(scene)
   const physical = Atmosphere.IsSupported(engine)
@@ -146,13 +140,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
   material.disableDepthWrite = true
   material.alphaMode = Constants.ALPHA_PREMULTIPLIED_PORTERDUFF
   dome.material = material
-  const random = seededRandom(rainfall.seed)
-  const drops = Array.from({ length: rainfall.count }, () => ({ x: (random() - halfSpan) * rainfall.width, z: (random() - halfSpan) * rainfall.width, y: random() * rainfall.span }))
-  const lines = drops.map(() => [Vector3.Zero(), Vector3.Zero()])
-  const rain = CreateLineSystem('Rain', { lines, updatable: true }, scene)
-  rain.color = Color3.FromHexString(rainfall.color)
-  rain.isPickable = false
-  rain.alwaysSelectAsActiveMesh = true
+  const rain = fallingRain(scene, rainRoof)
   const sun = Vector3.Zero()
   const horizon = new Color3()
   const zenith = new Color3()
@@ -222,25 +210,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
       if (!physical) sunlight.direction.y = -Math.max(solar.minimumGroundElevation, sun.y)
       placeShadow(camera, close, sunlight, sun, rainRoof)
       updateSunShafts?.(drawPhysicalSky ? sun.y : 0, weather, groundSunColor, shaftIntensity)
-      rain.setEnabled(!submerged && close && weather.rain > rainfall.activation)
-      if (rain.isEnabled()) {
-        rain.alpha = weather.rain * rainfall.opacity
-        for (let i = 0; i < drops.length; i++) {
-          const { x, y, z } = drops[i]
-          const height = ((y - time * rainfall.fallSpeed) % rainfall.span + rainfall.span) % rainfall.span - rainfall.floorOffset
-          const [head, tail] = lines[i]
-          head.set(camera.x + x - height * rainfall.slant, camera.y + height, camera.z + z)
-          tail.copyFromFloats(head.x + rainfall.streak.dx, head.y - rainfall.streak.dy, head.z)
-          const roof = rainRoof ?? millShelter
-          if (tail.y >= roof.y || Math.abs(head.z - roof.z) >= roof.depth * halfSpan) continue
-          // Follow the slant of the streak back to its intersection with the roof.
-          const roofX = tail.x - (roof.y - tail.y) * rainfall.streak.dx / rainfall.streak.dy
-          if (Math.abs(roofX - roof.x) >= roof.width * halfSpan) continue
-          if (head.y <= roof.y) tail.copyFrom(head)
-          else tail.copyFromFloats(roofX, roof.y, head.z)
-        }
-        CreateLineSystem('Rain', { lines, instance: rain }, scene)
-      }
+      rain(!submerged && close ? weather.rain : 0, wind ?? time, clock ?? time, camera, light)
       return visualLight.minimum + light * visualLight.daylightGain + moon.light * almanac.ground
     },
   }
