@@ -394,6 +394,7 @@
               <button type="button" data-section="personal-parts">Face</button>
               <button type="button" data-section="hair-parts">Hair</button>
               <button type="button" data-section="lens-parts">Glasses</button>
+              <button type="button" data-section="wrap-parts">Wrap</button>
             </div>
             <div id="uniform-line">
             <label><span>Outfit</span><select name="uniform" aria-describedby="outfit-requirement"><option value="default">Everyday clothes</option></select></label>
@@ -407,6 +408,17 @@
                 <a target="_blank" rel="noopener" href="/workbench.html#crew">Make glasses ↗</a>
                 <p id="file-result" role="status"></p>
               </div>
+            </fieldset>
+            <fieldset id="wrap-parts">
+              <legend>Shoulder wrap</legend>
+              <p>Wear your drawing on your back. It comes off for a swim.</p>
+              <input type="hidden" name="wrap" id="wrap-code">
+              <input type="file" id="read-wrap" accept=".json" hidden>
+              <button type="button" id="wear-wrap">Open wrap</button>
+              <button type="button" id="sample-wrap">Try sailboat</button>
+              <button type="button" id="unpin-wrap">Take off</button>
+              <p><a href="/workbench.html#crew" target="_blank" rel="noopener">Design a wrap ↗</a></p>
+              <p role="status" id="wrap-note"></p>
             </fieldset>
             <fieldset id="personal-parts">
               <legend>Face and build</legend>

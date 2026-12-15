@@ -6,7 +6,7 @@ import { readSubjectLink, subjectLink } from './subject-link'
 import { starterFeatures } from '../worlds/starter/sites'
 import { editedFeature, readSiteDrafts, saveSiteDraft } from './site-drafts'
 import { bindFurnishingList } from './furnishing-list'
-import { bindOptician } from './optician'
+import { wardrobeTools } from './optician'
 import { exportDraftJson } from './file-download'
 import { seaLens } from '../assets/recipes/workbench-landscape-views'
 import { landscapeFurnishingControls } from '../assets/recipes/workbench-place-studies'
@@ -253,7 +253,7 @@ function loadAsset(camera?: CameraState) {
   if (furnishing) element<HTMLAnchorElement>('return-to-landscape').href = '#landscape?site=' + furnishing.site
   values = restoreOptions(asset.controls, previous)
   if (asset.id === 'fish-school' && typeof previous?.route === 'string') values.route = previous.route
-  element('optician').hidden = asset.id !== 'crew'
+  resetLoom(previous?.wrap)
   element('return-to-biome').hidden = asset.id !== 'fish-school'
   if (asset.landscape && typeof previous?.clockStart === 'number' && Number.isFinite(previous.clockStart)) {
     values.clockStart = previous.clockStart
@@ -510,11 +510,12 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-angle]'
     remember()
   })
 }
-bindOptician(() => asset.id === 'crew' ? values : undefined, () => inspector.render(), remember)
+const resetLoom = wardrobeTools(() => asset.id === 'crew' ? values : undefined, () => inspector.render(), remember, (view) => stage?.setCamera(view, values))
 element('reset').addEventListener('click', () => {
   const oldSite = fieldSite()
   const clockStart = values.clockStart
   values = restoreOptions(asset.controls)
+  resetLoom(undefined)
   if (asset.landscape && typeof clockStart === 'number') values.clockStart = clockStart
   optionsByAsset[asset.id] = values
   rebuild(asset.landscape ? undefined : cameraAtSameSite(oldSite), true)

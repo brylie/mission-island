@@ -1,6 +1,6 @@
 # Crew character art direction
 
-**Approved visual direction · Last tended 2026-12-15** The first in-engine fitting keeps the shared crew’s existing standing height, shoulder and hip pivots, and tool grip locations. Aim for a small, sturdy islander you would recognize from behind at the end of the pier. Take warmth, expressive faces and readability at a distance from Animal Crossing. Find Mission Island’s own character in the cut of a harbor work shirt, a well-worn pair of deck boots, and how someone shifts their weight to lift a crate.
+**Approved visual direction · Last tended 2026-12-15** The original fitting is the middle height. The hip pivot and tool grip targets remain shared across sizes. Aim for a small, sturdy islander you would recognize from behind at the end of the pier. Take warmth, expressive faces and readability at a distance from Animal Crossing. Find Mission Island’s own character in the cut of a harbor work shirt, a well-worn pair of deck boots, and how someone shifts their weight to lift a crate.
 
 ![Front, side and back concept views of an islander with swept dark hair, a soft square chin, sea-green work shirt, ochre cuffs, straight navy trousers and flat-soled boots.](../images/crew-character-turnaround.jpg)
 
@@ -107,3 +107,9 @@ See the [shared tailor](../../src/assets/tailor.ts), [fabric maps](../../src/ass
 The torso stretches about the hips. The head compensates for that stretch. Legs keep their original length and ground solution. At the surface the body bobs a little higher for a shorter swimmer. No choice changes a collision shape, reach check or movement speed. Hands aim for points on the head and lap in their moving frames, with a different rhythm for each person. The idle gesture yields to walking and active hands. Landing compresses the body briefly.
 
 Only the lower part of the new shells ripples with stride. Damp cloth darkens, catches light and moves less. The players use local rain exposure, shelter and immersion. Dampness and hair movement are visual, with no penalties or saved wet state. Compare at the same moment in the [Workbench](../workbench.md#make-a-wearable-pair-of-glasses). This is a lightweight approximation. At extreme bends or with a thick hat, small intersections are still possible.
+
+### A small moving canvas
+
+A drawn emblem goes on the back because it faces the person doing most of the walking. The [wrap surface](../../src/assets/wind-wrap.ts) bends from a fixed neckline. The folds gather above the shoulders. The slicker has extra room for a hood. The outer rows move with stride and flutter less in damp cloth. A collar, bound seam, knot and pin carry the colors around to the front. During a swim the wrap is stowed. This avoids covering the mask or stiffening behind a diving swimmer.
+
+The moving grid has 20 × 22 quads. It shares a mipmapped print with [the drawing tool](../workbench.md#draw-a-wrap-for-your-partner). Changing a stitch replaces texture data while keeping the cloth mesh. Changes to the cut or yarns rebuild only the wrap. Inspect the edges over a tied apron, the rear of a hood, the tablet-sized mirror and a low camera behind a running friend.

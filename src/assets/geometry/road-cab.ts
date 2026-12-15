@@ -36,7 +36,7 @@ export const cabTrim = {
   rearview: { x: 0.019, drop: 0.126, strip: 0.037, breadth: 0.222, thickness: 0.043, tilt: 0.182, depth: 0.157, height: 0.083, rim: 0.012 },
   dash: { depth: 0.149, lift: 0.041, inset: 0.156 },
   wheel: { diameter: 0.37, thickness: 0.034, tessellation: 24, y: 1.238, z: 0.506, tilt: 1.097, hub: 0.084, spoke: 0.027, stem: 0.34, pitch: 0.45 },
-  wheelGesture: { curl: 0.82, turn: 0.308, watch: 0.434, look: 0.29, glance: 0.34, delay: 0.78, pace: 0.692, sway: 0.092, nod: 0.035 },
+  wheelGesture: { seatTravel: 0.59, curl: 0.82, turn: 0.308, watch: 0.434, look: 0.29, glance: 0.34, delay: 0.78, pace: 0.692, sway: 0.092, nod: 0.035 },
   operator: { x: 0, y: 0.484, z: -0.64 },
   wave: { lean: 0.21, far: 0.872, sweep: 0.044, side: 0.685, high: 1.518, reach: 0.164, flick: 0.055, pace: 7.24, bend: 0.018 },
   shade: {

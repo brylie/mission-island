@@ -381,4 +381,17 @@ Open **Crew character** in Workbench (#crew). Pick a frame shape, finish, lens, 
 
 The version 1 `mission-island/frames` recipe contains six named settings in the head attachment space. [The reader](../src/frames.ts) accepts up to 4096 bytes and reconstructs just those names from the shared catalogue. The file carries no external model, script, account, personal appearance, ownership or world state. The original source geometry remains part of this project under its existing terms. No publication or changes to a save happen during editing.
 
+### Draw a wrap for your partner
+
+Open **Characters → Crew character → Make a wrap**. The first fold turns the camera to the back. Drag to orbit. Press **Front** to check the clasp. Try a change of **Shape** and **Drop** on the same person in motion. Choose **Body**, **Edge**, **Drawing** or **Light** before choosing a yarn. Choose one of the drawing threads below. Click or drag over the nine rows. With a keyboard, Tab to the drawing, use the arrows and press Space. Undo steps back one stroke. Erase lets the cloth pattern show. **Clear** starts a new picture on the same fabric. **Take off** removes the wrap from this study.
+
+Use **Save wrap** before resetting the study. Reopen the JSON with **Open**, change a thread and save a second version. In the game choose **Open wardrobe → Wrap → Open wrap**. **Apply** puts it on. The other player can see it without opening a file. To wear the same design they can open the same file. Each person can keep a different favourite. **PNG** downloads the flat 256 × 256 cloth print, including the stitched edge. A PNG reader can view it without the game. It carries no fit or movement. Only the JSON can be put on.
+
+The [format](../src/wrap.ts) is version 1 of `mission-island/wrap`. Files include the tool, shoulder attachment and units. The drawing is 81 thread indices, with 0 for unstitched, 1 for the edge thread, 2 for the drawing and 3 for the highlights. A file carries no name, save, code, image URL, shop items or rights transfer. The production [pattern](../src/ink-canvas.ts) and [geometry](../src/assets/geometry/loom.ts) remain under the [project terms](../LICENSE). Keep the JSON with your image if you want to make changes.
+
+### Compare fit and material
+
+In **Flatbed truck** or **Seabrook Fire and Rescue pickup** choose **At the wheel → Short driver and tall passenger**. Look through the windscreen, turn the steering and check both eye lines. The enclosed seats adjust for height before the hands reach for the wheel. The tractor keeps its exposed perch.
+
+
 Under **Crew character**, try **Height** and **Build** independently. Pick **Windblown bob** and the **Bakery apron**, turn to the bow, then compare **Considering**, **Sitting** and **Sprint**. Try the **Sunflower slicker** and compare **Rain on clothes** at its ends in the same light. Scrub or play for a few seconds so the fabric can respond. The same cut and motion run at the market. The glasses file carries just the frame and lens design. Use the regular Workbench shot to preserve the rest of the study.

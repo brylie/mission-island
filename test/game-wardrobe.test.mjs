@@ -5,6 +5,7 @@ import { URL } from 'node:url'
 import { actionHint } from '../src/actions.ts'
 import { Buffer } from 'node:buffer'
 import { maxSocketPayloadBytes } from '../src/protocol.ts'
+import { firstWrap, threadCode } from '../src/wrap.ts'
 import { frameFile, readFrameFile, opticalDefaults } from '../src/frames.ts'
 import { daySeconds } from '../src/weather.ts'
 import { clothingCatalog, onRail, fitting } from '../src/clothing-catalog.ts'
@@ -323,7 +324,7 @@ test('optician files round trip by value and reject incomplete or unknown fittin
 
 test('the most verbose dressed appearance fits the real socket limit', () => {
   const longest = (options) => Object.keys(options).sort((a, b) => b.length - a.length)[0]
-  const appearance = { uniform: longest(uniforms), skin: longest(skinTones) }
+  const appearance = { uniform: longest(uniforms), skin: longest(skinTones), wrap: threadCode(firstWrap) }
   for (const [part, { choices }] of Object.entries(appearanceParts)) appearance[part] = longest(choices)
   const size = Buffer.byteLength(JSON.stringify({ type: 'appearance', appearance }))
   assert.ok(size <= maxSocketPayloadBytes, String(size))
@@ -340,7 +341,7 @@ test('the work rail returns, fitting is free and two shoppers cannot spend the s
   const chosen = items.find((id) => onRail(id, today) && clothingCatalog[id].price === 2)
   const later = items.find((id) => !onRail(id, today))
   for (const item of items)assert.ok([0, 1, 2, 3].some((day) => onRail(item, today + day * daySeconds)))
-  const look = { uniform: 'rescue', skin: 'ivory', glasses: 'square', shirt: 'lagoon', stature: 'tall', build: 'lean', hair: 'waves' }
+  const look = { uniform: 'rescue', skin: 'ivory', glasses: 'square', shirt: 'lagoon', stature: 'tall', build: 'lean', hair: 'waves', wrap: threadCode(firstWrap) }
   const draft = fitting(look, chosen)
   assert.equal(look.shirt, 'lagoon')
   assert.equal(draft.glasses, 'square')

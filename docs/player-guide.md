@@ -134,6 +134,8 @@ At Island Farm, till with the hoe, plant with **E**, then water by hand or wait 
 
 Open **Options → Open wardrobe** or press **E** by your own cottage wardrobe. Try a starting look, then mix your own. Height, face, hair, build and glasses are free. Use **Face** below the mirror for details, **Back** for your travelling silhouette and **Walk** for movement. Drag to turn. **Undo all** returns to the outfit you came in with. **Save favourite** keeps one extra draft on this browser for this crew slot. **Apply** changes only your own character. Cancel leaves the outfit you wore in. Try [designing glasses](workbench.md#make-a-wearable-pair-of-glasses) together. Ask your partner to turn around and check that they recognize you from the road.
 
+On the **Wrap** tab try a sailboat, then **Walk** to watch the hem. Wraps are free. [Draw your own in Workbench](workbench.md#draw-a-wrap-for-your-partner) and put it on with **Open wrap → Apply**. Your character takes it off in water and puts it back on ashore. You can wear the same design over a different work outfit.
+
 Free choices include Amber and Blue shirts and caps, Slate and Sand trousers or shorts, dark and brown deck shoes, bare feet, and a bareheaded look.
 
 At Seabrook Market, press **E** at the clothing counter beside the striped awning. Buy the Coral shirt for one crew coin, the Lagoon swimsuit for two, or the Harbor angler outfit for three. Each purchase goes into the buyer’s wardrobe and can be worn again for free. Select the swimsuit under **Shirt or swimsuit**. It covers your top and bottoms while worn, and your chosen trousers or shorts are ready when you change back.

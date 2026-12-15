@@ -13,6 +13,7 @@ import { appearancePartKeys, defaultAppearance, everydayColors, hairColors, isEv
 import type { CrewAppearance } from '../crew-appearance'
 import { portraitPaint } from './portrait-paint'
 import { createTailor } from './tailor'
+import { personalWrap } from './wind-wrap'
 import { fittingsFor } from './salon'
 import { expression } from './crew-expression'
 
@@ -68,16 +69,12 @@ function crewBrowColor(hairColor: CrewAppearance['hairColor']) {
 export const crewNodeName = (id: number) => `Crew ${id + 1}`
 
 export function createCrew(meshes: MeshFactory, id: number) {
-  const root = new TransformNode(crewNodeName(id), meshes.scene)
-  const pelvis = new TransformNode('Balance', meshes.scene)
-  pelvis.parent = root
-  const body = new TransformNode('Spine', meshes.scene)
-  body.parent = pelvis
-  body.setPivotPoint(new Vector3(0, crewHipHeight, 0))
+  const { root, pelvis, body } = crewCore(meshes, id)
   const kit = createCrewClothes(meshes, body, pelvis)
   const tailor = createTailor(meshes, body, kit)
   const knees = kit.legs.map(rigCrewKnee)
   const head = createCrewHead(meshes, body, kit.skin)
+  const wrap = personalWrap(meshes, body)
   const salonFit = fittingsFor(meshes, head, body)
   const shop = createShopAttachments(meshes, { root: body, head: head.pivot, arms: kit.arms, hands: kit.hands, sleeves: [], legs: kit.legs, knees: knees.map((knee) => knee.skeleton) })
   const { paint } = meshes
@@ -190,6 +187,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
   }
   function setAppearance(appearance = defaultAppearance, { dye: fabric, base = id, swimming = false }: { dye?: CrewDye, base?: number, swimming?: boolean } = {}) {
     const { color: dye, trim: dyeTrim, key: dyeKey } = readDye(fabric)
+    wrap.wear(swimming ? undefined : appearance.wrap, isEveryday(appearance.uniform) && appearance.shirt === 'oilskin')
     if (inWater === swimming && worn?.uniform === appearance.uniform && worn.skin === appearance.skin && lastBase === base
       && lastDye === dyeKey && appearancePartKeys.every((key) => worn?.[key] === appearance[key])) return
     inWater = swimming
@@ -215,7 +213,9 @@ export function createCrew(meshes: MeshFactory, id: number) {
   function blink(time: number, rain = 0) {
     express(time)
     const wet = tailor.update(time, rain, inWater) ?? rain
-    salonFit.air(time, Math.min(1, Math.abs(kit.legs[0].rotation.x - kit.legs[1].rotation.x)), inWater ? 1 : wet)
+    const pace = Math.min(1, Math.abs(kit.legs[0].rotation.x - kit.legs[1].rotation.x))
+    salonFit.air(time, pace, inWater ? 1 : wet)
+    wrap.move(time, pace, wet)
   }
   const wearMask = borrowMask(meshes, head.pivot, kit.legs, knees)
   function fitSwimwear(listening = false, mode?: SwimMode) {
@@ -232,4 +232,14 @@ export function createCrew(meshes: MeshFactory, id: number) {
   }
   setAppearance()
   return { root, pelvis, body, beat, head, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitSwimwear, knees: knees.map((knee) => knee.bend), look }
+}
+
+function crewCore(meshes: MeshFactory, id: number) {
+  const root = new TransformNode(crewNodeName(id), meshes.scene)
+  const pelvis = new TransformNode('Balance', meshes.scene)
+  pelvis.parent = root
+  const body = new TransformNode('Spine', meshes.scene)
+  body.parent = pelvis
+  body.setPivotPoint(new Vector3(0, crewHipHeight, 0))
+  return { root, pelvis, body }
 }

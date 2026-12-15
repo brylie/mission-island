@@ -1,3 +1,4 @@
+import { defaultAppearance, type CrewAppearance } from '../crew-appearance'
 import { createCrew } from '../assets/crew'
 import { poseRoadCrew, roadSeat, type RoadModel } from '../assets/crew-riders'
 import { flatbedReview, skiffReview } from '../assets/recipes/workbench-building-vehicle-studies'
@@ -21,9 +22,15 @@ const degreesPerHalfTurn = 180
 function cabControl(model: RoadModel) {
   const choices: Record<string, string> = { empty: 'Empty', driver: 'Driving solo' }
   if (model !== 'tractor') choices.pair = 'Riding together'
+  if (model !== 'tractor') choices.fit = 'Short driver and tall passenger'
   choices.wave = model === 'tractor' ? 'Waving' : 'Passenger waving'
   return control('crew', 'At the wheel', 'empty', choices)
 }
+
+const mixed: CrewAppearance[] = [
+  { uniform: 'amber', skin: 'cocoa', stature: 'low', hair: 'puff', glasses: 'wing', enamel: 'rose', hat: 'none' },
+  { uniform: 'blue', skin: 'ivory', stature: 'tall', hair: 'plaits', hairColor: 'copper', glasses: 'round', enamel: 'jade', hat: 'none' },
+]
 
 function cabStudy(meshes: Parameters<Entry['create']>[0], parent: TransformNode, model: RoadModel) {
   const riders = (model === 'tractor' ? [0] : [0, 1]).map((id) => {
@@ -34,10 +41,11 @@ function cabStudy(meshes: Parameters<Entry['create']>[0], parent: TransformNode,
     return crew
   })
   return (time: number, turn: number, choice: string) => {
-    const pair = model !== 'tractor' && (choice === 'pair' || choice === 'wave')
+    const pair = model !== 'tractor' && (choice === 'pair' || choice === 'wave' || choice === 'fit')
     for (const [id, crew] of riders.entries()) {
       crew.root.setEnabled(choice !== 'empty' && (!id || pair))
       if (!crew.root.isEnabled()) continue
+      crew.setAppearance(choice === 'fit' ? mixed[id] : defaultAppearance)
       crew.blink(time)
       poseRoadCrew(crew, model, !id, turn, choice === 'wave' && Boolean(id || !pair), pair)
     }

@@ -14,6 +14,7 @@ import { palettes } from './wardrobe-palette'
 import { daySeconds } from './weather'
 import { clothingCatalog, onRail, fitting, clothingIds, ownsClothing, shopItemFor, type ClothingId } from './clothing-catalog'
 import type { ClothingPurchaseResult, Player, Snapshot } from './protocol'
+import { fittingWrap } from './fitting-wrap'
 import { thumbnail } from './counter-portraits'
 import { createWardrobePreview } from './wardrobe-preview'
 import { farmingQualified } from './farm-orders'
@@ -47,25 +48,27 @@ function bindMirror(dialog: HTMLDialogElement, form: HTMLFormElement, mirror: ()
   const upload = control<HTMLInputElement>(dialog, '#read-design')
   let saved = defaultAppearance
   let storageKey = ''
+  const wrap = fittingWrap(dialog, refreshDraft)
   function section(id: string) {
     for (const tab of tabs) {
       const on = tab.dataset.section === id
       tab.setAttribute('aria-pressed', String(on))
       control(dialog, '#' + tab.dataset.section).hidden = !on
     }
-    const close = id !== 'everyday-pieces'
+    const close = id !== 'everyday-pieces' && id !== 'wrap-parts'
     control(dialog, '#uniform-line').hidden = close
-    mirror()?.view(false, close)
+    mirror()?.view(id === 'wrap-parts', close)
   }
   for (const tab of tabs)tab.onclick = () => section(tab.dataset.section!)
   function tryOn(a: CrewAppearance) {
+    wrap.set(a.wrap)
     for (const field of form.querySelectorAll<HTMLSelectElement>('select[name]')) {
       field.value = a[field.name as keyof CrewAppearance] ?? 'default'
     }
     refreshDraft()
   }
   picker.onchange = () => {
-    if (looks[picker.value])tryOn(looks[picker.value])
+    if (looks[picker.value])tryOn({ ...looks[picker.value], wrap: current().wrap })
     picker.value = ''
   }
   pin.onclick = () => {
@@ -184,7 +187,7 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
 
   function refreshDraft() {
     // Disabled everyday selects still hold the pieces to restore after wearing a work outfit.
-    draft = readAppearance(Object.fromEntries(Array.from(form.querySelectorAll('select'), (select) => [select.name, select.value])))
+    draft = readAppearance(Object.fromEntries(Array.from(form.querySelectorAll<HTMLSelectElement | HTMLInputElement>('select,#wrap-code'), (select) => [select.name, select.value])))
     fitting.pin.textContent = '★ Save favourite'
     everyday.disabled = !isEveryday(draft.uniform)
     trousers.disabled = wearsSwimsuit(draft)

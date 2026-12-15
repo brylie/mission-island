@@ -1,3 +1,4 @@
+import { unpackWrap } from './wrap.ts'
 import { fittings } from './frames.ts'
 import { isStockPiece, shopBottoms, shopHats, shopShoes, shopTops, stockChoices } from './wardrobe-stock.ts'
 
@@ -70,6 +71,7 @@ export const appearancePartKeys = Object.keys(appearanceParts) as AppearancePart
 
 export type Uniform = keyof typeof uniforms | 'default'
 export type CrewAppearance = {
+  wrap?: string
   uniform: Uniform
   skin: keyof typeof skinTones | 'default'
 } & { [Part in AppearancePart]?: keyof typeof appearanceParts[Part]['choices'] }
@@ -118,5 +120,6 @@ export function readAppearance(raw: unknown): CrewAppearance {
     uniform: typeof uniform === 'string' && Object.hasOwn(uniforms, uniform) ? uniform : 'default',
     skin: typeof skin === 'string' && Object.hasOwn(skinTones, skin) ? skin : 'default',
     ...Object.fromEntries(choices),
+    ...(unpackWrap(parts.wrap) ? { wrap: parts.wrap as string } : {}),
   }
 }

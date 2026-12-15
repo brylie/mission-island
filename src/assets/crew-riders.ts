@@ -27,6 +27,8 @@ export function poseRoadCrew(crew: Crew, model: RoadModel, driver: boolean, stee
   const { time, seed } = crew.beat
   const glance = Math.max(0, Math.sin(g.pace * time + seed) - g.delay) / (1 - g.delay)
   poseListener(crew, 1, 0)
+  // Adjust an enclosed seat before solving both hands against the fixed wheel.
+  if (model !== 'tractor') crew.pelvis.position.y = (1 - crew.body.scaling.y) * g.seatTravel
   const greeting = waving && !driver
   crew.body.rotation.z = g.sway * steering - (greeting ? wave.lean : 0)
   const talk = company && !waving
