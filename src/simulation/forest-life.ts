@@ -1,3 +1,4 @@
+import { canopyFlight } from './canopy-flight.ts'
 import { mossBank } from '../assets/geometry/moss-bank.ts'
 import { millFlight } from './mill-flight.ts'
 import { gathering } from '../assets/geometry/green-life.ts'
@@ -122,9 +123,10 @@ type World = Pick<Snapshot, 'weather' | 'greenLife' | 'islandTime'> & {
   players: readonly Pick<Snapshot['players'][number], 'id' | 'x' | 'z' | 'connected' | 'sleeping' | 'seat'>[]
 }
 
-// No patch or tree mesh is allocated at the village. Either player can
-// wake a site. Pause it outside earshot, once all its cast are out of view.
-export function createForestLife(sites = listeningSites()) {
+// Either player can wake a site. Pause it outside earshot, once all its cast are out of view.
+export function createForestLife(study?: ListeningPlace[]) {
+  const sites = study ?? listeningSites()
+  const flight = study ? undefined : canopyFlight(sites)
   const crest = millFlight()
   const patches = new Map<string, ReturnType<typeof woodlandPatch>>()
   const previous = new Map<number, Point>()
@@ -141,6 +143,11 @@ export function createForestLife(sites = listeningSites()) {
     if (visitors.some((p) => distance(p, mossBank.head) < mossBank.wake)) {
       const guest = crest(dt, world.islandTime, world.weather, observing ? [] : visitors, world.greenLife?.rill)
       if (guest) frame = { animals: [guest], tracks: [] }
+    }
+    const birds = flight?.(dt, visitors, world.weather, observing)
+    if (birds?.length) {
+      frame ??= { animals: [], tracks: [] }
+      frame.animals.push(...birds)
     }
     for (const site of sites) {
       const signs = roaming.get(site.id)

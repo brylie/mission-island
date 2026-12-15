@@ -22,9 +22,11 @@ Future doorway contract for every lot, including small remote buildings: use loc
 
 ## Two promises to a crew
 
-**Depth of Play** is the immediate priority. What happened today that we’ll be telling each other about tomorrow? Who noticed something that changed the other person’s plan? A child can lead on a hunch. A parent can do the fiddly bit or the reverse. Either can leave, come back and find the other’s contribution still there. Give the pair reasons to stay within earshot and a way to make progress alone.
+**Depth of Play** is the existing adventure. What happened today that we’ll be telling each other about tomorrow? Who noticed something that changed the other person’s plan? A child can lead on a hunch. A parent can do the fiddly bit or the reverse. Either can leave, come back and find the other’s contribution still there. Give the pair reasons to stay within earshot and a way to make progress alone.
 
 **Living Island** means one continuously inhabited place from the cottage steps to the seabed and the backcountry. Wander out without a job, see who else uses a place and notice what has changed since last summer evening. Let the ground, light, water, sound and the way each creature moves tell a consistent story.
+
+**Current focus • Living Island.** Test the stretches between landmarks. Run `node --test test/canopy-flight.test.mjs test/sea-garden.test.mjs` with the project Node version. Seed 410 draws 96 uniform positions inside the coast bounds, rejecting water only. Check the actual 8 m ground tile and nearby tree birds after seven simulated seconds, then walk in clear weather and rain. At sea, sample 48 bearings beyond the coast. Next, inspect ordinary views for occlusion, distinct layers of plants, travel through gaps and changes over time. Counts alone cannot establish that a crew sees a living landscape. Large mammal encounters still have limited ranges.
 
 | Stage | Depth of Play | Living Island |
 | --- | --- | --- |
