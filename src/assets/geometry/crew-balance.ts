@@ -18,6 +18,7 @@ export const balance = {
   chat: { pause: 2.45, space: 0.39, arm: -0.49, side: 0.16, elbow: 0.71, vary: 0.22, artist: 4, show: 1.18, open: -0.82 },
   water: { rotation: 0.135, curl: 0.54, bend: 0.15, turn: 0.17, shift: 0.084 },
   crank: { elbow: 0.64, arm: -0.71, side: -0.16, spin: 0.36, lean: 0.343 },
+  stoop: { low: 0.222, arm: -1.32, lean: 0.78, elbow: 0.224, side: -0.221, to: 1.51, aside: 0.215, roll: -0.09, face: 0.139 },
   barrow: -1.15,
   look: { walk: 0.62, spot: 0.65, air: -0.06, rope: -0.14, cargo: 0.07 },
 } as const

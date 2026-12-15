@@ -295,7 +295,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     yard.update(snapshot?.greenLife?.garden ?? layout, frame.camera, frame.weather.hour, frame.time, snapshot?.islandTime)
     ferry.illuminate(light, frame.camera, frame.time)
     life(frame, light, snapshot, grips, playersAtMill, play, letter, welcome, song)
-    const forest = visitors(frame, light, quality, snapshot, woodland)
+    const forest = visitors(frame, light, quality, snapshot, woodland, grips)
     const frogs = gardens(frame, light, snapshot)
     observeAnimals?.({ forest, frogs })
     wildlife(frame, driftwood, walkers ?? [])

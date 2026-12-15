@@ -1,3 +1,4 @@
+import { brushChoice } from './simulation/brush-shelter.ts'
 import { yardStock, yard } from './assets/geometry/yard.ts'
 import { withinReach } from './sitting.ts'
 import { atGarden, available, type Garden } from './yard.ts'
@@ -37,6 +38,7 @@ export const greenActions = {
   'play-piano': 'default',
   'call-flock': 'default',
   'turn-rill': 'default',
+  'draw-brush': 'default',
   'take-bough': 'default',
   'mend-settle': 'default',
   'read-bell': 'default',
@@ -117,6 +119,8 @@ export function greenInteractions(state: Snapshot, player: Player): InteractionO
   function option(action: GreenAction, name: string, label: string, at: ReturnType<typeof aimedAt>, subject?: number) {
     options.push({ action, key: 'E', name, label, subject, at, radius: aimRadius })
   }
+  const brush = brushChoice(state.events, state.islandTime, player, state.dayMinutes)
+  if (brush) option('draw-brush', 'Fallen brush', (brush.record.refuge ? 'Move shelter to the ' : 'Shelter the ') + brush.bed.name, aimedAt(brush.bed, benchHeight), brush.subject)
   rillOptions(state, player, life.rill, options)
   const pasture = life.pasture
   if (pasture) meadow.calls.forEach((post, index) => {

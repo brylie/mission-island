@@ -7,10 +7,10 @@ import { objectiveMarkerLook } from './assets/geometry/starter-cues'
 import { createParticleEffect } from './particle-effect'
 import type { Snapshot } from './protocol'
 import { groundHeight } from './terrain'
-import { fireCentre, fireSite, fireStrength, wildfireSizes, type FireRecord } from './wildfire'
+import { fireCentre, fireStrength, wildfireSizes, type IslandEvents } from './wildfire'
 import { windAt } from './island-wind'
-import { createRecoveryGround, type RecoveryBed } from './lookout-recovery-art'
-import { recoveryStage } from './lookout-recovery'
+import { createRecoveryGround } from './lookout-recovery-art'
+import { footprint, youngerEdges, scarCache, type Patch, type GroundAge } from './fire-ground'
 
 const smokeSeed = 7310
 const markerDiameterPerHotspot = 3.2
@@ -20,35 +20,29 @@ const smokeLiftM = 1.6
 // The plume stays tall while any hotspot burns, then thins with the fire.
 const minimumPlume = 0.45
 const largestFire = wildfireSizes.blaze.hotspots
-// Each burnt hotspot leaves an oval of ash a little wider than its flames, and a joining bed under
-// them all makes one ragged burnt patch rather than separate spots.
-const scarRadiusM = 2.1
-const scarDepthRatio = 0.85
-// Fresh wildfire ash is darker than the lookout's damp verge, so it reads from the Fire Watch deck.
-const scarAshTint = '#4a4440'
-
-function scarBeds(record: FireRecord): RecoveryBed[] {
-  const site = fireSite(record.site)
-  // Records saved before burnt hotspots were kept fall back to the first hotspot.
-  const spots = (record.burned ?? [0]).map((index) => {
-    const [dx, dz] = site.hotspots[index] ?? site.hotspots[0]
-    return { x: site.x + dx, z: site.z + dz }
-  })
-  const centre = { x: spots.reduce((sum, { x }) => sum + x, 0) / spots.length, z: spots.reduce((sum, { z }) => sum + z, 0) / spots.length }
-  const reach = Math.max(...spots.map((spot) => Math.hypot(spot.x - centre.x, spot.z - centre.z)))
-  const beds = spots.map((spot) => ({ ...spot, rx: scarRadiusM, rz: scarRadiusM * scarDepthRatio }))
-  return spots.length > 1 ? [{ ...centre, rx: reach + scarRadiusM, rz: (reach + scarRadiusM) * scarDepthRatio }, ...beds] : beds
-}
-
-// The last fire's burnt ground, rebuilt only when a new fire ends.
-function createBurnScar(meshes: MeshFactory) {
-  let scar: { id: number, ground: ReturnType<typeof createRecoveryGround> } | undefined
-  return (record: FireRecord | undefined, islandTime: number) => {
-    if (scar?.id !== record?.id) {
-      scar?.ground.dispose()
-      scar = record && { id: record.id, ground: createRecoveryGround(meshes, scarBeds(record), { ashTint: scarAshTint, seed: record.id, name: 'Wildfire ash' }) }
+// Three visible ages at most, regardless of how many events have passed.
+const colours = ['ash', 'shoots', 'established'] as const
+const ashTint = '#4a4440'
+export function createBurnScar(meshes: MeshFactory) {
+  const read = scarCache()
+  const soil = new Map<GroundAge, { key: string, dispose(): void }>()
+  let last: Patch[] = []
+  return (events: IslandEvents, seconds: number) => {
+    const patches = read(events, seconds)
+    if (patches === last) return
+    last = patches
+    for (const stage of colours) {
+      const area = patches.filter((p) => p.stage === stage)
+      const younger = youngerEdges(patches, stage)
+      const key = area.concat(younger).map((p) => p.event + '/' + p.site + '/' + p.index + '/' + p.stage).join('+')
+      if (soil.get(stage)?.key === key) continue
+      soil.get(stage)?.dispose()
+      soil.delete(stage)
+      if (!area.length) continue
+      const ground = createRecoveryGround(meshes, area.map(footprint), { ashTint, younger, only: stage, name: 'Wildfire ' + stage })
+      ground.show(stage)
+      soil.set(stage, { key, dispose: () => ground.dispose() })
     }
-    if (record) scar?.ground.show(recoveryStage(record.endedAt, islandTime))
   }
 }
 
@@ -61,7 +55,7 @@ export function createWildfireView(meshes: MeshFactory, scene: Scene) {
   const showScar = createBurnScar(meshes)
 
   return (state: Pick<Snapshot, 'events' | 'islandTime'>, time: number) => {
-    showScar(state.events.lastFire, state.islandTime)
+    showScar(state.events, state.islandTime)
     const fire = state.events.fire
     for (const [index, flame] of flames.entries()) {
       const spot = fire?.hotspots[index]

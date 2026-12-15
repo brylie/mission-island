@@ -1,4 +1,5 @@
 import { previewYard } from './yard-preview'
+import { previewReturn } from './return-preview'
 import { previewUnderfoot } from './underfoot-preview'
 import { previewDesk } from './post-preview'
 import { previewMill } from './mill-preview'
@@ -68,6 +69,7 @@ export const landscapeStudy: Entry = {
     const spring = previewMill()
     const pastureView = previewPasture()
     const organ = previewOrgan()
+    const scar = _values.revisit ? previewReturn(meshes) : () => undefined
     const walk = _values.underfoot ? previewUnderfoot(meshes) : undefined
     const world = createIslandWorld(meshes, { features: draftFeatures() })
     // Highwood's streams as a steady storm at the rain slider's share of a cloudburst.
@@ -95,7 +97,8 @@ export const landscapeStudy: Entry = {
             if (id === bird.id) focus = at
           }
         : undefined
-      const frame = { onVisitorPose, mill, pasture, farmTime: time, time: clock, pier: quietPier(clock, weather), delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
+      const recovery = scar(settings)
+      const frame = { recovery, onVisitorPose, mill, pasture, farmTime: time, time: clock, pier: quietPier(clock, weather), delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
       const sky = weather.hour + '/' + rain
       if (previousSky !== sky) habitat = createJuniperHabitat()
       previousSky = sky
@@ -110,7 +113,7 @@ export const landscapeStudy: Entry = {
       const landing = packet?.state ?? welcome?.state
       const { garden, label: arrangement } = previewYard(settings)
       const tide = world.updateEnvironment(frame, light, true, runoff, { layout: garden, song: song?.sample, letter, welcome: landing, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, book: desk?.book, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, seek, mill, pier: frame.pier, flightTime: clock, pasture, garden, farmTime: time }, match?.game, letter, landing, song?.sample) })
-      const sampleNote = firstLabel(arrangement, packet, under)
+      const sampleNote = firstLabel(arrangement, packet, recovery, under)
       // Each focussed study can own the framing and the readout.
       describe()
       function followBird() {

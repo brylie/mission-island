@@ -17,6 +17,7 @@ export interface WildlifeFrame {
   steps?: FootContacts
   // The study camera follows the rendered translation between snapshots.
   onVisitorPose?: (name: string, at: Point & { y: number }) => void
+  recovery?: { events: import('./fire-ground').BurntGround, seconds: number, minutes?: number }
   floorSeed?: number
   floorQuality?: ShaderQuality
   weather: Weather

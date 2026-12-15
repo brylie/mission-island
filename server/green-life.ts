@@ -14,6 +14,7 @@ import { houseStock } from '../src/assets/geometry/green-life.ts'
 import { ferryServiceRestored } from '../src/ferry-repair.ts'
 import { bareRill, turnRill } from '../src/moss-rill.ts'
 import { mossBank } from '../src/assets/geometry/moss-bank.ts'
+import { brushChoice, morningSide } from '../src/simulation/brush-shelter.ts'
 import { canFit, firstGreen, succession, type GreenAction } from '../src/green-life.ts'
 import { emptyMaterialPockets, repairQuantity } from '../src/materials-work.ts'
 import type { Snapshot } from '../src/protocol.ts'
@@ -135,6 +136,15 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
       const path = turnRill(current, knob, player.id, state.islandTime)
       if (path) message(path.name + ' bank · Water reaches the moss. Leave it quiet. Look back from uphill later.')
       else message(knob ? 'Water falls short. Try the spring spout above.' : 'Water falls short. Move the slide below.')
+      checkpoint?.()
+    },
+    'draw-brush'({ player }, subject) {
+      const current = brushChoice(state.events, state.islandTime, player, state.dayMinutes)
+      if (!current || current.subject !== subject) return
+      const { record, bed } = current
+      const grown = morningSide(record, state.islandTime)
+      record.refuge = { at: state.islandTime, side: bed.side, by: player.id, ...(record.refuge && { moved: true }), ...(grown !== undefined && { grown }) }
+      message('Brush round the ' + bed.name + ' · Look here tomorrow in the sun.')
       checkpoint?.()
     },
     'take-bough'({ player }, epoch) {

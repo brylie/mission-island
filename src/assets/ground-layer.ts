@@ -3,6 +3,7 @@ import type { MeshFactory } from '../island-meshes'
 import { pressure, type Contact } from '../foot-contact'
 import { pastureCell } from '../simulation/turf.ts'
 import { pastureTile } from './pasture-tile'
+import { changedPatches, scarsIn, underAsh, type Patch, scarCache } from '../fire-ground'
 import { plantRows } from './floor-community'
 import { grassSpray, instance } from './grass-spray'
 import { Vector2, Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector'
@@ -27,14 +28,19 @@ function compression(at?: Contact) {
   return at ? new Vector4(at.x, at.z, pressure(at), at.age) : new Vector4(nowhere, nowhere, 0, 0)
 }
 const tuft = grassSpray()
-function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMaterial, column: number, row: number, seed: number) {
+function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMaterial, column: number, row: number, seed: number, patches: readonly Patch[]) {
   const transforms: number[] = [], tints: number[] = []
+  const affected = scarsIn(patches, column * g.span, row * g.span, g.span)
   const flowers = herbs()
+  const hidden = affected.length ? herbs() : undefined
   const sward = pastureTile()
   yield* plantRows(column, row, (plant, random) => {
     if (pastureCell(plant) >= 0) return sward.add(transforms, tints, plant, random)
-    instance(transforms, tints, plant)
-    flowers.add(plant, random)
+    const scale = hidden ? underAsh(plant, affected) : 1
+    // Draw the same random numbers even for herbs lost to the burn.
+    if (hidden && scale < half) hidden.add(plant, random)
+    else flowers.add(plant, random)
+    if (scale > 0) instance(transforms, tints, scale === 1 ? plant : { ...plant, height: plant.height * scale, width: plant.width * scale })
   }, seed)
   if (!transforms.length) return
   const mesh = m.surface('Moss and bent grass', tuft.pos, tuft.indices, shader, undefined, tuft.uv, new Array<number>(tuft.pos.length).fill(0))
@@ -63,6 +69,8 @@ export function groundLayer(m: MeshFactory) {
   const grass = layerMaterial(m, 'Bent grass')
   const buds = layerMaterial(m, 'Buds and litter')
   const active = new Map<string, { dispose(): void, growth?: (grass: string) => void } | undefined>()
+  const read = scarCache()
+  let patches: Patch[] = []
   let pending: ReturnType<typeof carpet> | undefined
   let queue: { key: string, x: number, z: number, d: number }[] = []
   let previous = '', planted: number = g.seed
@@ -92,7 +100,7 @@ export function groundLayer(m: MeshFactory) {
     let built = 0
     do {
       const { key, x, z } = queue[0]
-      pending ??= carpet(m, grass.shader, buds.shader, x, z, planted)
+      pending ??= carpet(m, grass.shader, buds.shader, x, z, planted, patches)
       const part = pending.next()
       if (part.done) {
         active.set(key, part.value)
@@ -102,11 +110,24 @@ export function groundLayer(m: MeshFactory) {
       }
     } while (queue.length && built < g.perFrame && performance.now() < until)
   }
-  return ({ time, camera, threats, steps, weather, pasture, floorSeed = g.seed, floorQuality }: WildlifeFrame, light: number, detail: ShaderQuality, deer?: Point) => {
+  return ({ time, camera, threats, steps, weather, pasture, recovery, floorSeed = g.seed, floorQuality }: WildlifeFrame, light: number, detail: ShaderQuality, deer?: Point) => {
     const quality = floorQuality ?? detail
     const high = quality === 'full'
     const radius = quality === 'off' || camera.y - groundHeight(camera) > g.altitude ? -1 : high ? g.radius : 1
     const current = radius < 0 ? 'off' : [Math.floor(camera.x / g.span), Math.floor(camera.z / g.span), radius].join('/')
+    const next = read(recovery?.events, recovery?.seconds)
+    if (patches !== next) {
+      // Only repaint tiles touched by the old or the new burn.
+      const dirty = changedPatches(patches, next)
+      for (const [key, tile] of active) {
+        const [x, z] = key.split('/').map(Number)
+        if (!scarsIn(dirty, x * g.span, z * g.span, g.span).length) continue
+        tile?.dispose()
+        active.delete(key)
+      }
+      patches = next
+      previous = ''
+    }
     if (floorSeed !== planted) {
       refresh(camera, -1)
       previous = ''

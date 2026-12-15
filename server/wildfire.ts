@@ -1,3 +1,4 @@
+import { rememberFire } from '../src/fire-ground.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
 import { plotBearing, seesPlume } from '../src/watch-bearings.ts'
 import { closestWatch } from '../src/fire-watch.ts'
@@ -144,7 +145,7 @@ export function createWildfire(
     events.fire = null
     events.firesOut = fire.id
     const burned = fire.hotspots.flatMap((spot, index) => spot.caught ? [index] : [])
-    events.lastFire = { id: fire.id, site: fire.site, size: fire.size, endedAt: state.islandTime, outcome, burned }
+    rememberFire(events, { id: fire.id, site: fire.site, size: fire.size, endedAt: state.islandTime, outcome, burned })
     scheduleNextFire(events, state.islandTime)
     const place = fireSite(fire.site).name
     if (outcome === 'extinguished') {

@@ -19,6 +19,7 @@ interface Attention {
   talking?: boolean
   interest?: number
   lift?: number
+  stoop?: number
   crank?: { hand: number, age: number, direct: boolean }
 }
 const halfTurnsPerTurn = 2
@@ -58,6 +59,12 @@ function hold(carry: Load | undefined, i: number, arm: number, side: number, elb
   if (carry === 'gear' && i) return b.palm
   if ((carry === 'extinguisher' || carry === 'tool') && !i) return { ...b.tool, side: b.tool.inward }
   return { arm, side, elbow }
+}
+
+function duck(target: ReturnType<typeof hold>, stoop: number, hand: number) {
+  const amount = hand ? stoop * b.stoop.aside : stoop
+  const { arm, side, elbow } = target
+  return { arm: arm + (b.stoop.arm - arm) * amount, side: side + (b.stoop.side - side) * amount, elbow: elbow + (b.stoop.elbow - elbow) * amount }
 }
 
 function converse(crew: Crew, i: number, target: ReturnType<typeof hold>) {
@@ -129,6 +136,10 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
   const pose = shoulders(carrying, turn, amount, shift, winding, throwing, !!focus.crank)
   const { body, pelvis } = crew
   expressionFor(crew, carrying, focus, winding, blend)
+  const stoop = focus.stoop ?? 0
+  pose.x += stoop * b.stoop.lean
+  pose.low += stoop * b.stoop.low
+  pose.z += stoop * b.stoop.roll
   const free = atEase(carrying, airborne, throwing, focus)
   const idle = free ? (1 - amount) * Math.sin(crew.beat.time * b.idle.beat + crew.beat.seed * b.idle.phase) : 0
   body.rotation.x += (pose.x - body.rotation.x) * blend
@@ -150,8 +161,8 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
     const elbow = b.rest.elbow + (b.rest.change + idle * b.rest.easy) * easy + b.travel.elbow * amount * (1 + sign * turn) * half
     const side = (free ? b.rest.side * (1 - amount) + b.rest.angle * easy : 0) + b.travel.side * amount + idle * sign * b.idle.glance
     const target = airborne && !carrying ? b.air : hold(carrying, i, swing, side, elbow, winding, throwing)
-    const aim = gesture(crew, i, target, i ? Number(rightHandRaised) : reach, focus)
-    crew.fingers[i].curl(gripAt(carrying, i, focus.crank?.hand === i, reach), blend)
+    const aim = gesture(crew, i, duck(target, stoop, i), i ? Number(rightHandRaised) : reach, focus)
+    crew.fingers[i].curl(Math.max(i ? 0 : stoop, gripAt(carrying, i, focus.crank?.hand === i, reach)), blend)
     const arm = crew.arms[i].rotation
     const hand = crew.hands[i].rotation
     const speed = focus.crank?.direct && focus.crank.hand === i ? 1 : blend

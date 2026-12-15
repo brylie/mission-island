@@ -59,6 +59,7 @@ To show a code agent what you see, put the reticle on it and press **M** (the **
 | `loft` | Next morning at the shared home. Approach the middle of the Weather Boat, then use both lines to help the passenger down. |
 | `juniper` | At 10:00 after the starter shift, meet Tove outside the library. One or two players can accept her clue, walk south to the middle umbrella, record the fish and return to unlock a shared mask. |
 | `field-outing` | At 07:30, both players stand near Mara on the fishing dock with a fresh field journal. Follow her leads to Shellglass and Juniper, then look for sheltering hares during the first late-morning shower. |
+| `returning-light` | A dry evening in Pinewoods. Each player stands by a different set of buds. Shelter one, sleep at home, then return in sunlight. A newer scar lies east at Windstone meadow slope. |
 | `fire-watch` | Smoke is reported on a morning that stays dry; a grass fire burns on Windstone meadow slope. One crewmate stands at the foot of the Fire Watch stairs and the other by its fire station. Climb the tower, sight the fire finder, then take an extinguisher west and put the fire out. |
 
 Agents can use the same scenario IDs from the shell. For example, to try fishing alone:

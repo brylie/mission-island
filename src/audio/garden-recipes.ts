@@ -3,7 +3,7 @@ import { fullTurnRadians as turn } from '../math/angles.ts'
 import { seededRandom } from '../seeded-random.ts'
 import { addMode, addThump, band, finish, mixInto, recipeRate, samples, shape, strike, whiteNoise } from './dsp.ts'
 
-export type YardVoice = 'wood' | 'cups' | 'linen' | 'settle'
+export type YardVoice = 'brush' | 'wood' | 'cups' | 'linen' | 'settle'
 
 export function renderFurniture(kind: YardVoice, seed: number) {
   const out = samples(s.length)
@@ -15,6 +15,15 @@ export function renderFurniture(kind: YardVoice, seed: number) {
   addThump(out, from, to, fall, body)
   mixInto(out, shape(brush, strike(attack, decay)), gain)
   for (const [hz, tail, level, start] of modes) addMode(out, hz * speed, tail, level, start / speed)
+  if (kind === 'brush') {
+    const random = seededRandom(seed + s.seed)
+    const drag = s.drag
+    for (let i = 0; i < drag.flecks; i++) {
+      const t = (i + random()) * drag.span / drag.flecks
+      const duration = drag.fall + random() * drag.width
+      mixInto(out, shape(brush, strike(drag.scrape * random(), duration, t)), drag.crack + random() * drag.step)
+    }
+  }
   if (kind === 'settle') {
     const j = s.joint
     const weight = strike(j.lift, j.release, j.start)

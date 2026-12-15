@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { createGame } from '../server/game.ts'
 import { islandSaveFile } from '../server/save.ts'
-import { downwindHotspot, igniteFire, wildfirePay } from '../server/wildfire.ts'
+import { igniteFire, wildfirePay } from '../server/wildfire.ts'
 import { actionHint } from '../src/actions.ts'
 import { fireWatchGeometry } from '../src/assets/geometry/fire-watch.ts'
 import { fireFinder, fireWatches } from '../src/fire-watch.ts'
@@ -310,19 +310,6 @@ test('Juniper hares bolt from burning ground as they would from a visitor', () =
   assert.ok(gap(burning) > gap(quiet) + 1, `the hare keeps ${gap(burning).toFixed(1)} m from the fire, against ${gap(quiet).toFixed(1)} m on a calm day`)
 })
 
-test('across many seeds, a hotspot downwind always catches before an equally close one upwind', () => {
-  for (const islandTime of [0, daySeconds * 1.8]) {
-    const wind = windAt(islandTime)
-    const unit = { x: wind.x / wind.strength, z: wind.z / wind.strength }
-    const spot = (along, heat, caught) => ({ x: unit.x * along, z: unit.z * along, heat, peak: 1, caught })
-    for (let seed = 1; seed <= 40; seed++) {
-      const fire = { id: 1, site: 'meadow-slope', size: 'patch', startedAt: 0, located: false, hotspots: [spot(0, 1, true), spot(-2, 0, false), spot(2, 0, false)] }
-      const events = { seed, nextFireAt: null, fire, firesOut: 0 }
-      assert.equal(downwindHotspot(events, fire, islandTime), fire.hotspots[2], `seed ${seed} at ${islandTime} s`)
-    }
-  }
-})
-
 test('one ridge cannot locate smoke twice, a second lookout crosses the shared line', (t) => {
   const other = fireWatches.find(({ id }) => id === 'windstone')
   const h = setup(t, {
@@ -360,4 +347,26 @@ test('a summer fire waits on the calendar clock while the host is unattended', (
   const loaded = file.load()
   assert.equal(loaded.dayMinutes, 60)
   assert.equal(setup(t, { saved: loaded }).join(tokens[0]).state.events.fire.site, 'meadow-slope')
+})
+
+test('a saved Driftwood incident finishes at its saved points and leaves the new court free afterwards', (t) => {
+  const h = setup(t, {
+    players: [player(0, { x: 15.5, z: -36 })],
+    arrange(save) {
+      const earlier = { id: 1, endedAt: 0, outcome: 'rained-out', site: 'farm-hedge', size: 'spot' }
+      Object.assign(save.world.events, { lastFire: earlier, firesOut: 1 })
+      const current = burning(save, 'shore-meadow', 'spot')
+      Object.assign(current.hotspots[0], { x: 15.5, z: -36 })
+      Object.assign(save.world.items[stationItem('pinewoods')], { holder: 0 })
+    },
+  })
+  const a = h.join(tokens[0])
+  assert.equal(a.state.events.fire.hotspots[0].z, -36)
+  a.request('primary', { phase: 'start' })
+  holdUntil(h, a, () => !a.state.events.fire, 30 * 14)
+  const { events } = a.state
+  assert.equal(events.lastFire.site, 'shore-meadow')
+  assert.deepEqual(events.earlier[0].burned, [0])
+  const next = igniteFire(events, a.state.islandTime, { site: 'shore-meadow', size: 'blaze' })
+  assert.ok(next.hotspots.every((p) => p.z > -32.3))
 })

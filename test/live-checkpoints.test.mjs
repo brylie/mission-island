@@ -66,6 +66,15 @@ for (const { id: checkpoint } of scenarioCatalog) {
         assert.deepEqual(state.greenLife, morning.greenLife)
         assert.equal(state.mission, 'delivery')
       }
+      else if (checkpoint === 'returning-light') {
+        assert.match(actionHint(state, state.players[0])[1], /rose bells/)
+        if (b) assert.match(actionHint(state, state.players[1])[1], /gold cups/)
+        const who = b ?? a
+        who.dispatch({ type: 'interact' })
+        const brush = game.tick().events.earlier[0].refuge
+        assert.equal(brush.by, seats - 1)
+        assert.equal(brush.side, b ? 0 : 1)
+      }
       else if (checkpoint === 'wren-fit') {
         const box = toolboxItem(state)
         assert.equal(box.holder, seats === 1 ? null : a.id)

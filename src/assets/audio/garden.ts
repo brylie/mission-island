@@ -7,6 +7,13 @@ export const shelfSounds = {
   variants: [1, 0.952, 1.058],
   seed: 24193,
   joint: { dip: 0.048, pitch: 415, slow: 9, fast: 42, grit: 0.134, rasp: 0.27, lift: 0.09, release: 0.097, start: 0.04 },
+  drag: { flecks: 11, span: 0.561, crack: 0.37, step: 0.23, fall: 0.012, width: 0.065, scrape: 0.029 },
+  brush: {
+    gain: 0.36,
+    knock: [213, 94, 0.082, 0.43],
+    grain: [158, 1808, 0.038, 0.079, 0.57],
+    modes: [[198, 0.065, 0.34, 0.064], [424, 0.024, 0.22, 0.152], [167, 0.072, 0.39, 0.32], [776, 0.013, 0.12, 0.35]],
+  },
   wood: {
     gain: 0.474,
     knock: [132, 78, 0.048, 0.7],

@@ -49,12 +49,43 @@ function isBurned(value: unknown, site: unknown) {
   return Array.isArray(value) && new Set(value).size === value.length && value.every((index) => isCount(index) && index < count)
 }
 
+function validRefuge(value: unknown, from: number, until: number) {
+  if (value === undefined) return true
+  return isRecord(value) && (value.side === 0 || value.side === 1) && (value.by === 0 || value.by === 1)
+    && (value.moved === undefined || value.moved === true)
+    && (value.grown === undefined || (value.moved === true && (value.grown === 0 || value.grown === 1)))
+    && isNumber(value.at) && value.at >= from && value.at <= until
+}
+
 function isFireRecord(value: unknown, islandTime: number) {
   return isRecord(value) && isCount(value.id) && isSite(value.site) && isSize(value.size)
     && isNumber(value.endedAt) && value.endedAt >= 0 && value.endedAt <= islandTime
     && ['extinguished', 'burned-out', 'rained-out'].includes(value.outcome as string)
     && (value.burned === undefined || isBurned(value.burned, value.site))
+    && validRefuge(value.refuge, value.endedAt, islandTime)
+    && (value.refuge === undefined || (Array.isArray(value.burned) && value.burned.includes(0)) || value.burned === undefined)
 }
+
+// A footprint can belong to exactly one recovery clock. Each older
+// entry must own some ground, so the list can never exceed 30 entries.
+function validEarlier(earlier: unknown, last: unknown, islandTime: number) {
+  if (earlier === undefined) return true
+  if (!isRecord(last) || !Array.isArray(earlier) || earlier.length > scarLimit) return false
+  let before = last
+  const taken = new Set((Array.isArray(last.burned) ? last.burned : [0]).map((i) => String(last.site) + '/' + i))
+  for (const record of earlier) {
+    if (!isRecord(record) || !isFireRecord(record, islandTime) || Number(record.endedAt) > Number(before.endedAt) || Number(record.id) >= Number(before.id)) return false
+    if (!Array.isArray(record.burned) || !record.burned.length) return false
+    for (const i of record.burned) {
+      const key = String(record.site) + '/' + i
+      if (taken.has(key)) return false
+      taken.add(key)
+    }
+    before = record
+  }
+  return true
+}
+const scarLimit = starterFireSites.reduce((sum, site) => sum + site.hotspots.length, 0)
 
 export function isSavedEvents(value: unknown, islandTime: number) {
   if (!isRecord(value) || !isCount(value.seed) || !isCount(value.firesOut)) return false
@@ -62,6 +93,7 @@ export function isSavedEvents(value: unknown, islandTime: number) {
   return (nextFireAt === null || (isNumber(nextFireAt) && nextFireAt >= 0))
     && (fire === null || (isFire(fire, islandTime) && isRecord(fire) && fire.id === (firesOut as number) + 1))
     && (lastFire === undefined || isFireRecord(lastFire, islandTime))
+    && validEarlier(value.earlier, lastFire, islandTime)
 }
 
 export function isSavedExtinguisher(item: Record<string, unknown>, id: number) {

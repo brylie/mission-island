@@ -1,3 +1,4 @@
+import type { Refuge } from './simulation/brush-shelter.ts'
 import { closestWatch, fireFinder, type Watch } from './fire-watch.ts'
 import type { Item, Player, Snapshot } from './protocol.ts'
 import { bearingDegrees, compassName } from './spotting.ts'
@@ -35,6 +36,7 @@ export interface FireRecord {
   outcome: 'extinguished' | 'burned-out' | 'rained-out'
   // Indices of the site's hotspots that caught, which leave burn scars.
   burned?: number[]
+  refuge?: Refuge
 }
 
 // Island events are host-scheduled happenings. A wildfire is the first kind.
@@ -42,6 +44,8 @@ export interface IslandEvents {
   seed: number
   nextFireAt: number | null
   fire: Wildfire | null
+  // Older fires retain only ground untouched by any later one.
+  earlier?: FireRecord[]
   lastFire?: FireRecord
   firesOut: number
 }

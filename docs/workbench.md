@@ -17,6 +17,12 @@ Choose a workspace to narrow the library to one job. Search matches words in sub
 
 See the [Effects shelf and field checks](effects-workbench.md) for the preview sheet, shared setups, and on/off timing results. To render Workbench views headlessly, draw debug overlays or compare two revisions, see [Iteration tooling](iteration-tooling.md).
 
+## Returning light
+
+Open [Returning light](http://localhost:5173/workbench.html#returning-light). Compare **Before** with **All five** at zero dawns, then step to the first dawn. Move the brush between **Rose bells** and **Gold cups**. Compare the second dawn with **Leave it**. Watch close to the flowers at 11 in dry weather and turn up rain. The visitor follows the game flower positions. The study has no walkers to startle it.
+
+Set **Middle burns again on day four** and compare dawns two and three. The central stem changes while the outer plants continue growing. Move the focus to any [clearing centre](design/juniper-stewardship.md#plate-4--the-spaces-under-the-trees). The closest site receives the sample history. These controls only change the study. Use the [two-player checkpoint](mechanics/fire-watch.md#playtests) to check movement, reach, shared choices and sound.
+
 ## An editing session
 
 Open **Construction → Site furnishings → Seabrook village bench**. Select **On island** and move the bench using east and north offsets in metres. Its inspector, camera controls and geometry check stay available. **Save to landscape draft** applies the edit to Starter Island in this browser’s Workbench. **Inspect this location** returns to the landscape camera at the bench. To undo a published draft placement, reset the subject’s settings and save again. **Export placement JSON** produces coordinates, heading, size and finish suitable for review against the matching entry in `src/worlds/starter/sites.ts`. Collision geometry and the multiplayer map are authored separately.

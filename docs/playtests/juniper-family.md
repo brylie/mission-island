@@ -2,6 +2,12 @@
 
 **Playtest guide · Ready for family review · Last tended 2026-12-15**
 
+## Which flowers did you see?
+
+Try **Pinewoods · The day after** on a development playtest host. Stand either side of the snapped branch and compare what **E** offers. Have one player move it. Visit the loft after 18:00 and rest together. Come back in sunshine after 08:00. From the loft walk out towards the cottages, turn inland past the garden, pass the group of stones on the right, then look uphill before the track. Can you remember which side to look at? Stand a few paces back. Use **V** and look down to the centre of a flower. What if your partner comes closer?
+
+**Automated check, 15 December.** In two separate Chromium contexts on the eight-minute clock, the two sides offered gold cups and rose bells. One player moved the wood to the rose side and the other saw the branch swing and heard it settle. Both used the home shortcut, walked to different loft bunks, slept, then walked from the loft back to Pinewoods. At dusk, yellow wildflowers at the edge had drawn more attention than the original buds. Check both approaches now that the rose tips stand higher. The next morning the rose bells were open. The butterfly landed and opened its wings in the first player’s binocular view. Shortly after nine the second player used “Move shelter to the gold cups”. The branch moved across that view, the flower stayed open and the butterfly returned to it. Holding Shift and sweeping past the flowers can land in the grass. Short, gentle taps work better. Under concurrent test load, a 60-frame sample with both clients connected gave 43–47 fps on high and about 60 on low at 1250 × 810. These are brief foreground frame samples. Human findability, screen reader and sustained device performance checks are still open.
+
 ## Something happened while we were out
 
 For a short walk on the working branch, start **Juniper · The silver page**. Step back to the pavement and stand either side of the path in front of Hall. One person can follow a bird from the roof. The other can keep the desk in view. **V** raises the binoculars. Use WASD to aim a little above the brass bell, then release the keys. Can you tell what moved in the room? Who noticed first? Talk to Tove after a visit. If nothing happens, try an ordinary trip elsewhere and wander back. [The returns desk](../returns-desk.md) is not in the first three frozen previews.

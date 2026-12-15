@@ -1,6 +1,8 @@
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { deerSign } from './contact-shade'
 import { farmFlock } from './farm-flock'
+import { coppices } from './returning-light'
 import { groundLayer } from './ground-layer'
 import type { ShaderQuality } from '../shader-studies'
 import { roeStance } from '../animals/roe-stance'
@@ -84,21 +86,23 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
   const models = new Map<string, ReturnType<typeof model>>()
   const study = preview()
   const floor = groundLayer(m)
+  const thicket = coppices(m)
   const flock = farmFlock(m, shade)
-  function underfoot(frame: WildlifeFrame, light: number, quality: ShaderQuality, world?: Snapshot, nearest?: WoodAnimal) {
-    const local = world ? { ...frame, pasture: world.greenLife?.pasture, threats: world.players.filter((p) => p.connected && p.grounded && !p.seat) } : frame
+  function underfoot(frame: WildlifeFrame, light: number, quality: ShaderQuality, world?: Snapshot, nearest?: WoodAnimal, grips?: readonly TransformNode[]) {
+    const local = world ? { ...frame, recovery: { events: world.events, seconds: world.islandTime, minutes: world.dayMinutes }, pasture: world.greenLife?.pasture, threats: world.players.filter((p) => p.connected && p.grounded && !p.seat) } : frame
     floor(local, light, quality, nearest)
+    thicket(local, grips, world?.players)
     const elapsed = ((world?.islandTime ?? frame.farmTime ?? frame.time) - (local.pasture?.rang ?? -Infinity)) / calendarRate(world?.dayMinutes)
     flock(local, local.pasture, elapsed)
   }
-  return (frame: WildlifeFrame, light: number, quality: ShaderQuality, world?: Snapshot, previewFrame?: ForestFrame) => {
+  return (frame: WildlifeFrame, light: number, quality: ShaderQuality, world?: Snapshot, previewFrame?: ForestFrame, grips?: readonly TransformNode[]) => {
     const { camera, time, delta } = frame
     const snapshot = world ? world.forest : previewFrame ?? study(frame)
     let nearest: WoodAnimal | undefined
     for (const animal of snapshot?.animals ?? []) {
       if (animal.species === 'roe-deer' && (!nearest || distance(camera, animal) < distance(camera, nearest))) nearest = animal
     }
-    underfoot(frame, light, quality, world, nearest)
+    underfoot(frame, light, quality, world, nearest, grips)
     signs(camera, snapshot, nearest)
     if (!snapshot && !models.size) return
     const keep = new Set<string>()

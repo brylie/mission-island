@@ -70,14 +70,26 @@ A large fire takes more than one extinguisher. In a pair, one crewmate can climb
 
 - **Wind.** The island wind veers up to about 35° either side of the steady Windstone Ridge breeze over a few days, and freshens or eases. It is a pure function of island time, so the host and every screen agree without sending it. The ridge windsock and the glider still use the steady ridge breeze; the smoke column leans downwind of the current island wind. In light air, the nearest hotspot tends to catch; in a fresh wind, the downwind one does.
 - **Dry spells.** Grass will not catch until two hours after a shower heavier than 0.35. After more than 12 dry hours, the scheduled fire comes early, by up to a day: 0.75 days earlier for each dry day beyond the first 12 hours.
-- **Burnt ground.** The last fire leaves a scar over each hotspot that caught. Like the [Forest Lookout](../forest-lookout-recovery.md) verge, it is ash until the next dawn, shows shoots after the first dawn and grass and flowers after the third. Scars stay off footpaths, and each one grows back in its own pattern. A new fire replaces the old scar.
+- **Burnt ground.** Each fire leaves a scar over every hotspot that caught. Like the [Forest Lookout](../forest-lookout-recovery.md) verge, it is ash until the next dawn, shows shoots after the first dawn and grass and flowers after the third. Scars stay off footpaths, and each one grows back in its own pattern. Only the spots that burn again start over. Compare the ash in the middle with older flowers around the edge.
 - **Wildlife.** Burning hotspots near Juniper Hollow count as visitors to the grove, so hares bolt from them and foxes keep their distance. Once the flames are out, the animals return to their usual foraging over the burnt ground.
+
+## A second visit
+
+Look for a forked branch beneath the blackened stems. After the first dawn approach either patch of buds with empty hands. A partner on the far side can see a different choice. **E** swings the branch around the rose bells or gold cups. Listen for the scrape and a tap when the wood settles. Either player can change the arrangement after two seconds. “Move shelter” moves the one branch between the beds. The flowers you saw at dawn stay open for the rest of the day, even after several moves. There is no cost, score or deadline.
+
+Return after another dawn. The sheltered side has more flowers and can open a dawn early. Left alone, both sides open by the third dawn. Look above the flower heads from a few steps away on a bright morning. The visitor lifts off if either walker crowds it and stays away during another fire at this site. These are fictional game rules. Two clearings can recover differently even if both fires went out in rain.
 
 ## Ownership and restarts
 
 The host owns the schedule, the active fire and each extinguisher's contents. The save keeps the next start time, the seed for the next draws, the burning fire with each hotspot's heat and its spread countdown, the last fire's outcome and which of its hotspots burned, and each extinguisher's remaining contents. Save version 7 adds the station extinguishers after the toolbox, so older item IDs stay the same, and starts the schedule fresh. A seed taken from the save keeps a reloaded island drawing the same next fire.
 
+The [ground history](../../src/fire-ground.ts) keeps `lastFire` for existing readers. Optional `earlier` records own disjoint remaining patches. The six [clearings](../../src/worlds/starter/layout/fire-sites.ts) have five points each, so 30 spots bound the history regardless of play time. Missing footprints in older games stand for the centre. A fire already in progress uses its saved coordinates. Once it ends, the footprint follows the current clearing layout. This keeps later growth off the Driftwood court. Old games cannot reconstruct sites that an earlier version already forgot.
+
+Only the record owning the middle can keep the branch choice. Its optional `refuge` holds which crew member last moved it, to which side, when, whether it crossed from the other side and, if moved, which side had grown at the last dawn. The host checks a request against current reach, event and side. [Save checks](../../server/events-save.ts) validate the choice and reject duplicate ownership. The visible branch movement uses real play seconds at either day length. Regrowth uses crossed island dawns including sleep. The clients derive the visitor from shared motion time, local flower geometry, weather and both players. There is no saved butterfly position or new journal task.
+
 ## Playtests
+
+Start `MISSION_ISLAND_CHECKPOINT=returning-light MISSION_ISLAND_CREW_SIZE=2 npm run playtest` for a dry late afternoon. Try opposite sides in Pinewoods, check the newer burn on Windstone meadow slope and return after sleeping. The [brush](../../test/brush-shelter.test.mjs) and [ground](../../test/fire-ground.test.mjs) tests cover competing choices, later fires and loading the island again.
 
 Run the `fire-watch` checkpoint: a grass fire burns on Windstone meadow slope on a morning that stays dry. The first crewmate stands at the foot of the tower stairs and the second by the Fire Watch station.
 

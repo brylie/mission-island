@@ -30,6 +30,8 @@ What happens if I step into the shoal? Can you see where the fish went? A short 
 
 **A short shared stop.** On the way from home to plant your first carrot, try [Two bells meadow](../two-bells-meadow.md) by the school road. One person can read the trail through the grass while the other calls the flock. Which way does the lamb turn when the ewe moves?
 
+**Playable · the forked branch.** Return to a clearing after the fire crew has gone home. Stand on opposite sides of the fallen fork. What do you each see? Move it, sleep at the loft and lead each other back to the same spot in sunshine. Look low. A later fire elsewhere leaves your [earlier clearing](../mechanics/fire-watch.md#a-second-visit) growing. The separate storm blowdown and the mill spring still tell their own stories.
+
 **A walk without a job.** Stand on opposite sides of the Juniper Hollow clearing and watch one patch of clover. Can you tell each other where to look without moving closer? Follow the far road on another day and watch the deer on a Westfell slope. The [continuous coats, footprints and feeding poses](../craft/animal-kit.md#forest-contact) belong in ordinary play. More layered ground cover, varied woodland silhouettes and recovery after disturbance are still in progress.
 
 **Production checks.** Compare near, moving, binocular and landscape views. Check grazing, turns, flight and planted feet over a sequence, including slopes. Carry the same test to a pair of distinguishable walkers carrying things, turning to one another and moving between land and water. Keep the models, habitats, recipes and clocks shared with Workbench. A saved study should survive a camera move and a reload.

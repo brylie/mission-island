@@ -66,6 +66,16 @@ The [habitat rules](../../src/worlds/starter/highwood-habitat.ts) blend eight we
 
 **In play.** At the blowdown above the ford, a loose bough can help repair a bench. Leave it and the woodland model credits cover after two days of regrowth. Take it and shelter catches up after five. Look for fungi and the sapling on later visits. A later cloudburst starts a new cycle. [The host](../../src/green-life.ts) records the gathering period. That small piece of information is enough to reconstruct what the crew sees after rest or loading the save.
 
+**In play · six openings.** The [wildfire clearings](../../src/worlds/starter/layout/fire-sites.ts) are authored samples. Each has one small tree and four surrounding patches. Their history is independent of the larger forest planting count above. Read the centres below as (x, z) metres on the map. All 30 hotspot centres pass the [ground and activity checks](../../test/fire-ground.test.mjs).
+
+| Walk | First clearing | Second clearing |
+| --- | --- | --- |
+| Uphill from home | Pinewoods glade (−30.5, 26.5) | Windstone meadow slope (−18, 34) |
+| The high track | Lookout ridge grass (0.5, 44) | Juniper Hollow scrub (−65, 80) |
+| The inhabited edge | Long Acre hedgerow (20.5, −17.5) | Driftwood shore meadow (16.5, −30.5) |
+
+After a fire, look through the opening where the crown was. A standing broken stem gives way to fallen wood, paired buds and leafy shoots. [Moving the fork](../mechanics/fire-watch.md#a-second-visit) changes which flowers get an early start. A small winged visitor finds the open flowers in dry daylight. Try the same sightline from the road after a later, smaller fire. The bare centre and older neighbours make it possible to read two events in the same patch. The timing, flowers and response are invented. The game models a few changing clumps here, leaving the tall forest outside those patches untouched.
+
 **Proposal.** Retain some standing dead pine among trees of different ages. Let one stressed group lose needles over several visits. Let a woodpecker's actual use of a trunk provide the next clue. Keep a second group unchanged so the crew can compare. A separate story might start at disturbed ground where a fictional vigorous scrub crowds a path. Restoring a strip of connected cover should help movement well beyond the work site. Measure the passage of animals and the time it takes for cover to return. Avoid treating every unfamiliar plant as a problem.
 
 ## Field register

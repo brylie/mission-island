@@ -1,3 +1,5 @@
+import { fireSite } from './wildfire'
+import { movingBrush } from './simulation/brush-shelter'
 import { attentionTo, shoesAt } from './crew-floor'
 import { cushionFor, type Cushion } from './sitting'
 import { poseListener } from './assets/crew-poses'
@@ -58,6 +60,16 @@ function walkingOnLand(player: Player, pushing: boolean) {
   return player.grounded && !player.truckSurface && !player.onBed && !pushing
 }
 
+function pullBranch(state: Snapshot, player: Player, node: TransformNode, busy: boolean) {
+  if (busy || !player.grounded) return 0
+  const pull = movingBrush(state.events, state.islandTime, player.id, state.dayMinutes)
+  if (!pull?.amount) return 0
+  const at = fireSite(pull.site)
+  const yaw = Math.atan2(at.x - node.position.x, at.z - node.position.z) + balance.stoop.face - player.heading
+  node.rotation.y = player.heading + Math.atan2(Math.sin(yaw), Math.cos(yaw)) * Math.min(1, pull.amount * balance.stoop.to)
+  return pull.amount
+}
+
 function sit(state: Snapshot, player: Player, rig: CrewRig, place: Cushion, blend: number) {
   const other = state.players.find((p) => p.connected && p !== player)
   const partner = other && (cushionFor(state, other.sitting) ?? other)
@@ -110,7 +122,8 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const crank = load || game ? undefined : windingPart(state, player)
       const focus = lookingAt(frame, state, id, node, Boolean(load || game))
       const lift = game ? armSwing(game.id, winding) : undefined
-      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, player.rightHandRaised, { ...ground, ...focus, crank, lift })
+      const stoop = pullBranch(state, player, node, [load, game, crank].some(Boolean))
+      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, player.rightHandRaised, { ...ground, ...focus, crank, lift, stoop })
     }
   }
 
