@@ -1,3 +1,4 @@
+import { visitorLine } from './post-perches'
 import { marketExchange } from './road-music'
 import { letterExchange, type Exchange } from './letter-exchange'
 import { interactions, type InteractionChoice } from './interaction-options'
@@ -30,6 +31,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     'report-sound': dialog.querySelector('#resident-report-sound')!,
     'report-fault': dialog.querySelector('#resident-report-fault')!,
   }
+  let recalled: number | undefined
   const talks = new Map<string, { count: number, last?: string }>()
   const choices = new Map<Choice, InteractionChoice>()
   let speaker = -1
@@ -139,7 +141,10 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
       const seed = (memory.count * conversationCountSeed + player.id * playerSeed + Math.floor(state.islandTime) + id.length * nameLengthSeed) >>> 0
       const said = chooseRemark(resident, islandRemarks, remarkContext(resident, state, player), seed, memory.last)
       talks.set(id, { count: memory.count + 1, last: said?.template })
-      remark.textContent = said ? `“${said.text}”` : ''
+      const guest = id === 'tove' ? state.greenLife?.guests : undefined
+      const story = guest?.seen !== recalled ? visitorLine(guest) : undefined
+      if (story) recalled = guest?.seen
+      remark.textContent = story ?? (said ? `“${said.text}”` : '')
       aside = remark.textContent
       this.refresh(state, player)
       return `${resident.identity.name} · ${resident.identity.role}`

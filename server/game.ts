@@ -1,6 +1,6 @@
 import type { TrialRun } from '../src/live-checkpoints.ts'
 import { prepareTrial } from './live-checkpoints.ts'
-import { createForestLife } from '../src/simulation/forest-life.ts'
+import { neighborhood } from './neighborhood.ts'
 import { createMarsh } from '../src/simulation/alder-marsh.ts'
 import { createDriftwoodSchool } from '../src/simulation/driftwood-school.ts'
 import { createAviation } from './aviation.ts'
@@ -86,7 +86,7 @@ function stepVehicles(
   return { before, still }
 }
 
-function stepWildlife(state: Snapshot, driftwood: ReturnType<typeof createDriftwoodSchool>, juniper: ReturnType<typeof createJuniperHabitat>, marsh: ReturnType<typeof createMarsh>, forest: ReturnType<typeof createForestLife>, pier: ReturnType<typeof createPierGulls>, tick: number, jump: boolean) {
+function stepWildlife(state: Snapshot, driftwood: ReturnType<typeof createDriftwoodSchool>, juniper: ReturnType<typeof createJuniperHabitat>, marsh: ReturnType<typeof createMarsh>, forest: ReturnType<typeof neighborhood>, pier: ReturnType<typeof createPierGulls>, tick: number, jump: boolean) {
   state.driftwood = driftwood.step(state.players, state.skiff)
   // Animal motion follows real simulation ticks, even when the crew sleeps through the night.
   if (jump || tick % juniperUpdateIntervalTicks === 0) farmVisit(state)
@@ -163,7 +163,7 @@ function receiveInput(member: CrewMember, message: Extract<CrewCommand, { type: 
 }
 
 export function createGame({ dayMinutes, clock = Date.now, random = Math.random, save: original, checkpoint, playtest, metrics, prepare }: GameOptions = {}) {
-  const save = prepareJuniperSave(original), physics = createCargoPhysics(), marsh = createMarsh(), forest = createForestLife(), juniper = createJuniperHabitat(), driftwood = createDriftwoodSchool(clock() >>> 0)
+  const save = prepareJuniperSave(original), physics = createCargoPhysics(), marsh = createMarsh(), forest = neighborhood(), juniper = createJuniperHabitat(), driftwood = createDriftwoodSchool(clock() >>> 0)
   const { state, growth } = restoreIsland(physics, juniper, driftwood.frame(), save, random, dayMinutes)
   const fleet = createLearnerFleet(state, physics, (notice) => crew.notifyAll(notice), checkpoint)
   const trial = playtest && settleTrial(state, physics, fleet, prepareTrial(state, playtest), prepare)

@@ -99,6 +99,10 @@ These are references for the art and behaviour. The first column identifies the 
 
 **Keep the gaps honest.** No species identification is implied for the silver shoal, generic moss, kelp blades, reed stems, mushrooms or the warm-weather grass sounds. A bat shape on its own does not identify a real bat. The roster includes animals whose ranges would be surprising on one real island. The [fauna notes](../field-guide/highwood-animals.md#the-roster) describe that choice.
 
+### Seabrook • buildings as habitat
+
+**Playable.** [Two birds share the roofline](../returns-desk.md). A maintained branch or a gap beside a building affects what a walker can observe. Keep the line from pavement to book return and from there to the eaves clear when changing the gardens. A young gull competes for a rooftop. A busy doorstep can interrupt the jay’s inspection. This is a small authored group with free choices among landing sites. It does not estimate the number of birds a real village would support.
+
 ### Lantern Water • spring bank
 
 **Playable.** Behind the old meeting house a [pair of wooden channels](../spring-above-the-mill.md) can wet two exposed ledges on a steep shoulder. The two routes drop about 1.60 m and 1.89 m. Stand back across the slope to see how a live pine, a shallow green mat and a hollow in dead wood work together. Keep the two trees when revising access here. The crested tit (*Lophophanes cristatus*) has its own route between them. Heavy rain changes its activity. The game accelerates watering and recovery, keeps plants green after diversion and leaves the larger watershed unchanged. For the natural-history basis, see [Crested tit](../field-guide/highwood-animals.md#crested-tit).

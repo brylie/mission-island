@@ -4,6 +4,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { batchJoint } from '../animals/joint-batch'
 import type { MeshFactory } from '../island-meshes'
 import { coastalProfile } from './coastal-profiles'
+import { stationers } from './geometry/stationers'
 import { millTit as plumage } from './geometry/mill-tit'
 import { barkDrummer, railJay } from './geometry/woodland-birds'
 import { chiselWing, oakWing } from './geometry/coverts'
@@ -117,7 +118,7 @@ const beakBase = 30
 const shine = 3.4
 const lens = 2
 
-function mask(m: MeshFactory, b: Bird) {
+function mask(m: MeshFactory, b: Bird, inky: boolean) {
   const node = new TransformNode('Crown', m.scene)
   const bill = new TransformNode('Lower mandible', m.scene)
   const eyes = sides.map((sign) => {
@@ -138,6 +139,10 @@ function mask(m: MeshFactory, b: Bird) {
   coastalProfile(m, bill, 'Lower mandible', b.claw, b.lower, rings)
   bill.position.set(0, -lens, beakBase)
   bill.parent = node
+  if (inky) {
+    const { at, size, angle, warm } = stationers.nose
+    m.sphere(...at, ...size, warm, node, false, rings).rotation.x = angle
+  }
   batchJoint(m, node)
   profile(m, node, b, true)
   return { node, eyes, bill }
@@ -209,11 +214,11 @@ function crown(m: MeshFactory, parent: TransformNode) {
   return { crest, bundle }
 }
 
-export function boughKit(m: MeshFactory, climbs: boolean, small: boolean) {
+export function boughKit(m: MeshFactory, climbs: boolean, small: boolean, inky = false) {
   const b = climbs ? barkDrummer : small ? millTit : railJay
   const root = new TransformNode(b.name, m.scene)
   const body = new TransformNode('Mantle', m.scene)
-  const head = mask(m, b)
+  const head = mask(m, b, inky)
   const toes = feet(m, b)
   const tail = new TransformNode('Steering feathers', m.scene)
   const [z, y, length, pitch] = b.tail

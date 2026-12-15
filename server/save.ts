@@ -1,3 +1,4 @@
+import { layouts, type IslandLayout } from './juniper-layout.ts'
 import { validPace } from '../src/weather.ts'
 import { concertPaid } from './road-song.ts'
 import { postagePaid } from './penny-post.ts'
@@ -29,14 +30,8 @@ import { isSavedGear, isSavedLearnerFleet, isSavedLearnerPlayer, migrateRescueGe
 const privateDirectoryMode = 0o700
 const privateSaveFileMode = 0o600
 
-export type IslandSave = {
+export type IslandSave = IslandLayout & {
   dayMinutes?: number
-  loft?: true
-  mill?: true
-  playgrounds?: true
-  passage?: true
-  croft?: true
-  green?: true
   version: typeof currentSaveVersion
   crewCoins: number
   lastStarterPay?: Snapshot['lastStarterPay']
@@ -215,7 +210,6 @@ function isSavedProjects(world: Record<string, unknown>, islandTime: number) {
 
 type SaveFields = Omit<IslandSave, 'world'> & { world: Omit<IslandSave['world'], 'journal'> & { journal?: unknown } }
 
-const layouts = ['croft', 'passage', 'playgrounds', 'mill', 'loft', 'green'] as const
 const knownLayout = (value: Record<string, unknown>) => value.version === currentSaveVersion
   && (value.dayMinutes === undefined || validPace(value.dayMinutes))
   && layouts.every((key) => value[key] === undefined || value[key] === true)

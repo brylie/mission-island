@@ -130,11 +130,33 @@ type Environment = {
   grips?: readonly import('@babylonjs/core/Meshes/transformNode').TransformNode[]
   observeAnimals?: (animals: Pick<Snapshot, 'forest' | 'frogs'>) => void
   play?: Snapshot['play']
+  book?: import('./post-perches').GuestBook
   woodland?: ForestFrame
   driftwood?: Parameters<ReturnType<typeof createStarterWildlife>>[1]
   quality?: ShaderQuality
   tideTime?: number
   actors?: StudyActors
+}
+
+function neighborhood(meshes: MeshFactory, substitutions: WorldSubstitutions) {
+  const households = buildings.flatMap((building, index) => {
+    if (index === substitutions.replaceBuilding) return []
+    const schedule = starterResidents.find((resident) => resident.schedule.household.building === building)?.schedule
+    const house = createHouse(meshes, building, schedule?.household)
+    meshes.batchModel(house.root)
+    return [{ schedule, house, own: crewHomes.some((home) => home.building === building) }]
+  })
+  const desk = households.find(({ house }) => house.clock)?.house.desk
+  function reader(actors: Environment['actors'], book: Environment['book'], birds: Environment['woodland']) {
+    const guests = actors?.snapshot?.greenLife?.guests ?? book
+    const flock = actors?.snapshot?.forest ?? birds
+    const tug = flock?.animals.find((a) => a.activity === 'reading')
+    desk?.(guests?.returned !== undefined, tug?.phrase)
+  }
+  function showHouseholds(state: ResidentWorld) {
+    for (const { schedule, house } of households) if (schedule) house.showWindows(residentAt(schedule, state).windowLit)
+  }
+  return { households, reader, showHouseholds }
 }
 
 export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubstitutions = {}) {
@@ -149,20 +171,11 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   const { depotRoad, wardrobeZ, clothingCounterZ } = starterDecorationOffsets
   createRoadMarkings(meshes, [depotLane[0], { x: depotJunction.x + depotRoad.markingEndX, z: depotJunction.z }], groundHeight)
 
-  const households = buildings.flatMap((building, index) => {
-    if (index === substitutions.replaceBuilding) return []
-    const schedule = starterResidents.find((resident) => resident.schedule.household.building === building)?.schedule
-    const house = createHouse(meshes, building, schedule?.household)
-    meshes.batchModel(house.root)
-    return [{ schedule, house, own: crewHomes.some((home) => home.building === building) }]
-  })
+  const { households, reader, showHouseholds } = neighborhood(meshes, substitutions)
   if (!substitutions.replaceFireWatch) fireWatches.forEach((tower) => {
     createFireWatch(meshes, fireWatchBaseHeight(tower), tower)
   })
   for (const station of extinguisherStations) createFireStation(meshes, station, groundHeight(station))
-  function showHouseholds(state: ResidentWorld) {
-    for (const { schedule, house } of households) if (schedule) house.showWindows(residentAt(schedule, state).windowLit)
-  }
   const homeChests = crewHomes.map(({ chest }, i) => createHomeChest(meshes, chest, playerColors[i]))
   loftWalk(meshes)
   const porches = crewHomes.map(({ wardrobe }, i) => {
@@ -250,11 +263,12 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   meshes.finishScenery()
   const shore = { ...shoreDefaults }
   const calm = { gust: 0, grassDistance: 0, patchContrast: 0 }
-  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, play, letter, welcome, song, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, actors }: Environment = {}) {
+  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { driftwood, woodland, book, play, letter, welcome, song, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, actors }: Environment = {}) {
     northernScenery.update(frame.camera, close)
     highwoodForest.update(frame.camera, close)
     const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
     evening(households, frame.weather.hour)
+    reader(actors, book, woodland)
     for (const lightPorch of porches) lightPorch(frame.camera, frame.weather.hour)
     ferry.illuminate(light, frame.camera)
     life(frame, light, actors?.snapshot, grips, playersAtMill, play, letter, welcome, song)

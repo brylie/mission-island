@@ -5,7 +5,8 @@ import type { Scene } from '@babylonjs/core/scene'
 import type { MeshFactory } from '../island-meshes'
 import type { StarterBuilding } from '../worlds/starter/layout/places'
 import { coastalDetails as style } from './geometry/coastal-architecture'
-import { houseRoofRise, joinery, starterHouseModel } from './geometry/starter-house'
+import { roofCut } from '../roof-cut'
+import { joinery, starterHouseModel } from './geometry/starter-house'
 import { createTextureSample } from './surface-textures'
 
 const half = 0.5
@@ -34,12 +35,6 @@ export function coastalPaint({ scene }: MeshFactory, id: Surface, tint: string) 
   textures.set(scene, samples)
   materials.set(scene, dyes)
   return paint
-}
-
-export function roofCut(front: Front) {
-  return front && Object.hasOwn(style.roofs, front)
-    ? style.roofs[front as keyof typeof style.roofs]
-    : { rise: houseRoofRise, bias: 0, eave: starterHouseModel.roof.depthOverhang }
 }
 
 export function entranceDye(front: Front) {

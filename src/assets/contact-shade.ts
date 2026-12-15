@@ -1,6 +1,8 @@
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { postSeats } from '../post-perches'
+import { stationers } from './geometry/stationers'
 import { coastalCanopy } from '../green-planting'
 import type { MeshFactory } from '../island-meshes'
 import type { ForestFrame } from '../simulation/forest-life'
@@ -44,6 +46,9 @@ export function patches() {
 
 function village(m: MeshFactory, material: ShaderMaterial) {
   const batch = patches()
+  const { books } = postSeats
+  const { shoe, lateral } = stationers.legs
+  for (const side of sides) batch.add(books.x + side * lateral, groundHeight(books) + g.lift, books.z, shoe * half, shoe * half, g.station)
   for (const site of buildings) batch.add(site.x, groundHeight(site) + g.lift, site.z, site.w * half, site.d * half, g.wall)
   for (const site of [gathering.stall, gathering.bell, gathering.bench]) batch.add(site.x, groundHeight(site) + g.lift, site.z, site.w * half, site.d * half, g.fitting)
   for (const [x, z, width, vertical] of cuttingBeds) {

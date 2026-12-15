@@ -2,6 +2,7 @@ import { lanternWater as pond } from '../src/assets/geometry/lantern-site.ts'
 import { inPool, overRace, onLanding } from '../src/lantern-water.ts'
 import { loftFootprints } from '../src/boat-loft.ts'
 import { approachBirch, gardens, junctionRowan } from '../src/assets/geometry/seabrook-gardens.ts'
+import { postSolids } from '../src/post-perches.ts'
 import { pastureSolids } from '../src/pasture-solids.ts'
 import { passageSolids } from '../src/passage-solids.ts'
 import { playgroundSolids } from '../src/playgrounds.ts'
@@ -12,6 +13,7 @@ import { groundHeight, walkingHeight } from '../src/terrain.ts'
 import { distance, offset, type Point } from '../src/world.ts'
 import { greenHomes, retiredWatch as oldWatch } from '../src/worlds/starter/layout/places.ts'
 import { stackedOn } from './crate-seat.ts'
+import { layouts } from './juniper-layout.ts'
 import type { IslandSave } from './save.ts'
 
 const half = 0.5
@@ -38,6 +40,7 @@ const footprints = [
 function needsRoom(point: Point, radius: number, layout?: IslandSave) {
   const close = ({ x, z, w, d }: { x: number, z: number, w: number, d: number }) =>
     Math.abs(point.x - x) <= w * half + radius && Math.abs(point.z - z) <= d * half + radius
+  if (!layout?.counter && postSolids.some(close)) return true
   if (!layout?.croft && pastureSolids.some(close)) return true
   if (!layout?.passage && passageSolids.some(close)) return true
   if (!layout?.playgrounds && newObstacles.some(close)) return true
@@ -52,14 +55,9 @@ function oldSteps(point: Point) {
 // Only the first restore of an earlier layout can move a parked vehicle. Translate
 // seats and the complete bed stack with it. Avoid both the new walls and parked neighbours.
 export function prepareJuniperSave(original?: IslandSave) {
-  if (!original || (original.green && original.loft && original.mill && original.playgrounds && original.passage && original.croft)) return original
+  if (!original || layouts.every((key) => original[key])) return original
   const save = structuredClone(original)
-  save.green = true
-  save.loft = true
-  save.mill = true
-  save.playgrounds = true
-  save.passage = true
-  save.croft = true
+  for (const key of layouts) save[key] = true
   const { truck, vehicles, items } = save.world
   const crew = save.crew.map(({ player }) => player)
   const fleet = [truck, ...Object.values(vehicles ?? {})]

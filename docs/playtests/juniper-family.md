@@ -2,6 +2,14 @@
 
 **Playtest guide · Ready for family review · Last tended 2026-12-15**
 
+## Something happened while we were out
+
+For a short walk on the working branch, start **Juniper · The silver page**. Step back to the pavement and stand either side of the path in front of Hall. One person can follow a bird from the roof. The other can keep the desk in view. **V** raises the binoculars. Use WASD to aim a little above the brass bell, then release the keys. Can you tell what moved in the room? Who noticed first? Talk to Tove after a visit. If nothing happens, try an ordinary trip elsewhere and wander back. [The returns desk](../returns-desk.md) is not in the first three frozen previews.
+
+In a 15 December two-profile Chromium run on the 60-minute clock the first lens picked up **Jay** at 4 m. The second player saw Tove turn. Pressing E gave both a single sighting at Seabrook, and a conversation gave the crew a different kind of memory. A 60-frame sample with the first player on high detail in the lenses and the second on the street averaged 53 fps on this setup. This short warm sample excludes startup and recording. The same setup also produced an outing where the jay took over a minute to come in.
+
+A fresh solo run on the eight-minute clock stayed near the cottages until Tove witnessed the visit, then walked east to the Hall using ordinary controls. Tove mentioned the white eyebrow and the ribbon. The field journal still had no jay entry. That check used the host state to decide when to leave home. A family can simply ask Tove when passing.
+
 ## Two different viewpoints
 
 In [Bark and bough](../bark-and-bough.md), try using only your partner’s description of a sound to decide which direction to look. Then swap. Can you pick out the beak hitting the wood and the jay calling without a marker? In the working tree the two **Westfell** shoulder presets make this easy to repeat.

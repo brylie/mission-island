@@ -49,7 +49,7 @@ export const starterResidentSites = {
     porch: { x: 50, z: 18.5 },
     east: { x: 50, z: 15.76 },
     west: { x: 35, z: 15.76 },
-    hatch: { x: 35, z: 18.1 },
+    hatch: { x: 35.76, z: 18.06 },
   },
   bram: {
     officeDoor: { x: -50, z: -18.9 },

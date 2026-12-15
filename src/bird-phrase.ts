@@ -6,7 +6,7 @@ const { bark, jay } = birdRecipe
 const barkPhrase = bark.spacing * bark.impacts.length
 
 export function sounding(state: string, age: number) {
-  return (state === 'probing' && age < barkPhrase) || (state === 'calling' && age < jay.seconds)
+  return (state === 'mewing' && age < birdRecipe.mew.seconds) || (state === 'probing' && age < barkPhrase) || (state === 'calling' && age < jay.seconds)
 }
 
 const tapHalfWidth = 0.068

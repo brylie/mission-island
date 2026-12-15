@@ -91,7 +91,7 @@ export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBu
   for (const side of sides) {
     const x = side * w * windows.sideFraction, y = h * windows.heightRatio
     m.box(side * jamb.dx, jamb.y, front - jamb.z, ...jamb.size, casing, root)
-    m.box(side * inlay.dx, inlay.y, front - inlay.z, ...inlay.size, entranceDye(frontage), root)
+    if (frontage !== 'hall') m.box(side * inlay.dx, inlay.y, front - inlay.z, ...inlay.size, entranceDye(frontage), root)
     m.box(x, y - reveal.sill, front, reveal.width, reveal.height, reveal.depth, casing, root)
     m.box(x, y, front - reveal.glazing, windows.glazing.size[0], reveal.cross, reveal.cross, j.ivory, root)
     if (w >= chimney.houseMinimumWidth) {
@@ -108,9 +108,11 @@ export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBu
     m.box(x, y, d * half + windows.glazing.outset, ...windows.glazing.size, j.dark, root)
   }
   m.box(0, lintel.y, front - lintel.z, ...lintel.size, casing, root)
-  m.box(0, pane.y, front - pane.z, ...pane.size, '#91bdc0', root)
-  m.box(0, pane.y, front - pane.outset, pane.mullion, pane.size[1], pane.mullion, casing, root)
-  m.sphere(brass.x, brass.y, front - brass.z, brass.size, brass.size, brass.size, j.bronze, root)
+  if (frontage !== 'hall') {
+    m.box(0, pane.y, front - pane.z, ...pane.size, '#91bdc0', root)
+    m.box(0, pane.y, front - pane.outset, pane.mullion, pane.size[1], pane.mullion, casing, root)
+    m.sphere(brass.x, brass.y, front - brass.z, brass.size, brass.size, brass.size, j.bronze, root)
+  }
   if (!hasVeranda(frontage)) m.box(0, hood.y, front - hood.z, ...hood.size, paint, root).rotation.x = hood.pitch
   if (w > chimney.houseMinimumWidth) {
     m.box(w * chimney.xRatio, h + caps.y, chimney.z, caps.width, caps.thickness, caps.width, stone, root)

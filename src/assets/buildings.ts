@@ -1,4 +1,6 @@
-import { coastalPaint, roofCut, roofSeams } from './coastal-architecture'
+import { postWall } from './stationers'
+import { roofCut } from '../roof-cut'
+import { coastalPaint, roofSeams } from './coastal-architecture'
 import { finishHouse } from './joinery'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
@@ -56,9 +58,11 @@ export function createHouse(meshes: MeshFactory, building: typeof buildings[numb
   }
 
   box(0, foundation.centerY, 0, w + foundation.edgeAllowance, foundation.height, d + foundation.edgeAllowance, paintSurface('stone', '#998777'), root)
-  box(0, h * half, 0, w, h, d, coastalPaint(meshes, 'plaster', wall), root)
+  const plaster = coastalPaint(meshes, 'plaster', wall)
+  const desk = building.frontage === 'hall' ? postWall(meshes, root, plaster, w, h, frontWall) : undefined
+  if (!desk) box(0, h * half, 0, w, h, d, plaster, root)
   buildRoof()
-  box(0, door.centerY, frontWall - door.outset, ...door.size, door.color, root)
+  if (!desk) box(0, door.centerY, frontWall - door.outset, ...door.size, door.color, root)
   if (household?.rearEntrance) box(0, door.centerY, -frontWall + door.outset, ...door.size, door.color, root)
   const windowY = h * windows.heightRatio
   const windowWalls = household?.rearEntrance ? sides : [-1] as const
@@ -86,6 +90,7 @@ export function createHouse(meshes: MeshFactory, building: typeof buildings[numb
   return {
     root,
     clock,
+    desk: (pulled: boolean, age?: number) => desk?.(pulled, lit, age),
     showWindows: (next: boolean) => {
       if (!lightable || lit === next) return
       lit = next

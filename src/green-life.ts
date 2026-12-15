@@ -44,6 +44,7 @@ export interface Room {
 }
 
 export interface GreenLife {
+  guests?: import('./post-perches.ts').GuestBook
   rill?: Rill
   pasture?: import('./simulation/pasture.ts').Pasture
   song?: import('./goldfinch.ts').RoadSong

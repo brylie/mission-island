@@ -1,6 +1,7 @@
 import { onLanding } from '../lantern-water.ts'
 import { batFlight } from '../simulation/twilight.ts'
 import { roost } from '../assets/geometry/roost.ts'
+import { jayTag, throughHatch } from '../post-perches.ts'
 import { alderMarsh, kelpCove, woodlandNotes } from '../worlds/starter/layout/wildlife.ts'
 import { pierGull } from '../simulation/pier-gulls.ts'
 import { starterGullPerches } from '../gull-sites.ts'
@@ -129,7 +130,11 @@ function instances(state: World, subject: SubjectId, player: Observer): (Instanc
     case 'sight:owl': {
       const { species, height, radius } = woodlandNotes[subject]
       return woodAnimals(state).filter((animal) => animal.species === species)
-        .map(({ x, y, z }) => ({ at: { x, y: y + height, z }, radius, range: watchingDistance }))
+        .map(({ id, x, y, z }) => {
+          const at = { x, y: y + height, z }
+          if (id === jayTag && !throughHatch({ ...player, y: (player.y ?? walkingHeight(player)) + binocularEyeHeightM }, at)) return undefined
+          return { at, radius, range: watchingDistance }
+        })
     }
     case 'sight:kelp': return [{ at: { ...kelpCove, y: waterLevel }, radius: maskReach }]
     case 'sight:reed': return [{ at: raised(alderMarsh.reed, reedHeight), radius: reedRadius }]
@@ -152,7 +157,8 @@ function instances(state: World, subject: SubjectId, player: Observer): (Instanc
       return starterGullPerches.map((perch, index) => {
         const { x, y, z } = pierGull(motionTime(state), index, perch, state.weather, motionWeather(state.dayMinutes), state.pier?.[index])
         return { at: { x, y: y + gullAimHeightM, z }, radius: gullAimRadiusM }
-      })
+      }).concat(woodAnimals(state).filter((a) => a.species === 'gull')
+        .map(({ x, y, z }) => ({ at: { x, y: y + gullAimHeightM, z }, radius: gullAimRadiusM })))
     case 'sight:willow': return [{ at: raised(mirrorPoolWillow, willowAimHeightM), radius: willowAimRadiusM }]
     case 'sight:clover': return cloverPatches.map((patch) => ({ at: raised(patch, cloverAimHeightM), radius: cloverAimRadiusM }))
     case 'sight:lookout': return [{ at: raised(lookout, lookoutAimHeightM), radius: lookoutAimRadiusM }]

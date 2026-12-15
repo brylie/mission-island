@@ -1,3 +1,4 @@
+import { maxFamiliarity } from '../src/simulation/post-life.ts'
 import { meadow } from '../src/assets/geometry/pasture.ts'
 import { callSide, restingFlock, validPasture } from '../src/simulation/pasture.ts'
 import { validSong } from './road-song.ts'
@@ -58,9 +59,19 @@ function repairsFit(ids: unknown): ids is number[] {
   return Array.isArray(ids) && ids.length <= repairQuantity && ids.every((id) => typeof id === 'number' && Number.isInteger(id) && Boolean(rooms[id]))
 }
 
+function validGuests(value: unknown, now: number) {
+  if (value === undefined) return true
+  if (!record(value) || typeof value.quiet !== 'number' || !Number.isInteger(value.quiet) || value.quiet < 1 || value.quiet > maxFamiliarity) return false
+  const { returned, seen, away } = value
+  if (returned === undefined) return seen === undefined && away === undefined
+  if (typeof returned !== 'number' || !(returned >= 0 && returned <= now)) return false
+  if (seen === undefined) return away === undefined
+  return typeof seen === 'number' && seen >= 0 && seen <= returned && typeof away === 'boolean'
+}
+
 export function validGreenLife(life: unknown, now: number) {
   if (life === undefined) return true
-  if (!record(life) || !validRill(life.rill, now) || !validPasture(life.pasture, now) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms)
+  if (!record(life) || !validGuests(life.guests, now) || !validRill(life.rill, now) || !validPasture(life.pasture, now) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms)
     || !repairsFit(life.repairs)) return false
   const { gathered, verse, answered } = life
   return (gathered === undefined || (typeof gathered === 'number' && Number.isInteger(gathered) && gathered >= 0 && gathered <= succession(now).epoch))

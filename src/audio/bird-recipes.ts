@@ -5,7 +5,7 @@ import { addMode, band, finish, mixInto, recipeRate, samples, shape, strike, whi
 import { jitter, variantRandom } from './recipe-kit.ts'
 import type { Rendered } from './recipes.ts'
 
-export type BirdCall = 'kek' | 'mew' | 'flap' | 'song' | 'croak' | 'bell' | 'jay' | 'bark' | 'kitten' | 'owl'
+export type BirdCall = 'ledge' | 'slate' | 'paper' | 'kek' | 'mew' | 'flap' | 'song' | 'croak' | 'bell' | 'jay' | 'bark' | 'kitten' | 'owl'
 export type BirdTraits = { call: BirdCall }
 
 type Range = readonly [number, number]
@@ -165,7 +165,44 @@ function bell(random: () => number) {
   return out
 }
 
-const calls: Record<BirdCall, (random: () => number) => Float32Array> = { owl, kitten, kek, mew, flap, song, croak, bell, bark, jay: (random) => croak(random, birdRecipe.jay) }
+function feet(random: () => number, slate: boolean) {
+  const r = birdRecipe.landing
+  const out = samples(r.seconds)
+  const tone = slate ? r.tick : r.landing
+  const dust = band(whiteNoise(out.length, random), ...r.air)
+  for (const at of r.feet) {
+    const delay = at * jitter(random, r.jitter)
+    const pressure = r.wear + r.swing * random()
+    for (const note of tone) addMode(out, note * jitter(random, r.jitter), r.decay, pressure * r.toe, delay)
+    shapeTap(out, dust, delay, r.grain, pressure)
+  }
+  return out
+}
+
+function shapeTap(out: Float32Array, noise: Float32Array, delay: number, duration: number, gain: number) {
+  const r = birdRecipe.landing
+  const start = Math.floor(delay * recipeRate)
+  const end = Math.min(out.length, start + duration * recipeRate)
+  for (let i = start; i < end; i++) {
+    const time = (i - start) / recipeRate
+    out[i] += noise[i] * gain * Math.min(1, time / r.edge) * Math.exp(-r.count * time / duration)
+  }
+}
+
+function paper(random: () => number) {
+  const r = birdRecipe.landing
+  const out = samples(r.paper)
+  const leaf = band(whiteNoise(out.length, random), ...r.leaf)
+  for (const at of r.flick) shapeTap(out, leaf, at * jitter(random, r.jitter), r.toe, r.brush + random())
+  const felt = band(whiteNoise(out.length, random), ...r.ripple)
+  for (const at of r.flick) shapeTap(out, felt, r.slide + at, r.roll, r.drift + random())
+  const tip = r.tassel * jitter(random, r.jitter)
+  for (const [note, decay, gain] of r.brass) addMode(out, note, decay, gain, tip)
+  shapeTap(out, leaf, tip, r.grain, r.rub)
+  return out
+}
+
+const calls: Record<BirdCall, (random: () => number) => Float32Array> = { ledge: (random) => feet(random, false), slate: (random) => feet(random, true), paper, owl, kitten, kek, mew, flap, song, croak, bell, bark, jay: (random) => croak(random, birdRecipe.jay) }
 
 export function renderBird(traits: BirdTraits, seed: number): Float32Array {
   return finish(calls[traits.call](variantRandom(`bird-${traits.call}`, seed, 0)))

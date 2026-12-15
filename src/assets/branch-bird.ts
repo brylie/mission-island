@@ -1,3 +1,5 @@
+import { pagePull } from '../post-perches'
+import { stationers } from './geometry/stationers'
 import { stepS } from '../habitat/habitat-state'
 import { billReach, callGape, trillGape } from '../bird-phrase'
 import { boughKit } from './bough-kit'
@@ -54,10 +56,10 @@ const pullStem = 4.8
 const gatherAngle = 0.84
 const restCrest = -0.41
 
-export function birdModel(m: MeshFactory, species: TreeBird | 'crested-tit') {
+export function birdModel(m: MeshFactory, species: TreeBird | 'crested-tit', inky = false) {
   const climbs = species === 'woodpecker'
   const small = species === 'crested-tit'
-  const { root, b: shape, body, node, eyes, bill, toes, tail, flap, badge } = boughKit(m, climbs, small)
+  const { root, b: shape, body, node, eyes, bill, toes, tail, flap, badge } = boughKit(m, climbs, small, inky)
   let flight = 0, phrase = -1, began = 0, unfolded = 0
   function pose(activity: string, time: number, mix: number, _speed?: number, detail?: { tuft?: boolean, spread?: number, phrase?: number, lean?: number }) {
     flight += (Number(activity === 'flying') - flight) * mix
@@ -78,7 +80,9 @@ export function birdModel(m: MeshFactory, species: TreeBird | 'crested-tit') {
     body.rotation.x = (shape.bank + still) * land + (flightPlane + feather * stride) * airborne
     const picking = activity === 'gathering'
     const down = picking ? smoothstep(half + half * Math.cos(time * pullStem)) * gather : 0
-    body.rotation.x += down * gatherAngle
+    const { nose } = stationers
+    const tug = activity === 'reading' ? 1 - smoothstep(Math.abs(pagePull - age) / nose.lean) : 0
+    body.rotation.x += down * gatherAngle + tug * nose.tilt
     const breath = sway * breathe - Number(tuckedUp) * intoBark
     body.position.set(0, shape.torso[1] + breath, shape.torso[2])
     const [, height, length] = shape.head
@@ -86,7 +90,7 @@ export function birdModel(m: MeshFactory, species: TreeBird | 'crested-tit') {
     const angle = body.rotation.x
     const c = Math.cos(angle), s = Math.sin(angle)
     node.position.set(0, body.position.y + c * height - s * length, body.position.z + s * height + c * length + chin)
-    node.rotation.set(pitch * land + down, tilt * (1 - down), still * land)
+    node.rotation.set(pitch * land * (1 - tug) + down + tug * nose.lower, tilt * (1 - down) * (1 - tug), still * land)
     if (badge) {
       badge.crest.rotation.x = (activity === 'alert' ? caution : restCrest) + sway * blink + airborne * restCrest
       badge.bundle.setEnabled(Boolean(detail?.tuft))

@@ -12,6 +12,8 @@ import { createAnimal } from '../animals/animal-rig'
 import { stepS } from '../habitat/habitat-state'
 import type { MeshFactory } from '../island-meshes'
 import type { Snapshot } from '../protocol'
+import { jayTag } from '../post-perches'
+import { roofGull } from './roof-gull'
 import { createForestLife, type ForestFrame, type WoodAnimal } from '../simulation/forest-life'
 import type { WildlifeFrame } from '../wildlife'
 import { distance } from '../world'
@@ -25,8 +27,9 @@ interface VisitorModel {
   pose(this: void, activity: string, time: number, mix: number, speed: number, detail: WoodAnimal): void
 }
 
-function model(m: MeshFactory, species: WoodAnimal['species']): VisitorModel {
-  if (species === 'woodpecker' || species === 'jay' || species === 'crested-tit') return birdModel(m, species)
+function model(m: MeshFactory, species: WoodAnimal['species'], id: string): VisitorModel {
+  if (species === 'gull') return roofGull(m)
+  if (species === 'woodpecker' || species === 'jay' || species === 'crested-tit') return birdModel(m, species, id === jayTag)
   const rig = createAnimal(m, species)
   const blend = createPoseBlender(species)
   let stance = 1
@@ -47,6 +50,7 @@ function model(m: MeshFactory, species: WoodAnimal['species']): VisitorModel {
 function visibility(species: WoodAnimal['species']) {
   switch (species) {
     case 'roe-deer': return view.deer
+    case 'gull':
     case 'tawny-owl': return view.glide
     case 'crested-tit':
     case 'jay':
@@ -106,7 +110,7 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
       if (!current && d > reach) continue
       const first = !current || !current.root.isEnabled()
       if (!current) {
-        current = model(m, species)
+        current = model(m, species, id)
         models.set(id, current)
       }
       keep.add(id)

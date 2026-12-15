@@ -30,6 +30,7 @@ import { windCue } from './wind-recipes.ts'
 import { createFoliageContacts, rustleAt } from './foliage-contact.ts'
 import { foliageCue, type FoliageKind } from './foliage-recipes.ts'
 import { createBirdCalls } from './bird-calls.ts'
+import { deskSounds } from './desk-sounds.ts'
 import { birdCue } from './bird-recipes.ts'
 import type { UnderstoryPlant } from '../island-wildlife.ts'
 import { engineInputs } from './truck-engine-model.ts'
@@ -78,7 +79,7 @@ const surfStrength = (rain: number) => clearWeatherSurfStrength + Math.min(1, Ma
 function islandVariants(rain: number) {
   const cues: Rendered[] = [whistleCue()]
   for (const layer of ['low', 'high', 'leaves', 'needles'] as const) cues.push(windCue({ layer }, 1))
-  for (const call of ['owl', 'kitten', 'kek', 'mew', 'flap', 'song', 'croak', 'bell', 'jay', 'bark'] as const) for (let seed = 0; seed < variants; seed++) cues.push(birdCue({ call }, seed))
+  for (const call of ['owl', 'kitten', 'ledge', 'slate', 'paper', 'kek', 'mew', 'flap', 'song', 'croak', 'bell', 'jay', 'bark'] as const) for (let seed = 0; seed < variants; seed++) cues.push(birdCue({ call }, seed))
   for (const layer of ['idle', 'load'] as const) cues.push(motorCue({ layer, roughness: flatbedEngineDrive.roughness }, 1))
   for (let voice = 0; voice < surfVoices; voice++) {
     for (let count = 0; count < swellVariants; count++) cues.push(swellCue({ strength: surfStrength(rain) }, swellSeed(count, voice)))
@@ -231,8 +232,10 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
 export function treeCalls(engine: ReturnType<typeof createAudioEngine>) {
   const volume = 0.39
   const falloff = 32
+  const nearDesk = deskSounds(engine)
   let previous = new Set<string>()
   return (listener: Point3, state: Pick<Snapshot, 'forest' | 'islandTime'>) => {
+    nearDesk(listener, state)
     if (!state.forest && !previous.size) return
     const voices = new Set<string>()
     for (const animal of state.forest?.animals ?? []) {

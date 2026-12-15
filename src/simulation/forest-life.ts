@@ -18,7 +18,7 @@ import { treeBird, type TreeBird } from './tree-birds.ts'
 const { ground: g, birds: b, roe } = woodland
 export interface WoodAnimal extends Point {
   id: string
-  species: SpeciesId | TreeBird | 'roe-deer' | 'crested-tit'
+  species: SpeciesId | TreeBird | 'roe-deer' | 'crested-tit' | 'gull'
   tuft?: boolean
   y: number
   heading: number

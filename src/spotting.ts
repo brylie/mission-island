@@ -1,6 +1,7 @@
 import { crewFace, crewHeadFit } from './assets/geometry/crew-face.ts'
 import { fireWatchGeometry } from './assets/geometry/fire-watch.ts'
-import { houseRoofRise } from './assets/geometry/starter-house.ts'
+import { roofCut } from './roof-cut.ts'
+import { starterHouseModel } from './assets/geometry/starter-house.ts'
 import { fireWatches, type Watch } from './fire-watch.ts'
 import type { Player, Snapshot } from './protocol.ts'
 import { poolDeck, waterAt } from './lantern-water.ts'
@@ -53,17 +54,25 @@ function along(origin: Spot, direction: Spot, metres: number): Spot {
   return { x: origin.x + direction.x * metres, y: origin.y + direction.y * metres, z: origin.z + direction.z * metres }
 }
 
-interface Solid { x: number, z: number, heading: number, halfWidth: number, halfDepth: number, floor: number, top: number }
+interface Solid { x: number, z: number, heading: number, halfWidth: number, halfDepth: number, floor: number, top: number, roof?: { bias: number, slopes: number[] } }
 
-const houseSolids: Solid[] = buildings.map((building) => ({
-  x: building.x,
-  z: building.z,
-  heading: building.heading ?? 0,
-  halfWidth: building.w * half,
-  halfDepth: building.d * half,
-  floor: 0,
-  top: building.h + houseRoofRise,
-}))
+// The cap of the old house box hid the birds along a ridge. Clip the
+// *same* wall footprint by the two actual roof planes, in local space.
+const houseSolids: Solid[] = buildings.map((building) => {
+  const { rise, eave, bias } = roofCut(building.frontage)
+  const halfDepth = building.d * half
+  const slopes = [-1, 1].map((side) => rise / (side * (halfDepth + eave) - bias))
+  return {
+    x: building.x,
+    z: building.z,
+    heading: building.heading ?? 0,
+    halfWidth: building.w * half,
+    halfDepth,
+    floor: 0,
+    top: building.h + rise + starterHouseModel.roof.slope.thickness * half,
+    roof: { bias, slopes },
+  }
+})
 
 // The Fire Watch cab as one box from the ground to its roof ridge. A crewmate looking out from inside it ranges past it.
 function towerSolid(fireWatch: Watch): Solid {
@@ -83,6 +92,12 @@ function buildingEntry(origin: Spot, direction: Spot, reach: number) {
       [origin.y, direction.y, solid.floor, solid.top],
       [start.z, ahead.z, -solid.halfDepth, solid.halfDepth],
     ]
+    if (solid.roof) {
+      for (const slope of solid.roof.slopes) {
+        const height = origin.y + slope * (start.z - solid.roof.bias)
+        slabs.push([height, direction.y + slope * ahead.z, -Infinity, solid.top])
+      }
+    }
     if (slabs.every(([from, , min, max]) => from >= min && from <= max)) continue
     let entry = 0, exit = nearest
     for (const [from, step, min, max] of slabs) {

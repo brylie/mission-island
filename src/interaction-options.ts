@@ -124,7 +124,12 @@ export function defaultInteraction(state: Snapshot, player: Player) {
   let reach = distance(player, first.at)
   for (const option of options) {
     if (!option.at || !['talk', 'hand-over', 'start-round', 'carry-letter'].includes(option.action)) continue
-    const range = distance(player, option.at)
+    // A letter pocket is on the wall behind the librarian. Compare their
+    // positions along the pavement so a pair standing at the pocket can
+    // both use it. Actual targeting and reach stay on the brass plate.
+    const pocket = option.action === 'start-round' || option.action === 'carry-letter'
+    const at = pocket && first.action !== 'pick-up' && first.subject !== undefined && starterResidents[first.subject]?.id === 'tove' ? { x: option.at.x, z: first.at.z } : option.at
+    const range = distance(player, at)
     if (range < reach) {
       nearest = option
       reach = range

@@ -1,3 +1,4 @@
+import { jayTag } from './post-perches'
 import { createCrew, poseCrew } from './assets/crew'
 import type { MeshFactory } from './island-meshes'
 import { personalise } from './assets/neighbours'
@@ -14,6 +15,7 @@ import { daySeconds, hoursPerDay } from './weather'
 
 const radiusToDiameter = 2
 const attention = 2.65
+const guest = (state: Pick<Snapshot, 'forest'>) => state.forest?.animals.find((a) => a.id === jayTag && (a.activity === 'reading' || a.activity === 'browsing'))
 
 // One crew rig per resident, dressed from the appearance trait and moved by the shared schedule.
 // Rig ids follow the crew's, so each resident keeps a stable base palette.
@@ -32,7 +34,7 @@ export function createResidentFigures(meshes: MeshFactory, registry: readonly Re
   })
   return {
     labels: figures.map(({ resident, rig }) => ({ root: rig.root, id: resident.id, title: `${resident.identity.name} · ${resident.identity.role}` })),
-    update(state: Pick<Snapshot, 'islandTime' | 'gateRepair' | 'residents' | 'players'>, factor: number, delta: number, time: number, visitor?: typeof figures[number]['rig']['root'], viewer?: number) {
+    update(state: Pick<Snapshot, 'islandTime' | 'gateRepair' | 'residents' | 'players' | 'forest'>, factor: number, delta: number, time: number, visitor?: typeof figures[number]['rig']['root'], viewer?: number) {
       for (const figure of figures) {
         const active = activeFavor(figure.resident, state)?.id
         for (const { favor, marker } of figure.bays) marker.setEnabled(active === favor)
@@ -52,6 +54,13 @@ export function createResidentFigures(meshes: MeshFactory, registry: readonly Re
               heading = Math.atan2(player.x - spot.x, player.z - spot.z)
               near = gap
             }
+          }
+        }
+        if (!talking && figure.resident.id === 'tove' && spot.stop === 'work') {
+          const reader = guest(state)
+          if (reader) {
+            heading = Math.atan2(reader.x - spot.x, reader.z - spot.z)
+            near = 0
           }
         }
         const { x, z } = root.position

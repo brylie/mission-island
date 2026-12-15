@@ -248,6 +248,8 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 
 **In the woods.** Look for a brilliant blue stripe among black and white wing feathers (*source woodland-trust-jay*).
 
+**In town.** A familiar [visitor at the returns desk](../returns-desk.md) has a pale eyebrow. That identifying mark, the desk visit and the way Tove responds belong to Juniper’s story.
+
 **On Juniper.** A jay can give away a quiet place. Look up from the base of a trunk while the bird calls. The call follows its own rhythm. A walker who comes close may send the bird flying and make a deer stop feeding. The [blue patch](../bark-and-bough.md) opens out with the wing when it leaves a perch. The phrase is a game sound, unsuitable for identifying a real bird.
 
 ## Common pipistrelle

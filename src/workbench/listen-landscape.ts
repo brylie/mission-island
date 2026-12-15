@@ -63,7 +63,7 @@ function setup(scene: Scene) {
       organ = roadSong(engine)
       voices = afterDark(engine)
     },
-    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number, pasture?: Pasture, farmTime: number, mill?: { clock: number, rill: import('../moss-rill').Rill } }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
+    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number, seek?: boolean, pasture?: Pasture, farmTime: number, mill?: { clock: number, rill: import('../moss-rill').Rill } }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
       const cam = scene.activeCamera
       if (!cam || !playing || engine.state() !== 'running') return
       const listener = cam.globalPosition
@@ -72,6 +72,7 @@ function setup(scene: Scene) {
       engine.setListener(listener, forward)
       if (animals.mill) spring(listener, animals.mill.clock, animals.mill.rill, animals.forest)
       farm(listener, animals.farmTime, animals.pasture, animals.pasture?.rang)
+      if (animals.seek) trees = treeCalls(engine)
       trees(listener, { islandTime: animals.farmTime, forest: animals.forest })
       voices(listener, { islandTime: clock, weather, ...animals })
       country.frame(listener, clock, delta, weather)
