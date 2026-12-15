@@ -1,3 +1,4 @@
+import { storyFavor } from '../../../residents/penny-favors.ts'
 import type { FavorDefinition, ResidentDefinition } from '../../../residents/definition.ts'
 import { teaRoom } from '../layout/places.ts'
 import { starterHouseholdHours, starterResidentSites } from '../layout/sites.ts'
@@ -29,6 +30,9 @@ function fieldStudy(id: string, title: string, question: string, clues: Record<s
     },
   }
 }
+
+const flightPay = 5
+export const taleOfFlight = storyFavor('tove-windfish', 'The fish that flew', flightPay, 'The school wind fish dances again.', 'Look for a new sail on the skiff.')
 
 export const tove: ResidentDefinition = {
   id: 'tove',
@@ -67,5 +71,6 @@ export const tove: ResidentDefinition = {
       'sight:reed': 'Follow Highwood’s fire road to the west track. Near the ford, look downstream for brown spires. Walk close and press E.',
       'sight:frog': 'Pause by the reeds and look low for movement. Try V and E from the bank. Turn back uphill to find the track.',
     }, surveyFee),
+    taleOfFlight,
   ],
 }

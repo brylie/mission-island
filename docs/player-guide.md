@@ -124,7 +124,9 @@ For an afternoon with a friend, look for a hoop up the path behind the school. P
 
 Press **E** at the chest outside your starting cottage to take your tools and one free carrot seed. While holding a crate, aim toward the truck bed and hold **left click**, then release to throw. A tap makes a short throw.
 
-Equip the fishing rod and aim into the water from the shore, the harbor dock, or a stopped skiff. Hold **left click**, then release near the top of the rising and falling cast meter to cast farther and improve your odds. When a fish bites, hold **left click** to reel and release when it pulls. Watch line tension and land the fish before it escapes. To take the skiff, walk into the shallows beside the dock and press **F** near it. Both seats can paddle. Return to shallow water and stop before disembarking.
+Equip the fishing rod and aim into the water from the shore, the harbor dock, or a stopped skiff. Hold **left click**, then release near the top of the rising and falling cast meter to cast farther and improve your odds. When a fish bites, hold **left click** to reel and release when it pulls. Watch line tension and land the fish before it escapes.
+
+Walk into the shallows beside the dock and press **F** by the skiff. Both seats can paddle and steer. Stop in shallow water to step out. Once Tove lends the crew fins, **F** also lets you swim from a stopped skiff in deep water. Take your mask off and press **F** alongside to climb back in. Ask her about [the fish that flew](mechanics/swimming.md#two-ends-of-a-story). With the school sail on board one person can hold **Shift** while the other paddles.
 
 At Island Farm, till with the hoe, plant with **E**, then water by hand or wait for rain. Watered carrots grow in daylight. Sell fish and harvested carrots at Seabrook Market’s striped awning with **E**. Buy another seed for one coin with **B**.
 

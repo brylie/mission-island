@@ -16,7 +16,7 @@ export const balance = {
   palm: { arm: -0.317, elbow: 1.08, side: -0.264 },
   lift: { elbow: 0.49, arm: -1.55, side: 0.21 },
   chat: { pause: 2.45, space: 0.39, arm: -0.49, side: 0.16, elbow: 0.71, vary: 0.22, artist: 4, show: 1.18, open: -0.82 },
-  water: { rotation: 0.135, curl: 0.54, bend: 0.15, turn: 0.17, shift: 0.084 },
+  water: { rotation: 0.108, curl: 0.51, bend: 0.61, turn: 0.34, shift: 0.16, rest: 0.43, skim: 0.28, stroke: 0.11, hand: 0.29, glance: 0.51, calm: 0.31, trail: 0.24 },
   crank: { elbow: 0.64, arm: -0.71, side: -0.16, spin: 0.36, lean: 0.343 },
   stoop: { low: 0.222, arm: -1.32, lean: 0.78, elbow: 0.224, side: -0.221, to: 1.51, aside: 0.215, roll: -0.09, face: 0.139 },
   barrow: -1.15,

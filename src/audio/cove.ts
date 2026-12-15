@@ -1,3 +1,4 @@
+import { renderDrum, type DrumVoice } from './drum.ts'
 import { coveVoice as k } from '../assets/audio/cove.ts'
 import { waterAt } from '../lantern-water.ts'
 import type { Snapshot } from '../protocol.ts'
@@ -6,7 +7,7 @@ import { addThump, band, finish, lowpass, mixInto, recipeRate, samples, shape, s
 import { clamp01, jitter, variantRandom } from './recipe-kit.ts'
 import type { AudioEngine, Point3 } from './engine.ts'
 
-export type WaterVoice = 'sink' | 'lift' | 'pocket' | 'kick'
+export type WaterVoice = DrumVoice | 'sink' | 'lift' | 'pocket' | 'kick'
 
 // The individual pockets are brief pitches with a quick upward turn.
 // Group them unevenly against a darker, later push of water.
@@ -25,6 +26,7 @@ function beads(out: Float32Array, count: number, random: () => number) {
 }
 
 export function renderCove(kind: WaterVoice, seed: number) {
+  if (kind === 'blue' || kind === 'ochre' || kind === 'vane' || kind === 'canvas') return renderDrum(kind, seed)
   const out = samples(k.turn)
   const random = variantRandom(kind, seed, 0)
   const noise = whiteNoise(out.length, random)

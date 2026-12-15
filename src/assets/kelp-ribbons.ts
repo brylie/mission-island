@@ -7,6 +7,7 @@ import { seededRandom } from '../seeded-random'
 import { groundHeight, waterDepth } from '../terrain'
 import type { WildlifeFrame } from '../wildlife'
 import { distance } from '../world'
+import { windfish, vane } from './geometry/windfish'
 import { kelpCove } from '../worlds/starter/layout/wildlife'
 import { tideBed } from './tide-bed'
 import type { Snapshot } from '../protocol'
@@ -69,7 +70,10 @@ export function kelpRibbons(m: MeshFactory) {
       const depth = waterDepth({ x, z })
       if (depth < floor.min || depth > floor.reach || Math.hypot(x - kelpCove.x, z - kelpCove.z) < floor.aisle) continue
       const y = groundHeight({ x, z }) - floor.sink
-      const height = Math.min(floor.maxHeight, depth) * (floor.short + random() * floor.spread)
+      // Keep the winding path clear without changing subsequent bed seeds.
+      const { grassEdge, grassSlope, sprout } = vane.trolley
+      const space = (Math.hypot(x - windfish.site.x, z - windfish.site.z - vane.trolley.offset) - grassEdge) / grassSlope
+      const height = Math.min(floor.maxHeight, depth) * (floor.short + random() * floor.spread) * Math.max(sprout, Math.min(1, space))
       roots.push({ x, z, size: Math.min(height, habit.extent) * habit.foot })
       const stems = habit.stems + Math.floor(habit.extra * random())
       const region = Math.sin(x * habit.patch + Math.cos(z * habit.bay)) + Math.sin(z * habit.shade)

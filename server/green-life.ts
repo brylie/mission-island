@@ -1,3 +1,4 @@
+import { validWindfish } from './windfish.ts'
 import { validStage } from '../src/sky-fold.ts'
 import { validGarden } from '../src/yard.ts'
 import { yardStock } from '../src/assets/geometry/yard.ts'
@@ -76,7 +77,7 @@ function validGuests(value: unknown, now: number) {
 }
 
 function validOutdoors(life: Record<string, unknown>, now: number) {
-  return validStage(life.fold, now) && validGarden(life.garden, now) && validGuests(life.guests, now) && validRill(life.rill, now) && validPasture(life.pasture, now)
+  return validWindfish(life.windfish, now) && validStage(life.fold, now) && validGarden(life.garden, now) && validGuests(life.guests, now) && validRill(life.rill, now) && validPasture(life.pasture, now)
 }
 
 export function validGreenLife(life: unknown, now: number) {

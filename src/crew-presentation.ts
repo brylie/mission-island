@@ -102,7 +102,7 @@ function sit(state: Snapshot, player: Player, rig: CrewRig, place: Cushion, blen
 function stroke(character: CrewRig, time: number, step: number, { factor, delta }: CrewFrame, state: Snapshot, player: Player) {
   const mode = player.under === undefined ? undefined : finsReady(state) ? 'fins' : 'snorkel'
   const speed = Math.min(1, step / Math.max(rendering.minimumSpeedSampleSeconds, delta * rendering.swimStrokeSpeed))
-  poseSwimming(character, time, speed, factor, mode)
+  poseSwimming(character, time, speed, factor, mode, state.sheets?.some((grip) => grip?.by === player.id))
 }
 
 export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boat: TransformNode, posePilot: PosePilot, footsteps: Footsteps) {
@@ -185,7 +185,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       hoe.setEnabled(!boating && equipped === 'hoe')
       can.setEnabled(!boating && equipped === 'watering-can')
       const wasVisible = node.isEnabled()
-      character.setAppearance(player.appearance, { base: player.appearanceBase })
+      character.setAppearance(player.appearance, { base: player.appearanceBase, swimming: player.swimming })
       character.blink(time)
       if (posePilot(state, player, character, factor)) continue
       if (boating) {

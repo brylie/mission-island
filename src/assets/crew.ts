@@ -79,7 +79,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
   const head = createCrewHead(meshes, body, kit.skin)
   const shop = createShopAttachments(meshes, { root: body, head: head.pivot, arms: kit.arms, hands: kit.hands, sleeves: [], legs: kit.legs, knees: knees.map((knee) => knee.skeleton) })
   const { paint } = meshes
-  let masked = false
+  let masked = false, inWater = false
   let showCap = true, hatEquipped = true
   let worn: CrewAppearance | undefined
   let lastBase = id, lastDye: string | undefined
@@ -100,19 +100,19 @@ export function createCrew(meshes: MeshFactory, id: number) {
     const sole = paint(Color3.FromHexString(shoeColor).scale(outsoleShade).toHexString())
     for (const mesh of kit.shoes) {
       if (mesh.name !== 'Waxed laces') mesh.material = mesh.name === 'Boot outsole' ? sole : paint(shoeColor)
-      mesh.setEnabled(!bare && !customShoe)
+      mesh.setEnabled(!bare && !customShoe && !inWater)
     }
     for (const mesh of kit.bareFeet) {
-      mesh.material = skin
-      mesh.setEnabled(bare && !calvesVisible)
+      mesh.material = inWater ? sole : skin
+      mesh.setEnabled((bare || inWater) && !calvesVisible)
     }
     for (const mesh of kit.swimCalves) {
       mesh.material = skin
-      mesh.setEnabled(calvesVisible && !bare)
+      mesh.setEnabled(calvesVisible && !bare && !inWater)
     }
     for (const mesh of kit.swimBareFeet) {
-      mesh.material = skin
-      mesh.setEnabled(calvesVisible && bare)
+      mesh.material = inWater ? paint(shoeColor) : skin
+      mesh.setEnabled(calvesVisible && (bare || inWater))
     }
   }
   function dressBottoms(appearance: CrewAppearance, skin: ReturnType<typeof paint>, swim: boolean, bare: boolean) {
@@ -134,7 +134,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
       if (cuff) mesh.material = paint(cuff)
       mesh.setEnabled(short)
     }
-    dressFeet(shoeColor, skin, swim || short || Boolean(bottom && shopBottoms[bottom].short), bare || Boolean(footwear && shopShoes[footwear].open), Boolean(footwear))
+    dressFeet(inWater ? shirtColor(appearance, lastBase).trim : shoeColor, skin, swim || short || Boolean(bottom && shopBottoms[bottom].short), bare || Boolean(footwear && shopShoes[footwear].open), Boolean(footwear))
   }
   function dress(appearance: CrewAppearance, base: number, dye?: string, dyeTrim?: string) {
     const everyday = isEveryday(appearance.uniform)
@@ -184,14 +184,15 @@ export function createCrew(meshes: MeshFactory, id: number) {
       mesh.setEnabled(sleeveless)
     }
   }
-  function setAppearance(appearance = defaultAppearance, { dye: fabric, base = id }: { dye?: CrewDye, base?: number } = {}) {
+  function setAppearance(appearance = defaultAppearance, { dye: fabric, base = id, swimming = false }: { dye?: CrewDye, base?: number, swimming?: boolean } = {}) {
     const { color: dye, trim: dyeTrim, key: dyeKey } = readDye(fabric)
-    if (worn?.uniform === appearance.uniform && worn.skin === appearance.skin && lastBase === base
+    if (inWater === swimming && worn?.uniform === appearance.uniform && worn.skin === appearance.skin && lastBase === base
       && lastDye === dyeKey && appearancePartKeys.every((key) => worn?.[key] === appearance[key])) return
+    inWater = swimming
     worn = appearance
     lastBase = base
     lastDye = dyeKey
-    shop.sync(appearance, dye)
+    shop.sync(swimming ? { ...appearance, shoes: 'bare' } : appearance, dye)
     dress(appearance, base, dye, dyeTrim)
     const hat = isEveryday(appearance.uniform) ? appearance.hat ?? (wearsSwimsuit(appearance) ? 'none' : undefined) : undefined
     const palette = (hat === 'blue' || hat === 'amber') ? everydayColors[hat] : uniformPalette(appearance.uniform, base)

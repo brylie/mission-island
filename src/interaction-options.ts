@@ -1,3 +1,4 @@
+import { fishActions, fishOption } from './windfish.ts'
 import { musicActions, songOptions } from './goldfinch.ts'
 import { mailOptions, postalActions } from './penny-post.ts'
 import { carriedPiece, sportsActions, sportsOptions } from './recreation.ts'
@@ -24,6 +25,7 @@ import { distance } from './world.ts'
 import { starterResidents } from './worlds/starter/residents.ts'
 
 const actionPolicies = mergeDisjoint(
+  fishActions,
   sportsActions,
   rigActions,
   greenActions,
@@ -62,16 +64,23 @@ export function rechecksInHandler(action: InteractionAction) {
   return actionPolicies[action] === 'feature-recheck'
 }
 
+function swimOptions(state: Snapshot, player: Player): Interaction[] {
+  if (heldItem(state, player)) return []
+  const eye = fishOption(state, player)
+  if (eye) return [eye]
+  if (player.under !== undefined) return journalInteractions(state, player)
+  return [...floatingPickupOptions(state, player), ...mailOptions(state, player), ...journalInteractions(state, player)]
+}
+
 // The prompt, reticle and host use this order. When targets tie, the earlier option wins.
 export function interactions(state: Snapshot, player: Player): Interaction[] {
-  if (player.sleeping || player.seat) return []
-  if (player.sitting !== undefined) return greenInteractions(state, player)
-  // Rescue gear keeps priority over a borrowed mask.
-  if (player.swimming) {
-    if (heldItem(state, player)) return []
-    if (player.under !== undefined) return journalInteractions(state, player)
-    return [...floatingPickupOptions(state, player), ...mailOptions(state, player), ...journalInteractions(state, player)]
+  if (player.sleeping) return []
+  if (player.seat) {
+    const eye = fishOption(state, player)
+    return eye ? [eye] : []
   }
+  if (player.sitting !== undefined) return greenInteractions(state, player)
+  if (player.swimming) return swimOptions(state, player)
   const held = heldItem(state, player)
   const farm = farmInteractions(state.farmWork, player, Boolean(held))
   if (state.farmWork.barrow?.handler === player.id) return farm

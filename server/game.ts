@@ -26,7 +26,7 @@ import { burningHotspots } from '../src/wildfire.ts'
 import { toggleSeat, updateRiders } from './riders.ts'
 import type { IslandSave } from './save.ts'
 import { farmingQualified } from '../src/farm-orders.ts'
-import { stepSkiff } from './skiff.ts'
+import { rowTogether } from './skiff.ts'
 import { crewInputTimeoutMs } from './host-time.ts'
 import type { PlaytestMetricsRun } from './playtest-metrics.ts'
 import type { PlaytestEvent } from '../src/playtest-events.ts'
@@ -78,7 +78,7 @@ function stepVehicles(
   for (const impact of physics.drainImpacts()) notifyAll({ type: 'crate-impact', id: `${impactSession}:${++impactCount}`, ...impact })
   if (driver && active(driver)) freight.recordDrive(driver.player, state.items, Math.hypot(state.truck.x - before.x, state.truck.z - before.z))
   const rowers = members.filter((member) => inSkiff(member.player.seat) && active(member))
-  const still = stepSkiff(state.skiff, rowers.map((member) => member.input), tickSeconds)
+  const still = rowTogether(state, rowers.map((member) => member.input), tickSeconds)
   updateRiders(state)
   for (const member of members) {
     const { player, input } = member
@@ -191,7 +191,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
   const journal = createJournal(state, checkpoint, metrics?.gameplay)
   const equipment = createEquipment(state, physics, tickSeconds, random, journal.landed, checkpoint, metrics?.gameplay, fleet.gear)
-  const { interactions, gate, residents, farm, wildfire, marks, loft, mail, music, lanterns, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
+  const { interactions, gate, residents, farm, wildfire, marks, loft, mail, music, windfish, lanterns, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
   const aviation = createAviation(state, crew.notifyAll, checkpoint, metrics?.gameplay)
 
   function tick(): Readonly<Snapshot> {
@@ -223,7 +223,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
       walkCrew(state, member, before, connected, now, tickSeconds, { completeFire: orders.completeFire, wildfire: wildfire.spray }, journal.explore)
       farm.tick(player)
     }
-    for (const story of [loft, mail, music, lanterns]) story.tick(tickSeconds)
+    for (const story of [loft, mail, music, windfish, lanterns]) story.tick(tickSeconds)
     bells.tick()
     play.tick(tickSeconds, members)
     wildfire.tick(tickSeconds)

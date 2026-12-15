@@ -1,3 +1,4 @@
+import type { Sheets } from './windfish'
 import type { LiveTrial, ScenarioSummary } from './live-checkpoints.ts'
 import type { FreightTicket } from './ore-contracts'
 import type { AviationState, FlightResult } from './aviation'
@@ -112,6 +113,8 @@ export interface CultivationCue {
 }
 
 export interface Snapshot {
+  canvasUp?: boolean
+  sheets?: Sheets
   play?: import('./recreation').Playground
   handcart?: import('./goldfinch').Handcart
   mailboat?: import('./penny-post').Mailboat

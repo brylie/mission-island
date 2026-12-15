@@ -110,7 +110,7 @@ export function walkCrew(
     Math.max(looseCargoTop(state.items, point, margin), solidTop(solids, point, margin), barrow && !pushing ? barrowTop(barrow, point, margin) : -Infinity)
   const { limit, turnedBack } = walkLimit(state, member, pushing)
   stepPlayer(member, before, truck, connected ? allowedSwim(state, walkingInput, Boolean(item)) : stopped, Boolean(item), tickSeconds, extraSurface, limit)
-  surfaceAlongside(player, state.skiff)
+  surfaceAlongside(player, state.skiff, state.players)
   if (turnedBack() && now >= (member.floodNoticeAt ?? 0)) {
     member.floodNoticeAt = now + floodNoticeMs
     member.notify?.({ type: 'stream-flood' })

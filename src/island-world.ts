@@ -1,6 +1,7 @@
 import { currentDrawing } from './island-post'
 import { oldSailLoft } from './assets/old-sail-loft'
 import { villageGardens } from './assets/seabrook-gardens'
+import { schoolSail } from './assets/school-sail'
 import { yardView } from './yard-view'
 import { createContactShade } from './assets/contact-shade'
 import type { Snapshot } from './protocol'
@@ -235,6 +236,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     }
   }
   const boat = createHarborBoat(meshes)
+  const canvas = schoolSail(meshes, boat)
   const buoys = boundaryBuoys.map(({ x, z }) => createBuoy(meshes, x, z))
 
   for (const { x, z, size, angle, light, ground } of islandRocks()) {
@@ -252,7 +254,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   const yard = yardView(meshes, contact)
   const life = createJuniperLife(meshes, contact)
   const visitors = forestVisitors(meshes, contact)
-  const gardens = createWaterGardens(meshes)
+  const gardens = createWaterGardens(meshes, boat)
   const wildlife = createStarterWildlife(meshes)
   const phenomena = createPhenomena(meshes.scene, [
     { ...mirrorPoolMist, ...pool, y: waterLevel },
@@ -284,18 +286,18 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     paths(frame.camera, night, state?.players)
   }
   function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { equipmentLight, driftwood, woodland, book, play, letter, welcome, song, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, layout, actors }: Environment = {}) {
-    northernScenery.update(frame.camera, close)
-    highwoodForest.update(frame.camera, close)
+    for (const layer of [northernScenery, highwoodForest]) layer.update(frame.camera, close)
     const snapshot = actors?.snapshot
     const walkers = snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
     pennant(frame.time, tideTime, frame.camera)
     evening(households, frame.weather.hour)
     reader(actors, book, woodland)
+    canvas(frame, snapshot)
     yard.update(snapshot?.greenLife?.garden ?? layout, frame.camera, frame.weather.hour, frame.time, snapshot?.islandTime)
     ferry.illuminate(light, frame.camera, frame.time)
     life(frame, light, snapshot, grips, playersAtMill, play, letter, welcome, song)
     const forest = visitors(frame, light, quality, snapshot, woodland, grips)
-    const frogs = gardens(frame, light, snapshot)
+    const frogs = gardens(frame, light, snapshot, grips)
     observeAnimals?.({ forest, frogs })
     wildlife(frame, driftwood, walkers ?? [])
     updateFieldScenery(frame.time)

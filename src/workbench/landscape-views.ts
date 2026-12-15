@@ -39,6 +39,7 @@ export const landscapeViews: Readonly<Record<string, LandscapeView>> = {
   'seabrook-hall': landscapeShotPresets['seabrook-hall'],
   'sailmakers-walk': landscapeShotPresets['sailmakers-walk'],
   'alder-marsh': landscapeShotPresets['alder-marsh'],
+  'wind-fish': landscapeShotPresets['wind-fish'],
   'kelp-sun': landscapeShotPresets['kelp-sun'],
   'kelp-cove': landscapeShotPresets['kelp-cove'],
   'seabrook-market-runoff': landscapeShotPresets['seabrook-market-runoff'],

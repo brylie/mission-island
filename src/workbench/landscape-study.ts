@@ -2,6 +2,7 @@ import { previewYard } from './yard-preview'
 import { previewReturn } from './return-preview'
 import { previewUnderfoot } from './underfoot-preview'
 import { previewDesk } from './post-preview'
+import { previewWindfish } from './windfish-preview'
 import { previewCamp } from './fold-preview'
 import { previewMill } from './mill-preview'
 import { previewPasture, followFlock } from './pasture-preview'
@@ -57,6 +58,10 @@ export const landscapeStudy: Entry = {
     range('rain', 'Rain intensity', ...landscapeControls.rain),
     range('marketRainAge', 'Market · seconds since rain stopped', dryMarketRainAge, 0, dryMarketRainAge, marketAgeStepSeconds),
     { type: 'checkbox', key: 'sunShafts', label: 'Volumetric sunlight', value: true },
+    { type: 'checkbox', key: 'windRise', label: 'Raise from time zero with both drums full', value: false },
+    { type: 'checkbox', key: 'schoolSail', label: 'Set the school sail on the harbour skiff', value: false },
+    range('blueLoop', 'Wind fish · blue loop (%)', ...landscapeControls.drum),
+    range('goldFloat', 'Wind fish · gold float (%)', ...landscapeControls.drum),
     range('shaftIntensity', 'Sun shaft intensity (%)', ...landscapeControls.shaftIntensity),
   ],
   create(meshes, _values, _reportError, observe) {
@@ -99,7 +104,7 @@ export const landscapeStudy: Entry = {
           }
         : undefined
       const recovery = scar(settings)
-      const frame = { camp: previewCamp(settings), recovery, onVisitorPose, mill, pasture, farmTime: time, time: clock, pier: quietPier(clock, weather), delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
+      const frame = { schoolSail: Boolean(settings.schoolSail), windfish: previewWindfish(settings, clock, time), camp: previewCamp(settings), recovery, onVisitorPose, mill, pasture, farmTime: time, time: clock, pier: quietPier(clock, weather), delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
       const sky = weather.hour + '/' + rain
       if (previousSky !== sky) habitat = createJuniperHabitat()
       previousSky = sky
@@ -113,7 +118,7 @@ export const landscapeStudy: Entry = {
       const { welcome, packet } = previewCrossing(time, settings, world.ferry.update)
       const landing = packet?.state ?? welcome?.state
       const { garden, label: arrangement } = previewYard(settings)
-      const tide = world.updateEnvironment(frame, light, true, runoff, { layout: garden, song: song?.sample, letter, welcome: landing, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, book: desk?.book, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, seek, camp: frame.camp, mill, pier: frame.pier, flightTime: clock, pasture, garden, farmTime: time }, match?.game, letter, landing, song?.sample) })
+      const tide = world.updateEnvironment(frame, light, true, runoff, { layout: garden, song: song?.sample, letter, welcome: landing, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, book: desk?.book, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, seek, windfish: frame.windfish, schoolSail: frame.schoolSail, camp: frame.camp, mill, pier: frame.pier, flightTime: clock, pasture, garden, farmTime: time }, match?.game, letter, landing, song?.sample) })
       const sampleNote = firstLabel(arrangement, packet, recovery, under)
       // Each focussed study can own the framing and the readout.
       describe()

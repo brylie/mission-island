@@ -144,6 +144,8 @@ export const highwoodGroundFinish = {
 
 export const starterOcean = {
   halfExtent: 1800,
+  outerBed: 67,
+  bedTop: 46,
   triangles: [0, 1, 2, 0, 2, 3],
 } as const
 

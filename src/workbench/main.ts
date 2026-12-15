@@ -6,7 +6,7 @@ import { readSubjectLink, subjectLink } from './subject-link'
 import { starterFeatures } from '../worlds/starter/sites'
 import { editedFeature, readSiteDrafts, saveSiteDraft } from './site-drafts'
 import { exportDraftJson } from './file-download'
-import { landscapeControls } from '../assets/recipes/workbench-landscape-views'
+import { seaLens } from '../assets/recipes/workbench-landscape-views'
 import { landscapeFurnishingControls } from '../assets/recipes/workbench-place-studies'
 import { studioCamera, studioPlayback } from '../assets/recipes/workbench-stage'
 import { workspaceOf } from './library'
@@ -389,8 +389,7 @@ function openLandscapeView(id: string) {
     rain: 0,
     marketRainAge: dryMarketRainAge,
     clockStart: timeline.start,
-    sunShafts: true,
-    shaftIntensity: landscapeControls.shaftIntensity[0],
+    ...seaLens,
   })
   stage?.setLandscapeView(view)
   grid.checked = wireframe.checked = turntable.checked = false

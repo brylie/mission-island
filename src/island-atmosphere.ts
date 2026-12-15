@@ -162,12 +162,12 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
   const night = Color3.FromHexString(tint.night)
   const rainTint = Color3.FromHexString(tint.rain)
   const haze = Color3.FromArray(goldenHourPreset.haze)
-  function waterHaze(submerged: boolean, light: number) {
+  function waterHaze(submerged: boolean, light: number, rain: number) {
     material.setFloat('submerged', Number(submerged))
     if (submerged) {
-      const { start, reach, rgb, night } = islandAtmosphere.submerged
+      const { start, reach, rgb, night, clearGain } = islandAtmosphere.submerged
       scene.fogStart = start
-      scene.fogEnd = reach
+      scene.fogEnd = reach + clearGain * light * (1 - rain)
       horizon.set(...rgb).scaleInPlace(night + (1 - night) * light)
       scene.fogColor.copyFrom(horizon)
       scene.clearColor.set(horizon.r, horizon.g, horizon.b, 1)
@@ -204,7 +204,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
         scene.fogStart = (fog.start - weather.rain * fog.rainStartLoss) * fogScale
         scene.fogEnd = (fog.end - weather.rain * fog.rainEndLoss) * fogScale
       }
-      waterHaze(submerged, light)
+      waterHaze(submerged, light, weather.rain)
       dome.position.copyFrom(camera)
       material.setVector3('sunDir', sun)
       material.setColor3('horizon', horizon)

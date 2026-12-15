@@ -14,6 +14,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { Vector2, Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector'
 import type { Scene } from '@babylonjs/core/scene'
+import { shoreStations } from './worlds/starter/layout/terrain'
 import { shoreDepthEncoding } from './assets/effects/shore-depth'
 import { rgba8 } from './assets/rgba8'
 import { shellglassWash } from './shellglass-tide'
@@ -29,6 +30,7 @@ const previewFogStart = 500
 const previewFogEnd = 600
 const basinCoordinateDecimals = 3
 const packedDepthHighWeight = rgba8.max << shoreDepthEncoding.highShift
+const outerDepth = (shoreStations.waterline.y - shoreStations.seabed.y).toFixed(basinCoordinateDecimals)
 const glslDepthBias = String(shoreDepthEncoding.depthBias).replace(/^0[.]/, '.')
 
 const vertexSource = `
@@ -88,7 +90,7 @@ float unpackDepth(vec4 data) {
 }
 float depthAt(vec2 p) {
   vec2 coast = (p - coastBounds.xy) / coastBounds.zw;
-  if (min(min(coast.x, coast.y), min(1. - coast.x, 1. - coast.y)) < 0.) return 2.5;
+  if (min(min(coast.x, coast.y), min(1. - coast.x, 1. - coast.y)) < 0.) return ${outerDepth};
   float depth = unpackDepth(texture2D(coastDepth, coast));
   vec2 uv = (p - basinBounds.xy) / basinBounds.zw;
   float edge = min(min(uv.x, uv.y), min(1. - uv.x, 1. - uv.y));
@@ -204,6 +206,11 @@ void main() {
   float window = nearby * through * smoothstep(.0, 1.35, clarity) * (1.-.35*rain);
   transmission = mix(transmission, max(transmission, .47 + .1*through), window);
   transmission *= 1.-.16*window;
+  // Only transmit a view of deep sand where there is floor behind it.
+  // Fade by the slant path through water, including grazing angles.
+  float deep = 1.-smoothstep(.0,.32,shallow);
+  float path = distanceToEye + ${outerDepth} / max(.035,abs(view.y));
+  transmission *= 1.-deep*smoothstep(29.,53.,path);
 #endif
   gl_FragColor = vec4(mix(color, fogColor, fog), max(max(1. - transmission*(1.-meeting.x*.74), foam + .19), fog) * opacity);
 }

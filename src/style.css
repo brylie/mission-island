@@ -746,7 +746,7 @@ body.dev-capture .debug-overlay-panel {
     margin-bottom: 5vh;
   }
 }
-.snorkel .binoculars-readout { top: auto; bottom: 8%; max-width: 85%; white-space: normal; text-align: center; }
+.snorkel .binoculars-readout { top: auto; bottom: 8%; width: max-content; max-width: 85%; white-space: normal; text-wrap: balance; text-align: center; }
 .green-stock {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));

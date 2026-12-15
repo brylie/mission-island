@@ -1,3 +1,4 @@
+import { windfishStory } from './windfish-story'
 import { visitingSeat } from './garden-guest.ts'
 import { gardenTalk } from './garden-talk'
 import { visitorLine } from './post-perches'
@@ -20,11 +21,13 @@ const nameLengthSeed = 131
 type Choice = Extract<ResidentAction, 'accept-favor' | 'report-sound' | 'report-fault'>
 
 function exchangeFor(id: string, state: Snapshot) {
+  if (id === 'tove') return windfishStory(state)
   if (id === 'wren') return gardenTalk(state)
   return id === 'ines' ? marketExchange(state) : letterExchange(id, state)
 }
 
 function topicFor(id: string) {
+  if (id === 'tove') return 'The flying fish'
   if (id === 'wren') return 'Ask about the garden'
   return id === 'ines' ? 'Ask about Nell' : 'Ask about Penny'
 }
@@ -81,7 +84,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     const turn = visiting && chain[page]
     const question = turn && turn.question
     more.hidden = !question
-    help.hidden = id === 'wren' || !turn || Boolean(question) || (market ? state.greenLife?.song?.home !== undefined : Boolean(state.greenLife?.penny?.first))
+    help.hidden = id === 'tove' || id === 'wren' || !turn || Boolean(question) || (market ? state.greenLife?.song?.home !== undefined : Boolean(state.greenLife?.penny?.first))
     help.dataset.story = market ? 'music' : 'penny'
     if (question && more.textContent !== question) more.textContent = question
     const caption = turn ? 'Something else…' : topicFor(id)
@@ -152,6 +155,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     show(state: Snapshot, player: Player, id: string) {
       clues.open = false
       visiting = id === 'ines' ? !talks.has(id) || state.greenLife?.song?.free !== undefined : !state.greenLife?.post?.stamped
+      if (id === 'tove') visiting = state.greenLife?.windfish?.up !== undefined || !state.residents.tove.active
       if (id === 'wren') ({ first: visiting, next: sewn } = gardenIntro(state, sewn))
       page = 0
       chain = []

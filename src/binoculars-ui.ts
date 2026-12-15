@@ -164,6 +164,12 @@ function maskReadout(diving?: boolean, state?: Snapshot) {
   return 'WASD swim · Arrows look' + control + ' · V surface'
 }
 
+function notePrompt(option: Interaction, summary: string) {
+  if (option.action === 'slip-fish-line') return option.label + ' with E · ' + summary
+  if (option.action === 'take-fish-line') return 'E ' + option.label + ' · ' + summary
+  return `E Record · ${option.name} · ${summary}`
+}
+
 function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTMLElement, crewmate: () => { state: Snapshot, player: Snapshot['players'][number] } | undefined, setTarget: (target?: { x: number, z: number }) => void) {
   // Keep the moment of recognition briefly as a shoal passes. Only an
   // option still offered by the host can be recorded. Never latch a mark.
@@ -180,7 +186,7 @@ function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTM
     const ahead = lookDirection(current)
     const person = crewmate()
     const hit = current.mask ? undefined : rangeFind(eye, ahead)
-    const notes = person ? interactions(person.state, person.player).filter(({ action }) => action === 'record' || action === 'inspect-field') : []
+    const notes = person ? interactions(person.state, person.player).filter(({ action }) => action === 'record' || action === 'inspect-field' || action === 'take-fish-line' || action === 'slip-fish-line') : []
     const ray = { origin: eye, direction: ahead, reach: stopAt(hit) }
     const { note, known } = current.mask || !person
       ? { note: notes[0], known: undefined }
@@ -194,7 +200,7 @@ function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTM
     // Written only when it changes; the readout is not a live region, so a screen reader reads it on request.
     const summary = current.mask ? maskReadout(current.diving, person?.state) : rangeReadout(point?.metres, degrees)
     const away = returnBearing(!current.mask, person)
-    const text = page ? `E Record · ${page.name} · ${summary}` : known ? `${known.name} · ${summary}` : summary + away
+    const text = page ? notePrompt(page, summary) : known ? `${known.name} · ${summary}` : summary + away
     if (readout.textContent !== text) readout.textContent = text
     overlay.dataset.ranged = String(Boolean(point || page))
     return { note: page, known }

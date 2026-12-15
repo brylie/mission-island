@@ -1,3 +1,4 @@
+import { hearDrum } from '../audio/drum'
 import { waterAt } from '../lantern-water'
 import { treeCalls } from '../audio/island-audio'
 import { auditionPiece } from '../audio/garden'
@@ -32,6 +33,7 @@ function setup(scene: Scene) {
   let organ = roadSong(engine)
   let voices = afterDark(engine)
   const wind = createWindPlayer(engine)
+  let drum = hearDrum(engine)
   let sail = hearSail(engine)
   let spring = hearSpring(engine)
   let shelf = auditionPiece(engine)
@@ -61,6 +63,7 @@ function setup(scene: Scene) {
       playing = false
       engine.stopAll()
       country.reset()
+      drum = hearDrum(engine)
       sail = hearSail(engine)
       spring = hearSpring(engine)
       shelf = auditionPiece(engine)
@@ -70,7 +73,7 @@ function setup(scene: Scene) {
       organ = roadSong(engine)
       voices = afterDark(engine)
     },
-    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number, seek?: boolean, pasture?: Pasture, garden?: import('../yard').Garden, farmTime: number, camp?: import('../wildlife').WildlifeFrame['camp'], mill?: { clock: number, rill: import('../moss-rill').Rill } }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
+    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number, schoolSail?: boolean, windfish?: import('../windfish').Windfish, seek?: boolean, pasture?: Pasture, garden?: import('../yard').Garden, farmTime: number, camp?: import('../wildlife').WildlifeFrame['camp'], mill?: { clock: number, rill: import('../moss-rill').Rill } }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
       const cam = scene.activeCamera
       if (!cam || !playing || engine.state() !== 'running') return
       const listener = cam.globalPosition
@@ -78,6 +81,8 @@ function setup(scene: Scene) {
       clock += delta
       engine.setListener(listener, forward)
       engine.muffle(waterAt(listener) - listener.y)
+      if (animals.seek) drum = hearDrum(engine)
+      const atSea = drum(listener, animals.windfish, animals.flightTime, animals.schoolSail)
       if (animals.camp) sail(listener, clock, animals.camp.show)
       if (animals.mill) spring(listener, animals.mill.clock, animals.mill.rill, animals.forest)
       shelf(listener, animals.garden)
@@ -96,7 +101,7 @@ function setup(scene: Scene) {
       wind.frame(listener, clock, weather.rain, delta, { shelter: roofShare(listener) })
       const mix = harbourMix(listener, welcome, roofShare(listener))
       birds.frame(listener, animals.flightTime, weather, undefined, mix.birds * musicSpace(listener, song), animals.pier)
-      surf.frame(listener, { strength: preview.clear + weather.rain * preview.gain, spacing: 1, cover: mix.lee }, delta)
+      surf.frame(listener, { strength: preview.clear + weather.rain * preview.gain, spacing: 1, cover: Math.max(mix.lee, atSea) }, delta)
     },
   }
 }

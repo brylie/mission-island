@@ -1,5 +1,5 @@
 export const islandAtmosphere = {
-  submerged: { start: 0.35, reach: 10, rgb: [0.037, 0.365, 0.41], night: 0.24 },
+  submerged: { start: 0.35, reach: 10, clearGain: 4.8, rgb: [0.037, 0.365, 0.41], night: 0.24 },
   dome: { diameter: 1050, segments: 24 },
   scatteringMinimum: 0.003,
   sun: {

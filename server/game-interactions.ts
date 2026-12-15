@@ -1,5 +1,6 @@
 import { lanternStage } from '../src/sky-fold.ts'
 import { createGoldfinch } from './goldfinch.ts'
+import { createWindfish } from './windfish.ts'
 import { createMailboat } from './penny-post.ts'
 import { createRecreation } from './recreation.ts'
 import { createLoft } from './boat-loft.ts'
@@ -56,9 +57,11 @@ export function createGameInteractions(
       },
       ines: (member) => music.market(member),
       kit: (member) => mail.builder(member),
+      tove: (member) => windfish.librarian(member),
     },
     ...swell.hooks,
   }, checkpoint)
+  const windfish = createWindfish(state, residents.keep, checkpoint)
   const music = createGoldfinch(state, notifyCrew, residents.keep, checkpoint)
   const mail = createMailboat(state, notifyCrew, residents.keep, checkpoint)
   const farm = createFarmOrders(state, notifyCrew, clock, checkpoint, metrics)
@@ -75,6 +78,7 @@ export function createGameInteractions(
   const stage = lanternStage()
   const loft = createLoft(state, notifyCrew, checkpoint)
   const interactions = createInteractions(state, mergeDisjoint(
+    windfish.interactions,
     music.interactions,
     mail.interactions,
     loft.interactions,
@@ -100,6 +104,7 @@ export function createGameInteractions(
     loft,
     mail,
     music,
+    windfish,
     lanterns: {
       tick(dt: number) {
         if (stage(state, dt)) checkpoint?.()

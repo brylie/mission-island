@@ -1,3 +1,5 @@
+import { finsReady } from './diving.ts'
+import { fishOption } from './windfish.ts'
 import { musicCaption } from './goldfinch.ts'
 import { hasMask } from './journal/sightings.ts'
 import type { Item, Player, Snapshot } from './protocol'
@@ -97,6 +99,9 @@ function ridingHint(state: Snapshot, player: Player, freeDrive: boolean): [strin
   if (player.vehicle) return learnerHint(state, player)
   if (inSkiff(player.seat)) {
     if (canCast(state, player)) return ['Left click', 'Hold and release to cast']
+    if (finsReady(state)) return state.greenLife?.windfish?.told !== undefined
+      ? ['Shift', 'Sail while paddling · F leave when stopped']
+      : ['WASD', 'Paddle and steer · F leave when stopped']
     return player.inventory.includes('fishing-rod') && !player.equipped
       ? ['1', 'Equip fishing rod']
       : ['WASD', 'Paddle and steer']
@@ -119,7 +124,7 @@ function searchGear(state: Snapshot, player: Player, first?: Interaction) {
 }
 
 function chosenInteraction(state: Snapshot, player: Player, focus?: Interaction, freeDrive = false) {
-  if (player.swimming) return defaultInteraction(state, player)
+  if (player.swimming || inSkiff(player.seat)) return defaultInteraction(state, player)
   if (focus) return focus
   const first = defaultInteraction(state, player)
   return (freeDrive ? searchGear(state, player, first) : first) ?? (fallbackHint(state, player)[1] ? undefined : besideSubject(state, player))
@@ -133,6 +138,8 @@ export function actionHint(state: Snapshot, player: Player, focus?: Interaction,
     if (letter?.action === 'catch-mailboat') return [letter.key, letter.label]
   }
   if (player.swimming && heldItem(state, player)) return ['WASD', 'Swim ashore to set it down']
+  const eye = fishOption(state, player)
+  if (eye) return eye.action === 'slip-fish-line' ? ['WASD', eye.label + ' with E'] : [eye.key, eye.label]
   if (player.swimming) return canBoardSkiff(state, player) ? ['F', 'Climb into skiff'] : hasMask(state) ? ['V', 'Snorkel mask · WASD to swim'] : ['WASD', 'Swim to shore']
   const fight = player.casting?.fight
   if (fight) return ['Left click', fight.pulling ? 'Fish pulling · release to ease tension' : 'Fish hooked · hold to reel']

@@ -74,11 +74,16 @@ export const sandWaves = `
     vec3 dapple = salt * (1.-.32*shoal+.14*bed*(1.-cliff));
     dapple += vec3(.54,.62,.44)*lens*surfClock.y;
     vec3 pearl = vec3(.68,.57,.405)*(.87+.22*groundFine);
+    float deep = smoothstep(2.35,4.14,depthInSea + .3 * (groundMid.x-.5));
+    dapple *= mix(vec3(1.),vec3(.54,.77,.86),deep*(.87+.13*groundBroad.x));
     surfaceAlbedo = mix(surfaceAlbedo,pearl,.47*nearBottom*sandShare);
     surfaceAlbedo *= mix(vec3(1.),dapple,nearBottom);
     #ifdef NORMAL
       vec3 skew = vec3(.82,.0,.57) * (.086*cos(line)+.026*cos(line*2.+.88));
-      normalW = normalize(normalW+skew*nearBottom*(1.-cliff));
+      // A hard change of vertex normal at the toe of the authored
+      // shelf otherwise draws a straight line through the eelgrass.
+      float toe = smoothstep(3.24,4.17,depthInSea)*sandShare;
+      normalW = normalize(mix(normalW,vec3(.0,1.,.0),toe)+skew*nearBottom*(1.-cliff));
     #endif
   }
 `

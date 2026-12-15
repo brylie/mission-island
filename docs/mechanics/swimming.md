@@ -24,6 +24,24 @@ The second page earns **fins for both players**. Either person can report the di
 | Look across a gap in the kelp. Let someone else swim through. | Blades part near the swimmer and drift back after they pass. |
 | Wait for a shower or come back after dark. | The shafts disappear and the water overhead takes on the colour of the sky. |
 
+## Two ends of a story
+
+Speak to Tove again once she lends you fins. Try to pick out a little red fork of cloth from the beach. One player can watch where it moves while the other looks down through a mask. You can go together. It will be there tomorrow too.
+
+<details>
+<summary>If the crew would like a hint</summary>
+
+Follow the post down. There’s a blue loop by a pair of painted drums. Its partner is gold and floats at the surface.
+
+- Swim close to a loop at its own depth and press **E**. Swim away from it. Backing up lets you watch. The drum clicks as it turns and holds its place if you come closer again. **E** releases the line. You can change your mind, surface or take turns.
+- If someone has the other end, try drawing the two loops apart together. Each pull goes further while both lines are working. One swimmer can do the whole job by taking one loop at a time.
+- Try the skiff for the upper line. Stop near the gold loop, press **E** and paddle away. Once the crew have fins, **F** also lets either of you slip out of a stopped skiff at sea. Take the mask off to climb back in.
+- Tell Tove when you’ve seen the fish fly. Try asking about the paint. **Something else** takes you back to her other stories.
+
+On your next trip, watch which way the red pennants stream. Hold **Shift** as you paddle to raise the school sail. A partner can do the holding while you steer. Try turning around and feeling the difference. With the wind behind you, the sail adds speed. Pointing straight into it, you have just the paddles. The little metal fish turns tail to the same breeze. It can look different when you come back another day.
+
+</details>
+
 ### How the game shares a dive
 
 The [host](../../server/crew-motion.ts) checks Tove’s kept favours for both loans each time. That lets earlier saves use the equipment without another visit. There is no separate purchase, equipment bag or breath clock. These controls belong to a fictional island game. [Earlier proposal for personal purchases](https://github.com/brylie/mission-island/issues/74)
@@ -31,6 +49,12 @@ The [host](../../server/crew-motion.ts) checks Tove’s kept favours for both lo
 The [movement model](../../src/diving.ts) keeps the existing surface position and carries a separate distance below it. Zero means the mask is on at the surface. An absent value means ordinary swimming or standing. Changing depth is independent of gaze. The floor limits downward travel and a gentle sideways deflection lets swimmers pass. The loan survives reconnects. A dive ends on input loss, getting out, boarding or rejoining. Close the mask to collect a floating object. A deep swimmer can cross under the skiff. Come up there in open water and the crew slides to a free strip of water alongside, still in reach of **F**. A surface swimmer nudges a bell float aside. That sideways movement fades with depth.
 
 The [coastal school](../../src/simulation/coastal-school.ts) gives each fish a separate depth. The bottom limits its travel, and a startled fish dips towards cover. The school checks how close swimmers and boats are horizontally. Passing beneath the fish can still turn them. Try watching from the side while your partner swims under the school.
+
+### What lasts
+
+The [wind fish](../../server/windfish.ts) remembers the turns of each drum, who last moved it, whether the skiff helped with that last pull, whether the two lines were worked together and when the fish rose. Boat travel is measured at the centre of the hull. The visible loop follows the rendered starboard stern cleat, using the same fitting coordinates as the boat model. The host gives the crew one lending record, five coins and one point of trust on speaking to Tove. A different favour can still be in progress. This is a shared story with no extra journal boxes.
+
+A held line is temporary. For each new grip the host counts only increases in distance beyond that grip’s farthest point. Moving back and forth along the same stretch pays out once. Blue takes 5.3 island metres and gold 6.8. Once both crew have drawn a little line, each metre counts as 1.45 while both hold on. A full drum releases automatically. Disconnecting releases a hand. If you both started pulling and one person finishes the two drums, Tove remembers that you started together. A host restart keeps saved work and credits and leaves both hands free.
 
 ### Rehearsal
 

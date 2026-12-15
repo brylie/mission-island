@@ -1,3 +1,4 @@
+import { windfish } from './assets/geometry/windfish.ts'
 import type { Input, Player, Snapshot } from './protocol.ts'
 import { waterAt } from './lantern-water.ts'
 import { walkingHeight } from './terrain.ts'
@@ -70,11 +71,17 @@ const backOff = 0.21
 type Spot = Pick<Player, 'x' | 'z'>
 export function diveSpace(player: Player, others: readonly Player[], goal: Spot) {
   if (!player.swimming) return goal
+  const { clearance, lower, swimPast } = windfish.mooring
+  const safe = slipPast(player, goal, windfish.site, (player.under ?? 0) > swimPast ? lower : clearance)
   const partner = others.find((p) => p.id !== player.id && p.connected && !p.seat && p.swimming)
-  if (!partner || (partner.under === undefined && player.under === undefined)) return goal
+  if (!partner || (partner.under === undefined && player.under === undefined)) return safe
   const dy = Math.abs((partner.under ?? 0) - (player.under ?? 0))
   const gapY = dy / release
   const radius = (partner.under !== undefined && player.under !== undefined ? shoulderRoom : hullGap) * Math.sqrt(Math.max(0, 1 - gapY * gapY))
+  return slipPast(player, safe, partner, radius)
+}
+
+function slipPast(player: Spot, goal: Spot, partner: Spot, radius: number) {
   const dx = player.x - partner.x, dz = player.z - partner.z
   const gap = Math.hypot(dx, dz)
   if (!gap || Math.hypot(goal.x - partner.x, goal.z - partner.z) >= Math.min(radius, gap)) return goal

@@ -30,6 +30,37 @@ export const dockPileBarnacles = {
   textureStep: 0.19,
 } as const
 
+export const skiffFinish = {
+  lap: [0.746, 0.824],
+  proud: 1.007,
+  ocean: '#286361',
+  brass: '#d7a361',
+  batten: { bottoms: [0.46, 1.29, 1.72, 1.98], stride: 0.191, width: 0.174, aft: -2.039, height: 0.026 },
+  pin: { edge: 0.093, r: 0.037, rise: 0.005, stations: [-0.129, 0.129] },
+  cheek: { inset: 0.115, drop: 0.033, wide: 0.055, shoulder: 0.109 },
+  cleat: { x: 0.575, z: -2.301, base: 0.433, horn: 0.518, pad: [0.102, 0.1, 0.082], bar: [0.224, 0.035, 0.049] },
+  motor: {
+    sides: 16,
+    depth: 0.894,
+    rail: 1.08,
+    lip: 0.507,
+    cap: 0.729,
+    chin: 0.62,
+    hatch: 0.492,
+    inset: 0.089,
+    trim: 0.052,
+    stem: 0.54,
+    crown: [0.532, 0.152, 0.48],
+    plate: [0.244, 0.083, 0.056],
+    badge: [0.096, 0.044, 0.062],
+    tag: -2.592,
+    line: 0.112,
+    louvre: [0.111, 0.017, 0.041],
+    grill: [0.639, 0.69],
+    relief: -2.568,
+  },
+} as const
+
 export const harborSkiff = {
   outline: [
     [-0.9, -2.32],
@@ -46,10 +77,10 @@ export const harborSkiff = {
   ] satisfies readonly (readonly [x: number, z: number])[],
   rim: { baseY: 0.4, bowRise: 0.075 },
   outer: { floorY: -0.44, bowLift: 0.09, widthRatio: 0.72, lengthRatio: 0.94, color: '#eee8cc' },
-  floor: { y: 0.073, widthRatio: 0.71, lengthRatio: 0.92, color: '#8b9b87' },
+  floor: { y: 0.073, widthRatio: 0.71, lengthRatio: 0.92, color: '#505d50' },
   inner: { widthRatio: 0.91, lengthRatio: 0.96, rimDrop: 0.022, color: '#6e9290' },
   gunwale: {
-    color: '#c4935c',
+    color: '#ae7945',
     // Top outer, top inner, bottom outer, bottom inner.
     section: [
       { widthRatio: 1.042, height: 0.034, lengthRatio: 1.02, grainOffset: 0 },

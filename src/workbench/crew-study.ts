@@ -50,7 +50,7 @@ export const crewStudy: Entry = {
   description: 'Preview a full work uniform or select individual items to switch to everyday clothes.',
   relatedOptions: relatedCrewOptions,
   controls: [
-    control('state', 'Animation', 'walk', { idle: 'Idle', chat: 'In conversation', walk: 'Walk', line: 'Haul Goldfinch', sprint: 'Sprint', jump: 'Jump', paddle: 'Paddle skiff', swim: 'Swim', snorkel: 'Mask', fins: 'Dive with fins', tread: 'Tread water', reach: 'Left reach', raise: 'Raise right hand', carry: 'Carry crate', throw: 'Throw crate', spray: 'Use extinguisher' }, true),
+    control('state', 'Animation', 'walk', { idle: 'Idle', chat: 'In conversation', walk: 'Walk', line: 'Haul Goldfinch', sprint: 'Sprint', jump: 'Jump', paddle: 'Paddle skiff', swim: 'Swim', snorkel: 'Mask', fins: 'Dive with fins', pull: 'Pull the blue loop', tread: 'Tread water', reach: 'Left reach', raise: 'Raise right hand', carry: 'Carry crate', throw: 'Throw crate', spray: 'Use extinguisher' }, true),
     control('uniform', 'Outfit preset', 'amber', Object.fromEntries(Object.entries(uniforms).map(([id, uniform]) => [id, uniform.name])), true),
     control('skin', 'Skin tone', 'light', Object.fromEntries(Object.entries(skinTones).map(([id, tone]) => [id, tone.name]))),
     ...appearancePartKeys.map((key) => {
@@ -109,14 +109,15 @@ export const crewStudy: Entry = {
       const pace = sprinting ? crewWalkSpeed * crewSprintMultiplier : values.state === 'carry' ? crewCarrySpeed : walking ? crewWalkSpeed : hauling ? goldfinch.walking : 0
       const stride = Number(values.stride) * crewSwing(pace)
       const appearance = readAppearance(values)
-      crew.setAppearance(appearance, { dye: values.dyed ? String(values.dye) : undefined })
+      const wet = ['snorkel', 'fins', 'swim', 'tread', 'pull'].includes(String(values.state))
+      crew.setAppearance(appearance, { swimming: wet, dye: values.dyed ? String(values.dye) : undefined })
       crew.setCap(Boolean(values.cap))
       observe(describeOutfit(appearance))
       crew.blink(time)
       const power = windup ? chargePower('throw', time) : 0
       crew.root.rotation.x = 0
       if (paddling) poseSkiffCrew(crew, Math.sin(time * paddle.beatsPerLoop * Math.PI / duration), -1, false, 1)
-      else if (['snorkel', 'fins', 'swim', 'tread'].includes(String(values.state))) swimming(crew, time, String(values.state))
+      else if (wet) swimming(crew, time, String(values.state))
       else poseCrew(crew, time * pace / strideCycleMetres(stride), stride, elevation > jump.airborneHeight, carrying ? 'crate' : spraying ? 'extinguisher' : hauling ? 'line' : undefined, reach, 1, power, throwing, values.state === 'raise', { talking: values.state === 'chat', interest: Number(values.state === 'chat'), gaze: Number(values.glance) })
       alignPaddle?.()
       if (hauling) {
@@ -133,9 +134,9 @@ export const crewStudy: Entry = {
 }
 
 function swimming(crew: ReturnType<typeof createCrew>, time: number, state: string) {
-  if (state === 'snorkel' || state === 'fins') {
+  if (state === 'snorkel' || state === 'fins' || state === 'pull') {
     crew.root.position.y = crewHipHeight
-    poseSwimming(crew, time, 1, 1, state)
+    poseSwimming(crew, time, 1, 1, state === 'pull' ? 'fins' : state, state === 'pull')
   }
   else poseSwimming(crew, time, Number(state === 'swim'))
 }

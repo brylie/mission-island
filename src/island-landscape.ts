@@ -262,7 +262,7 @@ export function createIslandTerrain(meshes: MeshFactory, finish: { material: Mat
   return {
     meadow,
     pose(time: number, light: number, rain: number, shore: ShoreSettings = shoreDefaults, localWaterLevel = waterLevel, bay?: import('./bay-bells').BayState, partner?: SurfacePose) {
-      bottom.setEnabled((meshes.scene.activeCamera?.position.y ?? Infinity) < waterLevel)
+      bottom()
       bed.time = time
       bed.beams = light * (1 - rain)
       bed.coast = waterLevel

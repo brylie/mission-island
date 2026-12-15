@@ -53,6 +53,7 @@ export interface Room {
 }
 
 export interface GreenLife {
+  windfish?: import('./windfish.ts').Windfish
   fold?: import('./sky-fold.ts').ShadowPlay
   garden?: Garden
   guests?: import('./post-perches.ts').GuestBook

@@ -364,3 +364,9 @@ For a close look at evening conversation, try [Crew](../workbench.html#crew) in 
 In **Landscape** choose **Driftwood · through the sunbeams** (`kelp-sun`). It looks west and up towards the morning sky from the slope off Driftwood. Start playback and follow the moving bands. Try a second view through a bed at 14. Change the rain and the sunlight shafts setting. Compare [what happens under the water](craft/rendering-and-detail.md#a-window-through-moving-water) against open sky and against the leaves. **Listen here** follows this camera through the surface.
 
 In **Crew character** compare **Tread water**, **Swim**, **Mask** and **Dive with fins**. The first two share the surface rig. The other poses bring the body forward and keep the mask and fins attached as the knees bend. For sound and contact with a second player use the [Through the kelp checkpoint](mechanics/swimming.md#rehearsal).
+
+### The school weather float
+
+In **Landscape** choose **Driftwood · the wind fish** (`wind-fish`). Move **Wind fish · blue loop (%)** and **Wind fish · gold float (%)** independently. Look for opposite tilts and the pale turn of the winding on each drum. With both at 100, orbit above the waterline. Try **Raise from time zero with both drums full**, rewind and play. **Listen here** follows this camera. Change the sun and rain together to test how easily you can pick out the float from a distance.
+
+Select **Set the school sail on the harbour skiff** and visit the boat at the dock. Check the fleck of paint above the hem. In **Crew character** compare **Pull the blue loop** with **Dive with fins**. The study shows the pose. Try the hand on the line, two different camera positions, the working sail and Tove's response in [the running game](mechanics/swimming.md#two-ends-of-a-story).

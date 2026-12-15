@@ -185,3 +185,9 @@ The important test for a new lens is the other person. Hold one view just above 
 - Test the sound from the moving swimmer and the person watching. As the listener crosses below the surface the air mix fades into a filtered branch. [Short groups of air pockets](../../src/audio/cove.ts) rise in pitch against slower low water movement. Swimmer motion contributes the close sound. The separate bus settings still apply. A join should be quiet.
 
 See [Swimming and the Driftwood shallows](../mechanics/swimming.md) for the controls.
+
+### Looking out from the drum
+
+The offshore side of a shoal used to show a diagonal cut from above. The land ring stopped and the continuation of the bottom was hidden. [Two triangles](../../src/outer-sand.ts) at the host’s seabed height now follow a low camera, with surface grain and sunlight sampled in world space. A local 67 m half-width covers the water tint’s visible range without drawing the whole ocean floor. Compare [the seaward slope](../workbench.md#the-school-weather-float) from a mask, from the skiff and looking down across the kelp. In clear daylight the underwater haze reaches 14.8 m. In heavy rain or darkness it falls back to 10 m. These are visibility choices for the game.
+
+Look for a small pale splash among the metal scales. Tove remembers the day she painted them. On the [school sail](../../src/assets/school-sail.ts) it turns up again along the lower edge. The two red pennons and the fish’s tail follow the same island breeze. The little flag on the moving boat subtracts hull yaw. Check it after turning round. The [woodwork](../../src/assets/waterfront.ts) follows the flared hull and uses the same worn board recipe as the quay.

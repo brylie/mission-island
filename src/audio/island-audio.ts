@@ -18,6 +18,7 @@ import { distance } from '../world.ts'
 import { groundHeight } from '../terrain.ts'
 import { starterResidentSites } from '../worlds/starter/layout/sites.ts'
 import type { Player, ServerMessage, Snapshot, Weather } from '../protocol.ts'
+import { hearDrum } from './drum.ts'
 import { hearCove } from './cove.ts'
 import { createAudioEngine, type Point3 } from './engine.ts'
 import { createImpactInbox } from './impact-inbox.ts'
@@ -130,6 +131,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
   const wind = createWindPlayer(engine)
   const country = countrysidePlayer(engine)
   const birds = createBirdCalls(engine)
+  let drum = hearDrum(engine)
   let cove = hearCove(engine)
   let neighbourhood = localCalls(engine)
   const foliage = createFoliageContacts(plants)
@@ -157,6 +159,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       ear = undefined
       engine.stopAll()
       country.reset()
+      drum = hearDrum(engine)
       cove = hearCove(engine)
       neighbourhood = localCalls(engine)
       lastStep.clear()
@@ -204,10 +207,11 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       ear = listener
       engine.setListener(listener, forward)
       cove(listener, state)
+      const atSea = drum(listener, state?.greenLife?.windfish, state?.islandTime, state?.canvasUp, state?.skiff, state?.dayMinutes)
       rain = weather.rain
       const cover = roofShare(actor ?? listener)
       const { lee, birds: level } = harbourMix(listener, state, cover)
-      surf.frame(listener, { strength: surfStrength(rain), spacing: 1, cover: lee }, delta)
+      surf.frame(listener, { strength: surfStrength(rain), spacing: 1, cover: Math.max(lee, atSea) }, delta)
       wind.frame(listener, time, rain, delta, { shelter: cover })
       country.frame(listener, time, delta, weather, state, actor)
       birds.frame(listener, time, weather, weatherAt, level * musicSpace(listener, songFrame(state)), pier ?? state?.pier)

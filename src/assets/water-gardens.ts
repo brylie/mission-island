@@ -1,3 +1,5 @@
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { windfishView } from './windfish'
 import { kelpRibbons } from './kelp-ribbons'
 import { workSurface } from '../penny-post'
 import { inPool, millFloor } from '../lantern-water'
@@ -120,12 +122,13 @@ function marshFrogs(m: MeshFactory) {
   }
 }
 
-export function createWaterGardens(m: MeshFactory) {
+export function createWaterGardens(m: MeshFactory, boat: TransformNode) {
   const reeds = gardenMesh(m, false), algae = kelpRibbons(m)
+  const float = windfishView(m, boat)
   const margins = gardenMesh(m, true)
   const showFrogs = marshFrogs(m)
   let study: ReturnType<typeof createMarsh> | undefined
-  return (frame: WildlifeFrame, light: number, state?: Snapshot) => {
+  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[]) => {
     const { time, camera, weather, delta, seek } = frame
     const near = distance(camera, alderMarsh.outlet) < recipe.range
     const flow = near && state ? reachFlowAt(alderOutlet.index, Math.floor(state.islandTime)).depthM : weather.rain * influence.max
@@ -134,6 +137,7 @@ export function createWaterGardens(m: MeshFactory) {
     reeds(time, light, motion, near)
     margins(time, light, motion, distance(pond, camera) < recipe.range)
     algae(frame, light, state)
+    float(frame, state, grips)
     if (!state && (!study || seek)) study = createMarsh()
     const frogs = state ? state.frogs : study?.({ players: [{ ...camera, connected: true, sleeping: false }], weather }, delta)
     showFrogs(camera, time, frogs, !state)
