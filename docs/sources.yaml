@@ -2609,12 +2609,20 @@
   publisher: Trees for Life
   url: https://treesforlife.org.uk/into-the-forest/trees-plants-animals/birds/crested-tit/
   archived:
-  accessed: 2026-12-03
+  accessed: 2026-12-15
   opened: true
   tier: 2
   region: Scotland
   note: Tier is an agent's judgement (conservation charity's species account); a person should confirm.
   supports:
+    - claim: "Crested tits use moss as nest material."
+      quote: "making the nest from moss"
+      quote-match: exact (2026-12-15)
+      used-in: field-guide/highwood-animals.md#crested-tit
+    - claim: "Their voices include a soft trill."
+      quote: "a soft, purring trill"
+      quote-match: exact (2026-12-15)
+      used-in: field-guide/highwood-animals.md#crested-tit
     - claim: "It is 11 to 12 cm long."
       quote: "a small bird between 11-12 cm. in length"
       quote-match: exact (2026-12-03)

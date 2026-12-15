@@ -152,6 +152,8 @@ For a reproducible tree, keep the JSON beside the matching source revision and m
 
 In **Ecology → Animals → Roe deer**, choose **Watch, browse and look up**. Watch from the side with **Show joints** off, then on. The **Scripted browse** readout follows the movement. In each six-second loop the buck starts lowering its head at one second and lifts again at four. Look for a steady shoulder width, a head that leads the motion and hooves that stay on their marks. This uses the [same bend and contact solver](craft/animal-kit.md#when-a-fixed-bone-still-looks-longer) on a flat stage. In **Live** the animal chooses its next state.
 
+In [Spring above the mill](spring-above-the-mill.md#compare-two-returns), compare the dry bank with the return of a crested tit. Use the same channel controls, host flight and two landing surfaces that the crew sees. Choose a bank and a weather setting. Switch to **Follow** and rewind to compare the two routes.
+
 Compare [Bark and bough](bark-and-bough.md) with **Woodland listening places**. Watch a bill reach the wood in isolation, then follow that bird from the base of a real tree to its next perch. See how the white spots and blue bars stay with a wing as it opens. The quick study uses a simple support. The woodland view samples the bark of each planted tree. Its Follow camera uses the rendered body position between simulation updates, including in flight.
 
 In **World → Two bells meadow**, [follow the lamb](two-bells-meadow.md#compare-two-returns) or step back to see the next patch of grass grow in.

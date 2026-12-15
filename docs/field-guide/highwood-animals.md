@@ -22,7 +22,7 @@ Twenty-two animals, chosen so that every Highwood habitat has something to watch
 | 4 | [Mountain hare](#mountain-hare) | Heath, ridge | Dusk to dawn | Sits up to look; crouches flat in its form; sprints uphill | Hopper | Built |
 | 5 | [Red fox](#red-fox) | Edges, bracken, heath | Dawn and dusk | Trots a round; noses for voles; stops to watch you | Four-legged walker | Built |
 | 6 | [Pine marten](#pine-marten) | Pinewood | Dusk and night | Lopes with an arched back; stands up to look, bib showing | Four-legged walker (climbing still to come) | Built |
-| 7 | [Crested tit](#crested-tit) | Pinewood, at snags | Day | Hops with both feet; raises its crest when alarmed; flits off | Small hopping bird (perching and clinging still to come) | Built |
+| 7 | [Crested tit](#crested-tit) | Pinewood, at snags | Day | Hops with both feet; raises its crest when alarmed; flits off | Ground study plus a visitor on a pine and snag | Built |
 | 8 | Scottish crossbill | Pine canopy | Day | A small flock prising open cones; cone scales falling | Small perching bird, with the existing flock | Proposed |
 | 9 | [Great spotted woodpecker](#great-spotted-woodpecker) | Forest trunks | Day | Climbs a little, pauses and probes the bark | Clinging bird | Playable |
 | 10 | [Tawny owl](#tawny-owl) | Pinewood, birch, edges | Night | Stands upright, turning its head a long way round; bobs its head; flies low on broad wings; sits hunched all day | Upright bird with a neck joint and wings that fold in two (perching still to come) | Built |
@@ -147,9 +147,10 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **Where it lives.** In Scotland, only in the remnants of Caledonian pine forest and in pine plantations. It nests in a hole that it digs itself in a standing dead tree. That is why [snags](highwood-habitats.md#pinewood-interior) matter.
 - **How it changes.** It stays all year. It stores food in early winter to last through late winter, and breeding usually begins in late March.
 - **Life around it.** It eats insects, spiders and pine seeds, clinging to trunks and hanging from branches to find them. Red squirrels take chicks from the nest.
-- **In the game.** It picks over the ground, hops with both feet together, looks about with quick turns of the head, and flits a few metres. It roosts at night and in heavy rain. A walker within 8 m makes it raise its crest; within 3 m it flies off.
-- **Divergence.** The model lives on the ground. A real crested tit feeds on trunks and branches and nests in a hole in a dead tree, and the model can neither perch on a branch, cling to a trunk, nor use a nest hole. Its crest is four plain cones in black, white and grey, a coarse stand-in for the real black and white crest. The black collar round its neck is *unsourced*. It does not call, and its trilling call is how most people find one *(unsourced)*.
-- **Notice this.** Watch the crest when a walker comes near. What does the bird do with it?
+- **A building material.** Crested tits can make a nest with moss. Listen for a soft trill. *Source: tfl-crested-tit.*
+- **On Juniper.** A [visitor above the mill](../spring-above-the-mill.md) can use a living pine, lift moss from a damp ledge and bring it to a hole in a dead trunk. It shelters on the living tree in heavy rain and at night. The two beds are alternatives. The crew can leave a little of the bank greener each time they visit.
+- **Divergence.** The short flight and call are original game interpretations. The hollow already exists and the first delivery leaves a little green at the entrance. The model skips excavation, seasons, eggs and chicks. In the older standalone animal study, the smaller ground model hops, raises its crest within 8 m of a walker and flees within 3 m. These are game distances.
+- **Notice this.** Which way does the bird carry the green wisp? What can you still see once it leaves?
 - **A resident might say.** "Find a dead pine still standing and wait. If there's a crestie about, it'll come to that."
 - **Sources.** rspb-crested-tit, tfl-crested-tit.
 

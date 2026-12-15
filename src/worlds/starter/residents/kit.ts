@@ -30,6 +30,12 @@ export const kit: ResidentDefinition = {
     { text: 'Seen the high water at the ford? Wait it out with me.', rain: true },
   ],
   conversation: {
+    fieldNotes({ greenLife }) {
+      const flow = greenLife?.rill
+      if (flow?.lined !== undefined) return ['“I thought those old gutters were just for us. Look in the pale trunk above the spring. See the green in there?”']
+      if (flow && flow.source === flow.cradle) return ['“Try looking from across the bank on a dry morning. Some folk like a little room.”']
+      return ['“My brother and I used to turn the wheels on the bank behind the old mill. I wonder if that spring still runs.”']
+    },
     lines({ state, kept }) {
       if (state.greenLife?.lantern?.passenger === 'landed') return ['“Oh, you found Button! My father sewed that blue collar from the old ferry bunting.”', '“I wondered why she kept coming home with amber threads on her paws.”']
       if (state.greenLife?.answered !== undefined) return ['“I knew the tune the moment you played it.”', '“My mother used to hum that same tune while she mended her nets.”']

@@ -3,6 +3,7 @@ import { countryside } from '../assets/audio/countryside.ts'
 import { countrysidePlayer, roofShare } from './countryside-player.ts'
 import { afterDark } from './night-voices.ts'
 import { alderMarsh } from '../worlds/starter/layout/wildlife.ts'
+import { hearSpring } from './spring.ts'
 import { hearPasture } from './pasture.ts'
 import { motionTime, calendarRate } from '../weather.ts'
 import { onCabin } from '../boat-loft.ts'
@@ -264,6 +265,7 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   const night = afterDark(engine)
   const music = createFerryMusic(engine)
   const bay = baySounds(engine, ferryCue)
+  const spring = hearSpring(engine)
   const farm = hearPasture(engine)
   const organ = roadSong(engine)
   const kitten = loftCalls(engine)
@@ -280,6 +282,7 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   let lastSlot: number | undefined, lastHour: number | undefined
   return (listener: Point3, state: Snapshot, actor?: Point3) => {
     music(state)
+    spring(listener, motionTime(state), state.greenLife?.rill, state.forest, calendarRate(state.dayMinutes))
     farm(listener, motionTime(state), state.greenLife?.pasture, bellTime(state))
     const duo = songFrame(state)
     if (duo) organ(listener, duo)

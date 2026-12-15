@@ -93,6 +93,9 @@ function stepWildlife(state: Snapshot, driftwood: ReturnType<typeof createDriftw
   if (jump || !state.pier || tick % juniperUpdateIntervalTicks === 0) state.pier = pier(state, tickSeconds * juniperUpdateIntervalTicks, jump)
   if (tick % juniperUpdateIntervalTicks === 0) {
     state.forest = forest(state, tickSeconds * juniperUpdateIntervalTicks)
+    const rill = state.greenLife?.rill
+    if (rill && rill.lined === undefined && state.forest?.animals.some((a) => a.species === 'crested-tit' && a.activity === 'nested'))
+      rill.lined = state.islandTime
     state.frogs = marsh(state, tickSeconds * juniperUpdateIntervalTicks)
     state.juniper = juniper(tick * tickSeconds, state.weather, state.players.filter((p) => p.connected && !p.sleeping), burningHotspots(state.events.fire))
   }

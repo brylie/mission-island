@@ -7,6 +7,8 @@ import { validPost } from '../src/island-post.ts'
 import { rooms } from '../src/garden-sites.ts'
 import { houseStock } from '../src/assets/geometry/green-life.ts'
 import { ferryServiceRestored } from '../src/ferry-repair.ts'
+import { bareRill, turnRill } from '../src/moss-rill.ts'
+import { mossBank } from '../src/assets/geometry/moss-bank.ts'
 import { canFit, firstGreen, succession, type GreenAction } from '../src/green-life.ts'
 import { emptyMaterialPockets, repairQuantity } from '../src/materials-work.ts'
 import type { Snapshot } from '../src/protocol.ts'
@@ -35,10 +37,31 @@ function validLetters(life: Record<string, unknown>, now: number) {
   return validSong(life.song, now) && validPenny(life.penny, now) && validPost(life.post, now, hasPrint)
 }
 
+function validRill(run: unknown, now: number) {
+  if (run === undefined) return true
+  const side = (value: unknown) => value === 0 || value === 1
+  const pair = mossBank.runs.length
+  if (!record(run) || !side(run.source) || !side(run.cradle) || typeof run.moved !== 'number'
+    || !(run.moved >= 0 && run.moved <= now)) return false
+  if (run.lined !== undefined && !(typeof run.lined === 'number' && run.lined >= 0 && run.lined <= now)) return false
+  if (!Array.isArray(run.turned) || run.turned.length !== pair || !run.turned.every((v) => typeof v === 'number' && v >= 0)
+    || Math.max(...run.turned as number[]) !== run.moved) return false
+  if (!Array.isArray(run.crew) || run.crew.length !== pair || !run.crew.every((id) => id === null || side(id))) return false
+  return Array.isArray(run.wet) && run.wet.length === pair
+    && run.wet.every((age) => typeof age === 'number' && age >= 0)
+    && run.wet[0] + run.wet[1] <= run.moved + roundoff
+}
+
+const roundoff = 0.000001
+
+function repairsFit(ids: unknown): ids is number[] {
+  return Array.isArray(ids) && ids.length <= repairQuantity && ids.every((id) => typeof id === 'number' && Number.isInteger(id) && Boolean(rooms[id]))
+}
+
 export function validGreenLife(life: unknown, now: number) {
   if (life === undefined) return true
-  if (!record(life) || !validPasture(life.pasture, now) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms)
-    || !Array.isArray(life.repairs) || life.repairs.length > repairQuantity || !life.repairs.every((id) => typeof id === 'number' && Number.isInteger(id) && Boolean(rooms[id]))) return false
+  if (!record(life) || !validRill(life.rill, now) || !validPasture(life.pasture, now) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms)
+    || !repairsFit(life.repairs)) return false
   const { gathered, verse, answered } = life
   return (gathered === undefined || (typeof gathered === 'number' && Number.isInteger(gathered) && gathered >= 0 && gathered <= succession(now).epoch))
     && (verse === undefined || (typeof verse === 'number' && verse >= 0 && verse <= now))
@@ -73,6 +96,14 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
       const wait = restingFlock(state.weather)
       const text = side === undefined ? 'Both sides open' : (wait ? 'Sheep resting · next stop' : 'Sheep called to') + ' the ' + meadow.calls[side].name + ' side'
       notify({ type: 'green-news', post, text })
+      checkpoint?.()
+    },
+    'turn-rill'({ player }, subject) {
+      const current = life.rill ??= bareRill()
+      const knob = subject >= mossBank.runs.length ? 1 : 0
+      const path = turnRill(current, knob, player.id, state.islandTime)
+      if (path) message(path.name + ' bank · Water reaches the moss. Leave it quiet. Look back from uphill later.')
+      else message(knob ? 'Water falls short. Try the spring spout above.' : 'Water falls short. Move the slide below.')
       checkpoint?.()
     },
     'take-bough'({ player }, epoch) {

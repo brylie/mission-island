@@ -1,4 +1,5 @@
 import { previewUnderfoot } from './underfoot-preview'
+import { previewMill } from './mill-preview'
 import { previewPasture, followFlock } from './pasture-preview'
 import { previewOrgan } from './organ-preview'
 import { previewBells } from './bay-preview'
@@ -57,6 +58,7 @@ export const landscapeStudy: Entry = {
     const offshore = previewShelf()
     const court = previewCourt()
     const post = previewLetter()
+    const spring = previewMill()
     const pastureView = previewPasture()
     const organ = previewOrgan()
     const walk = _values.underfoot ? previewUnderfoot(meshes) : undefined
@@ -73,7 +75,8 @@ export const landscapeStudy: Entry = {
       const under = walk?.(time, settings)
       const clock = Number(settings.clockStart ?? 0) + time
       const pasture = pastureView(time, settings, weather)
-      const wood = settings.policy ? preview(time, settings) : undefined
+      const mill = spring(time, settings, weather)
+      const wood = settings.policy ? preview(time, settings) : mill
       const bird = wood?.frame.animals.find((a) => a.species === settings.watchBird)
       let focus: { x: number, y: number, z: number } | undefined = bird
       const onVisitorPose = bird
@@ -81,7 +84,7 @@ export const landscapeStudy: Entry = {
             if (id === bird.id) focus = at
           }
         : undefined
-      const frame = { onVisitorPose, pasture, farmTime: time, time: clock, pier: quietPier(clock, weather), delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
+      const frame = { onVisitorPose, mill, pasture, farmTime: time, time: clock, pier: quietPier(clock, weather), delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
       const sky = weather.hour + '/' + rain
       if (previousSky !== sky) habitat = createJuniperHabitat()
       previousSky = sky
@@ -94,7 +97,7 @@ export const landscapeStudy: Entry = {
       const song = settings.musicBox ? organ(time, settings) : undefined
       const welcome = settings.refrain ? previewBells(time, settings) : undefined
       if (welcome) world.ferry.update(welcome.state)
-      const tide = world.updateEnvironment(frame, light, true, runoff, { song: song?.sample, letter, welcome: welcome?.state, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, pier: frame.pier, flightTime: clock, pasture, farmTime: time }, match?.game, letter, welcome?.state, song?.sample) })
+      const tide = world.updateEnvironment(frame, light, true, runoff, { song: song?.sample, letter, welcome: welcome?.state, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, mill, pier: frame.pier, flightTime: clock, pasture, farmTime: time }, match?.game, letter, welcome?.state, song?.sample) })
       // Each focussed study can own the framing and the readout.
       describe()
       function followBird() {

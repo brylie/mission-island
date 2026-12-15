@@ -131,7 +131,7 @@ function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTM
     const { note, known } = current.mask || !person
       ? { note: notes[0], known: undefined }
       : lensSubject(notes, journalInteractions(person.state, person.player, 'recorded'), ray)
-    if (note && status.textContent === missedNote) status.textContent = ''
+    if ((note || known) && status.textContent === missedNote) status.textContent = ''
     const point = current.mask ? undefined : sightPosition(eye, hit, note?.at ?? known?.at)
     setTarget(point && { x: point.x, z: point.z })
     // The compass reads the bearing of the ranged point, or of the line of sight when nothing is in range.
@@ -141,7 +141,7 @@ function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTM
     const text = note ? `E Record · ${note.name} · ${summary}` : known ? `${known.name} · ${summary}` : summary
     if (readout.textContent !== text) readout.textContent = text
     overlay.dataset.ranged = String(Boolean(point || note))
-    return note
+    return { note, known }
   }
 }
 
@@ -280,9 +280,9 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, raise:
     else if (event.code === 'Enter' || event.code === 'NumpadEnter') mark()
     else if (event.code === 'KeyE') {
       const person = crewmate()
-      const note = person && range(feet ?? person.player, view)
-      if (note) send({ type: 'interact', choice: interactionChoice(note) })
-      else say(missedNote)
+      const sight = person && range(feet ?? person.player, view)
+      if (sight?.note) send({ type: 'interact', choice: interactionChoice(sight.note) })
+      else if (!sight?.known) say(missedNote)
     }
     else if (event.code === 'KeyX' && !view.mask) clearMark()
   }, true)

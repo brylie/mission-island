@@ -1,3 +1,4 @@
+import { mossBank } from './assets/geometry/moss-bank.ts'
 import { juniperSupport } from './assets/geometry/biome-vegetation.ts'
 import { juniperCenter } from './juniper-habitat.ts'
 import { goldfinch as g } from './assets/geometry/goldfinch.ts'
@@ -28,6 +29,10 @@ export const playtestPlaces: readonly { id: string, label: string, point: Point,
   ...(Object.keys(pitches) as (keyof typeof pitches)[]).map((id) => ({ id, label: grounds[id].title, point: pitches[id], heading: pitches[id].heading })),
   { id: 'culvert', label: 'First culvert · Fire Road', point: g.verge, heading: g.hollow.heading + Math.PI },
   { id: 'alder-school', label: 'Alder · tidal shelf', point: tidalShelfView, heading: Math.PI },
+  { id: 'mill-rill', label: 'Old Mill · spring', point: mossBank.review, heading: mossBank.review.heading },
+  { id: 'mill-slide', label: 'Old Mill · lower slide', point: mossBank.slide, heading: mossBank.slide.heading },
+  { id: 'mill-hill', label: 'Old Mill · above the spring', point: mossBank.hillside, heading: mossBank.hillside.heading },
+  { id: 'mill-nook', label: 'Old Mill · pine bank', point: mossBank.watch, heading: mossBank.watch.heading },
   { id: 'old-mill', label: 'Meeting room', point: millApproach, heading: 0 },
   { id: 'screen', label: 'Lantern Water · grate', point: penny.sight, heading: 0 },
   { id: 'slip', label: 'Penny · east slip', point: penny.slipView, heading: Math.PI },

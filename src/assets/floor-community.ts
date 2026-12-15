@@ -1,6 +1,7 @@
 import { pastureCell } from '../simulation/turf.ts'
 import { juniperCenter } from '../juniper-habitat.ts'
 import { juniperClearing } from '../worlds/starter/layout/sites.ts'
+import { mossBank } from './geometry/moss-bank.ts'
 import { millVerge } from '../mill-path.ts'
 import { millDoor } from '../mill-hall.ts'
 import { mill } from './geometry/old-mill.ts'
@@ -54,7 +55,29 @@ for (const path of [...footpaths, ...walkways]) indexPath(path.points, path.widt
 
 const { colour: c, slope: s } = g
 
+const garden = mossBank.runs
+const apron = 0.74
+const nearSpring = 6
+const shortBank = 0.43
+function bankHeight(p: Point) {
+  const lip = garden[0].foot
+  const dx = p.x - lip.x, dz = p.z - lip.z
+  if (dx <= 0 || dx >= nearSpring || Math.abs(dz) > nearSpring) return 1
+  const radius = Math.hypot(dx, dz)
+  return Math.max(clamp((radius - apron - apron) / apron), shortBank * shortBank)
+}
+function belowSpring(p: Point) {
+  const x = p.x - mossBank.head.x
+  const z = p.z - mossBank.head.z
+  if (x < -apron || x > nearSpring || Math.abs(z) > nearSpring) return false
+  if (Math.hypot(p.x - mossBank.crank.x, p.z - mossBank.crank.z) < apron) return true
+  const low = garden[1].foot
+  const high = garden[0].foot
+  return p.x <= high.x + apron && p.z >= low.z - apron && p.z <= mossBank.head.z + apron
+}
+
 export function canGrow(p: Point) {
+  if (belowSpring(p)) return false
   if (nearGradedRoad(p) && roadClearance(p) < g.clearance) return false
   if (p.z < ferryTerminal.z && p.z > rampDeck.far && Math.abs(p.x - ferryTerminal.x) < ferryTerminal.width * half + g.gap) return false
   if (Math.abs(p.x - millDoor.x) < mill.deck.w * half + g.gap && Math.abs(p.z - millDoor.z) < mill.deck.d + g.gap) return false
@@ -120,7 +143,7 @@ export function* plantRows(column: number, row: number, visit: (p: Plant, random
       const spot = groundCommunity(at, y, Math.hypot(dx, dz), dry)
       if (chance > spot.abundance && pastureCell(at) < 0) continue
       const restless = random()
-      const height = spot.growth * (g.root.min + g.root.high * spot.richness * (g.open + restless * g.lean))
+      const height = bankHeight(at) * spot.growth * (g.root.min + g.root.high * spot.richness * (g.open + restless * g.lean))
       const width = g.width.min + g.width.extra * spot.richness * random()
       const hue = shade(spot.tone, (spot.glow + g.scattered) * (g.lean + random() * g.scattered))
       const angle = (Math.PI + Math.PI) * random()

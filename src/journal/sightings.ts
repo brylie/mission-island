@@ -124,6 +124,7 @@ function instances(state: World, subject: SubjectId, player: Observer): (Instanc
       return batFlight(state).map((at) => at && { at, radius: roost.aim, range: roost.range })
     case 'sight:doe':
     case 'sight:pecker':
+    case 'sight:crest':
     case 'sight:jay':
     case 'sight:owl': {
       const { species, height, radius } = woodlandNotes[subject]

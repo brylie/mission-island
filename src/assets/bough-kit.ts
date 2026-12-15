@@ -4,12 +4,14 @@ import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { batchJoint } from '../animals/joint-batch'
 import type { MeshFactory } from '../island-meshes'
 import { coastalProfile } from './coastal-profiles'
+import { millTit as plumage } from './geometry/mill-tit'
 import { barkDrummer, railJay } from './geometry/woodland-birds'
 import { chiselWing, oakWing } from './geometry/coverts'
 import { foldingWings } from './gull-wings'
 import { fullTurnRadians } from '../math/angles'
 
-type Bird = typeof barkDrummer | typeof railJay
+const millTit = { ...railJay, ...plumage, wing: { ...oakWing, ...plumage.wing } }
+type Bird = typeof barkDrummer | typeof railJay | typeof millTit
 const sides = [-1, 1]
 const rings = 10
 const folds = 6
@@ -50,9 +52,15 @@ const rearToe = 2
 
 // A mantle and bib on the same closed, lit form. The crown lines and
 // spotted wing tips travel with the skin instead of hovering over it.
+function crestInk(u: number, z: number, threshold: number, i: number) {
+  if (u < -throat || (Math.abs(u + collar) < collar && z < nape)) return red
+  return u > threshold ? (i % railway === 0 ? bone : stripe) : 0
+}
+
 function markings(b: Bird, skull: boolean, z: number, threshold: number, u: number, i: number) {
   const spotted = b === barkDrummer
   if (skull) {
+    if (b === millTit) return crestInk(u, z, threshold, i)
     if (!spotted) {
       if (u < -throat) return stripe
       if (u > cap && z > nape && i % railway === 0) return red
@@ -63,6 +71,10 @@ function markings(b: Bird, skull: boolean, z: number, threshold: number, u: numb
     if (Math.abs(u + cheeks - z * cheekSlope / moustache) < collar && z < moustache) return red
     return 0
   }
+  return mantle(spotted, z, threshold, u)
+}
+
+function mantle(spotted: boolean, z: number, threshold: number, u: number) {
   if (spotted && z < waist && u < 0) return z < vent ? stripe : red
   if (!spotted && z < rump && u >= threshold) return stripe
   if (u > threshold) return brown
@@ -111,8 +123,8 @@ function mask(m: MeshFactory, b: Bird) {
   const eyes = sides.map((sign) => {
     const eye = new TransformNode('Lids', m.scene)
     const [x, y, z] = b.pupilPoint
-    m.sphere(0, 0, 0, ...b.irisWidth, b.iris, eye, false, folds)
-    m.sphere(sign * lid, 0, lens, ...b.pupil, b.ink, eye, false, folds)
+    m.sphere(0, 0, 0, b.irisWidth[0], b.irisWidth[1], b.irisWidth[2], b.iris, eye, false, folds)
+    m.sphere(sign * lid, 0, lens, b.pupil[0], b.pupil[1], b.pupil[2], b.ink, eye, false, folds)
     m.sphere(sign * (lid + shine), lens, shine, ...b.catchLight, b.snow, eye, false, folds)
     batchJoint(m, eye)
     eye.position.set(x * sign, y, z)
@@ -161,8 +173,44 @@ function feet(m: MeshFactory, b: Bird) {
 const fan = 0.135
 const mm = 0.001
 
-export function boughKit(m: MeshFactory, climbs: boolean) {
-  const b = climbs ? barkDrummer : railJay
+const crestAngle = 0.79
+const tilt = 0.37
+const featherScale = 0.76
+const spring = 0.23
+const tuft = 6
+
+function crown(m: MeshFactory, parent: TransformNode) {
+  const b = millTit
+  const crest = new TransformNode('Speckled comb', m.scene)
+  const bundle = new TransformNode('A beakful of moss', m.scene)
+  for (const [x, y, z, size] of b.crest.rows) {
+    for (const side of x ? sides : [0]) {
+      const quill = coastalProfile(m, crest, 'Speckled feather', b.face[3], b.crest.quill, folds)
+      quill.position.set(x * side, 0, z)
+      quill.rotation.x = crestAngle + size * tilt
+      quill.rotation.y = side * spring
+      quill.scaling.z = size
+      const spot = coastalProfile(m, crest, 'Pale fringe', b.face[0], b.crest.quill, folds)
+      spot.rotation.copyFrom(quill.rotation)
+      spot.position.set(x * side + side, (y - beakBase) * scale, z)
+      spot.scaling.set(1, 1, size * featherScale)
+    }
+  }
+  batchJoint(m, crest)
+  crest.position.y = beakBase
+  crest.parent = parent
+  for (const [i, angle] of b.bundle.fan.entries()) {
+    const moss = coastalProfile(m, bundle, 'Moss tuft', b.bundle.shade[i], b.bundle.fibres, tuft)
+    moss.rotation.y = angle
+  }
+  batchJoint(m, bundle)
+  bundle.position.set(...b.bundle.point)
+  bundle.parent = parent
+  return { crest, bundle }
+}
+
+export function boughKit(m: MeshFactory, climbs: boolean, small: boolean) {
+  const b = climbs ? barkDrummer : small ? millTit : railJay
   const root = new TransformNode(b.name, m.scene)
   const body = new TransformNode('Mantle', m.scene)
   const head = mask(m, b)
@@ -180,8 +228,9 @@ export function boughKit(m: MeshFactory, climbs: boolean) {
   tail.rotation.x = pitch
   tail.parent = body
   profile(m, body, b, false)
-  const flap = foldingWings(m, body, climbs ? chiselWing : oakWing, false, climbs ? spots : bars)
-  root.scaling.setAll(mm)
+  const flap = foldingWings(m, body, climbs ? chiselWing : small ? millTit.wing : oakWing, false, climbs ? spots : small ? undefined : bars)
+  const badge = small ? crown(m, head.node) : undefined
+  root.scaling.setAll(small ? millTit.scale : mm)
   body.parent = toes.parent = head.node.parent = root
-  return { b, root, body, tail, ...head, toes, flap }
+  return { b, root, body, tail, ...head, toes, flap, badge }
 }

@@ -1,4 +1,5 @@
 import { underfootStudy } from './underfoot-study'
+import { millStudy } from './mill-study'
 import { pastureStudy } from './pasture-study'
 import { organStudy } from './organ-study'
 import { bayStudy } from './bay-study'
@@ -52,6 +53,7 @@ export const entries: Entry[] = [
   bayStudy,
   organStudy,
   pastureStudy,
+  millStudy,
   underfootStudy,
   shelfStudy,
   schoolStudy,

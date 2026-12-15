@@ -1,3 +1,4 @@
+import { mossBank } from '../assets/geometry/moss-bank.ts'
 import { lanternWater } from '../assets/geometry/lantern-site.ts'
 import { alderMarsh, listeningPlaces } from '../worlds/starter/layout/wildlife.ts'
 import { waterDepth } from '../terrain.ts'
@@ -62,6 +63,7 @@ export function journalTally(journal: Journal) {
 }
 
 const westfellRange = 62
+const millRange = 13
 const alderRange = 12
 const poolRange = 24
 const estuaryRange = 22
@@ -82,6 +84,7 @@ const regions = new Map([
 const namedPlaces: readonly { key: string, name: string, point: Point, range: number }[] = [
   { key: 'alder-mouth', name: 'Alder Marsh', point: alderMarsh.outlet, range: alderRange },
   { key: 'alder-shelf', name: 'Alder tidal shelf', point: alderMarsh.shelf, range: estuaryRange },
+  { key: 'mill-bank', name: 'Old Mill bank', point: mossBank.head, range: millRange },
   { key: 'lantern', name: 'Lantern Water', point: lanternWater, range: poolRange },
   { key: 'westfell', name: 'Westfell', point: listeningPlaces[0], range: westfellRange },
   { key: 'alder-creek', name: 'Alder Creek', point: listeningPlaces[1], range: lowerCreekRange },

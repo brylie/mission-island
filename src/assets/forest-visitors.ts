@@ -26,7 +26,7 @@ interface VisitorModel {
 }
 
 function model(m: MeshFactory, species: WoodAnimal['species']): VisitorModel {
-  if (species === 'woodpecker' || species === 'jay') return birdModel(m, species)
+  if (species === 'woodpecker' || species === 'jay' || species === 'crested-tit') return birdModel(m, species)
   const rig = createAnimal(m, species)
   const blend = createPoseBlender(species)
   let stance = 1
@@ -48,6 +48,7 @@ function visibility(species: WoodAnimal['species']) {
   switch (species) {
     case 'roe-deer': return view.deer
     case 'tawny-owl': return view.glide
+    case 'crested-tit':
     case 'jay':
     case 'woodpecker': return view.bird
     default: return view.near

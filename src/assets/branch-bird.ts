@@ -1,5 +1,5 @@
 import { stepS } from '../habitat/habitat-state'
-import { billReach, callGape } from '../bird-phrase'
+import { billReach, callGape, trillGape } from '../bird-phrase'
 import { boughKit } from './bough-kit'
 import type { MeshFactory } from '../island-meshes'
 import type { TreeBird } from '../simulation/tree-birds'
@@ -41,7 +41,7 @@ function movement(activity: string, time: number, climbs: boolean, flight: numbe
   const around = Math.cos(time * glance)
   const glanceAt = calling ? croon : swivel
   const tilt = drilling ? 0 : (glanceAt * gaze + around * inspect) * (1 - flight)
-  const openingNow = calling ? callGape(age) : 0
+  const openingNow = calling ? callGape(age) : activity === 'trilling' ? trillGape(age) : 0
   const nod = climbs ? -opening + tap * opening : around * inspect - opening * Number(calling)
   const pitch = tuckedUp ? caution : nod
   const eyelid = Math.max(0, (Math.sin(time * blinkRate) - lid) / (1 - lid))
@@ -49,11 +49,17 @@ function movement(activity: string, time: number, climbs: boolean, flight: numbe
   return { tap, tilt, pitch, closed, openingNow, tuckedUp }
 }
 
-export function birdModel(m: MeshFactory, species: TreeBird) {
+const gather = 1.05
+const pullStem = 4.8
+const gatherAngle = 0.84
+const restCrest = -0.41
+
+export function birdModel(m: MeshFactory, species: TreeBird | 'crested-tit') {
   const climbs = species === 'woodpecker'
-  const { root, b: shape, body, node, eyes, bill, toes, tail, flap } = boughKit(m, climbs)
+  const small = species === 'crested-tit'
+  const { root, b: shape, body, node, eyes, bill, toes, tail, flap, badge } = boughKit(m, climbs, small)
   let flight = 0, phrase = -1, began = 0, unfolded = 0
-  function pose(activity: string, time: number, mix: number, _speed?: number, detail?: { spread?: number, phrase?: number, lean?: number }) {
+  function pose(activity: string, time: number, mix: number, _speed?: number, detail?: { tuft?: boolean, spread?: number, phrase?: number, lean?: number }) {
     flight += (Number(activity === 'flying') - flight) * mix
     if (phrase !== detail?.phrase) {
       phrase = detail?.phrase ?? -1
@@ -70,6 +76,9 @@ export function birdModel(m: MeshFactory, species: TreeBird) {
     const sway = Math.sin(time * swivel)
     const still = climbs ? 0 : Math.sin(time) * blink
     body.rotation.x = (shape.bank + still) * land + (flightPlane + feather * stride) * airborne
+    const picking = activity === 'gathering'
+    const down = picking ? smoothstep(half + half * Math.cos(time * pullStem)) * gather : 0
+    body.rotation.x += down * gatherAngle
     const breath = sway * breathe - Number(tuckedUp) * intoBark
     body.position.set(0, shape.torso[1] + breath, shape.torso[2])
     const [, height, length] = shape.head
@@ -77,7 +86,11 @@ export function birdModel(m: MeshFactory, species: TreeBird) {
     const angle = body.rotation.x
     const c = Math.cos(angle), s = Math.sin(angle)
     node.position.set(0, body.position.y + c * height - s * length, body.position.z + s * height + c * length + chin)
-    node.rotation.set(pitch * land, tilt, still * land)
+    node.rotation.set(pitch * land + down, tilt * (1 - down), still * land)
+    if (badge) {
+      badge.crest.rotation.x = (activity === 'alert' ? caution : restCrest) + sway * blink + airborne * restCrest
+      badge.bundle.setEnabled(Boolean(detail?.tuft))
+    }
     for (const eye of eyes) eye.scaling.y = 1 - cover * closed
     bill.rotation.x = openingNow * b.gape
     tail.rotation.x = (shape.tail[3] + (climbs ? 0 : aroundTail(time))) * land + airborne * (rise + wingTip * feather)

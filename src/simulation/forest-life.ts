@@ -1,3 +1,5 @@
+import { mossBank } from '../assets/geometry/moss-bank.ts'
+import { millFlight } from './mill-flight.ts'
 import { gathering } from '../assets/geometry/green-life.ts'
 import { stepS } from '../habitat/habitat-state.ts'
 import { woodland } from '../worlds/starter/layout/wildlife.ts'
@@ -16,7 +18,8 @@ import { treeBird, type TreeBird } from './tree-birds.ts'
 const { ground: g, birds: b, roe } = woodland
 export interface WoodAnimal extends Point {
   id: string
-  species: SpeciesId | TreeBird | 'roe-deer'
+  species: SpeciesId | TreeBird | 'roe-deer' | 'crested-tit'
+  tuft?: boolean
   y: number
   heading: number
   activity: string
@@ -122,6 +125,7 @@ type World = Pick<Snapshot, 'weather' | 'greenLife' | 'islandTime'> & {
 // No patch or tree mesh is allocated at the village. Either player can
 // wake a site. Pause it outside earshot, once all its cast are out of view.
 export function createForestLife(sites = listeningSites()) {
+  const crest = millFlight()
   const patches = new Map<string, ReturnType<typeof woodlandPatch>>()
   const previous = new Map<number, Point>()
   const roaming = new Map<string, Point[]>()
@@ -134,6 +138,10 @@ export function createForestLife(sites = listeningSites()) {
       return { x: p.x, z: p.z, noise }
     })
     let frame: ForestFrame | undefined
+    if (visitors.some((p) => distance(p, mossBank.head) < mossBank.wake)) {
+      const guest = crest(dt, world.islandTime, world.weather, observing ? [] : visitors, world.greenLife?.rill)
+      if (guest) frame = { animals: [guest], tracks: [] }
+    }
     for (const site of sites) {
       const signs = roaming.get(site.id)
       if (!visitors.some((p) => distance(site, p) < g.wake || signs?.some((q) => distance(p, q) < g.wake))) continue

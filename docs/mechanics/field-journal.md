@@ -4,7 +4,7 @@
 
 The field journal is the crew’s shared notebook. Press **J** or the **Field journal** button to open it. It has pages for fish, places, nature, and Mara’s outing.
 
-An empty square sits beside a clue. On discovery the crew sees a tick and the name. Screen readers get one state per line, “Checked” or “Unchecked”. A known site follows the name unless it repeats it. Mara’s outing keeps its own observation titles. Nature keeps one shared entry per kind. The saved note keeps the island time for ordering and history. The page shows what the crew saw and where to find it again. The newest sighting comes first. The Catches tab lists fish landed with the rod. There is one observation XP per top-level record. Watching the fish scatter or a jay take flight is its own reward. Older saves keep their first notes and any extra details already stored.
+An empty square sits beside a clue. On discovery the crew sees a tick and the name. If both press **E** on the same visitor, both lenses keep showing its name and bearing. The journal keeps a single entry. Screen readers get one state per line, “Checked” or “Unchecked”. A known site follows the name unless it repeats it. Mara’s outing keeps its own observation titles. Nature keeps one shared entry per kind. The saved note keeps the island time for ordering and history. The page shows what the crew saw and where to find it again. The newest sighting comes first. The Catches tab lists fish landed with the rod. There is one observation XP per top-level record. Watching the fish scatter or a jay take flight is its own reward. Older saves keep their first notes and any extra details already stored.
 
 ## How a line gets recorded
 
@@ -16,7 +16,7 @@ At [Mara’s pier](../harbor-gull-landings.md) the two colours of dock gull shar
 | Places | Six named places and the four kinds of country in the north | Walk there. |
 | Places | Forest Lookout and the ferry terminal | Aim at it and press **E**. |
 | Places | The wrack line where turf meets sand at Driftwood | Press **E** on the worn trail. |
-| Nature | Examples include silver fish, hares, foxes, clover, the fallen willow, Scots pine, pearl-bordered fritillaries, deer, frogs and bats | Aim at it and press **E**. |
+| Nature | Examples include silver fish, hares, foxes, clover, the fallen willow, Scots pine, pearl-bordered fritillaries, deer, [crested tits](../spring-above-the-mill.md), frogs and bats | Aim at it and press **E**. |
 | Mara’s outing | Eight observations at Driftwood Beach, Shellglass Tide Pool and Juniper Hollow | Follow Mara’s clues and press **E** when the inspection or behavior prompt appears. |
 
 Aiming works from up to 14 metres. The reticle tip names the subject and offers **Jot a note**. If you stand within 3 metres of a subject and no other prompt is showing, **E** writes the note without an aim. This keeps recording possible in the island view and without mouse look.

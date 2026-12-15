@@ -1,3 +1,4 @@
+import { millRill } from './mill-rill'
 import { vergeBells } from './pasture-bells'
 import { bayBells } from './bay-bells'
 import { vergePosts } from './wayfinding'
@@ -77,6 +78,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
   const farm = vergeBells(m, contact)
   const bells = bayBells(m)
   const play = playFields(m, contact)
+  const spring = millRill(m)
   const mill = oldMill(m)
   const roost = duskFlight(m)
   const pond = millPond(m)
@@ -94,6 +96,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
   trunk.place(blowdown.x, groundHeight(blowdown), blowdown.z)
   return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[], preview?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: MusicFrame) => {
     const { camera, time, weather } = frame
+    spring(frame, light, state)
     farm(frame, state)
     posts(camera)
     bells(camera, light, welcome ?? state)

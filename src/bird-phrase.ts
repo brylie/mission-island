@@ -1,3 +1,4 @@
+import { springSound } from './assets/audio/spring.ts'
 import { birdRecipe } from './assets/audio/birds.ts'
 import { smoothstep } from './math/smoothstep.ts'
 
@@ -25,4 +26,15 @@ export function billReach(age: number) {
 export function callGape(age: number) {
   const edge = smoothstep(Math.min(age, jay.seconds - age) / mouth)
   return edge * (half + half * Math.sin(age * trill))
+}
+
+export function trillGape(age: number) {
+  for (const [at, duration] of springSound.song.turns) {
+    if (age >= at && age < at + duration) return Math.sin(Math.PI * (age - at) / duration)
+  }
+  return 0
+}
+
+export function crestSings(age: number) {
+  return age < springSound.song.span
 }

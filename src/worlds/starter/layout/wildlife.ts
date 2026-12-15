@@ -155,6 +155,7 @@ export const woodlandNotes = {
   'sight:doe': { species: 'roe-deer', height: 0.53, radius: 0.87 },
   'sight:pecker': { species: 'woodpecker', height: 0.06, radius: 0.28 },
   'sight:jay': { species: 'jay', height: 0.09, radius: 0.31 },
+  'sight:crest': { species: 'crested-tit', height: 0.036, radius: 0.22 },
   'sight:owl': { species: 'tawny-owl', height: 0.16, radius: 0.56 },
 } as const
 

@@ -99,6 +99,10 @@ These are references for the art and behaviour. The first column identifies the 
 
 **Keep the gaps honest.** No species identification is implied for the silver shoal, generic moss, kelp blades, reed stems, mushrooms or the warm-weather grass sounds. A bat shape on its own does not identify a real bat. The roster includes animals whose ranges would be surprising on one real island. The [fauna notes](../field-guide/highwood-animals.md#the-roster) describe that choice.
 
+### Lantern Water • spring bank
+
+**Playable.** Behind the old meeting house a [pair of wooden channels](../spring-above-the-mill.md) can wet two exposed ledges on a steep shoulder. The two routes drop about 1.60 m and 1.89 m. Stand back across the slope to see how a live pine, a shallow green mat and a hollow in dead wood work together. Keep the two trees when revising access here. The crested tit (*Lophophanes cristatus*) has its own route between them. Heavy rain changes its activity. The game accelerates watering and recovery, keeps plants green after diversion and leaves the larger watershed unchanged. For the natural-history basis, see [Crested tit](../field-guide/highwood-animals.md#crested-tit).
+
 ### Island Farm • a low meadow
 
 **Playable.** Three domestic sheep (*Ovis aries*) crop mixed grass in the clearing west of the farm plots. This authored 150 m² patch sits on dry, flat ground between the road and the beach, away from the stream banks. The grazers stay within it. Watch the path the lamb takes towards the flock as it turns. Follow a short strip back to an old bite. A visit with both bells quiet makes a useful comparison. The [field note](../field-guide/places/two-bells-meadow.md) distinguishes real pasture recovery from [the island’s much faster growth](../two-bells-meadow.md). The boundary shrubs and one wind-shaped rowan are local scenery, outside the count of northern plantings.

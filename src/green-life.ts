@@ -1,3 +1,5 @@
+import { mossBank } from './assets/geometry/moss-bank.ts'
+import { bareRill, type Rill } from './moss-rill.ts'
 import { meadow } from './assets/geometry/pasture.ts'
 import type { Postbook } from './island-post.ts'
 import { rooms } from './garden-sites.ts'
@@ -27,6 +29,7 @@ export const greenActions = {
   'choose-finish': 'explicit',
   'play-piano': 'default',
   'call-flock': 'default',
+  'turn-rill': 'default',
   'take-bough': 'default',
   'mend-settle': 'default',
   'read-bell': 'default',
@@ -41,6 +44,7 @@ export interface Room {
 }
 
 export interface GreenLife {
+  rill?: Rill
   pasture?: import('./simulation/pasture.ts').Pasture
   song?: import('./goldfinch.ts').RoadSong
   penny?: import('./penny-post.ts').PennyPost
@@ -76,6 +80,20 @@ export function canFit(room: Room, item: typeof houseStock[number], coins: numbe
   return { installed, price, allowed: !installed && price <= coins }
 }
 
+function rillOptions(state: Snapshot, player: Player, current: Rill | undefined, options: InteractionOption<GreenAction>[]) {
+  for (const [knob, post] of [mossBank.head, mossBank.crank].entries()) {
+    if (distance(player, post) > mossBank.reach) continue
+    const rill = current ?? bareRill()
+    if (rill.crew[knob] !== null && state.islandTime - rill.turned[knob] < mossBank.travel * calendarRate(state.dayMinutes)) continue
+    const { runs, target, height } = mossBank
+    const side = knob ? rill.cradle : rill.source
+    const next = runs[side ? 0 : 1].name
+    const name = knob ? 'Lower slide' : 'Spring spout'
+    const label = (knob ? 'Slide' : 'Turn') + ' to ' + next + ' · ' + (rill.source === rill.cradle ? 'running to ' + runs[side].name : 'water spilling')
+    options.push({ action: 'turn-rill', key: 'E', name, label, subject: knob * runs.length + side, at: aimedAt(post, height), radius: target })
+  }
+}
+
 export function greenInteractions(state: Snapshot, player: Player): InteractionOption<GreenAction>[] {
   if (!player.grounded || player.onBed || player.truckSurface || player.swimming || player.sleeping || player.seat || heldItem(state, player)) return []
   const { stall, bell, bench, blowdown, archive } = gathering
@@ -85,6 +103,7 @@ export function greenInteractions(state: Snapshot, player: Player): InteractionO
   function option(action: GreenAction, name: string, label: string, at: ReturnType<typeof aimedAt>, subject?: number) {
     options.push({ action, key: 'E', name, label, subject, at, radius: aimRadius })
   }
+  rillOptions(state, player, life.rill, options)
   const pasture = life.pasture
   if (pasture) meadow.calls.forEach((post, index) => {
     if (distance(player, post) <= pianoReach) {

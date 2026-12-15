@@ -1,4 +1,5 @@
 import { treeCalls } from '../audio/island-audio'
+import { hearSpring } from '../audio/spring'
 import { hearPasture } from '../audio/pasture'
 import type { Pasture } from '../simulation/pasture'
 import { roadSong, musicSpace } from '../audio/road-song'
@@ -28,6 +29,7 @@ function setup(scene: Scene) {
   let organ = roadSong(engine)
   let voices = afterDark(engine)
   const wind = createWindPlayer(engine)
+  let spring = hearSpring(engine)
   let farm = hearPasture(engine)
   let trees = treeCalls(engine)
   const birds = createBirdCalls(engine)
@@ -54,19 +56,21 @@ function setup(scene: Scene) {
       playing = false
       engine.stopAll()
       country.reset()
+      spring = hearSpring(engine)
       farm = hearPasture(engine)
       trees = treeCalls(engine)
       bells = baySounds(engine, ferryCue)
       organ = roadSong(engine)
       voices = afterDark(engine)
     },
-    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number, pasture?: Pasture, farmTime: number }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
+    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number, pasture?: Pasture, farmTime: number, mill?: { clock: number, rill: import('../moss-rill').Rill } }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
       const cam = scene.activeCamera
       if (!cam || !playing || engine.state() !== 'running') return
       const listener = cam.globalPosition
       const forward = cam.getDirection(Vector3.Forward())
       clock += delta
       engine.setListener(listener, forward)
+      if (animals.mill) spring(listener, animals.mill.clock, animals.mill.rill, animals.forest)
       farm(listener, animals.farmTime, animals.pasture, animals.pasture?.rang)
       trees(listener, { islandTime: animals.farmTime, forest: animals.forest })
       voices(listener, { islandTime: clock, weather, ...animals })

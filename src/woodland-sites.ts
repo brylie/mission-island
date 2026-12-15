@@ -45,7 +45,7 @@ export function listeningSites(seed: number = g.seed, density: number = g.densit
   return sites
 }
 
-function treeSeat(plant: Planting, centre: Point): BirdTree | undefined {
+export function treeSeat(plant: Planting, centre: Point): BirdTree | undefined {
   const geometry = generateTreeGeometry(plantTemplateOptions(plant, 'near') as TreeTemplateOptions)
   if (!geometry.anchors) return
   const { y } = plantSeat(plant)
