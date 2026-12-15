@@ -133,3 +133,9 @@ At the ford, each frog uses a much smaller pocket. The animal kit stops at the w
 Grass streaming and the outer fade share a centre 7.5 metres along the camera's forward vector, projected onto the horizontal plane. With the usual trailing camera that puts the centre just ahead of the walker. Turning around someone keeps the plants at their feet in range. Looking straight down centres the patch under the lens. Close clipping still uses the eye itself.
 
 The [ground layer](../../src/assets/ground-layer.ts) budgets 1.65 ms per frame for planting, yielding between pairs of rows. A single batch or mesh upload can take longer. A tile stays resident when its last grass roots pass beyond the fade, but its grass draw sleeps. On return it picks up the latest grazed heights. Within a visible tile, distant tufts skip wind and contact calculations. Leaf litter and blossoms keep their own geometry.
+
+### Beyond the named coves
+
+[Sea gardens](../../src/sea-garden.ts) use the island coastline seed and integer map coordinates. Each 18 m square tries 19 places. Sea depth, sand, slope, shelter and rocky ground influence where the strand collects shells and where waving fronds grow. The pond, main kelp lane and dry paths keep their own arrangements. Each client builds one batch per frame around the camera, retaining at most 25 cells. Cells are a drawing budget.
+
+[Travelling shoals](../../src/simulation/shoal-walk.ts) try the same pockets. Up to two nearby schools per player join the existing named and estuary groups. Both people receive the same individual swimmers from the host, including their responses to a boat or either swimmer. They can swim past a cell edge. A group that leaves both active neighbourhoods restarts from its seed on return. The journal keeps a single silver fish entry. The Workbench landscape uses the same generator, with a replay clock and without live swimmers.

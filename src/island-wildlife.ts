@@ -7,7 +7,7 @@ import { starterGullPerches } from './gull-sites'
 import { createCoastalFish } from './school-fish'
 import { createSandpipers } from './sandpipers'
 import { driftwoodShallows, offshoreSites, surveyedSchools, type DriftwoodFrame } from './simulation/driftwood-school'
-import { shoalSurvey, starterBatFlock, starterUnderstorySites } from './worlds/starter/layout/wildlife'
+import { seaGarden, shoalSurvey, starterBatFlock, starterUnderstorySites } from './worlds/starter/layout/wildlife'
 import { onBeachTowel } from './worlds/starter/sites'
 import { liftSites } from './worlds/starter/lift'
 import type { Point } from './world'
@@ -68,6 +68,14 @@ export function createUnderstory(meshes: MeshFactory) {
 
 export function createStarterWildlife(meshes: MeshFactory) {
   const driftwood = createCoastalFish(meshes, driftwoodShallows, waterLevel)
+  const visitors = Array.from({ length: seaGarden.slots }, () => {
+    const draw = createCoastalFish(meshes, driftwoodShallows, waterLevel)
+    let previous: number | undefined
+    return (frame: WildlifeFrame, group: NonNullable<DriftwoodFrame['wild']>[number] | undefined) => {
+      draw(group?.key === previous ? frame : { ...frame, seek: true }, group)
+      previous = group?.key
+    }
+  })
   const slots = offshoreSites.length - surveyedSchools.length + shoalSurvey.capacity
   const schools = Array.from({ length: slots }, (_, i) => createCoastalFish(meshes, offshoreSites[i] ?? driftwoodShallows, waterLevel))
   const { center, range, count, color, treeHeightRatio, fallbackRoost, treeSearch } = starterBatFlock
@@ -80,6 +88,7 @@ export function createStarterWildlife(meshes: MeshFactory) {
   const flocks = createFlocks(meshes, [{ center, landing: roost, roost, range, color, count, bat: true }])
   return (frame: WildlifeFrame, school: DriftwoodFrame | undefined, walkers: readonly Point[]) => {
     driftwood(frame, school)
+    for (const [i, show] of visitors.entries()) show(frame, school?.wild?.[i])
     for (const [index, draw] of schools.entries()) draw(frame, school?.offshore?.[index] ?? undefined)
     flocks(frame)
     gulls(frame)

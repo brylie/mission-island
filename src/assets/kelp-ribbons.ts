@@ -8,7 +8,10 @@ import { groundHeight, waterDepth } from '../terrain'
 import type { WildlifeFrame } from '../wildlife'
 import { distance } from '../world'
 import { windfish, vane } from './geometry/windfish'
-import { kelpCove } from '../worlds/starter/layout/wildlife'
+import { appendScallop } from './strand'
+import { seaTile, tileSeed } from '../sea-garden'
+import { canGrow } from './floor-community'
+import { kelpCove, seaGarden as s } from '../worlds/starter/layout/wildlife'
 import { tideBed } from './tide-bed'
 import type { Snapshot } from '../protocol'
 import { coveReef as reef, tideGarden } from './geometry/cove-reef'
@@ -21,47 +24,123 @@ const xyz = 3
 const stride = blades.edges.length
 const half = 0.5
 
+const uvSize = 2
+const shell = 2
+
+function leaf({ pos, colors, faces, uv }: Buffer, random: () => number, segments: number, x: number, y: number, z: number, height: number, angle: number, ink: number) {
+  const dx = Math.cos(angle), dz = Math.sin(angle)
+  const lean = habit.stand + random() * habit.lean
+  const width = habit.blade + random() * habit.wide
+  const twist = (random() - half) * blades.twist
+  const [r, g, b] = tones[ink]
+  const tint = 1 - random() * habit.wave
+  const age = random()
+  const stem = habit.stem + age * habit.strand
+  const sprawl = age * age * blades.crook
+  const flick = random() * blades.frill
+  const frequency = blades.lobe + random() * blades.breaker
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments
+    const lift = height * t
+    const flex = Math.max(0, (t - stem) / (1 - stem))
+    const gather = Math.sin(Math.PI * flex)
+    const w = width * (blades.stipe + gather ** blades.belly) * (1 + habit.wave * Math.sin(t * habit.waver + angle))
+    const hook = flex ** blades.bend * sprawl
+    const arc = lift * (lean * (1 - blades.gathered * t) + hook)
+    const reachHeight = lift * (1 - lean * lean * half - hook * flex * blades.tip)
+    const fringe = 1 + flick * Math.sin(t * frequency + angle) * flex
+    const theta = angle + twist * t + blades.winding * Math.sin(t * habit.waver + angle)
+    const curl = width * Math.sin(t * habit.waver + angle) * flex
+    for (const edge of blades.edges) {
+      const k = pos.length / xyz
+      const reach = edge * w * fringe, keel = w * (1 - Math.abs(edge)) * habit.fold
+      const left = Math.cos(theta), front = Math.sin(theta)
+      pos.push(x + arc * dx - reach * front + keel * left - curl * dz, y + reachHeight + reach * (blades.curl * Math.sin(t * habit.waver + theta) + flick * flex * Math.sin(t * frequency + theta + edge)), z + arc * dz + reach * left + keel * front + curl * dx)
+      colors.push(r * tint, g * tint, b * tint, reachHeight)
+      uv.push(edge, t)
+      if (i && edge > blades.edges[0]) faces.push(k - stride - 1, k - stride, k, k - stride - 1, k, k - 1)
+    }
+  }
+}
+
+type Buffer = { pos: number[], colors: number[], faces: number[], uv: number[] }
+function pocket(m: MeshFactory, shader: ShaderMaterial, column: number, row: number) {
+  const data: Buffer = { pos: [], colors: [], faces: [], uv: [] }
+  const { pos, colors, faces, uv } = data
+  for (const bank of seaTile(column, row)) {
+    const random = seededRandom(bank.key)
+    if (bank.depth < s.shoal) {
+      if (!canGrow(bank)) continue
+      const { fans } = tideGarden
+      const tone = fans.ink[Math.floor(random() * fans.ink.length)]
+      appendScallop(pos, faces, colors, bank, fans.size + fans.extra * random(), bank.heading + fullTurnRadians * random(), tone, (p) => groundHeight(p) + fans.lift)
+      while (uv.length < pos.length / xyz * uvSize) uv.push(shell, 1)
+      continue
+    }
+    const ink = Math.floor(random() * tones.length)
+    const length = s.low + random() * s.canopy * (bank.shelter + bank.rock * s.tint)
+    const count = 1 + Math.floor(s.fronds * random())
+    for (let n = 0; n < count; n++) {
+      const along = (random() - half) * s.spread
+      const x = bank.x + along * Math.cos(bank.heading)
+      const z = bank.z + along * Math.sin(bank.heading)
+      const depth = waterDepth({ x, z })
+      if (depth < s.shoal) continue
+      const y = groundHeight({ x, z }) - floor.sink
+      const height = Math.min(depth, length) * (habit.low + random() * (1 - habit.low))
+      const bladesHere = 1 + Math.floor(random() * s.blades)
+      for (let i = 0; i < bladesHere; i++) {
+        leaf(data, random, s.segments, x, y, z, height * (habit.low + random() * (1 - habit.low)), bank.heading + i * habit.turn + random(), ink)
+      }
+    }
+  }
+  if (!pos.length) return
+  const mesh = m.surface('Tide line', pos, faces, shader, undefined, uv, new Array<number>(pos.length).fill(0))
+  mesh.setVerticesData(VertexBuffer.ColorKind, colors)
+  mesh.freezeWorldMatrix()
+  return mesh
+}
+
+// A short rolling window, one new batch per frame. Empty cells also
+// count as visited. Cross a seam and only the trailing strip is freed.
+function shallows(m: MeshFactory, shader: ShaderMaterial) {
+  const cells = new Map<number, ReturnType<typeof pocket>>()
+  let key: number | undefined
+  let queue: { x: number, z: number, id: number, d: number }[] = []
+  return (camera: WildlifeFrame['camera']) => {
+    const x0 = Math.floor(camera.x / s.span), z0 = Math.floor(camera.z / s.span)
+    const near = camera.y < s.altitude
+    const here = near ? tileSeed(x0, z0) : undefined
+    if (here !== key) {
+      key = here
+      queue = []
+      const keep = new Set<number>()
+      if (near) for (let x = x0 - s.radius; x <= x0 + s.radius; x++) {
+        for (let z = z0 - s.radius; z <= z0 + s.radius; z++) {
+          const id = tileSeed(x, z)
+          keep.add(id)
+          if (!cells.has(id)) queue.push({ x, z, id, d: Math.hypot(x - x0, z - z0) })
+        }
+      }
+      queue.sort((a, b) => a.d - b.d)
+      for (const [id, mesh] of cells) if (!keep.has(id)) {
+        mesh?.dispose()
+        cells.delete(id)
+      }
+    }
+    const next = queue.shift()
+    if (next) cells.set(next.id, pocket(m, shader, next.x, next.z))
+    return near
+  }
+}
+
 // The blades share a small foot. Their axes fan apart before the first
 // wide fold. Advance along each individual leaf, not in world height.
 export function kelpRibbons(m: MeshFactory) {
   const pos: number[] = [], colors: number[] = [], faces: number[] = [], uv: number[] = []
   const roots: { x: number, z: number, size: number }[] = []
   const random = seededRandom(reef.seed)
-  function leaf(x: number, y: number, z: number, height: number, angle: number, ink: number) {
-    const dx = Math.cos(angle), dz = Math.sin(angle)
-    const lean = habit.stand + random() * habit.lean
-    const width = habit.blade + random() * habit.wide
-    const twist = (random() - half) * blades.twist
-    const [r, g, b] = tones[ink]
-    const tint = 1 - random() * habit.wave
-    const age = random()
-    const stem = habit.stem + age * habit.strand
-    const sprawl = age * age * blades.crook
-    const flick = random() * blades.frill
-    const frequency = blades.lobe + random() * blades.breaker
-    for (let i = 0; i <= blades.segments; i++) {
-      const t = i / blades.segments
-      const lift = height * t
-      const flex = Math.max(0, (t - stem) / (1 - stem))
-      const gather = Math.sin(Math.PI * flex)
-      const w = width * (blades.stipe + gather ** blades.belly) * (1 + habit.wave * Math.sin(t * habit.waver + angle))
-      const hook = flex ** blades.bend * sprawl
-      const arc = lift * (lean * (1 - blades.gathered * t) + hook)
-      const reachHeight = lift * (1 - lean * lean * half - hook * flex * blades.tip)
-      const fringe = 1 + flick * Math.sin(t * frequency + angle) * flex
-      const theta = angle + twist * t + blades.winding * Math.sin(t * habit.waver + angle)
-      const curl = width * Math.sin(t * habit.waver + angle) * flex
-      for (const edge of blades.edges) {
-        const k = pos.length / xyz
-        const reach = edge * w * fringe, keel = w * (1 - Math.abs(edge)) * habit.fold
-        const left = Math.cos(theta), front = Math.sin(theta)
-        pos.push(x + arc * dx - reach * front + keel * left - curl * dz, y + reachHeight + reach * (blades.curl * Math.sin(t * habit.waver + theta) + flick * flex * Math.sin(t * frequency + theta + edge)), z + arc * dz + reach * left + keel * front + curl * dx)
-        colors.push(r * tint, g * tint, b * tint, reachHeight)
-        uv.push(edge, t)
-        if (i && edge > blades.edges[0]) faces.push(k - stride - 1, k - stride, k, k - stride - 1, k, k - 1)
-      }
-    }
-  }
+  const data = { pos, colors, faces, uv }
   for (const [ox, oz, w, d, count] of reef.beds) {
     for (let i = 0; i < count; i++) {
       const angle = random() * fullTurnRadians, r = Math.sqrt(random())
@@ -80,7 +159,7 @@ export function kelpRibbons(m: MeshFactory) {
       const ink = Math.floor((half + region * habit.bias + random() * habit.grain) * tones.length) % tones.length
       for (let j = 0; j < stems; j++) {
         const length = height * (habit.low + (1 - habit.low) * random())
-        leaf(x, y, z, length, angle + j * habit.turn, ink)
+        leaf(data, random, blades.segments, x, y, z, length, angle + j * habit.turn, ink)
       }
     }
   }
@@ -93,6 +172,7 @@ export function kelpRibbons(m: MeshFactory) {
   const mesh = m.surface(name, pos, faces, shader, undefined, uv)
   mesh.setVerticesData(VertexBuffer.ColorKind, colors)
   mesh.freezeWorldMatrix()
+  const coast = shallows(m, shader)
   const bed = tideBed(m, shader)
   for (const root of roots)bed.shade.bed(root, tideGarden.shadow)
   const show = bed.shadows()
@@ -116,7 +196,7 @@ export function kelpRibbons(m: MeshFactory) {
     mesh.setEnabled(visible)
     amber(state?.players.find((p) => p.id === 0), delta)
     blue(state?.players.find((p) => p.id === 1), delta)
-    if (!visible) return
+    if (!coast(camera) && !visible) return
     const { scene } = m
     shader.setVector3('surfSun', sunInWater(scene))
     shader.setFloat('clock', time).setFloat('motion', sway.stroke + sway.swell * weather.rain)

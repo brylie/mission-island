@@ -142,7 +142,7 @@ function instances(state: World, subject: SubjectId, player: Observer): (Instanc
     case 'sight:frog': return (state.frogs ?? []).map((frog) => ({ at: raised(frog, frogHead), radius: frogRadius }))
     case 'sight:school': {
       // Use the school centre for reach. The reticle follows each moving body.
-      return [state.driftwood, ...state.driftwood.offshore ?? []].map((school) => {
+      return [state.driftwood, ...state.driftwood.offshore ?? [], ...state.driftwood.wild ?? []].map((school) => {
         if (!school?.fish.length) return undefined
         const { fish } = school
         const x = fish.reduce((sum, one) => sum + one.x, 0) / fish.length

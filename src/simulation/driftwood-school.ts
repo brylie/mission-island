@@ -1,3 +1,4 @@
+import { shoalWalk } from './shoal-walk.ts'
 import { distance, type Point } from '../world.ts'
 import { accessibleShelf, feedingGrounds, feedingRun, weighShelf, type FishingGround } from './feeding-grounds.ts'
 import { placedShoals, shoalSurvey, starterOffshoreSchools } from '../worlds/starter/layout/wildlife.ts'
@@ -29,6 +30,7 @@ export const offshoreSites = [...anchors, ...surveyedSchools]
 export function createDriftwoodSchool(seed: number, preview = false, survey: FishingGround[] = surveyedSchools) {
   const school = createCoastalSchool(seed, driftwoodShallows, waterDepth)
   const sites = [...anchors, ...survey]
+  const walk = shoalWalk([driftwoodShallows, ...sites])
   const offshore = sites.map((point, index) => {
     const place = fixed[index - authoredSchools.length]
     const shelf = place?.roam ? place : survey[index - anchors.length]
@@ -48,7 +50,7 @@ export function createDriftwoodSchool(seed: number, preview = false, survey: Fis
       return group.frame()
     }
     const groups = offshore.map((other, index) => !camera || distance(camera, sites[index]) < offshoreWakeM ? advance(other) : null)
-    return { ...advance(school), offshore: groups.some(Boolean) ? groups : undefined }
+    return { ...advance(school), wild: camera ? walk([camera], [], target) : undefined, offshore: groups.some(Boolean) ? groups : undefined }
   }
   const frame = (): DriftwoodFrame => ({ ...school.frame(), offshore: preview ? offshore.map((other) => other.frame()) : undefined })
   function step(players: readonly Player[], skiff?: Skiff, camera?: Point) {
@@ -69,8 +71,9 @@ export function createDriftwoodSchool(seed: number, preview = false, survey: Fis
       other.step(threats)
       return other.frame()
     })
-    return { ...school.frame(), offshore: groups.some(Boolean) ? groups : undefined }
+    const guests = preview && camera ? [camera] : players.filter((p) => p.connected)
+    return { ...school.frame(), wild: walk(guests, threats), offshore: groups.some(Boolean) ? groups : undefined }
   }
   return { step, frame, previewAt }
 }
-export type DriftwoodFrame = CoastalSchoolFrame & { offshore?: (CoastalSchoolFrame | null)[] }
+export type DriftwoodFrame = CoastalSchoolFrame & { offshore?: (CoastalSchoolFrame | null)[], wild?: (CoastalSchoolFrame & { key: number })[] }
