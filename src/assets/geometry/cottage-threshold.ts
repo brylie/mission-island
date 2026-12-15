@@ -8,6 +8,7 @@ export const doorstep = {
   moss: '#628759',
   shell: '#e68756',
   lid: {
+    badge: { rim: 0.229, face: 0.202, inner: 0.111, point: 0.071, strip: 0.124, mark: 0.044, y: 0.236, z: -0.307, plate: 0.008, wave: 0.154, depth: 0.019, length: 0.128, tint: ['#85392e', '#285671'], ink: '#f9cd7e' },
     strap: [0.049, 0.021, 0.654],
     x: 0.327,
     y: 0.129,
@@ -39,6 +40,7 @@ export const doorstep = {
     facets: 10,
   },
   locker: {
+    clearance: 0.176,
     louvre: [0.29, 0.031, 0.053],
     slots: [0.647, 0.704, 0.761],
     tilt: -0.22,
@@ -73,8 +75,11 @@ export const doorstep = {
     foot: [0.195, 0.123, 0.059],
     wickY: -0.051,
     facets: 8,
-    offset: 0.667,
-    range: 3.25,
+    offset: 0.31,
+    range: 4.55,
+    fadeAt: 12,
+    tail: 8,
+    turn: 1.33,
     shade: '#ffcb82',
     reach: 39,
     rise: 5,
@@ -82,18 +87,15 @@ export const doorstep = {
     dusk: 17,
     end: 22,
     fade: 2,
-    strength: 1.71,
+    strength: 1.29,
   },
-  path: {
-    points: [[-48.51, -7.2], [-48.55, -4.2], [-48.37, -1.7], [-48.54, 1.63], [-49.32, 3.8], [-51.1, 4.78], [-53.58, 5.63], [-54.14, 6.34]],
-    interval: 0.591,
-    jitter: 0.17,
-    roll: 0.53,
-    slab: [0.81, 0.076, 0.536],
-    level: -0.012,
-    colors: ['#b2a689', '#b29774', '#9f947e'],
-    side: 0.56,
-    chip: [0.27, 0.041, 0.19],
-    tilt: 0.11,
-  },
+} as const
+
+// A flush apron leaves the driving lane free. The stone backs run under the
+// lockers. The path narrows to a boot-worn track along the shared flower bed.
+export const cottageWalk = {
+  paving: { west: -54.71, east: -42.36, kerb: -9.13, back: -7.29, height: 0.097, bed: 0.087, rows: [0.19, 0.53, 0.38, 0.46, 0.28], length: 0.64, drift: 0.31, gap: 0.009, nick: 0.063, inset: 0.041, glazes: ['#b49069', '#c19c73', '#aa8563', '#bc996d', '#ad896e'], end: '#d3bc98', base: '#766253', step: 0.101 },
+  wear: { interval: 0.523, toe: 0.119, width: 0.542, drift: 0.158, rise: 0.005, lift: 0.003, chip: 0.151, bank: '#917551', verge: '#877146', repeats: 0.688, seed: 23059, stones: ['#b0a081', '#ae8d69', '#9d8b72', '#b69f7a'], tilt: 0.62, height: 0.019, deep: 0.042, stride: 0.31, heel: 0.198, spread: 0.078, fall: 0.165, edge: '#756553', flecks: 4, grit: 0.043, moss: '#777039', broken: [[-1, -0.43], [-0.63, -1], [0.61, -1], [1, -0.45], [1, 0.61], [0.44, 1], [-0.78, 1], [-1, 0.51]], points: [[-48.51, -7.34], [-48.57, -4.2], [-48.37, -1.7], [-48.54, 1.63], [-49.32, 3.8], [-51.1, 4.78], [-53.58, 5.63], [-54.14, 6.34]] },
+  beds: [[-54.56, -7.06, 0.53, 0, 1], [-49.89, -7.04, 0.75, 0, 2], [-49.39, -6.79, 1.63, -1, 0], [-49.45, -4.71, 1.69, -1, 1], [-47.62, -7.02, 0.59, -1, 3], [-47.52, -5.56, 0.83, -1, 1], [-47.41, -3.3, 1.43, -1, 0], [-49.19, -1.78, 1.28, -1, 2], [-47.47, 0.34, 1.16, -1, 3], [-49.52, 1.26, 1.34, -1, 1], [-47.83, 2.77, 1.41, -1.31, 0], [-50.81, 5.58, 1.21, 0.26, 2], [-53.41, 4.82, 1.63, 0.25, 3], [-43.17, -7.08, 0.81, 0, 0]],
+  mark: { x: -49.14, z: -6.31, height: 2.75, peg: 0.039, light: '#e9c585', cord: '#77603a', hook: 0.262, arm: 0.704, line: 0.314, rise: 0.344, spar: 0.027, twist: -0.5, hull: [[-0.313, 0], [0.323, 0], [0.22, -0.096], [-0.175, -0.096]], jib: [[0.032, 0.046], [0.234, 0.046], [0.032, 0.296]], sail: [[-0.031, 0.046], [-0.226, 0.046], [-0.031, 0.373]], paint: ['#3b747a', '#d95632', '#ffda7f'] },
 } as const

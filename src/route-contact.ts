@@ -1,3 +1,4 @@
+import { cottageWalk } from './assets/geometry/cottage-threshold.ts'
 import { roadSurface, sidewalkLift, trailLift } from './assets/geometry/route-profiles.ts'
 import { ribbonGeometry } from './math/ribbon.ts'
 import { beachTrail, roads, walkways } from './routes.ts'
@@ -42,6 +43,8 @@ const paving = [
 export function routeContactHeight(point: Point) {
   const { x, z } = point
   let height = walkingHeight(point)
+  const { west, east, kerb, back, height: flags } = cottageWalk.paving
+  if (x >= west && x <= east && z >= kerb && z <= back) height = Math.max(height, flags)
   for (const { a, b, c, minX, maxX, minZ, maxZ, area } of paving) {
     if (x < minX || x > maxX || z < minZ || z > maxZ || !area) continue
     const u = ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / area

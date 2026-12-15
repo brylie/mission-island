@@ -1,5 +1,7 @@
 # Creative direction and inspirations
 
+**Design guide · Active direction · Last tended 2026-12-15**
+
 The intended feeling is **being useful in a place you know**. On the first morning the striped awning helps you find the market. A few visits later you use it to give your crewmate directions. In the planned resident loop, arriving just before the shopkeeper walks home gives that same corner a time of day as well as a name.
 
 ## Themes players can experience
@@ -26,6 +28,8 @@ Five hero views carry the Highwood backcountry's character. Each phase is review
 ## Style at two distances
 
 **From the island view**, read the shape and purpose first. A truck needs a cab and a legible cargo bed. A harbor needs a road that leads the eye to its working edge. **At walking distance**, spend detail where hands, feet, and eyes will go. Show how a side rail attaches, leave space for two people beside a bench, and give the path a convincing ending. Use metres for dimensions and compare a prop with the crew and truck before adding more detail.
+
+Try [the walk home](../walking-home.md) without destination labels. Painted letters on a dark shopfront need enough light of their own to stay readable when the windows are bright. Check a full name in rain and at dusk before adding another lamp. A child's painted boat hanging at the cottage corner can tell a different story at arm's length. Check the turn as well as the view ahead. The birch outside Blue cottage once filled both cameras just as the first player turned towards the loft. The follow view now pulls in below the boughs of the planted village trees. A shoulder already under a tree can move outwards, including at the apex of a jump.
 
 Materials should suggest how something grows, weathers, or is handled. Look at wood grain along a post, gravel at the edge of a path, and wear where boots reach a landing. Describe controls in those terms. Favor a few readable motions, such as a bobbing buoy or a hare breaking cover, and check that another player can still drive and read the road while they are visible. The [world survey](../living-world-qa.md) gives actual locations for these checks.
 

@@ -2,6 +2,7 @@ import { lanternWater as pond } from '../src/assets/geometry/lantern-site.ts'
 import { inPool, overRace, onLanding } from '../src/lantern-water.ts'
 import { loftFootprints } from '../src/boat-loft.ts'
 import { approachBirch, gardens, junctionRowan } from '../src/assets/geometry/seabrook-gardens.ts'
+import { lockerSolids } from '../src/oilskin-locker.ts'
 import { postSolids } from '../src/post-perches.ts'
 import { pastureSolids } from '../src/pasture-solids.ts'
 import { passageSolids } from '../src/passage-solids.ts'
@@ -37,13 +38,18 @@ const footprints = [
   })),
 ]
 
+const newLots = [
+  ['lockers', lockerSolids],
+  ['counter', postSolids],
+  ['croft', pastureSolids],
+  ['passage', passageSolids],
+  ['playgrounds', newObstacles],
+] as const
+
 function needsRoom(point: Point, radius: number, layout?: IslandSave) {
   const close = ({ x, z, w, d }: { x: number, z: number, w: number, d: number }) =>
     Math.abs(point.x - x) <= w * half + radius && Math.abs(point.z - z) <= d * half + radius
-  if (!layout?.counter && postSolids.some(close)) return true
-  if (!layout?.croft && pastureSolids.some(close)) return true
-  if (!layout?.passage && passageSolids.some(close)) return true
-  if (!layout?.playgrounds && newObstacles.some(close)) return true
+  if (newLots.some(([flag, lots]) => !layout?.[flag] && lots.some(close))) return true
   if (!layout?.mill && (close(pond.hall) || inPool(point) || overRace(point) || onLanding(point))) return true
   return (!layout?.loft && loftFootprints.some(close)) || (!layout?.green && footprints.some(close))
 }

@@ -1,3 +1,6 @@
+import { sashWidth } from './window-seats'
+import { windowFlowers } from './seabrook-gardens'
+import { windowGarden as plant, paintShop } from './geometry/rooms'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -98,6 +101,13 @@ function veranda(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
   const dye = entranceDye(home.frontage)
   m.box(0, v.top, z, width + v.edge, v.wood, v.depth, paint, root).rotation.x = v.pitch
   m.box(0, v.top - v.drop, front - v.depth, width + v.edge, v.foot, v.wood, dye, root)
+  const { rail } = paintShop
+  const head = v.top - v.drop
+  const postTop = head + rail.rebate
+  const postFace = front - v.depth + v.wood
+  const widthAtFront = width - v.edge
+  m.box(0, head, postFace, widthAtFront, rail.soffit, v.wood + rail.rebate, dye, root)
+  m.box(0, head - v.foot * half, front - v.depth, width + v.edge, rail.rebate, v.wood + rail.rebate, joinery.ivory, root)
   const open = home.frontage === 'amber'
   if (!open) m.box(0, v.floor * half, z, width, v.floor, v.depth, shade.under, root)
   const pitch = width / v.boards
@@ -107,7 +117,13 @@ function veranda(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
     const x = width * half - v.edge
     const post = front - v.depth + v.wood
     for (const at of open ? [x] : [x, v.rail.gap]) {
-      m.box(side * at, v.top * half, post, v.wood, v.top, v.wood, joinery.ivory, root)
+      m.box(side * at, postTop * half, post, v.wood, postTop, v.wood, joinery.ivory, root)
+      m.box(side * at, head - v.foot, post, rail.block, v.wood, rail.block, dye, root)
+      m.box(side * at, v.footHeight, post, v.foot + rail.rebate, rail.rebate, v.foot + rail.rebate, joinery.ivory, root)
+      m.box(side * (at - rail.wing), head - rail.wing, post, rail.rebate, rail.length, rail.rebate, dye, root).rotation.z = side * rail.angle
+      m.box(side * at, head - rail.wing, post + rail.wing, rail.rebate, rail.length, rail.rebate, dye, root).rotation.x = -rail.angle
+      m.box(side * at, head, z, v.wood, rail.soffit, v.depth, dye, root)
+
       m.box(side * at, v.footHeight * half, post, v.foot, v.footHeight, v.foot, dye, root)
     }
     if (open) continue
@@ -117,21 +133,24 @@ function veranda(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
   }
 }
 
-function flowerBox(m: MeshFactory, root: TransformNode, home: StarterBuilding, side: number) {
+function flowerBox(m: MeshFactory, root: TransformNode, home: StarterBuilding, side: number, kind: keyof typeof plant.heads) {
   const { windowBox: f } = style
   const { windows } = starterHouseModel
-  const x = side * home.w * windows.sideFraction, y = home.h * windows.heightRatio - f.y, z = -home.d * half - f.setback
+  const { centre, scale } = sashWidth(home.w)
+  const width = f.w * scale
+  const x = side * centre, y = home.h * windows.heightRatio - f.y, z = -home.d * half - f.setback
   const dye = entranceDye(home.frontage)
-  m.box(x, y, z, f.w, f.h, f.depth, dye, root)
-  m.box(x, y + f.h * half, z, f.w + f.sprig, f.sprig, f.depth + f.sprig, joinery.ivory, root)
-  for (let i = 0; i < f.leaves; i++) {
-    const phase = i * f.sway + side
-    const px = x + (i / f.leaves - half) * f.w
-    const py = y + f.h + f.rise * Math.cos(phase)
-    const pz = z + f.rise * Math.sin(phase)
-    m.sphere(px, py, pz, f.blade, f.sprig, f.blade, f.foliage[i % f.foliage.length], root, true, f.sections).rotation.z = Math.cos(phase)
-    if (Math.cos(phase) > 0) m.sphere(px, py + f.sprig, pz, f.blossom, f.blossom, f.blossom, f.colours[i % f.colours.length], root, true, f.sections)
+  const { bracket: b, rim } = plant
+  const top = y + f.h * half
+  m.box(x, y, z, width, f.h, f.depth, dye, root)
+  m.box(x, top, z, width + rim, rim, f.depth + rim, joinery.ivory, root)
+  m.box(x, top + rim * half, z, width - rim, rim, f.depth - rim, plant.soil, root)
+  for (const sign of across) {
+    const px = x + sign * b.run
+    m.box(px, y - f.h * half, z, b.w, b.w, f.depth, plant.beam, root)
+    m.box(px, y - b.y, z, b.w, b.brace, b.w, plant.beam, root).rotation.x = b.tilt
   }
+  windowFlowers(m, root, x, top + rim, z - plant.front, width, kind)
 }
 
 export function hasVeranda(front: Front) {
@@ -139,10 +158,9 @@ export function hasVeranda(front: Front) {
 }
 
 export function details(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
-  const { shade, drain, steps, sideLights: s } = style
+  const { shade, drain, steps } = style
   const { w, h, d, frontage } = home
   const front = -d * half
-  const paint = entranceDye(frontage)
   m.box(0, 0, 0, w + shade.lip + shade.depth, shade.y, d + shade.lip + shade.depth, shade.under, root)
   if (hasVeranda(frontage)) veranda(m, root, home)
   else {
@@ -151,22 +169,12 @@ export function details(m: MeshFactory, root: TransformNode, home: StarterBuildi
   }
   if (frontage === 'baker' || frontage === 'amber' || frontage === 'weaver' || frontage === 'tea' || frontage === 'school') chimneyStack(m, root, home)
   if (frontage === 'blue' || frontage === 'gardener' || frontage === 'weaver' || frontage === 'tea') {
-    for (const side of across) flowerBox(m, root, home, side)
+    for (const side of across) flowerBox(m, root, home, side, frontage)
   }
   for (const side of across) {
     const x = side * (w * half - drain.inset), z = side * (d * half + drain.offset)
     m.cylinder(x, h * half, z, drain.radius, drain.radius, h, style.chimney.sides, drain.metal, root)
     for (const y of drain.rings) m.cylinder(x, y, z, drain.collar, drain.collar, drain.radius, style.chimney.sides, shade.under, root)
-    const face = w * half
-    const y = h * s.rise
-    for (const end of across) {
-      const at = end * (d * half - s.bay)
-      m.box(side * face, y, at, s.ledge, s.height, s.width, joinery.ivory, root)
-      m.box(side * (face + s.inset), y, at, s.inset, s.height - s.inset, s.width - s.inset, s.dark, root)
-      m.box(side * (face + s.inset), y, at, s.inset + s.tongue, s.pane, s.pane, end > 0 ? s.halfLight : s.dark, root)
-      m.box(side * (face + s.inset + s.tongue), y, at, s.drip, s.height, s.drip, joinery.ivory, root)
-      m.box(side * (face + s.inset), y - s.height * half, at, s.ledge, s.inset, s.width + s.inset, paint, root)
-    }
   }
 }
 
@@ -189,12 +197,6 @@ export function netLoft(m: MeshFactory, root: TransformNode, b: StarterBuilding)
   const x = b.frontage === 'blue' ? b.w * joinery.repair.x : 0
   m.box(x, y, z, l.span, l.rise, l.depth, entranceDye(b.frontage), root)
   m.box(x, y + l.rise * half + l.trim, z, l.span + l.lip, l.trim, l.depth + l.lip, b.roof, root).rotation.x = l.pitch
-  const spacing = l.span / l.bars
-  for (let i = 0; i < l.bars; i++) {
-    const at = x + (i + half) * spacing - l.span * half
-    m.box(at, y, face, spacing - l.mullion, l.glazing, l.trim, joinery.ivory, root)
-    m.box(at, y, face - l.mullion, spacing - l.trim - l.mullion, l.glazing - l.trim, l.trim, style.sideLights.dark, root)
-  }
   if (b.frontage !== 'boatwright') return
   const { bracket: g } = style
   m.box(0, g.y, face - g.projection, g.w, g.w, g.length, style.eaves.ink, root)

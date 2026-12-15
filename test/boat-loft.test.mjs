@@ -194,3 +194,19 @@ test('Blue can pull after Amber expires and keeps the right line when Amber rejo
   h.advance()
   assert.equal(again.state.rig.lines[1].owner, undefined)
 })
+
+test('one pace from the mattress, bare E joins the waiting crewmate at either rope', (t) => {
+  for (const id of [0, 1]) {
+    const next = 1 - id
+    const positions = cleats.map((c, i) => player(i, { x: c.x + (id === i ? 0 : i ? 0.19 : -0.19), z: c.z - 1.23 }))
+    const h = setup(t, { players: positions })
+    const a = h.join(tokens[id]), b = h.join(tokens[next])
+    act(a, 'take-line')
+    h.advance()
+    assert.equal(defaultInteraction(b.state, b.player)?.action, 'take-line')
+    b.request('interact')
+    h.advance()
+    assert.deepEqual(b.state.rig.lines.map((l) => l.owner), [0, 1])
+    assert.equal(b.player.sleeping, false)
+  }
+})

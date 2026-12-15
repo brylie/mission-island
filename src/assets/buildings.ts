@@ -1,3 +1,5 @@
+import { paintDoor } from './paint-shop'
+import { casements } from './casements'
 import { postWall } from './stationers'
 import { roofCut } from '../roof-cut'
 import { coastalPaint, roofSeams } from './coastal-architecture'
@@ -8,7 +10,6 @@ import type { buildings } from '../world'
 import { starterHouseModel } from './geometry/starter-house'
 
 const half = 0.5
-const sides = [-1, 1] as const
 
 export function createHouse(meshes: MeshFactory, building: typeof buildings[number], household?: { rearEntrance?: boolean }) {
   const { scene, box, surface, shadows, paintSurface } = meshes
@@ -21,8 +22,7 @@ export function createHouse(meshes: MeshFactory, building: typeof buildings[numb
   lightable?.position.copyFrom(root.position)
   lightable?.rotation.copyFrom(root.rotation)
 
-  const { roof, foundation, door, windows, chimney } = starterHouseModel
-  const { frame, glazing, mullion } = windows
+  const { roof, foundation, door, chimney } = starterHouseModel
   const frontWall = -d * half
 
   function buildRoof() {
@@ -62,40 +62,21 @@ export function createHouse(meshes: MeshFactory, building: typeof buildings[numb
   const desk = building.frontage === 'hall' ? postWall(meshes, root, plaster, w, h, frontWall) : undefined
   if (!desk) box(0, h * half, 0, w, h, d, plaster, root)
   buildRoof()
-  if (!desk) box(0, door.centerY, frontWall - door.outset, ...door.size, door.color, root)
+  if (!desk) paintDoor(meshes, root, building)
   if (household?.rearEntrance) box(0, door.centerY, -frontWall + door.outset, ...door.size, door.color, root)
-  const windowY = h * windows.heightRatio
-  const windowWalls = household?.rearEntrance ? sides : [-1] as const
-  const panes = windowWalls.flatMap((facing) => sides.map((side) => {
-    const windowX = side * w * windows.sideFraction
-    const wallZ = facing * d * half
-    box(windowX, windowY, wallZ + facing * frame.outset, ...frame.size, frame.color, root)
-    box(windowX, windowY, wallZ + facing * mullion.outset, ...mullion.size, mullion.color, root)
-    return box(windowX, windowY, wallZ + facing * glazing.outset, ...glazing.size, glazing.color, lightable ?? root, !lightable)
-  }))
-  if (lightable && household && d >= chimney.houseMinimumWidth) {
-    const sideWall = w * half
-    const [frameWidth, frameHeight, frameDepth] = frame.size
-    const [paneWidth, paneHeight, paneDepth] = glazing.size
-    const [mullionWidth, mullionHeight, mullionDepth] = mullion.size
-    for (const side of sides) {
-      box(side * (sideWall + frame.outset), windowY, 0, frameDepth, frameHeight, frameWidth, frame.color, root)
-      box(side * (sideWall + mullion.outset), windowY, 0, mullionDepth, mullionHeight, mullionWidth, mullion.color, root)
-      panes.push(box(side * (sideWall + glazing.outset), windowY, 0, paneDepth, paneHeight, paneWidth, glazing.color, lightable, false))
-    }
-  }
+  const setRooms = casements(meshes, root, building, Boolean(household), lightable)
   if (w > chimney.houseMinimumWidth) box(w * chimney.xRatio, h + chimney.rise, chimney.z, ...chimney.size, chimney.color, root)
   const clock = finishHouse(meshes, root, building)
   let lit = false
   return {
     root,
     clock,
+    isLit: () => lit,
     desk: (pulled: boolean, age?: number) => desk?.(pulled, lit, age),
     showWindows: (next: boolean) => {
       if (!lightable || lit === next) return
       lit = next
-      const material = lit ? meshes.paint(glazing.litColor, true) : meshes.paint(glazing.color)
-      for (const pane of panes) pane.material = material
+      setRooms(next)
     },
   }
 }

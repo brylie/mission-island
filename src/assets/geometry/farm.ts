@@ -24,5 +24,5 @@ export const farmOrderSignGeometry = {
     indices: [0, 1, 2, 0, 2, 3],
     uvs: [0, 0, 1, 0, 1, 1, 0, 1],
   },
-  label: { width: 512, height: 128, baseline: 85, font: 'bold 62px sans-serif', ink: '#fcebd0', background: '#325b50' },
+  label: { width: 512, height: 128, baseline: 83, inset: 23, edging: 8, pin: 4, rim: '#cfb274', wash: 0.26, font: 'bold 61px sans-serif', ink: '#fcebd0', background: '#325b50' },
 } as const

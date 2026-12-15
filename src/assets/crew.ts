@@ -33,7 +33,6 @@ const noseBlueScale = 0.89
 const lipRedScale = 0.62
 const lipGreenScale = 0.57
 const lipBlueScale = 0.56
-const yokeShade = 0.81
 const hemLight = 1.16
 const collarShade = 0.795
 const browShade = 0.78
@@ -153,8 +152,6 @@ export function createCrew(meshes: MeshFactory, id: number) {
     const shirted = !swim && !top
     const sleeveless = swim || Boolean(top && shopTops[top].sleeveless)
     const canvas = Color3.FromHexString(dye ?? shirt.color)
-    kit.yoke.material = paint(canvas.scale(yokeShade).toHexString())
-    kit.yoke.setEnabled(shirted)
     kit.torso.setEnabled(shirted)
     kit.torso.material = cloth
     kit.inset.setEnabled(shirted)

@@ -1,3 +1,4 @@
+import { greenTrees } from './assets/geometry/seabrook-gardens.ts'
 import { lanternWater } from './assets/geometry/lantern-site.ts'
 import { millWorks } from './assets/geometry/lantern-water.ts'
 import { millBounds } from './mill-hall.ts'
@@ -34,7 +35,17 @@ function bridgeBounds(padding: number, roof: number) {
 // Include each roof overhang so the camera retracts before it reaches a wall or roof.
 const rails = bridgeBounds(0, 0)
 const bridge = bridgeBounds(wallOrbitPadding, roofOrbitPadding)
+// The grass is walkable under a town tree. Stop the raised lens at the
+// boughs, leaving a clear shoulder pivot below the crown.
+const lowerLimb = 2.48
+const boughSpan = 0.462
+const crowns = greenTrees.map(([x, z, height]) => {
+  const radius = height * boughSpan
+  const base = groundHeight({ x, z })
+  return { boughs: true, min: [x - radius, base + lowerLimb, z - radius], max: [x + radius, base + height + roofOrbitPadding, z + radius] }
+})
 const cameraObstacles = [
+  ...crowns,
   bridge,
   ...millBounds(roofOrbitPadding),
   ...buildings.map(({ x, z, w, h, d }) => ({
@@ -60,6 +71,13 @@ export function visibleArm(origin: Lens, destination: Lens) {
       (value > rails.max[axis] && direction[axis] >= 0)
       || (value < rails.min[axis] && direction[axis] <= 0))) continue
     const { min, max } = box
+    // Jumping can put the pivot in the crown buffer. A lens already
+    // under the branches can still pull away from the trunk.
+    if ('boughs' in box && origin.x >= min[0] && origin.x <= max[0] && origin.z >= min[2] && origin.z <= max[2]) {
+      const dx = origin.x - (min[0] + max[0]) / halfWidthDivisor
+      const dz = origin.z - (min[2] + max[2]) / halfWidthDivisor
+      if (dx * direction[0] + dz * direction[2] >= 0) continue
+    }
     let entry = 0
     let exit = fraction
     for (const [axis, step] of direction.entries()) {

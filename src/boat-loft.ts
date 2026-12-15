@@ -21,6 +21,10 @@ export function besideBerth(player: Pick<Player, 'x' | 'z'>, bed: typeof berths[
   return Math.hypot(dx, dz) < bed.reach - bed.w * half
 }
 
+export function onLine(player: Pick<Player, 'x'>, at: { x: number }) {
+  return Math.abs(player.x - at.x) <= line.thumb
+}
+
 export interface Lantern {
   rung: number
   flags: number[]

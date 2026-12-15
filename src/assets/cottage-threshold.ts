@@ -6,16 +6,29 @@ import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { distance, type Point } from '../world'
 import type { MeshFactory } from '../island-meshes'
-import { groundHeight } from '../terrain'
 import { assembly } from './garden-room'
-import { doorstep as f } from './geometry/cottage-threshold'
+import { quarterTurnRadians } from '../math/angles'
+import { cottageWalk, doorstep as f } from './geometry/cottage-threshold'
 import { wardrobeModel as w } from './geometry/starter-furniture'
 
-const { lid: c, locker: s, lamp: a, path: p } = f
+const { lid: c, locker: s, lamp: a } = f
 const sides = [-1, 1]
 
-export function chestWear(m: MeshFactory, body: TransformNode, top: TransformNode) {
+export function chestWear(m: MeshFactory, body: TransformNode, top: TransformNode, side: number) {
   const feet = assembly(m, 'Brass hasps', (root) => {
+    const b = c.badge
+    function stamp(z: number, diameter: number, colour: string) {
+      m.cylinder(0, b.y, z, diameter, diameter, b.plate, c.facets, colour, root).rotation.x = quarterTurnRadians
+    }
+    const panel = b.z - b.plate
+    const dye = panel - b.plate
+    stamp(b.z, b.rim, f.cap)
+    stamp(panel, b.face, b.tint[side])
+    if (side) {
+      for (const sign of sides) m.box(0, b.y, dye, b.mark, b.strip, b.plate, b.ink, root).rotation.z = sign * quarterTurnRadians * b.point / b.strip
+    }
+    else stamp(dye, b.inner, b.ink)
+    m.box(0, b.wave, dye, b.length, b.depth, b.plate, b.ink, root)
     m.box(0, c.railY, 0, ...c.rail, f.cap, root)
     for (const sign of sides) {
       m.box(sign * c.x, c.buckleY, c.faceZ, ...c.buckle, f.coal, root)
@@ -39,7 +52,7 @@ export function chestWear(m: MeshFactory, body: TransformNode, top: TransformNod
   return letter
 }
 
-export function seaLocker(m: MeshFactory, at: Point, y: number, colour: string) {
+export function seaLocker(m: MeshFactory, at: Point, y: number, colour: string, boots: boolean) {
   const { body, cornice, door, panel, pull } = w
   const wood = m.paintSurface('wood', w.wood)
   const root = assembly(m, 'Oilskin locker', (node) => {
@@ -52,11 +65,13 @@ export function seaLocker(m: MeshFactory, at: Point, y: number, colour: string) 
       for (const slot of s.slots) m.box(x, slot, s.z, ...s.louvre, f.cap, node).rotation.x = s.tilt
       m.box(sign * pull.x, pull.y, s.z, ...s.plate, f.cap, node)
       m.box(sign * pull.x, pull.y, pull.z, ...pull.size, pull.color, node)
+      if (!boots) continue
+      const ground = cottageWalk.paving.height - y
       const foot = s.x - s.splay * sign
-      m.sphere(foot, s.bootY, s.toeZ, ...s.boot, f.coal, node)
-      m.sphere(foot, s.cuffY, s.backZ, ...s.cuff, f.moss, node)
-      m.cylinder(foot, s.rimY, s.backZ, ...s.rim, c.facets, f.barley, node)
-      m.cylinder(foot, s.soleY, s.backZ, ...s.lining, c.facets, f.coal, node)
+      m.sphere(foot, ground + s.bootY, s.toeZ, ...s.boot, f.coal, node)
+      m.sphere(foot, ground + s.cuffY, s.backZ, ...s.cuff, f.moss, node)
+      m.cylinder(foot, ground + s.rimY, s.backZ, ...s.rim, c.facets, f.barley, node)
+      m.cylinder(foot, ground + s.soleY, s.backZ, ...s.lining, c.facets, f.coal, node)
     }
   })
   root.position.set(at.x, y, at.z)
@@ -75,10 +90,13 @@ export function porch(m: MeshFactory, chest: TransformNode, locker: TransformNod
   const wick = m.cylinder(0, a.wickY, 0, ...a.wick, a.facets, f.cream, root, false)
   const light = new PointLight('Returning light ' + side, new Vector3(x, a.y, a.z - a.offset), m.scene)
   light.range = a.range
-  light.includedOnlyMeshes = [...chest.getChildMeshes(), ...locker.getChildMeshes(), ...root.getChildMeshes()]
+  // Reserve the first light slots for the sky, sun and player equipment.
+  light.shadowEnabled = false
+  light.renderPriority = -1
+  light.setEnabled(false)
   light.diffuse = Color3.FromHexString(a.shade)
   let lit: boolean | undefined
-  return (eye: Point, hour: number) => {
+  return (eye: Point, hour: number, porchWeight: number) => {
     const near = distance(eye, chest.position) < a.reach
     root.setEnabled(near)
     locker.setEnabled(near)
@@ -86,34 +104,25 @@ export function porch(m: MeshFactory, chest: TransformNode, locker: TransformNod
     const start = hour >= a.dusk ? a.dusk : a.rise
     const end = hour >= a.dusk ? a.end : a.sunrise
     const glow = Math.max(0, Math.min(1, (hour - start) * a.fade, (end - hour) * a.fade))
-    light.intensity = near ? a.strength * glow : 0
-    if (lit === Boolean(glow)) return
-    lit = Boolean(glow)
-    wick.material = m.paint(lit ? a.shade : f.cream, lit)
+    const fade = Math.min(1, Math.max(0, 1 - (distance(eye, root.position) - a.fadeAt) / a.tail))
+    light.intensity = a.strength * glow * fade * porchWeight
+    if (light.isEnabled() !== Boolean(light.intensity)) light.setEnabled(Boolean(light.intensity))
+    if (lit !== Boolean(glow)) {
+      lit = Boolean(glow)
+      wick.material = m.paint(lit ? a.shade : f.cream, lit)
+    }
+    return Boolean(light.intensity)
   }
 }
 
-export function loftWalk(m: MeshFactory) {
-  const patches = assembly(m, 'Worn steps between cottages', (root) => {
-    let n = 0
-    for (let i = 1; i < p.points.length; i++) {
-      const [x0, z0] = p.points[i - 1], [x1, z1] = p.points[i]
-      const dx = x1 - x0, dz = z1 - z0
-      const heading = Math.atan2(dx, dz)
-      const count = Math.ceil(Math.hypot(dx, dz) / p.interval)
-      for (let j = 0; j < count; j++, n++) {
-        const offset = p.jitter * Math.sin(n * p.interval)
-        const x = x0 + dx * j / count + offset * Math.cos(heading)
-        const z = z0 + dz * j / count - offset * Math.sin(heading)
-        const y = groundHeight({ x, z }) + p.level
-        const colour = m.paintSurface('stone', p.colors[n % p.colors.length])
-        m.sphere(x, y, z, ...p.slab, colour, root).rotation.y = heading + p.roll * Math.cos(n)
-        const spread = p.side * sides[n % sides.length]
-        m.sphere(x + spread * Math.cos(heading), y, z - spread * Math.sin(heading), ...p.chip, colour, root).rotation.y = heading + p.tilt * n
-      }
-    }
-  })
-  m.batchModel(patches)
+// The valley moon, sky and sun can leave only one slot on a standard
+// surface. Fade out at the midline instead of swapping the lamps at full power.
+export function lightHomes(porches: ReturnType<typeof porch>[], homes: readonly { chest: Point }[], eye: Point, hour: number, reserved: boolean) {
+  const first = distance(eye, homes[0].chest), next = distance(eye, homes[1].chest)
+  const weight = reserved ? 0 : Math.min(1, Math.abs(next - first) / a.turn)
+  const amber = porches[0](eye, hour, first < next ? weight : 0)
+  const blue = porches[1](eye, hour, next < first ? weight : 0)
+  return amber || blue
 }
 
 export function swingLids(homeChests: { hinge: TransformNode, note: TransformNode }[], state: Snapshot, factor: number) {

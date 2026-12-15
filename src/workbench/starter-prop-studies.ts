@@ -67,10 +67,15 @@ export const homeChestStudy: Entry = {
   group: 'Props',
   source: 'src/assets/props.ts',
   description: 'Inspect the lid, latch, and trim on crew storage.',
-  controls: [range('lid', 'Lid angle', ...starterPropControls.lidAngle)],
-  create(meshes) {
-    const chest = createHomeChest(meshes, { x: 0, z: 0 }, '#4faba4')
+  controls: [
+    range('lid', 'Lid angle', ...starterPropControls.lidAngle),
+    { type: 'checkbox', key: 'blue', label: 'Blue cottage', value: true, rebuild: true },
+    { type: 'checkbox', key: 'note', label: 'Letter from Mara', value: true },
+  ],
+  create(meshes, values) {
+    const chest = createHomeChest(meshes, { x: 0, z: 0 }, values.blue ? '#4faba4' : '#dc8d40', values.blue ? 1 : 0)
     return (_, settings) => {
+      chest.note.setEnabled(Boolean(settings.note))
       chest.hinge.rotation.x = Number(settings.lid) * Math.PI / degreesPerHalfTurn
     }
   },

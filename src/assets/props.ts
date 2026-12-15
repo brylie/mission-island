@@ -19,10 +19,10 @@ const sides = [-1, 1] as const
 
 export const umbrellaColors = beachUmbrellaGeometry.canopy.colors
 
-export function createHomeChest(m: MeshFactory, point: Point, color: string) {
+export function createHomeChest(m: MeshFactory, point: Point, color: string, side = 0, y = 0) {
   const { scene, box, paintSurface } = m
   const root = new TransformNode('Home chest', scene)
-  root.position.set(point.x, 0, point.z)
+  root.position.set(point.x, y, point.z)
   const { dimensions: { width, depth, height }, body, lining, lid, latch } = homeChestModel
   const wood = paintSurface('wood', homeChestModel.wood)
   const boxHeight = height - body.lidClearance
@@ -33,7 +33,7 @@ export function createHomeChest(m: MeshFactory, point: Point, color: string) {
   hinge.position.set(0, boxHeight + lid.hingeRise, depth * half)
   box(0, lid.centerY, -depth * half, width, lid.height, depth, wood, hinge)
   box(0, latch.y, -depth - latch.forwardOfLid, ...latch.size, latch.color, hinge)
-  return { root, hinge, note: chestWear(m, root, hinge) }
+  return { root, hinge, note: chestWear(m, root, hinge, side) }
 }
 
 export function createClothingCounter({ box, paintSurface }: MeshFactory, { x, z }: Point, y: number) {

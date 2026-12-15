@@ -152,6 +152,8 @@ For a reproducible tree, keep the JSON beside the matching source revision and m
 
 In **Ecology → Animals → Roe deer**, choose **Watch, browse and look up**. Watch from the side with **Show joints** off, then on. The **Scripted browse** readout follows the movement. In each six-second loop the buck starts lowering its head at one second and lifts again at four. Look for a steady shoulder width, a head that leads the motion and hooves that stay on their marks. This uses the [same bend and contact solver](craft/animal-kit.md#when-a-fixed-bone-still-looks-longer) on a flat stage. In **Live** the animal chooses its next state.
 
+Use **Props → Home chest** for the cottage badge, letter and lid angle. Try **Starter buildings → Island houses** to compare [the two layers in each sash](walking-home.md#try-changing-it) in daylight and lamplight. Try the same angle in Landscape for a walk home after dusk.
+
 In [A reader at the desk](returns-desk.md#look-again), change street activity before following either bird. Try a quiet visit and a busy counter, then use **Listen here** to compare slate, wood and paper. The simulation owns the choice to call. Jumping in the timeline primes the contact history silently, so skipping a hop does not invent a landing.
 
 In [Spring above the mill](spring-above-the-mill.md#compare-two-returns), compare the dry bank with the return of a crested tit. Use the same channel controls, host flight and two landing surfaces that the crew sees. Choose a bank and a weather setting. Switch to **Follow** and rewind to compare the two routes.

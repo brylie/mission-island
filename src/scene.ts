@@ -48,7 +48,7 @@ import { itemScale } from './rescue-gear'
 import { createFlashlightBeams } from './rescue-gear-view'
 import type { Player, ServerMessage, Snapshot } from './protocol'
 import { groundHeight, waterLevel } from './terrain'
-import { flatbedGroundDrive } from './vehicles/flatbed'
+import { flatbedGroundDrive, flatbedRunning } from './vehicles/flatbed'
 import { createStarterActionEffects } from './starter-action-effects'
 import { createStarterPlaces } from './starter-place-effects'
 import { nightLighting } from './weather'
@@ -283,9 +283,8 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     placesFx(frame, !livePlayer, runoff)
     actionFx.draw(time, camera.position, livePlayer, last, contacts.marks)
     const strength = nightLighting(weather.hour)
-    flatbed.setLights(truck.isEnabled() ? strength : 0, last?.truck.braking)
+    const roadLight = flatbed.setLights(truck.isEnabled() ? strength : 0, last?.truck.braking, flatbedRunning(last), frame.camera)
     learnerFleet.setLights(strength, last)
-    flashlights(last, strength)
     const light = atmosphere.update(field?.time ?? time, weather, camera.position, close, { fogScale: binocularView.fogScale(), nightIndex: islandNight(clock), wind: frame.time, clock })
     showStreams(climate.weatherAt ? { clock } : { rain: weather.rain }, time, light, weather.rain)
     audio.frame({ pier, actor: livePlayer, listener: camera.position, forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, truckAt: truck.isEnabled() ? truck.position : undefined })
@@ -295,6 +294,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       tideTime: field ? field.tideTime : clock,
       grips,
       playersAtMill,
+      equipmentLight: flashlights(last, strength, frame.camera) || roadLight,
       actors: { snapshot: last, waterCrew: crewInWater, inspection: field?.inspection, skiffPose: { x: boat.position.x, z: boat.position.z, heading: boat.rotation.y } },
     })
   }

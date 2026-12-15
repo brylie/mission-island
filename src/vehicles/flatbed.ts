@@ -1,3 +1,4 @@
+import type { Snapshot } from '../protocol.ts'
 import { flatbedWheelLayout } from '../assets/geometry/flatbed.ts'
 import type { GroundDrive } from './ground-drive.ts'
 
@@ -68,3 +69,10 @@ export const flatbedGroundDrive = {
   parkedClearance,
   shoreProbeDistance,
 } as const satisfies GroundDrive
+
+const headlampRollingSpeed = 0.065
+
+export function flatbedRunning(state?: Pick<Snapshot, 'players' | 'truck'>) {
+  return !!state && (Math.abs(state.truck.speed) > headlampRollingSpeed
+    || state.players.some((p) => p.connected && !p.vehicle && (p.seat === 'driver' || p.seat === 'passenger')))
+}

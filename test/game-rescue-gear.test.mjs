@@ -180,3 +180,26 @@ test('tools set on a shelf at Lantern Water stay above the stone and within reac
   } })
   assert.equal(game.snapshotForSave().world.items[id].y, top + itemGroundClearance)
 })
+
+test('a whistle set down between the cottages stays above the tiles through a reload', async (t) => {
+  const { cottageWalk } = await import('../src/assets/geometry/cottage-threshold.ts')
+  const { itemGroundClearance } = await import('../server/items.ts')
+  const p = player(0, { x: -48.82, z: -8.47 }, { heading: 0 })
+  const h = setup(t, { players: [p], arrange: holding('whistle') })
+  const crew = h.join(tokens[0]), id = gearId('whistle')
+  h.advance()
+  crew.request('interact', { choice: { action: 'put-down' } })
+  h.advance()
+  const item = crew.state.items[id]
+  const y = cottageWalk.paving.height + itemGroundClearance
+  assert.equal(item.holder, null)
+  assert.equal(item.y, y)
+  const saved = h.game.snapshotForSave()
+  saved.world.items[id].y = itemGroundClearance
+  const restored = setup(t, { saved })
+  const returning = restored.join(tokens[0])
+  assert.equal(returning.state.items[id].y, y)
+  returning.request('interact', { choice: { action: 'pick-up', subject: id } })
+  restored.advance()
+  assert.equal(returning.state.items[id].holder, 0)
+})

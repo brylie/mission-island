@@ -1,3 +1,4 @@
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { fingerPose, waxedBoot, bootLacing } from './crew-craft'
 import { craft } from './geometry/crew-craft'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -15,6 +16,24 @@ const clothSoftness = 0.88
 
 function mirrorContour(rows: Contour, side: number): Contour {
   return rows.map(([y, x, z, halfWidth, halfDepth]) => [y, side * x, z, halfWidth, halfDepth])
+}
+
+// Tint the back of the same rings as the shirt. A separate narrow tube here
+// was casting a broken dark line in the middle of the canvas as players bent.
+function tintBack(mesh: Mesh, rings: Contour) {
+  const { seam, high, crease, shoulder, breadth } = crewShirt.yoke
+  const colours: number[] = []
+  const sides = mesh.getTotalVertices() / rings.length
+  for (const [y, , , , d] of rings) {
+    const pigment = y === seam ? crease : y >= high ? shoulder : 1
+    for (let k = 0; k < sides; k++) {
+      const along = -Math.sin(k * (Math.PI + Math.PI) / sides) * d
+      const amount = Math.min(1, Math.max(0, along / breadth))
+      const mix = 1 - amount * (1 - pigment)
+      colours.push(mix, mix, mix, 1)
+    }
+  }
+  mesh.setVerticesData(VertexBuffer.ColorKind, colours)
 }
 
 export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelvis: TransformNode) {
@@ -79,10 +98,10 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
     fingers.push(digits)
   }
 
-  const { torso: torsoContour, yoke: backYoke, neckband, collar: collarGeometry, linenInset, pocket: pocketGeometry, buttons } = crewShirt
+  const { torso: torsoContour, neckband, collar: collarGeometry, linenInset, pocket: pocketGeometry, buttons } = crewShirt
   const seat = form(pelvis, 'Trouser seat', crewLegClothing.seat)
   const torso = form(root, 'Canvas shirt body', torsoContour)
-  const yoke = sweptDetail(meshes, root, 'Back yoke seam', blank, backYoke.path, backYoke.normal, backYoke.sides)
+  tintBack(torso, torsoContour)
   const swimsuit = createSwimsuit(meshes, root, legs, blank)
   // The exposed skin across the collarbone fills the neckline and joins the deltoids.
   const { neck, swimCollarbone } = crewExposedSkin
@@ -114,5 +133,5 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
   const { chestSeam } = crewSwimsuit
   const swimSeam = sweptDetail(meshes, root, 'Swimsuit chest seam', blank, chestSeam.path, chestSeam.normal)
   meshes.shadows.removeShadowCaster(swimSeam, false)
-  return { hands, fingers, seat, shorts, shortCuffs, arms, legs, skin, cloth, trim, torso, inset, yoke, trousers, shoes, bareFeet, bareLimbs, swimsuit, swimSeam, shirtedSkin, longSkin, swimArms, swimCalves, swimBareFeet }
+  return { hands, fingers, seat, shorts, shortCuffs, arms, legs, skin, cloth, trim, torso, inset, trousers, shoes, bareFeet, bareLimbs, swimsuit, swimSeam, shirtedSkin, longSkin, swimArms, swimCalves, swimBareFeet }
 }

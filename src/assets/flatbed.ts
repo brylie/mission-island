@@ -1,3 +1,5 @@
+import { localBeam } from '../local-beam'
+import type { Point } from '../world'
 import type { Material } from '@babylonjs/core/Materials/material'
 import { SpotLight } from '@babylonjs/core/Lights/spotLight'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
@@ -124,7 +126,6 @@ export function createFlatbed(meshes: MeshFactory, { merge = true } = {}) {
   const beam = createBeam(truck, 'Flatbed headlights', head.beam)
   beam.setEnabled(false)
   const brakeBeam = createBeam(truck, 'Flatbed brake lights', tail.beam)
-  brakeBeam.intensity = tail.brakeIntensity
   brakeBeam.setEnabled(false)
   const lamps: { mesh: Mesh, lit: Material, unlit: Material, braking?: Material }[] = []
   const wheels: { axle: TransformNode, spin: TransformNode, steering: boolean }[] = []
@@ -168,15 +169,23 @@ export function createFlatbed(meshes: MeshFactory, { merge = true } = {}) {
   return {
     root: truck,
     wheels,
-    setLights(strength: number, braking = false) {
+    setLights(strength: number, braking = false, running = true, eye?: Point) {
       const lit = strength > headlightEnableThreshold
-      beam.intensity = strength * headlightIntensityGain
-      if (lit === wasLit && braking === wasBraking) return
-      if (lit !== wasLit) beam.setEnabled(lit)
-      if (braking !== wasBraking) brakeBeam.setEnabled(braking)
+      const reach = eye ? localBeam(truck.position, eye, beam.range) : 1
+      const behind = eye ? localBeam(truck.position, eye, brakeBeam.range) : 1
+      const shining = lit && running && reach > 0
+      const stopping = braking && behind > 0
+      beam.intensity = strength * headlightIntensityGain * reach
+      brakeBeam.intensity = tail.brakeIntensity * behind
+      // Only a nearby projection reserves a slot. The lenses on the
+      // vehicle still light up for an observer across the bay.
+      if (shining !== beam.isEnabled(false)) beam.setEnabled(shining)
+      if (stopping !== brakeBeam.isEnabled(false)) brakeBeam.setEnabled(stopping)
+      if (lit === wasLit && braking === wasBraking) return shining || stopping
       wasLit = lit
       wasBraking = braking
       for (const lamp of lamps) lamp.mesh.material = braking && lamp.braking ? lamp.braking : lit ? lamp.lit : lamp.unlit
+      return shining || stopping
     },
   }
 }

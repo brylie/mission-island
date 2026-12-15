@@ -1,7 +1,7 @@
 import { musicActions, songOptions } from './goldfinch.ts'
 import { mailOptions, postalActions } from './penny-post.ts'
 import { carriedPiece, sportsActions, sportsOptions } from './recreation.ts'
-import { lineInHand, rigActions, rigInteractions } from './boat-loft.ts'
+import { lineInHand, onLine, rigActions, rigInteractions } from './boat-loft.ts'
 import { postInteractions, posting } from './island-post.ts'
 import { greenActions, greenInteractions } from './green-life.ts'
 import { farmActions, farmInteractions } from './farm-orders.ts'
@@ -72,6 +72,11 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
   if (state.farmWork.barrow?.handler === player.id) return farm
   const rig = held ? [] : rigInteractions(state, player)
   if (lineInHand(state.rig, player.id) >= 0) return rig
+  // One short step can put a crew member beside both a mattress and a
+  // free rope. Give a waiting partner the first offer along that rope,
+  // while keeping the footboard and a deliberate bunk aim available.
+  const joining = rig.some((o) => o.action === 'take-line' && o.at && onLine(player, o.at))
+    && state.rig?.lines.some((end) => end.owner !== undefined)
   const play = held ? [] : sportsOptions(state, player)
   if (carriedPiece(state, player)) return play
   const music = held ? [] : songOptions(state, player)
@@ -87,6 +92,7 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     ...gate.primary,
     ...fireWatchInteractions(state, player),
     ...(held ? [putDownOption(state, player, held)] : []),
+    ...(joining ? rig : []),
     ...homeInteractions(state, player),
     ...farm,
     ...orderInteractions(state, player),
@@ -99,7 +105,7 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     ...materialsInteractions(state, player),
     ...gate.secondary,
     ...residents.talk,
-    ...rig,
+    ...(joining ? [] : rig),
     ...greenInteractions(state, player),
     ...(held ? [] : mailOptions(state, player)),
     ...postInteractions(state, player),

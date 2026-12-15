@@ -1,3 +1,5 @@
+import { cottageWalk } from './geometry/cottage-threshold'
+import { windowGarden as garden } from './geometry/rooms'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { laneMarkingModel } from './geometry/route-profiles'
@@ -30,11 +32,11 @@ function spray(bank: Batch, origin: Corner, angle: number, reach: number, rise: 
   const ridge: Corner = [x + dx * reach * half, y + rise * half + width, z + dz * reach * half]
   for (const side of sides) {
     const rim: Corner = [ridge[0] + side * width * dz, ridge[1] - width, ridge[2] - side * width * dx]
-    bank.face(side < 0 ? [origin, rim, tip, ridge] : [origin, ridge, tip, rim], dye)
+    bank.face(side > 0 ? [origin, rim, tip, ridge] : [origin, ridge, tip, rim], dye)
   }
 }
 
-function bed(bank: Batch, [east, north, length, turns, kind]: typeof cuttingBeds[number], random: () => number) {
+function bed(bank: Batch, [east, north, length, turns, kind]: typeof cuttingBeds[number] | typeof cottageWalk.beds[number], random: () => number) {
   const heading = turns * quarterTurnRadians
   const count = Math.ceil(verge.counts * length)
   for (let i = 0; i < count; i++) {
@@ -81,9 +83,9 @@ export function villageGardens(m: MeshFactory) {
     bed(bank, site, random)
     border(m, site)
   }
-  const petals = m.paint('#fffefe')
-  petals.backFaceCulling = false
-  bank.mesh(m, 'Ferry Green cottage gardens', petals)
+  const cottageRandom = seededRandom(cottageWalk.wear.seed)
+  for (const site of cottageWalk.beds) bed(bank, site, cottageRandom)
+  bank.mesh(m, 'Ferry Green cottage gardens', petalPaint(m))
   for (const [x, z, heading] of g.approaches) {
     for (let i = 0; i < path.count; i++) {
       const along = path.step * i
@@ -97,4 +99,50 @@ export function villageGardens(m: MeshFactory) {
       m.box(x + heading * along, laneMarkingModel.y, z + (1 - heading) * along, crossing.width, crossing.y, crossing.depth, crossing.paint, undefined, false).rotation.y = heading * quarterTurnRadians
     }
   }
+}
+
+// Short bouquets at the window, with a second layer overhanging the box.
+// The same folded vein and two-sided pigment as the cutting beds on the lane.
+export function windowFlowers(m: MeshFactory, root: TransformNode, x: number, y: number, z: number, width: number, kind: keyof typeof garden.heads) {
+  const bank = facetBatch()
+  const random = seededRandom(Math.round(x * garden.stems) + garden.stems)
+  const blooms = garden.heads[kind].map(rgb)
+  const leaves = garden.leaves.map(rgb)
+  const hearts = rgb(garden.heart)
+  const step = (Math.PI + Math.PI) / garden.petals
+  for (let i = 0; i < garden.stems; i++) {
+    const x0 = x + ((i + half) / garden.stems - half) * (width - garden.spread)
+    const z0 = z + (random() - half) * garden.spread
+    const base: Corner = [x0, y, z0]
+    const angle = garden.turn * i
+    const green = leaves[i % leaves.length]
+    for (let j = 0; j < garden.cluster; j++) {
+      const height = garden.spike + garden.sprout * random()
+      spray(bank, base, angle + j * garden.turn, (half + random()) * garden.reach, height, garden.blade, leaves[j % leaves.length])
+    }
+    if (i % garden.trail === 1) {
+      const branch: Corner = [x0, y + garden.spike * half, z - garden.tendril]
+      spray(bank, base, -quarterTurnRadians, z0 - branch[2], garden.spike * half, garden.bract, green)
+      for (let j = 0; j < garden.trail; j++) {
+        const facing = -quarterTurnRadians + j * garden.turn
+        spray(bank, branch, facing, garden.reach, -garden.tendril * (random() + half), garden.blade, leaves[j % leaves.length])
+      }
+    }
+    if (random() > garden.bloom) continue
+    const height = garden.sprout + random() * garden.spike
+    const peak: Corner = [x0, y + height, z0]
+    spray(bank, base, angle, 0, height, garden.bract, green)
+    for (let j = 0; j < garden.petals; j++) {
+      const turn = angle + step * j
+      spray(bank, peak, turn, garden.flower, garden.tilt * (1 + Math.sin(turn)), garden.bract, blooms[i % blooms.length])
+      spray(bank, peak, turn, garden.bract, garden.bract, garden.bract * half, hearts)
+    }
+  }
+  bank.mesh(m, 'Trailing flowers', petalPaint(m), root)
+}
+
+function petalPaint(m: MeshFactory) {
+  const petals = m.paint('#fffefe')
+  petals.backFaceCulling = false
+  return petals
 }

@@ -22,6 +22,7 @@ import { buildings, ferryTerminal, type Point } from '../world.ts'
 import { onBeachTowel } from '../worlds/starter/sites.ts'
 import { inFerryYard, rampDeck } from '../worlds/starter/ferry-terminal.ts'
 import { highwoodGroundCover } from '../worlds/starter/highwood-planting.ts'
+import { cottageWalk } from './geometry/cottage-threshold.ts'
 import { groundLayer as g } from './geometry/ground-layer.ts'
 import { blendColor, shade } from './trees/tree-kit.ts'
 import type { Rgb } from './trees/tree-mesh.ts'
@@ -53,6 +54,10 @@ const paved = roadKinds.paved
 for (const path of roads) indexPath(path, paved.width * half + paved.shoulderWidth + g.gutter)
 for (const path of [...footpaths, ...walkways]) indexPath(path.points, path.width * half + g.clearance)
 
+const { paving, wear } = cottageWalk
+const lane = (paving.kerb + paving.back) * half
+indexPath([{ x: paving.west, z: lane }, { x: paving.east, z: lane }], (paving.back - paving.kerb) * half + wear.width + g.gutter)
+indexPath(wear.points.map(([x, z]) => ({ x, z })), wear.width + g.gutter)
 const { colour: c, slope: s } = g
 
 const garden = mossBank.runs

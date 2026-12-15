@@ -5,7 +5,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import type { StarterBuilding } from '../worlds/starter/layout/places'
 import { coastalDetails } from './geometry/coastal-architecture'
-import { details, entranceDye, hasVeranda, lantern, netLoft } from './coastal-architecture'
+import { details, hasVeranda, lantern, netLoft } from './coastal-architecture'
 import { joinery as j, starterHouseModel } from './geometry/starter-house'
 
 const half = 0.5
@@ -21,6 +21,8 @@ function fascia(m: MeshFactory, root: TransformNode, name: string, width: number
   texture.drawText(name, null, sign.baseline, sign.font, j.ivory, j.marine, true)
   const enamel = new StandardMaterial(name, m.scene)
   enamel.diffuseTexture = texture
+  enamel.specularColor.setAll(0)
+  enamel.emissiveColor.setAll(sign.afterglow)
   enamel.backFaceCulling = false
   m.box(0, y, front - sign.depth * half, w + sign.depth, sign.height + sign.depth, sign.depth, j.bronze, root)
   const edge = w * half, top = y + sign.height * half, bottom = y - sign.height * half
@@ -78,7 +80,7 @@ function roofWindow(m: MeshFactory, root: TransformNode, home: StarterBuilding, 
 
 export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
   const { w, h, d, frontage, roof, wall } = home
-  const { stair, jamb, brass, inlay, pane, hood, lintel, plinth, corner, reveal, shutter, boards, caps, repair } = j
+  const { stair, jamb, hood, lintel, plinth, corner, reveal, shutter, boards, caps, repair } = j
   const { chimney, windows } = starterHouseModel
   const front = -d * half
   const sign = frontage && Object.hasOwn(j.placards, frontage) ? j.placards[frontage as keyof typeof j.placards] : undefined
@@ -91,9 +93,6 @@ export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBu
   for (const side of sides) {
     const x = side * w * windows.sideFraction, y = h * windows.heightRatio
     m.box(side * jamb.dx, jamb.y, front - jamb.z, ...jamb.size, casing, root)
-    if (frontage !== 'hall') m.box(side * inlay.dx, inlay.y, front - inlay.z, ...inlay.size, entranceDye(frontage), root)
-    m.box(x, y - reveal.sill, front, reveal.width, reveal.height, reveal.depth, casing, root)
-    m.box(x, y, front - reveal.glazing, windows.glazing.size[0], reveal.cross, reveal.cross, j.ivory, root)
     if (w >= chimney.houseMinimumWidth) {
       const sx = x + side * shutter.shift
       m.box(sx, y, front - shutter.d, shutter.w, shutter.h, shutter.d, paint, root)
@@ -104,15 +103,8 @@ export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBu
     if (!hasVeranda(frontage)) m.box(side * brace.dx, brace.y, front - brace.z, ...brace.size, paint, root).rotation.x = brace.pitch
     // Gable vents and rear casements give the walk behind the green its own rhythm.
     m.box(side * w * half, h + caps.pot, 0, corner.depth, plinth.rise, plinth.rise, paint, root)
-    m.box(x, y, d * half, ...windows.frame.size, casing, root)
-    m.box(x, y, d * half + windows.glazing.outset, ...windows.glazing.size, j.dark, root)
   }
   m.box(0, lintel.y, front - lintel.z, ...lintel.size, casing, root)
-  if (frontage !== 'hall') {
-    m.box(0, pane.y, front - pane.z, ...pane.size, '#91bdc0', root)
-    m.box(0, pane.y, front - pane.outset, pane.mullion, pane.size[1], pane.mullion, casing, root)
-    m.sphere(brass.x, brass.y, front - brass.z, brass.size, brass.size, brass.size, j.bronze, root)
-  }
   if (!hasVeranda(frontage)) m.box(0, hood.y, front - hood.z, ...hood.size, paint, root).rotation.x = hood.pitch
   if (w > chimney.houseMinimumWidth) {
     m.box(w * chimney.xRatio, h + caps.y, chimney.z, caps.width, caps.thickness, caps.width, stone, root)

@@ -6,6 +6,10 @@ import { actionHint } from '../src/actions.ts'
 import { clothingCatalog } from '../src/clothing-catalog.ts'
 import { anglerCost } from '../src/crew-appearance.ts'
 import { clothingCounter } from '../src/farm.ts'
+import { lockerSolids } from '../src/oilskin-locker.ts'
+import { prepareJuniperSave } from '../server/juniper-save.ts'
+import { homeInteractions } from '../src/interactions/home.ts'
+import { canOccupyGround, stepPlayerOnTerrain } from '../src/simulation/movement.ts'
 import { crewHomes } from '../src/world.ts'
 import { stockedPieces } from '../src/wardrobe-stock.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
@@ -217,4 +221,27 @@ test('the Seabrook collection prices, unlocks, and restores all forty pieces ind
   const returning = restarted.join(tokens[0])
   assert.deepEqual(returning.player.ownedClothes, collection)
   assert.equal(returning.state.crewCoins, remaining)
+})
+
+test('both crew stop in front of their locker and a former overlap moves once', (t) => {
+  const starter = setup(t, { players: [atWardrobe(0), atWardrobe(1)] }).game.snapshotForSave()
+  assert.equal(starter.lockers, true)
+  delete starter.lockers
+  for (const [id, solid] of lockerSolids.entries()) {
+    const { x, z } = solid
+    const walker = { player: player(id, { x, z: -8.46 }), verticalSpeed: 0 }
+    for (let frame = 0; frame < 60; frame++) {
+      stepPlayerOnTerrain(walker, [], { x: 0, z: 1 }, false, 1 / 30, () => -Infinity)
+    }
+    assert.ok(walker.player.z < z - solid.d / 2 && walker.player.z > -8.4)
+    assert.equal(walker.player.y, 0)
+    assert.equal(homeInteractions({ weather: { hour: 10 } }, walker.player).find(({ action }) => action === 'open-wardrobe')?.key, 'E')
+    assert.ok(!canOccupyGround({ x, z: -7.08 }, 0.4, 0))
+    starter.crew[id].player = player(id, { x, z: -7.08 })
+  }
+  const safe = prepareJuniperSave(starter)
+  assert.equal(safe.lockers, true)
+  assert.ok(safe.crew.every(({ player }) => canOccupyGround(player, 0.4, 0)))
+  assert.equal(prepareJuniperSave(safe), safe)
+  assert.ok(starter.crew.every(({ player }) => player.z === -7.08))
 })
