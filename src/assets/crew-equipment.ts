@@ -13,7 +13,7 @@ export function createFarmTools({ scene, box, cylinder, sphere }: MeshFactory, c
   const can = new TransformNode('Watering can', scene)
   const { offsetX, y, z } = crewToolGrip
   for (const grip of [hoe, can]) {
-    grip.parent = character.arms[0]
+    grip.parent = character.hands[0]
     grip.position.set(-offsetX, y, z)
     grip.setEnabled(false)
   }
@@ -38,7 +38,7 @@ export function createSkiffGear({ scene, box, cylinder, sphere }: MeshFactory, c
   const { shaft: rodShaft, reel } = crewFishingRod
   const gear = [-1, 1].map((side, i) => {
     const grip = new TransformNode('Skiff gear', scene)
-    grip.parent = character.arms[i]
+    grip.parent = character.hands[i]
     grip.position.set(side * offsetX, y, z)
     const paddle = new TransformNode('Paddle', scene)
     paddle.parent = grip

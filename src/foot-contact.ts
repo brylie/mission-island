@@ -30,11 +30,11 @@ export function pressure(contact: Contact) {
 export function footContacts() {
   const marks: Contact[][] = [[], []]
   const side = [-1, 1]
-  function step(count: number, player: Player, at: Point, speed: number) {
+  function step(count: number, player: Player, at: Point, speed: number, plant?: { side: number, along: number, heading: number }) {
     if (!count || !player.grounded || player.swimming || player.sleeping || player.seat || speed > jumpSpeed || player.truckSurface) return
     const id = player.id
-    const heading = player.heading
-    const point = offset({ ...at, heading }, spacing * side[id], lead)
+    const heading = plant?.heading ?? player.heading
+    const point = offset({ ...at, heading }, plant?.side ?? spacing * side[id], plant?.along ?? lead)
     side[id] *= -1
     const wet = !onDock(at) && poolDeck(at) === undefined && waterDepth(point) > shallow ? waterAt(point) : undefined
     const force = minimum + (1 - minimum) * Math.min(1, speed / fullPace)

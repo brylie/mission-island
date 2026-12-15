@@ -14,7 +14,7 @@ const boatwright = greenHomes.find((home) => home.frontage === 'boatwright')!
 export const kit: ResidentDefinition = {
   id: 'kit',
   identity: { name: 'Kit', role: 'Boatbuilder' },
-  appearance: { look: { uniform: 'default', skin: 'medium', hair: 'short', hairColor: 'black', hat: 'dock-flatcap', shirt: 'dock-jacket', shoes: 'kelp-boots', trousers: 'slate' } },
+  appearance: { look: { uniform: 'default', skin: 'medium', nose: 'small', mouth: 'wide', hair: 'short', hairColor: 'black', hat: 'dock-flatcap', shirt: 'dock-jacket', shoes: 'kelp-boots', trousers: 'slate' } },
   schedule: {
     home: { ...house, heading: Math.PI, name: 'blue loft on Cottage Row' },
     work: { ...workshop, heading: Math.PI, name: 'Ferry Green workshop' },

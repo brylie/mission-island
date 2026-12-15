@@ -24,6 +24,7 @@ export interface Handcart {
   speed: number
   reply?: number
   chorus?: number
+  winding?: (number | null)[]
 }
 
 export const emptySong = (): RoadSong => ({ hands: [], along: 0, across: 0 })
@@ -67,7 +68,7 @@ export function snag(song: RoadSong) {
   const room = Math.max(0, Math.min(1, -song.across * lip.side / g.bite))
   return { ...lip, room }
 }
-export function cartAdvice(song: RoadSong) {
+function cartAdvice(song: RoadSong) {
   const lip = snag(song)
   if (!lip) return 'Pull toward the boards'
   if (lip.room > g.lip) return 'Wheel clear · keep pulling'
@@ -175,7 +176,52 @@ export function songOptions(state: Snapshot, player: Player): InteractionOption<
   return options.sort((a, b) => distance(a.at!, player) - distance(b.at!, player))
 }
 
+// Catch a step at the front board, even with a long running pace.
+// Coming from beside or inside an old footprint must still allow exit.
+export function footboardStep(start: Point, target: Point) {
+  const c = organKit.keysAtMarket
+  const lip = g.market.z + c.threshold
+  if (start.z >= lip && target.z < lip && Math.abs(start.x - g.market.x) <= c.clearance) return { x: target.x, z: lip }
+  return target
+}
+
+export function blockedByOrgan(centre: Point, start: Point, p: Point) {
+  if (distance(p, centre) < g.space && distance(p, centre) < distance(start, centre)) return true
+  if (centre !== g.market) return false
+  const c = organKit.keysAtMarket
+  function inside(at: Point) {
+    return Math.min(c.clearance - Math.abs(at.x - g.market.x), c.threshold - (at.z - g.market.z), at.z - g.market.z)
+  }
+  return inside(p) > 0 && inside(p) > inside(start)
+}
+
+export function inReach(player: Point) {
+  const c = organKit.keysAtMarket
+  const side = Math.abs(player.x - g.market.x)
+  return Math.abs(side - c.reachX) <= c.width && Math.abs(player.z - g.market.z - c.reachZ) <= c.depth
+}
+
+// The two starter cords work on the same pins as the hauling ropes.
+// The tune can finish by itself if a performer turns away or walks off.
+export function windingPart(state: Snapshot, player: Player) {
+  const song = state.greenLife?.song, cart = state.handcart
+  if (!cart?.winding || !song || !inMarket(song, state.islandTime)) return
+  const part = cart.winding.indexOf(player.id)
+  if (part < 0 || !player.connected || player.seat || !standing(player) || player.equipped || player.swimming || player.sleeping) return
+  const age = motionTime(state) - ((part ? cart.chorus : cart.reply) ?? -Infinity)
+  if (age < 0 || age >= g.call || distance(player, g.market) > g.touch || (player.x > g.market.x) !== Boolean(part)) return
+  const pin = offset(g.market, g.handles[part], g.pad)
+  const facing = Math.sin(player.heading) * (pin.x - player.x) + Math.cos(player.heading) * (pin.z - player.z)
+  if (facing <= 0 || state.items.some((item) => item.holder === player.id)) return
+  const c = organKit.keysAtMarket
+  const direct = inReach(player) && Math.cos(player.heading) < -Math.cos(c.yaw)
+  return { part, age, hand: direct ? part : 0, direct }
+}
+
 export interface MusicFrame {
+  watching?: Point
+  rehearsal?: boolean
+  pulls?: (number | undefined)[]
   whistle?: number
   song: RoadSong
   cart: Handcart
@@ -186,7 +232,22 @@ export interface MusicFrame {
 
 export function songFrame(state?: Snapshot): MusicFrame | undefined {
   const song = state?.greenLife?.song, cart = state?.handcart
-  if (state && song && cart) return { song, cart, now: state.islandTime, time: motionTime(state), hour: state.weather.hour }
+  if (!state || !song || !cart) return
+  const pulls = cart.winding?.map((id) => {
+    const actor = state.players.find((p) => p.id === id)
+    return actor && windingPart(state, actor)?.direct === false ? actor.id : undefined
+  })
+  const at = inMarket(song, state.islandTime) ? g.musician : nellAt
+  const nearby = state.players.filter((p) => p.connected && !p.seat && distance(p, at) < g.sight)
+  const players = nearby.filter((p) => windingPart(state, p) || cart.grips.includes(p.id))
+  const listeners = players.length ? players : nearby
+  const watching = listeners.length
+    ? {
+        x: listeners.reduce((sum, p) => sum + p.x, 0) / listeners.length,
+        z: listeners.reduce((sum, p) => sum + p.z, 0) / listeners.length,
+      }
+    : undefined
+  return { song, cart, pulls, watching, now: state.islandTime, time: motionTime(state), hour: state.weather.hour }
 }
 
 // The organ's two separate cranks play complementary parts. Without visitors

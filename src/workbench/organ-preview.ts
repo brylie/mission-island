@@ -1,4 +1,4 @@
-import { goldfinch as g } from '../assets/geometry/goldfinch.ts'
+import { goldfinch as g, organKit } from '../assets/geometry/goldfinch.ts'
 import { cartPose, emptyCart, emptySong, rollCart, type MusicFrame } from '../goldfinch.ts'
 import { tickSeconds } from '../simulation/host-clock.ts'
 import { daySeconds } from '../weather.ts'
@@ -48,6 +48,12 @@ export function previewOrgan() {
     }
     cart.reply = !stall && song.free !== undefined ? song.free : time >= call ? call : undefined
     const sample: MusicFrame = { song, cart, time, now: time + daySeconds, hour: Number(values.hour) }
+    if (stall && values.performers) {
+      sample.rehearsal = true
+      const keys = organKit.keysAtMarket
+      const solo = !values.harmony && time >= call && time < call + g.call
+      sample.watching = { x: g.market.x - (solo ? keys.reachX : 0), z: g.market.z + keys.threshold }
+    }
     if (!stall) sample.whistle = call
     const label = stall
       ? 'Market · ' + (values.harmony ? 'duet' : 'low part')

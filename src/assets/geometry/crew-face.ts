@@ -3,50 +3,53 @@ export type FaceLinePoint = readonly [x: number, y: number, halfWidth: number, r
 // The cheek mesh uses the skull sections in crew-scalp. This fitting space also
 // carries the eye pivots, hair, and both everyday and purchased hats.
 export const crewHeadFit = {
-  position: [0, 1.315, 0.006],
-  scale: [0.90, 0.85, 0.92],
+  position: [0, 1.346, 0.014],
+  scale: [0.78, 0.813, 0.865],
 } as const
 
 const skinBase = '#dfac83'
 const forward = [0, 0, 1] as const
 const noseSections: [z: number, centerY: number, halfWidth: number, halfHeight: number][] = [
-  [-0.022, 0.027, 0.031, 0.067],
-  [0.010, 0.019, 0.035, 0.059],
-  [0.036, -0.004, 0.048, 0.036],
-  [0.055, -0.015, 0.044, 0.020],
-  [0.064, -0.014, 0.028, 0.012],
+  [-0.025, 0.034, 0.034, 0.083],
+  [-0.002, 0.023, 0.040, 0.068],
+  [0.012, 0.004, 0.046, 0.049],
+  [0.026, -0.009, 0.052, 0.035],
+  [0.037, -0.012, 0.045, 0.031],
+  [0.046, -0.014, 0.034, 0.026],
+  [0.052, -0.013, 0.019, 0.018],
+  [0.055, -0.012, 0.007, 0.009],
 ]
 
 export const crewFace = {
   base: skinBase,
-  skull: { softness: 0.91, sides: 36 },
+  skull: { softness: 0.9, sides: 52 },
   complexion: {
     cheek: {
-      center: { x: 0.177, y: 0.181, z: 0.18 },
-      spread: { x: 0.095, y: 0.062, z: 0.12 },
-      greenAttenuation: 0.13,
-      blueAttenuation: 0.17,
+      center: { x: 0.166, y: 0.183, z: 0.2 },
+      spread: { x: 0.091, y: 0.053, z: 0.109 },
+      greenAttenuation: 0.166,
+      blueAttenuation: 0.133,
     },
-    baseTone: 0.91,
-    heightBlend: 0.09,
+    baseTone: 0.79,
+    heightBlend: 0.21,
     toneRiseHeight: 0.16,
   },
-  nose: { sections: noseSections, position: [0, 0.205, 0.232], sides: 16 },
+  nose: { sections: noseSections, position: [0, 0.203, 0.232], sides: 24 },
   eye: {
-    position: { x: 0.109, y: 0.256, z: 0.218 },
-    heading: 0.36,
+    position: { x: 0.107, y: 0.257, z: 0.219 },
+    heading: 0.335,
     gazeOffsetX: -0.003,
-    white: { center: [0, 0, 0.002], size: [0.110, 0.063, 0.022], color: '#e9d7b5', segments: 12 },
-    iris: { y: -0.001, z: 0.013, size: [0.076, 0.060, 0.016], color: '#69452f', segments: 12 },
-    pupil: { y: 0, z: 0.020, size: [0.050, 0.049, 0.010], color: '#322927', segments: 10 },
-    glint: { center: [-0.010, 0.012, 0.024], size: [0.012, 0.013, 0.005], color: '#fff0db', segments: 6 },
+    white: { center: [0, 0, 0.002], size: [0.113, 0.065, 0.023], color: '#ecdabc', segments: 20 },
+    iris: { y: 0, z: 0.013, size: [0.065, 0.062, 0.014], color: '#844927', segments: 18 },
+    pupil: { y: 0.003, z: 0.019, size: [0.048, 0.052, 0.010], color: '#271c1a', segments: 16 },
+    glint: { center: [-0.009, 0.012, 0.022], size: [0.014, 0.015, 0.004], color: '#fff6e6', segments: 9 },
     upperLid: {
       color: '#543a30',
       normal: forward,
       path: [
         [-0.055, -0.003, 0.004, 0.002, 0.003],
         [-0.039, 0.018, 0.010, 0.006, 0.004],
-        [0, 0.028, 0.013, 0.008, 0.005],
+        [0, 0.029, 0.015, 0.007, 0.006],
         [0.041, 0.019, 0.009, 0.006, 0.005],
         [0.057, -0.001, 0.004, 0.002, 0.003],
       ],
@@ -56,22 +59,22 @@ export const crewFace = {
     normal: forward,
     brow: {
       color: '#49362e',
-      rightSideLift: 0.007,
+      rightSideLift: 0.005,
       path: [
-        [0.049, 0.323, 0.007, 0.005],
-        [0.083, 0.332, 0.015, 0.007],
-        [0.130, 0.332, 0.014, 0.007],
-        [0.171, 0.321, 0.009, 0.006],
-        [0.187, 0.310, 0.003, 0.003],
+        [0.047, 0.319, 0.008, 0.007],
+        [0.079, 0.328, 0.016, 0.010],
+        [0.120, 0.333, 0.015, 0.009],
+        [0.158, 0.325, 0.011, 0.007],
+        [0.188, 0.307, 0.003, 0.003],
       ] satisfies readonly FaceLinePoint[],
     },
     mouth: {
       color: '#824d3e',
       softSmile: [
         [-0.095, 0.124, 0.002, 0.002],
-        [-0.073, 0.111, 0.005, 0.004],
-        [-0.017, 0.102, 0.006, 0.004],
-        [0.044, 0.107, 0.005, 0.004],
+        [-0.072, 0.108, 0.006, 0.005],
+        [-0.014, 0.101, 0.007, 0.005],
+        [0.046, 0.107, 0.006, 0.005],
         [0.083, 0.120, 0.005, 0.004],
         [0.098, 0.137, 0.002, 0.002],
       ] satisfies readonly FaceLinePoint[],
@@ -156,4 +159,15 @@ export const crewCanvasCap = {
     softness: 0.7,
     sides: 12,
   },
+} as const
+
+// Short changes of focus, pauses and half-blinks keep a visitor responsive
+// while they listen. Offsets are in the local head fitting.
+export const expressions = {
+  breath: { speed: 1.65, phase: 2.1, travel: 0.005, nod: 0.013, yaw: 0.056, look: 0.81 },
+  blink: { offset: 4.1, phase: 1.59, interval: 5.8, change: 0.17, half: 0.113, closed: 0.19 },
+  focus: { rest: 0.78, rate: 1.86, wake: 0.092, squint: 0.185, curiosity: 0.098, narrow: 0.748, lift: 0.007, knit: 0.014, fall: 0.101 },
+  glance: { rate: 0.99, rateOfTurn: 7.6, shift: 0.0048, limit: 0.01, follow: 0.021, strain: 0.003, tilt: 0.008 },
+  voice: { pause: 2.52, beat: 11.6, smile: 0.14, hold: 0.22, open: 0.11, anchor: 0.11, threshold: 0.13, nod: 0.051, listen: 0.027 },
+  lip: { center: [0, 0.102, 0.234], size: [0.105, 0.021, 0.008], color: '#592b23', segments: 14 },
 } as const

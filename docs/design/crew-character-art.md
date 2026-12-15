@@ -1,6 +1,6 @@
 # Crew character art direction
 
-**Approved visual direction.** The first in-engine fitting keeps the shared crew’s existing standing height, shoulder and hip pivots, and tool grip locations. Aim for a small, sturdy islander you would recognize from behind at the end of the pier. Take warmth, expressive faces and readability at a distance from Animal Crossing. Find Mission Island’s own character in the cut of a harbor work shirt, a well-worn pair of deck boots, and how someone shifts their weight to lift a crate.
+**Approved visual direction · Last tended 2026-12-15** The first in-engine fitting keeps the shared crew’s existing standing height, shoulder and hip pivots, and tool grip locations. Aim for a small, sturdy islander you would recognize from behind at the end of the pier. Take warmth, expressive faces and readability at a distance from Animal Crossing. Find Mission Island’s own character in the cut of a harbor work shirt, a well-worn pair of deck boots, and how someone shifts their weight to lift a crate.
 
 ![Front, side and back concept views of an islander with swept dark hair, a soft square chin, sea-green work shirt, ochre cuffs, straight navy trousers and flat-soled boots.](../images/crew-character-turnaround.jpg)
 
@@ -65,6 +65,25 @@ In **Wardrobe → Crew character**, mix the counter items using **Hat**, **Shirt
 ![The second Seabrook collection in the Workbench, from the front at rest and from behind in mid-stride. The five looks feature picnic checks, bramble argyle, dockside denim, trail quilting and a storm sweater.](../images/seabrook-market-day-fitting.jpg)
 
 Try the **Picnic Straw Boater** with **Rail Stripe Jeans**, or the **Bramble Beret** with the original **Beacon Jersey**. Pay attention to the brim against the hairline and to whether the fabric pattern still reads when a crewmate walks away.
+
+## One cast, many walks
+
+The pictures above record earlier fittings. Compare the current [crew](../../src/assets/crew.ts) and [Seabrook neighbours](../../src/assets/neighbours.ts) on the same orbit. Cover the name. Who would you recognise on the other side of Ferry Green? What did you notice first?
+
+- Kit has a short, broad-cheeked face, a pencil tucked by the cap and an inky hand that comes up in conversation. Mara wears a sea-coloured scarf. They share freckles. The two people who remember a little boat should look like they belong to the same place.
+- Tove has round spectacles with a narrow bridge. Ines has a work apron and pocket. Look for a matching pair of earrings on Ines and Nell. Wren has a deep blue scarf, a gold stud and a longer face. Bram's moustache follows the curve of his upper lip.
+- A glance has a limit. Someone passing close by can draw a look and lift an eyebrow. Walk behind them and the head eases forward. A villager who stops to listen turns to the speaker. Conversation adds a little motion in the mouth, chin, brow and hand. A shoulder dipping under the weight of the ropes gives the eyes a different expression again. These are local performances. A listener can see the same job from a different angle without needing a network message for every blink.
+
+### Testing a silhouette in motion
+
+Freeze the moment of contact. The heel of a boot, a hand on a handle or the lower edge of a crate reveals more than a flattering idle portrait.
+
+1. Pause **Walk** and move the time by small amounts. Look for a bent knee as the weight comes down, the opposite shoulder coming forward, then the heel lifting. In the field, check the foot supporting the body against a painted stripe on the road. Compare a stop on a sloping verge. Knees, ankles and feet are solved independently on each side.
+2. In **Carry crate**, check a hand from the side. The fingers spread down the face of the box and the hips sink. During **Throw crate** watch the box rise as the weight shifts. The existing interaction points still belong to the simulation. The renderer solves posture around them.
+3. Switch between a canvas shirt, the Bramble Argyle Cardigan and bare shoulders. All three follow the same shoulder bridge. On a tight bend a long sleeve ends over the wrist. The rest of the hidden forearm is omitted. Each hand has four tapered fingers and an opposing thumb. Their rounded pads spread, relax or curl around the same point used for a tool. Check the palm from the inside in addition to the silhouette.
+4. Try **Haul Goldfinch** from behind and at three-quarter view. The arm carrying the line trails behind the body. The other helps with balance. Then inspect **Market day** in [Two Left Boots](../workbench.md#two-left-boots). The two players use opposite hands on the forward extension keys. As the tune starts, circle the group. Nell should look toward the performers even when the camera is behind her.
+
+The upright body is stylised. Heel and toe placement approximate the support plane under a shoe. The solver does not simulate friction, full body dynamics, finger collision or a different grip for every prop. Tight turns, steps at a cliff edge and fast changes of pose need a separate check in play.
 
 ## Review with one playable figure
 

@@ -18,6 +18,7 @@ import { createLookoutIncident } from './lookout-recovery-art'
 import { createWildfireView } from './wildfire-view'
 import { createStreamView } from './stream-view'
 import { moveTo, waterActors } from './island-render-pose'
+import { musicCaption } from './goldfinch'
 import { createCrewPresentation } from './crew-presentation'
 import { createIslandCamera } from './island-camera'
 import { useSceneFog } from './scene-fog'
@@ -162,6 +163,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const tags = createTags(markers)
   const portraitFor = (id: string | false) => residents.labels.find((label) => label.id === id)?.root
   let portrait: ReturnType<typeof portraitFor>
+  const speaker = () => portrait?.position
   const labels = createPlaceLabels(markers, residents.labels)
   const binocularView = createBinocularView(meshes, markers)
   const locate = (element: HTMLElement, viewport: Viewport, x: number, y: number, z: number) => placeTag(scene, element, viewport, x, y, z)
@@ -174,7 +176,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   function updateScenery(state: Snapshot, factor: number, delta: number) {
     showFarm(state.farm)
     showHouseholds(state)
-    residents.update(state, factor, delta, time)
+    residents.update(state, factor, delta, time, portrait, viewer)
     garden.update(state, factor)
     showMaterialsWork(state)
     ferry.update(state)
@@ -226,10 +228,12 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
 
   function updateCrewTags(close: boolean, viewport: Viewport) {
     const seated = last?.players.find((player) => player.id === viewer)
+    // Give faces the foreground during a close conversation or duet.
+    const intimate = close && (portrait || (last && seated && musicCaption(last, seated)))
     for (const [id, tag] of tags.entries()) {
       const actor = last?.players.find((player) => player.id === id)
       const together = sharingRide(actor, seated)
-      const visible = actor?.connected && (!close || (id !== viewer && !together))
+      const visible = !intimate && actor?.connected && (!close || (id !== viewer && !together))
       tag.hidden = !visible
       if (!visible) continue
       tag.textContent = actor.name || `Crew ${id + 1}`
@@ -312,7 +316,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     showDeliveryRoute(last)
     if (last) {
       updateScenery(last, factor, delta)
-      updateCrew(last, { time, factor, delta, viewer, truckStep })
+      updateCrew(last, { time, factor, delta, viewer, truckStep, speaker: speaker() })
       updateEquipment(last, factor)
     }
     updateObjectives(last)

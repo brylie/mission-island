@@ -1,4 +1,4 @@
-import { cartHandle, playingAt } from '../src/goldfinch.ts'
+import { blockedByOrgan, cartHandle, footboardStep, playingAt } from '../src/goldfinch.ts'
 import { goldfinch as g } from '../src/assets/geometry/goldfinch.ts'
 import { chargePower } from '../src/charged-actions.ts'
 import { canSpray } from '../src/actions.ts'
@@ -66,7 +66,7 @@ function walkLimit(state: Snapshot, { player }: CrewMember, pushing: boolean) {
   // Slide along the arc of a taut rope. Rejecting X and Z separately
   // used to jam the walker at an angle when steering around a root.
   function constrain(target: Point) {
-    if (!cord) return target
+    if (!cord) return nearby === g.market ? footboardStep(player, target) : target
     const radius = distance(cord, target)
     if (radius <= g.tether) return target
     const scale = Math.min(1, Math.max(g.tether, distance(cord, player)) / radius)
@@ -75,13 +75,13 @@ function walkLimit(state: Snapshot, { player }: CrewMember, pushing: boolean) {
   const wading = (pose: Point) => {
     const deep = flood && wadesIntoFlood(player, pose, state.islandTime)
     stopped ||= deep
-    if (nearby && distance(pose, nearby) < g.space && distance(pose, nearby) < distance(player, nearby)) return false
+    if (nearby && blockedByOrgan(nearby, player, pose)) return false
     return !deep
   }
   const { progress } = state.farmWork
   const limit: WalkLimit | undefined = pushing
     ? { pace: progress.load ? barrowWalk.loadedSpeed : barrowWalk.emptySpeed, allows: (pose) => canPushBarrow(state, player, pose) && wading(pose) }
-    : cord ? { pace: g.walking, constrain, allows: wading } : flood || nearby ? { allows: wading } : undefined
+    : cord ? { pace: g.walking, constrain, allows: wading } : flood || nearby ? { constrain, allows: wading } : undefined
   return { limit, turnedBack: () => stopped }
 }
 

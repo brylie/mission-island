@@ -1,5 +1,6 @@
-import { organKit } from './assets/geometry/goldfinch'
+import { attentionTo, shoesAt } from './crew-floor'
 import { armSwing, carriedPiece } from './recreation'
+import { windingPart } from './goldfinch'
 import { footContacts } from './foot-contact'
 import { waterAt } from './lantern-water'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -11,13 +12,16 @@ import { carrierShift, countFootfalls, groundTravel } from './audio/gait'
 import type { createIslandAudio } from './audio/island-audio'
 import { aimFishingRod, createFishingGear, updateFishingLine } from './fishing-line-view'
 import type { MeshFactory } from './island-meshes'
-import { moveTo, walkGait } from './island-render-pose'
+import { footPlant } from './assets/crew-stride'
+import { moveTo, strideCycleMetres, walkingStride } from './island-render-pose'
 import * as rendering from './island-render-settings'
 import type { Player, Snapshot } from './protocol'
 import type { createRidgeAviationView } from './ridge-aviation-view'
 import { routeContactHeight } from './route-contact'
 import { walkingHeight } from './terrain'
 import type { Point } from './world'
+
+const attentionGain = 2
 
 type CrewRig = ReturnType<typeof createCrew>
 type Footsteps = ReturnType<typeof createIslandAudio>['footsteps']
@@ -29,10 +33,30 @@ interface CrewFrame {
   factor: number
   viewer: number
   truckStep: Point
+  speaker?: Point
+}
+
+function loadPose(state: Snapshot, player: Player, pushing: boolean, held?: ReturnType<typeof carryPose>) {
+  if (held) return held === 'tool' ? 'gear' : held
+  if (pushing) return 'barrow'
+  if (state.handcart?.grips.includes(player.id)) return 'line'
+  if (player.equipped) return 'tool'
+}
+
+function lookingAt(frame: CrewFrame, state: Snapshot, id: number, node: TransformNode, busy: boolean) {
+  const partner = state.players.find((p) => p.connected && p.id !== id && !p.seat)
+  const speaker = id === frame.viewer ? frame.speaker : undefined
+  const gaze = busy ? 0 : attentionTo(node, speaker ?? partner)
+  return { gaze, interest: speaker ? 1 : Math.min(1, Math.abs(gaze) * attentionGain) }
+}
+
+function walkingOnLand(player: Player, pushing: boolean) {
+  return player.grounded && !player.truckSurface && !player.onBed && !pushing
 }
 
 export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boat: TransformNode, posePilot: PosePilot, footsteps: Footsteps) {
   const contacts = footContacts()
+  const strides = crew.map(walkingStride)
   const cycles = crew.map(() => 0)
   const farmTools = crew.map((character) => createFarmTools(meshes, character))
   const skiffGear = createFishingGear(meshes.scene, meshes, crew)
@@ -53,21 +77,25 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     // Riding the truck bed moves the crew without walking.
     const step = wasVisible ? groundTravel({ x, z }, node.position, carrierShift(player, truckStep)) : 0
     const held = state.items.find((item) => item.holder === id)
-    const gait = walkGait(step, delta, pushing)
+    const gait = strides[id](step, delta, pushing)
     const footfalls = countFootfalls(cycles[id], cycles[id] += gait.cycles)
     const pace = step / Math.max(delta, rendering.minimumSpeedSampleSeconds)
-    contacts.step(footfalls, player, node.position, pace)
+    const plant = footfalls && !pushing ? { ...footPlant(cycles[id], gait.stride, strideCycleMetres(gait.stride)), heading: node.rotation.y } : undefined
+    contacts.step(footfalls, player, node.position, pace, plant)
     footsteps(footfalls, player, node.position, pace, id === viewer)
     const game = carriedPiece(state, player)
     const winding = player.charge?.kind === 'throw' ? player.charge.power : 0
     if (player.swimming) poseSwimming(character, time + id, Math.min(1, step / Math.max(rendering.minimumSpeedSampleSeconds, delta * rendering.swimStrokeSpeed)), factor)
-    else poseCrew(character, cycles[id], gait.stride, !player.grounded, (held && carryPose(held.kind)) ?? (pushing ? 'barrow' : player.equipped ? 'tool' : undefined), Number(Boolean(player.reaching || held?.spraying || player.casting)), wasVisible ? 1 - Math.exp(-delta * rendering.crewPoseResponse) : 1, winding, player.throwing, player.rightHandRaised)
-    if (state.handcart?.grips.includes(id)) {
-      const t = organKit.tow
-      character.arms[0].rotation.x = t.pitch + t.lift * gait.stride * Math.sin(cycles[id] * t.tempo)
-      character.arms[0].rotation.z = -t.lateral
+    else {
+      const load = loadPose(state, player, pushing, held && carryPose(held.kind))
+      const reaching = Number(Boolean(player.reaching || held?.spraying || player.casting))
+      const response = wasVisible ? 1 - Math.exp(-delta * rendering.crewPoseResponse) : 1
+      const ground = walkingOnLand(player, pushing) ? shoesAt(node, { y: player.y, ferryOpen: state.ferryRepair.restoredAt !== undefined }) : undefined
+      const crank = load || game ? undefined : windingPart(state, player)
+      const focus = lookingAt(frame, state, id, node, Boolean(load || game))
+      const lift = game ? armSwing(game.id, winding) : undefined
+      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, player.rightHandRaised, { ...ground, ...focus, crank, lift })
     }
-    if (game) character.arms[1].rotation.x = -armSwing(game.id, winding)
   }
 
   function update(state: Snapshot, frame: CrewFrame) {

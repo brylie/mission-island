@@ -114,6 +114,36 @@ function finials(m: MeshFactory, root: TransformNode) {
   })
 }
 
+function footboard(m: MeshFactory, root: TransformNode) {
+  const c = k.keysAtMarket
+  const stop = assembly(m, 'Market footboard', (node) => {
+    m.box(0, c.boardY, c.boardZ, ...c.board, k.oak, node)
+    for (const [i, sign] of sides.entries()) {
+      m.box(sign * k.edge, c.under, c.mount, ...c.support, k.iron, node)
+      m.box(sign * c.reachX, c.foot, c.boardZ, ...c.leg, k.oak, node)
+      m.box(sign * c.reachX, c.guideY, c.boardZ, ...c.guide, k.cords[i], node)
+    }
+  })
+  stop.parent = root
+  return stop
+}
+
+function concertHandles(m: MeshFactory, root: TransformNode) {
+  const c = k.keysAtMarket
+  return sides.map((sign, i) => {
+    const handle = assembly(m, 'Market winding key', (node) => {
+      m.cylinder(0, 0, c.inset, ...c.plate, k.gold, node).rotation.x = across
+      m.cylinder(0, 0, c.spindleBase, ...c.spindle, k.iron, node).rotation.x = across
+      m.box(0, c.sweep * half, 0, ...c.link, k.cords[i], node)
+      m.cylinder(0, c.sweep, c.reach * half, ...c.pin, k.gold, node).rotation.x = across
+      m.sphere(0, c.sweep, c.reach, ...c.handle, k.cords[i], node, true, c.segments)
+    })
+    handle.parent = root
+    handle.position.set(sign * c.x, c.y, c.z)
+    return handle
+  })
+}
+
 export function handOrgan(m: MeshFactory, contact: ShaderMaterial) {
   const root = new TransformNode('Goldfinch', m.scene)
   const box = assembly(m, 'Winter daisies', (node) => cabinet(m, node))
@@ -135,5 +165,5 @@ export function handOrgan(m: MeshFactory, contact: ShaderMaterial) {
     turner.position.set(sign * c.x, c.y, c.z)
     return turner
   })
-  return { root, runners, handles, double, turns, birds: finials(m, root) }
+  return { root, runners, handles, double, turns, stop: footboard(m, root), leaders: concertHandles(m, root), birds: finials(m, root) }
 }

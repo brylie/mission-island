@@ -3,7 +3,9 @@ import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
+import { crankAngle } from './crew-reach'
 import { snag, cartPose, emptyCart, emptySong, musicPhase, nellAt, type MusicFrame } from '../goldfinch'
+import { shoesAt } from '../crew-floor'
 import { groundHeight, walkingHeight } from '../terrain'
 import type { MeshFactory } from '../island-meshes'
 import type { WildlifeFrame } from '../wildlife'
@@ -11,8 +13,9 @@ import { distance, offset, type Point, type Pose } from '../world'
 import { handSong } from './audio/goldfinch'
 import { groundWalkers } from './contact-shade'
 import { createCrew, poseCrew } from './crew'
-import { rope } from './boat-loft'
+import { haulingLine } from './trace'
 import { handOrgan } from './hand-organ'
+import { personalise } from './neighbours'
 import { assembly } from './garden-room'
 import { goldfinch as g, organKit as k } from './geometry/goldfinch'
 
@@ -125,18 +128,22 @@ function musician(m: MeshFactory, contact: ShaderMaterial) {
   const figure = createCrew(m, k.guest)
   const feet = groundWalkers(m, contact, [figure])
   figure.setAppearance({ uniform: 'default', skin: 'medium', eyes: 'round', mouth: 'wide', hair: 'bun', hairColor: 'black', hat: 'picnic-boater', shirt: 'bramble-cardigan', trousers: 'sand', shoes: 'brown' })
-  return (at: Point, frame: WildlifeFrame, active: boolean, wave: boolean) => {
+  personalise(m, figure, 'nell')
+  return (at: Point, frame: WildlifeFrame, active: boolean, wave: boolean, viewer: Point) => {
     const visible = active && distance(at, frame.camera) < k.near
     figure.root.setEnabled(visible)
     if (!visible) return feet(frame.camera)
-    const { camera, time, threats } = frame
-    const viewer = threats.find((p) => distance(p, at) < g.sight) ?? camera
+    const { camera, time } = frame
     const heading = Math.atan2(viewer.x - at.x, viewer.z - at.z)
     const beat = Math.sin(time * k.beat)
     figure.root.rotation.y = heading
     figure.root.position.set(at.x, walkingHeight(at), at.z)
-    poseCrew(figure, 0, 0, false, undefined, 0, 1, 0, false, wave)
-    if (wave) figure.arms[1].rotation.set(k.signal.raise, 0, k.signal.outward + beat * k.signal.motion)
+    poseCrew(figure, 0, 0, false, undefined, 0, 1, 0, false, wave, { ...shoesAt(figure.root), interest: Number(wave) })
+    if (wave) {
+      figure.arms[1].rotation.set(k.signal.raise, 0, k.signal.outward + beat * k.signal.motion)
+      figure.hands[1].rotation.x = k.signal.elbow - k.signal.motion * Math.cos(time * k.beat)
+      figure.fitSwimwear()
+    }
     figure.look(k.sway * beat, 0, k.sway * Math.cos(time * k.blink), 1)
     figure.blink(time)
     feet(camera)
@@ -157,15 +164,37 @@ function sing(bird: TransformNode, index: number, age: number) {
   bird.rotation.y = sides[index] * pulse * b.sway
 }
 
+// A scrub-able cast for the Workbench. Gameplay supplies its own
+// networked actors and never allocates these stand-ins.
+function playersAtKeys(m: MeshFactory, contact: ShaderMaterial) {
+  const rigs = sides.map((sign, hand) => {
+    const rig = createCrew(m, hand)
+    const keys = k.keysAtMarket
+    rig.root.position.set(g.market.x + sign * keys.reachX, 0, g.market.z + keys.threshold)
+    rig.root.rotation.y = Math.PI
+    return rig
+  })
+  const feet = groundWalkers(m, contact, rigs)
+  return (camera: Point, playing: boolean, time: number, bass: number, treble: number) => {
+    rigs.forEach((rig, hand) => {
+      rig.root.setEnabled(playing)
+      if (!playing) return
+      const age = hand ? treble : bass
+      const crank = age >= 0 && age < g.call ? { hand, age, direct: true } : undefined
+      rig.blink(time)
+      poseCrew(rig, 0, 0, false, undefined, 0, 1, 0, false, false, { ...shoesAt(rig.root), crank })
+    })
+    feet(camera)
+  }
+}
+
 function traces(m: MeshFactory, root: TransformNode) {
   const hand = new Vector3(), anchor = new Vector3()
   return g.handles.map((x, i) => {
     const knot = new Vector3(x, g.towHeight, g.pad)
-    const ends = new TransformNode('Load line', m.scene)
-    const draw = rope(m, ends, k.cords[i], k.rope)
+    const draw = haulingLine(m, k.cords[i])
     return (grip?: TransformNode) => {
-      ends.setEnabled(Boolean(grip) && root.isEnabled())
-      if (!grip || !ends.isEnabled()) return
+      if (!grip || !root.isEnabled()) return draw(anchor)
       grip.computeWorldMatrix(true)
       hand.copyFrom(grip.getAbsolutePosition())
       Vector3.TransformCoordinatesToRef(knot, root.computeWorldMatrix(true), anchor)
@@ -182,6 +211,11 @@ export function roadMusic(m: MeshFactory, contact: ShaderMaterial) {
   function build() {
     const organ = handOrgan(m, contact)
     return { ...organ, nell: musician(m, contact), leads: traces(m, organ.root) }
+  }
+  let cast: ReturnType<typeof playersAtKeys> | undefined
+  function rehearsal(frame: WildlifeFrame, active: boolean, bass: number, treble: number) {
+    if (active) cast ??= playersAtKeys(m, contact)
+    cast?.(frame.camera, active, frame.time, bass, treble)
   }
   let stage: ReturnType<typeof build> | undefined, clues: ReturnType<typeof pages> | undefined, boards: TransformNode | undefined
   return (frame: WildlifeFrame, sample?: MusicFrame, grips?: readonly TransformNode[]) => {
@@ -205,15 +239,17 @@ export function roadMusic(m: MeshFactory, contact: ShaderMaterial) {
     const show = distance(camera, at) <= k.show
     if (!stage && !show) return
     stage ??= build()
-    const { root, handles, double, nell, runners, turns, leads, birds } = stage
+    rehearsal(frame, show && Boolean(view.rehearsal), bass, treble)
+    const { root, handles, double, nell, runners, turns, leaders, leads, birds } = stage
     root.setEnabled(show)
-    nell(atMarket ? g.musician : nellAt, frame, show && open, Math.min(bass, treble, calling) < g.call)
+    nell(atMarket ? g.musician : nellAt, frame, show && open, Math.min(bass, treble, calling) < g.call, view.watching ?? at)
     const moving = song.free === undefined
     if (!show) {
       for (const draw of leads) draw()
       return
     }
     handles.setEnabled(moving)
+    stage.stop.setEnabled(atMarket)
     double.setEnabled(moving && Boolean(song.line))
     const y = groundHeight(at) + (atMarket ? 0 : moving ? -k.settle : k.damp)
     root.position.set(at.x, y, at.z)
@@ -226,12 +262,19 @@ export function roadMusic(m: MeshFactory, contact: ShaderMaterial) {
       root.position.y += heave
     }
     root.rotation.z += k.lean * cart.speed * Math.sin(k.wobble * song.along)
-    for (const [index, draw] of leads.entries()) draw(grips?.[cart.grips[index] ?? -1])
+    for (const [index, draw] of leads.entries()) {
+      const hand = atMarket ? view.pulls?.[index] : cart.grips[index]
+      draw(grips?.[hand ?? -1])
+    }
     for (const wheel of runners) wheel.rotation.x = travel
     turns.forEach((handle, i) => {
       const since = Math.min(i === 0 ? bass : treble, calling)
       sing(birds[i], i, atMarket ? (i ? treble : bass) : song.free !== undefined ? bass : Infinity)
+      handle.setEnabled(!atMarket)
       handle.rotation.x = since < g.call ? since * k.crank.rpm : 0
+      const crank = leaders[i]
+      crank.setEnabled(atMarket)
+      crank.rotation.z = crankAngle(since)
     })
   }
 }

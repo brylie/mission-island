@@ -28,6 +28,7 @@ export const organStudy: Entry = {
     range('pullAcross', 'Pull angle (rad)', 0, -swing, swing, step),
     { type: 'checkbox', key: 'followOrgan', label: 'Follow Goldfinch', value: true },
     { type: 'checkbox', key: 'pulley', label: 'Double the ropes', value: false },
+    { type: 'checkbox', key: 'performers', label: 'Market · show players', value: true },
     { type: 'checkbox', key: 'harmony', label: 'Market · add high part', value: true },
     { type: 'number', key: 'x', label: 'Focus X (m)', value: goldfinch.hollow.x, ...sky.coordinateLimits },
     { type: 'number', key: 'z', label: 'Focus Z (m)', value: goldfinch.hollow.z, ...sky.coordinateLimits },

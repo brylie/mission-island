@@ -25,15 +25,31 @@ const barrowFullStridePace = 0.9
 
 export const crewSwing = (pace: number) => Math.min(widestSwing, pace * swingPerPace)
 
-// The legs swing as a sine, so the supporting foot moves back fastest as it
-// passes under the hip. Over this distance per cycle that speed equals the
-// pace over the ground, so the foot keeps up with it.
+// Preserve the established cadence for sound and pose. During stance the
+// supporting shoe now travels back by exactly this distance per cycle.
 export const strideCycleMetres = (swing: number) => piRadiansPerTurn * Math.PI * crewHipHeight * Math.max(narrowestSwing, swing)
 
 export function walkGait(step: number, elapsed: number, pushing: boolean) {
   const pace = elapsed > 0 ? step / elapsed : 0
   const stride = pushing ? Math.min(1, pace / barrowFullStridePace) : crewSwing(pace)
   return { cycles: step / (pushing ? barrowWalk.cycleMetres : strideCycleMetres(stride)), stride }
+}
+
+// The host samples movement more sparsely than a fast renderer. Average
+// the size of the next swing, keeping phase tied to actual ground travel.
+const swingResponse = 10
+const stillSpeed = 0.045
+export function walkingStride() {
+  let stride = 0
+  return (step: number, elapsed: number, pushing: boolean) => {
+    const next = walkGait(step, elapsed, pushing)
+    if (pushing || step <= stillSpeed * elapsed) {
+      stride = 0
+      return pushing ? next : { cycles: 0, stride }
+    }
+    stride += (next.stride - stride) * (stride ? 1 - Math.exp(-elapsed * swingResponse) : 1)
+    return { cycles: step / strideCycleMetres(stride), stride }
+  }
 }
 
 // Past this distance a node is placed at its new pose without easing.

@@ -1,3 +1,4 @@
+import { settle } from './crew-poses'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
@@ -106,6 +107,7 @@ export function createRidgeCourse(meshes: MeshFactory) {
 }
 
 export function poseHangGliderPilot(pilot: ReturnType<typeof createCrew>, blend: number) {
+  settle(pilot)
   pilot.look(pilotHeadPitch, 0, 0, blend)
   for (const [i, arm] of pilot.arms.entries()) {
     arm.rotation.x += (pilotArmPitch - arm.rotation.x) * blend

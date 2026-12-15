@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os'
 import { islandSaveFile } from '../server/save.ts'
 import assert from 'node:assert/strict'
 import { player, setup, tokens } from './support/game-harness.mjs'
-import { goldfinch as g } from '../src/assets/geometry/goldfinch.ts'
-import { musicCaption, cartPose, emptyCart, emptySong, inMarket, nellAt, rollCart } from '../src/goldfinch.ts'
+import { goldfinch as g, organKit } from '../src/assets/geometry/goldfinch.ts'
+import { windingPart, songFrame, musicCaption, cartPose, emptyCart, emptySong, inMarket, nellAt, rollCart } from '../src/goldfinch.ts'
 import { concertPaid, validSong } from '../server/road-song.ts'
 import { marketExchange, followMusic, songGuide } from '../src/road-music.ts'
 import { interactions } from '../src/interaction-options.ts'
@@ -128,19 +128,52 @@ test('coincident attempts, a shared pull, a lost connection, restart without loo
   assert.ok(!concertPaid(disk.world.residents))
   const encore = pair(t, [-1, 1].map((x) => offset(g.market, x, 1.1)), disk, (s) => {
     s.islandTime = nextDawn(s.islandTime) + 60
+    Object.assign(s.crew[0].player, { inventory: ['fishing-rod'], equipped: 'fishing-rod' })
   })
+  assert.equal(encore.a.player.equipped, 'fishing-rod')
   assert.ok(inMarket(encore.song(), encore.a.state.islandTime))
   use(encore.a, 'turn-handle', 0)
   use(encore.b, 'turn-handle', 1)
   encore.advance()
+  assert.equal(encore.a.player.equipped, null)
   assert.equal(encore.a.state.handcart.chorus, encore.a.state.handcart.reply)
   assert.ok(!!encore.a.state.handcart.chorus)
+  const active = { ...encore.a.state, players: encore.a.state.players.map((actor) => ({ ...actor })) }
+  for (const actor of active.players) actor.heading = Math.PI
+  assert.deepEqual(songFrame(active).pulls, [0, 1])
+  assert.equal(songFrame(active).watching.x, g.market.x)
+  active.players[1].heading = 0
+  assert.equal(songFrame(active).watching.x, active.players[0].x)
+  assert.deepEqual(songFrame(active).pulls, [0, undefined])
+  active.players[0].connected = false
+  assert.equal(windingPart(active, active.players[0]), undefined)
   for (const seat of [encore.a, encore.b]) assert.match(musicCaption(seat.state, seat.player), /together/)
   encore.advance(170)
   assert.equal(musicCaption(encore.a.state, encore.a.player), undefined)
+  assert.deepEqual(songFrame(encore.a.state).pulls, [undefined, undefined])
   assert.equal(again.a.state.crewCoins, before)
   assert.equal(again.song().home, undefined)
   assert.equal(encore.b.state.crewCoins, before + 7)
+  const c = organKit.keysAtMarket
+  const audience = pair(t, [-1, 1].map((x) => offset(g.market, x * c.reachX, 2.8)), encore.save())
+  for (const seat of [audience.a, audience.b]) audience.input(seat, { x: 0, z: -1 })
+  audience.advance(14)
+  for (const seat of [audience.a, audience.b]) {
+    assert.ok(Math.abs(seat.player.z - (g.market.z + c.threshold)) < 1e-5)
+    audience.input(seat)
+    use(seat, 'turn-handle', seat.player.id)
+  }
+  audience.advance()
+  for (const actor of audience.a.state.players) {
+    const next = windingPart(audience.a.state, actor)
+    assert.equal(next.hand, actor.id)
+    assert.ok(next.direct)
+  }
+  audience.input(audience.b, { x: 0, z: 1 })
+  audience.advance(3)
+  assert.equal(windingPart(audience.a.state, audience.b.player), undefined)
+  assert.equal(windingPart(audience.b.state, audience.a.player).direct, true)
+  assert.equal(audience.a.state.crewCoins, before + 7)
 })
 
 test('a late whistle reply is shared and the red pickup earns the driver a single field credit', (t) => {
@@ -239,6 +272,9 @@ test('the bench replays the same axle path after seeks and changes in bearing', 
   assert.ok(preview(9, { ...settings, pulley: true }).sample.song.along > first)
   assert.ok(preview(9, { ...settings, musicBox: 'pair' }).sample.song.along > first)
   assert.equal(preview(34, settings).sample.song.along, g.stage)
+  const concert = { ...settings, performers: true, musicBox: 'market' }
+  assert.equal(preview(2, concert).sample.watching.x, g.market.x - organKit.keysAtMarket.reachX)
+  assert.deepEqual(preview(2, { ...concert, harmony: true }).sample.watching, { x: g.market.x, z: g.market.z + organKit.keysAtMarket.threshold })
 })
 
 test('under tension a second walker can steer around one root and reverse at the next', (t) => {

@@ -59,7 +59,7 @@ export function renderCrank(key: number) {
   return finish(out)
 }
 
-export function organCue(key: number): Rendered {
+function organCue(key: number): Rendered {
   return { key: 'organ:' + key, job: { family: 'organ', traits: { key }, seed: 0 }, gain: 1, rate: recipeRate }
 }
 

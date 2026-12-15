@@ -7,7 +7,7 @@ import { coastalProfile } from './coastal-profiles'
 import { headSection, skull } from './crew-scalp'
 import { createCrewEar } from './crew-ear'
 import { createCrewHair } from './crew-hair'
-import { crewCanvasCap, crewFace, crewHeadFit, type FaceLinePoint } from './geometry/crew-face'
+import { crewCanvasCap, expressions, crewFace, crewHeadFit, type FaceLinePoint } from './geometry/crew-face'
 
 const positionComponents = 3
 const ellipsePower = 2
@@ -50,7 +50,7 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
   const nose = coastalProfile(meshes, head, 'Nose', base, noseShape.sections, noseShape.sides)
   nose.position.set(...noseShape.position)
   skin.push(nose)
-  const eyes: { pivot: TransformNode, fill: TransformNode }[] = [], brows: Mesh[] = []
+  const eyes: { pivot: TransformNode, fill: TransformNode, pupil: TransformNode }[] = [], brows: Mesh[] = []
   const { position, heading, gazeOffsetX, white, iris, pupil, glint, upperLid } = eyeShape
   const { brow, mouth } = features
   for (const side of [-1, 1]) {
@@ -61,11 +61,13 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
     eye.rotation.y = side * heading
     const fill = new TransformNode('Eye under the upper lid', meshes.scene)
     fill.parent = eye
-    eyes.push({ pivot: eye, fill })
+    const gaze = new TransformNode('Moving iris', meshes.scene)
+    gaze.parent = fill
+    eyes.push({ pivot: eye, fill, pupil: gaze })
     meshes.sphere(...white.center, ...white.size, white.color, fill, false, white.segments)
-    meshes.sphere(side * gazeOffsetX, iris.y, iris.z, ...iris.size, iris.color, fill, false, iris.segments)
-    meshes.sphere(side * gazeOffsetX, pupil.y, pupil.z, ...pupil.size, pupil.color, fill, false, pupil.segments)
-    meshes.sphere(...glint.center, ...glint.size, glint.color, fill, false, glint.segments)
+    meshes.sphere(side * gazeOffsetX, iris.y, iris.z, ...iris.size, iris.color, gaze, false, iris.segments)
+    meshes.sphere(side * gazeOffsetX, pupil.y, pupil.z, ...pupil.size, pupil.color, gaze, false, pupil.segments)
+    meshes.sphere(...glint.center, ...glint.size, glint.color, gaze, false, glint.segments)
     sweptDetail(meshes, eye, 'Upper lid', upperLid.color, upperLid.path, upperLid.normal)
     // A slight lift over one eye carries through the neutral expression.
     const lift = side === 1 ? brow.rightSideLift : 0
@@ -73,6 +75,9 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
   }
   const smile = facialLine('Soft smile', mouth.color, mouth.softSmile)
   const grin = facialLine('Wide smile', mouth.color, mouth.wideSmile)
+  const shape = expressions.lip
+  const lip = meshes.sphere(...shape.center, ...shape.size, shape.color, head, false, shape.segments)
+  lip.setEnabled(false)
   const hair = createCrewHair(meshes, head)
 
   const { crown, brim: brimShape, strap: strapShape, keeper: keeperShape } = crewCanvasCap
@@ -99,5 +104,5 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
   // At face scale the island shadow map aliases lashes and the smile onto the cheeks.
   // Keep direct shape lighting and cast the head's silhouette onto the scene.
   for (const part of head.getChildMeshes()) part.receiveShadows = false
-  return { pivot: head, nose, eyes, brows, smile, grin, hair, cap, brim }
+  return { pivot: head, lip, nose, eyes, brows, smile, grin, hair, cap, brim }
 }

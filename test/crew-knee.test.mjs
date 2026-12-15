@@ -43,6 +43,16 @@ test('swapping leg garments while seated preserves the knee and rigid shoe fitti
   bindLegMesh(boot, skeleton)
   assert.equal(boot.skeleton, calf.skeleton)
   assert.deepEqual([...boot.getVerticesData(VertexBuffer.MatricesWeightsKind)], [0, 1, 0, 0])
+  // The supporting shin stays at the same angle while the foot rolls.
+  // Both bought and base shoes keep the toe rigid.
+  boot.setVerticesData(VertexBuffer.PositionKind, [0, -0.58, 0, 0, -0.67, 0.21])
+  bindLegMesh(boot, skeleton)
+  assert.deepEqual([...boot.getVerticesData(VertexBuffer.MatricesIndicesKind)], [1, 2, 0, 0, 1, 2, 0, 0])
+  assert.deepEqual([...boot.getVerticesData(VertexBuffer.MatricesWeightsKind)], [0, 1, 0, 0, 0, 1, 0, 0])
+  pose(1.05, 1, -0.87)
+  assert.ok(Math.abs(skeleton.bones[2].getRotation().x + 0.87) < 0.00001)
+  pose(1.05, 1, 0.16)
+  assert.ok(Math.abs(skeleton.bones[2].getRotation().x - 0.16) < 0.00001)
   attachment.dispose()
   assert.ok(scene.skeletons.includes(skeleton))
   pose(0, 0.5)

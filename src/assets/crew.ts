@@ -1,3 +1,5 @@
+import { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import { crewHipHeight } from './geometry/crew-clothing'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { isStockPiece, shopBottoms, shopShoes, shopTops } from '../wardrobe-stock'
 import { createShopAttachments, wornStock } from './shop-garments'
@@ -8,7 +10,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import { appearancePartKeys, defaultAppearance, everydayColors, hairColors, isEveryday, shirtColor, skinTones, uniformPalette, uniforms, wearsSwimsuit } from '../crew-appearance'
 import type { CrewAppearance } from '../crew-appearance'
-import { crewHeadFit } from './geometry/crew-face'
+import { expression } from './crew-expression'
 
 export { createFarmTools, createSkiffGear, paddleBladeOffset, skiffCrewSeats, wateringRoseOffset } from './crew-equipment'
 export { poseCrew, poseSkiffCrew, poseSwimming, swimmingHeight } from './crew-poses'
@@ -26,30 +28,17 @@ const everydayTrousers = { 'default': '#405464', 'slate': slateTrouserDye, 'sand
 export const playerColors = [uniforms.amber.color, uniforms.blue.color]
 
 const outsoleShade = 0.67
-const noseGreenScale = 0.95
-const noseBlueScale = 0.94
+const noseGreenScale = 0.885
+const noseBlueScale = 0.89
 const lipRedScale = 0.62
 const lipGreenScale = 0.57
 const lipBlueScale = 0.56
 const yokeShade = 0.81
-const collarShade = 0.90
+const hemLight = 1.16
+const collarShade = 0.795
 const browShade = 0.78
 const smallNoseScale = 0.76
 const noseHeightRatio = 0.83
-
-const breathSpeed = 1.65
-const breathPhasePerCrew = 2.1
-const breathTravel = 0.004
-const breathNod = 0.009
-const idleLookYaw = 0.027
-const idleLookSpeed = 0.81
-const blinkStartOffset = 4.1
-const blinkPhasePerCrew = 1.59
-const blinkInterval = 5.8
-const blinkIntervalPerCrew = 0.47
-const blinkHalfDuration = 0.11
-const closedEyeScale = 0.20
-const narrowEyeScale = 0.72
 
 function legPalette(appearance: CrewAppearance) {
   const job = appearance.uniform === 'courier' || appearance.uniform === 'rescue' || appearance.uniform === 'angler' ? workwear[appearance.uniform] : undefined
@@ -79,10 +68,15 @@ export const crewNodeName = (id: number) => `Crew ${id + 1}`
 
 export function createCrew(meshes: MeshFactory, id: number) {
   const root = new TransformNode(crewNodeName(id), meshes.scene)
-  const kit = createCrewClothes(meshes, root)
+  const pelvis = new TransformNode('Balance', meshes.scene)
+  pelvis.parent = root
+  const body = new TransformNode('Spine', meshes.scene)
+  body.parent = pelvis
+  body.setPivotPoint(new Vector3(0, crewHipHeight, 0))
+  const kit = createCrewClothes(meshes, body, pelvis)
   const knees = kit.legs.map(rigCrewKnee)
-  const head = createCrewHead(meshes, root, kit.skin)
-  const shop = createShopAttachments(meshes, { root, head: head.pivot, arms: kit.arms, legs: kit.legs, knees: knees.map((knee) => knee.skeleton) })
+  const head = createCrewHead(meshes, body, kit.skin)
+  const shop = createShopAttachments(meshes, { root: body, head: head.pivot, arms: kit.arms, hands: kit.hands, sleeves: [], legs: kit.legs, knees: knees.map((knee) => knee.skeleton) })
   const { paint } = meshes
   let showCap = true, hatEquipped = true
   let worn: CrewAppearance | undefined
@@ -103,7 +97,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
   function dressFeet(shoeColor: string, skin: ReturnType<typeof paint>, calvesVisible: boolean, bare: boolean, customShoe: boolean) {
     const sole = paint(Color3.FromHexString(shoeColor).scale(outsoleShade).toHexString())
     for (const mesh of kit.shoes) {
-      mesh.material = mesh.name === 'Boot outsole' ? sole : paint(shoeColor)
+      if (mesh.name !== 'Waxed laces') mesh.material = mesh.name === 'Boot outsole' ? sole : paint(shoeColor)
       mesh.setEnabled(!bare && !customShoe)
     }
     for (const mesh of kit.bareFeet) {
@@ -125,7 +119,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     const footwear = wornStock('shoes', appearance)
     const short = Boolean(cuff) && !swim
     for (const mesh of kit.trousers) {
-      mesh.material = paint(trouserColor)
+      mesh.material = mesh.name === 'Folded trouser hem' ? paint(Color3.FromHexString(trouserColor).scale(hemLight).toHexString()) : paint(trouserColor)
       mesh.setEnabled(!swim && !short && !bottom)
     }
     kit.seat.material = paint(trouserColor)
@@ -167,16 +161,16 @@ export function createCrew(meshes: MeshFactory, id: number) {
     kit.swimSeam.material = trim
     kit.swimSeam.setEnabled(swim)
     for (const mesh of kit.cloth) {
-      mesh.material = mesh.name === 'Folded canvas collar' ? paint(canvas.scale(collarShade).toHexString()) : cloth
+      mesh.material = mesh.name === 'Folded canvas collar' || mesh.name === 'Button seam' ? paint(canvas.scale(collarShade).toHexString()) : cloth
       mesh.setEnabled(shirted)
-    }
-    for (const mesh of kit.shoulders) {
-      mesh.material = cloth
-      mesh.setEnabled(!sleeveless)
     }
     for (const mesh of kit.shirtedSkin) {
       mesh.material = skin
-      mesh.setEnabled(!sleeveless)
+      mesh.setEnabled(shirted)
+    }
+    for (const mesh of kit.longSkin) {
+      mesh.material = skin
+      mesh.setEnabled(!sleeveless && !shirted)
     }
     for (const mesh of kit.trim) {
       mesh.material = trim
@@ -214,34 +208,13 @@ export function createCrew(meshes: MeshFactory, id: number) {
     head.grin.setEnabled(wideSmile)
     fitSwimwear()
   }
-  let lookDown = 0, lookSide = 0, headRoll = 0, breathPitch = 0, idleYaw = 0
-  function look(pitch: number, yaw: number, roll: number, blend: number) {
-    lookDown += (pitch - lookDown) * blend
-    lookSide += (yaw - lookSide) * blend
-    headRoll += (roll - headRoll) * blend
-    head.pivot.rotation.set(lookDown + breathPitch, lookSide + idleYaw, headRoll)
-  }
-  function blink(time: number) {
-    const breath = Math.sin(time * breathSpeed + id * breathPhasePerCrew)
-    // Keep the collar and grips fixed; only the head settles with each breath.
-    head.pivot.position.y = crewHeadFit.position[1] + breathTravel * breath
-    breathPitch = breathNod * breath
-    idleYaw = idleLookYaw * Math.sin(time * idleLookSpeed + id)
-    head.pivot.rotation.set(lookDown + breathPitch, lookSide + idleYaw, headRoll)
-    const phase = (time + blinkStartOffset + id * blinkPhasePerCrew) % (blinkInterval + id * blinkIntervalPerCrew)
-    const openness = Math.min(1, Math.abs(phase - blinkHalfDuration) / blinkHalfDuration)
-    const closed = openness < closedEyeScale
-    for (const { pivot, fill } of head.eyes) {
-      // At full closure only the upper lash is visible.
-      if (fill.isEnabled() === closed) fill.setEnabled(!closed)
-      pivot.scaling.y = Math.max(closedEyeScale, openness) * (worn?.eyes === 'narrow' ? narrowEyeScale : 1)
-    }
-  }
+  const { beat, look, blink } = expression(head, body, id, () => worn)
   function fitSwimwear() {
     if (!worn) return
     kit.swimsuit.fitPose()
+    shop.fitSleeves()
     for (const arm of kit.swimArms) arm.fitPose()
   }
   setAppearance()
-  return { root, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitSwimwear, knees: knees.map((knee) => knee.bend), look }
+  return { root, pelvis, body, beat, head, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitSwimwear, knees: knees.map((knee) => knee.bend), look }
 }

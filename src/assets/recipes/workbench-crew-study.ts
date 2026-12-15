@@ -3,6 +3,7 @@ export const crewStudyStage = {
   headroom: 1.45,
   skiff: { y: 0.44, harborOffsetX: -6 },
   seabrook: { x: 39, z: 16 },
+  glance: [0, -0.65, 0.65, 0.01],
   stride: [1, 0.2, 1.4, 0.05],
   crate: { x: 0, y: 1.13, z: 0.89, windupLift: 0.41 },
   extinguisher: { position: [-0.49, 0.24, 0.59], reach: 0.8, reachChange: 0.2, reachRate: 4 },

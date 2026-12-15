@@ -1,6 +1,6 @@
 import { goldfinch as g } from '../src/assets/geometry/goldfinch.ts'
 import { cleanCrewName } from '../src/crew-appearance.ts'
-import { cartHandle, cartPose, echoAge, emptyCart, emptySong, rollCart } from '../src/goldfinch.ts'
+import { cartHandle, cartPose, echoAge, emptyCart, emptySong, inMarket, inReach, rollCart } from '../src/goldfinch.ts'
 import { firstGreen } from '../src/green-life.ts'
 import { heldItem } from '../src/interactions/cargo.ts'
 import { practiceStopSpeedMps, practiceStopXp } from '../src/learner-vehicles.ts'
@@ -110,7 +110,16 @@ export function createGoldfinch(state: Snapshot, notify: CrewBroadcast, keep: Re
       cart.grips[end] = null
       checkpoint?.()
     },
-    'turn-handle'(_, part) {
+    'turn-handle'(member, part) {
+      const { player } = member
+      if (inMarket(song, state.islandTime)) {
+        stowTool(member)
+        if (inReach(player)) player.heading = Math.PI
+      }
+      const winders = cart.winding ??= g.handles.map(() => null)
+      const other = winders.indexOf(player.id)
+      if (other >= 0) winders[other] = null
+      winders[part] = player.id
       if (part) cart.chorus = motionTime(state)
       else cart.reply = motionTime(state)
     },

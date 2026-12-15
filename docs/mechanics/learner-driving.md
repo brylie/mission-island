@@ -24,6 +24,8 @@ The crew remembers who steered the axle clear, even if someone else did all the 
 
 ### Another market morning
 
+At the instrument, walk up to the little red or blue end of the wooden footboard. Stand at an end and press **E**. The nearer hand turns that coloured key. Step away and the mechanism finishes its tune. You can play from a little farther away too. A short cord lets you start a part from outside arm’s reach. Walk to the other end to swap parts.
+
 A driver who brings the red pickup to a stop within 8.6 m of the scarf’s road position while the search is known earns 10 emergency driving XP once. The field credit belongs to the individual, independently of the tour summary. It neither claims a stop nor resets a finished run. This and the cart can both be done before or after restoring the ferry.
 
 After freeing the cart, talk to Ines. She remembers the help and offers seven coins and one point of shared trust, once. From the following dawn the instrument stands by the market boxes. The two sides play different parts of an original tune. Try coming in late with the high part. On each note one of the toy finches pops up. With both parts playing, the caption says “Low and high together”. Nell keeps market hours there but leaves the instrument out. The crew can play it after dark, too.
