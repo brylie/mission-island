@@ -84,7 +84,8 @@ function render() {
   }
   const outside = ocean && !withinSkiffBoundary(pin)
   ;(el('move') as HTMLButtonElement).disabled = outside
-  const depth = ocean ? waterDepth(pin).toFixed(1) + ' m deep · ' + (outside ? 'Beyond buoys' : (marks.length - permanent) + ' sea pockets nearby') : ''
+  const pockets = marks.length - permanent
+  const depth = ocean ? waterDepth(pin).toFixed(1) + ' m deep · ' + (outside ? 'Beyond buoys' : pockets + (pockets === 1 ? ' sea pocket nearby' : ' sea pockets nearby')) : ''
   const rows = [...book.lines.values()].filter((r) => !kind.value || kind.value === r.animal.species)
   const current = rows.filter((r) => r.present)
   const record = book.lines.get(selected)

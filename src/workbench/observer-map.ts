@@ -40,16 +40,6 @@ function atlas() {
     }
     ink.stroke()
   }
-  ink.strokeStyle = c.bank
-  ink.lineWidth = c.twig
-  ink.setLineDash([c.radius, c.dot])
-  ink.beginPath()
-  for (let i = 0; i < coastSegments; i++) {
-    const { u, v } = pointOnMap(buoyBoundaryPoint(i * c.ratio * Math.PI / coastSegments))
-    ink.lineTo(u * tile.width, v * tile.height)
-  }
-  ink.closePath()
-  ink.stroke()
   return tile
 }
 
@@ -179,6 +169,7 @@ function symbols(ink: CanvasRenderingContext2D, screen: (p: Point) => Point) {
 }
 
 export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof sourceMarks>, pick: (p: Point, lines: RecordLine[]) => void, moved: () => void) {
+  const boundary = Array.from({ length: coastSegments }, (_, i) => buoyBoundaryPoint(i * c.ratio * Math.PI / coastSegments))
   const tile = atlas(), ink = canvas.getContext('2d')!
   const home = pointInWorld(c.half, c.half)
   let centre = home, zoom = 1, scale = 1, w = 1, h = 1
@@ -186,6 +177,24 @@ export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof 
   const world = (x: number, y: number) => ({ x: centre.x + (x - w * c.half) / scale, z: centre.z - (y - h * c.half) / scale })
   let hits: { p: Point, lines: RecordLine[] }[] = []
   const { circle, drawTracks } = symbols(ink, screen)
+  function drawBoundary() {
+    ink.save()
+    ink.strokeStyle = c.bank
+    ink.lineWidth = c.twig
+    ink.setLineDash([c.radius, c.dot])
+    ink.beginPath()
+    for (const point of boundary) {
+      const q = screen(point)
+      ink.lineTo(q.x, q.z)
+    }
+    ink.closePath()
+    ink.stroke()
+    ink.restore()
+    for (const buoy of boundaryBuoys) {
+      const p = screen(buoy)
+      circle(p, c.small, c.buoy, c.ink)
+    }
+  }
   function draw(rows: RecordLine[], selected: string, pin: Point, walkers: Point[], habitat: boolean, trails: boolean) {
     w = canvas.clientWidth
     h = canvas.clientHeight
@@ -204,10 +213,7 @@ export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof 
     ink.textAlign = 'center'
     ink.textBaseline = 'middle'
     ink.font = '600 ' + c.label + 'px system-ui'
-    for (const buoy of boundaryBuoys) {
-      const p = screen(buoy)
-      circle(p, c.small, c.buoy, c.ink)
-    }
+    drawBoundary()
     if (habitat) for (const m of marks) {
       const p = screen(m)
       if (m.generated) circle(p, zoom > c.detail ? c.dot : c.small, c.shadow, c.generated)
