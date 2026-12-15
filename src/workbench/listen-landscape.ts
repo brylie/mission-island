@@ -1,4 +1,5 @@
 import { treeCalls } from '../audio/island-audio'
+import { auditionPiece } from '../audio/garden'
 import { hearSpring } from '../audio/spring'
 import { hearPasture } from '../audio/pasture'
 import type { Pasture } from '../simulation/pasture'
@@ -30,6 +31,7 @@ function setup(scene: Scene) {
   let voices = afterDark(engine)
   const wind = createWindPlayer(engine)
   let spring = hearSpring(engine)
+  let shelf = auditionPiece(engine)
   let farm = hearPasture(engine)
   let trees = treeCalls(engine)
   const birds = createBirdCalls(engine)
@@ -57,13 +59,14 @@ function setup(scene: Scene) {
       engine.stopAll()
       country.reset()
       spring = hearSpring(engine)
+      shelf = auditionPiece(engine)
       farm = hearPasture(engine)
       trees = treeCalls(engine)
       bells = baySounds(engine, ferryCue)
       organ = roadSong(engine)
       voices = afterDark(engine)
     },
-    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number, seek?: boolean, pasture?: Pasture, farmTime: number, mill?: { clock: number, rill: import('../moss-rill').Rill } }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
+    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number, seek?: boolean, pasture?: Pasture, garden?: import('../yard').Garden, farmTime: number, mill?: { clock: number, rill: import('../moss-rill').Rill } }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
       const cam = scene.activeCamera
       if (!cam || !playing || engine.state() !== 'running') return
       const listener = cam.globalPosition
@@ -71,6 +74,7 @@ function setup(scene: Scene) {
       clock += delta
       engine.setListener(listener, forward)
       if (animals.mill) spring(listener, animals.mill.clock, animals.mill.rill, animals.forest)
+      shelf(listener, animals.garden)
       farm(listener, animals.farmTime, animals.pasture, animals.pasture?.rang)
       if (animals.seek) {
         trees = treeCalls(engine)

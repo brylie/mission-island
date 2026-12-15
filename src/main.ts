@@ -1,5 +1,6 @@
 import { chargeHint } from './recreation'
 import { bindToolSlots } from './tool-slots'
+import { gardenDrawer } from './yard-ui'
 import { createGreenShop } from './green-shop'
 import { bindCheckpointControls } from './live-checkpoint-ui'
 import { careerXpLabels } from './learner-vehicles'
@@ -99,7 +100,8 @@ const binoculars = bindBinoculars({ playfield, send, look: lookSettings, ready: 
 const soundSettings = bindSoundOptions((settings) => renderer?.setSound(settings))
 const reticle = createReticleFocus(playfield, document.querySelector('.reticle'))
 const greenDialog = element<HTMLDialogElement>('workshop-dialog')
-const greenShop = createGreenShop(greenDialog, (subject) => send({ type: 'interact', choice: { action: 'choose-finish', subject } }))
+const drawer = gardenDrawer(element('yard-dialog'), () => renderer?.planner, send)
+const greenShop = createGreenShop(greenDialog, send)
 const openWardrobe = element<HTMLButtonElement>('open-wardrobe')
 const wardrobeDialog = element<HTMLDialogElement>('wardrobe-dialog')
 const counterDialog = element<HTMLDialogElement>('clothing-counter-dialog')
@@ -173,6 +175,7 @@ function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player 
   const news = journal.update(state, player, earlier)
   if (news) actionFeedback = { key: '', label: news, until: performance.now() + residentNewsDurationMs }
   greenShop.update(state, player)
+  drawer.update(state, player)
   wardrobe.update(state, player)
   if (counterDialog.open) counter.update(state, player, atClothingCounter(player) && !heldItem(state, player))
   const coins = state.crewCoins
@@ -281,12 +284,14 @@ function receive(incoming: ServerMessage) {
       writeStorage('sessionStorage', crewKey, token)
       leadDismissed = readStorage('localStorage', leadKey()) === 'yes'
       break
-    case 'green-shop':
+    case 'yard-result':
+      drawer.result(incoming)
+      break
+    case 'plan-yard': case 'green-shop':
       if (live && snapshot && !modalOpen()) {
         pauseControls()
-        greenDialog.showModal()
-        const player = snapshot.players.find((p) => p.id === id)
-        if (player) greenShop.update(snapshot, player)
+        if (incoming.type === 'plan-yard') drawer.open(snapshot)
+        else greenShop.open(snapshot, id)
       }
       break
     case 'crew-note':
@@ -316,10 +321,7 @@ function receive(incoming: ServerMessage) {
 function disconnected() {
   live = false
   offerJoinName = false
-  if (joinNameDialog.open) joinNameDialog.close()
-  if (greenDialog.open) greenDialog.close()
-  if (wardrobeDialog.open) wardrobeDialog.close()
-  if (counterDialog.open) counterDialog.close()
+  for (const panel of [joinNameDialog, greenDialog, drawer.dialog, wardrobeDialog, counterDialog]) if (panel.open) panel.close()
   respawn.disabled = true
   writeStorage('sessionStorage', reloadKey, 'yes')
   actionFeedback = undefined
@@ -414,7 +416,7 @@ function openJobBoard() {
 
 function modalOpen() {
   return optionsDialog.open || boardDialog.open || guideDialog.open || joinNameDialog.open
-    || greenDialog.open || wardrobeDialog.open || counterDialog.open || journal.dialog.open || Boolean(marks?.dialog.open)
+    || drawer.dialog.open || greenDialog.open || wardrobeDialog.open || counterDialog.open || journal.dialog.open || Boolean(marks?.dialog.open)
 }
 
 function openClothing(fromWardrobe: boolean) {

@@ -121,7 +121,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
       mesh.material = mesh.name === 'Folded trouser hem' ? paint(Color3.FromHexString(trouserColor).scale(hemLight).toHexString()) : paint(trouserColor)
       mesh.setEnabled(!swim && !short && !bottom)
     }
-    kit.seat.material = paint(trouserColor)
+    kit.fold.material = kit.seat.material = paint(trouserColor)
     kit.seat.setEnabled(!swim && !bottom)
     for (const mesh of kit.shorts) {
       mesh.material = paint(trouserColor)
@@ -206,7 +206,8 @@ export function createCrew(meshes: MeshFactory, id: number) {
     fitSwimwear()
   }
   const { beat, look, blink } = expression(head, body, id, () => worn)
-  function fitSwimwear() {
+  function fitSwimwear(listening = false) {
+    kit.fold.setEnabled(listening && !!worn && !wearsSwimsuit(worn))
     if (!worn) return
     kit.swimsuit.fitPose()
     shop.fitSleeves()

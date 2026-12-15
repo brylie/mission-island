@@ -1,0 +1,103 @@
+import { PointLight } from '@babylonjs/core/Lights/pointLight'
+import { Color3 } from '@babylonjs/core/Maths/math.color'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import type { MeshFactory } from './island-meshes'
+import { yard } from './assets/geometry/yard'
+import { homeware as h } from './assets/geometry/yard-ware'
+import { furnishing } from './assets/yard-ware'
+import { patches, type contactMaterial } from './assets/contact-shade'
+import { arrangements, catalogue, flatWeave, yardCentre, type Design, type Garden } from './yard'
+import { distance, type Point } from './world'
+import { walkingHeight } from './terrain'
+import { nightLighting } from './weather'
+
+const half = 0.5
+const reach = 95
+const { contact, light } = h
+const lampMaterial = Color3.FromHexString(light.warmth)
+type Shades = ReturnType<typeof contactMaterial>
+function make(m: MeshFactory, shade: Shades, d: Design) {
+  const prop = furnishing(m, d.id, d.paint)
+  const [width, , depth] = catalogue(d.id)!.size
+  const soft = patches()
+  const top = flatWeave(d.id) ? contact.lift * half : contact.lift
+  soft.add(0, top, 0, width * half - contact.inset, depth * half - contact.inset, contact)
+  soft.draw(m, shade, 'Shade under ' + d.id).parent = prop.root
+  return { ...prop, colour: d.colour }
+}
+
+// Only build pieces actually in the yard. A dragged piece keeps its mesh
+// between mouse events. The other player still sees the last agreed layout.
+export function yardView(m: MeshFactory, shade: Shades) {
+  paintBox(m)
+  const stock = new Map<string, ReturnType<typeof make>>()
+  const lamp = new PointLight('Sail loft garden', Vector3.Zero(), m.scene)
+  lamp.diffuse = lampMaterial
+  lamp.range = light.span
+  lamp.renderPriority = -1
+  lamp.setEnabled(false)
+  let selection: Design | undefined
+  let garden: Garden | undefined
+  let set: Design[] = []
+  function release(piece: ReturnType<typeof make>) {
+    for (const mesh of piece.root.getChildMeshes()) m.shadows.removeShadowCaster(mesh, false)
+    piece.root.dispose()
+  }
+  function display(d: Design, hour: number, time: number) {
+    const old = stock.get(d.id)
+    if (old && old.colour !== d.colour) release(old)
+    const piece = old && old.colour === d.colour ? old : make(m, shade, d)
+    if (piece !== old) stock.set(d.id, piece)
+    piece.root.setEnabled(true)
+    piece.root.position.set(d.x, walkingHeight(d), d.z)
+    piece.root.rotation.y = d.heading
+    piece.tick(time, nightLighting(hour))
+  }
+  function update(current: Garden | undefined, eye: Point, hour: number, time: number) {
+    if (current !== garden) {
+      garden = current
+      set = arrangements(current)
+    }
+    const gap = distance(eye, yardCentre)
+    if (gap > reach || (!selection && !set.length)) {
+      for (const piece of stock.values()) piece.root.setEnabled(false)
+      if (lamp.isEnabled()) lamp.setEnabled(false)
+      return
+    }
+    let glow: Design | undefined
+    for (const [id, piece] of stock) {
+      if (id !== selection?.id && !set.some((p) => p.id === id)) {
+        release(piece)
+        stock.delete(id)
+      }
+    }
+    for (const p of set) {
+      if (p.id === selection?.id) continue
+      display(p, hour, time)
+      if (p.id === 'glow') glow = p
+    }
+    if (selection) display(selection, hour, time)
+    if (selection?.id === 'glow') glow = selection
+    const power = nightLighting(hour) * Math.max(0, Math.min(1, (light.fade - gap) / light.tail))
+    if (glow) lamp.position.set(glow.x, walkingHeight(glow) + h.lathe.bulb, glow.z)
+    lamp.intensity = power * light.value
+    if (lamp.isEnabled() !== Boolean(glow && power)) lamp.setEnabled(Boolean(glow && power))
+  }
+  return {
+    update,
+    preview: (d?: Design) => { selection = d },
+  }
+}
+
+function paintBox(m: MeshFactory) {
+  const { x, z } = yard.invitation
+  const a = h.tin
+  m.box(x, a.y, z, ...a.base, h.ink, undefined, false)
+  const lid = m.box(x, a.lid, z + a.back, ...a.cover, h.trim, undefined, false)
+  lid.rotation.x = a.pitch
+  for (const [i, colour] of yard.colours.entries()) {
+    const centre = x + a.gap * (i - Math.floor(yard.colours.length * half))
+    m.cylinder(centre, a.rim, z, ...a.can, a.sides, h.cream, undefined, false)
+    m.cylinder(centre, a.surface, z, ...a.paint, a.sides, colour.paint, undefined, false)
+  }
+}

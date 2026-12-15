@@ -58,16 +58,17 @@ export function createIslandLighting(scene: Scene) {
 }
 
 export function createMeshFactory(scene: Scene, shadows: ShadowGenerator) {
+  const paints = new Map<string, ReturnType<typeof createIslandMaterial>>()
   const materials = new Map<string, Material>()
   const recipes = new Map<SurfaceRecipe['id'], ReturnType<typeof createRecipeMaterial>>()
   const batches = new Map<Material, Mesh[]>()
   const noShadow: Mesh[] = []
   function paint(color: string, glow = false) {
     const key = String(glow) + color
-    const existing = materials.get(key)
+    const existing = paints.get(key)
     if (existing) return existing
     const material = createIslandMaterial(scene, key, color, glow)
-    materials.set(key, material)
+    paints.set(key, material)
     return material
   }
 

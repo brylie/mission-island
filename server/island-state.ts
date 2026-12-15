@@ -16,7 +16,7 @@ import { initialGateRepair } from '../src/gate-repair.ts'
 import { initialFerryRepair } from '../src/ferry-repair.ts'
 import { initialResidents } from '../src/residents/trust.ts'
 import { starterResidents } from '../src/worlds/starter/residents.ts'
-import { makeItems, restingHeight, updateStowedItems } from './items.ts'
+import { makeItems, restingHeight, settleTool, updateStowedItems } from './items.ts'
 import { originalCoastRadius, walkingHeight } from '../src/terrain.ts'
 import { authoredShare } from '../src/worlds/starter/generation/protection.ts'
 import { highwoodAuthoredLimit } from '../src/worlds/starter/layout/highwood-planting.ts'
@@ -145,6 +145,7 @@ function restoreItems(state: Snapshot, physics: Pick<ReturnType<typeof createCar
     // Ground that has risen since the save (Highwood) lifts loose gear back onto it. Highwood's
     // ground can also have dropped, under a road cut or the reshaped Cairn, so gear left there
     // settles back down; elsewhere gear may rest on a dock or a crate above the ground.
+    settleTool(state, item)
     const floor = restingHeight(item)
     const sunk = authoredShare(item, originalCoastRadius(item)) < highwoodAuthoredLimit && item.y > floor + settleToleranceM
     if (item.y < floor || sunk) item.y = floor

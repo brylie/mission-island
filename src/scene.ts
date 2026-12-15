@@ -1,11 +1,13 @@
 import { ambience } from './ambient-clock'
 import { swingLids } from './assets/cottage-threshold'
+import { listeningAtMill } from './sitting'
+import { yardLens } from './yard-lens'
 import { tendingLine } from './loft-camera'
 import { groundWalkers } from './assets/contact-shade'
 import { createGraphicsQuality } from './graphics-quality'
 import type { Camera } from '@babylonjs/core/Cameras/camera'
 import { Engine } from '@babylonjs/core/Engines/engine'
-import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
+import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { Viewport } from '@babylonjs/core/Maths/math.viewport'
 import { Scene } from '@babylonjs/core/scene'
 import { islandNight } from './lantern-moon'
@@ -29,7 +31,7 @@ import { createMarkView } from './playtest-mark-view'
 import type { OverlayContext } from './debug-overlays/registry'
 import { createIslandAudio } from './audio/island-audio'
 import type { SoundSettings } from './audio/mix'
-import { createPlaceLabels } from './place-labels'
+import { createIslandLabels } from './place-labels'
 import type { LookSettings } from './look-options-ui'
 import { createRidgeAviationView, ridgeCameraMode } from './ridge-aviation-view'
 import { createDeliveryWayfindingView } from './delivery-wayfinding-view'
@@ -60,14 +62,6 @@ import * as rendering from './island-render-settings'
 
 const sun = '#ffd56b'
 
-// Pin an HTML tag over a world point.
-function placeTag(scene: Scene, element: HTMLElement, viewport: Viewport, x: number, y: number, z: number) {
-  const point = Vector3.Project(new Vector3(x, y, z), Matrix.IdentityReadOnly, scene.getTransformMatrix(), viewport)
-  element.style.left = `${point.x / viewport.width * rendering.percentScale}%`
-  element.style.top = `${point.y / viewport.height * rendering.percentScale}%`
-  element.style.visibility = point.z >= 0 && point.z <= 1 ? 'visible' : 'hidden'
-}
-
 // One mesh per host item, built from the same table the host uses.
 function createItemNodes(meshes: ReturnType<typeof createMeshFactory>) {
   return itemStarts.map(({ kind }, id) => {
@@ -96,17 +90,23 @@ function crewFigures(meshes: ReturnType<typeof createMeshFactory>) {
   })
 }
 
-function createTags(markers: HTMLElement) {
-  return playerColors.map((_, id) => {
-    const tag = document.createElement('span')
-    tag.className = `crew-tag crew-tag--${id}`
-    markers.append(tag)
-    return tag
-  })
+// On Chromium's Metal backend, a replaced program can leave a late
+// asynchronous status query in the driver. Match the Workbench's immediate
+// linking there. Other drivers keep concurrent shader compilation.
+function gameEngine(canvas: HTMLCanvasElement) {
+  const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true })
+  if (/Metal/i.test(engine.getGlInfo().renderer)) engine.getCaps().parallelShaderCompile = undefined
+  return engine
+}
+
+function watchSize(canvas: HTMLCanvasElement, engine: Engine) {
+  const observer = new ResizeObserver(() => engine.resize())
+  observer.observe(canvas)
+  return observer
 }
 
 export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, binoculars?: (drawn?: Vector3) => BinocularLook | undefined) {
-  const engine = new Engine(canvas, true, { preserveDrawingBuffer: false, stencil: true })
+  const engine = gameEngine(canvas)
   const scene = useSceneFog(new Scene(engine))
   const islandCamera = createIslandCamera(scene, canvas)
   const review = createShaderReview(scene, canvas, engine, islandCamera.releaseMouse)
@@ -117,7 +117,8 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const lighting = createIslandLighting(scene)
   const atmosphere = createAtmosphere(scene, lighting.sky, lighting.sunlight, lighting.shadows)
   const meshes = createMeshFactory(scene, lighting.shadows)
-  const { contact, juniper, forest, updateEnvironment, homeChests, showFarm, showHouseholds, boat, buoys, ferns, plants, garden, residents, ferry } = createIslandWorld(meshes, { liveParticles: true })
+  const lens = yardLens(scene, canvas)
+  const { yard, contact, juniper, forest, updateEnvironment, homeChests, showFarm, showHouseholds, boat, buoys, ferns, plants, garden, residents, ferry } = createIslandWorld(meshes, { liveParticles: true })
   const audio = createIslandAudio(window, plants)
   const showMaterialsWork = createMaterialsWorkView(meshes)
 
@@ -154,13 +155,11 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const grips = farmTools.map(({ hoe }) => hoe)
   const actionFx = createStarterActionEffects(scene, { boat, crew, farmTools, paddles: skiffGear.map(({ gear }) => gear), ferns })
 
-  const tags = createTags(markers)
   const portraitFor = (id: string | false) => residents.labels.find((label) => label.id === id)?.root
   let portrait: ReturnType<typeof portraitFor>
   const speaker = () => portrait?.position
-  const labels = createPlaceLabels(markers, residents.labels)
+  const { labels, tags, locate } = createIslandLabels(scene, markers, residents.labels)
   const binocularView = createBinocularView(meshes, markers)
-  const locate = (element: HTMLElement, viewport: Viewport, x: number, y: number, z: number) => placeTag(scene, element, viewport, x, y, z)
 
   let last: Snapshot | undefined
   let tip: { element: HTMLElement, at: { x: number, y: number, z: number } } | undefined
@@ -287,7 +286,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     learnerFleet.setLights(strength, last)
     const light = atmosphere.update(field?.time ?? time, weather, camera.position, close, { fogScale: binocularView.fogScale(), nightIndex: islandNight(clock), wind: frame.time, clock })
     showStreams(climate.weatherAt ? { clock } : { rain: weather.rain }, time, light, weather.rain)
-    audio.frame({ pier, actor: livePlayer, listener: camera.position, forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, truckAt: truck.isEnabled() ? truck.position : undefined })
+    audio.frame({ pier, actor: livePlayer, listener: lens.listener(camera), forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, truckAt: truck.isEnabled() ? truck.position : undefined })
     updateEnvironment(frame, light, close, runoff, {
       driftwood: last?.driftwood,
       quality: review?.quality() ?? shaderTier(),
@@ -320,9 +319,9 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const ride = local?.vehicle ? learnerFleet.node(local.vehicle) : truck
     const subject = follow && local ? (inSkiff(local.seat) ? boat : local.seat ? ride : crew[local.id].root) : undefined
     const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight())
-    const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local), tendingLine(last, viewer), portrait, truck)
+    const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local), tendingLine(last, viewer), portrait, truck, listeningAtMill(local))
     const field = review?.view(time)
-    const camera = binocularView.frame({ local, subject, review: field }, binoculars) ?? field?.camera ?? pinned(normalCamera)
+    const camera = lens.frame(binocularView.frame({ local, subject, review: field }, binoculars) ?? field?.camera ?? pinned(normalCamera))
     const close = Boolean(field || subject)
     drawEnvironment(delta, factor, { camera, close, field, livePlayer: !field && subject ? local : undefined })
     renderView(scene, review, dev, { islandTime: last?.islandTime ?? ambientTime, state: last }, time)
@@ -332,8 +331,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     binocularView.show(last, local, (element, x, y, z) => locate(element, viewport, x, y, z))
     if (tip) locate(tip.element, viewport, tip.at.x, tip.at.y + rendering.targetLabelRise, tip.at.z)
   })
-  const resize = new ResizeObserver(() => engine.resize())
-  resize.observe(canvas)
+  const resize = watchSize(canvas, engine)
 
   return {
     update(snapshot: Snapshot, id: number, trackPlayer: boolean, noTour = false) {
@@ -344,7 +342,8 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       freeDrive = noTour
       follow = trackPlayer
     },
-    frameSpeaker(id: string | false) { portrait = portraitFor(id) },
+    planner: { ...lens, preview: yard.preview },
+    frameSpeaker: (id: string | false) => { portrait = portraitFor(id) },
     playtestLink: () => markLinks(location.href, islandCamera.inspectionCamera(), last?.weather, ambientTime).workbench,
     isReviewing: () => review?.active() ?? false,
     mark: () => markView.read(viewer, islandCamera.inspectionCamera(), ambientTime),

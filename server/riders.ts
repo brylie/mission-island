@@ -1,4 +1,6 @@
 import { canBoardSkiff, inSkiff } from '../src/actions.ts'
+import { solidTop } from '../src/gate-repair.ts'
+import { yardSolids } from '../src/yard-space.ts'
 import { heldItem } from '../src/interactions/cargo.ts'
 import type { Snapshot } from '../src/protocol.ts'
 import { walkingHeight } from '../src/terrain.ts'
@@ -35,7 +37,9 @@ function seatExit(state: Snapshot, player: Snapshot['players'][number]) {
     : [offset(state.truck, side * cabDoorExitLateralM, cabDoorExitForwardM), offset(state.truck, 0, truckRearExitM)]
   // Each rider leaves a learner vehicle by their own door first: driver left, passenger right.
   if (learner && side > 0) [doors[0], doors[1]] = [doors[1], doors[0]]
-  return doors.find((point) => canOccupyGround(point, cabExitClearanceRadiusM, cabExitMinimumGroundY))
+  const garden = yardSolids(state)
+  return doors.find((point) => canOccupyGround(point, cabExitClearanceRadiusM, cabExitMinimumGroundY)
+    && solidTop(garden, point, cabExitClearanceRadiusM) === -Infinity)
 }
 
 // Board whichever road vehicle in reach is closest: a learner vehicle or the flatbed.

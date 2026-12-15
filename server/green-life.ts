@@ -1,3 +1,7 @@
+import { validGarden } from '../src/yard.ts'
+import { yardStock } from '../src/assets/geometry/yard.ts'
+import { stopPrimary, stowTool } from './crew.ts'
+import { purchase } from './yard.ts'
 import { maxFamiliarity } from '../src/simulation/post-life.ts'
 import { meadow } from '../src/assets/geometry/pasture.ts'
 import { callSide, restingFlock, validPasture } from '../src/simulation/pasture.ts'
@@ -69,9 +73,13 @@ function validGuests(value: unknown, now: number) {
   return typeof seen === 'number' && seen >= 0 && seen <= returned && typeof away === 'boolean'
 }
 
+function validOutdoors(life: Record<string, unknown>, now: number) {
+  return validGarden(life.garden) && validGuests(life.guests, now) && validRill(life.rill, now) && validPasture(life.pasture, now)
+}
+
 export function validGreenLife(life: unknown, now: number) {
   if (life === undefined) return true
-  if (!record(life) || !validGuests(life.guests, now) || !validRill(life.rill, now) || !validPasture(life.pasture, now) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms)
+  if (!record(life) || !validOutdoors(life, now) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms)
     || !repairsFit(life.repairs)) return false
   const { gathered, verse, answered } = life
   return (gathered === undefined || (typeof gathered === 'number' && Number.isInteger(gathered) && gathered >= 0 && gathered <= succession(now).epoch))
@@ -85,6 +93,18 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
   const life = state.greenLife ??= firstGreen()
   const message = (text: string) => notify({ type: 'green-news', text })
   return {
+    'stand-up': ({ player }) => { player.sitting = undefined },
+    'sit-down'(member, subject) {
+      if (member.input.x || member.input.z) return
+      stopPrimary(member)
+      stowTool(member)
+      member.player.sitting = subject
+    },
+    'plan-yard': (member) => member.notify?.({ type: 'plan-yard' }),
+    'buy-piece'({ player }, index) {
+      purchase(state, yardStock[index].id, player.id)
+      checkpoint?.()
+    },
     'green-shop': (member) => member.notify?.({ type: 'green-shop' }),
     'choose-finish'({ player }, index) {
       const room = life.rooms[player.id]

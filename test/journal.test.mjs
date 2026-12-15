@@ -43,6 +43,16 @@ test('the first record of an entry stands and the tally counts each page', () =>
   assert.equal(tally.pages.fish.total + tally.pages.places.total + tally.pages.nature.total, tally.total)
 })
 
+test('the first field pages offer one different clue per unchecked box', () => {
+  const ordinary = journalCatalog.filter((e) => !e.parent)
+  const clues = ordinary.map((e) => e.clue)
+  assert.ok(clues.every((text) => text && text.trim()))
+  assert.equal(new Set(clues).size, ordinary.length)
+  for (const habitat of ordinary.filter((e) => e.id.startsWith('biome:'))) {
+    assert.ok(!habitat.clue.toLowerCase().includes(habitat.name.toLowerCase()))
+  }
+})
+
 test('journal ids are unique and keep their saved spelling', () => {
   const ids = journalCatalog.map(({ id }) => id)
   assert.equal(new Set(ids).size, ids.length)

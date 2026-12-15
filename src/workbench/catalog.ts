@@ -3,6 +3,7 @@ import { postStudy } from './post-study'
 import { millStudy } from './mill-study'
 import { pastureStudy } from './pasture-study'
 import { organStudy } from './organ-study'
+import { yardStudy } from './yard-study'
 import { bayStudy, packetOfficeStudy } from './bay-study'
 import { letterStudy } from './penny-study'
 import { shelfStudy } from './shelf-study'
@@ -53,6 +54,7 @@ export const entries: Entry[] = [
   letterStudy,
   bayStudy,
   packetOfficeStudy,
+  yardStudy,
   organStudy,
   pastureStudy,
   postStudy,

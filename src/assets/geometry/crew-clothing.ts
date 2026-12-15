@@ -76,6 +76,17 @@ export const crewLegClothing = {
   bareFoot: [...foot, [-0.427, lowerLegX, -0.004, 0.083, 0.082]],
   swimCalf: [[-0.571, lowerLegX, 0, 0.071, 0.072], ...calf],
   swimBareFoot: [...foot, ...calf],
+  // A continuous stretch of fabric from the back waistband to both
+  // thighs. It only opens out when both knees come up to sit.
+  fold: [
+    [0.546, 0, -0.013, 0.194, 0.128],
+    [0.565, 0, -0.017, 0.251, 0.163],
+    [0.608, 0, -0.029, 0.271, 0.196],
+    [0.689, 0, -0.035, 0.279, 0.205],
+    [0.742, 0, -0.025, 0.272, 0.181],
+    [0.796, 0, -0.015, 0.251, 0.156],
+    [0.865, 0, -0.005, 0.219, 0.123],
+  ],
   seat: [[0.771, 0, -0.008, 0.226, 0.126], [0.794, 0, -0.010, 0.256, 0.154], [0.832, 0, -0.014, 0.253, 0.151]],
 } as const
 

@@ -99,6 +99,8 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
   }
 
   const { torso: torsoContour, neckband, collar: collarGeometry, linenInset, pocket: pocketGeometry, buttons } = crewShirt
+  const fold = form(pelvis, 'Soft fold over both hips', crewLegClothing.fold)
+  fold.setEnabled(false)
   const seat = form(pelvis, 'Trouser seat', crewLegClothing.seat)
   const torso = form(root, 'Canvas shirt body', torsoContour)
   tintBack(torso, torsoContour)
@@ -133,5 +135,5 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
   const { chestSeam } = crewSwimsuit
   const swimSeam = sweptDetail(meshes, root, 'Swimsuit chest seam', blank, chestSeam.path, chestSeam.normal)
   meshes.shadows.removeShadowCaster(swimSeam, false)
-  return { hands, fingers, seat, shorts, shortCuffs, arms, legs, skin, cloth, trim, torso, inset, trousers, shoes, bareFeet, bareLimbs, swimsuit, swimSeam, shirtedSkin, longSkin, swimArms, swimCalves, swimBareFeet }
+  return { hands, fingers, fold, seat, shorts, shortCuffs, arms, legs, skin, cloth, trim, torso, inset, trousers, shoes, bareFeet, bareLimbs, swimsuit, swimSeam, shirtedSkin, longSkin, swimArms, swimCalves, swimBareFeet }
 }

@@ -1,4 +1,8 @@
 import { attentionTo, shoesAt } from './crew-floor'
+import { cushionFor, type Cushion } from './sitting'
+import { poseListener } from './assets/crew-poses'
+import { balance } from './assets/geometry/crew-balance'
+import { crewHipHeight } from './assets/geometry/crew-clothing'
 import { armSwing, carriedPiece } from './recreation'
 import { windingPart } from './goldfinch'
 import { footContacts } from './foot-contact'
@@ -54,9 +58,20 @@ function walkingOnLand(player: Player, pushing: boolean) {
   return player.grounded && !player.truckSurface && !player.onBed && !pushing
 }
 
+function sit(state: Snapshot, player: Player, rig: CrewRig, place: Cushion, blend: number) {
+  const other = state.players.find((p) => p.connected && p !== player)
+  const partner = other && (cushionFor(state, other.sitting) ?? other)
+  const gaze = partner ? (partner.x - place.x) * Math.cos(place.heading) - (partner.z - place.z) * Math.sin(place.heading) : 0
+  const close = partner && Math.hypot(partner.x - place.x, partner.z - place.z) < attentionGain
+  moveTo(rig.root, place, place.top + balance.bench.hip - crewHipHeight, blend)
+  rig.root.setEnabled(true)
+  poseListener(rig, blend, close ? Math.sign(gaze) : 0)
+}
+
 export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boat: TransformNode, posePilot: PosePilot, footsteps: Footsteps) {
   const contacts = footContacts()
   const strides = crew.map(walkingStride)
+  const seated = crew.map(() => false)
   const cycles = crew.map(() => 0)
   const farmTools = crew.map((character) => createFarmTools(meshes, character))
   const skiffGear = createFishingGear(meshes.scene, meshes, crew)
@@ -99,6 +114,14 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     }
   }
 
+  function onLand(state: Snapshot, player: Player, character: CrewRig, visible: boolean, frame: CrewFrame) {
+    const { id } = player
+    const place = cushionFor(state, player.sitting)
+    if (place) sit(state, player, character, place, visible ? frame.factor : 1)
+    else updateOnFoot(state, player, character, visible && !seated[id], frame)
+    seated[id] = !!place
+  }
+
   function update(state: Snapshot, frame: CrewFrame) {
     const { time, factor } = frame
     for (const [id, character] of crew.entries()) {
@@ -135,9 +158,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
         poseSkiffCrew(character, stroke, side, rod, wasVisible ? factor : 1)
         if (!rod) gear[seatIndex].alignPaddle()
       }
-      else {
-        updateOnFoot(state, player, character, wasVisible, frame)
-      }
+      else onLand(state, player, character, wasVisible, frame)
       if (rod) aimFishingRod(player, skiffGear[id], gripIndex)
       updateFishingLine(player, skiffGear[id], gripIndex, time)
     }

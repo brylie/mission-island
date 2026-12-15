@@ -342,6 +342,24 @@
       </form>
     </dialog>
 
+    <dialog id="yard-dialog" aria-label="Arrange our garden">
+      <section class="yard-shelf">
+        <header><h2>Our garden</h2><button data-yard="done">Done</button></header>
+        <div id="yard-inventory" data-yard="stock" tabindex="0" role="group" aria-label="Our things"></div>
+        <footer><span data-yard="bank"></span><button data-yard="more" aria-controls="yard-inventory">More ↓</button></footer>
+      </section>
+      <div data-yard="lawn" tabindex="0" role="group" aria-label="Garden layout">
+        <div data-yard="outline"><div data-yard="selection" hidden></div></div>
+      </div>
+      <section class="yard-tools">
+        <div><strong data-yard="name"></strong><span data-yard="status" role="status"></span></div>
+        <div data-yard="colours" role="group" aria-label="Paint"></div>
+        <button data-yard="turn">Turn</button>
+        <button data-yard="place">Place</button>
+        <button data-yard="store">Put away</button>
+        <button data-yard="cancel">Cancel</button>
+      </section>
+    </dialog>
     <dialog id="workshop-dialog" class="options-dialog" aria-labelledby="workshop-name"></dialog>
 
     <dialog id="wardrobe-dialog" class="options-dialog wardrobe-dialog" aria-labelledby="wardrobe-title">

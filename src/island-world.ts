@@ -1,6 +1,7 @@
 import { currentDrawing } from './island-post'
 import { oldSailLoft } from './assets/old-sail-loft'
 import { villageGardens } from './assets/seabrook-gardens'
+import { yardView } from './yard-view'
 import { createContactShade } from './assets/contact-shade'
 import type { Snapshot } from './protocol'
 import type { ForestFrame } from './simulation/forest-life'
@@ -141,6 +142,7 @@ type Environment = {
   driftwood?: Parameters<ReturnType<typeof createStarterWildlife>>[1]
   quality?: ShaderQuality
   tideTime?: number
+  layout?: import('./yard').Garden
   actors?: StudyActors
 }
 
@@ -248,6 +250,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   villageGardens(meshes)
   const pennant = oldSailLoft(meshes)
   const contact = createContactShade(meshes)
+  const yard = yardView(meshes, contact)
   const life = createJuniperLife(meshes, contact)
   const visitors = forestVisitors(meshes, contact)
   const gardens = createWaterGardens(meshes)
@@ -281,26 +284,28 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     lights(frame.camera, night, crewLight || porchLight)
     paths(frame.camera, night, state?.players)
   }
-  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { equipmentLight, driftwood, woodland, book, play, letter, welcome, song, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, actors }: Environment = {}) {
+  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { equipmentLight, driftwood, woodland, book, play, letter, welcome, song, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, layout, actors }: Environment = {}) {
     northernScenery.update(frame.camera, close)
     highwoodForest.update(frame.camera, close)
-    const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
+    const snapshot = actors?.snapshot
+    const walkers = snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
     pennant(frame.time, tideTime, frame.camera)
     evening(households, frame.weather.hour)
     reader(actors, book, woodland)
+    yard.update(snapshot?.greenLife?.garden ?? layout, frame.camera, frame.weather.hour, frame.time)
     ferry.illuminate(light, frame.camera, frame.time)
-    life(frame, light, actors?.snapshot, grips, playersAtMill, play, letter, welcome, song)
-    const forest = visitors(frame, light, quality, actors?.snapshot, woodland)
-    const frogs = gardens(frame, light, actors?.snapshot)
+    life(frame, light, snapshot, grips, playersAtMill, play, letter, welcome, song)
+    const forest = visitors(frame, light, quality, snapshot, woodland)
+    const frogs = gardens(frame, light, snapshot)
     observeAnimals?.({ forest, frogs })
     wildlife(frame, driftwood, walkers ?? [])
     updateFieldScenery(frame.time)
     marketShower(frame.time, frame.camera, runoff)
-    streetAt(frame, equipmentLight, actors?.snapshot)
+    streetAt(frame, equipmentLight, snapshot)
     shore.quality = quality
     const { tide, near } = shellglass(frame, light, tideTime, shore)
     const enabled = quality !== 'off'
-    water.pose(frame.time, light, frame.weather.rain, shore, near ? tide.level : waterLevel, welcome ?? actors?.snapshot)
+    water.pose(frame.time, light, frame.weather.rain, shore, near ? tide.level : waterLevel, welcome ?? snapshot)
     const meadow = enabled ? meadowDefaults : calm
     water.meadow(frame.time, frame.camera, meadow)
     blades(frame.time, frame.camera, meadow, walkers ?? frame.threats)
@@ -312,5 +317,5 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     return tide
   }
 
-  return { contact, juniper, forest: highwoodForest, updateEnvironment, homeChests, showFarm, showHouseholds, boat, buoys, ferns, plants, garden, residents, ferry }
+  return { yard, contact, juniper, forest: highwoodForest, updateEnvironment, homeChests, showFarm, showHouseholds, boat, buoys, ferns, plants, garden, residents, ferry }
 }

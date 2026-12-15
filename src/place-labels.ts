@@ -1,3 +1,8 @@
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector'
+import type { Viewport } from '@babylonjs/core/Maths/math.viewport'
+import type { Scene } from '@babylonjs/core/scene'
+import { playerColors } from './assets/crew'
+import * as rendering from './island-render-settings'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { behindBuilding } from './spotting'
 import { atHomeChest } from './interactions/home'
@@ -108,4 +113,28 @@ function materialsLabelHidden(kind: string, state?: Snapshot) {
     case 'materials-repair': return state?.materialsWork.checkout !== 'qualified'
     default: return false
   }
+}
+
+// Pin an HTML tag over a world point.
+function placeTag(scene: Scene, element: HTMLElement, viewport: Viewport, x: number, y: number, z: number) {
+  const point = Vector3.Project(new Vector3(x, y, z), Matrix.IdentityReadOnly, scene.getTransformMatrix(), viewport)
+  element.style.left = `${point.x / viewport.width * rendering.percentScale}%`
+  element.style.top = `${point.y / viewport.height * rendering.percentScale}%`
+  element.style.visibility = point.z >= 0 && point.z <= 1 ? 'visible' : 'hidden'
+}
+
+function createTags(markers: HTMLElement) {
+  return playerColors.map((_, id) => {
+    const tag = document.createElement('span')
+    tag.className = `crew-tag crew-tag--${id}`
+    markers.append(tag)
+    return tag
+  })
+}
+
+export function createIslandLabels(scene: Scene, markers: HTMLElement, residents: Parameters<typeof createPlaceLabels>[1]) {
+  const tags = createTags(markers)
+  const labels = createPlaceLabels(markers, residents)
+  const locate = (element: HTMLElement, viewport: Viewport, x: number, y: number, z: number) => placeTag(scene, element, viewport, x, y, z)
+  return { tags, labels, locate }
 }

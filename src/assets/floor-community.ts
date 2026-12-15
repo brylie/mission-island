@@ -1,3 +1,4 @@
+import { yard } from './geometry/yard.ts'
 import { shoreMeadow } from './geometry/sailmakers-walk.ts'
 import { onRose } from '../green-crossing.ts'
 import { clinicRamp, schoolPaving } from '../school-paving.ts'
@@ -84,8 +85,13 @@ function belowSpring(p: Point) {
   return p.x <= high.x + apron && p.z >= low.z - apron && p.z <= mossBank.head.z + apron
 }
 
+function mown(p: Point) {
+  const { west, south, columns, rows, unit } = yard
+  return p.x > west - unit && p.x < west + columns * unit + unit && p.z > south - unit && p.z < south + rows * unit + unit
+}
+
 function civicPaving(p: Point) {
-  return onRose(p) || schoolPaving(p) || clinicRamp(p) > 0
+  return mown(p) || onRose(p) || schoolPaving(p) || clinicRamp(p) > 0
 }
 
 export function canGrow(p: Point) {

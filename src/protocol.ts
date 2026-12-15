@@ -61,6 +61,7 @@ export interface Player extends Pose {
   appearanceBase?: number
   connected: boolean
   sleeping: boolean
+  sitting?: number
   swimming: boolean
   seat: 'driver' | 'passenger' | 'port' | 'starboard' | null
   // Set while seated in a learner vehicle; a truck seat without it is the flatbed.
@@ -180,6 +181,8 @@ export type ServerMessage =
   | { type: 'job-pay', coins: number, job: keyof typeof starterPay }
   | { type: 'order-pay', coins: number, id: JobId }
   | { type: 'order-unavailable' | 'starter-seed' | 'crew-note' | 'ferry-tally' | 'open-wardrobe' | 'open-clothing-counter' }
+  | { type: 'plan-yard' }
+  | { type: 'yard-result', text: string, saved: boolean }
   | { type: 'green-shop' }
   | { type: 'green-news', text: string, post?: number }
   | { type: 'resident-chat', resident: string }
@@ -219,6 +222,7 @@ export type WildfireNotice =
 export type ClothingPurchaseResult = 'bought' | 'already-owned' | 'insufficient-funds' | 'away'
 
 export type ClientMessage =
+  | { type: 'arrange', decision: import('./yard').Decision }
   | { type: 'join', token: string }
   | { type: 'input', input: Input }
   | { type: 'appearance', appearance: CrewAppearance }

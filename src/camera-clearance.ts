@@ -1,7 +1,9 @@
+import { loft, loftLook } from './assets/geometry/boat-loft.ts'
 import { greenTrees } from './assets/geometry/seabrook-gardens.ts'
 import { lanternWater } from './assets/geometry/lantern-site.ts'
 import { millWorks } from './assets/geometry/lantern-water.ts'
-import { tallyStand } from './garden-sites.ts'
+import { greenModel } from './assets/geometry/green-life.ts'
+import { rooms, tallyStand } from './garden-sites.ts'
 import { waitingRoom } from './assets/geometry/packet-office.ts'
 import { millBounds } from './mill-hall.ts'
 import { fireWatches, fireWatchRoofBounds } from './fire-watch.ts'
@@ -61,8 +63,27 @@ const board = {
   min: [tallyStand.x - tallyStand.w / halfWidthDivisor - roofOrbitPadding, buildingFloor, tallyStand.z - tallyStand.d / halfWidthDivisor - roofOrbitPadding],
   max: [tallyStand.x + tallyStand.w / halfWidthDivisor + roofOrbitPadding, tallyStand.h + roofOrbitPadding, tallyStand.z + tallyStand.d / halfWidthDivisor + roofOrbitPadding],
 }
+// The high end of a sideways garden orbit grazes the gable even
+// though the player and their cushion are both outside the loft.
+function loftRoof() {
+  const { gable, bay, headY, ridgeY, ridge } = loftLook.wall
+  const side = gable[0] + roofOrbitPadding
+  const depth = ridge[2] / halfWidthDivisor + roofOrbitPadding
+  return {
+    min: [loft.x - side, headY - roofOrbitPadding, loft.z + bay - depth],
+    max: [loft.x + side, ridgeY + roofOrbitPadding, loft.z + bay + depth],
+  }
+}
 const cameraObstacles = [
+  loftRoof(),
   ...crowns,
+  ...rooms.map(({ floor }) => {
+    const { overhang, shade, slope, rafter } = greenModel.berth
+    const width = floor.w / halfWidthDivisor + roofOrbitPadding
+    const depth = (floor.d + overhang) / halfWidthDivisor + roofOrbitPadding
+    const edge = Math.abs(slope) * depth + rafter + roofOrbitPadding
+    return { min: [floor.x - width, shade - edge, floor.z - depth], max: [floor.x + width, shade + edge, floor.z + depth] }
+  }),
   bridge,
   ...millBounds(roofOrbitPadding),
   ...officeBounds(),

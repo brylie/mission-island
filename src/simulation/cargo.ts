@@ -1,6 +1,7 @@
 import { lanternWater as pond } from '../assets/geometry/lantern-site.ts'
 import { millWorks } from '../assets/geometry/lantern-water.ts'
 import { hallBoards, millDeck, poolDeck, waterAt } from '../lantern-water.ts'
+import { yardSolids } from '../yard-space.ts'
 import { starterSolids } from '../worlds/starter/colliders.ts'
 import { Body, Box, Heightfield, Sphere, Vec3, World } from 'cannon-es'
 import { islandRockGeometry, islandTreeGeometry, northernRockGeometry, northernTreeGeometry } from '../assets/geometry/starter-scenery.ts'
@@ -89,6 +90,19 @@ function ferryBodies(world: World) {
     for (const body of restored ? deck : barrier) world.addBody(body)
   }
   return { isOpen: () => open === true, place }
+}
+
+function gardenBodies(world: World) {
+  let key = ''
+  let bodies: Body[] = []
+  return (state: Pick<Snapshot, 'greenLife'>) => {
+    const next = state.greenLife?.garden?.pieces.map((p) => p.id + p.version).join('/') ?? ''
+    if (next === key) return
+    key = next
+    for (const body of bodies) world.removeBody(body)
+    bodies = yardSolids(state).map(solidBody)
+    for (const body of bodies) world.addBody(body)
+  }
 }
 
 function barrowBody(world: World) {
@@ -320,5 +334,5 @@ export function createCargoPhysics() {
     return after
   }
 
-  return { release, relocate, launch, load, remove, restore, step, drainImpacts: () => impacts.drain(world.time), placeBarrow: barrowBody(world), placeGateLeaf: gateLeafBody(world), placeFerry: ferry.place, parkTruck: truck.park, parkLearner: (id: LearnerVehicleId, pose: Pose) => (parkedLearners[id] = learners[id].park(pose)) }
+  return { release, relocate, launch, load, remove, restore, step, drainImpacts: () => impacts.drain(world.time), placeBarrow: barrowBody(world), placeGateLeaf: gateLeafBody(world), placeFerry: ferry.place, placeGarden: gardenBodies(world), parkTruck: truck.park, parkLearner: (id: LearnerVehicleId, pose: Pose) => (parkedLearners[id] = learners[id].park(pose)) }
 }

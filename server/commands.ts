@@ -1,3 +1,4 @@
+import { readDecision } from '../src/yard.ts'
 import { cleanCrewName, readAppearance } from '../src/crew-appearance.ts'
 import { isClothingId } from '../src/clothing-catalog.ts'
 import { isInteractionAction } from '../src/interaction-options.ts'
@@ -50,6 +51,17 @@ function readMark({ x, z }: Record<string, unknown>): CrewCommand | undefined {
   if (typeof x === 'number' && typeof z === 'number' && Number.isFinite(x) && Number.isFinite(z)) return { type: 'mark', x, z }
 }
 
+function readPress(raw: unknown): CrewCommand | undefined {
+  if (raw === undefined) return { type: 'interact' }
+  const choice = readChoice(raw)
+  if (choice) return { type: 'interact', choice }
+}
+
+function readLayout(raw: unknown): CrewCommand | undefined {
+  const decision = readDecision(raw)
+  if (decision) return { type: 'arrange', decision }
+}
+
 export function readCrewCommand(message: Record<string, unknown>): CrewCommand | undefined {
   switch (message.type) {
     case 'input':
@@ -61,6 +73,8 @@ export function readCrewCommand(message: Record<string, unknown>): CrewCommand |
       }
       return
     }
+    case 'arrange':
+      return readLayout(message.decision)
     case 'equip': {
       const item = starterTools.find((tool) => tool === message.item)
       if (item) return { type: 'equip', item }
@@ -75,11 +89,8 @@ export function readCrewCommand(message: Record<string, unknown>): CrewCommand |
     case 'buy-clothing':
       if (isClothingId(message.item)) return { type: message.type, item: message.item }
       return
-    case 'interact': {
-      if (message.choice === undefined) return { type: 'interact' }
-      const choice = readChoice(message.choice)
-      return choice ? { type: 'interact', choice } : undefined
-    }
+    case 'interact':
+      return readPress(message.choice)
     case 'mark':
       return readMark(message)
     case 'buy-angler':

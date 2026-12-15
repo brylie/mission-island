@@ -10,6 +10,7 @@ import type { TruckPose } from '../src/truck-pose.ts'
 import { distance, jumpSpeed, lookout, type Point } from '../src/world.ts'
 import { stopPrimary, stopped, type CrewMember } from './crew.ts'
 import { looseCargoTop } from './items.ts'
+import { yardSolids } from '../src/yard-space.ts'
 import { gateBlockers, solidTop } from '../src/gate-repair.ts'
 import { learnerSolids } from '../src/learner-vehicles.ts'
 import { ferrySolids } from '../src/ferry-repair.ts'
@@ -98,7 +99,7 @@ export function walkCrew(
   const { player, input } = member
   const { truck } = state
   const item = heldItem(state, player)
-  const solids = [...gateBlockers(state), ...ferrySolids(state), ...learnerSolids(state.vehicles)]
+  const solids = [...gateBlockers(state), ...ferrySolids(state), ...yardSolids(state), ...learnerSolids(state.vehicles)]
   const { barrow } = state.farmWork
   const pushing = barrow?.handler === player.id
   const walkingInput = pushing || state.handcart?.grips.includes(player.id) ? { ...input, sprint: false } : input

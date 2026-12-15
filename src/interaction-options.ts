@@ -65,6 +65,7 @@ export function rechecksInHandler(action: InteractionAction) {
 // The prompt, reticle and host use this order. When targets tie, the earlier option wins.
 export function interactions(state: Snapshot, player: Player): Interaction[] {
   if (player.sleeping || player.seat) return []
+  if (player.sitting !== undefined) return greenInteractions(state, player)
   // Rescue gear keeps priority over a borrowed mask.
   if (player.swimming) return heldItem(state, player) ? [] : [...floatingPickupOptions(state, player), ...mailOptions(state, player), ...journalInteractions(state, player)]
   const held = heldItem(state, player)
@@ -120,7 +121,9 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
 // What E does with nothing under the reticle. A journal record needs an aim, so it is never the default.
 export function defaultInteraction(state: Snapshot, player: Player) {
   const options = interactions(state, player)
-  const first = options.find(({ action }) => action !== 'record' && action !== 'choose-finish')
+  // A host-side explicit choice can still be the best visible prompt
+  // (speaking or offering a hand). Catalogue transactions never are.
+  const first = options.find(({ action }) => action !== 'record' && action !== 'choose-finish' && action !== 'buy-piece')
   // Adjacent doors and a fire stand share a pavement. A deliberate aim always wins.
   // For a bare press keep services and cargo handling in charge, then use the nearest
   // person, letter pocket or extinguisher. Preserve hand-in before talk on a tie.

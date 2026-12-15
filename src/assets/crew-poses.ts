@@ -162,6 +162,36 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
   crew.fitSwimwear()
 }
 
+export function poseListener(crew: Crew, blend: number, company: number) {
+  const seat = b.bench
+  const pause = Math.sin(crew.beat.time * b.idle.beat + crew.beat.seed * b.idle.phase)
+  const turn = company * (half + half * pause)
+  const lean = seat.lean + seat.soft * Math.cos(crew.beat.seed + crew.beat.time * b.idle.beat)
+  const swing = seat.swing * Math.sin(crew.beat.time * seat.pace + crew.beat.seed) * (1 - pause) * half
+  const { body, pelvis } = crew
+  crew.beat.strain = 0
+  crew.beat.interest = Math.abs(turn)
+  crew.beat.talking = false
+  body.rotation.x += (lean - body.rotation.x) * blend
+  body.rotation.y += (turn * seat.soft - body.rotation.y) * blend
+  body.rotation.z *= 1 - blend
+  pelvis.position.scaleInPlace(1 - blend)
+  crew.look(-lean + seat.soft * pause, turn * seat.listen, -seat.soft * turn, blend)
+  for (const [i, leg] of crew.legs.entries()) {
+    const sign = i ? 1 : -1
+    leg.position.x = sign * (crewLegClothing.pivot.x - seat.gather) - pelvis.position.x
+    leg.rotation.x += (seat.thigh - leg.rotation.x) * blend
+    crew.knees[i](seat.bend + sign * swing, blend, seat.angle)
+    const arm = crew.arms[i].rotation
+    const hand = crew.hands[i].rotation
+    arm.z += (sign * seat.side - arm.z) * blend
+    arm.x += (seat.arm - lean - arm.x) * blend
+    hand.x += (-seat.elbow + sign * seat.soft * pause - hand.x) * blend
+    crew.fingers[i].curl(seat.curl, blend)
+  }
+  crew.fitSwimwear(crew.legs[0].rotation.x < -seat.lift)
+}
+
 const swimCycleSeconds = 1.6
 const swimPitch = 0.06
 const swimPitchSpeedScale = 0.22

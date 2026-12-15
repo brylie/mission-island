@@ -6,8 +6,7 @@ import { createIslandMaterial } from '../materials'
 
 // Give the scenery batcher one material per set of painted objects, even
 // where every jar has its own dye. Leave grain and stitched motifs intact.
-export function paintedStock(root: TransformNode) {
-  const paint = createIslandMaterial(root.getScene(), root.name, '#ffffff')
+export function paintedStock(root: TransformNode, paint = createIslandMaterial(root.getScene(), root.name, '#ffffff')) {
   paint.linkEmissiveWithDiffuse = true
   const rgba = 4
   const uv = 2

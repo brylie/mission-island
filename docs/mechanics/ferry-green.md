@@ -8,11 +8,28 @@ Kit lives in the blue loft on Cottage Row. From 08:00 Kit walks down the north c
 
 Each cottage has a three-metre-deep open room behind it. The canopy and front posts frame views into a neighbour's garden without switching scenes. A plain cupboard and a bare settle keep the furniture footprints occupied from the start. The purchaser can add cushions, trade the cupboard for an upright piano, paint the panelling and change the floor. Try the room in [Workbench](../workbench.md) under Site furnishings. The list and the room both use [the stock and shapes](../../src/assets/geometry/green-life.ts).
 
-Every item is priced in crew coins. The workshop identifies the buyer from the connection and uses their own cottage, even if they last visited the neighbour's. Installed items cannot be bought again. A new finish stays available after switching away. Trying on something already owned never spends money. Only an explicit choice in the catalogue can spend coins. A bare E cannot.
+New room finishes and furniture are priced in crew coins. The workshop identifies the buyer from the connection and uses their own cottage, even if they last visited the neighbour's. Installed items cannot be bought again. A new finish stays available after switching away. Trying on something already owned never spends money. Only an explicit choice in the catalogue can spend coins. A bare E cannot.
 
 Press E at either piano to play. Amber and Blue share two opening notes, then answer differently. The bell knows a third arrangement. The [recipe](../../src/assets/audio/ferry-tune.ts) layers slightly detuned piano partials or more widely spaced bell partials. The host timestamps each instrument separately. The mix plays one phrase per new timestamp at the instrument, so you can play together. Old timestamps and notes do not queue up at reconnect.
 
 A silver fish on the shelf remembers the first outing with Tove. A brass ferry remembers completing the bell's story. Both are shared memories. Pressing E at a cottage's street door still offers the guide by day and sleep by night.
+
+## A place for two
+
+From the front steps, take the stones between the cottages towards the boat loft. Find the little open paint box on the grass behind Blue. Press **E** with empty hands. An empty lawn belongs to both of you from the first morning. Try setting a bench so you can watch each other at work in the loft. Turn a chair towards it. See what happens to the light as evening comes in.
+
+- Pick a picture or a piece on the grass. Point to another spot or drag. With the keyboard, Tab to the picture and press Enter, then move with the arrow keys. **R** or **Turn** rotates a quarter turn. The little triangle marks the front. Each paint has a name.
+- **Place** shares the arrangement immediately. Your partner can be standing there watching. **Cancel** or Escape leaves the previous design intact. **Put away** keeps the item with its last position, direction and colour. If that spot now holds something else, try a different one. **Done** takes you back to your feet.
+- A check on a picture means that piece is already out. Rugs can slide under the furniture. Leave room for knees, the crew, loose tools and a way out. Walk up to the front of a cushion and press **E** to sit. Press **E** again or walk to stand. The pair of cushions in the old mill work too. Listen for Sol between supper and nightfall.
+
+| How it reaches the shelf | What you can use |
+| --- | --- |
+| On the first morning | Two by the sea, Sunrise rug, porch light, book basket, tea for two, barrel garden, Captain’s chair and Mate’s chair |
+| Kit’s outdoor workshop on Ferry Green | Sail spinner for one crew coin, Tide rug or bird bath for two, Star library for three |
+| A trip home with Button | Button’s little house |
+| A print with Kit | Penny’s cradle |
+
+There is one of each shared piece. Rearranging, painting and storing are free. The labelled **Buy** buttons at Kit’s workshop are the only way to spend on this lawn. The personal garden room uses a separate set of finishes. Placing the little house or the bath makes a decoration. It does not summon a cat or a bird.
 
 ## Three traces of an earlier crew
 

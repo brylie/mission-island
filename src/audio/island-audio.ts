@@ -10,6 +10,7 @@ import { onCabin } from '../boat-loft.ts'
 import { loft } from '../assets/geometry/boat-loft.ts'
 import { songFrame } from '../goldfinch.ts'
 import { roadSong, musicSpace, whistleCue, whistleHeight, whistleLevel, whistleRange } from './road-song.ts'
+import { gardenSounds } from './garden.ts'
 import { baySounds, harbourMix } from './bay-bells.ts'
 import { createFerryMusic, ferryCue } from './ferry-tune.ts'
 import { distance } from '../world.ts'
@@ -267,6 +268,7 @@ export function loftCalls(engine: ReturnType<typeof createAudioEngine>) {
 function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   const night = afterDark(engine)
   const music = createFerryMusic(engine)
+  const garden = gardenSounds(engine)
   const bay = baySounds(engine, ferryCue)
   const spring = hearSpring(engine)
   const farm = hearPasture(engine)
@@ -289,6 +291,7 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
     farm(listener, motionTime(state), state.greenLife?.pasture, bellTime(state))
     const duo = songFrame(state)
     if (duo) organ(listener, duo)
+    garden(listener, state)
     bay(listener, state, actor)
     chorus(listener, state)
     night(listener, state)

@@ -14,6 +14,13 @@ export interface JournalEntry {
   parent?: string
 }
 
+const countryClues = {
+  juniper: 'Needles underfoot in the northwest.',
+  fernfall: 'Follow the banks below the falls.',
+  pool: 'Soft ground by the fallen willow.',
+  ridge: 'Bare stone above the last trees.',
+}
+
 const placeClues: Record<string, string> = {
   juniper: 'A pine hollow in the north-west.',
   fernfall: 'Where the northern stream drops over its ledges.',
@@ -32,7 +39,7 @@ export const journalSubjects = [
   { id: 'sight:willow', page: 'nature', name: 'Fallen willow', clue: 'A tree lies on the east bank of Mirror Pool.', behaviors: {} },
   { id: 'sight:clover', page: 'nature', name: 'White clover', clue: 'Low green leaves the Juniper hares feed on.', behaviors: {} },
   { id: 'sight:lookout', page: 'places', name: 'Forest Lookout', clue: 'A tower above the pinewoods.', behaviors: {} },
-  { id: 'sight:ferry', page: 'places', name: 'Ferry terminal', clue: 'A closed ramp east of Harbor Depot.', behaviors: {} },
+  { id: 'sight:ferry', page: 'places', name: 'Ferry terminal', clue: 'A boarding ramp east of Harbor Depot.', behaviors: {} },
   { id: 'sight:kelp', page: 'nature', name: 'Driftwood kelp garden', clue: 'Borrow the hall mask and look below the shoal.', behaviors: {} },
   { id: 'sight:reed', page: 'nature', name: 'Alder reedbed', clue: 'Brown spires where the creek meets the sea.', behaviors: {} },
   { id: 'sight:frog', page: 'nature', name: 'Common frog', clue: 'A sound among the reeds. Wait for a movement.', behaviors: { fleeing: 'Leaping away', alert: 'Freezing in cover' } },
@@ -56,7 +63,7 @@ function behaviorId(subject: string, behavior: string) {
 export const journalCatalog: readonly JournalEntry[] = [
   ...fishKinds.map((fish) => ({ ...fish, page: 'fish' as const })),
   ...starterDiscoveries.map(({ id, name }) => ({ id: `place:${id}`, page: 'places' as const, name, clue: placeClues[id] ?? 'A place not yet visited.' })),
-  ...northernRegions.map(({ id, biome }) => ({ id: `biome:${id}`, page: 'places' as const, name: biome, clue: 'Country in the north that nobody has walked yet.' })),
+  ...northernRegions.map(({ id, biome }) => ({ id: `biome:${id}`, page: 'places' as const, name: biome, clue: countryClues[id] })),
   ...journalSubjects.flatMap(({ behaviors, ...subject }) => [
     subject,
     ...Object.entries(behaviors).map(([key, name]) => ({ id: behaviorId(subject.id, key), page: subject.page, name, clue: 'Seen doing something else.', parent: subject.id })),

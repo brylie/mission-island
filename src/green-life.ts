@@ -1,3 +1,6 @@
+import { yardStock, yard } from './assets/geometry/yard.ts'
+import { withinReach } from './sitting.ts'
+import { atGarden, available, type Garden } from './yard.ts'
 import { mossBank } from './assets/geometry/moss-bank.ts'
 import { bareRill, type Rill } from './moss-rill.ts'
 import { meadow } from './assets/geometry/pasture.ts'
@@ -26,6 +29,10 @@ const youngGrowth = 5
 const phraseLength = 1.8
 export const greenActions = {
   'green-shop': 'default',
+  'plan-yard': 'default',
+  'sit-down': 'default',
+  'stand-up': 'default',
+  'buy-piece': 'explicit',
   'choose-finish': 'explicit',
   'play-piano': 'default',
   'call-flock': 'default',
@@ -44,6 +51,7 @@ export interface Room {
 }
 
 export interface GreenLife {
+  garden?: Garden
   guests?: import('./post-perches.ts').GuestBook
   rill?: Rill
   pasture?: import('./simulation/pasture.ts').Pasture
@@ -95,8 +103,13 @@ function rillOptions(state: Snapshot, player: Player, current: Rill | undefined,
   }
 }
 
+function handsFree(state: Snapshot, player: Player) {
+  return player.grounded && !player.onBed && !player.truckSurface && !player.swimming && !player.sleeping && !player.seat && !heldItem(state, player)
+}
+
 export function greenInteractions(state: Snapshot, player: Player): InteractionOption<GreenAction>[] {
-  if (!player.grounded || player.onBed || player.truckSurface || player.swimming || player.sleeping || player.seat || heldItem(state, player)) return []
+  if (player.sitting !== undefined) return [{ action: 'stand-up', name: 'Cushion', label: 'Stand up', key: 'E' }]
+  if (!handsFree(state, player)) return []
   const { stall, bell, bench, blowdown, archive } = gathering
   const life = state.greenLife
   if (!life) return []
@@ -114,6 +127,10 @@ export function greenInteractions(state: Snapshot, player: Player): InteractionO
   })
   if (distance(player, stall) <= reach) {
     option('green-shop', 'Ferry Green workshop', 'Browse garden room furniture', aimedAt(stall, displayHeight))
+    yardStock.forEach((item, subject) => {
+      if (item.price > 0 && !available(life, item) && state.crewCoins >= item.price)
+        options.push({ action: 'buy-piece', subject, name: item.id, label: item.name, key: '' })
+    })
     houseStock.forEach((item, subject) => {
       if (canFit(life.rooms[player.id], item, state.crewCoins).allowed) options.push({ action: 'choose-finish', subject, name: item.id, label: item.label, key: '' })
     })
@@ -134,5 +151,7 @@ export function greenInteractions(state: Snapshot, player: Player): InteractionO
     option('read-bell', 'Ferry bell', life.verse !== undefined && done === repairQuantity && ferryServiceRestored(state) ? 'Ring the old ferry bell' : 'Read the old ferry bell', aimedAt(bell, displayHeight))
   if (distance(player, archive) <= reach)
     option('read-stone', 'A scratched stone', 'Trace the worn letters', aimedAt(archive, displayHeight))
+  for (const seat of withinReach(state, player)) option('sit-down', 'Cushion', 'Sit here', { x: seat.x, z: seat.z, y: seat.top }, seat.id)
+  if (atGarden(player)) option('plan-yard', 'Our garden', 'Arrange the garden', aimedAt(yard.invitation, yard.invitation.y))
   return options
 }

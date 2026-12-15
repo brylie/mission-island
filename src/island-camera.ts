@@ -30,6 +30,8 @@ const overviewFarReach = 3.9
 const overviewFocusFraction = 0.5
 export const followFieldOfView = 0.94
 const shoreLens = 0.24
+const millListenYaw = 0.38
+const millFacing = 0.11
 const followNearPlane = 0.12
 const followFarPlane = 1000
 const welcomeYaw = 0.59
@@ -162,6 +164,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
   let orbitPitch = 0
   let lookout = false
   let pitch = 0
+  let onBench = false
   let wasSeated = false
   let ridgeView: RidgeView | undefined
   let vehicleBlend = 0
@@ -201,6 +204,12 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
     }
     if (ridge && ridge !== ridgeView) orbitPitch = ridgePitch
   }
+  function listen(listening: boolean) {
+    // Nudge only a straight-on arrival. Keep the musician's hands
+    // visible and leave every subsequent orbit to the listener.
+    if (listening && !onBench && Math.abs(orbitYaw) < millFacing) orbitYaw = millListenYaw
+    onBench = listening
+  }
   function lineHeading(onLine: boolean | Pose) {
     return typeof onLine === 'object' ? onLine.heading : 0
   }
@@ -209,7 +218,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
   }
 
   return {
-    update(subject: TransformNode | undefined, aboardVehicle: boolean, aspect: number, delta: number, ridge?: RidgeView, onLine: boolean | Pose = false, speaker?: TransformNode, truck?: TransformNode) {
+    update(subject: TransformNode | undefined, aboardVehicle: boolean, aspect: number, delta: number, ridge?: RidgeView, onLine: boolean | Pose = false, speaker?: TransformNode, truck?: TransformNode, listening = false) {
       if (!subject) {
         if (tracking) {
           tracking = false
@@ -224,6 +233,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
         return overview
       }
 
+      listen(listening)
       pitchAfterLanding(subject.position, aboardVehicle, ridge)
       const snap = !tracking || Vector3.DistanceSquared(anchor, subject.position) > trackingSnapDistanceSquared
       const blend = snap ? 1 : 1 - Math.exp(-delta * trackingBlendPerSecond)

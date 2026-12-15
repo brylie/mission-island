@@ -336,3 +336,7 @@ To see the scales, choose **Starter buildings → Island houses → Market** and
 ### Wind on the walk · 15 December 2026
 
 In Landscape choose **Scenic view → Seabrook · Sailmakers’ walk**. Advance time to follow the crease from mast to fork. The [pennant](../src/assets/old-sail-loft.ts) takes its heading and slack from the island wind, with a separate motion clock for ripples. Use **Listen here** by each of the four trees and then in the open on the dune. The same menu also includes Ferry Green, the reading room, the Alder reed margin and the kelp garden.
+
+### Arrange the garden behind Blue
+
+In [Our garden · Kit’s shelf](../workbench.html#cottage-garden) turn **Set for visitors** off to study one piece. Change **Furniture**, **Paint**, **Across**, **Up the garden** and **Face**. Turn the setting on again to check the scale beside chairs, light and a rug. If a location is occupied, the readout says so and shows the piece alone. Try dusk, rain and a low orbit along the table. Use **Listen here** to hear the material as you move a piece. The studio and the two in-game catalogues use [the same production models](../src/assets/yard-ware.ts). Only the game changes [your crew’s garden](mechanics/ferry-green.md#a-place-for-two).
