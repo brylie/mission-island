@@ -4036,3 +4036,37 @@
     - claim: "Plumage can vary in younger birds."
       quote: "plumage is very variable in immature and sub-adult birds"
       used-in: field-guide/places/dock-gulls.md#on-the-piling
+
+- id: adw-sheep
+  title: "Ovis aries"
+  publisher: Animal Diversity Web, University of Michigan
+  url: https://animaldiversity.org/accounts/Ovis_aries/
+  accessed: 2026-12-15
+  opened: true
+  tier: 2
+  region: Global
+  note: "C. Reavill (2000). Use the domestic behaviour and food habits sections. No archive request made during local-only development."
+  supports:
+    - claim: "Domestic sheep have a strong tendency to move in a flock."
+      quote: "has a highly developed flocking or herding instinct"
+      used-in: field-guide/places/two-bells-meadow.md#who-went-first
+    - claim: "Grazing alternates with resting and chewing again."
+      quote: "then retire to rest and rechew the ingested matter"
+      used-in: field-guide/places/two-bells-meadow.md#who-went-first
+
+- id: umn-resting-grass
+  title: Managing established horse pastures
+  publisher: University of Minnesota Extension
+  url: https://extension.umn.edu/agriculture/animals-and-livestock/horse/managing-established-horse-pastures
+  accessed: 2026-12-15
+  opened: true
+  tier: 1
+  region: Minnesota, United States
+  note: "Grass recovery comparison only, not a prescription for sheep or game timing."
+  supports:
+    - claim: "A break between grazing visits allows grass to regrow."
+      quote: "resting the pasture is key to vigorous forage regrowth"
+      used-in: field-guide/places/two-bells-meadow.md#a-trace-in-the-grass
+    - claim: "Rest periods vary with season and rainfall."
+      quote: "2 weeks of rest and regrowth per paddock in the spring or during rainy periods"
+      used-in: field-guide/places/two-bells-meadow.md#a-trace-in-the-grass

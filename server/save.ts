@@ -35,6 +35,7 @@ export type IslandSave = {
   mill?: true
   playgrounds?: true
   passage?: true
+  croft?: true
   green?: true
   version: typeof currentSaveVersion
   crewCoins: number
@@ -214,7 +215,7 @@ function isSavedProjects(world: Record<string, unknown>, islandTime: number) {
 
 type SaveFields = Omit<IslandSave, 'world'> & { world: Omit<IslandSave['world'], 'journal'> & { journal?: unknown } }
 
-const layouts = ['passage', 'playgrounds', 'mill', 'loft', 'green'] as const
+const layouts = ['croft', 'passage', 'playgrounds', 'mill', 'loft', 'green'] as const
 const knownLayout = (value: Record<string, unknown>) => value.version === currentSaveVersion
   && (value.dayMinutes === undefined || validPace(value.dayMinutes))
   && layouts.every((key) => value[key] === undefined || value[key] === true)

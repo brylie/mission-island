@@ -7,10 +7,13 @@ import { materialsFeedback } from './materials-work'
 import type { FishingResult, ServerMessage, Snapshot } from './protocol'
 import { neighborFeedback } from './resident-notices'
 import { shellglassTideAt } from './shellglass-tide'
-import { starterPay } from './world'
+import { meadow } from './assets/geometry/pasture'
+import { distance, starterPay } from './world'
 import { wildfireFeedback } from './wildfire-card'
 import { crewMarkFeedback } from './crew-mark-notices'
 
+const bellReach = 19
+const bellDurationMs = 2900
 const greenDurationMs = 7900
 const fishingFeedbackDurationMs = 1900
 const farmFeedbackDurationMs = 4200
@@ -36,11 +39,20 @@ export function starterNoticeFeedback(incoming: ServerMessage, localId: number, 
   return describeNotice(incoming, localId, snapshot)
 }
 
+function greenNews(incoming: Extract<ServerMessage, { type: 'green-news' }>, localId: number, snapshot?: Snapshot) {
+  if (incoming.post !== undefined) {
+    const listener = snapshot?.players.find((p) => p.id === localId)
+    if (!listener || distance(listener, meadow.calls[incoming.post]) > bellReach) return
+    return { key: 'Bell', label: incoming.text, until: performance.now() + bellDurationMs }
+  }
+  return { key: 'Juniper', label: incoming.text, until: performance.now() + greenDurationMs }
+}
+
 function describeNotice(incoming: ServerMessage, localId: number, snapshot: Snapshot | undefined) {
   const neighborly = neighborFeedback(incoming, localId, performance.now())
   switch (incoming.type) {
     case 'green-news':
-      return { key: 'Juniper', label: incoming.text, until: performance.now() + greenDurationMs }
+      return greenNews(incoming, localId, snapshot)
     case 'fishing-result': {
       const [key, label] = feedbackText[incoming.result]
       return { key, label: catchLabel(incoming.fish) ?? label, until: performance.now() + fishingFeedbackDurationMs }

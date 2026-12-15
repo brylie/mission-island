@@ -1,6 +1,8 @@
 import '@babylonjs/core/Meshes/thinInstanceMesh'
 import type { MeshFactory } from '../island-meshes'
 import { pressure, type Contact } from '../foot-contact'
+import { pastureCell } from '../simulation/turf.ts'
+import { pastureTile } from './pasture-tile'
 import { plantRows } from './floor-community'
 import { grassSpray, instance } from './grass-spray'
 import { Vector2, Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector'
@@ -18,7 +20,6 @@ import { groundLayerShader } from './effects/ground-layer'
 import { groundLayer as g } from './geometry/ground-layer'
 
 const half = 0.5
-const matrixStride = 16
 const colorStride = 4
 const nowhere = -9999
 const footprints = ['sole0', 'sole1', 'sole2', 'sole3', 'sole4', 'sole5']
@@ -29,21 +30,24 @@ const tuft = grassSpray()
 function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMaterial, column: number, row: number, seed: number) {
   const transforms: number[] = [], tints: number[] = []
   const flowers = herbs()
+  const sward = pastureTile()
   yield* plantRows(column, row, (plant, random) => {
+    if (pastureCell(plant) >= 0) return sward.add(transforms, tints, plant, random)
     instance(transforms, tints, plant)
     flowers.add(plant, random)
   }, seed)
   if (!transforms.length) return
   const mesh = m.surface('Moss and bent grass', tuft.pos, tuft.indices, shader, undefined, tuft.uv, new Array<number>(tuft.pos.length).fill(0))
   mesh.setVerticesData(VertexBuffer.ColorKind, tuft.rgb)
-  mesh.thinInstanceSetBuffer('matrix', new Float32Array(transforms), matrixStride, true)
+  const growth = sward.bind(mesh, new Float32Array(transforms))
   mesh.thinInstanceSetBuffer(VertexBuffer.ColorInstanceKind, new Float32Array(tints), colorStride, true)
   mesh.freezeWorldMatrix()
-  if (!flowers.pos.length) return mesh
+  if (!flowers.pos.length) return { growth, dispose: () => mesh.dispose() }
   const accents = m.surface('Buds and leaf litter', flowers.pos, flowers.indices, companion, undefined, flowers.uv, new Array<number>(flowers.pos.length).fill(0))
   accents.setVerticesData(VertexBuffer.ColorKind, flowers.rgb)
   accents.freezeWorldMatrix()
   return {
+    growth,
     dispose() {
       mesh.dispose()
       accents.dispose()
@@ -58,7 +62,7 @@ export function groundLayer(m: MeshFactory) {
   // Keep the material caches apart through tile replacement and tier changes.
   const grass = layerMaterial(m, 'Bent grass')
   const buds = layerMaterial(m, 'Buds and litter')
-  const active = new Map<string, { dispose(): void } | undefined>()
+  const active = new Map<string, { dispose(): void, growth?: (grass: string) => void } | undefined>()
   let pending: ReturnType<typeof carpet> | undefined
   let queue: { key: string, x: number, z: number, d: number }[] = []
   let previous = '', planted: number = g.seed
@@ -98,7 +102,7 @@ export function groundLayer(m: MeshFactory) {
       }
     } while (queue.length && built < g.perFrame && performance.now() < until)
   }
-  return ({ time, camera, threats, steps, weather, floorSeed = g.seed, floorQuality }: WildlifeFrame, light: number, detail: ShaderQuality, deer?: Point) => {
+  return ({ time, camera, threats, steps, weather, pasture, floorSeed = g.seed, floorQuality }: WildlifeFrame, light: number, detail: ShaderQuality, deer?: Point) => {
     const quality = floorQuality ?? detail
     const high = quality === 'full'
     const radius = quality === 'off' || camera.y - groundHeight(camera) > g.altitude ? -1 : high ? g.radius : 1
@@ -112,6 +116,7 @@ export function groundLayer(m: MeshFactory) {
     previous = current
     if (radius < 0) return
     if (queue.length) grow()
+    if (pasture) for (const tile of active.values()) tile?.growth?.(pasture.grass)
     grass.pose(time, high, weather, light, camera, threats, steps, deer)
     buds.pose(time, high, weather, light, camera, threats, steps, deer)
   }

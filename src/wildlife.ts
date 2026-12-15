@@ -18,6 +18,8 @@ export interface WildlifeFrame {
   floorSeed?: number
   floorQuality?: ShaderQuality
   weather: Weather
+  farmTime?: number
+  pasture?: import('./simulation/pasture').Pasture
   pier?: import('./protocol').Snapshot['pier']
   weatherAt?: (time: number) => Weather
   camera: { x: number, y: number, z: number }

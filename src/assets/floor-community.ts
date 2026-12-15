@@ -1,3 +1,4 @@
+import { pastureCell } from '../simulation/turf.ts'
 import { juniperCenter } from '../juniper-habitat.ts'
 import { juniperClearing } from '../worlds/starter/layout/sites.ts'
 import { millVerge } from '../mill-path.ts'
@@ -117,7 +118,7 @@ export function* plantRows(column: number, row: number, visit: (p: Plant, random
       const dx = (heights[a + 1][b] - heights[a][b]) / s.probe
       const dz = (heights[a][b + 1] - heights[a][b]) / s.probe
       const spot = groundCommunity(at, y, Math.hypot(dx, dz), dry)
-      if (chance > spot.abundance) continue
+      if (chance > spot.abundance && pastureCell(at) < 0) continue
       const restless = random()
       const height = spot.growth * (g.root.min + g.root.high * spot.richness * (g.open + restless * g.lean))
       const width = g.width.min + g.width.extra * spot.richness * random()

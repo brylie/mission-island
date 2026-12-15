@@ -1,3 +1,4 @@
+import { meadow } from './assets/geometry/pasture.ts'
 import type { Postbook } from './island-post.ts'
 import { rooms } from './garden-sites.ts'
 import { gathering, houseStock } from './assets/geometry/green-life.ts'
@@ -25,6 +26,7 @@ export const greenActions = {
   'green-shop': 'default',
   'choose-finish': 'explicit',
   'play-piano': 'default',
+  'call-flock': 'default',
   'take-bough': 'default',
   'mend-settle': 'default',
   'read-bell': 'default',
@@ -39,6 +41,7 @@ export interface Room {
 }
 
 export interface GreenLife {
+  pasture?: import('./simulation/pasture.ts').Pasture
   song?: import('./goldfinch.ts').RoadSong
   penny?: import('./penny-post.ts').PennyPost
   lantern?: import('./boat-loft.ts').Lantern
@@ -82,6 +85,13 @@ export function greenInteractions(state: Snapshot, player: Player): InteractionO
   function option(action: GreenAction, name: string, label: string, at: ReturnType<typeof aimedAt>, subject?: number) {
     options.push({ action, key: 'E', name, label, subject, at, radius: aimRadius })
   }
+  const pasture = life.pasture
+  if (pasture) meadow.calls.forEach((post, index) => {
+    if (distance(player, post) <= pianoReach) {
+      const current = pasture.side === index
+      option('call-flock', 'Pasture bell', current ? 'Let the sheep roam both sides' : 'Call the sheep to the ' + post.name + ' side', aimedAt(post, displayHeight), current ? index + meadow.calls.length : index)
+    }
+  })
   if (distance(player, stall) <= reach) {
     option('green-shop', 'Ferry Green workshop', 'Browse garden room furniture', aimedAt(stall, displayHeight))
     houseStock.forEach((item, subject) => {

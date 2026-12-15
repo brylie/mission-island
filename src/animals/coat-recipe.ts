@@ -15,6 +15,7 @@ export type CoatSection = readonly [
 ]
 
 export interface CoatRecipe {
+  fleece?: boolean
   spine: readonly CoatSection[]
   limbs: Readonly<Record<string, {
     // Index of the section through the middle of the socket.

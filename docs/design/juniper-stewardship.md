@@ -99,6 +99,10 @@ These are references for the art and behaviour. The first column identifies the 
 
 **Keep the gaps honest.** No species identification is implied for the silver shoal, generic moss, kelp blades, reed stems, mushrooms or the warm-weather grass sounds. A bat shape on its own does not identify a real bat. The roster includes animals whose ranges would be surprising on one real island. The [fauna notes](../field-guide/highwood-animals.md#the-roster) describe that choice.
 
+### Island Farm • a low meadow
+
+**Playable.** Three domestic sheep (*Ovis aries*) crop mixed grass in the clearing west of the farm plots. This authored 150 m² patch sits on dry, flat ground between the road and the beach, away from the stream banks. The grazers stay within it. Watch the path the lamb takes towards the flock as it turns. Follow a short strip back to an old bite. A visit with both bells quiet makes a useful comparison. The [field note](../field-guide/places/two-bells-meadow.md) distinguishes real pasture recovery from [the island’s much faster growth](../two-bells-meadow.md). The boundary shrubs and one wind-shaped rowan are local scenery, outside the count of northern plantings.
+
 ## The work of a summer
 
 Use neighbouring places as a pair. The walk in between is a chance to change the plan. Let the person who noticed a sound decide whether to stop. Return by another route where one exists. On a dead-end track, preserve time to turn round.
@@ -106,6 +110,7 @@ Use neighbouring places as a pair. The walk in between is a chance to change the
 | Place and time | Something two people can do | What survives the visit |
 | --- | --- | --- |
 | Seabrook, any morning | One player asks Tove about the missing page. The other tries a shore observation. Return together, then go back in the water. | The journal, relationship and borrowed mask. |
+| Island Farm, daylight | Ring one bell while your partner stands beside a tuft on the other side. Trade places and try again. | The chosen side, positions, mouthfuls and returning grass. |
 | Fire road, an open sky | Compare a signal from two high decks. Use the third if a shoulder obscures one view. The same person can visit both. | The current incident keeps accepted bearings. |
 | West track, after a storm | Decide what to do with the loose bough. A neighbour can contribute material earned elsewhere. | The bough and shelter follow the storm cycle. A repaired seat on the Green lasts. |
 | Alder, falling light | Watch the trees beside the water. One person can stay on the boards while the other looks back from the bank. | An observed behaviour can enter the shared journal. A particular flight passes. |

@@ -41,6 +41,7 @@ export interface Entry {
   angle?: number
   cameraBeta?: number
   cameraRadius?: number
+  tracking?: { key: string, view: (values: Values) => { alpha: number, beta: number, radius: number } }
   cameraFocus?: readonly [number, number, number]
   headroom?: number
   topView?: boolean

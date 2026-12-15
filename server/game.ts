@@ -32,6 +32,7 @@ import type { PlaytestEvent } from '../src/playtest-events.ts'
 import { playtestPlaces } from '../src/playtest-places.ts'
 import { walkingHeight } from '../src/terrain.ts'
 
+import { farmVisit } from '../src/simulation/pasture.ts'
 import { createPierGulls } from '../src/simulation/pier-gulls.ts'
 import { tickSeconds } from '../src/simulation/host-clock.ts'
 
@@ -88,6 +89,7 @@ function stepVehicles(
 function stepWildlife(state: Snapshot, driftwood: ReturnType<typeof createDriftwoodSchool>, juniper: ReturnType<typeof createJuniperHabitat>, marsh: ReturnType<typeof createMarsh>, forest: ReturnType<typeof createForestLife>, pier: ReturnType<typeof createPierGulls>, tick: number, jump: boolean) {
   state.driftwood = driftwood.step(state.players, state.skiff)
   // Animal motion follows real simulation ticks, even when the crew sleeps through the night.
+  if (jump || tick % juniperUpdateIntervalTicks === 0) farmVisit(state)
   if (jump || !state.pier || tick % juniperUpdateIntervalTicks === 0) state.pier = pier(state, tickSeconds * juniperUpdateIntervalTicks, jump)
   if (tick % juniperUpdateIntervalTicks === 0) {
     state.forest = forest(state, tickSeconds * juniperUpdateIntervalTicks)

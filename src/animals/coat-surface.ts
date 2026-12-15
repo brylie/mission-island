@@ -134,12 +134,38 @@ function brush(row: number[], height: number) {
   return [r * (1 + strokes * warmth), g * (1 + strokes), b * (1 + strokes * cool)]
 }
 
+// A broken surface for thick fleece. Displace only the torso above the
+// knees, in bind space. Shared seam vertices deform with the skeleton.
+const curlY = 28
+const curlZ = 43
+const curlX = 41
+const fluff = 0.0065
+const crease = 0.095
+const throat = 0.476
+const lock = 0.17
+const hairline = 0.364
+const depth = 0.24
+const hip = 0.328
+const skirt = 0.388
+const nextLock = 1.51
+function fleece(row: number[], height: number) {
+  const [x, y, z] = row
+  const weight = smoothstep((y - skirt) / lock) * smoothstep((throat - z) / lock)
+  const twist = Math.cos(z * curlZ + nextLock * Math.sin(y * curlY))
+  const tuft = Math.sin(y * curlY + x * curlX) * twist * weight
+  row[0] += fluff * tuft * x / depth
+  row[1] += fluff * tuft * (y - height) / depth
+  row[2] += fluff * tuft * (z - hip) / hairline * Math.max(0, -z)
+  return 1 + crease * (tuft - weight)
+}
+
 export function coatSurface(model: AnimalModel, coat: CoatRecipe, order: string[]) {
   const { rows, triangles } = cage(model, coat, order)
   const positions: number[] = [], colours: number[] = [], weights: number[] = [], bones: number[] = []
   for (const row of rows) {
+    const tone = coat.fleece ? fleece(row, model.joints.body.pivot[1]) : 1
     positions.push(...row.slice(0, stride))
-    colours.push(...brush(row, model.joints.body.pivot[1]), 1)
+    colours.push(...brush(row, model.joints.body.pivot[1]).map((v) => v * tone), 1)
     const active = row.slice(slot).map((w, j) => ({ w, j })).filter(({ w }) => w > weightFloor)
     active.sort((a, b) => b.w - a.w)
     const sum = active.slice(0, skinLimit).reduce((s, entry) => s + entry.w, 0)

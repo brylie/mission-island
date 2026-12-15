@@ -181,7 +181,7 @@ export type ServerMessage =
   | { type: 'order-pay', coins: number, id: JobId }
   | { type: 'order-unavailable' | 'starter-seed' | 'crew-note' | 'ferry-tally' | 'open-wardrobe' | 'open-clothing-counter' }
   | { type: 'green-shop' }
-  | { type: 'green-news', text: string }
+  | { type: 'green-news', text: string, post?: number }
   | { type: 'resident-chat', resident: string }
   | { type: 'tide-staff', time: number }
   | { type: 'field-unavailable' }

@@ -167,6 +167,16 @@ export function createStudioEngine(canvas: HTMLCanvasElement) {
   return engine
 }
 
+function trackingView(entry: Entry, values: Values, camera: ArcRotateCamera, setCamera: (shot: CameraState) => void) {
+  let following = entry.tracking && values[entry.tracking.key]
+  return (settings: Values) => {
+    const mode = entry.tracking
+    if (!mode || following === settings[mode.key]) return
+    following = settings[mode.key]
+    setCamera({ ...mode.view(settings), target: camera.target.asArray() })
+  }
+}
+
 export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: Entry, values: Values, reportError: (error: string) => void, draft: ReturnType<typeof createLandscapeDraft>, field?: FieldSite, showFigure = false) {
   const scene = useSceneFog(new Scene(engine))
   const dev = createDevTools(scene, canvas)
@@ -265,6 +275,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
       frame(alpha, beta)
     }
 
+    const follow = trackingView(entry, values, camera, setCamera)
     const track = (point: Point, ground = false) => camera.target.set(point.x, ground ? terrainHeight(point) + focusHeight : center.y, point.z)
 
     function updateLandscapeFocus(settings: Values) {
@@ -300,6 +311,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
         const position = camera.globalPosition
         const clock = Number(settings.clockStart ?? 0) + time
         const light = atmosphere?.update(time, weather, position, true, { shaftIntensity, clock, wind: clock, nightIndex: Number(settings.islandNight ?? 1) - 1, fogScale: field?.saltwindSubject ? studioFieldAtmosphere.saltwindFogScale : 1 }) ?? 1
+        follow(settings)
         update?.({ time, rate, seek, lighting, camera: position, track, light, rain: weather.rain, delta }, settings)
         surroundings?.update({ time, delta: rate * delta, seek, weather: { hour: entry.weather ? weather.hour : studioFieldAtmosphere.defaultHour, rain: weather.rain }, camera: position, threats: [] }, light)
         layout?.update(delta, time)

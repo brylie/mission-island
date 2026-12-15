@@ -1,3 +1,5 @@
+import { meadow } from '../src/assets/geometry/pasture.ts'
+import { callSide, restingFlock, validPasture } from '../src/simulation/pasture.ts'
 import { validSong } from './road-song.ts'
 import { validPenny } from './penny-post.ts'
 import { validLantern } from './boat-loft.ts'
@@ -35,7 +37,7 @@ function validLetters(life: Record<string, unknown>, now: number) {
 
 export function validGreenLife(life: unknown, now: number) {
   if (life === undefined) return true
-  if (!record(life) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms)
+  if (!record(life) || !validPasture(life.pasture, now) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms)
     || !Array.isArray(life.repairs) || life.repairs.length > repairQuantity || !life.repairs.every((id) => typeof id === 'number' && Number.isInteger(id) && Boolean(rooms[id]))) return false
   const { gathered, verse, answered } = life
   return (gathered === undefined || (typeof gathered === 'number' && Number.isInteger(gathered) && gathered >= 0 && gathered <= succession(now).epoch))
@@ -62,6 +64,16 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
     'play-piano'(_, index) {
       const music = state.music ??= {}
       music[index] = state.islandTime
+    },
+    'call-flock'(_, subject) {
+      if (!life.pasture) return
+      const post = subject % meadow.calls.length
+      callSide(life.pasture, post, state.islandTime)
+      const side = life.pasture.side
+      const wait = restingFlock(state.weather)
+      const text = side === undefined ? 'Both sides open' : (wait ? 'Sheep resting · next stop' : 'Sheep called to') + ' the ' + meadow.calls[side].name + ' side'
+      notify({ type: 'green-news', post, text })
+      checkpoint?.()
     },
     'take-bough'({ player }, epoch) {
       life.gathered = epoch

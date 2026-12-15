@@ -3,7 +3,8 @@ import { countryside } from '../assets/audio/countryside.ts'
 import { countrysidePlayer, roofShare } from './countryside-player.ts'
 import { afterDark } from './night-voices.ts'
 import { alderMarsh } from '../worlds/starter/layout/wildlife.ts'
-import { motionTime } from '../weather.ts'
+import { hearPasture } from './pasture.ts'
+import { motionTime, calendarRate } from '../weather.ts'
 import { onCabin } from '../boat-loft.ts'
 import { loft } from '../assets/geometry/boat-loft.ts'
 import { songFrame } from '../goldfinch.ts'
@@ -263,6 +264,7 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   const night = afterDark(engine)
   const music = createFerryMusic(engine)
   const bay = baySounds(engine, ferryCue)
+  const farm = hearPasture(engine)
   const organ = roadSong(engine)
   const kitten = loftCalls(engine)
   const chorus = treeCalls(engine)
@@ -278,6 +280,7 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   let lastSlot: number | undefined, lastHour: number | undefined
   return (listener: Point3, state: Snapshot, actor?: Point3) => {
     music(state)
+    farm(listener, motionTime(state), state.greenLife?.pasture, bellTime(state))
     const duo = songFrame(state)
     if (duo) organ(listener, duo)
     bay(listener, state, actor)
@@ -298,4 +301,9 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
     if (weather.rain < vocalRain && hour >= opening && hour < darkHour && slot % variants) return
     engine.play(birdCue({ call: 'croak' }, slot % variants), { bus: 'ambience', position: { ...frog, y: groundHeight(frog) }, gain: frogGain })
   }
+}
+
+function bellTime(state: Snapshot) {
+  const rung = state.greenLife?.pasture?.rang
+  return rung === undefined ? undefined : rung / calendarRate(state.dayMinutes)
 }
