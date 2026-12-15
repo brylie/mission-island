@@ -58,6 +58,7 @@ export const roadSources = [
 // Everything the baked Highwood planting depends on; npm run island:generate rebakes it after the terrain.
 export const plantingSources = [
   'scripts/plant-highwood.mjs',
+  'src/assets/geometry/sailmakers-route.ts',
   'src/lantern-water.ts',
   'src/assets/geometry/lantern-site.ts',
   'src/assets/geometry/highwood-heightmap.ts',

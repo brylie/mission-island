@@ -1,3 +1,4 @@
+import { walkFootings } from './assets/geometry/sailmakers-walk.ts'
 import { loftFootprints } from './boat-loft.ts'
 import { gardens, greenTrees } from './assets/geometry/seabrook-gardens.ts'
 import { gathering } from './assets/geometry/green-life.ts'
@@ -15,4 +16,4 @@ function gardenRoom({ building: { x, z, d } }: typeof crewHomes[number]) {
 export const rooms = crewHomes.map(gardenRoom)
 const posts = rooms.flatMap(({ floor }) => [-1, 1].map((side) => ({ x: floor.x + side * floor.w * half, z: floor.z + floor.d * half, w: gardens.trunkWidth * half, d: gardens.trunkWidth * half, h: gathering.bell.h })))
 const avenue = greenTrees.map(([x, z, h]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth, h }))
-export const greenFootprints = [...loftFootprints, ...posts, ...avenue, gathering.stall, gathering.bell, gathering.bench, gathering.blowdown, gathering.archive, ...rooms.flatMap(({ piano, settle, floor }) => [piano, settle, floor])]
+export const greenFootprints = [...walkFootings, ...loftFootprints, ...posts, ...avenue, gathering.stall, gathering.bell, gathering.bench, gathering.blowdown, gathering.archive, ...rooms.flatMap(({ piano, settle, floor }) => [piano, settle, floor])]

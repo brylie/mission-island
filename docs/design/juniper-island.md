@@ -88,6 +88,8 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 
 The schoolhouse has only a metre of verge west of the north walk. Check the grassy approach past the pickup. Other north fronts sit 4.4–4.5 m from the asphalt edge, south fronts 3.9 m. Use recessed doors and overhanging signs. Frame doors with tended plants, leaving the full walks usable. [Services and hours to trial](seabrook-village-services.md) · [Planned week](starter-island-play-plan.md). The table reserves space. Only the [player guide](../player-guide.md) describes live interactions.
 
+On the water side, keep two quite different approaches to the beach. The paved one starts near the clock. [Sailmakers’ walk](../walking-home.md#sailmakers-walk) starts beside the organ and leads to Shellglass. Its single-file entrance opens onto a meadow wide enough for a crew to spread out. The [town plan](juniper-map.svg) and Workbench share the walk’s bends.
+
 ### A shared yard
 
 The [recreation grounds](../mechanics/afternoon-yard.md) follow ordinary trips. Seabrook's community centre is a cluster of destinations. The school, Tove's library and post hatch and the Green share an outdoor half court. The hall is a street counter with a working clock. The interior players can enter and meet in is the old mill, with its bench, worktable and evening strings. Try the horseshoes beside the west window (−479.5, 256.8). On a beach walk look for a sand terrace west of the umbrellas (18.55, −37.15).

@@ -326,3 +326,7 @@ Turn off **Follow Goldfinch** to frame the track using Focus X and Z. Select **M
 Choose **Construction → Site furnishings → Market clothing stall** (`workbench.html#site-market`). Turn the rail a little and try an accent colour. Look at the top fold of the short pile. The cases, shelf, rail and clothes move together around the original case position. The jerseys keep the colours from the wardrobe. A furnishing draft moves the artwork in Workbench only. Moving the shop for a release would also mean revisiting the clothing interaction, the wall brackets and the footway.
 
 To see the scales, choose **Starter buildings → Island houses → Market** and switch the lights. Use the landscape for the whole [street](walking-home.md#find-the-market-by-its-sleeves) including the rain chain and the two stops alongside the counter.
+
+### Wind on the walk · 15 December 2026
+
+In Landscape choose **Scenic view → Seabrook · Sailmakers’ walk**. Advance time to follow the crease from mast to fork. The [pennant](../src/assets/old-sail-loft.ts) takes its heading and slack from the island wind, with a separate motion clock for ripples. Use **Listen here** by each of the four trees and then in the open on the dune. The same menu also includes Ferry Green, the reading room, the Alder reed margin and the kelp garden.

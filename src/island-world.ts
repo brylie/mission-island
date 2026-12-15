@@ -1,3 +1,4 @@
+import { oldSailLoft } from './assets/old-sail-loft'
 import { villageGardens } from './assets/seabrook-gardens'
 import { createContactShade } from './assets/contact-shade'
 import type { Snapshot } from './protocol'
@@ -113,11 +114,11 @@ function evening(houses: { own: boolean, schedule?: unknown, house: ReturnType<t
   }
 }
 
-function layPaths(meshes: MeshFactory, study: WorldSubstitutions['surfaceStudy']) {
+function layPaths(meshes: MeshFactory, study: WorldSubstitutions['surfaceStudy'], paving: ReturnType<typeof createSurfaceMaterial>) {
   createTrail(meshes, 'Through the willows', millPath, millPathWidth, 'desire', groundHeight)
   const harborFinish = study?.target === 'harbor-trail' ? study.material : meshes.paintRecipe('path-gravel')
   for (const { name, points, width, surface } of footpaths) {
-    const finish = name === 'Harbor trail' ? harborFinish : undefined
+    const finish = name === 'Harbor trail' ? harborFinish : surface === 'pavement' ? paving : undefined
     createTrail(meshes, name, points, width, surface, groundHeight, finish)
   }
 }
@@ -166,9 +167,9 @@ function neighborhood(meshes: MeshFactory, substitutions: WorldSubstitutions) {
 export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubstitutions = {}) {
   const study = substitutions.surfaceStudy
   const water = createIslandTerrain(meshes, study?.target === 'meadow' ? study : undefined)
-  layPaths(meshes, study)
   const paving = createSurfaceMaterial(meshes.scene, 'concrete')
   const wetPaving = createWetPaving(paving)
+  layPaths(meshes, study, paving)
   for (const path of walkways) createSidewalk(meshes, path, paving)
   createRoads(meshes)
   createRoadMarkings(meshes, harborRoad, groundHeight)
@@ -241,6 +242,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   createWildflowers(meshes)
   const { ferns, plants, beds } = createUnderstory(meshes)
   villageGardens(meshes)
+  const pennant = oldSailLoft(meshes)
   const contact = createContactShade(meshes)
   const life = createJuniperLife(meshes, contact)
   const visitors = forestVisitors(meshes, contact)
@@ -279,6 +281,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     northernScenery.update(frame.camera, close)
     highwoodForest.update(frame.camera, close)
     const walkers = actors?.snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
+    pennant(frame.time, tideTime, frame.camera)
     evening(households, frame.weather.hour)
     reader(actors, book, woodland)
     ferry.illuminate(light, frame.camera)

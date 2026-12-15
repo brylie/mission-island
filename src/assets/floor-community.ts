@@ -1,3 +1,4 @@
+import { shoreMeadow } from './geometry/sailmakers-walk.ts'
 import { pastureCell } from '../simulation/turf.ts'
 import { juniperCenter } from '../juniper-habitat.ts'
 import { juniperClearing } from '../worlds/starter/layout/sites.ts'
@@ -96,6 +97,13 @@ export function canGrow(p: Point) {
     && !keepOff.some((b) => Math.abs(b.x - p.x) < b.w * half + g.gap && Math.abs(b.z - p.z) < b.d * half + g.gap)
 }
 
+function seaGrass({ x, z }: Point) {
+  const bed = shoreMeadow.meadow
+  const dx = (x - bed.x) / bed.east, dz = (z - bed.z) / bed.north
+  if (Math.abs(dx) >= 1 || Math.abs(dz) >= 1) return 0
+  return clamp((1 - Math.hypot(dx, dz)) * bed.fade)
+}
+
 const blot = (x: number, z: number, size: number, seed: number) => valueNoise(x / size, z / size, 1, seed, 1, false)
 export function groundCommunity(at: Point, y: number, grade: number, clearance: number) {
   const { x, z } = at
@@ -115,8 +123,9 @@ export function groundCommunity(at: Point, y: number, grade: number, clearance: 
   const gap = Math.hypot(x - juniperCenter.x, z - juniperCenter.z)
   const clearing = juniperClearing.sightline.centreRadius
   const rim = clamp((gap - clearing) / (juniperClearing.radius - clearing))
-  const abundance = (g.grazed.spacing + (1 - g.grazed.spacing) * rim) * verge * clamp(richness + g.tuft - sand - bare * g.lean)
-  const growth = (g.grazed.stub + (1 - g.grazed.stub) * rim) * verge * (wild ? g.root.meadow : g.root.short) * (wet ? g.root.wet : 1) * (1 - g.root.cut * litter - s.shrink * heath) * (1 - bare * g.open)
+  const swathe = seaGrass(at)
+  const abundance = (g.grazed.spacing + (1 - g.grazed.spacing) * rim) * verge * clamp(richness + swathe * shoreMeadow.meadow.density + g.tuft - sand - bare * g.lean)
+  const growth = (g.grazed.stub + (1 - g.grazed.stub) * rim) * verge * (wild ? g.root.meadow : g.root.short + swathe * shoreMeadow.meadow.height) * (wet ? g.root.wet : 1) * (1 - g.root.cut * litter - s.shrink * heath) * (1 - bare * g.open)
   const glow = g.thicket + g.contrast * patch + g.freckle * wide
   const floor = blendColor(c.fern, c.moss, wide)
   const bright = blendColor(c.green, c.gold, clamp((friends - g.scattered) / g.open))

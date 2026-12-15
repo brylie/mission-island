@@ -14,6 +14,7 @@ import { lampPostSites } from '../worlds/starter/layout/sites'
 import { groundContact as g } from './geometry/contact-shade'
 import { contactShader } from './effects/contact-shade'
 import { gathering } from './geometry/green-life'
+import { sailLoftSite } from './geometry/sailmakers-walk'
 import { cuttingBeds } from './geometry/seabrook-gardens'
 
 const sides = [-1, 1]
@@ -50,7 +51,7 @@ function village(m: MeshFactory, material: ShaderMaterial) {
   const { shoe, lateral } = stationers.legs
   for (const side of sides) batch.add(books.x + side * lateral, groundHeight(books) + g.lift, books.z, shoe * half, shoe * half, g.station)
   for (const site of buildings) batch.add(site.x, groundHeight(site) + g.lift, site.z, site.w * half, site.d * half, g.wall)
-  for (const site of [gathering.stall, gathering.bell, gathering.bench]) batch.add(site.x, groundHeight(site) + g.lift, site.z, site.w * half, site.d * half, g.fitting)
+  for (const site of [...sailLoftSite.fragments, gathering.stall, gathering.bell, gathering.bench]) batch.add(site.x, groundHeight(site) + g.lift, site.z, site.w * half, site.d * half, g.fitting)
   for (const [x, z, width, vertical] of cuttingBeds) {
     const long = width * half
     batch.add(x, groundHeight({ x, z }) + g.lift, z, vertical ? g.flower.half : long, vertical ? long : g.flower.half, g.flower)

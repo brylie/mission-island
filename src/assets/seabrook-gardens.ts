@@ -1,3 +1,4 @@
+import { shoreMeadow } from './geometry/sailmakers-walk'
 import { cottageWalk } from './geometry/cottage-threshold'
 import { windowGarden as garden } from './geometry/rooms'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -36,7 +37,7 @@ function spray(bank: Batch, origin: Corner, angle: number, reach: number, rise: 
   }
 }
 
-function bed(bank: Batch, [east, north, length, turns, kind]: typeof cuttingBeds[number] | typeof cottageWalk.beds[number], random: () => number) {
+function bed(bank: Batch, [east, north, length, turns, kind]: typeof cuttingBeds[number] | typeof cottageWalk.beds[number] | typeof shoreMeadow.flowers[number], random: () => number) {
   const heading = turns * quarterTurnRadians
   const count = Math.ceil(verge.counts * length)
   for (let i = 0; i < count; i++) {
@@ -83,6 +84,8 @@ export function villageGardens(m: MeshFactory) {
     bed(bank, site, random)
     border(m, site)
   }
+  const shoreRandom = seededRandom(shoreMeadow.seed)
+  for (const site of shoreMeadow.flowers) bed(bank, site, shoreRandom)
   const cottageRandom = seededRandom(cottageWalk.wear.seed)
   for (const site of cottageWalk.beds) bed(bank, site, cottageRandom)
   bank.mesh(m, 'Ferry Green cottage gardens', petalPaint(m))

@@ -1,3 +1,4 @@
+import { sailmakersWalk } from './assets/geometry/sailmakers-route.ts'
 import { laneMarkingModel } from './assets/geometry/route-profiles.ts'
 import { greenWalks, seabrookWalkLayout, starterTrailLayout } from './worlds/starter/layout/routes.ts'
 import { beach, distance, harbor, lookout } from './world.ts'
@@ -37,6 +38,7 @@ export const footpaths: Footpath[] = [
   juniperTrail,
   footpath(starterTrailLayout.playground, starterTrailLayout.playground.points),
   footpath(starterTrailLayout.bleachers, starterTrailLayout.bleachers.points),
+  { name: 'Sailmakers’ walk', surface: 'desire', width: sailmakersWalk.width, points: [...sailmakersWalk.points] },
 ]
 
 export function distanceToRoute(point: Point, path: readonly Point[]) {

@@ -1,6 +1,6 @@
 # Living world survey
 
-**QA notes · Dock and market observations updated 15 December 2026.** Other rows describe the original survey.
+**QA notes · Dock, market and shore walk observations updated 15 December 2026.** Other rows describe the original survey.
 
 This pass covers [starter destinations](https://github.com/brylie/mission-island/issues/25), [Saltwind destinations](https://github.com/brylie/mission-island/issues/26), [biomes](https://github.com/brylie/mission-island/issues/27), [flora](https://github.com/brylie/mission-island/issues/28), [wildlife](https://github.com/brylie/mission-island/issues/29), [discovery walks](https://github.com/brylie/mission-island/issues/30), and [local phenomena](https://github.com/brylie/mission-island/issues/31).
 
@@ -22,6 +22,7 @@ For a LAN review, open the preview using the laptop’s LAN address before copyi
 | Seabrook | Follow the main road, then use the pavement on either side. | Both rows face the street, with front walks from the doorways to the pavement. A teal bench at (39, 17.65) looks across the street from a pocket between the front walks. |
 | Seabrook Market | Take the short walk south from the residential pavement. | Buy and sell under the striped awning at (39, 5.9). At (41.15, 5.86), look for the folded wool and moon hat at the [clothing stall](walking-home.md#find-the-market-by-its-sleeves). |
 | Island Farm | Approach from the beach trail side. | Rain barrels at (28.75, −10.9) identify the field edge and leave the planting plots apart from scenery. |
+| Sailmakers’ walk | Slip behind the red (low) crank of the street organ between Market and Clinic. | Follow the notched flag and gap in the old wall. Walk on to the tide pool, turn around and find the school street framed by the rowans. Compare both [graphics settings](playtests/juniper-family.md#two-ways-to-the-sea). |
 | Driftwood Beach | Follow the paved approach from Seabrook to the beach. | A narrow grass track fades at the marram dunes. Continue across open sand toward the Shellglass tide staff, then follow the fins toward Splitstone. Look for foxglove bells above the wrack and sandpipers at the waterline. The parasols shade the towels. The freight drop stays inland at the path junction. |
 | Pinewoods | Leave the road and climb toward the trees and rocks. | Trees, understory and exposed rock identify the forest approach. The clearing is open for exploration. |
 | Forest Lookout | Follow the gravel trail to the fire site. | A brass scope at (5.42, 32.6) sits off the trail and away from the objective. |
