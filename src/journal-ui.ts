@@ -29,10 +29,17 @@ function row(state: Snapshot, entry: JournalEntry, outing: boolean) {
   box.textContent = recorded ? '✓' : ''
   const text = document.createElement('div')
   const title = document.createElement('strong')
-  // The box is decoration. The words carry whether the line is filled in.
+  // The printed tick is decorative. Announce the state once per row
+  // without making the read-only box a control.
   const name = subject?.name ?? entry.name
-  title.textContent = recorded ? `${name} · recorded` : outing ? name : `Not yet recorded · ${entry.clue}`
+  title.textContent = recorded ? `${name} · recorded` : outing ? name : entry.clue
   text.append(title)
+  if (!recorded) {
+    const status = document.createElement('span')
+    status.className = 'journal-state'
+    status.textContent = 'Unchecked'
+    text.append(status)
+  }
   if (recorded) {
     const detail = document.createElement('small')
     const phase = outing && entry.id === 'place:shellglass' && note ? shellglassTideAt(note.t).phase : undefined

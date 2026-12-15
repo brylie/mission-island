@@ -4,7 +4,7 @@
 
 The field journal is the crew’s shared notebook. Press **J** or the **Field journal** button to open it. It has pages for fish, places, nature, and Mara’s outing.
 
-Each line starts with a clue. Nature keeps one shared entry per kind. Its first sighting shows the place, island day and clock time. The newest sighting comes first. The Catches tab lists fish landed with the rod. There is one observation XP per top-level record. Watching the fish scatter or a jay take flight is its own reward. Older saves keep their first notes and any extra details already stored.
+An empty square sits beside a clue. On discovery the crew sees a tick and the name. The read-only list includes the word “Unchecked” for screen readers. Mara’s outing keeps its own observation titles. Nature keeps one shared entry per kind. Its first sighting shows the place, island day and clock time. The newest sighting comes first. The Catches tab lists fish landed with the rod. There is one observation XP per top-level record. Watching the fish scatter or a jay take flight is its own reward. Older saves keep their first notes and any extra details already stored.
 
 ## How a line gets recorded
 

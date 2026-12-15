@@ -492,6 +492,9 @@ body:has(#crew-guide-dialog[open] #resident-conversation:not([hidden])) :is(#pro
 .journal-row { display: flex; gap: 10px; align-items: flex-start; padding: 7px 2px; border-bottom: 1px solid var(--rule); }
 .journal-box { flex: none; width: 17px; height: 17px; margin-top: 2px; border: 1.5px solid #6d685d; border-radius: 2px 4px 3px 4px; transform: rotate(-2deg); font-size: 19px; line-height: 12px; text-align: center; }
 .journal-row strong { display: block; font-size: 15px; font-weight: 400; color: #55524b; }
+.journal-state { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.journal-row:not([data-recorded]) { align-items: center; padding-block: 4px; }
+.journal-row:not([data-recorded]) .journal-box { margin-top: 0; }
 .journal-row[data-recorded] strong { font-weight: 700; color: var(--pencil); }
 .journal-row small { display: block; font-size: 13px; color: #55524b; }
 
