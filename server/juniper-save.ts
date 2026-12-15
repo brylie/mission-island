@@ -2,6 +2,7 @@ import { lanternWater as pond } from '../src/assets/geometry/lantern-site.ts'
 import { inPool, overRace, onLanding } from '../src/lantern-water.ts'
 import { loftFootprints } from '../src/boat-loft.ts'
 import { approachBirch, gardens, junctionRowan } from '../src/assets/geometry/seabrook-gardens.ts'
+import { marketCover } from '../src/outfitter-site.ts'
 import { lockerSolids } from '../src/oilskin-locker.ts'
 import { postSolids } from '../src/post-perches.ts'
 import { pastureSolids } from '../src/pasture-solids.ts'
@@ -39,6 +40,7 @@ const footprints = [
 ]
 
 const newLots = [
+  ['outfitter', [marketCover]],
   ['lockers', lockerSolids],
   ['counter', postSolids],
   ['croft', pastureSolids],
@@ -100,12 +102,16 @@ export function prepareJuniperSave(original?: IslandSave) {
   for (const [id, vehicle] of Object.entries(vehicles ?? {})) {
     if (vehicle) clear(vehicle, learnerRadius, [vehicle, ...crew.filter((p) => p.vehicle === id)])
   }
-  for (const body of [...loose, ...crew]) {
+  // Move the lowest member first even if the top was the first crate
+  // picked up. stackedOn then keeps the tower together for the journey.
+  for (const body of [...loose.toSorted((a, b) => a.y - b.y), ...crew]) {
     if (moved.has(body) || ('kind' in body && riding.has(body))) continue
     if (!original.green && oldSteps(body)) body.y = walkingHeight(body) + ('kind' in body ? looseRadius : 0)
     if ('seat' in body && body.seat) continue
     if ('kind' in body && body.kind === 'crate') clear(body, looseRadius, [...stackedOn([body], crates)])
     else clear(body, looseRadius, [body])
+    // Feet translated off an old lid no longer have a case under them.
+    if ('seat' in body && body.grounded && moved.has(body)) body.y = walkingHeight(body)
   }
   return save
 }

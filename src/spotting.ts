@@ -81,10 +81,25 @@ function towerSolid(fireWatch: Watch): Solid {
   return { ...fireWatch, halfWidth: reach, halfDepth: reach, floor: fireWatchBaseHeight(fireWatch), top: fireWatchBaseHeight(fireWatch) + deck.top + cab.roofHeight + cab.roofRise }
 }
 
+// Town labels and optical instruments see the same sloped roofs. Build
+// the static watch bases only once, after terrain initialisation.
+let solids: Solid[] | undefined
+
+export function behindBuilding(eye: Spot, target: Spot) {
+  const displacement = { x: target.x - eye.x, y: target.y - eye.y, z: target.z - eye.z }
+  return buildingEntry(eye, displacement, 1) < 1
+}
+
 // Where the beam first enters a house or the tower, skipping any box the beam starts inside.
 function buildingEntry(origin: Spot, direction: Spot, reach: number) {
   let nearest = reach
-  for (const solid of [...houseSolids, ...fireWatches.map(towerSolid)]) {
+  solids ??= [...houseSolids, ...fireWatches.map(towerSolid)]
+  const x = origin.x + direction.x * reach, z = origin.z + direction.z * reach
+  for (const solid of solids) {
+    // Reject distant lots before transforming either end to house space.
+    const extent = solid.halfWidth + solid.halfDepth
+    if (solid.x + extent < Math.min(x, origin.x) || solid.x - extent > Math.max(x, origin.x)
+      || solid.z + extent < Math.min(z, origin.z) || solid.z - extent > Math.max(z, origin.z)) continue
     const start = localPoint(solid, origin)
     const ahead = localPoint({ ...solid, x: 0, z: 0 }, direction)
     const slabs: [number, number, number, number][] = [

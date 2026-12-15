@@ -10,7 +10,7 @@ import type { TreeTemplateOptions } from './trees/tree-catalog'
 import { plantTemplateOptions } from '../worlds/starter/highwood-planting'
 import type { Point } from '../world'
 import { beachUmbrellaGeometry } from './geometry/site-props'
-import { clothingCounterModel, homeChestModel } from './geometry/starter-furniture'
+import { homeChestModel } from './geometry/starter-furniture'
 import { islandRockGeometry } from './geometry/starter-scenery'
 import { cargoCrateModel, extinguisherModel, loanToolboxModel } from './geometry/supply-props'
 
@@ -34,17 +34,6 @@ export function createHomeChest(m: MeshFactory, point: Point, color: string, sid
   box(0, lid.centerY, -depth * half, width, lid.height, depth, wood, hinge)
   box(0, latch.y, -depth - latch.forwardOfLid, ...latch.size, latch.color, hinge)
   return { root, hinge, note: chestWear(m, root, hinge, side) }
-}
-
-export function createClothingCounter({ box, paintSurface }: MeshFactory, { x, z }: Point, y: number) {
-  const { body, top, banner, cloth } = clothingCounterModel
-  const wood = paintSurface('wood', clothingCounterModel.wood)
-  box(x, y + body.y, z, ...body.size, wood)
-  box(x, y + top.y, z, ...top.size, wood)
-  box(x, y + banner.y, z + banner.z, ...banner.size, banner.color)
-  for (const [index, color] of cloth.colors.entries()) {
-    box(x + cloth.x, y + cloth.firstY + index * cloth.thickness, z, cloth.firstWidth - index * cloth.widthStep, cloth.thickness, cloth.depth, color)
-  }
 }
 
 export function createSupply(meshes: MeshFactory, kind: ItemKind) {

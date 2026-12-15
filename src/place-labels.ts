@@ -1,4 +1,5 @@
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { behindBuilding } from './spotting'
 import { atHomeChest } from './interactions/home'
 import { rooms } from './garden-sites'
 import { hideLandmark, landmarks } from './island-landmarks'
@@ -20,6 +21,7 @@ const avatarLabelHeight = 2.1
 const gardenQuietM = 3.8
 const regionalLabels = ['town', 'biome', 'harbor', 'discovery']
 
+type Eye = { x: number, y: number, z: number }
 type Locate = (element: HTMLElement, x: number, y: number, z: number) => void
 
 // Landmark, discovery and resident name labels that float over the island.
@@ -60,8 +62,17 @@ export function createPlaceLabels(markers: HTMLElement, residentRoots: { root: T
       || (last?.mission === 'fire' && (place.kind === 'lookout' || place.kind === 'equipment'))
   }
 
+  function showResidents(local: Player | undefined, close: boolean, eye: Eye, locate: Locate) {
+    for (const { root, root: { position }, tag } of residents) {
+      tag.hidden = !local || !root.isEnabled() || !close || distance(position, local) > closeAvatarLabelReach
+      if (tag.hidden) continue
+      const { x, z } = position, y = position.y + avatarLabelHeight
+      tag.hidden = behindBuilding(eye, { x, y, z })
+      if (!tag.hidden) locate(tag, x, y, z)
+    }
+  }
   return {
-    update(last: Snapshot | undefined, local: Player | undefined, close: boolean, locate: Locate) {
+    update(last: Snapshot | undefined, local: Player | undefined, close: boolean, eye: Eye, locate: Locate) {
       const behindHouse = local && close && rooms.some(({ floor }) => local.z > floor.z - floor.d && distance(floor, local) < gardenQuietM)
       for (const place of places) {
         const range = close && local ? distance(place.point, local) : 0
@@ -69,6 +80,12 @@ export function createPlaceLabels(markers: HTMLElement, residentRoots: { root: T
         const focus = active(place, last)
         const quiet = behindHouse || (!close && !focus && !regionalLabels.includes(place.kind))
         place.label.hidden = Boolean(quiet) || opacity === 0 || hidden(place, last, local, close, range)
+        if (place.label.hidden) continue
+        const height = groundHeight(place.point) + place.height
+        if (close && !focus && behindBuilding(eye, { ...place.point, y: height })) {
+          place.label.hidden = true
+          continue
+        }
         if (place.kind === 'materials-repair') {
           const request = last?.materialsWork.request
           const remaining = request ? repairQuantity - request.delivered : 0
@@ -77,12 +94,9 @@ export function createPlaceLabels(markers: HTMLElement, residentRoots: { root: T
         }
         place.label.style.opacity = String(opacity)
         place.label.classList.toggle('place--active', focus)
-        locate(place.label, place.point.x, groundHeight(place.point) + place.height, place.point.z)
+        locate(place.label, place.point.x, height, place.point.z)
       }
-      for (const { root, root: { position }, tag } of residents) {
-        tag.hidden = !local || !root.isEnabled() || !close || distance(position, local) > closeAvatarLabelReach
-        if (!tag.hidden) locate(tag, position.x, position.y + avatarLabelHeight, position.z)
-      }
+      showResidents(local, close, eye, locate)
     },
   }
 }

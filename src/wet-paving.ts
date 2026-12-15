@@ -1,3 +1,4 @@
+import { quayFlags } from './assets/effects/quay-flags'
 import { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase'
 import type { Material } from '@babylonjs/core/Materials/material'
 import type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer'
@@ -33,6 +34,7 @@ class WetPaving extends MaterialPluginBase {
     return {
       CUSTOM_FRAGMENT_DEFINITIONS: patchNoise,
       CUSTOM_FRAGMENT_BEFORE_LIGHTS: `
+        ${quayFlags}
         float wetFilm = 0.;
         if (pavingControls.x > 0.) {
           vec2 pavingPoint = vPositionW.xz;

@@ -5,6 +5,7 @@ import { finderReading } from '../src/wildfire.ts'
 import { fireFinder, fireWatch } from '../src/fire-watch.ts'
 import { fireWatchGeometry } from '../src/assets/geometry/fire-watch.ts'
 import {
+  behindBuilding,
   bearingDegrees,
   binocularEyeHeightM,
   canUseBinoculars,
@@ -112,4 +113,14 @@ test('the Fire Watch stops the beam from outside, but a lookout inside the cab r
   const out = rangeFind(inside, { x: -1, y: -0.2, z: 0 })
   assert.notEqual(out.surface, 'building')
   assert.ok(out.metres > 10, 'The reading is the ground beyond the deck')
+})
+
+test('the market screens the beach, leaves the street and skyline unobstructed and works from both sides', () => {
+  const atOrgan = { x: 43, y: 3, z: 12 }
+  const atCoast = { x: 35, y: 2, z: -7 }
+  assert.ok(behindBuilding(atOrgan, atCoast))
+  assert.ok(behindBuilding(atCoast, atOrgan))
+  assert.ok(!behindBuilding(atOrgan, { x: 40.7, y: 1.8, z: 5.9 }))
+  assert.ok(!behindBuilding(atOrgan, { ...atCoast, y: 26 }))
+  assert.ok(!behindBuilding(atOrgan, atOrgan))
 })

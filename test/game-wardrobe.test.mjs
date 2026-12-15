@@ -10,7 +10,10 @@ import { lockerSolids } from '../src/oilskin-locker.ts'
 import { prepareJuniperSave } from '../server/juniper-save.ts'
 import { homeInteractions } from '../src/interactions/home.ts'
 import { canOccupyGround, stepPlayerOnTerrain } from '../src/simulation/movement.ts'
-import { crewHomes } from '../src/world.ts'
+import { walkingHeight } from '../src/terrain.ts'
+import { crateHalfSize } from '../src/simulation/cargo.ts'
+import { marketCover } from '../src/outfitter-site.ts'
+import { crewHomes, jumpSpeed } from '../src/world.ts'
 import { stockedPieces } from '../src/wardrobe-stock.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
 
@@ -244,4 +247,63 @@ test('both crew stop in front of their locker and a former overlap moves once', 
   assert.ok(safe.crew.every(({ player }) => canOccupyGround(player, 0.4, 0)))
   assert.equal(prepareJuniperSave(safe), safe)
   assert.ok(starter.crew.every(({ player }) => player.z === -7.08))
+})
+
+test('the dressed clothing stand keeps jumps out of the stock and a former landing restores on the street', (t) => {
+  const cases = [{ x: 40.79, y: 0.54 }, { x: 41.45, y: 1.05 }]
+  const save = setup(t, { players: cases.map(({ x, y }, id) => player(id, { x, y, z: 5.85 })) }).game.snapshotForSave()
+  for (const [id, { x, y }] of cases.entries()) {
+    const saved = save.crew[id].player
+    Object.assign(saved, { x, z: 5.85, y, grounded: true })
+  }
+  delete save.outfitter
+  const reloaded = setup(t, { saved: save })
+  for (const [id, { x }] of cases.entries()) {
+    const walker = { player: player(id, { x, z: 7.18 }), verticalSpeed: 0 }
+    for (let frame = 0; frame < 60; frame++) {
+      if (frame === 12) {
+        walker.player.grounded = false
+        walker.verticalSpeed = jumpSpeed
+      }
+      stepPlayerOnTerrain(walker, [], { x: 0, z: walker.player.z > 5.86 ? -1 : 0 }, false, 1 / 30, () => -Infinity)
+      assert.ok(walker.player.z >= marketCover.z + marketCover.d / 2)
+    }
+    assert.ok(walker.player.grounded)
+    assert.ok(walker.player.z < 6.75)
+    assert.equal(homeInteractions({ weather: { hour: 10 } }, walker.player).find(({ action }) => action === 'open-clothing-counter')?.key, 'E')
+    const restored = reloaded.join(tokens[id]).player
+    assert.ok(canOccupyGround(restored, 0.18, 0))
+    assert.ok(Math.hypot(restored.x - x, restored.z - 5.85) <= 2.01)
+    assert.equal(restored.y, walkingHeight(restored))
+  }
+})
+
+test('a load on the former market cases moves as a stack before physics and stays within reach after restart', (t) => {
+  const previous = setup(t, { players: [player(0)] }).game.snapshotForSave()
+  assert.equal(previous.outfitter, true)
+  delete previous.outfitter
+  // The top crate appears first in the save. The support still has to move first.
+  const load = previous.world.items.filter((item) => item.kind === 'crate').slice(0, 2).reverse()
+  assert.equal(load.length, 2)
+  for (const [k, item] of load.entries()) {
+    Object.assign(item, { x: 41.45, y: 1.05 + crateHalfSize * (1 + k * 2), z: 5.91, holder: null, delivered: false, onBed: false })
+  }
+  const position = (save, k) => save.world.items.find((item) => item.id === load[k].id)
+  const moved = prepareJuniperSave(previous)
+  const bottom = position(moved, 0), top = position(moved, 1)
+  assert.ok(canOccupyGround(bottom, 0.65, 0))
+  assert.ok(Math.hypot(bottom.x - load[0].x, bottom.z - load[0].z) < 3)
+  assert.equal(bottom.x, top.x)
+  assert.equal(bottom.z, top.z)
+  assert.equal(load[0].z, 5.91)
+  const h = setup(t, { saved: previous })
+  h.join(tokens[0])
+  h.advance(80)
+  const settled = h.game.snapshotForSave()
+  assert.equal(prepareJuniperSave(settled), settled)
+  for (const k of [0, 1]) {
+    const item = position(settled, k)
+    assert.ok(Math.hypot(item.x - bottom.x, item.z - bottom.z) < 0.15)
+    assert.ok(item.y < 2.1)
+  }
 })

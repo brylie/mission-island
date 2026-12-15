@@ -23,7 +23,7 @@ export const starterSiteProps = [
   { site: 'blue-home', name: 'Blue cottage flower box', model: 'planter', color: '#8ed1c7', x: -42.28, z: -5.72, heading: -1.57, scale: 1.06 },
   { site: 'dock', name: 'Fishing net drying rack', model: 'rack', color: '#ef9856', x: -42.67, z: -30.9, heading: Math.PI / 2, scale: 0.8 },
   { site: 'town', name: 'Seabrook village bench', model: 'bench', color: '#53a197', x: 41, z: 17.65 },
-  { site: 'market', name: 'Market produce stack', model: 'crates', color: '#a4bd6a', x: 41.15, z: 5.86 },
+  { site: 'market', name: 'Market clothing stall', model: 'crates', color: '#a4bd6a', x: 41.15, z: 5.86 },
   { site: 'farm', name: 'Farm rain barrels', model: 'barrels', color: '#6b9b96', x: 28.75, z: -10.9 },
   { site: 'lookout', name: 'Lookout viewing scope', model: 'scope', color: '#deb77b', x: 5.42, z: 32.6, heading: 0.7 },
   { site: 'juniper', name: 'Juniper trail cairn', model: 'cairn', color: '#658476', x: -55.5, z: 66 },

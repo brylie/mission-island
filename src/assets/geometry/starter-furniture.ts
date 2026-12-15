@@ -19,12 +19,3 @@ export const wardrobeModel = {
   panel: { y: 0.53, z: -0.28, size: [0.32, 0.61, 0.019] },
   pull: { x: 0.092, y: 0.57, z: -0.31, size: [0.038, 0.16, 0.048], color: '#b57b36' },
 } as const
-
-const counterClothBlue = '#537d8c'
-export const clothingCounterModel = {
-  wood: '#a77856',
-  body: { y: 0.51, size: [1.46, 1.02, 0.42] },
-  top: { y: 1.06, size: [1.58, 0.12, 0.52] },
-  banner: { y: 0.68, z: 0.216, size: [1.26, 0.45, 0.027], color: counterClothBlue },
-  cloth: { x: 0.31, firstY: 1.16, firstWidth: 0.47, widthStep: 0.03, thickness: 0.072, depth: 0.27, colors: ['#84aaa7', '#ccead7', counterClothBlue] },
-} as const

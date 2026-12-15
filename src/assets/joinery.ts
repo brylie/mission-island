@@ -100,12 +100,12 @@ export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBu
     }
     for (const end of sides) m.box(side * (w * half - corner.inset), h * half, end * d * half, corner.width, h, corner.depth, casing, root)
     const { brace } = hood
-    if (!hasVeranda(frontage)) m.box(side * brace.dx, brace.y, front - brace.z, ...brace.size, paint, root).rotation.x = brace.pitch
+    if (frontage !== 'market' && !hasVeranda(frontage)) m.box(side * brace.dx, brace.y, front - brace.z, ...brace.size, paint, root).rotation.x = brace.pitch
     // Gable vents and rear casements give the walk behind the green its own rhythm.
     m.box(side * w * half, h + caps.pot, 0, corner.depth, plinth.rise, plinth.rise, paint, root)
   }
   m.box(0, lintel.y, front - lintel.z, ...lintel.size, casing, root)
-  if (!hasVeranda(frontage)) m.box(0, hood.y, front - hood.z, ...hood.size, paint, root).rotation.x = hood.pitch
+  if (frontage !== 'market' && !hasVeranda(frontage)) m.box(0, hood.y, front - hood.z, ...hood.size, paint, root).rotation.x = hood.pitch
   if (w > chimney.houseMinimumWidth) {
     m.box(w * chimney.xRatio, h + caps.y, chimney.z, caps.width, caps.thickness, caps.width, stone, root)
     m.cylinder(w * chimney.xRatio, h + caps.y + caps.pot * half, chimney.z, caps.pot, caps.pot, caps.pot, j.dial.sides, j.soot, root)
@@ -113,7 +113,7 @@ export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBu
   if (sign) fascia(m, root, sign, w, front, h)
   details(m, root, home)
   silhouette(m, root, home)
-  if (frontage !== 'hall' && frontage !== 'clinic') {
+  if (frontage !== 'hall' && frontage !== 'market' && frontage !== 'clinic') {
     for (let y = plinth.rise + boards.course; y < h; y += boards.course) {
       m.box(0, y, 0, w + boards.relief, boards.lap, d + boards.relief, m.paint(wall), root)
     }

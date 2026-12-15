@@ -327,7 +327,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     drawEnvironment(delta, factor, { camera, close, field, livePlayer: !field && subject ? local : undefined })
     renderView(scene, review, dev, { islandTime: last?.islandTime ?? ambientTime, state: last }, time)
     const viewport = camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight())
-    labels.update(last, local, close, (element, x, y, z) => locate(element, viewport, x, y, z))
+    labels.update(last, local, close, camera.position, (element, x, y, z) => locate(element, viewport, x, y, z))
     updateCrewTags(close, viewport)
     binocularView.show(last, local, (element, x, y, z) => locate(element, viewport, x, y, z))
     if (tip) locate(tip.element, viewport, tip.at.x, tip.at.y + rendering.targetLabelRise, tip.at.z)

@@ -1,3 +1,4 @@
+import { wallRecess } from './wall-recess'
 import { coastalProfile } from './coastal-profiles'
 import { createIslandMaterial } from '../materials'
 import { atlasRibbon } from './atlas-ribbon'
@@ -124,16 +125,7 @@ function returns({ block }: Tools) {
 export function postWall(m: MeshFactory, root: TransformNode, material: Material, w: number, h: number, front: number) {
   const tools = counter(m, root, front)
   const { block } = tools
-  const side = (w - opening.width) * half
-  for (const sign of sides) {
-    block((w - side) * half * sign, h * half, -front, side, h, -front - front, material)
-    block((opening.width + opening.jamb) * half * sign, opening.height * half, opening.depth * half, opening.jamb, opening.height, opening.depth, wood)
-  }
-  const cap = h - opening.height
-  block(0, h - cap * half, -front, opening.width, cap, -front - front, material)
-  const rear = -front - front - opening.depth
-  block(0, opening.height * half, opening.depth + rear * half, opening.width, opening.height, rear, material)
-  block(0, opening.height * half, opening.depth, opening.width, opening.height, opening.jamb, dark)
+  wallRecess(m, root, material, w, h, front, opening, wood, dark)
   block(0, opening.threshold + shelf.slat * half, desk.z, desk.width, shelf.slat, opening.depth, worn)
   block(0, (desk.y + opening.threshold - desk.thick) * half, desk.z, desk.width, desk.y - opening.threshold - desk.thick, desk.depth - desk.thick, marine)
   for (const ledge of [desk, bar, book]) block(ledge.x, ledge.y - ledge.thick * half, ledge.z, ledge.width, ledge.thick, ledge.depth, worn)

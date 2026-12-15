@@ -1,4 +1,5 @@
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
+import { outfitStall } from './outfit-stall'
 import { fallenWillow } from './willow-fall'
 import type { Material } from '@babylonjs/core/Materials/material'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -268,7 +269,8 @@ export function poseSiteFeature(root: TransformNode, feature: SiteFeature, heigh
 
 export function createSiteFeature(meshes: MeshFactory, feature: SiteFeature) {
   const root = new TransformNode(feature.name, meshes.scene)
-  models[feature.model](featurePieces(meshes, root, feature), feature.color)
+  if (feature.site === 'market' && feature.model === 'crates') outfitStall(meshes, root, feature.color)
+  else models[feature.model](featurePieces(meshes, root, feature), feature.color)
   return root
 }
 

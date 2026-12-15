@@ -1,5 +1,6 @@
 import { paintDoor } from './paint-shop'
 import { casements } from './casements'
+import { marketWall } from './market-wicket'
 import { postWall } from './stationers'
 import { roofCut } from '../roof-cut'
 import { coastalPaint, roofSeams } from './coastal-architecture'
@@ -60,9 +61,10 @@ export function createHouse(meshes: MeshFactory, building: typeof buildings[numb
   box(0, foundation.centerY, 0, w + foundation.edgeAllowance, foundation.height, d + foundation.edgeAllowance, paintSurface('stone', '#998777'), root)
   const plaster = coastalPaint(meshes, 'plaster', wall)
   const desk = building.frontage === 'hall' ? postWall(meshes, root, plaster, w, h, frontWall) : undefined
-  if (!desk) box(0, h * half, 0, w, h, d, plaster, root)
+  const wicket = building.frontage === 'market' && lightable ? marketWall(meshes, root, plaster, w, h, frontWall, lightable) : undefined
+  if (!desk && !wicket) box(0, h * half, 0, w, h, d, plaster, root)
   buildRoof()
-  if (!desk) paintDoor(meshes, root, building)
+  if (!desk && !wicket) paintDoor(meshes, root, building)
   if (household?.rearEntrance) box(0, door.centerY, -frontWall + door.outset, ...door.size, door.color, root)
   const setRooms = casements(meshes, root, building, Boolean(household), lightable)
   if (w > chimney.houseMinimumWidth) box(w * chimney.xRatio, h + chimney.rise, chimney.z, ...chimney.size, chimney.color, root)
@@ -77,6 +79,7 @@ export function createHouse(meshes: MeshFactory, building: typeof buildings[numb
       if (!lightable || lit === next) return
       lit = next
       setRooms(next)
+      wicket?.(next)
     },
   }
 }

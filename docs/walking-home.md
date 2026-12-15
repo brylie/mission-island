@@ -38,3 +38,17 @@ We found a trap when the truck set off. The local light was enabled but the char
 ## A two-person check
 
 Start **First morning at home** with two seats. Take each chest's tools. Step along the tiles to the cupboard on the other side of your door. Can you both open a wardrobe? Try coming back by the garden in low light. For a second check, sit together in the truck while the lamps are lit. Have the driver step out, then return and drive away. Check the passenger's light before switching seats.
+
+## Find the market by its sleeves
+
+From the street organ, look for two little sweaters on bent wire hooks. Turn towards the cases under them. The crescent on the hat is the same one you can wear. The green pendant next door lights a set of scales with a red needle. After rain, follow the runoff on that side of the stall. Can you see which way the gutter slopes?
+
+Ines lives in the coral house across the square. Her stall is on the west side of the market. The clothing counter, the order sign and the trade point have different jobs. The jars and fruit tell you what this place sells. They stay put when you take an order. The stock of clothing and your purchases live in the wardrobe system.
+
+### Make a shop readable from across the street
+
+- The [rail](../src/assets/outfit-stall.ts) uses the wearable Star Chart Sweater and Beacon Jersey bodies, flattened on their hangers. The constellation and the double stripe let a child match the display to the wardrobe portrait. The empty sleeves have a looser cut with the same cuff colours. The hat uses the wearable model. Two of the cases stand side by side and the third rests on top. The old support boxes remain. At this stall, a solid green cap above the cases stops a jump into the folded wool and gives loose cargo a landing surface. The original freight crates at the depot can still be climbed.
+- [Market and Hall](../src/assets/wall-recess.ts) share a cut into the front wall. Look along the side of each opening for competing surfaces. Cutting a hole in the plaster leaves every continuous course of clapboard crossing it, so each uses a plaster frontage without through boards. The counter keeps both openings within the original solid building. You can look in, while the crew stay on the street.
+- Jars, scales and produce [carry pigment on their vertices](../src/assets/painted-stock.ts). One material can then warm the painted parts of the [market hatch](../src/assets/market-wicket.ts) when the household lights change. The colour change suggests lamplight. It adds no projected light, shadow map or new host event. Fabric motifs and wood grain keep their own materials.
+- The [paving shader](../src/assets/effects/quay-flags.ts) staggers the courses in world metres and softens the joints as they approach the size of a pixel. It feeds the existing rain film and reflection. Try viewing the pavement on foot, in the rain and from above.
+- The [place labels](../src/place-labels.ts) check the same sloping roofs, walls and lookout bounds as the rangefinder. From a following camera, a building between you and the beach can hide the beach name. Walking around the corner can bring it back. The overview keeps its regional names and active destinations retain guidance. This check covers buildings. Trees, vehicles and hills can still come between the lens and a name.

@@ -1,5 +1,7 @@
 # Starter Island playtest findings
 
+**Playtest log · Active on Juniper Island · Last tended 2026-12-15**
+
 Keep observations from actual sessions here. The [first-payday guide](starter-island-first-payout.md) sets up the opening, the [second-shift brief](../design/second-shift.md) tests what brings players back, and the [economy sheet](../design/starter-economy.md) holds timings and bank arithmetic.
 
 ## Session log
@@ -120,3 +122,4 @@ Link to an existing issue where its acceptance playtest covers the finding. File
 - Both screens stayed live. Each player called the flock, switched sides and read the resting and release confirmations. The second player eventually crossed by the same shortcut with no further warning.
 - Retest the first jump immediately after the second client joins. Four diagnostic runs recording program disposal and polling timing failed to reproduce the warnings. A timing issue while the previous landscape’s programs are compiling is only a hypothesis. Leave this open for a cold transition test on another browser and GPU.
 - At the mill the same warning occurred during a direct two-client jump from the cottages to the spring, with 12 messages on one run. A later repeat reached both wheels and used both lenses without these warnings. The jump and concurrent loading remain worth isolating. No loss of the shared sighting or control was observed.
+- A cold Chromium launch on the way to **Two Left Boots** produced 24 of the same messages in one context before the first cottage prompt. The two clients went on to play the duet, buy the jersey, jump at the rail and accept an order. Repeating the cold launch and route produced zero such messages. Both passes used the same two 1250 × 810 profiles on one machine. In the repeat, 60 consecutive animation intervals at the stalls averaged 46.3 fps at High and 60.0 at Low. These short foreground samples do not measure worst-case frame times. The intermittent warning still needs a reliable reproduction.

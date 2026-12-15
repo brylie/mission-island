@@ -15,7 +15,7 @@ import { lockers } from './oilskin-locker'
 import { routeContactHeight } from './route-contact'
 import { loftWalk } from './assets/loft-walk'
 import { lightHomes, seaLocker, porch } from './assets/cottage-threshold'
-import { createClothingCounter, createHomeChest, createRock, createUmbrella, umbrellaColors } from './assets/props'
+import { createHomeChest, createRock, createUmbrella, umbrellaColors } from './assets/props'
 import { createHouse } from './assets/buildings'
 import { createGardenGate } from './gate-scene'
 import { createResidentFigures } from './resident-scene'
@@ -27,7 +27,6 @@ import { createRoadNetworkSurface } from './assets/road-surface'
 import { createCulverts } from './assets/culverts'
 import { createRoadMaterial } from './road-material'
 import { playerColors } from './assets/crew'
-import { clothingCounter } from './farm'
 import { createBiomeScenery } from './biome-scenery'
 import { juniperCenter, juniperLayout } from './juniper-habitat'
 import { createFarm } from './island-farm'
@@ -173,7 +172,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   for (const path of walkways) createSidewalk(meshes, path, paving)
   createRoads(meshes)
   createRoadMarkings(meshes, harborRoad, groundHeight)
-  const { depotRoad, clothingCounterZ } = starterDecorationOffsets
+  const { depotRoad } = starterDecorationOffsets
   createRoadMarkings(meshes, [depotLane[0], { x: depotJunction.x + depotRoad.markingEndX, z: depotJunction.z }], groundHeight)
 
   const { households, reader, showHouseholds } = neighborhood(meshes, substitutions)
@@ -187,7 +186,6 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     const locker = seaLocker(meshes, lockers[i].origin, groundHeight(wardrobe), playerColors[i], i === 0)
     return porch(meshes, homeChests[i].root, locker, i)
   })
-  createClothingCounter(meshes, { ...clothingCounter, z: clothingCounter.z + clothingCounterZ }, groundHeight(clothingCounter))
   const showFarm = createFarm(meshes, substitutions.replaceFarm ? [] : undefined)
   showFarm([])
   const marketShower = createMarketShower(meshes)
