@@ -1,6 +1,6 @@
 import { smoothstep } from './math/smoothstep.ts'
 import { grounds, summerKit } from './assets/geometry/recreation.ts'
-import { poolDeck, waterAt, waterworks } from './lantern-water.ts'
+import { millDeck, poolDeck, waterAt, waterworks } from './lantern-water.ts'
 import { closestWatch, fireWatch, fireWatchFloor } from './fire-watch.ts'
 import { baseGroundHeight, coastBearing, coastRadiusAt, naturalGroundHeight } from './natural-ground.ts'
 import { roadDelta } from './roads.ts'
@@ -87,7 +87,7 @@ export function fireWatchBaseHeight(site = fireWatch) {
 
 export function walkingHeight(point: Point) {
   if (onDock(point)) return harborDock.top
-  const deck = poolDeck(point)
+  const deck = poolDeck(point) ?? millDeck(point)
   if (deck !== undefined) return deck
   const tower = fireWatchFloor(point)
   return tower === undefined ? groundHeight(point) : Math.max(groundHeight(point), fireWatchBaseHeight(closestWatch(point)) + tower)

@@ -291,6 +291,8 @@ In Landscape, change **Night of the almanac** from 1 to 5 to 9 at 20.05 island h
 
 The `vespers` and `last-ferry` shots bracket the first departure over the pool. At a fixed twilight hour the preview timeline plays and repeats the short evening. The live game uses the host clock instead. Rain thins the preview flock. The current summer rain schedule clears before the real fly-out. The `mill-door`, `mill-sash` and `mill-inside` views let you inspect the same window opening, pendant and sill in different light.
 
+In Landscape, view the old mill from `mill-supper` or `sol-strings` at 19.2 hours. The latter looks across the near edge of the bench. While paused set the timeline to 1.12 seconds, then advance by a tenth. A pick should touch and lift from a wire. Play from second 29 with **Listen here** on to hear the next phrase. A long pause follows. The score continues as the camera moves. Sound and gesture use the same elapsed time from the start of the phrase, even at an exact boundary like 149 seconds. Seeking latches the new pulse silently. Resume to hear the next pick. Set the hour to noon to check the empty room.
+
 Use **Listen here** in Landscape or Woodland listening places. Rotate around the dock in the evening, then move toward one shore. The frogs and owl respond to the same simulated animals you are looking at. The preview has its own listening clock. A fixed hour lets you compare the same light while the conversation continues. Try full rain at the old mill, first outside and then with the camera below the roof. **Stop listening** silences that audition. Changing scenes disposes its local audio graph. No microphone or external recordings are involved.
 
 ### A throw from either end

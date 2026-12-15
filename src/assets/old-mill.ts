@@ -3,7 +3,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
-import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import { createSurfaceMaterial } from '../materials'
 import type { Snapshot } from '../protocol'
@@ -14,6 +14,13 @@ import { distance, type Point } from '../world'
 import { assembly } from './garden-room'
 import { lanternWater } from './geometry/lantern-site'
 import { mill as f } from './geometry/old-mill'
+import { soundboard } from './soundboard'
+import { supper } from './supper'
+import { grainFloor } from './mill-floor'
+import { paintedStock } from './painted-stock'
+import { banner } from './mill-banner'
+import { fittings } from './mill-fittings'
+import { millGathering } from './mill-gathering'
 import { millLight } from './effects/mill-light'
 
 const { hall } = lanternWater
@@ -32,7 +39,7 @@ function frame(m: MeshFactory, root: TransformNode) {
   const sideWidth = hall.d / b.boards
   const timberFaces = f.siding.map((tint) => createSurfaceMaterial(m.scene, 'wood', tint, f.lining))
   const tone = (i: number) => timberFaces[Math.floor(i * Math.PI) % timberFaces.length]
-  m.box(0, 0, 0, hall.w, sill * across, hall.d, oak, root)
+  grainFloor(m, root)
   const deck = f.deck
   for (let i = 0; i < deck.n; i++) {
     m.box(0, sill - deck.apron * half, front - deck.d / deck.n * (i + half), deck.w, deck.apron, deck.plank, oak, root)
@@ -192,8 +199,9 @@ function doors(m: MeshFactory, root: TransformNode) {
 }
 
 function gathering(m: MeshFactory, root: TransformNode) {
-  const oak = m.paintSurface('wood', f.oak)
-  const paint = m.paintSurface('wood', f.paint)
+  const oak = createSurfaceMaterial(m.scene, 'wood', f.oak, f.lining)
+  const paint = createSurfaceMaterial(m.scene, 'wood', f.paint, f.lining)
+  m.box(0, eaves - b.post, a.z, hall.w, b.post, b.post, f.beams, root)
   m.box(0, a.rise, a.z, ...a.table, oak, root)
   m.box(0, a.seat, a.apron, ...a.bench, paint, root)
   for (const sign of sides) {
@@ -201,20 +209,13 @@ function gathering(m: MeshFactory, root: TransformNode) {
     m.box(sign * (a.feet - a.leg), a.seat * half, a.apron, a.leg, a.seat, a.bench[across], f.beams, root)
     lamp(m, root, sign * b.slide, l.pendant, a.z)
   }
-  for (const [i, x] of a.jars.entries()) {
-    const base = a.rise + a.table[1] * half
-    m.cylinder(x, base + a.h * half, a.z, a.foot, a.clay, a.h, l.angle, a.shades[i], root)
-    for (const sign of sides) {
-      const y = base + a.h
-      m.cylinder(x + sign * a.peg, y + a.foot, a.z, a.stem, a.stem, a.bloom, l.angle, f.paint, root).rotation.z = -sign * a.slack
-      m.sphere(x + sign * a.peg * across, y + a.foot + a.bloom * half, a.z, a.flower, a.flower, a.flower, f.linen, root)
-    }
-  }
-  for (const [i, x] of a.string.entries()) {
-    const y = a.low + x * x * a.drop
-    m.box(x, (eaves + y) * half, 0, a.wick, eaves - y, a.depth, f.beams, root)
-    m.box(x, y, 0, a.flag, a.flag, a.depth, a.shades[i % a.shades.length], root).rotation.z = Math.PI * half * half
-  }
+  const counters = new TransformNode('The counting desk', m.scene)
+  counters.parent = root
+  soundboard(m, counters)
+  millGathering(m, counters)
+  banner(m, counters)
+  fittings(m, counters)
+  paintedStock(counters)
 }
 
 function doorway(m: MeshFactory) {
@@ -273,8 +274,9 @@ export function oldMill(m: MeshFactory) {
   lampLight.diffuse = Color3.FromHexString(f.heart)
   lampLight.range = hall.w
   const wicks = lantern(m)
+  const session = supper(m, (artist) => lampLight.includedOnlyMeshes.push(...artist.root.getChildMeshes()))
   let lit = false
-  return (camera: Point, hour: number, players?: Snapshot['players'], figures?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[]) => {
+  return (camera: Point, hour: number, time: number, players?: Snapshot['players'], figures?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[]) => {
     if (figures && !lit) {
       lampLight.includedOnlyMeshes.push(...figures)
       lit = true
@@ -282,6 +284,7 @@ export function oldMill(m: MeshFactory) {
     const close = distance(camera, hall) < f.view
     const level = close ? nightLighting(hour) : 0
     room.setEnabled(close)
+    session(time, hour, close)
     lampLight.intensity = s.gain * level
     panes(level)
     lampLight.diffuse.scaleToRef(level * f.candle.gain, wicks.emissiveColor)

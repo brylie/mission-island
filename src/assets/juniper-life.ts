@@ -102,7 +102,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
     bells(camera, light, welcome ?? state)
     play(camera, state?.play ?? preview)
     roost(frame, state)
-    mill(camera, weather.hour, state?.players, playersAtMill)
+    mill(camera, weather.hour, time, state?.players, playersAtMill)
     pond(camera, time, light, weather.rain, weather.rain, crossing(state, letter))
     post(state)
     const life = state?.greenLife ?? fallback

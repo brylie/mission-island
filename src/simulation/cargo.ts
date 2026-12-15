@@ -1,6 +1,6 @@
 import { lanternWater as pond } from '../assets/geometry/lantern-site.ts'
 import { millWorks } from '../assets/geometry/lantern-water.ts'
-import { poolDeck, waterAt } from '../lantern-water.ts'
+import { hallBoards, millDeck, poolDeck, waterAt } from '../lantern-water.ts'
 import { starterSolids } from '../worlds/starter/colliders.ts'
 import { Body, Box, Heightfield, Sphere, Vec3, World } from 'cannon-es'
 import { islandRockGeometry, islandTreeGeometry, northernRockGeometry, northernTreeGeometry } from '../assets/geometry/starter-scenery.ts'
@@ -149,7 +149,7 @@ function addIslandColliders(world: World) {
     world.addBody(body)
   }
   const board = millWorks.deck.height * half
-  for (const { x, y, z, w, d } of [pond.crossing, pond.deck]) {
+  for (const { x, y, z, w, d } of [pond.crossing, pond.deck, ...hallBoards]) {
     world.addBody(new Body({
       position: new Vec3(x, y - board, z),
       shape: new Box(new Vec3(w * half, board, d * half)),
@@ -234,7 +234,7 @@ export function createCargoPhysics() {
     item.onBed = false
   }
 
-  function release(item: Item, point: Point, y = (poolDeck(point) ?? groundHeight(point)) + crateHalfSize + releaseClearance, onBed = false) {
+  function release(item: Item, point: Point, y = (poolDeck(point) ?? millDeck(point) ?? groundHeight(point)) + crateHalfSize + releaseClearance, onBed = false) {
     if (item.kind !== 'crate') return
     const body = crates[item.id]
     body.position.set(point.x, y, point.z)

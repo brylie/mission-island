@@ -7,6 +7,11 @@ import { lanternWater as pond } from '../src/assets/geometry/lantern-site.ts'
 import { calendarRate, summerDay } from '../src/weather.ts'
 import { groundSurface } from '../src/audio/surface.ts'
 
+import { millStrings } from '../src/assets/geometry/mill-strings.ts'
+import { countryBuffer } from '../src/audio/countryside-recipes.ts'
+import { countryside } from '../src/assets/audio/countryside.ts'
+
+const music = countryside.string
 const listener = { ...pond.deck, z: 256 }
 const clear = { hour: 20, rain: 0 }
 const home = { species: 'tawny-owl', activity: 'watching', speed: 0, x: -447, z: 265, y: 9 }
@@ -184,4 +189,56 @@ test('Penny makes one local launch, dock tap and paper sound, with no replay on 
   player.letter(listener, story, { ...site, elapsed: 0.1 })
   assert.deepEqual(recorder.events.map(([key]) => key.split(':')[1]), ['canvas', 'launch', 'mallet', 'paper'])
   assert.ok(recorder.events.every(([, , , bus]) => bus === 'effects'))
+})
+
+test('the two camera mixes hear one identical pluck per gesture at the wire', () => {
+  const { table, string, play } = millStrings
+  const audience = (x, z, rate, hour = 20) => {
+    const engine = record()
+    const musician = countrysidePlayer(engine)
+    const weather = { ...clear, hour }
+    const listener = { x: pond.hall.x + x, y: pond.hall.y + 1.7, z: pond.hall.z + z }
+    for (let frame = -rate; frame < 7 * rate; frame++) {
+      musician.frame(listener, music.gap * 2 + frame / rate, 1 / rate, weather)
+    }
+    return engine.events.filter(([key]) => key.startsWith('country:string:'))
+  }
+  const guest = audience(-1.3, 0.6, 60)
+  assert.deepEqual(guest, audience(1.7, -13, 19))
+  assert.equal(guest.length, music.melodies[0].length)
+  assert.deepEqual(audience(0, -60, 12), [])
+  assert.deepEqual(audience(0, -3, 24, 8), [])
+  for (const [i, [key, x, z, bus]] of guest.entries()) {
+    const wire = music.melodies[0][i][1]
+    assert.equal(Number(key.split(':').pop()) % music.hz.length, wire)
+    assert.equal(Math.abs(x - pond.hall.x - table.x).toFixed(3), play.reach.toFixed(3))
+    assert.ok(Math.abs(z - pond.hall.z - table.z - string.first + string.step * wire) < 0.001)
+    assert.equal(bus, 'ambience')
+  }
+})
+
+test('the two pick pressures make distinct bounded notes with a quieter tail', () => {
+  for (const [wire] of music.hz.entries()) {
+    const a = countryBuffer('string', wire)
+    const b = countryBuffer('string', wire + music.hz.length)
+    const peak = (samples) => samples.reduce((p, x) => Math.max(p, Math.abs(x)), 0)
+    assert.ok(peak(a) <= 1 && peak(b) <= 1)
+    assert.ok(peak(a.slice(0, 960)) > 0.2 && peak(b.slice(0, 960)) > 0.2)
+    assert.ok(peak(a.slice(-6000)) < 0.015)
+    assert.ok(peak(a.map((x, i) => x - b[i])) > 0.15)
+    assert.deepEqual(a, countryBuffer('string', wire))
+  }
+})
+
+test('after seeking silently the next stroke sounds once', () => {
+  const engine = record()
+  const sol = countrysidePlayer(engine)
+  const frame = (time) => sol.frame(pond.hall, time, 1 / 60, clear)
+  frame(0.01)
+  sol.reset()
+  frame(0.54)
+  assert.ok(engine.events.every(([key]) => !key.startsWith('country:string:')))
+  frame(0.561)
+  frame(0.573)
+  assert.deepEqual(engine.events.filter(([key]) => key.startsWith('country:string:')).map(([key]) => key), ['country:string:4'])
 })

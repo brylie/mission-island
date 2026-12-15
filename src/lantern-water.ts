@@ -72,8 +72,14 @@ export function onCircle(at: Point, margin = 0) {
   return false
 }
 
+const boardTop = hall.y + mill.heights.threshold
+export const hallBoards = [{ ...hall, y: boardTop }, { ...porch, y: boardTop }]
+export function millDeck(at: Point) {
+  if (Math.abs(at.x - hall.x) <= hall.w * half && (rim(at, hall) <= 0 || rim(at, porch) <= 0)) return boardTop
+}
+
 export function millFloor(at: Point) {
-  return rim(at, hall) <= 0 || rim(at, porch) <= 0 || onLanding(at) || overRace(at)
+  return millDeck(at) !== undefined || onLanding(at) || overRace(at)
 }
 
 function bankHeight(point: Point, original: number) {

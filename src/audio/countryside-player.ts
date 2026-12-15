@@ -1,3 +1,5 @@
+import { supperScore } from '../mill-song.ts'
+import { millStrings } from '../assets/geometry/mill-strings.ts'
 import { passageSounds } from './passage-sounds.ts'
 import { playPieces } from '../assets/geometry/recreation.ts'
 import { countryside as a } from '../assets/audio/countryside.ts'
@@ -197,15 +199,13 @@ function phrases(emit: Emit) {
     return last !== undefined && last !== tick
   }
   function supper(time: number, listener: Point3, weather: Weather) {
-    if (weather.hour < strings.start || weather.hour >= strings.end || distance(listener, hall) > strings.reach) return
-    const verse = Math.floor(time / strings.gap)
-    const melody = strings.melodies[verse % strings.melodies.length]
-    const beat = Math.floor((time % strings.gap) / strings.tempo)
-    if (!due('song', verse * strings.gap + beat)) return
-    const note = melody.find(([at]) => at === beat)
-    if (!note) return
-    const pos = { x: hall.x - strings.chair, y: hall.y + s.eave, z: hall.z }
-    emit('string', pos, note[1], 1)
+    if (distance(listener, hall) > strings.reach) return
+    const song = supperScore(time, weather.hour)
+    if (!song || !due('song', song.tick) || song.note === undefined) return
+    const { table, string, play } = millStrings
+    const hand = song.note < Math.floor(strings.hz.length * half) ? -1 : 1
+    const pos = { x: hall.x + table.x + hand * play.reach, y: hall.y + table.y + table.top + string.height, z: hall.z + table.z + string.first - song.note * string.step }
+    emit('string', pos, song.note + strings.hz.length * song.pressure, 1)
   }
   return (time: number, weather: Weather, listener: Point3, cover: number, world?: Snapshot) => {
     supper(time, listener, weather)

@@ -17,6 +17,7 @@ export const juniperViews = {
   'mill-inside': { label: 'Looking out of the hall', kind: 'landscape', eye: { x: -474.76, z: 260.5, height: 1.64 }, look: { x: -476.2, z: 257.8, height: 1.67 }, fov: 0.95, hour: 11.84, weather: 'clear' },
   'morning-bend': { label: 'Dew on the old race', kind: 'landscape', eye: { x: -435.18, z: 256.05, height: 3.5 }, look: { x: -430.5, z: 277, height: 3.65 }, fov: 1.14, hour: 6.46, weather: 'mist' },
   'mill-door': { label: 'The last light in the valley', kind: 'landscape', eye: { x: -469.35, z: 246.28, height: 3.52 }, look: { x: -471.6, z: 258, height: 2.28 }, fov: 0.91, hour: 21.3, weather: 'clear' },
+  'sol-strings': { label: 'Sol at the counting desk', kind: 'landscape', eye: { x: -471.68, z: 262.53, height: 1.65 }, look: { x: -473.02, z: 265.45, height: 1.38 }, fov: 0.79, hour: 19.2, weather: 'clear' },
   'mill-supper': { label: 'The open doors', kind: 'landscape', eye: { x: -471.6, z: 252.5, height: 1.61 }, look: { x: -471.6, z: 261, height: 1.73 }, fov: 0.91, hour: 19.2, weather: 'clear' },
   'copper-pines': { label: 'Last sun on the pines', kind: 'landscape', eye: { x: -528.3, z: 288, height: 1.6 }, look: { x: -554.5, z: 287, height: 4.84 }, fov: 0.96, hour: 17.64, weather: 'clear' },
   'lantern-water': { label: 'Lantern Water · the end of the pier', kind: 'landscape', eye: { x: -435.3, z: 252.5, height: 2.4 }, look: { x: -431, z: 273, height: 2.77 }, fov: 0.94, hour: 16.8, weather: 'clear' },

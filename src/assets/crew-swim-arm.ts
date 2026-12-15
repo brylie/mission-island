@@ -47,12 +47,12 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
   const entry = new Vector3(startX - side * neck.sideShift, startY - neck.drop, startZ)
   const entryTangent = new Vector3(side * neck.tangent[0], neck.tangent[1], neck.tangent[2])
   const travel = profile.map(([y]) => Math.min(1, (startY - y) / (startY - endY)))
-  let lastX = NaN, lastZ = NaN, lastBend = NaN
+  let lastX = NaN, lastYaw = NaN, lastZ = NaN, lastBend = NaN
   const joint = crewArmClothing.elbow
   const bendBand = 0.102
   const bendWeight = profile.map(([y]) => smoothstep((joint.y - y) / bendBand))
 
-  function fitBridge(first: number, ring: number, t: number, pitch: number, roll: number) {
+  function fitBridge(first: number, ring: number, t: number, pitch: number, yaw: number, roll: number) {
     // A single curve sets the shoulder line. Orient its sections to the curve
     // so raising the arm cannot fold the skin back into a wavy silhouette.
     const t2 = t * t, t3 = t2 * t
@@ -65,7 +65,7 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
     exit.scaleAndAddToRef(-endpointDerivativeWeight * t2 + endpointDerivativeWeight * t, tangent)
     exitTangent.scaleAndAddToRef(tangentDerivativeWeight * t2 - exitTangentDerivativeWeight * t, tangent)
     tangent.normalize()
-    Matrix.RotationYawPitchRollToRef(0, pitch * t, roll * t, matrix)
+    Matrix.RotationYawPitchRollToRef(yaw * t, pitch * t, roll * t, matrix)
     Vector3.TransformNormalFromFloatsToRef(0, 0, 1, matrix, depth)
     Vector3.CrossToRef(depth, tangent, across).normalize()
     Vector3.CrossToRef(tangent, across, depth)
@@ -79,13 +79,14 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
   }
 
   function fitPose() {
-    const { x, z } = arm.rotation
+    const { x, y: yaw, z } = arm.rotation
     const bend = hand?.rotation.x ?? 0
-    if (!mesh.isEnabled() || (x === lastX && z === lastZ && bend === lastBend)) return
+    if (!mesh.isEnabled() || (x === lastX && yaw === lastYaw && z === lastZ && bend === lastBend)) return
     lastX = x
+    lastYaw = yaw
     lastZ = z
     lastBend = bend
-    Matrix.RotationYawPitchRollToRef(0, x, z, matrix)
+    Matrix.RotationYawPitchRollToRef(yaw, x, z, matrix)
     Vector3.TransformCoordinatesFromFloatsToRef(endX, endY, endZ, matrix, exit)
     Vector3.TransformNormalFromFloatsToRef(0, swimShoulder.exitTangentY, 0, matrix, exitTangent)
     const width = sides * coordinatesPerVertex
@@ -99,7 +100,7 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
       }
     }
     for (let ring = forearm.length + 1; ring < profile.length; ring++) {
-      fitBridge(ring * sides * coordinatesPerVertex, ring, travel[ring], x, z)
+      fitBridge(ring * sides * coordinatesPerVertex, ring, travel[ring], x, yaw, z)
     }
     VertexData.ComputeNormals(positions, indices, normals)
     mesh.updateVerticesData(VertexBuffer.PositionKind, positions, true)

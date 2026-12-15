@@ -3,6 +3,7 @@ import { inPool, overRace, onLanding } from '../src/lantern-water.ts'
 import { loftFootprints } from '../src/boat-loft.ts'
 import { approachBirch, gardens, junctionRowan, shoreTrees } from '../src/assets/geometry/seabrook-gardens.ts'
 import { walkFootings } from '../src/assets/geometry/sailmakers-walk.ts'
+import { bench, countingDesk } from '../src/mill-hall.ts'
 import { marketCover } from '../src/outfitter-site.ts'
 import { lockerSolids } from '../src/oilskin-locker.ts'
 import { postSolids } from '../src/post-perches.ts'
@@ -42,6 +43,7 @@ const footprints = [
 
 const waterfront = [...walkFootings, ...shoreTrees.map(([x, z]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth }))]
 const newLots = [
+  ['countingDesk', [countingDesk, bench]],
   ['printStand', [printStand]],
   ['shoreWalk', waterfront],
   ['outfitter', [marketCover]],

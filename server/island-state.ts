@@ -169,6 +169,7 @@ export function saveIsland(state: Snapshot, growth: number[], crew: IslandSave['
     outfitter: true,
     shoreWalk: true,
     printStand: true,
+    countingDesk: true,
     lockers: true,
     counter: true,
     croft: true,

@@ -10,6 +10,12 @@ A normal new game takes 60 real minutes for a complete dawn-to-dawn cycle. It st
 
 Behind Amber cottage the shared loft has two berths. Approach your own from the centre aisle at the foot of the bed. Press **E** to rest until 17:27. When someone holds one of the Weather Boat lines, standing in line with its free partner offers that rope first. Move to the footboard or aim at the bunk to rest. Everyone connected needs to agree at their own berth. Move or press **E** again to cancel while waiting. The short interval until sunset leaves time to walk outside. From 18:00 until dawn, the berths and front doors offer a night's sleep. One player alone can do both. The decision to wait expires when the light reaches its destination. Disconnecting releases a crew seat from the vote.
 
+## When the doors glow
+
+Walk up from the swimming dock at Lantern Water towards the big red mill. From about **17:42 to 21:40** Sol plays short pieces on seven strings at the counting desk. Look for two little picks and listen for a wooden tap beneath the high notes. Try walking out into the yard in the quiet between phrases. Can you hear the next one start? One of you can keep an eye on the pool while the other looks for a clue in the cloth behind Sol.
+
+This is an evening habit. There’s no job to accept or record to make. The food and bench are part of the room. You can stand together at the front. Sol has no conversation or trust level.
+
 ## What changes speed
 
 The calendar still has 480 units per day, beginning at dawn. The [clock](../../server/island-clock.ts) advances by the physical tick times eight divided by the host's day length in minutes. This keeps old timestamps usable.

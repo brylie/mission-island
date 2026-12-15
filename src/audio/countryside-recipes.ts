@@ -37,12 +37,24 @@ function string(seed: number) {
   const random = variantRandom('box', seed, 0)
   const out = samples(r.length)
   const hz = r.hz[seed % r.hz.length]
+  const bite = jitter(random, r.pressure)
+  const beat = jitter(random, r.uneven) * r.beat
+  const onset = r.attack * jitter(random, r.uneven)
+  // Vary the scrape and very brief bright modes at release. The other
+  // course sounds a little late and beats against the long note.
+  const rasp = band(whiteNoise(lengthAt(r.resonance), random), ...r.scrape)
+  mixInto(out, shape(normalize(rasp), strike(onset, r.tail)), r.noise * bite)
   for (const [ratio, gain, decay] of r.partials) {
-    addMode(out, hz * ratio, decay, gain, random() * r.attack)
+    const level = gain * (ratio === 1 ? 1 : bite)
+    addMode(out, hz * ratio, decay, level, onset + random() * r.stagger)
   }
-  for (const f of r.body) addMode(out, f, r.resonance, r.resonantGain)
-  const scrape = band(whiteNoise(lengthAt(r.resonance), random), ...r.scrape)
-  mixInto(out, shape(scrape, strike(r.attack, r.tail)), r.noise)
+  addMode(out, hz + beat, r.sustain, r.double, onset + r.catch)
+  for (const [f, decay, level] of r.body) addMode(out, f, decay, level * bite, onset)
+  addThump(out, r.click, r.hollow, r.tick, r.tap * bite)
+  // Short, dark returns off the sides and high roof, folded into the
+  // cached note rather than an extra live room or voice per listener.
+  const room = lowpass(out, r.room)
+  for (const [delay, level] of r.returns) mixInto(out, room, level, lengthAt(delay))
   return finish(out)
 }
 

@@ -72,10 +72,13 @@ function setup(scene: Scene) {
       engine.setListener(listener, forward)
       if (animals.mill) spring(listener, animals.mill.clock, animals.mill.rill, animals.forest)
       farm(listener, animals.farmTime, animals.pasture, animals.pasture?.rang)
-      if (animals.seek) trees = treeCalls(engine)
+      if (animals.seek) {
+        trees = treeCalls(engine)
+        country.reset()
+      }
       trees(listener, { islandTime: animals.farmTime, forest: animals.forest })
       voices(listener, { islandTime: clock, weather, ...animals })
-      country.frame(listener, clock, delta, weather)
+      country.frame(listener, animals.flightTime, delta, weather)
       country.court(play, listener, delta)
       if (welcome) bells(listener, welcome)
       if (song) organ(listener, song)
