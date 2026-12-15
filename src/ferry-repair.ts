@@ -13,7 +13,7 @@ import { ferryBarrier, rampDeck, tallyBoard, tallyControlOffsetX, timberPickups,
 // The ferry terminal is the crew's first community project. Each stage asks for coins from the crew bank and
 // parts fitted locally or hauled from Seabrook. The amounts are trial values for the balance playtest (#52), not settled prices.
 const coinsPerStage = 12
-const cratesPerStage = 2
+export const cratesPerStage = 2
 export const ferryStages = [
   { id: 'brace', title: 'Brace the landing', coins: coinsPerStage, crates: cratesPerStage },
   { id: 'deck', title: 'Lay the new deck', coins: coinsPerStage, crates: cratesPerStage },
@@ -181,7 +181,9 @@ export function ferryInteractions(state: ProjectState & Pick<Snapshot, 'crewCoin
     const subject = (state.ferryRepair.stage * coinsPerStage + needs.coinsGiven) * donationStep + coins
     options.push({ action: 'ferry-donate', subject, key: 'E', label: `Donate ${plural(coins, 'coin')} from the crew bank (${needs.coinsGiven}/${needs.coins})`, name: 'Repair coin box', at: boardPoint(-tallyControlOffsetX, coinBoxAimHeight), radius: controlAimRadius })
   }
-  options.push({ action: 'ferry-tally', key: 'E', label: 'Read the ferry tally board', name: 'Ferry tally board', at: boardPoint(0, boardAimHeight), radius: boardAimRadius })
+  // A normal press facing the board reads it. Only a deliberate aim at
+  // a side control or a choice inside the tally can commit the crew.
+  options.unshift({ action: 'ferry-tally', key: 'E', label: 'Read the ferry tally board', name: 'Ferry tally board', at: boardPoint(0, boardAimHeight), radius: boardAimRadius })
   return options
 }
 

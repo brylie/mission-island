@@ -1,6 +1,8 @@
 # Community project: the ferry terminal
 
-**Playable.** Harbor Depot road leaves Seabrook, curves south-west past the fork to the depot lane, and straightens at about z −19.5. From there it runs on one alignment for 11.5 m to the striped barrier at the ferry terminal, (−30, −31). The ferry freight yard opens off the east side of that straight. It is a worn concrete pad from x −26.3 to −16.5 and z −29.5 to −19.5, with room for the flatbed to pull in, park parallel to the road and leave the ramp lane clear. Beyond the barrier, a tall gantry marks the landing and the broken deck shows a gap over the water. The depot lane forks west to Harbor Depot, the job board and the cottages. The small fishing dock at (−44, −29) still serves the skiff.
+**Mechanic and save contract · Playable · Last tended 2026-12-15**
+
+Harbor Depot road leaves Seabrook, curves south-west past the fork to the depot lane, and straightens at about z −19.5. From there it runs on one alignment for 11.5 m to the striped barrier at the ferry terminal, (−30, −31). The ferry freight yard opens off the east side of that straight. The old apron has worn concrete pavers from x −26.3 to −16.5 and z −29.5 to −19.5, with room for the flatbed to pull in, park parallel to the road and leave the ramp lane clear. Beyond the barrier, a tall gantry marks the landing and the broken deck shows a gap over the water. The depot lane forks west to Harbor Depot, the job board and the cottages. The small fishing dock at (−44, −29) still serves the skiff.
 
 The crew restores the terminal in three stages. Each stage takes coins from the crew bank and parts, either hauled from Seabrook or fitted at the yard. The work changes the terminal in ways both players can see between sessions. Ferry crossings belong to [#20](https://github.com/brylie/mission-island/issues/20).
 
@@ -24,6 +26,16 @@ The [charter](../../src/ferry-charter.ts) reads permanent crew accomplishments. 
 
 The amounts are trial values for the [balance playtest #52](https://github.com/brylie/mission-island/issues/52), not settled prices. A stage finishes the moment its last coin or part arrives. Both screens then announce it, and the next stage opens.
 
+## The old ticket window
+
+Look along the seaward edge of the yard. There’s an old packet office with six empty spaces under the sill. One person can stay by the tally and the other can work at the pallet. Fit a part or bring a crate and look at the wall again. A split grey block remembers local stone, two dark nail heads remember a local board and a diagonal chalk stripe remembers a delivery from Seabrook.
+
+Each pair belongs to one stage. Within the pair the local work is first, as on the pallet. The pattern remembers which materials you used, even after the scaffolding comes down. The board keeps track of individual contributions. You can finish the job any way you like.
+
+The first repair takes down the cross braces. When the deck is ready, the shutters come off and you can see the old press and timetable. Come back after dark when the ramp is open to see the light on the paper. The window tells the history of the landing. There’s no ticket to buy there.
+
+The first time you open the ramp, listen for a catch releasing and three notes. On later visits there’s a much quieter sound under the gangway as the water tugs at a fender. The pennants overhead wear the two colours from the boat loft. Each side of the office has space for three shapes. Play a welcome on the bay bells. The side facing the yard keeps your first tune. Look back from the water after playing a different tune to see which pattern has changed.
+
 ## Planned one-day construction and visible stages
 
 When the crew delivers the last timber crate for a funded stage, start construction. It completes **24 island hours later**. If the timber arrives before the funds, mark it as staged and start the clock when the last coins arrive. For example, a funded hand-in on Day 8 at 15:00 finishes on Day 9 at 15:00. Use a shared island timestamp so a skipped night advances the clock normally and a restart restores the same completion time.
@@ -40,13 +52,13 @@ Save the stage and its finish time on the host. Apply the completed scene and co
 
 ## At the tally board
 
-Three things on the board can be aimed at with **E**:
+Walk up to the board from the yard. The uprights stop a walker without blocking the truck’s lane. Face the board and use **E** to choose among three targets.
 
-- **Read the ferry tally board.** Opens the full tally: the stage in hand, coins and timber given so far, who gave each part, the next step, and every finished stage with its contributors. This is what a press with no choice does, so **E** alone never spends the crew bank.
+- **Read the ferry tally board.** Shows the stage in hand, coins and timber given so far, who gave each part, the next step and every finished stage with its contributors. This is what a press with no choice does, so **E** alone never spends the crew bank.
 - **Donate coins from the crew bank.** Gives up to five coins toward the stage, capped by what the stage still needs and what the bank holds. The donor is recorded.
 - **Order timber crates from Seabrook.** Available when the stage still needs timber, no delivery order is running and the depot crates are idle. The order places as many crates as the stage needs on the **Seabrook timber stack**, on the verge south of the main road at about (20.8, 6.6).
 
-Aim at the brass coin slot or the paper slip, or read the middle of the board and choose an action from the open tally. The tally follows work at the pallet while you read. The board shows a coin bar and a parts bar. Each filled cell takes the colour of the crewmate who gave it, and three pips at the top show finished stages. The stacked timber on the yard pallet grows with each crate.
+Without aiming at either small control, press **E** to read the board. An order reserves the remaining spaces and prevents your partner from using local parts there, so decide together. Aim at the brass coin slot or the paper slip, or read the middle of the board and choose an action from the open tally. The tally follows work at the pallet while you read. The board shows a coin bar and a parts bar. Each filled cell takes the colour of the crewmate who gave it, and three pips at the top show finished stages. The stacked timber on the yard pallet grows with each crate.
 
 ## Using local parts
 

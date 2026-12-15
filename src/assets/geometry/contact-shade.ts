@@ -9,6 +9,7 @@ export const groundContact = {
   crown: { radius: 0.18, depth: 0.77, edge: 1.15, dark: 0.18 },
   flower: { half: 0.29, edge: 0.44, dark: 0.28 },
   station: { half: 0.27, edge: 0.39, dark: 0.43 },
+  runner: { edge: 0.161, dark: 0.58 },
   fitting: { edge: 0.55, dark: 0.35 },
   walk: { lift: 0.011, fade: 0.41, range: 48, step: 0.16, heel: 0.071, toe: 0.138, edge: 0.127, body: 0.38, soft: 0.34, dark: 0.5, shade: 0.32 },
 } as const

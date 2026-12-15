@@ -21,6 +21,25 @@ float lampTrail(vec2 source, float broadside, float h, float chop, float slope) 
 }
 vec3 bayColour(vec3 water, float chop, float swell, float slope) {
   if(dot(shipLine.zw,shipLine.zw)<.5 || eye.y < 0. || point.z > -17.) return water;
+  // Only the two lamps over the water. Read the actual end posts
+  // so changing the ramp in the study also moves their reflections.
+  vec2 berth = pierFeet.xy;
+  vec2 bank = abs(point.xz-berth);
+  if(bank.x < 34. && bank.y < 34.) {
+    vec2 side = vec2(pierFeet.z,0.);
+    float edge = bank.x-side.x;
+    float under = smoothstep(-1.3,.22,point.z-berth.y+swell*.08)*(1.-smoothstep(-.25,1.3,edge));
+    water *= 1.-.54*under;
+    float rustle = 1.-smoothstep(.0,.48,abs(edge+.15*slope));
+    water += vec3(.11,.15,.13)*under*rustle*smoothstep(.27,.69,chop)*daylight;
+    float light = 1.-smoothstep(pierHours.x,pierHours.y,daylight);
+    if(light>0.) {
+      float amber = lampTrail(berth-side,.13,pierFeet.w,chop,slope)
+                  + lampTrail(berth+side,.13,pierFeet.w,chop,slope);
+      float halo = 1.-smoothstep(.0,1.33,length(vec2(edge,bank.y)));
+      water += vec3(1.,.51,.13)*light*(.43*halo+amber)*(1.-smoothstep(20.,34.,max(bank.x,bank.y)));
+    }
+  }
   vec2 d = shipLine.xy - point.xz;
   vec2 across = vec2(-shipLine.w,shipLine.z);
   float beam = abs(dot(d,across));

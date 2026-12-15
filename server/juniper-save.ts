@@ -3,6 +3,7 @@ import { inPool, overRace, onLanding } from '../src/lantern-water.ts'
 import { loftFootprints } from '../src/boat-loft.ts'
 import { approachBirch, gardens, junctionRowan, shoreTrees } from '../src/assets/geometry/seabrook-gardens.ts'
 import { walkFootings } from '../src/assets/geometry/sailmakers-walk.ts'
+import { waitingRoom } from '../src/assets/geometry/packet-office.ts'
 import { bench, countingDesk } from '../src/mill-hall.ts'
 import { marketCover } from '../src/outfitter-site.ts'
 import { lockerSolids } from '../src/oilskin-locker.ts'
@@ -10,7 +11,7 @@ import { postSolids } from '../src/post-perches.ts'
 import { pastureSolids } from '../src/pasture-solids.ts'
 import { passageSolids } from '../src/passage-solids.ts'
 import { playgroundSolids } from '../src/playgrounds.ts'
-import { greenFootprints, printStand } from '../src/garden-sites.ts'
+import { greenFootprints, printStand, tallyStand } from '../src/garden-sites.ts'
 import { fireWatches } from '../src/fire-watch.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
 import { groundHeight, walkingHeight } from '../src/terrain.ts'
@@ -43,6 +44,7 @@ const footprints = [
 
 const waterfront = [...walkFootings, ...shoreTrees.map(([x, z]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth }))]
 const newLots = [
+  ['packetOffice', [waitingRoom.site, tallyStand]],
   ['countingDesk', [countingDesk, bench]],
   ['printStand', [printStand]],
   ['shoreWalk', waterfront],

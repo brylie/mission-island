@@ -3,7 +3,7 @@ import { previewDesk } from './post-preview'
 import { previewMill } from './mill-preview'
 import { previewPasture, followFlock } from './pasture-preview'
 import { previewOrgan } from './organ-preview'
-import { previewBells } from './bay-preview'
+import { previewCrossing } from './bay-preview'
 import { previewLetter } from './penny-preview'
 import { previewShelf } from './shelf-preview'
 import { previewCourt } from './free-play'
@@ -101,9 +101,9 @@ export const landscapeStudy: Entry = {
       const shelf = settings.shelf ? offshore(time, settings) : undefined
       const letter = settings.penny ? post(time, settings, rain) : undefined
       const song = settings.musicBox ? organ(time, settings) : undefined
-      const welcome = settings.refrain ? previewBells(time, settings) : undefined
-      if (welcome) world.ferry.update(welcome.state)
-      const tide = world.updateEnvironment(frame, light, true, runoff, { song: song?.sample, letter, welcome: welcome?.state, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, book: desk?.book, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, seek, mill, pier: frame.pier, flightTime: clock, pasture, farmTime: time }, match?.game, letter, welcome?.state, song?.sample) })
+      const { welcome, packet } = previewCrossing(time, settings, world.ferry.update)
+      const landing = packet?.state ?? welcome?.state
+      const tide = world.updateEnvironment(frame, light, true, runoff, { song: song?.sample, letter, welcome: landing, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, book: desk?.book, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, seek, mill, pier: frame.pier, flightTime: clock, pasture, farmTime: time }, match?.game, letter, landing, song?.sample) })
       // Each focussed study can own the framing and the readout.
       describe()
       function followBird() {
@@ -119,6 +119,7 @@ export const landscapeStudy: Entry = {
           track?.(at, true)
           return observe(label)
         }
+        if (packet) return observe(packet.label)
         if (under) return observe(under.label)
         if (song) {
           track?.(settings.followOrgan ? song.centre : { x: Number(settings.x), z: Number(settings.z) }, true)

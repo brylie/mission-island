@@ -2,7 +2,7 @@ import type { Material } from '@babylonjs/core/Materials/material'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { rockBlockFacets } from '../granite-blocks'
 import type { MeshFactory } from '../island-meshes'
-import { graniteOutcropFinish } from './geometry/granite-outcrops'
+import { graniteOutcropFinish, strandFinish as salt } from './geometry/granite-outcrops'
 import { valueNoise } from '../math/noise'
 import { smoothstep } from '../math/smoothstep'
 import { facetBatch, type Corner } from './stone-facets'
@@ -13,7 +13,7 @@ const { rind } = graniteOutcropFinish
 
 // Colour the actual vertices. A small outcrop has no need for another
 // texture lookup or a per-frame material just for patches of lichen.
-function weathering(centre: number, height: number, tone: number) {
+function weathering(centre: number, height: number, tone: number, worn: boolean) {
   const values = new Map<Corner, Corner>()
   return (corner: Corner): Corner => {
     const known = values.get(corner)
@@ -27,6 +27,13 @@ function weathering(centre: number, height: number, tone: number) {
     const damp = 1 - (1 - high) * rind.shade
     const gain = damp * (rind.dark + rind.tone * tone + (spot - half) * rind.spark)
     const dye: Corner = [gain * (1 - leaf * rind.red), gain * (1 + leaf * rind.green), gain * (1 - leaf * rind.blue)]
+    if (worn) {
+      // Break broad areas of saturated lichen into damp mineral and oxide.
+      const grey = gain * (salt.day + salt.seam * (grain - half))
+      dye[0] = grey * (1 - salt.slip * leaf) + salt.mark * dye[0]
+      dye[1] = salt.green * grey + salt.mark * dye[1]
+      dye[2] = salt.blue * grey * (1 - salt.low * leaf) + salt.mark * dye[2]
+    }
     values.set(corner, dye)
     return dye
   }
@@ -54,12 +61,12 @@ function midway(a: Corner, b: Corner): Corner {
 // Share the upland joint block's superellipse rings, lean and fracture normals.
 // A portable specimen has a closed underside and no dependency on the height
 // of the island at the origin of its turntable.
-export function shoreStone(m: MeshFactory, origin: { x: number, y: number, z: number }, width: number, height: number, depth: number, heading: number, finish: Material, parent?: TransformNode, embedded = false) {
+export function shoreStone(m: MeshFactory, origin: { x: number, y: number, z: number }, width: number, height: number, depth: number, heading: number, finish: Material, parent?: TransformNode, embedded = false, worn = false) {
   const root = parent ?? new TransformNode('Shore stones', m.scene)
   const tone = Math.abs(Math.sin(origin.x * seedStretch + origin.z + width + heading))
   const slab = { dx: 0, dz: 0, base: -height * half, width: depth, length: width, height, heading: -heading, form: tone > half ? 'block' as const : 'boulder' as const }
   const facets = rockBlockFacets({ x: origin.x, z: origin.z, kind: 'clitter', ground: origin.y, slabs: [slab], reach: width, top: origin.y + height * half, tone }, 0, embedded)
-  const batch = facetBatch(graniteOutcropFinish.repeatsPerMetre, weathering(origin.y, height, tone))
+  const batch = facetBatch(graniteOutcropFinish.repeatsPerMetre, weathering(origin.y, height, tone, worn))
   for (const { corners, normal } of facets) {
     const top = normal[1] / Math.hypot(...normal) > graniteOutcropFinish.topNormalY
     colourFace(batch, corners, top ? graniteOutcropFinish.top : graniteOutcropFinish.side, tone, rind.cuts)

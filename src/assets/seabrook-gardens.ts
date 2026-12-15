@@ -8,6 +8,7 @@ import { cuttingBeds, gardens as g } from './geometry/seabrook-gardens'
 import { windRose } from './geometry/wind-rose'
 import { roseInlay } from './wind-rose'
 import { greenModel } from './geometry/green-life'
+import { quay } from './geometry/quay'
 import { facetBatch, type Corner } from './stone-facets'
 import type { MeshFactory } from '../island-meshes'
 import { seededRandom } from '../seeded-random'
@@ -39,7 +40,7 @@ function spray(bank: Batch, origin: Corner, angle: number, reach: number, rise: 
   }
 }
 
-function bed(bank: Batch, [east, north, length, turns, kind]: typeof cuttingBeds[number] | typeof cottageWalk.beds[number] | typeof shoreMeadow.flowers[number] | typeof windRose.bulbs[number], random: () => number) {
+function bed(bank: Batch, [east, north, length, turns, kind]: typeof quay.bank.clumps[number] | typeof cuttingBeds[number] | typeof cottageWalk.beds[number] | typeof shoreMeadow.flowers[number] | typeof windRose.bulbs[number], random: () => number) {
   const heading = turns * quarterTurnRadians
   const count = Math.ceil(verge.counts * length)
   for (let i = 0; i < count; i++) {
@@ -89,6 +90,8 @@ export function villageGardens(m: MeshFactory) {
   roseInlay(m)
   const greenRandom = seededRandom(windRose.seed)
   for (const site of windRose.bulbs) bed(bank, site, greenRandom)
+  const beachRandom = seededRandom(quay.bank.seed)
+  for (const site of quay.bank.clumps) bed(bank, site, beachRandom)
   const shoreRandom = seededRandom(shoreMeadow.seed)
   for (const site of shoreMeadow.flowers) bed(bank, site, shoreRandom)
   const cottageRandom = seededRandom(cottageWalk.wear.seed)

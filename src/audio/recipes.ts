@@ -101,21 +101,24 @@ export function renderSwell(traits: SurfTraits, seed: number): Float32Array {
   const seconds = swellSeconds(traits.strength)
   const out = samples(seconds, sampleRate)
   const crest = seconds * (crestPhase + random() * crestVariation)
-  const bodyNoise = lowpass(whiteNoise(out.length, random), body.cutoffHz + strength * body.strengthCutoffHz, sampleRate)
+  const { colour } = surfRecipe
+  const glint = colour.low + colour.width * random()
+  const run = colour.roll + colour.depth * random()
+  const bodyNoise = lowpass(whiteNoise(out.length, random), (body.cutoffHz + strength * body.strengthCutoffHz) * run, sampleRate)
   mixInto(out, shape(lowpass(bodyNoise, body.secondCutoffHz, sampleRate), (t) => {
     return t < crest
       ? Math.sin(t / crest * Math.PI * half) ** body.crestCurve
       : Math.exp(-(t - crest) / (seconds * body.decayFraction))
   }, sampleRate), body.gain)
   const washStart = crest * wash.startBeforeCrest
-  const brightness = wash.cutoffHz + strength * wash.strengthCutoffHz
+  const brightness = (wash.cutoffHz + strength * wash.strengthCutoffHz) * glint
   const washNoise = band(whiteNoise(out.length, random), ...wash.bandHz, sampleRate)
   const sweep = lowpass(washNoise, (t) => {
     return t < washStart
       ? brightness
       : Math.max(wash.minimumCutoffHz, brightness * Math.exp(-(t - washStart) / (seconds * wash.brightnessDecayFraction)))
   }, sampleRate)
-  const washLength = seconds * (wash.lengthFraction + strength * wash.strengthLengthFraction)
+  const washLength = seconds * run * (wash.lengthFraction + strength * wash.strengthLengthFraction)
   mixInto(out, shape(sweep, (t) => {
     const local = t - washStart
     if (local < 0) return 0

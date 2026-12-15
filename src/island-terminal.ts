@@ -1,4 +1,6 @@
 import type { Mesh } from '@babylonjs/core/Meshes/mesh'
+import { packetOffice } from './assets/packet-office'
+import type { Point } from './world'
 import { createFerryTerminalModel } from './assets/ferry-terminal'
 import { deckSolids, ferryServiceRestored, ferryStages, initialFerryRepair, stageNeeds } from './ferry-repair'
 import type { MeshFactory } from './island-meshes'
@@ -13,11 +15,12 @@ function showSwatch(options: Mesh[], index: number) {
 }
 
 export function createFerryTerminal(meshes: MeshFactory) {
-  const { down, raised, stages, signs, board, stackedTimber } = createFerryTerminalModel(meshes, deckSolids, {
+  const { down, raised, stages, signs, board, stackedTimber, flags } = createFerryTerminalModel(meshes, deckSolids, {
     stages: ferryStages.length,
     coins: maxCoins,
     crates: maxCrates,
   })
+  const office = packetOffice(meshes, flags)
   const { pips, coins, crates, firstCrewSwatch, completedSwatch } = board
 
   function owners(ledger: number[], needed: number, length: number) {
@@ -38,9 +41,13 @@ export function createFerryTerminal(meshes: MeshFactory) {
 
   let shown = ''
 
-  function update(state: Pick<Snapshot, 'ferryRepair'>) {
-    const { stage, ledger, haul } = state.ferryRepair
-    const key = `${stage}:${haul}:${JSON.stringify(ledger[stage] ?? null)}`
+  let livery: readonly number[] | undefined
+  function update(state: Pick<Snapshot, 'ferryRepair' | 'greenLife'>) {
+    livery = state.greenLife?.lantern?.flags
+    const { stage, ledger, haul, tune } = state.ferryRepair
+    const opening = tune?.first?.map(({ bell }) => bell).join('')
+    const latest = tune?.refrain?.map(({ bell }) => bell).join('')
+    const key = `${stage}:${haul}:${JSON.stringify(ledger)}:${opening}:${latest}`
     if (key === shown) return
     shown = key
     const restored = ferryServiceRestored(state)
@@ -55,6 +62,7 @@ export function createFerryTerminal(meshes: MeshFactory) {
     stages.lights.setEnabled(restored)
     signs.lit.setEnabled(restored)
     signs.dark.setEnabled(!restored)
+    office.set(state.ferryRepair)
     updateTally(state)
     const stacked = stageNeeds(state)?.cratesGiven ?? 0
     stackedTimber.forEach(({ freight, timberWork, stoneWork }, i) => {
@@ -66,5 +74,10 @@ export function createFerryTerminal(meshes: MeshFactory) {
   }
 
   update(initialFerryRepair())
-  return { update, illuminate: stages.illuminate }
+  function illuminate(light: number, camera: Point, time: number) {
+    office.shine(light, camera, time, livery)
+    signs.illuminate(light, camera)
+    stages.illuminate(light, camera)
+  }
+  return { update, illuminate }
 }

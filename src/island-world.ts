@@ -288,7 +288,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     pennant(frame.time, tideTime, frame.camera)
     evening(households, frame.weather.hour)
     reader(actors, book, woodland)
-    ferry.illuminate(light, frame.camera)
+    ferry.illuminate(light, frame.camera, frame.time)
     life(frame, light, actors?.snapshot, grips, playersAtMill, play, letter, welcome, song)
     const forest = visitors(frame, light, quality, actors?.snapshot, woodland)
     const frogs = gardens(frame, light, actors?.snapshot)

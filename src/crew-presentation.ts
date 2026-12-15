@@ -81,8 +81,9 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     const footfalls = countFootfalls(cycles[id], cycles[id] += gait.cycles)
     const pace = step / Math.max(delta, rendering.minimumSpeedSampleSeconds)
     const plant = footfalls && !pushing ? { ...footPlant(cycles[id], gait.stride, strideCycleMetres(gait.stride)), heading: node.rotation.y } : undefined
-    contacts.step(footfalls, player, node.position, pace, plant)
-    footsteps(footfalls, player, node.position, pace, id === viewer)
+    const ferryOpen = state.ferryRepair.restoredAt !== undefined
+    contacts.step(footfalls, player, node.position, pace, plant, ferryOpen)
+    footsteps(footfalls, player, node.position, pace, id === viewer, ferryOpen)
     const game = carriedPiece(state, player)
     const winding = player.charge?.kind === 'throw' ? player.charge.power : 0
     if (player.swimming) poseSwimming(character, time + id, Math.min(1, step / Math.max(rendering.minimumSpeedSampleSeconds, delta * rendering.swimStrokeSpeed)), factor)
@@ -90,7 +91,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const load = loadPose(state, player, pushing, held && carryPose(held.kind))
       const reaching = Number(Boolean(player.reaching || held?.spraying || player.casting))
       const response = wasVisible ? 1 - Math.exp(-delta * rendering.crewPoseResponse) : 1
-      const ground = walkingOnLand(player, pushing) ? shoesAt(node, { y: player.y, ferryOpen: state.ferryRepair.restoredAt !== undefined }) : undefined
+      const ground = walkingOnLand(player, pushing) ? shoesAt(node, { y: player.y, ferryOpen }) : undefined
       const crank = load || game ? undefined : windingPart(state, player)
       const focus = lookingAt(frame, state, id, node, Boolean(load || game))
       const lift = game ? armSwing(game.id, winding) : undefined

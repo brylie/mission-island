@@ -3,7 +3,7 @@ import { postStudy } from './post-study'
 import { millStudy } from './mill-study'
 import { pastureStudy } from './pasture-study'
 import { organStudy } from './organ-study'
-import { bayStudy } from './bay-study'
+import { bayStudy, packetOfficeStudy } from './bay-study'
 import { letterStudy } from './penny-study'
 import { shelfStudy } from './shelf-study'
 import { recreationStudy } from './recreation-study'
@@ -52,6 +52,7 @@ export const entries: Entry[] = [
   habitatSandboxEntry,
   letterStudy,
   bayStudy,
+  packetOfficeStudy,
   organStudy,
   pastureStudy,
   postStudy,

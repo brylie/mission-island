@@ -263,3 +263,47 @@ test('the shore plate stays put while the echo and strike follow the moving buoy
   listen(pad, state)
   assert.deepEqual(sources.map(({ x, z }) => ({ x, z })), [{ x: kite.boardX, z: bay.deckZ }, float, float])
 })
+
+test('both ears hear the last fitted block, the release and the same wet fender, once, without replay on join or sleep', () => {
+  function from(offset, dayMinutes) {
+    const output = []
+    const make = () => baySounds({ now: () => 1, play: (voice, event) => output.push({ voice, ...event }) }, (i) => i)
+    const listen = make()
+    const listener = { x: -27 + offset, y: 1, z: -30 }
+    const repair = complete()
+    delete repair.restoredAt
+    repair.stage--
+    const last = repair.ledger.at(-1)
+    last.crates[1]--
+    last.fitted = [{ slot: 1, material: 'timber' }]
+    const frame = (time) => ({ dayMinutes, islandTime: time * calendarRate(dayMinutes), ferryRepair: repair })
+    listen(listener, frame(1))
+    last.crates[1]++
+    last.fitted.push({ slot: 1, material: 'stone' })
+    repair.stage++
+    repair.restoredAt = 1
+    listen(listener, frame(1.05))
+    listen(listener, frame(1.05))
+    make()(listener, frame(1.1))
+    assert.deepEqual(output.map((note) => note.voice), [16, 17, 9, 11, 10])
+    for (let i = 12; i <= 201; i++) listen(listener, frame(i / 10))
+    assert.equal(output.length, 6)
+    assert.equal(output.at(-1).voice, 19)
+    // The second wet fender measured from the bay, clear of the wheel line.
+    const { x, y, z } = output.at(-1).position
+    assert.ok(x > -27 && x < -26.65 && y > 0 && y < 0.3)
+    assert.ok(Math.abs(z + 41.8) < 0.001)
+    listen(listener, frame(800))
+    assert.equal(output.length, 6)
+    return output
+  }
+  assert.deepEqual(from(-1, 60), from(1, 12))
+  const timbres = new Set()
+  for (let i = 15; i < 22; i++) {
+    const clip = harbourVoice(i)
+    assert.ok(clip.every((v) => Number.isFinite(v) && Math.abs(v) <= 1))
+    assert.ok(Math.abs(clip.at(-1)) < 0.001)
+    timbres.add(clip.slice(410, 414).join(' '))
+  }
+  assert.equal(timbres.size, 7)
+})

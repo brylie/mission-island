@@ -1,3 +1,7 @@
+import { rampDeck } from './worlds/starter/ferry-terminal'
+import { ferryTerminal } from './worlds/starter/layout/places'
+import { ferryLandingModel, ferryWorkshop } from './assets/geometry/ferry-terminal-model'
+
 import { bellForm } from './assets/geometry/bay-bells'
 import { seaLights } from './assets/effects/sea-lights'
 import { type BayState, buoyPosition, packetPosition, lastBell } from './bay-bells'
@@ -36,6 +40,10 @@ void main() {
 }
 `
 
+const reach = ferryTerminal.width * half - ferryLandingModel.deck.rail.sideInset
+const far = rampDeck.far + ferryWorkshop.pier.end
+const { lantern } = ferryWorkshop
+
 const fragmentSource = `
 precision highp float;
 varying vec3 point;
@@ -51,6 +59,8 @@ uniform vec3 tint;
 uniform float daylight;
 uniform float rain;
 ${reflectedSky}
+const vec4 pierFeet = vec4(${ferryTerminal.x.toFixed(basinCoordinateDecimals)},${far.toFixed(basinCoordinateDecimals)},${reach.toFixed(basinCoordinateDecimals)},${lantern.centre});
+const vec2 pierHours = vec2(${lantern.night},${lantern.fall});
 ${seaLights}
 uniform float clarity;
 uniform float foamReach;

@@ -7,12 +7,16 @@ import { coastalCanopy } from '../green-planting'
 import type { MeshFactory } from '../island-meshes'
 import type { ForestFrame } from '../simulation/forest-life'
 import { woodland } from '../worlds/starter/layout/wildlife'
+import { deckTop } from '../ferry-repair'
 import { routeContactHeight } from '../route-contact'
 import { groundHeight } from '../terrain'
 import { buildings, distance, extinguisherStations, offset, type Pose, type Point } from '../world'
 import { lampPostSites } from '../worlds/starter/layout/sites'
 import { groundContact as g } from './geometry/contact-shade'
 import { contactShader } from './effects/contact-shade'
+import { waitingRoom } from './geometry/packet-office'
+import { tallyBoard, yardDrop } from '../worlds/starter/ferry-terminal'
+import { ferryTallyModel, ferryYardModel } from './geometry/ferry-terminal-model'
 import { gathering } from './geometry/green-life'
 import { sailLoftSite } from './geometry/sailmakers-walk'
 import { cuttingBeds } from './geometry/seabrook-gardens'
@@ -47,6 +51,11 @@ export function patches() {
 
 function village(m: MeshFactory, material: ShaderMaterial) {
   const batch = patches()
+  const { site } = waitingRoom
+  const { pallet, pad } = ferryYardModel
+  batch.add(site.x, g.lift, site.z, site.w * half, site.d * half, g.wall)
+  batch.add(yardDrop.x, pad.height + g.lift, yardDrop.z, pallet.width * half, pallet.depth * half, g.runner)
+  for (const x of ferryTallyModel.uprights.x) batch.add(tallyBoard.x + x, g.lift, tallyBoard.z, g.station.half, g.station.half, g.station)
   const { books } = postSeats
   const { shoe, lateral } = stationers.legs
   for (const side of sides) batch.add(books.x + side * lateral, groundHeight(books) + g.lift, books.z, shoe * half, shoe * half, g.station)
@@ -89,11 +98,11 @@ export function groundWalkers(m: MeshFactory, material: ShaderMaterial, actors: 
   soles.add(0, 0, 0, walk.step, 0, { edge: walk.body, dark: walk.shade })
   for (const side of sides) soles.add(side * walk.step, 0, 0, walk.heel, walk.toe, walk)
   const feet = actors.map(({ root }) => ({ root, patch: soles.draw(m, material, 'Foot contact') }))
-  return (camera: Point) => {
+  return (camera: Point, ferryOpen = false) => {
     for (const { root, patch } of feet) {
       const at = root.position
       const near = root.isEnabled() && distance(at, camera) < walk.range
-      const floor = near ? routeContactHeight(at) : 0
+      const floor = near ? Math.max(routeContactHeight(at), ferryOpen ? deckTop(at) : -Infinity) : 0
       const strength = 1 - Math.abs(at.y - floor) / walk.fade
       patch.setEnabled(near && strength > 0)
       if (!patch.isEnabled()) continue

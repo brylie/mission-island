@@ -2,14 +2,18 @@ import { PointLight } from '@babylonjs/core/Lights/pointLight'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
+import { pierLines } from './moorings'
+import { regatta } from './geometry/quay'
+import { harbourPaving } from './harbour-paving'
 import { assembly } from './garden-room'
+import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { createSurfaceMaterial } from '../materials'
 import { playerColors } from './crew'
 import type { MeshFactory } from '../island-meshes'
 import { groundHeight, waterLevel } from '../terrain'
 import { distance, ferryTerminal, type Point } from '../world'
-import { ferryBarrier, ferryYard, rampDeck, tallyBoard, tallyControlOffsetX, timberPickups, timberSlipHeight, yardDrop } from '../worlds/starter/ferry-terminal'
+import { ferryBarrier, rampDeck, tallyBoard, tallyControlOffsetX, timberPickups, timberSlipHeight, yardDrop } from '../worlds/starter/ferry-terminal'
 import {
   ferryApproachModel,
   ferryBarrierModel,
@@ -106,14 +110,15 @@ function landing(meshes: MeshFactory, y: number, deck: readonly DeckSegment[]) {
     box(edge, (nearTop + farTop) * half + rail.rise, (near + far) * half, rail.width, rail.height, near - far, finish.handrail, decked)
     for (let z = near - posts.endInset; z > far; z -= posts.spacing) box(edge, posts.centerY, z, ...posts.size, finish.handrail, decked)
   }
+  pierLines(meshes, broken, decked)
   const glass = new StandardMaterial('Storm glass', meshes.scene)
   glass.diffuseColor = Color3.FromHexString(lantern.shade)
   const lights = assembly(meshes, 'Last plank', (root) => {
     for (const sign of sides) {
       const px = x + sign * (width * half - rail.sideInset)
       const pz = far + pier.end
-      box(px, posts.centerY, pz, ...posts.size, finish.handrail, root)
-      box(px, pier.knee, pz, ...pier.sleeve, pier.dock, root)
+      box(px, posts.centerY, pz, ...posts.size, finish.handrail, decked)
+      box(px, pier.knee, pz, ...pier.sleeve, pier.dock, decked)
       box(px, pier.wet, (near + far) * half, pier.width, pier.depth, near - far, pier.topcoat, root)
       box(px, lantern.foot, pz, ...lantern.holder, lantern.oak, root)
       for (const side of sides) box(px + side * lantern.gap, lantern.centre, pz, ...lantern.wire, finish.steel, root)
@@ -145,7 +150,7 @@ function landing(meshes: MeshFactory, y: number, deck: readonly DeckSegment[]) {
 }
 
 // The gantry clears the flatbed and its chase camera on the approach to the ramp.
-function gantry(meshes: MeshFactory, y: number) {
+function gantry(meshes: MeshFactory, y: number, paving: Mesh) {
   const { box } = meshes
   const { x, z: barrierZ } = ferryTerminal
   const { offsetZ, uprights, crossbeam, sign, crest, lamps, status } = ferryGantryModel
@@ -162,14 +167,31 @@ function gantry(meshes: MeshFactory, y: number) {
   }
   // Meshes without a parent are merged into static batches, so each switchable piece gets its own node.
   const [lit, dark, soon, open] = ['lamps lit', 'lamps dark', 'opening soon', 'service open'].map((name) => group(meshes, `Ferry gantry · ${name}`))
+  const lens = new StandardMaterial('Porcelain reflectors', meshes.scene)
+  const tint = Color3.FromHexString(regatta.on)
+  lens.diffuseColor = tint
   for (const side of sides) {
-    box(x + side * lamps.x, y + lamps.y, z + lamps.z, ...lamps.size, finish.lampLit, lit, false)
+    box(x + side * lamps.x, y + lamps.y, z + lamps.z, ...lamps.size, lens, lit, false)
     box(x + side * lamps.x, y + lamps.y, z + lamps.z, ...lamps.size, finish.lampDark, dark, false)
   }
   // Status boards hang on the west gantry post, outside the lane.
   box(x - uprights.x, y + status.y, z + status.z, ...status.size, finish.openingSoon, soon)
   box(x - uprights.x, y + status.y, z + status.z, ...status.size, finish.serviceOpen, open)
-  return { lit, dark, soon, open }
+  // The two reflectors share a broad pool on the approach.
+  const beam = new PointLight('Quay flood', new Vector3(x, y + regatta.yard.lift, z), meshes.scene)
+  beam.includedOnlyMeshes = [paving]
+  beam.diffuse = Color3.FromHexString(regatta.flame)
+  beam.range = regatta.yard.fall
+  beam.setEnabled(false)
+  function illuminate(light: number, camera: Point) {
+    const { lantern } = ferryWorkshop
+    const level = Math.max(0, Math.min(1, (lantern.fall - light) / (lantern.fall - lantern.night)))
+    const show = lit.isEnabled() && level > 0 && distance(camera, ferryTerminal) < lantern.reach
+    if (show !== beam.isEnabled()) beam.setEnabled(show)
+    tint.scaleToRef(level * regatta.yard.glow, lens.emissiveColor)
+    beam.intensity = level * regatta.yard.power
+  }
+  return { lit, dark, soon, open, illuminate }
 }
 
 function tally(meshes: MeshFactory, size: TallySize) {
@@ -205,7 +227,7 @@ function tally(meshes: MeshFactory, size: TallySize) {
     swatches.map((color) => box(dx, dy, cell.z, width, cell.height, cell.thickness, color, root, false))
   const pips = Array.from({ length: size.stages }, (_, i) => cells(stagePips.startX + i * stagePips.spacing, stagePips.y, stagePips.width))
   const bar = (count: number, y: number, gap: number) => Array.from({ length: count }, (_, i) =>
-    cells(bars.startX + i * (bars.span / count), y, bars.span / count - gap))
+    cells(bars.startX + (i + half) * (bars.span / count), y, bars.span / count - gap))
   const coins = bar(size.coins, bars.coins.y, bars.coins.cellGap)
   const crates = bar(size.crates, bars.crates.y, bars.crates.cellGap)
   return { pips, coins, crates, firstCrewSwatch: unfilledSwatches.length, completedSwatch: swatches.length - 1 }
@@ -214,27 +236,19 @@ function tally(meshes: MeshFactory, size: TallySize) {
 // The pad follows the freight yard bounds. Both timber stacks use the gameplay drop and pickup points.
 function yard(meshes: MeshFactory) {
   const { box, paintSurface } = meshes
-  const { minX, maxX, minZ, maxZ } = ferryYard
-  const { pad, markings, pallet, bundle, pickupPallet, pickupSign } = ferryYardModel
-  const centerX = (minX + maxX) * half, centerZ = (minZ + maxZ) * half
-  const width = maxX - minX, depth = maxZ - minZ
-  box(centerX, pad.centerY, centerZ, width, pad.height, depth, createSurfaceMaterial(meshes.scene, 'concrete', pad.colour, ferryYardModel.finish), undefined, false)
-  const crossLineWidth = width - (markings.frontOffsetX + markings.frontOffsetX)
-  const sideLineDepth = depth - (markings.inset + markings.inset)
-  for (const z of [minZ + markings.inset, maxZ - markings.inset]) {
-    box(centerX + markings.frontOffsetX, markings.centerY, z, crossLineWidth, markings.thickness, markings.lineWidth, finish.yardLine, undefined, false)
-  }
-  box(maxX - markings.inset, markings.centerY, centerZ, markings.lineWidth, markings.thickness, sideLineDepth, finish.yardLine, undefined, false)
+  const { pad, pallet, bundle, pickupPallet, pickupSign } = ferryYardModel
+  const flags = harbourPaving(meshes)
   const { pallet: p, chalk } = ferryWorkshop
   const slat = pallet.width / p.slats
   for (let i = 0; i < p.slats; i++) {
     const x = yardDrop.x + (i + half) * slat - pallet.width * half
-    box(x, p.face, yardDrop.z, slat - p.gap, pallet.height - p.pad, pallet.depth, i % sides.length ? finish.freshWood : finish.weatheredWood)
+    box(x, p.face, yardDrop.z, slat - p.gap, pallet.height - p.pad, pallet.depth, p.hues[i % p.hues.length])
     for (const sign of sides) meshes.cylinder(x, pallet.height, yardDrop.z + sign * p.brace, p.gap, p.gap, chalk.thickness, ferryWorkshop.lantern.sides, finish.steel, undefined, false)
   }
   for (const sign of sides) {
-    box(yardDrop.x, pad.height, yardDrop.z + sign * p.brace, pallet.width - p.inset, p.wood, p.runner, finish.weatheredWood)
+    box(yardDrop.x, pad.height + p.wood * half, yardDrop.z + sign * p.brace, pallet.width - p.inset, p.wood, p.runner, finish.weatheredWood)
     for (const side of sides) {
+      box(yardDrop.x + side * (pallet.width * half - p.block), pad.height, yardDrop.z + sign * p.brace, p.block, p.plinth, p.runner, finish.steel)
       const z = yardDrop.z + side * chalk.z, x = yardDrop.x + sign * chalk.x
       box(x - sign * chalk.length * half, chalk.high, z, chalk.length, chalk.thickness, chalk.stroke, finish.barrierStripe, undefined, false)
       box(x, chalk.high, z - side * chalk.length * half, chalk.stroke, chalk.thickness, chalk.length, finish.barrierStripe, undefined, false)
@@ -264,7 +278,7 @@ function yard(meshes: MeshFactory) {
   const signX = last.x + pickupSign.offsetX, signZ = first.z + pickupSign.offsetZ
   box(signX, pickupSign.post.centerY, signZ, ...pickupSign.post.size, finish.weatheredWood)
   box(signX, pickupSign.board.centerY, signZ, ...pickupSign.board.size, finish.freshWood)
-  return stacked
+  return { stackedTimber: stacked, flags }
 }
 
 export function createFerryTerminalModel(meshes: MeshFactory, deck: readonly DeckSegment[], tallySize: TallySize) {
@@ -292,8 +306,8 @@ export function createFerryTerminalModel(meshes: MeshFactory, deck: readonly Dec
   raised.position.set(x - width * half + postInset, y + width * half + raisedLift, z)
   raised.rotation.z = quarterTurn
   const stages = landing(meshes, y, deck)
-  const signs = gantry(meshes, y)
   const board = tally(meshes, tallySize)
-  const stackedTimber = yard(meshes)
-  return { down, raised, stages, signs, board, stackedTimber }
+  const { stackedTimber, flags } = yard(meshes)
+  const signs = gantry(meshes, y, flags)
+  return { down, raised, stages, signs, board, stackedTimber, flags }
 }

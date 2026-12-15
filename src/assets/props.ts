@@ -3,6 +3,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { isRescueGear, type ItemKind } from '../rescue-gear'
 import { createRescueGear } from './rescue-gear'
 import type { MeshFactory } from '../island-meshes'
+import { strandFinish } from './geometry/granite-outcrops'
 import { shoreStone } from './shore-stone'
 import { vergeTree } from '../green-planting'
 import { buildTreeTemplate } from './trees/tree-template'
@@ -91,6 +92,6 @@ export function createTree(m: MeshFactory, x: number, z: number, height: number,
 
 export function createRock(meshes: MeshFactory, x: number, z: number, size: number, angle: number, light: boolean, ground = 0, embedded = false) {
   const { centerHeightRatio, heightRatio, depthRatio } = islandRockGeometry
-  const finish = meshes.paintSurface('stone', light ? '#bbb9a6' : '#96978f')
-  return shoreStone(meshes, { x, z, y: size * centerHeightRatio + ground }, size, size * heightRatio, size * depthRatio, angle, finish, undefined, embedded)
+  const finish = meshes.paintSurface('stone', strandFinish.stone[light ? 0 : 1])
+  return shoreStone(meshes, { x, z, y: size * centerHeightRatio + ground }, size, size * heightRatio, size * depthRatio, angle, finish, undefined, embedded, true)
 }

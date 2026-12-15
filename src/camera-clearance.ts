@@ -1,6 +1,8 @@
 import { greenTrees } from './assets/geometry/seabrook-gardens.ts'
 import { lanternWater } from './assets/geometry/lantern-site.ts'
 import { millWorks } from './assets/geometry/lantern-water.ts'
+import { tallyStand } from './garden-sites.ts'
+import { waitingRoom } from './assets/geometry/packet-office.ts'
 import { millBounds } from './mill-hall.ts'
 import { fireWatches, fireWatchRoofBounds } from './fire-watch.ts'
 import { fireWatchBaseHeight, groundHeight } from './terrain.ts'
@@ -44,10 +46,27 @@ const crowns = greenTrees.map(([x, z, height]) => {
   const base = groundHeight({ x, z })
   return { boughs: true, min: [x - radius, base + lowerLimb, z - radius], max: [x + radius, base + height + roofOrbitPadding, z + radius] }
 })
+// The player can stand closer than the normal house buffer at the hatch.
+// Keep the eye outside the box even with the shoulder touching the sill.
+const hatchClearance = 0.317
+function officeBounds() {
+  const { site: room, roof } = waitingRoom
+  const side = room.w / halfWidthDivisor + hatchClearance
+  const front = room.d / halfWidthDivisor + hatchClearance
+  const shed = { min: [room.x - side, 0, room.z - front], max: [room.x + side, room.h, room.z + front] }
+  const cap = { min: [room.x - side - roof.overhang, roof.base - roofOrbitPadding, room.z - front - roof.overhang], max: [room.x + side + roof.overhang, room.h + roofOrbitPadding, room.z + front + roof.canopy] }
+  return [shed, cap]
+}
+const board = {
+  min: [tallyStand.x - tallyStand.w / halfWidthDivisor - roofOrbitPadding, buildingFloor, tallyStand.z - tallyStand.d / halfWidthDivisor - roofOrbitPadding],
+  max: [tallyStand.x + tallyStand.w / halfWidthDivisor + roofOrbitPadding, tallyStand.h + roofOrbitPadding, tallyStand.z + tallyStand.d / halfWidthDivisor + roofOrbitPadding],
+}
 const cameraObstacles = [
   ...crowns,
   bridge,
   ...millBounds(roofOrbitPadding),
+  ...officeBounds(),
+  board,
   ...buildings.map(({ x, z, w, h, d }) => ({
     min: [x - w / halfWidthDivisor - wallOrbitPadding, buildingFloor, z - d / halfWidthDivisor - wallOrbitPadding],
     max: [x + w / halfWidthDivisor + wallOrbitPadding, h + houseRoofRise + roofOrbitPadding, z + d / halfWidthDivisor + wallOrbitPadding],
@@ -60,11 +79,14 @@ const cameraObstacles = [
   ...fireWatches.map((site) => fireWatchRoofBounds(fireWatchBaseHeight(site), roofOrbitPadding, site)),
 ]
 
-export function visibleArm(origin: Lens, destination: Lens) {
+export function visibleArm(origin: Lens, destination: Lens, purpose: 'camera' | 'aim' = 'camera') {
   const start = [origin.x, origin.y, origin.z]
   const direction = [destination.x - origin.x, destination.y - origin.y, destination.z - origin.z]
   let fraction = 1
   for (const box of cameraObstacles) {
+    // The reticle must reach the control centres on the tally itself.
+    // The swinging camera still stops at the frame and the rear stays solid.
+    if (box === board && purpose === 'aim' && origin.z > tallyStand.z) continue
     // At the approach a walker’s shoulder can already be in the buffer.
     // Leave room to look away. A ray back across the rail still has to stop.
     if (box === bridge && start.some((value, axis) =>

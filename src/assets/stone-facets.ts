@@ -39,7 +39,8 @@ export function facetBatch(repeatsPerMetre = 1, patina?: (point: Corner) => Corn
       const mesh = meshes.surface(name, positions, indices, material, parent, uvs)
       mesh.setVerticesData(VertexBuffer.ColorKind, colors)
       meshes.shadows.addShadowCaster(mesh, false)
-      return parent ? mesh : mesh.freezeWorldMatrix()
+      if (!parent) mesh.freezeWorldMatrix()
+      return mesh
     },
   }
 }

@@ -89,7 +89,7 @@ function terrainClearance(origin: Vector3, destination: Vector3, maximum: number
 
 function reticleRay(origin: Vector3, target: Vector3) {
   const direction = target.subtract(origin).normalize()
-  return { origin: origin.clone(), direction, reach: reticleReach * visibleArm(origin, origin.add(direction.scale(reticleReach))) }
+  return { origin: origin.clone(), direction, reach: reticleReach * visibleArm(origin, origin.add(direction.scale(reticleReach)), 'aim') }
 }
 
 function frameOverview(camera: FreeCamera, aspect: number) {

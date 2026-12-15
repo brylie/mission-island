@@ -1,3 +1,4 @@
+import { quayHeight } from './landing-surface.ts'
 import { onRose, roseHeight } from './green-crossing.ts'
 import { civic } from './assets/geometry/civic.ts'
 import { civicStep, clinicRamp, schoolPaving } from './school-paving.ts'
@@ -46,7 +47,7 @@ const paving = [
 
 export function routeContactHeight(point: Point) {
   const { x, z } = point
-  let height = walkingHeight(point)
+  let height = Math.max(walkingHeight(point), quayHeight(point))
   const civic = Math.max(civicStep(point), clinicRamp(point))
   if (civic > 0) height = Math.max(height, civic)
   if (onRose(point)) height = Math.max(height, roseHeight)

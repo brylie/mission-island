@@ -115,3 +115,15 @@ export const graniteOutcropFinish = {
   // Highwood's tile size: one merged mesh per tile, so off-screen tiles are culled.
   tileM: 64,
 } as const
+
+// Salt weathering changes colour only. Keep the walking profile intact.
+export const strandFinish = {
+  slip: 0.312,
+  low: 0.179,
+  mark: 0.246,
+  day: 0.858,
+  green: 0.9,
+  blue: 1.134,
+  seam: 0.27,
+  stone: ['#a39c90', '#918f88'],
+} as const

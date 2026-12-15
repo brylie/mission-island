@@ -10,6 +10,14 @@ In a 15 December two-profile Chromium run on the 60-minute clock the first lens 
 
 A fresh solo run on the eight-minute clock stayed near the cottages until Tove witnessed the visit, then walked east to the Hall using ordinary controls. Tove mentioned the white eyebrow and the ribbon. The field journal still had no jay entry. That check used the host state to decide when to leave home. A family can simply ask Tove when passing.
 
+## What did we build it with?
+
+Try **Ferry · A stone from home** with two seats. Leave the tally open on one screen. At the pallet on the other, fit one part. Can the person at the board tell what changed? Fit the other part. Fund the first stage together. Check the cross braces on the ticket window and look low on the wall for a trace of both choices. After the last stage, turn towards the water and try calling Kestrel home together.
+
+**Automated check, 15 December 2026.** On the hour-long clock we ran two independent Chromium profiles. With one crew member watching the board, the other fitted stone and timber. Both parts reached the open tally. The board reader gave the remaining coins in three instalments, bringing down the cross braces. We then walked from the pallet right to the shutter. A camera buffer used to collapse the view at that last step. The new check holds at the position where the player actually stopped.
+
+In separate checkpoints we boarded the flatbed and drove towards the restored ramp, then stood by the first bell looking out at Kestrel. In 60-frame samples by the bells on this Mac, the two clients averaged 60.58 and 60.20 animation callbacks per second on the first run, then 42.04 and 60.21 on the repeat. Chromium logged 12 WebGL program warnings per context after fitting the first stone in that repeat. Both players kept their views and completed the repair. The cause still needs isolating. Those samples don’t measure the whole trip or performance on another device. Listen near the end of the pier for a creak between the waves. The browser check picked up two distinct fender sounds in a half-minute of game audio. Try a family comparison with a person on the ramp and another out in the skiff.
+
 ## Two different viewpoints
 
 In [Bark and bough](../bark-and-bough.md), try using only your partner’s description of a sound to decide which direction to look. Then swap. Can you pick out the beak hitting the wood and the jay calling without a marker? In the working tree the two **Westfell** shoulder presets make this easy to repeat.

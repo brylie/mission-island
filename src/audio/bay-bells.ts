@@ -1,3 +1,5 @@
+import { quaySounds } from '../assets/audio/quay.ts'
+import { quayPlayer, quayVoice } from './quay.ts'
 import { kestrelSound as s } from '../assets/audio/bay-bells.ts'
 import { bay } from '../assets/geometry/bay-bells.ts'
 import { loft } from '../assets/geometry/boat-loft.ts'
@@ -36,6 +38,7 @@ function reed(pitch: number) {
 }
 
 export function harbourVoice(index: number) {
+  if (index >= quaySounds.first) return quayVoice(index)
   const hz = s.pitches[(index - s.first) % s.pitches.length]
   if (index >= s.flute) return reed(hz)
   const out = samples(s.length)
@@ -50,9 +53,11 @@ export function harbourVoice(index: number) {
 // Keep the bearing. Roll down the level independently of the usual
 // near-field panner so it remains soft on both sides of the bay.
 export function baySounds(engine: AudioEngine, cue: (index: number) => Rendered) {
+  const dock = quayPlayer(engine, cue, s.harmony)
   let previous = -1, signalled = -1
   let atHome = false, started = false
   return (listener: Point3, state: BayState, actor = listener) => {
+    dock(listener, state)
     const score = state.ferryRepair?.tune
     const now = engine.now()
     const recent = (at: number) => started && (state.islandTime - at) <= s.age * calendarRate(state.dayMinutes)

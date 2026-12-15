@@ -1,3 +1,4 @@
+import { onFerryBoards, quayHeight } from '../landing-surface.ts'
 import { insideYard } from '../recreation.ts'
 import { millFloor, onCircle } from '../lantern-water.ts'
 import { groundSurfaces } from '../assets/audio/ground.ts'
@@ -38,6 +39,7 @@ function wooded(point: Point) {
 
 // The ground surface without people or weather: what a boot lands on at this point.
 export function groundSurface(point: Point): FootSurface {
+  if (Number.isFinite(quayHeight(point))) return 'pavement'
   if (onDock(point) || millFloor(point)) return 'boards'
   const depth = waterDepth(point)
   if (depth > groundSurfaces.shallows.minDepthMetres && depth < groundSurfaces.shallows.maxDepthMetres) return 'shallows'
@@ -61,11 +63,11 @@ export function groundSurface(point: Point): FootSurface {
 
 // The surface a grounded crewmate is standing on and whether rain or the tide has soaked it,
 // or null when no footstep should sound.
-export function footGround(point: Point, player: Pick<Player, 'seat' | 'grounded' | 'swimming' | 'truckSurface'>, rain = 0): Ground | null {
+export function footGround(point: Point, player: Pick<Player, 'y' | 'seat' | 'grounded' | 'swimming' | 'truckSurface'>, rain = 0, ferryOpen = false): Ground | null {
   if (player.seat || !player.grounded || player.swimming) return null
   // Supporting boards win over the terrain beneath them.
   if (player.truckSurface) return { surface: 'boards', damp: false }
-  const surface = groundSurface(point)
+  const surface = onFerryBoards(point, player.y, ferryOpen) ? 'boards' : groundSurface(point)
   const { damp } = groundSurfaces
   const soaked = surface === 'pavement' || surface === 'boards' ? rain >= damp.pavingRain : rain >= damp.rain
   return { surface, damp: soaked || (surface === 'sand' && coastalSurface(point).wet >= damp.wetSand) }

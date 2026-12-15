@@ -109,3 +109,5 @@ export const landscapeControls = {
   rain: [0, 0, 1, 0.01],
   shaftIntensity: [100, 0, 150, 5],
 } as const
+
+export const packetOfficeView = { beta: 1.36, radius: 11.6, focus: 1.46, x: -21.76, z: -30.35 } as const

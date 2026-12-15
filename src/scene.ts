@@ -270,7 +270,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   }
 
   function drawEnvironment(delta: number, factor: number, { camera, close, field, livePlayer }: EnvironmentView) {
-    shadeFeet(camera.position)
+    shadeFeet(camera.position, last?.ferryRepair.restoredAt !== undefined)
     const climate = sceneWeather(field?.weather ?? dev?.weather, last?.weather)
     const { weather } = climate
     const { clock, next, weatherAt, pier, flightTime } = ambience(last, time, ambientTime, delta, climate, field?.time)

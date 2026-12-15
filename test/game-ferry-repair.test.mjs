@@ -3,13 +3,16 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { landingMarks } from '../src/ferry-marks.ts'
 import { charterCount, ferrySignatures } from '../src/ferry-charter.ts'
 import { createGame } from '../server/game.ts'
 import { islandSaveFile } from '../server/save.ts'
-import { actionHint } from '../src/actions.ts'
+import { actionHint, interactRequest } from '../src/actions.ts'
 import { deckTop, isFerryRepair, ferryStages, initialFerryRepair, tallyLines } from '../src/ferry-repair.ts'
 import { interactions } from '../src/interaction-options.ts'
 import { distance } from '../src/world.ts'
+import { visibleArm } from '../src/camera-clearance.ts'
+import { aimedInteraction } from '../src/reticle-target.ts'
 import { tallyBoard, timberPickups, yardDrop } from '../src/worlds/starter/ferry-terminal.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
 
@@ -47,8 +50,23 @@ test('the tally board introduces the repair at four orders, and E alone never sp
 
   const h = setup(t, { players: [player(0, atTally)], arrange: ready() })
   const b = h.join(tokens[0])
-  assert.deepEqual(offered(b), ['ferry-order', 'ferry-donate', 'ferry-tally', 'record'])
-  assert.deepEqual(actionHint(b.state, b.player), ['E', 'Order 2 timber crates from Seabrook'])
+  assert.deepEqual(offered(b), ['ferry-tally', 'ferry-order', 'ferry-donate', 'record'])
+  assert.deepEqual(actionHint(b.state, b.player), ['E', 'Read the ferry tally board'])
+  assert.equal(interactRequest(b.state, b.player).choice.action, 'ferry-tally')
+  for (const action of ['ferry-order', 'ferry-donate']) {
+    const focus = interactions(b.state, b.player).find((o) => o.action === action)
+    const origin = { x: atTally.x, z: atTally.z + 4, y: 2.8 }
+    const direction = { x: focus.at.x - origin.x, y: focus.at.y - origin.y, z: focus.at.z - origin.z }
+    const length = Math.hypot(direction.x, direction.y, direction.z)
+    const end = { ...focus.at }
+    for (const key of ['x', 'y', 'z']) {
+      direction[key] /= length
+      end[key] += 2 * direction[key]
+    }
+    const reach = (length + 2) * visibleArm(origin, end, 'aim')
+    assert.equal(aimedInteraction(interactions(b.state, b.player), { origin, direction, reach }).action, action)
+    assert.equal(interactRequest(b.state, b.player, focus).choice.action, action)
+  }
   b.request('interact')
   h.advance()
   assert.equal(b.state.crewCoins, 30, 'a press with no choice reads the board')
@@ -223,6 +241,8 @@ test('fit local parts, mix one with one shipped crate, and reject stale fits and
   const progress = h.game.snapshotForSave()
   const next = setup(t, { saved: progress })
   const c = next.join(tokens[0]), d = next.join(tokens[1])
+  assert.deepEqual(landingMarks(b.state.ferryRepair), ['stone'])
+  assert.deepEqual(landingMarks(c.state.ferryRepair), ['stone'])
   const plank = interactions(c.state, c.player).find(({ action }) => action === 'ferry-fit')
   assert.match(plank.label, /timber brace/)
   choose(d, 'ferry-order')

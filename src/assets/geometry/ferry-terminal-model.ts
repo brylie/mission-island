@@ -20,17 +20,16 @@ export const ferryTerminalFinishes = {
   timberSlip: '#f7f2e2',
   tallyEmpty: '#5d5a52',
   tallyComplete: '#7fbf7a',
-  yardLine: '#ece5cf',
 } as const
 
-const slab = { drop: 0.08, thickness: 0.23 }
+const slab = { drop: 0.094, thickness: 0.23 }
 // The terminal and repaired landing share the same row of piles at the berth.
 const berthPileOffsetZ = -7.9
 
 export const ferryApproachModel = {
   slab,
   curb: { centerY: 0.44, offsetZ: 0.3, width: 0.18, height: 0.8, spanInset: 0.6 },
-  pile: { centerDepthBelowWater: 0.85, offsetZ: berthPileOffsetZ, size: [0.32, 2.4, 0.32] },
+  pile: { centerDepthBelowWater: 2.1, offsetZ: berthPileOffsetZ, size: [0.32, 4.9, 0.32] },
 } as const
 
 export const ferryBarrierModel = {
@@ -65,7 +64,7 @@ export const ferryLandingModel = {
   braced: {
     pileOffsetsZ: [-2.5, -5.2, berthPileOffsetZ, -10.5],
     edgeInset: 0.2,
-    pile: { embedDepth: 1.2, capY: 0.1, size: [0.34, 1.4, 0.34] },
+    pile: { embedDepth: 4.435, capY: 0.1, size: [0.34, 4.65, 0.34] },
     pileCap: { centerY: 0.06, size: [0.5, 0.1, 0.5] },
     diagonal: { centerY: -0.45, offsetZ: -6.5, size: [0.12, 0.12, 8.2], tilt: 0.09 },
     tie: { height: 0.14, depth: 0.22 },
@@ -76,7 +75,7 @@ export const ferryLandingModel = {
     ledger: { centerY: 2.3, offsetZ: -5.5, size: [0.08, 0.08, 7.2] },
   },
   deck: {
-    plank: { endInset: 0.17, spacing: 0.36, drop: 0.06, widthClearance: 0.1, height: 0.12, depth: 0.32 },
+    plank: { endInset: 0.16875, spacing: 0.3375, drop: 0.06, widthClearance: 0.1, height: 0.12, depth: 0.329 },
     rail: { sideInset: 0.06, rise: 0.55, width: 0.1, height: 0.1 },
     posts: { endInset: 0.4, spacing: 2.7, centerY: 0.35, size: [0.1, 0.7, 0.1] },
   },
@@ -110,9 +109,7 @@ export const ferryTallyModel = {
 const pallet = { centerY: 0.07, height: 0.14 }
 
 export const ferryYardModel = {
-  pad: { centerY: 0.03, height: 0.06, colour: '#9b8a78' },
-  finish: { grainSize: 0.23, contrast: 0.26, relief: 0.22 },
-  markings: { inset: 0.2, centerY: 0.065, thickness: 0.01, lineWidth: 0.12, frontOffsetX: 0.5 },
+  pad: { height: 0.06 },
   pallet: { ...pallet, width: 2.6, depth: 1.4 },
   stone: { sides: 7, cut: 0.81, foot: 0.88, depth: 0.23, stretch: 1.36, first: 0.253, layers: 3, angle: 0.1, face: '#7c796f' },
   board: { lifts: 5, stripe: 0.117, centre: 0.21, thickness: 0.115, w: 0.75, d: 1.25, tip: 0.045 },
@@ -127,7 +124,7 @@ export const ferryYardModel = {
 } as const
 
 export const ferryWorkshop = {
-  pallet: { slats: 11, inset: 0.07, gap: 0.021, pad: 0.085, wood: 0.102, runner: 0.14, brace: 0.52, face: 0.112 },
+  pallet: { slats: 11, inset: 0.07, gap: 0.014, pad: 0.085, wood: 0.064, runner: 0.19, brace: 0.56, face: 0.112, block: 0.195, plinth: 0.071, hues: ['#98663f', '#a47852', '#925f40', '#9c754c'] },
   chalk: { x: 1.7, z: 1.12, length: 0.57, stroke: 0.055, high: 0.071, thickness: 0.006 },
   tally: {
     eave: [2.283, 0.115, 0.632],
@@ -201,7 +198,7 @@ export const ferryWorkshop = {
     shape: 0.548,
     cap: 0.23,
     step: 0.126,
-    tones: ['#c19461', '#af7f53', '#c3986b', '#a9794e'],
-    finish: { grainSize: 0.056, contrast: 0.086, relief: 0.19 },
+    tones: ['#997956', '#927151', '#966f50', '#a07b55'],
+    finish: { grainSize: 0.42, contrast: 0.072, relief: 0.19 },
   },
 } as const

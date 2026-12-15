@@ -1,3 +1,4 @@
+import { onFerryBoards } from './landing-surface.ts'
 import { poolDeck, waterAt } from './lantern-water.ts'
 import type { Player } from './protocol.ts'
 import { waterDepth } from './terrain.ts'
@@ -32,8 +33,9 @@ export function pressure(contact: Contact) {
 export function footContacts() {
   const marks: [Contact[], Contact[]] = [[], []]
   const side = [-1, 1]
-  function step(count: number, player: Player, at: Point, speed: number, plant?: { side: number, along: number, heading: number }) {
+  function step(count: number, player: Player, at: Point, speed: number, plant?: { side: number, along: number, heading: number }, ferryOpen = false) {
     if (!count || !player.grounded || player.swimming || player.sleeping || player.seat || speed > jumpSpeed || player.truckSurface) return
+    if (onFerryBoards(at, player.y, ferryOpen)) return
     const id = player.id
     const heading = plant?.heading ?? player.heading
     const point = offset({ x: at.x, z: at.z, heading }, plant?.side ?? spacing * side[id], plant?.along ?? lead)
