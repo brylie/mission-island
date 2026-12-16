@@ -1,3 +1,4 @@
+import { browseRuns } from '../simulation/browse-runs'
 import { boundaryBuoys, buoyBoundaryPoint, coastSegments } from '../terrain'
 import { seaGarden } from '../worlds/starter/layout/wildlife'
 import { shoalSite } from '../simulation/shoal-walk'
@@ -50,6 +51,7 @@ export function sourceMarks() {
     ...meadow.flock.map((p, i) => ({ ...p, key: 'ewe' + i, name: p.name + ' · start', generated: false })),
     ...starterGullPerches.map((p, i) => ({ ...p, key: 'pier' + i, name: 'Gull post', generated: false })),
     ...canopyRuns(sites).map(({ centre }, i) => ({ ...centre, key: 'canopy-' + i, name: 'Canopy candidate', generated: true })),
+    ...browseRuns().map((p) => ({ x: p.x, z: p.z, key: p.id, name: 'Browse run · shelter', generated: true })),
     ...sites.map((p) => ({ ...p, key: p.id, name: 'Woodland patch', generated: p.id.startsWith('wild-') })),
     ...[driftwoodShallows, ...offshoreSites].map((p, i) => ({ ...p, key: i ? 'shelf' + (i - 1) : 'driftwood', name: 'School origin', generated: surveyedSchools.some((s) => s === p) })),
     ...frogBanks.map((p) => ({ ...p, key: '', name: 'Frog refuge', generated: false })),
@@ -195,6 +197,18 @@ export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof 
       circle(p, c.small, c.buoy, c.ink)
     }
   }
+  function drawRuns() {
+    for (const { run } of browseRuns()) {
+      ink.beginPath()
+      for (const point of run) {
+        const p = screen(point)
+        ink.lineTo(p.x, p.z)
+      }
+      ink.strokeStyle = '#ffdb91'
+      ink.lineWidth = c.line
+      ink.stroke()
+    }
+  }
   function draw(rows: RecordLine[], selected: string, pin: Point, walkers: Point[], habitat: boolean, trails: boolean) {
     w = canvas.clientWidth
     h = canvas.clientHeight
@@ -214,6 +228,7 @@ export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof 
     ink.textBaseline = 'middle'
     ink.font = '600 ' + c.label + 'px system-ui'
     drawBoundary()
+    if (habitat) drawRuns()
     if (habitat) for (const m of marks) {
       const p = screen(m)
       if (m.generated) circle(p, zoom > c.detail ? c.dot : c.small, c.shadow, c.generated)

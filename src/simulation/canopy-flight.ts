@@ -64,8 +64,10 @@ onRoadsChange(() => {
   survey = undefined
 })
 
+export const canopySurvey = (sites: ListeningPlace[]) => survey ??= canopyRuns(sites)
+
 export function canopyFlight(sites: ListeningPlace[]) {
-  const runs = (survey ??= canopyRuns(sites)).map(({ centre, plants, roll }, index) => {
+  const runs = canopySurvey(sites).map(({ centre, plants, roll }, index) => {
     let bird: ReturnType<typeof treeBird> | undefined
     let time = 0, cursor = 0
     const seats: BirdTree[] = []

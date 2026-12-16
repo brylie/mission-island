@@ -1,3 +1,4 @@
+import { browseWear } from './browse-wear'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { deerSign } from './contact-shade'
@@ -82,6 +83,7 @@ function preview() {
 }
 
 export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
+  const runs = browseWear(m, shade)
   const signs = deerSign(m, shade)
   const models = new Map<string, ReturnType<typeof model>>()
   const study = preview()
@@ -103,6 +105,7 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
       if (animal.species === 'roe-deer' && (!nearest || distance(camera, animal) < distance(camera, nearest))) nearest = animal
     }
     underfoot(frame, light, quality, world, nearest, grips)
+    runs(camera)
     signs(camera, snapshot, nearest)
     if (!snapshot && !models.size) return
     const keep = new Set<string>()

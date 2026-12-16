@@ -1,9 +1,11 @@
+import { browseRuns } from './browse-runs.ts'
+import { runVisitor } from './run-visitor.ts'
 import { canopyFlight } from './canopy-flight.ts'
 import { mossBank } from '../assets/geometry/moss-bank.ts'
 import { millFlight } from './mill-flight.ts'
 import { gathering } from '../assets/geometry/green-life.ts'
 import { stepS } from '../habitat/habitat-state.ts'
-import { woodland } from '../worlds/starter/layout/wildlife.ts'
+import { woodland, browseRun } from '../worlds/starter/layout/wildlife.ts'
 import { succession } from '../green-life.ts'
 import { buildHabitatGrid, cellAt, cellCentre, type SpeciesId } from '../habitat/habitat-grid.ts'
 import { advanceHabitat, createHabitat, habitatPose, type HabitatAnimal, type HabitatState } from '../habitat/habitat-sim.ts'
@@ -19,7 +21,7 @@ import { treeBird, type TreeBird } from './tree-birds.ts'
 const { ground: g, birds: b, roe } = woodland
 export interface WoodAnimal extends Point {
   id: string
-  species: SpeciesId | TreeBird | 'roe-deer' | 'crested-tit' | 'gull'
+  species: SpeciesId | 'mountain-hare' | 'red-fox' | TreeBird | 'roe-deer' | 'crested-tit' | 'gull'
   tuft?: boolean
   y: number
   heading: number
@@ -127,6 +129,15 @@ type World = Pick<Snapshot, 'weather' | 'greenLife' | 'islandTime'> & {
 export function createForestLife(study?: ListeningPlace[]) {
   const sites = study ?? listeningSites()
   const flight = study ? undefined : canopyFlight(sites)
+  let routes = study ? [] : browseRuns()
+  const residents = () => routes.map((site) => ({ site, step: runVisitor(site) }))
+  let runs = residents()
+  function refreshRuns() {
+    if (!study && routes !== browseRuns()) {
+      routes = browseRuns()
+      runs = residents()
+    }
+  }
   const crest = millFlight()
   const patches = new Map<string, ReturnType<typeof woodlandPatch>>()
   const previous = new Map<number, Point>()
@@ -148,6 +159,14 @@ export function createForestLife(study?: ListeningPlace[]) {
     if (birds?.length) {
       frame ??= { animals: [], tracks: [] }
       frame.animals.push(...birds)
+    }
+    refreshRuns()
+    for (const { site, step } of runs) {
+      if (!step || !visitors.some((p) => distance(p, site) < browseRun.room + browseRun.wake && site.run.some((q) => distance(p, q) < browseRun.wake))) continue
+      const next = step(dt, observing ? [] : visitors, world.weather)
+      frame ??= { animals: [], tracks: [] }
+      frame.animals.push(next.animal)
+      frame.tracks.push(...next.tracks)
     }
     for (const site of sites) {
       const signs = roaming.get(site.id)

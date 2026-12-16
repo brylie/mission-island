@@ -1,3 +1,5 @@
+import { browseRuns } from '../simulation/browse-runs'
+import { wornGround } from './browse-wear'
 import '@babylonjs/core/Meshes/thinInstanceMesh'
 import type { MeshFactory } from '../island-meshes'
 import { pressure, type Contact } from '../foot-contact'
@@ -32,13 +34,17 @@ function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMateri
   const transforms: number[] = [], tints: number[] = []
   const affected = scarsIn(patches, column * g.span, row * g.span, g.span, g.pioneer.clearing)
   const flowers = herbs()
-  const hidden = affected.length ? herbs() : undefined
+  const wear = wornGround({ x: (column + half) * g.span, z: (row + half) * g.span }, g.span)
+  const hidden = herbs()
   const sward = pastureTile()
   yield* plantRows(column, row, (plant, random) => {
     if (pastureCell(plant) >= 0) return sward.add(transforms, tints, plant, random)
-    const scale = hidden ? underAsh(plant, affected) : 1
+    const compression = wear(plant)
+    const recovery = affected.length ? underAsh(plant, affected) : 1
+    const scale = compression * recovery
+    if (compression < half && recovery >= half) flowers.scatter(plant)
     // Draw the same random numbers even for herbs lost to the burn.
-    if (hidden && scale < half) hidden.add(plant, random)
+    if (scale < half) hidden.add(plant, random)
     else flowers.add(plant, random, affected)
     if (scale > 0) instance(transforms, tints, scale === 1 ? plant : { ...plant, height: plant.height * scale, width: plant.width * scale })
   }, seed)
@@ -80,6 +86,7 @@ export function groundLayer(m: MeshFactory) {
   const buds = layerMaterial(m, 'Buds and litter')
   const active = new Map<string, { dispose(): void, show(at: Point, range: number, grass?: string): void } | undefined>()
   const read = scarCache()
+  let routes = browseRuns()
   let patches: Patch[] = []
   let pending: ReturnType<typeof carpet> | undefined
   let queue: { key: string, x: number, z: number, d: number }[] = []
@@ -139,7 +146,8 @@ export function groundLayer(m: MeshFactory) {
       patches = next
       previous = ''
     }
-    if (floorSeed !== planted) {
+    if (floorSeed !== planted || routes !== browseRuns()) {
+      routes = browseRuns()
       refresh(camera, -1)
       previous = ''
       planted = floorSeed
