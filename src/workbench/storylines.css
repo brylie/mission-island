@@ -26,6 +26,8 @@ h3 { margin: 22px 0 7px; }
 h1 { margin: 0 0 0 5px; font-size: 21px; letter-spacing: -.025em; }
 h1::before { content: '/'; margin-right: 13px; color: #617871; font-weight: 400; }
 .story-files { margin-left: auto; flex-wrap: wrap; }
+#story-save[hidden] + #save-rejoin { display: none; }
+#save-rejoin { max-width: 205px; font-size: 12px; color: #ffdda5; }
 #draft-status { font-size: 12px; color: var(--mint); margin-right: 6px; }
 #notice { max-height: 12vh; overflow: auto; overflow-wrap: anywhere; }
 #notice:not(:empty) { padding: 8px 20px; font-size: 13px; color: #ffdda5; background: #3e3524; }
@@ -216,6 +218,7 @@ dialog footer button { margin-left: 6px; }
 .locations p { display: flex; gap: 6px; }
 .locations .story-symbol { margin-top: 2px; color: var(--mint); }
 
+.fixed-rules:empty { padding: 0; margin: 0; border: 0; }
 .fixed-rules { padding: 8px 11px; background: #152021; border-left: 2px solid var(--mint); }
 #story-save { color: var(--mint); border-color: #53766d; }
 
@@ -251,5 +254,8 @@ dialog .story-field small { font-size: 10px; letter-spacing: .04em; font-weight:
 .scene-choice { display: flex; flex-wrap: wrap; gap: 5px 16px; }
 .scene-choice label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-height: 28px; }
 .scene-choice input[type=radio] { width: auto; margin: 0; accent-color: var(--accent); }
-.scene-form textarea { min-height: 4em; }
+.scene-form textarea { min-height: 4em; field-sizing: content; }
+@media (max-width: 720px) {
+  .scene-form textarea { min-height: 5.5em; }
+}
 .scene-form footer { margin-top: 12px; }

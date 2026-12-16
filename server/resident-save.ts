@@ -1,3 +1,4 @@
+import { isStoryPay } from '../src/storylines/pay.ts'
 import { gateFavor } from '../src/gate-repair.ts'
 import { blankRecord, initialResidents, rebuildFavors } from '../src/residents/trust.ts'
 import { starterResident, starterResidents } from '../src/worlds/starter/residents.ts'
@@ -54,6 +55,8 @@ export function isResidentRecords(value: unknown, islandTime: number) {
     return resident && isRecord(record) && isCount(record.trust) && isCount(record.forgiven) && Array.isArray(record.kept)
       && new Set(record.kept).size === record.kept.length && record.kept.every(owns)
       && (record.active === null || (owns(record.active) && !record.kept.includes(record.active)))
+      && (record.agreedCoins === undefined || (isStoryPay(record.agreedCoins)
+        && resident.favors.some((favor) => favor.id === record.active && !('custom' in favor.kind))))
       && (record.checked === null || ((record.checked === 'fault' || record.checked === 'sound') && record.active !== null))
       && isBreach(record.breach, record, owns, islandTime)
   })

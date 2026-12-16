@@ -11,6 +11,8 @@ import { ferryStages } from '../ferry-repair.ts'
 import { cartPose, emptySong, nellAt } from '../goldfinch.ts'
 import { needsFerry, postPay, printRound } from '../island-post.ts'
 import { secondIslandGoal } from '../jobs.ts'
+import { ignitionFirstHour, ignitionLastHour, ignitionMaxRain, minimumDryHours } from '../wildfire.ts'
+import { clockTime } from '../weather.ts'
 import { ferryTerminal } from '../world.ts'
 import { starterFireSites } from '../worlds/starter/layout/fire-sites.ts'
 import { watchSites } from '../worlds/starter/layout/places.ts'
@@ -202,7 +204,12 @@ function independent({ nodes, edges }: StoryGraph) {
     scope: 'crew',
     places: starterFireSites.map((site) => place(site.name, site)),
     starts: 'A scheduled fire ignites after the starter shift.',
-    conditions: ['The crew is awake.', 'Daylight and dry weather permit ignition.', 'The host rolls the site and severity.'],
+    conditions: [
+      'At least one connected crewmate is awake.',
+      `From ${clockTime(ignitionFirstHour)} to just before ${clockTime(ignitionLastHour)}.`,
+      `At least ${minimumDryHours} dry hours. Light drizzle is allowed (current rain level up to ${ignitionMaxRain}).`,
+      'The host rolls the site and severity.',
+    ],
     completion: 'Put out every burning hotspot.',
     timing: 'Random island-day delay. Dry spells can advance the next fire.',
     repeat: true,

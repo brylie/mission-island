@@ -85,10 +85,21 @@ export function createGoldfinch(state: Snapshot, notify: CrewBroadcast, keep: Re
     notify({ type: 'green-news', text })
     checkpoint?.()
   }
+  // A report can move the cart while the rescue tune is still sounding.
+  // Leave the woods tune and crank cooldowns behind on either arrival path.
+  let arrived = inMarket(song, state.islandTime)
+  function arrive() {
+    if (arrived || !inMarket(song, state.islandTime)) return
+    arrived = true
+    delete cart.reply
+    delete cart.chorus
+    delete cart.winding
+  }
   function market(member: CrewMember) {
     song.told ??= member.player.id
     if (goldfinchStory.ready('ines-goldfinch', song, state.islandTime) && song.home === undefined) {
       song.home = state.islandTime
+      arrive()
       keep(ines, firstConcert, member.player.id)
     }
     checkpoint?.()
@@ -130,6 +141,7 @@ export function createGoldfinch(state: Snapshot, notify: CrewBroadcast, keep: Re
   }
 
   function tick(dt: number) {
+    if (song.home !== undefined) arrive()
     if (!canFindNell(song, state.islandTime) || song.free !== undefined) return
     if (!song.driver && goldfinchStory.ready('goldfinch:pickup', song, state.islandTime)) {
       const driver = parked(state)

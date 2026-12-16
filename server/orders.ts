@@ -37,7 +37,7 @@ export function createOrders(
       return
     }
     const job = jobs[id]
-    state.jobs.active = { id, progress: 0 }
+    state.jobs.active = { id, progress: 0, agreedCoins: job.coins }
     if (job.kind === 'delivery') {
       for (const [i, point] of crateStarts.entries()) {
         const crate = state.items[i]
@@ -59,7 +59,7 @@ export function createOrders(
     if (!complete) return
     state.jobs.active = null
     state.jobs.completed++
-    payCrew({ type: 'order-pay', id: order.id, coins: job.coins })
+    payCrew({ type: 'order-pay', id: order.id, coins: order.agreedCoins ?? job.coins })
   }
 
   function deliverCrate(item: Item, slot: number) {

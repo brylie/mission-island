@@ -11,6 +11,10 @@ import { distance, type Point } from '../src/world.ts'
 import { starterFireSites } from '../src/worlds/starter/layout/fire-sites.ts'
 import {
   burningHotspots,
+  ignitionFirstHour,
+  ignitionLastHour,
+  ignitionMaxRain,
+  minimumDryHours,
   fireCentre,
   fireSightRangeM,
   fireSite,
@@ -32,12 +36,6 @@ const randomWindowDays = 8
 const firstFireDays = 1
 const firstWindowDays = 2
 const retrySeconds = 30
-// Fires start in daylight and dry weather, when a lookout could see the smoke.
-const ignitionFirstHour = 8
-const ignitionLastHour = 17
-const ignitionMaxRain = 0.3
-// Grass needs a couple of dry hours after a shower before it will catch.
-const minimumDryHours = 2
 // After a long dry spell the next fire comes early, by up to a day.
 const drySpellStartsHours = 12
 const earlyDaysPerDryDay = 0.75

@@ -168,7 +168,7 @@ test('a resident asks, either crewmate agrees in the conversation, and the partn
     choose(a, 'accept-favor', id)
     choose(b, 'accept-favor', id)
     h.advance()
-    assert.deepEqual(a.state.residents[id], { ...blankRecord(), trust: 0, kept: [], active: resident.favors[0].id })
+    assert.deepEqual(a.state.residents[id], { ...blankRecord(), trust: 0, kept: [], active: resident.favors[0].id, agreedCoins: resident.favors[0].coins })
     assert.equal(count(a, 'favor-accepted'), 1)
     assert.equal(count(b, 'favor-accepted'), 1)
     assert.match(favorFeedback(b.messages.find(({ type }) => type === 'favor-accepted'), 1).label, /^Your crewmate agreed to help/)
@@ -326,4 +326,41 @@ test('trust tiers rise with kept favors, a favor credits once, and dawns count a
   assert.equal(state.residents.mara.trust, 1)
   assert.equal(dawnsBetween(daySeconds - 1, daySeconds), 1)
   assert.equal(dawnsBetween(1, daySeconds - 1), 0)
+})
+
+test('a partner handing in after a pay edit receives the agreed coins, including zero, or current pay for a legacy save', (t) => {
+  const favor = byId('mara').favors[0]
+  const original = favor.coins
+  t.after(() => {
+    favor.coins = original
+  })
+  favor.coins = 0
+  const { h, a } = startAfterShift(t, 'mara', { goods: [{}, { carrots: 2 }] })
+  choose(a, 'accept-favor', 'mara')
+  h.advance()
+  const saved = h.game.snapshotForSave()
+  assert.equal(saved.world.residents.mara.agreedCoins, 0)
+  favor.coins = 100
+  for (const expected of [0, 100]) {
+    if (expected === 100) delete saved.world.residents.mara.agreedCoins
+    const resumed = setup(t, { saved })
+    const partner = resumed.join(tokens[1])
+    choose(partner, 'hand-over', 'mara')
+    resumed.advance()
+    assert.equal(partner.state.crewCoins, expected)
+    assert.equal(partner.state.lastFavorPay.coins, expected)
+    assert.equal(partner.messages.find(({ type }) => type === 'favor-pay').coins, expected)
+    assert.equal(partner.state.residents.mara.agreedCoins, undefined)
+  }
+})
+
+test('a world event for the same resident pays independently of a promise', () => {
+  const mara = byId('mara')
+  const [supper, passage] = mara.favors
+  const record = { ...blankRecord(), active: supper.id, agreedCoins: 73 }
+  const state = { residents: { mara: record }, crewCoins: 0 }
+  assert.equal(keepFavor(state, mara, passage).coins, passage.coins)
+  assert.equal(record.active, supper.id)
+  assert.equal(keepFavor(state, mara, supper).coins, 73)
+  assert.equal(state.crewCoins, passage.coins + 73)
 })

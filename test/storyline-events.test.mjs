@@ -81,3 +81,10 @@ test('stone fitting and the restored postal route follow the same ferry stages a
   assert.notEqual(before, restored)
   assert.ok(incoming('post:' + restored).some((edge) => edge.from === 'ferry:' + ferryStages.at(-1).id))
 })
+
+test('wildfire watch shows the awake lookout, ignition window and drizzle tolerance', () => {
+  const conditions = node('event:wildfire').conditions.join(' ')
+  assert.match(conditions, /At least one connected crewmate is awake/)
+  assert.match(conditions, /08:00 .*before 17:00/)
+  assert.match(conditions, /2 dry hours.*Light drizzle.*0\.3/)
+})

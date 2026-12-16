@@ -121,6 +121,9 @@ export function editStory(draft: StoryDraft, graph: StoryGraph, resident: string
 
 export function openForm(form: HTMLFormElement, read: () => StoryDraft, apply: (draft: StoryDraft) => void) {
   const modal = element('dialog')
+  const heading = form.querySelector('h2')!
+  heading.id = 'story-editor-title'
+  modal.setAttribute('aria-labelledby', heading.id)
   const footer = element('footer')
   const issues = element('div')
   issues.setAttribute('role', 'status')

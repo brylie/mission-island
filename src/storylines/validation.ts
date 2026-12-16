@@ -1,12 +1,14 @@
+import { isStoryPay } from './pay.ts'
 import { validBoard } from './board.ts'
 import { validGoldfinch } from './scenes.ts'
 import { tourError } from './tours.ts'
 import { validateRemarks } from './remark-validation.ts'
-import { breakPromise, initialResidents, keepFavor, trustedThreshold } from '../residents/trust.ts'
+import { trustedThreshold } from '../residents/trust.ts'
 import { hoursPerDay } from '../weather.ts'
 import { nativeResidents } from '../worlds/starter/residents/native.ts'
 import { bindResidents } from './bind-residents.ts'
-import { offerGates, prerequisites, progressReasons, sampleStop } from './gates.ts'
+import { tracePromises } from './promises.ts'
+import { prerequisites, sampleStop } from './gates.ts'
 import type { OfferGates, StoryDiagnostic, StoryDraft, StoryOffer } from './model.ts'
 import { source } from './source.ts'
 
@@ -14,7 +16,6 @@ const maxOffers = 128
 const maxId = 48
 const maxTitle = 96
 const maxCopy = 500
-const maxCoins = 100
 const maxGoods = 3
 const samplesPerHour = 60
 const objectives = nativeResidents.flatMap(({ id: resident, favors }) => favors.map((favor) => ({ resident, favor })))
@@ -69,7 +70,7 @@ function offerError(value: unknown, owner: string, index: number, published: Sto
 function copyError(value: Record<string, unknown>) {
   if (!text(value.title, maxTitle) || !text(value.offer, maxCopy) || !text(value.reminder, maxCopy)) return 'Use a title up to 96 characters and offer and reminder up to 500 characters.'
   if (![value.detail, value.next].every((s) => text(s, maxCopy) || (value.id === 'wren-swell' && s === ''))) return 'Give the crew a detail and next step up to 500 characters each.'
-  if (!integer(value.coins, 0, maxCoins)) return 'Choose 0 to 100 whole coins.'
+  if (!isStoryPay(value.coins)) return 'Choose 0 to 100 whole coins.'
   if (!gates(value.gates)) return 'Check gates, trust (0–3), visit stop and whole-hour window (0–24).'
 }
 
@@ -116,34 +117,8 @@ function problems(draft: StoryDraft) {
   }
   for (const id of all.keys()) visit(id)
   if (errors.length) return errors
-  for (const id of unreachable(residents)) error(id, 'Prerequisites or trust cannot be reached. Check earlier promises and recovery after a breach.')
+  for (const id of tracePromises(residents).unreachable) error(id, 'Prerequisites or trust cannot be reached. Check earlier promises and recovery after a breach.')
   return errors
-}
-
-// Physical work can be done in the world. Check the dependencies and
-// trust that can be earned in a fresh crew. Run the actual host ledger,
-// including a false report and amends, so the recovery route stays open.
-function unreachable(residents: ReturnType<typeof bindResidents>) {
-  const state = { residents: initialResidents(residents), crewCoins: 0, islandTime: 0 }
-  const left = new Set(residents.flatMap((resident) => resident.favors.map((favor) => ({ resident, favor }))))
-  const kept = (id: string) => Object.values(state.residents).some((record) => record.kept.includes(id))
-  let previous: number
-  do {
-    previous = left.size
-    for (const entry of left) {
-      const { resident, favor } = entry
-      const record = state.residents[resident.id]
-      const gates = offerGates(favor, true)
-      if (gates ? progressReasons(gates, { trust: record.trust, kept }).length : !prerequisites(favor).every(kept)) continue
-      if (favor.report) {
-        record.active = favor.id
-        breakPromise(state, resident, favor)
-      }
-      keepFavor(state, resident, favor)
-      left.delete(entry)
-    }
-  } while (left.size < previous)
-  return [...left].map(({ favor }) => favor.id)
 }
 
 // A long-running editor can pass the latest checked disk snapshot to protect

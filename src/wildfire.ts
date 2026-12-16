@@ -5,6 +5,13 @@ import { bearingDegrees, compassName } from './spotting.ts'
 import { distance, itemStarts, type Point } from './world.ts'
 import { starterFireSites } from './worlds/starter/layout/fire-sites.ts'
 
+// Light drizzle can still allow ignition during the lookout window.
+export const ignitionFirstHour = 8
+export const ignitionLastHour = 17
+export const ignitionMaxRain = 0.3
+// Grass needs a couple of dry hours after a shower before it will catch.
+export const minimumDryHours = 2
+
 export type WildfireSize = 'spot' | 'patch' | 'blaze'
 export type FireSiteId = typeof starterFireSites[number]['id']
 

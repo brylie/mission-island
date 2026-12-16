@@ -85,6 +85,12 @@ function visibleTitle() {
   return title ? label(title) : query.text ?? graph.nodes.find((item) => item.id === query.id)?.title ?? 'All stories'
 }
 
+function browsePath(next: StoryQuery, depthControl = false) {
+  browse(next, next.id)
+  const target = depthControl ? 'button:last-child' : '[aria-pressed=true]'
+  byId('path-controls').querySelector<HTMLButtonElement>(target)?.focus()
+}
+
 function focusControls() {
   const toolbar = byId('path-controls')
   toolbar.replaceChildren()
@@ -92,14 +98,14 @@ function focusControls() {
   if (!query.id) return
   const root = query.id
   for (const direction of ['before', 'both', 'after'] as const) {
-    const action = button(label(direction), () => browse({ ...query, direction }, root))
+    const action = button(label(direction), () => browsePath({ ...query, direction }))
     action.setAttribute('aria-pressed', String(query.direction === direction))
     toolbar.append(action)
   }
   toolbar.append(button(query.depth ? 'All steps' : 'One step', () => {
     const expanded: StoryQuery = { id: root, direction: query.direction }
     if (!query.depth) expanded.depth = 1
-    browse(expanded, root)
+    browsePath(expanded, true)
   }))
 }
 
@@ -118,6 +124,10 @@ function renderView(view: StoryGraph, reset: boolean) {
   const dirty = !sameProject(draft, source)
   byId('draft-status').textContent = dirty ? 'Local draft' : 'Game source'
   byId<HTMLButtonElement>('discard').disabled = !dirty
+  const save = byId('story-save')
+  byId('save-rejoin').hidden = !dirty
+  if (dirty) save.setAttribute('aria-describedby', 'save-rejoin')
+  else save.removeAttribute('aria-describedby')
   focusControls()
   const talking = query.kind === 'remark'
   byId('talk-lines').hidden = !talking
@@ -150,7 +160,7 @@ function browse(next: StoryQuery, id?: string, reset = true) {
     select,
     talk: () => browse({ kind: 'remark', resident: node.resident }),
     editLine: () => editLine(draft, graph, node.resident!, commit, node),
-    focus: () => browse({ id: selection, direction: 'both', depth: 1 }, selection),
+    focus: () => browsePath({ id: selection, direction: 'both', depth: 1 }),
     career: (career) => browse({ career }, selection),
     edit: (current) => editStory(draft, graph, node.resident!, current, commit),
   })

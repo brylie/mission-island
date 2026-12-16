@@ -148,7 +148,7 @@ test('the harbor board offers a new cargo and destination without moving either 
   a.request('take-job', { id: 'farm-supplies' })
   a.request('take-job', { id: 'beach-gear' })
   h.advance()
-  assert.deepEqual(b.state.jobs.active, { id: 'farm-supplies', progress: 0 })
+  assert.deepEqual(b.state.jobs.active, { id: 'farm-supplies', progress: 0, agreedCoins: jobs['farm-supplies'].coins })
   assert.equal(b.player.seat, 'port')
   assert.equal(a.player.x, before.players[0].x)
   assert.deepEqual(a.state.skiff, before.skiff)
@@ -202,7 +202,7 @@ test('market orders can be filled by both players, survive a reload, and count t
   Object.assign(saved.crew[0].player, market, { y: groundHeight(market) })
   const resumed = setup(t, { saved })
   const seller = resumed.join(tokens[0])
-  assert.deepEqual(seller.state.jobs.active, { id: 'market-fish', progress: 1 })
+  assert.deepEqual(seller.state.jobs.active, { id: 'market-fish', progress: 1, agreedCoins: jobs['market-fish'].coins })
   resumed.checkpoint.mock.resetCalls()
   seller.request('interact')
   const checkpoint = resumed.checkpoint.mock.calls[0]?.result
@@ -220,4 +220,62 @@ test('market orders can be filled by both players, survive a reload, and count t
   assert.equal(seller.player.seeds, 1)
   assert.equal(seller.state.crewCoins, jobs['market-fish'].coins - 1 + 5)
   assert.equal(seller.state.jobs.completed, secondIslandGoal)
+})
+
+test('a partner completes a saved order at the agreed price and the next order uses the edited price', (t) => {
+  const id = 'market-fish'
+  const original = jobs[id].coins
+  t.after(() => {
+    jobs[id].coins = original
+  })
+  const h = setup(t, {
+    players: [player(0, jobBoard), player(1, market, { goods: { fish: 2, carrots: 0 } })],
+    arrange(save) { save.world.mission = 'complete' },
+  })
+  h.join(tokens[0]).request('take-job', { id })
+  h.advance()
+  const saved = h.game.snapshotForSave()
+  jobs[id].coins = 0
+  const resumed = setup(t, { saved })
+  const buyer = resumed.join(tokens[0])
+  const partner = resumed.join(tokens[1])
+  partner.request('interact')
+  resumed.advance()
+  assert.equal(buyer.state.crewCoins, original)
+  assert.deepEqual(partner.messages.find(({ type }) => type === 'order-pay'), { type: 'order-pay', id, coins: original })
+  buyer.request('take-job', { id })
+  resumed.advance()
+  assert.equal(partner.state.jobs.active.agreedCoins, 0)
+
+  delete saved.world.jobs.active.agreedCoins
+  const legacy = setup(t, { saved })
+  const seller = legacy.join(tokens[1])
+  seller.request('interact')
+  legacy.advance()
+  assert.equal(seller.messages.find(({ type }) => type === 'order-pay').coins, 0)
+})
+
+test('only active work may save a whole agreed payment from zero to one hundred', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'mission-island-pay-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const file = islandSaveFile(root, 5173)
+  const save = createGame().snapshotForSave()
+  save.world.mission = 'complete'
+  const order = { id: 'market-fish', progress: 0 }
+  save.world.jobs.active = order
+  const record = save.world.residents.mara
+  record.active = 'mara-supper'
+  for (const work of [order, record]) {
+    for (const amount of [undefined, 0, 100, -1, 101, 2.5, '5', null]) {
+      work.agreedCoins = amount
+      file.write(save)
+      if ([undefined, 0, 100].includes(amount)) assert.ok(file.load())
+      else assert.throws(() => file.load(), /Could not load/)
+    }
+    delete work.agreedCoins
+  }
+  record.active = null
+  record.agreedCoins = 5
+  file.write(save)
+  assert.throws(() => file.load(), /Could not load/)
 })

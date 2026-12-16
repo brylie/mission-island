@@ -11,6 +11,7 @@ import { residentVisitingHours } from '../residents/schedule.ts'
 import { breachCost, rebuildFavors } from '../residents/trust.ts'
 import { hoursPerDay } from '../weather.ts'
 import { repairSite } from '../worlds/starter/materials.ts'
+import { tracePromises } from './promises.ts'
 import { storyResidents } from './runtime.ts'
 import type { StoryDraft, StoryGraph, StoryNode, StoryPlace } from './model.ts'
 import { offerGates, prerequisites } from './gates.ts'
@@ -113,7 +114,7 @@ function favorNode(person: StoryNode, favor: FavorDefinition): StoryNode {
     places: [...extraPlaces(favor), ...person.places],
     conditions: conditions(favor),
     completion: completion(favor, person.title),
-    rewards: [`${coins} crew coins`, `+${trust} trust with ${person.title} unless making amends`],
+    rewards: [`${coins} crew coins`, `+${trust} trust with ${person.title} unless making amends`, ...(favor.loan ? [favor.loan] : [])],
     source: gates ? `src/worlds/starter/storylines/${person.resident}.json` : person.source,
   }
 }
@@ -144,14 +145,25 @@ function addResident(graph: StoryGraph, resident: ResidentDefinition, includeMil
   }
 }
 
-function addTrust(graph: StoryGraph, resident: ResidentDefinition, report: FavorDefinition) {
+function addTrust(graph: StoryGraph, residents: readonly ResidentDefinition[]) {
+  for (const resident of residents) {
+    const credits = new Map<number, string[]>()
+    for (const favor of resident.favors) {
+      const count = offerGates(favor)?.trust
+      if (!count) continue
+      if (!credits.has(count)) {
+        credits.set(count, tracePromises(residents, { resident: resident.id, trust: count }).credits)
+      }
+      for (const from of credits.get(count)!) {
+        graph.edges.push({ from, to: favor.id, kind: 'contributes', label: 'Earn trust', group: 'trust', mode: 'count', count })
+      }
+    }
+  }
+}
+
+function addRecovery(graph: StoryGraph, resident: ResidentDefinition, report: FavorDefinition) {
   const swell = graph.nodes.find(({ id }) => id === report.id)!
   const later = resident.favors.filter((favor) => prerequisites(favor).includes(report.id))
-  for (const favor of resident.favors) {
-    if (favor === report || later.includes(favor) || !favor.trust) continue
-    const from = favor.id
-    graph.edges.push({ from, to: swell.id, kind: 'contributes', label: 'Earn trust', group: 'trust', mode: 'count', count: swell.gates?.trust })
-  }
   const story = [
     ['breach', 'False report', 'A broken promise', 'Claim the swing was clear after seeing a fault.', 'Check the gate again. The favor stays active.', `Lose up to ${breachCost} trust once`],
     ['amends', 'Repair and report', 'Make amends', 'Repair the gate and report a clear swing.', 'The crew keeps the favor. Wren remains wary.', 'Coins but no trust'],
@@ -213,8 +225,9 @@ export function residentGraph(draft?: StoryDraft, includeMilestones = false): St
   const graph: StoryGraph = { nodes: [], edges: [] }
   const residents = storyResidents(draft)
   for (const resident of residents) addResident(graph, resident, includeMilestones)
+  addTrust(graph, residents)
   for (const resident of residents) {
-    for (const favor of resident.favors) if (favor.report) addTrust(graph, resident, favor)
+    for (const favor of resident.favors) if (favor.report) addRecovery(graph, resident, favor)
   }
   addOrders(graph, draft)
   return graph

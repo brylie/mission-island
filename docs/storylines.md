@@ -1,5 +1,7 @@
 # Storylines
 
+**Authoring guide · Working tool · Last tended 2026-12-16**
+
 Run `npm run dev` and open [Storylines on this computer](http://localhost:5173/workbench.html?view=storylines). The same view opens from the [Asset Workbench](workbench.md) header. Explore a resident’s work, trace a qualification or edit a line of dialogue. The graph describes possible paths. The game host decides what a particular crew can do now.
 
 ## Follow a story
@@ -7,9 +9,9 @@ Run `npm run dev` and open [Storylines on this computer](http://localhost:5173/w
 1. Choose **Ines** and select **Ines misses the music**. Read her request, then choose **Focus path**. Choose **All steps**, then **After**. **Before** traces earlier events. **Both** explores each direction separately. **List** gives you the same selection in rows.
 2. By default, a conversation with Ines opens the search for both players. Find Nell, pull the organ onto firm planks and tell Ines. The market duet opens the following dawn. Parking the rescue pickup can earn the driver XP along the way. The crew can finish on foot. [Play Two Left Boots](mechanics/learner-driving.md#two-left-boots).
 3. Select **Edit scene** on the lead, the pickup stop, the discovery, the cart rescue or the duet. All five open the same scene. Keep one clear request and say why it matters. Use up to 160 characters per line. The game adds the speaker labels. Leave off the surrounding quotes. **Apply to draft** updates the graph.
-4. Under **Meet Nell**, switch **After talking to Ines** to **By exploring**. Ines’s clue becomes a related story. The crew can now discover the cart directly. Under **Market concert**, choose **On report** to put the organ at the market immediately after the crew reports back. **Next dawn** keeps the overnight wait.
+4. Under **Meet Nell**, switch **After talking to Ines** to **By exploring**. Ines’s clue becomes a related story. The crew can now discover the cart and earn the optional pickup credit without speaking to Ines. Under **Market concert**, choose **On report** to put the organ at the market immediately after the crew reports back. **Next dawn** keeps the overnight wait.
 
-The [scene rules](../src/storylines/scenes.ts) drive both the graph and the game. The [host](../server/goldfinch.ts) still checks the physical pull, the report and the one-time reward. A crew that already heard Nell answer, found her or freed the cart can continue even if the project later requires Ines’s lead.
+The [scene rules](../src/storylines/scenes.ts) drive both the graph and the game. The [host](../server/goldfinch.ts) still checks the physical pull, the report and the one-time reward. A saved crew that already heard Nell answer, found her, earned the pickup credit or freed the cart can continue even if the project later requires Ines’s lead.
 
 Select a node to see its start, conditions, completion, place, timing, rewards, source and permanent ID. Copy the address to share the selection with someone using the same project. The link carries no draft. Search across the index or choose a career or type to find other branches, including repeatable events such as Night watch.
 
@@ -17,11 +19,13 @@ Select a node to see its start, conditions, completion, place, timing, rewards, 
 
 ## Try a visit
 
-Select Wren’s swollen gate and find **Try a visit** in the details panel. Mark the first gate repair kept and vary the hour and trust. A crew starts at zero with each resident, becomes familiar at one and trusted at three. The second repair still needs the game’s trust and gate conditions. A false report can open a [recovery path](mechanics/resident-favors.md#reporting-back-and-broken-promises).
+Select Wren’s swollen gate and find **Try a visit** in the details panel. Mark the first gate repair kept and vary the hour and **Trust**. The Trust control sets a sample score. Ticking a favor tests that prerequisite independently and leaves the score alone. A crew starts at zero with each resident, becomes familiar at one and trusted at three. Follow **Earn trust** links to see which favors can contribute to the threshold. In the published story, the gate repair, path edging and bench lunch together earn the three points Wren needs. The host checks the crew’s actual trust and the state of the gate. A false report can open a [recovery path](mechanics/resident-favors.md#reporting-back-and-broken-promises).
 
 **Edit favor** adds filters to the existing rules. Require all selected favors, at least one of another set, or both. Empty sets add no restriction. Favor windows use whole island hours within one day. From 10 until 11 includes 10:00 and ends at 11:00. Choose home, work or any outdoor visit. An extra trust gate of zero keeps the original requirement. These filters affect new offers. Active hand-ins and reports keep their own rules.
 
 The preview samples a normal day with a mended gate. The host also checks the actual schedule, current work, priority, detours and world events. Validation catches impossible ordinary visit windows and unreachable prerequisites. Try the hand-in with a crew too.
+
+To see how a reward affects later work, follow Tove’s [studies](mechanics/resident-favors.md#talking-and-agreeing). The silver shoal earns the shared mask and kelp earns the fins. If a visit filter brings the marsh study forward, its completion still earns neither loan.
 
 ## What you can edit
 
@@ -42,6 +46,8 @@ Select a tour or any of its stops to **Edit route**. In the CLI graph, `editable
 Schedules, scripted world actions, native repair steps, qualifications and XP thresholds live in code. The details panel identifies their source. A tour awards the current driver 10 XP per stop. Each learner track qualifies at 100 XP for future driving jobs. The playable ore truck requires 100 personal delivery XP. Drive a crate on the flatbed at least 8 m and earn 10 XP when the crew delivers it. [Learner driving](mechanics/learner-driving.md) explains the distinction between crew stops and personal progress.
 
 ## Save and recover
+
+Changing pay affects new agreements. The host saves `agreedCoins` for accepted [board orders](mechanics/crew-orders.md#agreed-pay) and [ordinary favors](mechanics/resident-favors.md#saved-state). Both use the [same payment range](../src/storylines/pay.ts) of 0–100 whole coins.
 
 - **Apply to draft** validates the edit and keeps it in this browser when storage is available. If another tab changed the draft or storage fails, export before closing. **Discard** returns to the project.
 - **Export JSON** downloads one complete draft. **Import JSON** validates a complete draft up to 1 MiB and replaces local edits on confirmation. Older dialogue-only Goldfinch files and draft imports default to Ines first and the following dawn. When the project changes underneath a stored draft, use **Recover JSON** to download the earlier version before clearing it.

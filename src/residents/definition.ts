@@ -83,6 +83,7 @@ export interface FavorDefinition {
   coins: number
   trust: number
   kind: FavorKind
+  loan?: string
   gates?: OfferGates
   requires?: string[]
   minimumTrust?: number

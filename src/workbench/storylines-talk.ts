@@ -137,7 +137,6 @@ export function editLine(draft: StoryDraft, graph: StoryGraph, owner: string, ap
     if (standing.values().length) entry.standing = standing.values()
     if (related.selected.size) entry.related = [...related.selected]
     const [warning] = remarkAdvisories(entry)
-    advice.hidden = !warning
     advice.textContent = warning ? 'Tip · ' + warning.message : ''
     const remarks = current ? draft.remarks.map((item) => item.id === current.id ? entry : item) : [...draft.remarks, entry]
     return { ...draft, remarks }

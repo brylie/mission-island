@@ -1,3 +1,4 @@
+import { isStoryPay } from './pay.ts'
 import board from '../worlds/starter/storylines/board.json' with { type: 'json' }
 import type { StoryOrder } from './model.ts'
 
@@ -5,7 +6,6 @@ import type { StoryOrder } from './model.ts'
 // belong to the game. A file can only change a name and a payment.
 const ids = ['farm-supplies', 'beach-gear', 'market-fish', 'market-carrots'] as const
 const maxTitle = 64
-const maxCoins = 100
 const orderFields = 3
 const fileFields = 2
 
@@ -14,7 +14,7 @@ export function validBoard(value: unknown): value is StoryOrder[] {
     const row = value[i] as StoryOrder
     return row && typeof row === 'object' && Object.keys(row).length === orderFields && row.id === id
       && typeof row.title === 'string' && row.title.trim() && row.title.length <= maxTitle && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(row.title)
-      && Number.isInteger(row.coins) && row.coins >= 0 && row.coins <= maxCoins
+      && isStoryPay(row.coins)
   })
 }
 

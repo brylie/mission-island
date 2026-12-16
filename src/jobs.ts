@@ -36,7 +36,7 @@ export function boardJobs(rows = installedBoard) {
 export const jobs = boardJobs()
 
 export type JobId = keyof typeof jobs
-export type JobBoardState = { active: { id: JobId, progress: number } | null, completed: number }
+export type JobBoardState = { active: { id: JobId, progress: number, agreedCoins?: number } | null, completed: number }
 
 export function isJobId(value: unknown): value is JobId {
   return typeof value === 'string' && Object.hasOwn(jobs, value)

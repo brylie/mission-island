@@ -17,6 +17,7 @@ export interface ResidentRecord {
   trust: number
   kept: string[]
   active: string | null
+  agreedCoins?: number
   // What the crew last found when checking the work on the active favor. Shared, so whoever reports back knows.
   checked: 'fault' | 'sound' | null
   breach: Breach | null
@@ -58,7 +59,14 @@ export function keepFavor(state: Ledger, resident: ResidentDefinition, favor: Fa
   const record = state.residents[resident.id]
   if (!record || record.kept.includes(favor.id)) return null
   record.kept.push(favor.id)
-  if (record.active === favor.id) Object.assign(record, { active: null, checked: null })
+  // An unrelated world event may also credit this resident while a promise is open.
+  let coins = favor.coins
+  if (record.active === favor.id) {
+    coins = record.agreedCoins ?? coins
+    delete record.agreedCoins
+    record.active = null
+    record.checked = null
+  }
   const { breach } = record
   let trust = favor.trust
   let restored = false
@@ -73,8 +81,8 @@ export function keepFavor(state: Ledger, resident: ResidentDefinition, favor: Fa
     restored = true
   }
   record.trust += trust
-  state.crewCoins += favor.coins
-  state.lastFavorPay = { resident: resident.id, favor: favor.id, coins: favor.coins }
+  state.crewCoins += coins
+  state.lastFavorPay = { resident: resident.id, favor: favor.id, coins }
   return { ...state.lastFavorPay, trust, restored }
 }
 

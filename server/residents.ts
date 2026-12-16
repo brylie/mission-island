@@ -56,7 +56,7 @@ export function createResidents(state: Snapshot, registry: readonly ResidentDefi
     const resident = registry[subject]
     const offer = openOffer(resident, state)
     if (!offer || isCustom(offer)) return
-    state.residents[resident.id] = { ...recordFor(state, resident), active: offer.id, checked: null }
+    state.residents[resident.id] = { ...recordFor(state, resident), active: offer.id, agreedCoins: offer.coins, checked: null }
     hooks.accepted?.[offer.id]?.()
     checkpoint?.()
     notifyCrew({ type: 'favor-accepted', resident: resident.id, favor: offer.id, playerId: member.player.id })
