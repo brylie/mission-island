@@ -1,20 +1,20 @@
 # Juniper walks for two
 
-Pick a clue. Swap roles on your way back.
+Choose together.
 
 ### Little lanterns on a log
 
-Remember the bark you passed before the shower? Come back this afternoon. Let one walker hang back. What disappears when the other approaches?
+Revisit a log this afternoon. Let one walker hang back. What disappears when the other approaches?
 
 <details><summary>Where to wait</summary>
 
-Walk about nine metres northeast from Westfell edge. After rain, give the mossy log five quiet seconds from a few steps away in daylight.
+After rain, look nine metres northeast of Westfell edge for beetles. For woodlice, go 22 metres west and slightly north from Hillside walk around 4 pm. Stand back for five seconds and try V.
 
 </details>
 
 ### A jay with a plan
 
-Watch the bird. Have your partner remember where it landed. Come back another morning. What did it forget?
+Together, remember where it landed. Come back another morning. What did it forget?
 
 <details><summary>Where to watch</summary>
 

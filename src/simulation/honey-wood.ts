@@ -17,6 +17,7 @@ export interface Colony extends Point {
   damp: number
   delay: number
   beetle: boolean
+  woodlouse: boolean
 }
 
 let previous: readonly Planting[] | undefined
@@ -41,7 +42,7 @@ export function colonies() {
     const start = h.from + random() * h.spread
     const delay = h.first + random() * h.delay * (1 - damp)
     const beetle = random() < h.hatch
-    const site = { ...logPoint(plant, start), plant, seed, start, delay, damp, beetle }
+    const site = { ...logPoint(plant, start), plant, seed, start, delay, damp, beetle, woodlouse: !beetle && damp >= h.woodlouse.damp }
     sites.set(seed, site)
     const key = cell(Math.floor(site.x / h.cell), Math.floor(site.z / h.cell))
     const local = cells.get(key) ?? []
@@ -87,7 +88,9 @@ export function woodVisits() {
       const state = active.get(site) ?? { quiet: 0, out: 0, clock: site.seed % h.cell }
       const startled = !observing && people.some((p) => distance(p, site) < h.shy)
       state.quiet = startled ? 0 : state.quiet + dt
-      const explore = site.beetle && state.quiet > h.resume && daylight(weather.hour) > h.light && weather.rain < h.patrol
+      const light = daylight(weather.hour)
+      const awake = site.beetle ? light > h.light : site.woodlouse && light > h.woodlouse.twilight && light < h.woodlouse.shade
+      const explore = awake && state.quiet > h.resume && weather.rain < h.patrol
       state.out = Math.max(0, Math.min(1, state.out + dt * (explore ? h.return : -h.alarm)))
       state.clock += dt * state.out
       active.set(site, state)

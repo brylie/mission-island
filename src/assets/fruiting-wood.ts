@@ -36,7 +36,32 @@ function mushroom(data: MeshData, random: () => number, size: number) {
 
 const legSides = 4
 const rings = 3
-function shell(m: MeshFactory) {
+function armoured(data: MeshData, pad: (center: Vec3, radius: Vec3, tint: Rgb) => void) {
+  const w = h.woodlouse
+  const center = (w.plates.length - 1) * half
+  pad([w.brow, 0, 0], [w.pitch, w.rise * w.inset, w.rise], w.joints)
+  for (const side of sides) {
+    addTube(data, [
+      { point: [w.brow, 0, side * w.pitch], radius: w.feeler },
+      { point: [w.elbow, w.pitch, side * w.shin], radius: w.feeler },
+      { point: [w.tip, 0, side * w.foot], radius: w.feeler * half },
+    ], { sides: legSides, color: () => w.joints })
+  }
+  for (const [i, span] of w.plates.entries()) {
+    const x = (i - center) * w.pitch
+    const width = w.width * span
+    pad([x, 0, 0], [w.overlap, w.rise * span, width], w.pearl)
+    pad([x - w.feeler, 0, 0], [w.overlap, w.rise * span + w.feeler, width * w.inset], w.slate)
+    if (i >= w.pairs) continue
+    for (const side of sides) addTube(data, [
+      { point: [x, 0, side * width * half], radius: w.feeler },
+      { point: [x + w.feeler, -w.pitch, side * w.foot * span], radius: w.feeler },
+      { point: [x + w.overlap, -w.shin, side * width], radius: w.toe },
+    ], { sides: legSides, color: () => w.joints })
+  }
+}
+
+function shell(m: MeshFactory, woodlouse: boolean) {
   const data = emptyMesh()
   const pad = (center: Vec3, radius: Vec3, tint: Rgb) => addPad(data, {
     center,
@@ -47,21 +72,24 @@ function shell(m: MeshFactory) {
     jitter: () => 0,
     color: () => tint,
   })
-  const [length, height, width] = h.body
-  pad([-length, 0, 0], [height, height * h.button, height * h.button], h.head)
-  for (const side of sides) {
-    pad([0, 0, side * width * half], [length, height, width * half], h.carapace)
-    pad([-height, height, side * width * half], [h.rib * length, h.rib * length, h.rib * length], h.fleck)
-    for (const i of [-1, 0, 1]) {
-      const x = length * i * half
-      addTube(data, [
-        { point: [x, 0, 0], radius: h.rib * length },
-        { point: [x, 0, width * side], radius: h.rib * width },
-        { point: [x + height * i, -height, width * side * (1 + half)], radius: h.rib * height },
-      ], { sides: legSides, color: () => h.head })
+  if (woodlouse) armoured(data, pad)
+  else {
+    const [length, height, width] = h.body
+    pad([-length, 0, 0], [height, height * h.button, height * h.button], h.head)
+    for (const side of sides) {
+      pad([0, 0, side * width * half], [length, height, width * half], h.carapace)
+      pad([-height, height, side * width * half], [h.rib * length, h.rib * length, h.rib * length], h.fleck)
+      for (const i of [-1, 0, 1]) {
+        const x = length * i * half
+        addTube(data, [
+          { point: [x, 0, 0], radius: h.rib * length },
+          { point: [x, 0, width * side], radius: h.rib * width },
+          { point: [x + height * i, -height, width * side * (1 + half)], radius: h.rib * height },
+        ], { sides: legSides, color: () => h.head })
+      }
     }
   }
-  const mesh = m.surface('Bronze beetle', data.positions, data.indices, white)
+  const mesh = m.surface(woodlouse ? 'Silver woodlouse' : 'Bronze beetle', data.positions, data.indices, white)
   mesh.setVerticesData(VertexBuffer.ColorKind, data.colors)
   return mesh
 }
@@ -88,7 +116,7 @@ function cluster(m: MeshFactory, site: Colony) {
   caps.setVerticesData(VertexBuffer.ColorKind, data.colors)
   const pos = new Float32Array(data.positions.length)
   caps.setVerticesData(VertexBuffer.PositionKind, pos, true)
-  const beetle = site.beetle ? shell(m) : undefined
+  const visitor = site.beetle || site.woodlouse ? shell(m, site.woodlouse) : undefined
   let last = -1, out = 0, travel = 0
   function show(visit: WoodVisit, fade: number, dt: number) {
     const growth = fade * visit.growth
@@ -102,26 +130,26 @@ function cluster(m: MeshFactory, site: Colony) {
       }
       caps.updateVerticesData(VertexBuffer.PositionKind, pos, true)
     }
-    if (!beetle) return
+    if (!visitor) return
     const blend = 1 - Math.exp(-dt / h.stride)
     travel += (visit.travel - travel) * (travel ? blend : 1)
     out += (visit.out - out) * blend
-    const phase = travel * h.speed
+    const phase = travel * (site.woodlouse ? h.woodlouse.speed : h.speed)
     const along = site.start + h.edge + h.stride * (1 + Math.cos(phase)) * half * out
     const across = side * (h.arc * (1 - out) + h.wander * Math.sin(phase * xyz))
     const p = seat(along, across)
     const forward = seat(along + h.rib * h.edge, across).subtract(p).normalize()
     const right = seat(along, across + h.edge).subtract(p).normalize()
     const up = Vector3.Cross(right, forward).normalize()
-    beetle.position.copyFrom(p).addInPlace(up.scale(h.crown * growth - h.dip * (1 - out)))
-    beetle.scaling.setAll(growth)
-    beetle.rotationQuaternion = null
-    beetle.rotation.copyFrom(Vector3.RotationFromAxis(forward, up, Vector3.Cross(forward, up)))
-    beetle.rotate(Vector3.Up(), Math.atan2(Math.cos(phase) * h.wander, Math.sin(phase)))
+    visitor.position.copyFrom(p).addInPlace(up.scale(h.crown * growth - h.dip * (1 - out)))
+    visitor.scaling.setAll(growth)
+    visitor.rotationQuaternion = null
+    visitor.rotation.copyFrom(Vector3.RotationFromAxis(forward, up, Vector3.Cross(forward, up)))
+    visitor.rotate(Vector3.Up(), Math.atan2(Math.cos(phase) * h.wander, Math.sin(phase)))
   }
   return { show, dispose() {
     caps.dispose()
-    beetle?.dispose()
+    visitor?.dispose()
   } }
 }
 

@@ -66,3 +66,34 @@ test('top anchors coincide with the drawn bark on tilted and bowed wood', () => 
     assert.ok(Vector3.Distance(seat(3 / logRings - 1e-6, 0.5), seat(3 / logRings, 0.5)) < 0.001)
   }
 })
+
+test('damp vacant logs share a twilight woodlouse and release its clock on departure', () => {
+  const damp = sites.filter((s) => s.woodlouse)
+  assert.ok(damp.length > 1 && damp.length < sites.filter((s) => !s.beetle).length)
+  assert.ok(damp.every((s) => !s.beetle && s.damp >= honeyWood.woodlouse.damp))
+  const stop = damp.find((s) => s.seed === 4032514904)
+  assert.ok(stop, 'West Spur deck walk')
+  assert.ok(damp.some((s) => s.seed === 3400866458), 'Hillside walk')
+  const near = { x: stop.x + 4, z: stop.z }
+  const visit = woodVisits()
+  function wait(players, time = 205, rain = 0) {
+    let reports
+    for (let i = 0; i < 60; i++) reports = visit(players, time, { ...weatherAt(time), rain }, 0.1, false)
+    assert.ok(reports.length <= players.length * honeyWood.perWalker)
+    assert.equal(new Set(reports.map((r) => r.seed)).size, reports.length)
+    return reports.find((r) => r.seed === stop.seed)
+  }
+  assert.equal(wait([near], 165).out, 0)
+  assert.equal(wait([]), undefined)
+  const first = wait([near, near])
+  assert.equal(first.out, 1)
+  assert.ok(wait([near]).travel > first.travel)
+  for (const pair of [[stop, near], [near, stop]]) {
+    assert.equal(wait(pair).out, 0)
+    assert.equal(wait([near]).out, 1)
+  }
+  assert.equal(wait([near], 205, 1).out, 0)
+  assert.equal(wait([near], 235).out, 0)
+  assert.equal(wait([]), undefined)
+  assert.deepEqual(wait([near]), first)
+})
