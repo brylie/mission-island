@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "resident": "ines",
+  "remarks": [
+    {
+      "id": "ines-fresh",
+      "text": "Fresh produce sells first thing. By noon it’s all gossip and crumbs.",
+      "hours": [
+        7,
+        12
+      ],
+      "stop": [
+        "work"
+      ],
+      "related": [
+        "ines-display"
+      ]
+    },
+    {
+      "id": "ines-afternoon",
+      "text": "A slow afternoon at the stall. I don’t mind it.",
+      "hours": [
+        12,
+        18
+      ],
+      "stop": [
+        "work"
+      ]
+    },
+    {
+      "id": "ines-lettuce",
+      "text": "Nobody buys lettuce in the rain. Soup vegetables, though!",
+      "rain": true,
+      "stop": [
+        "work"
+      ]
+    },
+    {
+      "id": "ines-takings",
+      "text": "I count the takings twice. Old habit from the mainland.",
+      "tier": [
+        "familiar",
+        "trusted"
+      ]
+    },
+    {
+      "id": "ines-square",
+      "text": "The square’s quiet once the stall closes. I like it that way.",
+      "stop": [
+        "home"
+      ]
+    }
+  ]
+}

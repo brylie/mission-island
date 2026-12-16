@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "resident": "bram",
+  "remarks": [
+    {
+      "id": "bram-tally",
+      "text": "Every crate that leaves this yard goes on my tally. Every one.",
+      "stop": [
+        "work"
+      ],
+      "related": [
+        "bram-staging"
+      ]
+    },
+    {
+      "id": "bram-road",
+      "text": "Keep the road clear and the yard runs itself.",
+      "stop": [
+        "work"
+      ]
+    },
+    {
+      "id": "bram-slippery",
+      "text": "Rain makes the crates slippery. Lift with your knees.",
+      "rain": true,
+      "stop": [
+        "work"
+      ]
+    },
+    {
+      "id": "bram-ferry",
+      "text": "Before the ferry stopped, this yard was full every morning.",
+      "tier": [
+        "familiar",
+        "trusted"
+      ]
+    },
+    {
+      "id": "bram-supper",
+      "text": "I’ve done the tally for the day. Time for my own supper.",
+      "hours": [
+        16,
+        21
+      ],
+      "stop": [
+        "home",
+        "walking"
+      ]
+    }
+  ]
+}

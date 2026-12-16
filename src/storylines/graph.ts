@@ -1,3 +1,5 @@
+import { addRemarks } from './talk.ts'
+import { source } from './source.ts'
 import { addEvents } from './events.ts'
 import type { StoryDraft, StoryGraph } from './model.ts'
 import { addPaths } from './paths.ts'
@@ -8,5 +10,6 @@ export function storyGraph(draft?: StoryDraft): StoryGraph {
   const graph = residentGraph(draft)
   addPaths(graph)
   addEvents(graph)
+  addRemarks(graph, (draft ?? source).remarks)
   return graph
 }

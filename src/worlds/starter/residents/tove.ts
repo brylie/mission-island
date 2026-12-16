@@ -1,3 +1,4 @@
+import { toveRemarks } from './remarks.ts'
 import { authoredOffer } from '../../../storylines/source.ts'
 import { storyFavor } from '../../../residents/penny-favors.ts'
 import type { FavorDefinition, ResidentDefinition } from '../../../residents/definition.ts'
@@ -38,11 +39,7 @@ export const tove: ResidentDefinition = {
     pace,
     route: () => [porch, east, west, hatch].map((point) => ({ point })),
   },
-  remarks: [
-    { text: 'Someone left a wet footprint on page nine. Was that you, {listener}?' },
-    { text: 'I can hear water running off the market awning from here.', rain: true },
-    { text: 'I keep a dry copy of your notes upstairs.', tier: ['familiar', 'trusted'] },
-  ],
+  remarks: toveRemarks,
   conversation: {
     lines({ kept }) {
       if (kept.includes('tove-chorus')) return ['“Your frog page is the most borrowed book in Seabrook.”', '“Go back in rain. Does the valley sound different?”']

@@ -10,7 +10,7 @@ import { residentVisitingHours } from '../residents/schedule.ts'
 import { breachCost, rebuildFavors, trustedThreshold } from '../residents/trust.ts'
 import { hoursPerDay } from '../weather.ts'
 import { repairSite } from '../worlds/starter/materials.ts'
-import { storyResidents } from './authoring.ts'
+import { storyResidents } from './runtime.ts'
 import type { StoryDraft, StoryGraph, StoryNode, StoryPlace } from './model.ts'
 import { fixedNeeds } from './validation.ts'
 

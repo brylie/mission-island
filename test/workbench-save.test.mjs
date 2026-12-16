@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import fs, { rmSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
+import { joinStoryFiles, newStoryOffer, splitStoryFiles, storyDraft, storyFilenames, storyResidents } from '../src/storylines/authoring.ts'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fromThisComputer, fromThisSite, workbenchSave, writeFileAtomically } from '../server/workbench-save.ts'
 import { readRoadLayouts, roadsSource } from '../src/road-layout-source.ts'
 import { gradedRoadKinds } from '../src/assets/geometry/road-kinds.ts'
-import { roadSavePath, workbenchSaveHeader } from '../src/workbench-save-contract.ts'
+import { roadSavePath, storySavePath, workbenchSaveHeader } from '../src/workbench-save-contract.ts'
 
 const road = { id: 'fire-road', name: 'Highwood fire road', kind: 'fire-road', points: [{ x: 12, z: 20 }, { x: -40.123, z: 150 }], bends: [3.456] }
 
@@ -53,11 +55,10 @@ test('the checked-in road layout matches what a save would write', () => {
   assert.ok(source.startsWith(header), 'roads.ts starts with the generated header')
 })
 
-function middleware(root) {
+function middleware(root, route = roadSavePath) {
   let handler
   const use = (path, fn) => {
-    assert.equal(path, roadSavePath)
-    handler = fn
+    if (path === route) handler = fn
   }
   workbenchSave(root).configureServer({ middlewares: { use } })
   return handler
@@ -118,4 +119,87 @@ test('roads.ts is written whole or not at all', () => {
   assert.throws(() => writeFileAtomically(join(dir, 'missing-folder', 'roads.ts'), 'lost'))
   assert.equal(readFileSync(file, 'utf8'), 'new')
   assert.deepEqual(readdirSync(dir), ['roads.ts'])
+})
+
+function storyProject(t) {
+  const root = mkdtempSync(join(tmpdir(), 'story-save-'))
+  t.after(() => rmSync(root, { force: true, recursive: true }))
+  const dir = join(root, 'src/worlds/starter/storylines')
+  mkdirSync(dir, { recursive: true })
+  const baseline = storyDraft()
+  const draft = storyDraft()
+  const handler = middleware(root, storySavePath)
+  const write = (name, value) => writeFileSync(join(dir, name), value)
+  const files = () => Object.fromEntries(readdirSync(dir).map((name) => [name, readFileSync(join(dir, name), 'utf8')]))
+  const save = (options = {}) => call(handler, { body: JSON.stringify({ draft, baseline }), ...options })
+  for (const [name, value] of Object.entries(splitStoryFiles(baseline))) write(name, value)
+  return { draft, files, save, write }
+}
+
+test('project saves reload a revised favor and new errand, touching only their owners', async (t) => {
+  const { draft, files, save, write } = storyProject(t)
+  write('kit.json', files()['kit.json'] + '\n')
+  write('notes.md', 'Manual notes')
+  const before = files()
+  draft.offers.find((entry) => entry.id === 'mara-supper').title = 'Dinner is served'
+  draft.offers.push(newStoryOffer('bram', 'bram-visit'))
+  assert.equal((await save()).status, 204)
+  const after = files()
+  for (const name of Object.keys(before)) {
+    if (!['bram.json', 'mara.json'].includes(name)) assert.equal(after[name], before[name])
+  }
+  delete after['notes.md']
+  const project = joinStoryFiles(after)
+  assert.deepEqual(Object.keys(after).sort(), [...storyFilenames].sort())
+  const favors = storyResidents(project).flatMap((resident) => resident.favors)
+  assert.equal(favors.find((row) => row.id === 'mara-supper').title, 'Dinner is served')
+  assert.deepEqual(favors.find((row) => row.id === 'bram-visit').kind, { goods: 'fish', quantity: 1 })
+  assert.equal((await save()).status, 409)
+  const changed = joinStoryFiles(after)
+  changed.offers.find((row) => row.id === 'bram-visit').quantity = 2
+  assert.equal((await save({ body: JSON.stringify({ baseline: project, draft: changed }) })).status, 400)
+  assert.deepEqual(files(), { ...after, 'notes.md': 'Manual notes' })
+})
+
+test('story saves require local Workbench access, valid data and the current project', async (t) => {
+  const { draft, files, save, write } = storyProject(t)
+  const before = files()
+  for (const options of [{ method: 'GET' }, { header: '' }, { address: '192.168.0.7' }, { origin: 'https://other.example' }]) {
+    assert.equal((await save(options)).status, 403)
+  }
+  assert.equal((await save({ body: 'é'.repeat(1100000) })).status, 413)
+  assert.equal((await save({ body: '{}' })).status, 400)
+  draft.offers[0].coins = -1
+  assert.equal((await save()).status, 400)
+  assert.deepEqual(files(), before)
+  draft.offers[0].coins = 42
+  const external = storyDraft()
+  external.offers.at(-1).title = 'A manual revision'
+  write('kit.json', splitStoryFiles(external)['kit.json'])
+  const edited = files()
+  assert.equal((await save()).status, 409)
+  assert.deepEqual(files(), edited)
+})
+
+test('if the second rename fails the first resident is restored', async (t) => {
+  const { draft, files, save } = storyProject(t)
+  const before = files()
+  draft.offers[0].title = 'Opening'
+  draft.offers.at(-1).title = 'Closing'
+  const rename = fs.renameSync
+  let count = 0
+  const mocked = t.mock.method(fs, 'renameSync', (...args) => {
+    if (++count === 2) throw new Error('Second rename failed')
+    rename(...args)
+  })
+  syncBuiltinESMExports()
+  try {
+    assert.equal((await save()).status, 500)
+    assert.equal(count, 3)
+    assert.deepEqual(files(), before)
+  }
+  finally {
+    mocked.mock.restore()
+    syncBuiltinESMExports()
+  }
 })

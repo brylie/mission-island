@@ -1,12 +1,30 @@
-import type { FavorDefinition, ResidentDefinition } from '../residents/definition.ts'
+import { storyGraph } from './graph.ts'
 import { hoursPerDay } from '../weather.ts'
 import { nativeResidents } from '../worlds/starter/residents/native.ts'
 import { gateReasons, sampleStop } from './gates.ts'
-import type { StoryDiagnostic, StoryDraft, StoryOffer } from './model.ts'
-import { assemble, offerFields, source, storyFilenames } from './source.ts'
-import { fixedNeeds, validateStoryDraft } from './validation.ts'
+import type { StoryDiagnostic, StoryDraft, StoryOffer, StoryRemark } from './model.ts'
+import { assemble, source, storyFilenames } from './source.ts'
+import { validateRules } from './validation.ts'
 
-export { storyFilenames, validateStoryDraft }
+export { storyFilenames }
+export { storyResidents } from './runtime.ts'
+
+// Related links are editorial. Resolve them in the authoring tools only.
+// Loading the game never constructs the career and story graph.
+export function validateStoryDraft(value: unknown, published: StoryDraft = source): StoryDiagnostic[] {
+  const issues = validateRules(value, published)
+  if (issues.length) return issues
+  const draft = value as StoryDraft
+  const graph = storyGraph(draft)
+  const ids = new Set(graph.nodes.map(({ id }) => id))
+  for (const { id, related } of draft.remarks) {
+    for (const key of related ?? []) {
+      if (!ids.has(key)) issues.push({ severity: 'error', path: 'remarks.' + id, message: 'Unknown related moment ' + key, id: 'remark:' + id })
+    }
+  }
+  return issues
+}
+
 const indent = 2
 const maxLength = 1000000
 const defaultCoins = 5
@@ -61,32 +79,6 @@ export function previewOffer(offer: StoryOffer, sample: { hour: number, trust: n
   return { eligible: !reasons.length, reasons, stop: spot.indoors ? 'indoors' : spot.stop }
 }
 
-function goodsFavor(row: StoryOffer): FavorDefinition {
-  return {
-    ...offerFields(row),
-    id: row.id,
-    trust: 1,
-    requires: fixedNeeds(row.id),
-    kind: { goods: row.goods!, quantity: row.quantity! },
-  }
-}
-
-// Both the host registry and a draft view use the same compilation. Retain
-// custom favor objects by identity because world hooks grant them directly.
-export function storyResidents(draft: StoryDraft = source): readonly ResidentDefinition[] {
-  assertValid(draft)
-  const rows = new Map(draft.offers.map((row) => [row.id, row]))
-  return nativeResidents.map((resident) => {
-    const extra = draft.offers.filter((row) => row.resident === resident.id && row.goods)
-    if (draft === source && !extra.length) return resident
-    const favors = resident.favors.map((favor) => {
-      const row = rows.get(favor.id)
-      return row ? { ...favor, ...offerFields(row) } : favor
-    })
-    return { ...resident, favors: [...favors, ...extra.map(goodsFavor)] }
-  })
-}
-
 export function joinStoryFiles(files: Record<string, string>): StoryDraft {
   const values = Object.fromEntries(Object.entries(files).map(([name, text]) => {
     if (!storyFilenames.includes(name) || typeof text !== 'string' || text.length > maxLength) throw new Error('Unexpected story file or size.')
@@ -103,10 +95,18 @@ function sourceRow({ id, title, coins, offer, reminder, detail, next, gates, goo
   return { id, title, coins, offer, reminder, detail, next, gates: { all, any, trust, stop, from, until }, goods, quantity }
 }
 
+function talkRow({ id, text, weight, rain, hours, stop, tier, standing, related }: StoryRemark) {
+  return { id, text, weight, rain, hours, stop, tier, standing, related }
+}
+
 export function splitStoryFiles(draft: StoryDraft): Record<string, string> {
   assertValid(draft)
   return Object.fromEntries(storyFilenames.map((name) => {
-    const resident = name.split('.')[0]
+    const resident = name.split(/[-.]/)[0]
+    if (name.endsWith('-talk.json')) {
+      const remarks = draft.remarks.filter((row) => row.resident === resident).map(talkRow)
+      return [name, JSON.stringify({ version: draft.version, resident, remarks }, null, indent) + '\n']
+    }
     const offers = draft.offers.filter((row) => row.resident === resident).map(sourceRow)
     return [name, JSON.stringify({ version: draft.version, resident, offers }, null, indent) + '\n']
   }))

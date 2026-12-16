@@ -1,4 +1,4 @@
-import { storyResidents } from '../../storylines/authoring.ts'
+import { storyResidents } from '../../storylines/runtime.ts'
 
 export const starterResidents = storyResidents()
 

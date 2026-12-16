@@ -1,3 +1,4 @@
+import { kitRemarks } from './remarks.ts'
 import { authoredOffer } from '../../../storylines/source.ts'
 import { dawnsBetween } from '../../../weather.ts'
 import { afterNight } from '../../../sky-fold.ts'
@@ -28,11 +29,7 @@ export const kit: ResidentDefinition = {
     pace,
     route: () => [house, row, crossing, corner, workshop].map((point) => ({ point })),
   },
-  remarks: [
-    { text: 'I can hear a piano all the way from the depot on a still night.' },
-    { text: 'That old bell was hanging on the ferry when I was little.' },
-    { text: 'Seen the high water at the ford? Wait it out with me.', rain: true },
-  ],
+  remarks: kitRemarks,
   conversation: {
     fieldNotes({ greenLife }) {
       const flow = greenLife?.rill

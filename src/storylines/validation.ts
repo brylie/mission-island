@@ -1,3 +1,4 @@
+import { validateRemarks } from './remark-validation.ts'
 import { trustedThreshold } from '../residents/trust.ts'
 import { hoursPerDay } from '../weather.ts'
 import { nativeResidents } from '../worlds/starter/residents/native.ts'
@@ -150,14 +151,14 @@ function unreachable(all: Set<string>, rows: Map<string, StoryOffer>) {
 
 // A long-running editor can pass the latest checked disk snapshot to protect
 // newly published identities even before the next game restart.
-export function validateStoryDraft(value: unknown, published: StoryDraft = source): StoryDiagnostic[] {
-  if (!object(value, ['version', 'offers']) || value.version !== 1 || !Array.isArray(value.offers)) {
-    return [{ severity: 'error', path: 'version', message: 'Expected version 1 and an offers array only.' }]
+export function validateRules(value: unknown, published: StoryDraft = source): StoryDiagnostic[] {
+  if (!object(value, ['version', 'offers', 'remarks']) || value.version !== 1 || !Array.isArray(value.offers)) {
+    return [{ severity: 'error', path: 'version', message: 'Expected version 1, offers and remarks.' }]
   }
   if (value.offers.length < Math.max(editable.length, published.offers.length) || value.offers.length > maxOffers) {
     return [{ severity: 'error', path: 'offers', message: 'Keep every published offer and limit the file to 128 offers.' }]
   }
-  const errors: StoryDiagnostic[] = []
+  const errors = validateRemarks(value.remarks, published, nativeResidents.map(({ id }) => id))
   const positions = new Map<string, number>()
   for (const [index, row] of (value.offers as unknown[]).entries()) {
     const owner = row && typeof row === 'object' && 'resident' in row && typeof row.resident === 'string' ? row.resident : ''

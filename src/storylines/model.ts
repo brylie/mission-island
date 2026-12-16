@@ -3,7 +3,7 @@ export interface StoryPlace { name: string, x?: number, z?: number }
 export interface StoryNode {
   id: string
   title: string
-  kind: 'resident' | 'favor' | 'order' | 'career' | 'qualification' | 'task' | 'milestone' | 'choice' | 'outcome' | 'service' | 'activity' | 'mission' | 'event'
+  kind: 'remark' | 'resident' | 'favor' | 'order' | 'career' | 'qualification' | 'task' | 'milestone' | 'choice' | 'outcome' | 'service' | 'activity' | 'mission' | 'event'
   resident?: string
   careers: string[]
   places: StoryPlace[]
@@ -16,6 +16,7 @@ export interface StoryNode {
   rewards: string[]
   source: string
   editable?: boolean
+  script?: string
   priority?: number
   coins?: number
   trust?: number
@@ -63,4 +64,17 @@ export interface StoryOffer {
   quantity?: number
 }
 
-export interface StoryDraft { version: 1, offers: StoryOffer[] }
+export interface StoryRemark {
+  id: string
+  resident: string
+  text: string
+  related?: string[]
+  weight?: number
+  rain?: boolean
+  hours?: [number, number]
+  stop?: ('home' | 'work' | 'walking')[]
+  tier?: ('stranger' | 'familiar' | 'trusted')[]
+  standing?: ('steady' | 'wronged' | 'wary')[]
+}
+
+export interface StoryDraft { version: 1, offers: StoryOffer[], remarks: StoryRemark[] }

@@ -13,6 +13,7 @@
         <span class="brand-symbol" aria-hidden="true"></span>
         <div><small>MISSION ISLAND</small><h1>Asset Workbench</h1></div>
       </div>
+      <a href="/workbench.html?view=storylines" class="game-link">Storylines</a>
       <a href="/workbench.html?view=wildlife" class="game-link">Wildlife map</a>
       <a href="/#checkpoints" id="launch-checkpoint" class="game-link" hidden>Live checkpoints ↗</a>
       <a href="/" class="game-link">Open game <span aria-hidden="true">↗</span></a>
@@ -351,6 +352,48 @@
           <p>Solid dots are reported animals or whole shoals. Numbers group overlapping dots. Pale dots are last known positions for up to 15 simulation seconds. First report means first sampled in this view, never birth.</p>
           <p>Distances use the nearest fish in each shoal and ignore height, terrain, leaves and camera direction. The survey picks eight separated pins per route from 48 samples, starting furthest from a journal place, walk or lookout. The fan points where the 3D view will face. No nearby report can also mean the walker is elsewhere. Only shared wildlife is tracked. Scenery flocks, insects, bats and private story companions are outside this view.</p></details>
         </aside>
+      </main>
+    </template>
+    <template id="storylines">
+      <header class="story-bar">
+        <a href="/workbench.html" aria-label="Back to Asset Workbench"><span class="brand-symbol"></span>Workbench</a>
+        <h1>Storylines</h1>
+        <div class="story-files">
+          <span id="draft-status"></span>
+          <button id="discard">Discard</button>
+          <button id="import">Import JSON</button>
+          <input id="file" type="file" accept=".json,application/json" hidden />
+          <button id="story-save" hidden>Save to project</button>
+          <button id="export" class="gold">Export JSON</button>
+        </div>
+      </header>
+      <div id="notice" role="status"></div>
+      <main class="atlas">
+        <nav id="index" aria-label="Storyline index">
+          <label for="search">Story index</label>
+          <input type="search" id="search" placeholder="Search…" autocomplete="off" />
+          <div id="groups"></div>
+        </nav>
+        <section class="canvas" aria-labelledby="heading">
+          <header class="plot-title">
+            <div><small id="category"></small><h2 id="heading"></h2></div>
+            <div class="zoom">
+              <button id="minus" aria-label="Zoom out">−</button>
+              <button id="fit" title="Fit graph to window">Fit</button>
+              <button id="plus" aria-label="Zoom in">+</button>
+              <button id="list" aria-pressed="false">List</button>
+            </div>
+          </header>
+          <div id="path-controls" hidden></div>
+          <div id="talk-lines" hidden></div>
+          <div id="plot" tabindex="0" role="region" aria-label="Story paths">
+            <div id="paper"><div id="drawing"></div></div>
+          </div>
+          <footer class="legend">
+            <span>Progress</span><span>Choice</span><span>Recovery</span><span>↻ Repeatable</span>
+          </footer>
+        </section>
+        <aside aria-label="Story details" id="details" tabindex="-1"></aside>
       </main>
     </template>
     <script type="module" src="/src/workbench/entry.ts"></script>

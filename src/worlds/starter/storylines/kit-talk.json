@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "resident": "kit",
+  "remarks": [
+    {
+      "id": "kit-piano",
+      "text": "I can hear a piano all the way from the depot on a still night."
+    },
+    {
+      "id": "kit-bell",
+      "text": "That old bell was hanging on the ferry when I was little."
+    },
+    {
+      "id": "kit-ford",
+      "text": "Seen the high water at the ford? Wait it out with me.",
+      "rain": true
+    }
+  ]
+}
