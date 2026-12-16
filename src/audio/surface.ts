@@ -1,5 +1,6 @@
 import { onFerryBoards, quayHeight } from '../landing-surface.ts'
 import { insideYard } from '../recreation.ts'
+import { boardFloor } from '../curiosity-sites.ts'
 import { foldFloor } from '../sky-fold.ts'
 import { millFloor, onCircle } from '../lantern-water.ts'
 import { groundSurfaces } from '../assets/audio/ground.ts'
@@ -8,7 +9,7 @@ import { onRose } from '../green-crossing.ts'
 import { clinicRamp, schoolPaving } from '../school-paving.ts'
 import { distanceToRoads, distanceToRoute, footpaths, walkways } from '../routes.ts'
 import { islandTrees, northernRegions } from '../scenery.ts'
-import { coastalSurface, waterDepth } from '../terrain.ts'
+import { coastalSurface, groundHeight, waterDepth } from '../terrain.ts'
 import { roadSurfaceAt } from '../road-surface-at.ts'
 import { beachHasSand } from '../worlds/starter/beach-landforms.ts'
 import { onDock, type Point } from '../world.ts'
@@ -42,6 +43,7 @@ function wooded(point: Point) {
 export function groundSurface(point: Point): FootSurface {
   if (Number.isFinite(quayHeight(point))) return 'pavement'
   if (onDock(point) || millFloor(point) || foldFloor(point) !== undefined) return 'boards'
+  if (boardFloor(point, groundHeight) !== undefined) return 'boards'
   const depth = waterDepth(point)
   if (depth > groundSurfaces.shallows.minDepthMetres && depth < groundSurfaces.shallows.maxDepthMetres) return 'shallows'
   if (insideYard(point, 'hoops')) return 'pavement'

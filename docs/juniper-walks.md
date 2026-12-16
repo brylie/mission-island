@@ -71,3 +71,33 @@ Something catches the light. Who took this walk together before you?
 At the old pears above Lantern Water, look south at the hinge from two steps back. Try V and aim lower with S.
 
 </details>
+
+## A walk someone remembers
+
+One player notices something odd, then calls the other over to see. That is the reason these places exist. They share the island with the wandering wildlife and the ordinary business of the village. There is room for a surprise on the way home.
+
+Start near a familiar place. Take a different path back from the fishing dock. Look up from the upper footbridge. Try a clearing twice, in different light.
+
+<details>
+<summary>Location and art checks for builders · spoilers</summary>
+
+| Place | How to approach it | A detail to check |
+| --- | --- | --- |
+| Wishing Tree | East and a little north of Birch Flats | The watch has a scratch across its face. Look for beads, bangles, bells and glass at several heights. |
+| Old Treehouse | Follow the west bank north from the upper footbridge | Walk the sloping bridge. The initials face into the deck under the old sail. |
+| Forgotten Landing | Follow the beach west from Mara’s fishing dock | Slabs lead to a worn quay. Two pairs of broken piles continue below the water. |
+| Singing Stones | Walk west from the Cairn fire lookout | Look through each slot for a different length of windblown silk. |
+| Moon Garden | North edge of Juniper Hollow | Watch the low flowers open near sunset. Look for the cup by the basin and small lights on a dry night. |
+| Surveyor’s Secret | East from Fallow Ridge | Stand in the brass footprints and look north through two sights. |
+| Tide Window | Head southwest from West Spur to the sea | Compare the rock pool at both ends of a Shellglass cycle, then look back through the opening from the water. |
+| Mountain Camp | Go west and uphill a little north of Westfell | The two rolls face east. Look at the book, the two cups, and the picture under the roof by lantern light. |
+
+The [Workbench](workbench.md#walk-the-approaches) locates the sites. Use the normal follow camera as well as a close view. Check play at the approach, inside the shelter, and on the way out. Each approach in [the movement tests](../test/curiosity-sites.test.mjs) uses actual walking steps.
+
+</details>
+
+### How the island holds the details
+
+The [layout](../src/assets/geometry/curiosity.ts) gives both host and renderer positions in metres. North is positive z. [Walking surfaces and solids](../src/curiosity-sites.ts) exist even when a player looks away. The visual batches [load near the camera](../src/assets/walk-scenery.ts) and unload at a larger distance so a step across the boundary does not keep rebuilding the place. Only the moving parts need separate transforms.
+
+The watch hangs on extra forks grown with the island's alder bark. One vertex buffer serves all the opening flowers. Refitting its local bounds at dusk also requires refreshing the world bounds, or a distant garden can lose its flowers to camera culling. Compare the view from the path before and after dusk. The sea stays at the ordinary island level. Only the perched pool inside the arch follows [Shellglass](../src/shellglass-tide.ts). Its water and the evening blooms are compressed island effects.

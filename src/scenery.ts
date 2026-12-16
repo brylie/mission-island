@@ -1,3 +1,4 @@
+import { walkTop } from './curiosity-sites.ts'
 import { pearClose } from './worlds/starter/layout/wildlife.ts'
 import { ledgeTop } from './ledge-top.ts'
 import { highwoodSolidTop } from './highwood-solids.ts'
@@ -150,7 +151,7 @@ function orchardTop(point: Point, padding: number) {
 }
 
 export function overlapsProp(point: Point, padding: number) {
-  return orchardTop(point, padding) > -Infinity || overlapsLocalProp(point, padding) || highwoodSolidTop(point, padding) > -Infinity || ledgeTop(point) > -Infinity
+  return walkTop(point, padding, groundHeight) > -Infinity || orchardTop(point, padding) > -Infinity || overlapsLocalProp(point, padding) || highwoodSolidTop(point, padding) > -Infinity || ledgeTop(point) > -Infinity
 }
 
 // Lowland placement has no reason to construct the entire upland walking
@@ -185,7 +186,7 @@ function rockTop(point: Point, rock: Point, angle: number, width: number, depth:
 }
 
 export function propTop(point: Point, padding: number) {
-  let top = Math.max(orchardTop(point, padding), starterPropTop(point, padding), highwoodSolidTop(point, padding), ledgeTop(point))
+  let top = Math.max(walkTop(point, padding, groundHeight), orchardTop(point, padding), starterPropTop(point, padding), highwoodSolidTop(point, padding), ledgeTop(point))
   for (const tree of islandTrees()) {
     if (distance(point, tree) < islandTreeGeometry.trunkRadius + padding) top = Math.max(top, groundHeight(tree) + tree.height * islandTreeGeometry.trunkHeightRatio)
   }

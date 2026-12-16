@@ -3,7 +3,7 @@ import { truckLift } from './truck-camera'
 import { conversationFrame } from './conversation-camera'
 import { followThroughLeaves } from './assets/trees/crown-light'
 import { treeArm } from './tree-arm'
-import { lensFloor, visibleArm } from './camera-clearance'
+import { lensFloor, shelterDistance, visibleArm } from './camera-clearance'
 import { shoulderRig, followPitch, skyElevation, landingBlend, landingPitch } from './shoulder-rig'
 import { onLanding } from './lantern-water'
 import { loftCamera } from './loft-camera'
@@ -272,7 +272,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
         // Ease the default follow shot under the brow. A deliberate look
         // up or down still owns the full range of the boom.
         const { near, far, tilt, lower, free } = fold.approach
-        const local = Math.max(anchor.x - fold.x, Math.abs(anchor.z - fold.z) - fold.deck.side, fold.x + fold.deck.back - anchor.x)
+        const local = shelterDistance(anchor)
         const inside = Math.min(1, Math.max(0, (far - local) / (far - near))) * Math.max(0, 1 - Math.abs(pitch) / free) * (1 - vehicleBlend)
         const elevation = rig.elevation - tilt * inside
         const pivotHeight = rig.pivotHeight - lower * inside

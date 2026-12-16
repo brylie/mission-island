@@ -66,23 +66,27 @@ function reachOf(mesh: MeshData) {
   return reach
 }
 
+export function wrapBark(bark: MeshData, species: TreeTemplateOptions['species'], seed: number) {
+  // Each sleeve samples a constant strip of the plate. The other axis runs
+  // along the wood in metres. Shift adjacent trees so knots rarely line up.
+  const { metre, pad } = barkStudy
+  const silver = species.startsWith('birch') || species === 'aspen'
+  const offset = (silver ? half : 0) + pad
+  const uvStride = 2
+  const seedPhase = Math.trunc(seed) * barkStudy.warp.phase % 1
+  for (let i = 0; i < bark.uvs.length; i += uvStride) {
+    bark.uvs[i] = offset + clamp(bark.uvs[i]) * (half - pad - pad)
+    bark.uvs[i + 1] = seedPhase + bark.uvs[i + 1] / metre
+  }
+}
+
 // Pure geometry for one template: arrays a test can measure and a mesh factory can upload.
 // Every face is split to its own corners so the island's flat shading shows each facet.
 export function generateTreeGeometry(options: TreeTemplateOptions): TreeGeometry {
   const grown = grow(options)
   const bark = facet(grown.bark), foliage = facet(grown.foliage)
   if (treeSpecies[options.species].habit === 'tree') {
-    // Each sleeve samples a constant strip of the plate. The other axis runs
-    // along the wood in metres. Shift adjacent trees so knots rarely line up.
-    const { metre, pad } = barkStudy
-    const silver = options.species.startsWith('birch') || options.species === 'aspen'
-    const offset = (silver ? half : 0) + pad
-    const uvStride = 2
-    const seedPhase = Math.trunc(options.seed) * barkStudy.warp.phase % 1
-    for (let i = 0; i < bark.uvs.length; i += uvStride) {
-      bark.uvs[i] = offset + clamp(bark.uvs[i]) * (half - pad - pad)
-      bark.uvs[i + 1] = seedPhase + bark.uvs[i + 1] / metre
-    }
+    wrapBark(bark, options.species, options.seed)
   }
   const collision = grown.collision
   const height = collision.shape === 'upright' ? collision.height : collision.axisHeight + collision.radius

@@ -39,10 +39,22 @@ export function fieldMesh(random: () => number) {
       color: () => random() < half ? base : top,
     })
   }
+  // Separate corners leave a crisp arris on boards and chipped stone.
+  function quad(a: Vec3, b: Vec3, c: Vec3, d: Vec3, tint: Rgb) {
+    const stride = 3
+    const opposite = 2
+    const first = mesh.positions.length / stride
+    for (const vertex of c === d ? [a, b, c] : [a, b, c, d]) {
+      mesh.positions.push(...vertex)
+      mesh.colors.push(...tint, 1)
+    }
+    mesh.indices.push(first, first + 1, first + opposite)
+    if (c !== d) mesh.indices.push(first, first + opposite, first + stride)
+  }
   function draw(m: MeshFactory, root: TransformNode, name: string) {
     const part = m.surface(name, mesh.positions, mesh.indices, '#ffffff', root)
     part.setVerticesData(VertexBuffer.ColorKind, mesh.colors)
     return part
   }
-  return { pad, tube, draw }
+  return { pad, tube, quad, draw }
 }

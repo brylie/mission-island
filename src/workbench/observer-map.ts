@@ -1,3 +1,4 @@
+import { walks } from '../assets/geometry/curiosity'
 import { browseRuns } from '../simulation/browse-runs'
 import { boundaryBuoys, buoyBoundaryPoint, coastSegments } from '../terrain'
 import { seaGarden } from '../worlds/starter/layout/wildlife'
@@ -170,6 +171,33 @@ function symbols(ink: CanvasRenderingContext2D, screen: (p: Point) => Point) {
   return { circle, drawTracks }
 }
 
+function drawWalks(ink: CanvasRenderingContext2D, screen: (p: Point) => Point, zoom: number) {
+  for (const place of Object.values(walks)) {
+    const p = screen(place)
+    ink.beginPath()
+    ink.moveTo(p.x, p.z - c.ring)
+    ink.lineTo(p.x + c.radius, p.z)
+    ink.lineTo(p.x, p.z + c.ring)
+    ink.lineTo(p.x - c.radius, p.z)
+    ink.closePath()
+    ink.fillStyle = c.accent
+    ink.fill()
+    ink.lineWidth = c.line
+    ink.strokeStyle = c.ink
+    ink.stroke()
+    if (zoom >= c.jump) label(ink, { x: p.x, z: p.z + c.margin }, place.name)
+  }
+}
+
+function drawLabels(ink: CanvasRenderingContext2D, screen: (p: Point) => Point, zoom: number, w: number, h: number) {
+  for (const [name, x, z] of c.labels) {
+    if (zoom < c.detail && (name === 'Pinewoods' || name === 'Harbour' || name === 'Juniper Hollow')) continue
+    const p = screen({ x, z })
+    if (p.x < 0 || p.x > w || p.z < 0 || p.z > h || zoom >= c.fine) continue
+    label(ink, { x: Math.min(w - c.drift, p.x), z: p.z - c.drift }, name)
+  }
+}
+
 export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof sourceMarks>, pick: (p: Point, lines: RecordLine[]) => void, moved: () => void) {
   const boundary = Array.from({ length: coastSegments }, (_, i) => buoyBoundaryPoint(i * c.ratio * Math.PI / coastSegments))
   const tile = atlas(), ink = canvas.getContext('2d')!
@@ -209,7 +237,7 @@ export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof 
       ink.stroke()
     }
   }
-  function draw(rows: RecordLine[], selected: string, pin: Point, walkers: Point[], habitat: boolean, trails: boolean) {
+  function draw(rows: RecordLine[], selected: string, pin: Point, walkers: Point[], habitat: boolean, trails: boolean, excursions = false) {
     w = canvas.clientWidth
     h = canvas.clientHeight
     const dpr = Math.min(devicePixelRatio, c.ratio)
@@ -238,13 +266,9 @@ export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof 
         ink.strokeRect(p.x - c.dot, p.z - c.dot, c.dot * c.ratio, c.dot * c.ratio)
       }
     }
-    for (const [name, x, z] of c.labels) {
-      if (zoom < c.detail && (name === 'Pinewoods' || name === 'Harbour' || name === 'Juniper Hollow')) continue
-      const p = screen({ x, z })
-      if (p.x < 0 || p.x > w || p.z < 0 || p.z > h || zoom >= c.fine) continue
-      label(ink, { x: Math.min(w - c.drift, p.x), z: p.z - c.drift }, name)
-    }
+    drawLabels(ink, screen, zoom, w, h)
     for (const walker of walkers) circle(screen(walker), c.close * scale, '#c6ffe019', '#ffffff96')
+    if (excursions) drawWalks(ink, screen, zoom)
     const focus = screen(pin)
     circle(focus, c.halo, 'transparent', c.paper, c.line)
     circle(focus, c.small, c.paper, c.ink)

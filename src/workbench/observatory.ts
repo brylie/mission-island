@@ -1,4 +1,5 @@
 import './observatory.css'
+import { walks } from '../assets/geometry/curiosity'
 import { chart as c } from '../assets/geometry/observer-chart'
 import { juniperCenter } from '../juniper-habitat'
 import { waterAt } from '../lantern-water'
@@ -27,6 +28,17 @@ const permanent = marks.length
 let surveyed: Point | undefined
 const places: [string, Point][] = [['Westfell', listeningPlaces[0]], ['Alder', listeningPlaces[1]], ['Pinewoods', forest], ['Seabrook', town], ['Juniper Hollow', juniperCenter], ['Driftwood', driftwoodShallows]]
 places.forEach(([name], i) => void select('place').add(new Option(name, String(i))))
+const excursions = document.createElement('optgroup')
+excursions.label = 'Walks'
+for (const place of Object.values(walks)) {
+  const index = places.push([place.name, place]) - 1
+  excursions.append(new Option(place.name, String(index)))
+}
+function showWalks() {
+  if (enabled('walks')) select('place').append(excursions)
+  else excursions.remove()
+  render()
+}
 const surveySeed = 410
 const roll = seededRandom(surveySeed), bounds = coastBounds()
 const pollMs = 300
@@ -90,7 +102,7 @@ function render() {
   const current = rows.filter((r) => r.present)
   const record = book.lines.get(selected)
   if (record && following) map.focus(record.animal)
-  map.draw(rows, selected, pin, frame?.walkers ?? [], enabled('sites'), enabled('tails'))
+  map.draw(rows, selected, pin, frame?.walkers ?? [], enabled('sites'), enabled('tails'), enabled('walks'))
   text('status', (live() ? 'Live game' : 'Preview') + ' · ' + (paused ? 'View paused' : note))
   text('clock', frame ? clockTime(frame.hour) + (frame.rain ? '  ·  Rain' : '  ·  Clear') : 'No current reports')
   const near = current.filter((r) => distance(r.animal, pin) <= c.close)
@@ -227,5 +239,7 @@ el('fit').onclick = () => {
 el('plus').onclick = () => map.enlarge(c.step)
 el('minus').onclick = () => map.enlarge(1 / c.step)
 el('sites').onchange = el('tails').onchange = render
+el('walks').onchange = showWalks
 window.onresize = render
 start()
+showWalks()

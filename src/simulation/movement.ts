@@ -3,6 +3,7 @@ import type { Input, Player } from '../protocol.ts'
 import { overlapsProp, propTop } from '../scenery.ts'
 import { groundHeight, maxWadeDepth, walkingHeight, withinSkiffBoundary } from '../terrain.ts'
 import { diveDepth, divingSpeed } from '../diving.ts'
+import { walkCeiling } from '../curiosity-sites.ts'
 import { foldCeiling } from '../sky-fold.ts'
 import { truckPoint, truckSurface } from '../truck-pose.ts'
 import type { TruckPose } from '../truck-pose.ts'
@@ -206,7 +207,7 @@ export function stepPlayerOnTerrain(
   player.y = landed ? floor : nextFeet
   motion.verticalSpeed = landed ? 0 : motion.verticalSpeed - jumpGravity * dt
   if (!landed && !platform) {
-    const limitY = ground + foldCeiling(player)
+    const limitY = ground + Math.min(foldCeiling(player), walkCeiling(player))
     if (player.y > limitY) {
       player.y = Math.max(floor, limitY)
       motion.verticalSpeed = Math.min(0, motion.verticalSpeed)

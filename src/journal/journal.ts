@@ -1,3 +1,4 @@
+import type { WalkJournal } from '../walks.ts'
 import { mossBank } from '../assets/geometry/moss-bank.ts'
 import { lanternWater } from '../assets/geometry/lantern-site.ts'
 import { alderMarsh, listeningPlaces } from '../worlds/starter/layout/wildlife.ts'
@@ -31,6 +32,7 @@ export interface JournalRecord {
 export interface Journal {
   version: 1
   heardMara: boolean
+  walks?: WalkJournal
   entries: Record<string, JournalRecord>
 }
 

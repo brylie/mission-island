@@ -1,3 +1,4 @@
+import { walkClearing } from '../curiosity-sites.ts'
 import { yard } from './geometry/yard.ts'
 import { shoreMeadow } from './geometry/sailmakers-walk.ts'
 import { onRose } from '../green-crossing.ts'
@@ -98,7 +99,7 @@ function civicPaving(p: Point) {
 }
 
 export function canGrow(p: Point) {
-  if (civicPaving(p) || belowSpring(p)) return false
+  if (walkClearing(p) || civicPaving(p) || belowSpring(p)) return false
   if (nearGradedRoad(p) && roadClearance(p) < g.clearance) return false
   if (p.z < ferryTerminal.z && p.z > rampDeck.far && Math.abs(p.x - ferryTerminal.x) < ferryTerminal.width * half + g.gap) return false
   if (Math.abs(p.x - millDoor.x) < mill.deck.w * half + g.gap && Math.abs(p.z - millDoor.z) < mill.deck.d + g.gap) return false

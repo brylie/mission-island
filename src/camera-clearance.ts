@@ -1,3 +1,6 @@
+import { walks, platforms, margins } from './assets/geometry/curiosity.ts'
+import { campArt } from './assets/geometry/bivouac.ts'
+import { loft as awning } from './assets/geometry/bough-house.ts'
 import { fold } from './assets/geometry/sky-fold.ts'
 import { foldSolids } from './sky-fold.ts'
 import { loft, loftLook } from './assets/geometry/boat-loft.ts'
@@ -12,7 +15,7 @@ import { fireWatches, fireWatchRoofBounds } from './fire-watch.ts'
 import { fireWatchBaseHeight, groundHeight } from './terrain.ts'
 import { ledgeTop } from './ledge-top.ts'
 import { onLanding, waterAt } from './lantern-water.ts'
-import { buildings, houseRoofRise, type Point } from './world.ts'
+import { buildings, distance, houseRoofRise, type Point } from './world.ts'
 import { beachUmbrellas } from './worlds/starter/sites.ts'
 
 type Lens = { x: number, y: number, z: number }
@@ -92,7 +95,47 @@ function rockShelter() {
   return bounds
 }
 
+export function shelterDistance(at: Point) {
+  const { camp } = platforms
+  return Math.min(
+    Math.max(at.x - fold.x, Math.abs(at.z - fold.z) - fold.deck.side, fold.x + fold.deck.back - at.x),
+    Math.max(at.x - walks.camp.x - camp.right, Math.abs(at.z - walks.camp.z) - camp.side, walks.camp.x + camp.left - at.x),
+    Math.max(Math.abs(at.x - walks.house.x) - platforms.house.right, Math.abs(at.z - walks.house.z) - platforms.house.side),
+    distance(at, walks.arch) - platforms.tide.depth,
+  )
+}
+
+function walkObstacles() {
+  const { camp, house, tide } = platforms
+  const boxes: { min: number[], max: number[] }[] = []
+  const block = ({ x, z }: Point, left: number, right: number, y: number, top: number, from: number, to: number) => {
+    boxes.push({ min: [x + left, y, z + from], max: [x + right, top, z + to] })
+  }
+  const ceiling = camp.level + camp.eaves
+  const roof = camp.side + campArt.eave
+  block(walks.camp, camp.left - campArt.lap, camp.right + campArt.front, ceiling - roofOrbitPadding, camp.level + camp.peak, -roof, roof)
+  block(walks.camp, camp.left - camp.wall, camp.left + camp.wall, camp.level, ceiling, -camp.side, camp.side)
+  for (const sign of [-1, 1]) {
+    const z = sign * camp.side
+    block(walks.camp, camp.left, camp.right, camp.level, ceiling, z - camp.wall, z + camp.wall)
+    const x = sign * tide.support
+    block(walks.arch, x - tide.pier, x + tide.pier, tide.bed, tide.lintel, -tide.depth, tide.depth)
+  }
+  block(walks.arch, -tide.width, tide.width, margins.body, tide.lintel, -tide.depth, tide.depth)
+  block(walks.house, -awning.mast, awning.mast, house.level + awning.top - roofOrbitPadding, house.level + house.swing[1] + roofOrbitPadding, house.swing[2], house.side)
+  const [x, z, r] = house.trunk
+  block(walks.house, x - r, x + r, house.level, house.level + margins.tree, z - r, z + r)
+  const h = groundHeight(walks.tree)
+  block(walks.tree, -margins.oak, margins.oak, h, h + margins.tree, -margins.oak, margins.oak)
+  for (const [px, pz, radius, height] of platforms.pipes) {
+    const y = groundHeight(walks.stones)
+    block(walks.stones, px - radius, px + radius, y, y + height, pz - radius, pz + radius)
+  }
+  return boxes
+}
+
 const cameraObstacles = [
+  ...walkObstacles(),
   ...rockShelter(),
   loftRoof(),
   ...crowns,

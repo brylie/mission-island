@@ -1,3 +1,4 @@
+import { walkScenery } from './walk-scenery'
 import { washedPaint } from './keepsakes'
 import { oldOrchard } from './pear-close'
 import { oldShore } from './old-shore'
@@ -94,6 +95,7 @@ function preview() {
 }
 
 export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
+  const walks = walkScenery(m)
   const close = oldOrchard(m)
   const drift = washedPaint(m)
   const shore = oldShore(m)
@@ -109,6 +111,7 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
   function underfoot(frame: WildlifeFrame, light: number, quality: ShaderQuality, snapshot: ForestFrame | undefined, world?: Snapshot, nearest?: WoodAnimal, grips?: readonly TransformNode[]) {
     const local = world ? { ...frame, recovery: { events: world.events, seconds: world.islandTime, minutes: world.dayMinutes }, pasture: world.greenLife?.pasture, threats: world.players.filter((p) => p.connected && p.grounded && !p.seat) } : frame
     shore(frame.camera)
+    walks(frame, world)
     close(frame.camera, world ? world.islandTime / calendarRate(world.dayMinutes) : frame.farmTime ?? frame.time, frame.weather)
     drift(frame.camera, world?.islandTime ?? frame.farmTime ?? frame.time)
     traces(frame.camera, snapshot?.signs)

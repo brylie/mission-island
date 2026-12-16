@@ -118,6 +118,12 @@ The command writes one URL to standard output and exits nonzero for invalid inpu
 
 To verify a handoff, open its link in a fresh browser profile. Check the subject title, the photo’s accessible description and magnification, and the source link. Pan the photo and confirm the model camera stays put.
 
+## Walk the approaches
+
+Open [Juniper wildlife](../workbench.html?view=wildlife), then check **Walks**. The map draws eight gold diamonds at the sites and adds a Walks group to the place menu. Select a place to move the observation pin and zoom in. Habitat and Trails still work independently. This layer starts off so you can sample wildlife without the markers.
+
+In a local playtest, choose the matching **Walk ·** entry in Options to stand a few paces away, facing the site. [Field checks and locations](juniper-walks.md) include spoilers.
+
 ## Look under the Westfell shelf
 
 Open [Westfell · the night sail](../workbench.html#west-fold) and turn off the grid to see the ground. On **Loose**, move Amber rocker through zero. Leave that one still and move Green rocker. Compare the loose shadow, **Crossing** and **Next morning**. The print state is independent of the hour here. Set an early hour for morning colour, or try the same placement in rain at 22. The study passes a pair of offsets and a sample history to the production renderer. The game uses [foot positions, settling time and the next dawn](mechanics/ferry-green.md#how-the-night-sail-works) to reach those states. Use two game clients to check consent, the sounds heard from either end of the boards, camera clearance and the walk home.

@@ -1,3 +1,4 @@
+import { walkFloor } from './curiosity-sites.ts'
 import { soundings } from './worlds/starter/layout/soundings.ts'
 import { sounding } from './soundings.ts'
 import { foldFloor } from './sky-fold.ts'
@@ -120,7 +121,7 @@ function hillsideFloor(point: Point) {
 
 export function walkingHeight(point: Point) {
   if (onDock(point)) return harborDock.top
-  const deck = poolDeck(point) ?? millDeck(point)
+  const deck = poolDeck(point) ?? millDeck(point) ?? walkFloor(point, groundHeight)
   if (deck !== undefined) return deck
   const board = foldFloor(point)
   if (board !== undefined) return groundHeight(fold) + board

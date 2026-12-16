@@ -1,0 +1,149 @@
+import { tideWindow } from '../walks'
+import { forestPatina as c } from './geometry/bough-house'
+import { platforms, margins } from './geometry/curiosity'
+import { wharf as f, sill as s } from './geometry/strand-walk'
+import { both, half, turn, type Kit, type Move, type Props, type Vec3 } from './walk-kit'
+
+const { landing: pier, tide } = platforms
+
+function ticket(p: Props) {
+  const [x, y, z] = f.tag
+  const front = z + f.bevel
+  p.box(f.tag, f.paper, c.brass)
+  p.ring([x, y, front], f.trim, f.thin, c.ivory, false, half)
+  p.rod(f.notch.map(([a, b]) => [x - a - f.stamp, y + b, front, f.thin]), f.iron)
+  p.line([x, y + f.tide, z - f.stitch], [x, y - f.tide, z - f.stitch], f.bore, f.iron)
+  p.ring(f.ring, f.radius, f.bore, f.iron)
+  p.line([x, y + f.tide, z], [x, y + f.tide, z - f.tide], f.bore, f.iron)
+  p.line([x, y - f.tide, z], [x, y - f.tide, z - f.tide], f.bore, f.iron)
+  p.rod(f.rope, f.cord, f.fray)
+}
+
+export function forgottenLanding({ ink: p, ground, random }: Kit) {
+  for (const [i, [x, z, end]] of pier.posts.entries()) {
+    const bottom = ground(x, z) - f.sink, top = end - pier.level
+    const stain = Math.min(f.tide - pier.level, top - f.wrap)
+    const heart = f.hearts[i % f.hearts.length]
+    p.rod([[x, bottom, z, f.toe], [x, stain, z, f.rim]], f.wet, f.stain)
+    p.rod([[x, stain, z, f.rim], [x, top, z, f.head]], f.grey, heart, f.split)
+    p.line([x, top, z], [x, top + f.bore, z], f.core, heart)
+    p.ring([x, top - f.old, z], f.rim, f.stitch, f.iron, true)
+    if (i > 1) continue
+    for (let j = 0; j < f.loops; j++) {
+      const y = top - f.tide - j * f.twist
+      p.ring([x, y, z], f.collar + f.thin * random(), f.bevel, j ? f.cord : f.fray, true)
+    }
+  }
+  const span = (pier.north - pier.south) / f.boards
+  for (let i = 0; i < f.boards; i++) {
+    const z = pier.north - (i + half) * span
+    const x = pier.half + random() * f.chip
+    const run = i === f.boards - 1 ? f.chip : f.edge
+    const y = -f.plank * half
+    p.beam([-x, y, z], [pier.half - run, y, z], span - f.edge, f.plank, f.hearts[i % f.hearts.length])
+    for (const side of both) p.pad([side * f.span, 0, z], f.pin, f.iron)
+    if (random() < half) {
+      const dx = (random() - half) * pier.half
+      p.line([dx, 0, z - f.band], [dx + f.sink, 0, z - f.band], f.thin, f.wet)
+    }
+  }
+  for (const side of both) {
+    p.beam([side * f.span, -f.cleat, pier.north], [side * f.span, -f.cleat, pier.south - f.wrap], f.stack, f.stack, f.wet)
+  }
+  ticket(p)
+  for (let i = 0; i < f.bristles; i++) {
+    const [x, y, z] = f.loose
+    p.line(f.loose, [x + f.tail * random(), y, z + f.tail * (random() - half)], f.thin, f.fray)
+  }
+  for (let i = 0; i < f.steps; i++) {
+    const x = Math.sin(i * f.swing) * f.curl + (i % both.length ? f.zig : -f.zig)
+    const z = pier.north + f.track * i
+    p.pad([x, ground(x, z), z], f.rock, f.shale[i % f.shale.length], f.twist + random() * f.swing)
+  }
+}
+
+// Caps fan inwards. Every ledge has a slightly different fractured face and
+// the lower beds run right down through the sea floor.
+function bed({ random, ink }: Kit, [left, right, base, top, depth, offset, tint]: typeof s.beds[number]) {
+  const x = (left + right) * half, width = (right - left) * half
+  const bottom: Vec3 = [x, base, offset], roof: Vec3 = [x, top, offset]
+  const rib = (k: number, y: number, cut: number): Vec3 => {
+    const [u, v] = s.facet[k]
+    return [x + width * u * cut + s.shift * (random() - half), y + s.bedding * (x + width * u) + s.slipFace * (random() - half), offset + v * cut * depth + s.shift * (random() - half)]
+  }
+  const rings = s.facet.map((_, i) => [rib(i, base, s.ledge), rib(i, top - s.chip, 1), rib(i, top, s.ledge)])
+  for (const [k, [a, b, d]] of rings.entries()) {
+    const [e, f, g] = rings[(k + 1) % rings.length]
+    ink.face(a, e, f, b, tint)
+    ink.face(b, f, g, d, tint)
+    ink.face(d, g, roof, roof, tint)
+    ink.face(e, a, bottom, bottom, tint)
+  }
+}
+
+function sandstone(kit: Kit) {
+  const { random, ink } = kit
+  for (const slab of s.beds) bed(kit, slab)
+  for (const [x, y] of s.top) {
+    for (let k = 0; k < s.tufts; k++) {
+      const t = turn * random()
+      const a = x + s.wind * Math.cos(t), z = s.wind * Math.sin(t)
+      ink.line([a, y - s.margin, z], [a + s.wind, y + random() * s.wind, z + s.wind * Math.sin(t)], s.curve, s.grass[k % s.grass.length], s.eddy)
+    }
+  }
+  for (let i = 0; i < s.spots; i++) {
+    const side = i % both.length ? 1 : -1
+    const a = turn * random(), r = random() * s.spray
+    const x = side * tide.width + Math.cos(a) * (tide.rock - r)
+    const z = Math.sin(a) * (tide.depth - r)
+    ink.pad([x, r, z], s.limpets, s.shells[i % s.shells.length])
+  }
+}
+
+function eelgrass({ random, ink, ground }: Kit) {
+  for (let i = 0; i < s.weeds; i++) {
+    const x = (random() - half) * tide.shoulder, z = s.toe - random() * s.shore, y = ground(x, z)
+    for (let k = 0; k < s.blades; k++) {
+      const u = x + s.margin * (random() - half)
+      const h = Math.min(-y - tide.lap, s.margin + random() * s.reach)
+      ink.rod([[x, y - s.margin, z, s.slip], [u, y + h * half, z, s.curve], [u + s.spray, y + h, z + s.dots, s.eddy]], s.seaGrass[k % s.seaGrass.length])
+    }
+    ink.pad([x, y, z], s.pebble, s.wet[i % s.wet.length])
+  }
+}
+
+function seaStar(p: Props, [x, y, z]: Vec3) {
+  p.pad([x, y, z], s.core, s.glow)
+  for (let j = 0; j < s.rays; j++) {
+    const a = turn * j / s.rays
+    const dx = s.arm * Math.cos(a), dz = s.arm * Math.sin(a)
+    p.rod([[x, y, z, s.dots], [x + dx * half, y, z + dz * half, s.curve], [x + dx, y, z + dz, s.taper]], s.umber, s.glow)
+    p.pad([x + dx * half, y + s.curve, z + dz * half], s.dot, s.line)
+  }
+}
+
+export function tideArch(kit: Kit): Move {
+  sandstone(kit)
+  eelgrass(kit)
+  const { ink, group, random } = kit
+  const [x, y, z] = s.pool
+  ink.rod([[x, s.toe, z, s.rock[0]], [x, y, z, s.rock[0]]], s.wet[0], s.wet[1])
+  ink.pad(s.pool, s.rock, s.wet[1])
+  for (let i = 0; i < s.pebbles; i++) {
+    const a = turn * i / s.pebbles
+    const u = x + Math.cos(a) * (s.rock[0] - s.spray)
+    const v = z + Math.sin(a) * s.rock[2]
+    ink.pad([u, y + s.under + random() * s.curve, v], s.pebble, s.wet[i % s.wet.length], a)
+    if (random() > half) ink.pad([u, y + s.lip + s.spray, v], s.limpets, s.shells[i % s.shells.length])
+  }
+  seaStar(ink, s.star)
+  const basin = group()
+  basin.pad(s.basin, s.radius, s.water)
+  basin.ring([x, s.lap, z], s.ring, s.eddy, s.ripple, true, s.gather)
+  const wash = basin.build('The rising pool', false)
+  return ({ time, seconds }) => {
+    const { level } = tideWindow(seconds)
+    wash.position.y = level - s.lap + s.ebb * Math.sin(time)
+    wash.scaling.x = 1 + margins.low * Math.cos(time)
+  }
+}
