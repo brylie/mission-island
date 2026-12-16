@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { URL } from 'node:url'
 import { test } from 'node:test'
-import { RaycastVehicle } from 'cannon-es'
+import { Heightfield, RaycastVehicle, World } from 'cannon-es'
+import { currentRoadLayouts, previewRoadLayouts, roadDelta } from '../src/roads.ts'
 import { fireWatch } from '../src/fire-watch.ts'
 import { fireWatchGeometry } from '../src/assets/geometry/fire-watch.ts'
 import { highwoodHeightmap } from '../src/assets/geometry/highwood-heightmap.ts'
@@ -125,6 +126,41 @@ test('generated land meets the old shore without a step', () => {
   }
   assert.ok(coastRadius({ x: -170, z: 132 }) < 1, 'the old shore is now inland')
   assert.equal(bakedHeight({ x: 5000, z: 5000 }), highwoodGeneration.seabed)
+})
+
+test('cargo worlds share fixed heights, keep their own shapes and follow road previews', (t) => {
+  const bodies = t.mock.method(World.prototype, 'addBody').mock
+  const road = currentRoadLayouts()
+  const at = road.flatMap((r) => r.points)
+    .map(({ x, z }) => ({ x: Math.round(x), z: Math.round(z) }))
+    .find((point) => Math.abs(roadDelta(point)) > 0.15)
+  assert.ok(at, 'a one-metre grid point where the road changes the ground')
+
+  function field() {
+    bodies.resetCalls()
+    createCargoPhysics()
+    const ground = bodies.calls.map(({ arguments: [body] }) => body).find((body) => body.shapes[0] instanceof Heightfield)
+    assert.ok(ground)
+    const shape = ground.shapes[0]
+    const height = () => shape.data[at.x - ground.position.x][ground.position.z - at.z]
+    assert.equal(height(), groundHeight(at))
+    return { shape, height }
+  }
+
+  const first = field(), next = field()
+  assert.ok(first.shape !== next.shape, 'each world owns its shape and triangle cache')
+  assert.ok(first.shape.data === next.shape.data, 'an unchanged island reuses the samples')
+  const original = first.height()
+  try {
+    previewRoadLayouts([])
+    const draft = field()
+    assert.notEqual(draft.height(), original)
+    assert.equal(first.height(), original, 'a new layout leaves previous worlds alone')
+  }
+  finally {
+    previewRoadLayouts(road)
+  }
+  assert.equal(field().height(), original)
 })
 
 test('wheel raycasts reach the far north of the physics heightfield', () => {

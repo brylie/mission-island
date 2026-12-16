@@ -188,6 +188,8 @@ Highwood's plants are baked at generation time, like the height field. The [back
 
 The cargo world in [cargo.ts](../src/simulation/cargo.ts) holds a few moving bodies, the flatbed, learner vehicles and crates, among hundreds of static ones: tree trunks, rocks, buildings, the heightfield and the dock. It steps twice per host tick. The host, the integration tests and the coverage run all pay for that step, so its cost decides how fast the whole suite runs.
 
+Ground sampling happens at world creation. Each one-metre heightfield covers the whole island, including the underwater shelves. When the host restarts a checkpoint or the Workbench rebuilds a study, a new world can reuse the same grid of numbers. The [cargo simulation](../src/simulation/cargo.ts) keeps one grid per process for the current road layout. Treat those heights as read-only. Each world creates its own body and Cannon shape with its own cached triangles. A road preview, including a return to the shipped layout, drops the grid so the next world samples the new grades. Existing worlds keep their original ground. The [terrain tests](../test/highwood-terrain.test.mjs) compare a point on a graded road before, during and after a preview.
+
 Stock cannon-es grows with the square of the body count in two places on every substep:
 
 - **The sweep.** `SAPBroadphase` sorts bodies along one axis and should stop scanning once the next body starts past the current one. It runs its "can these two collide?" filter before that bound, though. A static body skips every other static body without checking the bound, and stops only at the first moving body past it. Measured on 2026-11-22, with 363 static bodies, one substep made about 27,500 pair checks to find 3 real pairs.
