@@ -1,3 +1,4 @@
+import { isWalk } from '../src/curiosity-sites.ts'
 import { journalEntry } from '../src/journal/catalog.ts'
 import { emptyJournal, placeName, type Journal, type JournalNote } from '../src/journal/journal.ts'
 import { isOutingId, outingSubjects, type OutingId } from '../src/journal/outing.ts'
@@ -27,8 +28,22 @@ function isNote(value: unknown, islandTime: number): value is JournalNote {
     && (value.rain === undefined || within(value.rain, 1))
 }
 
+function walkPage(value: unknown, now: number) {
+  if (!isRecord(value)) return false
+  const { heard, visited, ribbons, swingAt, star, bloom } = value
+  const list = (v: unknown): v is unknown[] => Array.isArray(v) && new Set(v).size === v.length
+  if (!list(heard) || !heard.every(isWalk) || !list(visited) || !visited.every(isWalk)) return false
+  if (!list(ribbons) || !ribbons.every((seat) => within(seat, spawns.length - 1) && Number.isInteger(seat))) return false
+  return (!ribbons.length || visited.includes('tree'))
+    && (swingAt === undefined || (within(swingAt, now) && visited.includes('house')))
+    && (star === undefined || (star === true && visited.includes('arch')))
+    && (bloom === undefined || (bloom === true && visited.includes('garden')))
+    && Object.keys(value).every((key) => ['heard', 'visited', 'ribbons', 'swingAt', 'star', 'bloom'].includes(key))
+}
+
 function isSavedJournal(value: Record<string, unknown>, islandTime: number): value is Record<string, unknown> & Journal {
   if (value.version !== 1 || typeof value.heardMara !== 'boolean' || !isRecord(value.entries)) return false
+  if (value.walks !== undefined && !walkPage(value.walks, islandTime)) return false
   return Object.entries(value.entries).every(([id, entry]) => {
     if (!journalEntry(id) || !isRecord(entry)) return false
     const { first, outing } = entry

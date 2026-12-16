@@ -1,3 +1,4 @@
+import { residentWalks } from './walk-pages-ui'
 import { windfishStory } from './windfish-story'
 import { visitingSeat } from './garden-guest.ts'
 import { gardenTalk } from './garden-talk'
@@ -10,7 +11,7 @@ import type { Player, Snapshot } from './protocol'
 import { conversationLines, favorLine } from './residents/favors'
 import type { ResidentAction } from './residents/interactions'
 import { chooseRemark, remarkContext } from './residents/remarks'
-import { residentAt, residentAwayMessage } from './residents/schedule'
+import { atResident, residentAt, residentAwayMessage } from './residents/schedule'
 import { islandRemarks } from './worlds/starter/island-remarks'
 import { starterResidents } from './worlds/starter/residents'
 
@@ -42,6 +43,7 @@ function gardenIntro(state: Snapshot, last?: number) {
 // The conversation half of the crew guide dialog. Each talk adds one remark chosen for the moment; the
 // count and the last remark are this client's own, so talking again gives a different line when one fits.
 export function createResidentConversation(dialog: HTMLDialogElement, act: (choice: InteractionChoice) => void) {
+  const walks = residentWalks(dialog, act)
   const greeting = dialog.querySelector<HTMLElement>('#resident-line')!
   const remark = dialog.querySelector<HTMLElement>('#resident-remark')!
   const advice = dialog.querySelector<HTMLElement>('#resident-advice')!
@@ -53,8 +55,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     'report-sound': dialog.querySelector('#resident-report-sound')!,
     'report-fault': dialog.querySelector('#resident-report-fault')!,
   }
-  let sewn: number | undefined
-  let recalled: number | undefined
+  let sewn: number | undefined, recalled: number | undefined
   const talks = new Map<string, { count: number, last?: string }>()
   const choices = new Map<Choice, InteractionChoice>()
   let speaker = -1
@@ -108,6 +109,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     current = { state, player }
     const resident = starterResidents[speaker]
     if (!resident) return
+    walks.present(speaker, atResident(resident, state, player), state.journal.walks)
     if (letterTurn(resident.id, state)) {
       choices.clear()
       favor.hidden = clues.hidden = true
@@ -139,6 +141,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
   return {
     // A notice board read in the same dialog: plain lines, nobody to answer and nothing to choose.
     board(lines: readonly string[]) {
+      walks.close()
       speaker = -1
       current = undefined
       topics.hidden = true
@@ -154,6 +157,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     // Fills the conversation and returns the title, or undefined when the id is not a resident.
     show(state: Snapshot, player: Player, id: string) {
       clues.open = false
+      walks.close()
       visiting = id === 'ines' ? !talks.has(id) || state.greenLife?.song?.free !== undefined : !state.greenLife?.post?.stamped
       if (id === 'tove') visiting = state.greenLife?.windfish?.up !== undefined || !state.residents.tove.active
       if (id === 'wren') ({ first: visiting, next: sewn } = gardenIntro(state, sewn))

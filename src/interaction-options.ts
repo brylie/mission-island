@@ -1,3 +1,4 @@
+import { walkActions, walkInteractions, walkQuestions } from './interactions/walks.ts'
 import { fishActions, fishOption } from './windfish.ts'
 import { musicActions, songOptions } from './goldfinch.ts'
 import { mailOptions, postalActions } from './penny-post.ts'
@@ -46,6 +47,7 @@ const actionPolicies = mergeDisjoint(
   plotActions,
   fieldActions,
   sightingActions,
+  walkActions,
 )
 
 export type InteractionAction = keyof typeof actionPolicies
@@ -125,9 +127,11 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     ...postInteractions(state, player),
     ...residents.accept,
     ...play,
+    ...(held ? [] : walkInteractions(state, player)),
     ...field,
     ...sightings,
     ...tour.last,
+    ...walkQuestions(residents.talk, state.journal.walks),
   ]
 }
 

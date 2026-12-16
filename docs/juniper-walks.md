@@ -92,6 +92,13 @@ Start near a familiar place. Take a different path back from the fishing dock. L
 | Tide Window | Head southwest from West Spur to the sea | Compare the rock pool at both ends of a Shellglass cycle, then look back through the opening from the water. |
 | Mountain Camp | Go west and uphill a little north of Westfell | The two rolls face east. Look at the book, the two cups, and the picture under the roof by lantern light. |
 
+**Play it twice.** Ask Wren at the mending bench and Kit at the workshop. Either partner can bring a story back. The next time you open **J**, the new Walks page should be ready. Try the shelf when the water is up or the bed of flowers before dusk. A second look at the right time changes the entry. Neither player has to wait to add the place itself.
+
+- Each player can tie one ribbon after inspecting the watch. The two keepsakes belong to the two saved crew slots. A player can give the seat a new push when the first push has had time to move away.
+- At the compass, stand on the shoe prints and press **E** to line up the sights. The view belongs to the person who asked. Move away, press **E** again or give it four seconds. The spread wings stay for the crew.
+- In the shelter, stop by the book beside the entrance. Walk farther in to rest beside the blankets. Each connected player has to agree to a skip. Rest together in daylight for evening, then choose again to wake for sunrise. Press **E** while waiting to withdraw a vote.
+- The strips of sail in the wind holes move even with the sound off. The highest rock sings the lowest part. A melody in this game is a choice by the island's designers.
+
 The [Workbench](workbench.md#walk-the-approaches) locates the sites. Use the normal follow camera as well as a close view. Check play at the approach, inside the shelter, and on the way out. Each approach in [the movement tests](../test/curiosity-sites.test.mjs) uses actual walking steps.
 
 </details>
@@ -101,3 +108,11 @@ The [Workbench](workbench.md#walk-the-approaches) locates the sites. Use the nor
 The [layout](../src/assets/geometry/curiosity.ts) gives both host and renderer positions in metres. North is positive z. [Walking surfaces and solids](../src/curiosity-sites.ts) exist even when a player looks away. The visual batches [load near the camera](../src/assets/walk-scenery.ts) and unload at a larger distance so a step across the boundary does not keep rebuilding the place. Only the moving parts need separate transforms.
 
 The watch hangs on extra forks grown with the island's alder bark. One vertex buffer serves all the opening flowers. Refitting its local bounds at dusk also requires refreshing the world bounds, or a distant garden can lose its flowers to camera culling. Compare the view from the path before and after dusk. The sea stays at the ordinary island level. Only the perched pool inside the arch follows [Shellglass](../src/shellglass-tide.ts). Its water and the evening blooms are compressed island effects.
+
+## Keeping a shared memory
+
+[The eight stories](../src/worlds/starter/walk-stories.ts) use a stable place name in code and a resident ID. The resident’s question and the object each have a separate action. The host checks [which questions and visits are available](../src/interactions/walks.ts) at the moment of a press. It [adds only the missing part](../server/walks.ts) to the saved journal. Hearing a memory leaves the shift, a current favour, coins, observation XP and species records alone. What the crew has heard and what they have seen can arrive in either order. The reply on a later visit uses both pieces.
+
+For a new place, put its approach and point of interest in the layout. Add one memory, an object to inspect and a sketch for the page. Put any moving parts in the site builder. Add a trip there and back to the route test and a press in [the two-person tests](../test/game-walks.test.mjs). Check that old saves without a Walks section still open, another crew member sees the result, and a request from afar cannot add an entry. The [save reader](../server/journal-save.ts) checks that ribbons, late sightings and the timestamp of a push make sense for places already visited.
+
+The [audio recipe](../src/assets/audio/ridge-song.ts) supplies one voice per wind hole. A [shared gust calculation](../src/walks.ts) lifts each strip of silk. The sound worker adds a little filtered noise and bends each note as the simulated breath rises. The host clock determines which hole to hear, so a change of frame rate cannot pile up sounds. Rejoining at the swing does not play an old creak. [Audio tests](../test/audio-ridge.test.mjs) check which stone is sounding, distance, mute and the end of each voice.

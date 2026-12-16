@@ -52,6 +52,7 @@ import { groundHeight, waterLevel } from './terrain'
 import { flatbedRunning } from './vehicles/flatbed'
 import { createStarterActionEffects } from './starter-action-effects'
 import { createStarterPlaces } from './starter-place-effects'
+import { surveyLens } from './survey-lens'
 import { nightLighting } from './weather'
 import { createShaderReview } from './shader-review'
 import { dryMarketRainAge, marketRunoffAt, marketRunoffPreview } from './market-runoff'
@@ -160,6 +161,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const speaker = () => portrait?.position
   const { labels, tags, locate } = createIslandLabels(scene, markers, residents.labels)
   const binocularView = createBinocularView(meshes, markers)
+  const brass = surveyLens(scene)
 
   let last: Snapshot | undefined
   let tip: { element: HTMLElement, at: { x: number, y: number, z: number } } | undefined
@@ -290,6 +292,18 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     })
   }
 
+  function pointOfView(local: Player | undefined, delta: number) {
+    const ride = local?.vehicle ? learnerFleet.node(local.vehicle) : truck
+    const subject = follow && local ? (inSkiff(local.seat) ? boat : local.seat ? ride : crew[local.id].root) : undefined
+    const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight())
+    const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local), tendingLine(last, viewer), portrait, truck, listeningAtMill(local))
+    const field = review?.view(time)
+    const optical = binocularView.frame({ local, subject, review: field }, binoculars)
+    const sight = brass.view(time, subject && !field && !optical ? local : undefined)
+    const camera = lens.frame(optical ?? field?.camera ?? sight ?? pinned(normalCamera))
+    return { subject, camera, field, sight }
+  }
+
   engine.runRenderLoop(() => {
     const delta = Math.min(engine.getDeltaTime() / rendering.millisecondsPerSecond, rendering.maxFrameSeconds)
     const factor = 1 - Math.exp(-delta * rendering.worldPoseResponse)
@@ -308,15 +322,10 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     showFarmOrder(last, factor)
     aviation.update(last, time)
     const local = last?.players.find((player) => player.id === viewer && player.connected)
-    const ride = local?.vehicle ? learnerFleet.node(local.vehicle) : truck
-    const subject = follow && local ? (inSkiff(local.seat) ? boat : local.seat ? ride : crew[local.id].root) : undefined
-    const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight())
-    const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local), tendingLine(last, viewer), portrait, truck, listeningAtMill(local))
-    const field = review?.view(time)
-    const camera = lens.frame(binocularView.frame({ local, subject, review: field }, binoculars) ?? field?.camera ?? pinned(normalCamera))
+    const { subject, camera, field, sight } = pointOfView(local, delta)
     const close = Boolean(field || subject)
     drawEnvironment(delta, factor, { camera, close, field, livePlayer: !field && subject ? local : undefined })
-    renderView(scene, review, dev, { islandTime: last?.islandTime ?? ambientTime, state: last }, time, binocularView.self(subject))
+    renderView(scene, review, dev, { islandTime: last?.islandTime ?? ambientTime, state: last }, time, sight ? subject : binocularView.self(subject))
     const viewport = camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight())
     labels.update(last, local, close, camera.position, (element, x, y, z) => locate(element, viewport, x, y, z))
     updateCrewTags(close, viewport)
@@ -335,6 +344,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       follow = trackPlayer
     },
     planner: { ...lens, preview: yard.preview },
+    lookThroughBrass: () => brass.toggle(time),
     frameSpeaker: (id: string | false) => { portrait = portraitFor(id) },
     playtestLink: () => markLinks(location.href, islandCamera.inspectionCamera(), last?.weather, ambientTime).workbench,
     isReviewing: () => review?.active() ?? false,

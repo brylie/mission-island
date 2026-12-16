@@ -1,3 +1,4 @@
+import { walkList } from './walk-pages-ui'
 import { journalCatalog, journalEntry, type JournalEntry, type JournalPage } from './journal/catalog'
 import { journalTally, journalLocation, type Journal } from './journal/journal'
 import { fieldLeads, isOutingId, outingCount, outingIds, outingSubjects, rainLead } from './journal/outing'
@@ -5,7 +6,7 @@ import type { Player, Snapshot } from './protocol'
 import { starterDiscoveries } from './scenery'
 import { shellglassTideAt } from './shellglass-tide'
 
-type Page = JournalPage | 'outing'
+type Page = JournalPage | 'outing' | 'walks'
 const crewName = (state: Snapshot, id: number | undefined) =>
   id === undefined ? undefined : state.players.find((player) => player.id === id)?.name || `Crew ${id + 1}`
 
@@ -57,6 +58,16 @@ function row(state: Snapshot, entry: JournalEntry, outing: boolean) {
   return item
 }
 
+function newWalk(before: Journal | undefined, journal: Journal) {
+  if (!before || !journal.walks) return false
+  const prior = before.walks
+  const notes = journal.walks
+  return notes.heard.length !== (prior?.heard.length ?? 0)
+    || notes.visited.length !== (prior?.visited.length ?? 0)
+    || notes.bloom !== prior?.bloom || notes.star !== prior?.star
+    || notes.ribbons.length !== (prior?.ribbons.length ?? 0)
+}
+
 // The crew's shared field journal: a paper checklist either player opens with J or the HUD button.
 export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonElement, canOpen: () => boolean, pause: () => void) {
   const tally = dialog.querySelector<HTMLElement>('#journal-tally')!
@@ -80,12 +91,15 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
     for (const tab of tabs) {
       const name = tab.dataset.page as Page
       tab.setAttribute('aria-pressed', String(name === page))
+      if (name === 'walks') continue
       tab.querySelector('span')!.textContent = name === 'outing'
         ? `${completed} of ${outingIds.length}`
         : `${pages[name].recorded} of ${pages[name].total}`
     }
     const outing = page === 'outing'
     clues.hidden = !outing
+    dialog.toggleAttribute('data-walks', page === 'walks')
+    if (page === 'walks') return walkList(list, tally, state.journal.walks)
     if (outing) {
       const leads = state.journal.heardMara
         ? [...fieldLeads, ...(completed ? [rainLead] : [])]
@@ -141,7 +155,10 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
       latest = state
       known = state.journal
       button.disabled = false
+      const firstWalk = newWalk(before, state.journal)
+      if (firstWalk && !dialog.open) page = 'walks'
       render()
+      if (firstWalk) return
       const found = earlier && starterDiscoveries.find(({ id }) => player.discoveries.includes(id) && !earlier.discoveries?.includes(id))
       if (found) return `Discovered ${found.name}`
       const confirmed = before && outingIds.find((key) => state.journal.entries[key]?.outing && !before.entries[key]?.outing)

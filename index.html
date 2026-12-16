@@ -237,6 +237,10 @@
           <button id="resident-report-sound" type="button" hidden></button>
           <button id="resident-report-fault" type="button" hidden></button>
         </div>
+        <details id="resident-walks" hidden>
+          <summary>Ask about a favourite walk</summary>
+          <div id="walk-stories" aria-live="polite"></div>
+        </details>
         <details id="resident-clues" hidden>
           <summary>Ask about places to explore</summary>
           <section id="resident-field-notes" aria-label="Field clues"></section>
@@ -254,6 +258,7 @@
         <button type="button" data-page="places" aria-pressed="false">Places <span></span></button>
         <button type="button" data-page="nature" aria-pressed="false">Nature <span></span></button>
         <button type="button" data-page="outing" aria-pressed="false">Mara’s outing <span></span></button>
+        <button type="button" data-page="walks" aria-pressed="false">Walks <span></span></button>
       </div>
       <ul id="journal-clues" aria-label="Clues from Mara" hidden></ul>
       <ul id="journal-list"></ul>

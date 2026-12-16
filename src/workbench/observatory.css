@@ -22,6 +22,7 @@ b{color:var(--gold)}i{color:#71e2e4;font-style:normal}
 aside{padding:20px;overflow:auto;background:#172d2f;border-left:1px solid #415554}
 small{display:block;color:var(--gold);letter-spacing:1.2px;text-transform:uppercase;font-size:11px;font-weight:700;margin-bottom:7px}
 .key .buoy{color:#ff9875}
+#walk-key{color:#ffc163}
 #place{width:100%}
 .row{margin:10px 0;justify-content:space-between}
 input{accent-color:var(--gold);vertical-align:middle}

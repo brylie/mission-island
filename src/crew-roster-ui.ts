@@ -1,3 +1,4 @@
+import { inCamp } from './curiosity-sites'
 import { canWaitForEvening } from './weather'
 import { foldFloor } from './sky-fold'
 import { inSkiff } from './actions'
@@ -17,7 +18,7 @@ export function showCrewRoster(rows: HTMLElement[], count: HTMLElement, connecte
 }
 
 function crewActivity(player: Player, local: boolean, hour: number) {
-  if (player.sleeping && foldFloor(player) !== undefined) return canWaitForEvening(hour) ? 'Camping until evening' : 'Camping until dawn'
+  if (player.sleeping && (foldFloor(player) !== undefined || inCamp(player))) return canWaitForEvening(hour) ? 'Camping until evening' : 'Camping until dawn'
   if (player.sleeping) return canWaitForEvening(hour) ? 'Rest until evening · meet at loft' : 'Sleep until dawn'
   if (player.seat === 'driver') return 'Driving'
   if (player.seat === 'passenger') return 'Riding'

@@ -1,3 +1,4 @@
+import { inCamp } from '../src/curiosity-sites.ts'
 import { foldFloor } from '../src/sky-fold.ts'
 import { repairMaterials } from '../src/materials-work.ts'
 import { growthSeconds } from '../src/farm.ts'
@@ -45,7 +46,7 @@ export function advanceIsland(
   const dusk = canWaitForEvening(state.weather.hour)
   // Campers can go straight on from the golden hour to dawn. Never turn
   // a pre-evening vote into a night skip as the two windows meet.
-  const atCamp = endOfEvening(state.weather.hour) && connectedCrew.every((p) => foldFloor(p) !== undefined)
+  const atCamp = endOfEvening(state.weather.hour) && connectedCrew.every((p) => foldFloor(p) !== undefined || inCamp(p))
   const windowChanged = waitingForDusk !== dusk
   if (!windowChanged && (night || dusk || atCamp) && connectedCrew.length && connectedCrew.every((player) => player.sleeping)) {
     skippedFrom = state.islandTime

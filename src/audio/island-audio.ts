@@ -3,6 +3,7 @@ import { countryside } from '../assets/audio/countryside.ts'
 import { countrysidePlayer, roofShare } from './countryside-player.ts'
 import { afterDark } from './night-voices.ts'
 import { alderMarsh } from '../worlds/starter/layout/wildlife.ts'
+import { hearRidge } from './ridge-song.ts'
 import { hearSail } from './westfell.ts'
 import { hearSpring } from './spring.ts'
 import { hearPasture } from './pasture.ts'
@@ -274,6 +275,7 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   const music = createFerryMusic(engine)
   const garden = gardenSounds(engine)
   const bay = baySounds(engine, ferryCue)
+  const ridge = hearRidge(engine)
   const sail = hearSail(engine)
   const spring = hearSpring(engine)
   const farm = hearPasture(engine)
@@ -292,6 +294,7 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   let lastSlot: number | undefined, lastHour: number | undefined
   return (listener: Point3, state: Snapshot, actor?: Point3) => {
     music(state)
+    ridge(listener, state)
     sail(listener, motionTime(state), state.greenLife?.fold)
     spring(listener, motionTime(state), state.greenLife?.rill, state.forest, calendarRate(state.dayMinutes))
     farm(listener, motionTime(state), state.greenLife?.pasture, bellTime(state))

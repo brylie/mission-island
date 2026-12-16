@@ -294,6 +294,9 @@ function receive(incoming: ServerMessage) {
         else greenShop.open(snapshot, id)
       }
       break
+    case 'survey-sight':
+      renderer?.lookThroughBrass()
+      break
     case 'crew-note':
       openGuide()
       break

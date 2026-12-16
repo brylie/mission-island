@@ -186,7 +186,7 @@ export type ServerMessage =
   | { type: 'barrow-returned' }
   | { type: 'job-pay', coins: number, job: keyof typeof starterPay }
   | { type: 'order-pay', coins: number, id: JobId }
-  | { type: 'order-unavailable' | 'starter-seed' | 'crew-note' | 'ferry-tally' | 'open-wardrobe' | 'open-clothing-counter' }
+  | { type: 'order-unavailable' | 'starter-seed' | 'crew-note' | 'survey-sight' | 'ferry-tally' | 'open-wardrobe' | 'open-clothing-counter' }
   | { type: 'plan-yard' }
   | { type: 'yard-result', text: string, saved: boolean }
   | { type: 'green-shop' }

@@ -104,6 +104,14 @@ Mara fishes from the small dock, Ines keeps the Seabrook Market stall, and Bram 
 
 Some jobs end with telling the resident how it went. If Wren asks whether the gate swings clear, tell the truth. Saying it does when you saw it catch costs Wren's trust, and it takes the crew a repair and two more favors to win it back. See [residents and favors](mechanics/resident-favors.md).
 
+## A favourite walk
+
+When you talk to a neighbour, open **Ask about a favourite walk**. Both players can read the reply in **J → Walks**. Keep several clues there while you work on a delivery or head off on your own. No rush. Someone else can find the place you heard about.
+
+Follow what the person remembers. At the place, get close on foot and press **E** to look or try something. A sketch and a line from the trip stay in your shared book. You can also find a place first. Go back to the person who remembers it and ask again for their side of the story.
+
+For a gentle start, ask Wren and Kit. If you'd like directions, open the last foldout on [Juniper walks for two](juniper-walks.md#a-walk-someone-remembers).
+
 ## Mara’s field outing
 
 Find Mara at the small fishing dock during the day. Choose **Something else… → Ask about places to explore** for walking directions to Shellglass Tide Pool and Juniper Hollow. Either player can open **Field journal → Mara’s outing** to reread the clues. You can split up and compare entries when you get back.

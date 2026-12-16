@@ -35,6 +35,7 @@ for (const place of Object.values(walks)) {
   excursions.append(new Option(place.name, String(index)))
 }
 function showWalks() {
+  el('walk-key').hidden = !enabled('walks')
   if (enabled('walks')) select('place').append(excursions)
   else excursions.remove()
   render()
