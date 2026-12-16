@@ -1,3 +1,4 @@
+import { authoredOffer } from '../../../storylines/source.ts'
 import { storyFavor } from '../../../residents/penny-favors.ts'
 import type { FavorDefinition, ResidentDefinition } from '../../../residents/definition.ts'
 import { teaRoom } from '../layout/places.ts'
@@ -7,26 +8,16 @@ const { porch, east, west, hatch } = starterResidentSites.tove
 const departure = 7
 const returnHour = 18
 const pace = 48
-const notebookFee = 3
-const surveyFee = 6
 const home = 'Show Tove at the hall until 18:00 or outside the teal tea room until 20:00. She leaves home at 07:00.'
 
-function fieldStudy(id: string, title: string, question: string, clues: Record<string, string>, coins: number): FavorDefinition {
-  const notes = Object.keys(clues)
-  const next = Object.values(clues)[0]
+function fieldStudy(id: string, first: string, more: Record<string, string> = {}): FavorDefinition {
+  const notes = [first, ...Object.keys(more)]
   return {
-    id,
-    title,
-    coins,
-    trust: 1,
+    ...authoredOffer(id),
     kind: { notes },
-    offer: question,
-    reminder: next,
-    detail: question,
-    next,
     guide({ journal }) {
       const missing = notes.find((key) => !journal.entries[key]?.first)
-      return { title, detail: question, next: missing ? clues[missing] : home }
+      return { title: this.title, detail: this.detail, next: missing ? more[missing] ?? this.next : home }
     },
   }
 }
@@ -61,16 +52,12 @@ export const tove: ResidentDefinition = {
     },
   },
   favors: [
-    fieldStudy('tove-silver', 'The silver page', '“What keeps changing shape off Driftwood? Bring me a journal note and you can borrow our mask.”', {
-      'sight:school': 'Look into the water from Driftwood’s middle umbrella. Aim at the silver fish and press E. V raises binoculars.',
-    }, notebookFee),
-    fieldStudy('tove-return', 'A forest underwater', '“What grows beneath the shoal? I promised the school a picture.”', {
-      'sight:kelp': 'Swim off the middle umbrella. Press V for the mask and E near the waving kelp.',
-    }, surveyFee),
-    fieldStudy('tove-chorus', 'The missing sound', '“My grandfather wrote ‘the valley sings when I stand still’. What did he hear?”', {
-      'sight:reed': 'Follow Highwood’s fire road to the west track. Near the ford, look downstream for brown spires. Walk close and press E.',
+    fieldStudy('tove-silver', 'sight:school'),
+    // A time gate can defer the first study. The mask still comes before the dive.
+    { ...fieldStudy('tove-return', 'sight:kelp'), requires: ['tove-silver'] },
+    fieldStudy('tove-chorus', 'sight:reed', {
       'sight:frog': 'Pause by the reeds and look low for movement. Try V and E from the bank. Turn back uphill to find the track.',
-    }, surveyFee),
+    }),
     taleOfFlight,
   ],
 }

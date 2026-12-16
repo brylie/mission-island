@@ -26,6 +26,7 @@
     "audit": "npm audit --audit-level=high",
     "build": "npm run check && vite build",
     "preview": "vite preview",
+    "storylines": "node --experimental-strip-types scripts/storylines.mjs",
     "sim": "SIM_COMMIT=$(git rev-parse --short HEAD 2>/dev/null) node --experimental-strip-types scripts/sim.mjs",
     "capture": "node --experimental-strip-types scripts/capture.mjs"
   },

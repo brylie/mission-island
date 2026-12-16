@@ -2,6 +2,7 @@ import type { HaulStep } from './simulation/ore-truck.ts'
 import { distance, type Point, type Pose } from './world.ts'
 import { oreFreightBays } from './worlds/saltwind/layout/sites.ts'
 
+export const qualifyingMetres = 8
 export const crateDriverXp = 10
 export const haulerUnlockXp = 100
 export const oreNames = { 'magnetite-seam': 'Magnetite', 'malachite-bloom': 'Malachite', 'honey-calcite': 'Honey calcite' } as const

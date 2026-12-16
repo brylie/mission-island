@@ -1,3 +1,4 @@
+import { allowedVisit } from '../storylines/gates.ts'
 import { activeJob } from '../jobs.ts'
 import type { Player, Snapshot } from '../protocol.ts'
 import { distance, type Point } from '../world.ts'
@@ -23,7 +24,10 @@ export function activeFavor(resident: ResidentDefinition, state: Records) {
 export function openOffer(resident: ResidentDefinition, state: Snapshot) {
   const record = recordFor(state, resident)
   if (record.active !== null) return undefined
-  return resident.favors.find((favor) => !record.kept.includes(favor.id) && (favor.available?.(state) ?? true))
+  return resident.favors.find((favor) => !record.kept.includes(favor.id)
+    && (!favor.requires || favor.requires.every((id) => record.kept.includes(id)))
+    && (favor.available?.(state) ?? true)
+    && (!favor.gates || allowedVisit(favor.gates, resident, state)))
 }
 
 export function isCustom(favor: FavorDefinition) {

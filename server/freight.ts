@@ -1,4 +1,4 @@
-import { atFreightBay, crateDriverXp, dispatchBay, emptyTicket, haulerUnlockXp, hopperBay, oreContracts, parkedHauler } from '../src/ore-contracts.ts'
+import { atFreightBay, crateDriverXp, dispatchBay, emptyTicket, haulerUnlockXp, hopperBay, oreContracts, parkedHauler, qualifyingMetres } from '../src/ore-contracts.ts'
 import type { DriverStatus, FreightAction, FreightTicket, FreightOrder } from '../src/ore-contracts.ts'
 import { advanceHauler, type HaulPose, type HaulStep } from '../src/simulation/ore-truck.ts'
 import type { Item, Player, Snapshot } from '../src/protocol.ts'
@@ -17,7 +17,6 @@ const stoppedCabSpeedMps = 0.15
 export function createFreight(crew: Pick<ReturnType<typeof createCrewRoster>, 'profile' | 'profiles'>, state: Pick<Snapshot, 'crewCoins'>, clock: () => number, checkpoint?: () => void) {
   // A crate must travel on the bed before its delivery qualifies. Keep the
   // distance with the driver so a teammate can unload it after they disconnect.
-  const qualifyingMetres = 8
   function recordDrive(player: Player, items: Item[], metres: number) {
     if (metres <= minimumDrivingDistanceM) return
     for (const item of items) {

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "resident": "wren",
+  "offers": [
+    {
+      "id": "wren-bench-lunch",
+      "title": "A carrot for Wren’s bench lunch",
+      "coins": 3,
+      "offer": "“I packed bread and cheese for the bench today. Could you spare a carrot from Island Farm to go with it?”",
+      "reminder": "“Just one carrot for my lunch, if you have one to spare.”",
+      "detail": "Wren would like a carrot to go with bread and cheese at the bench.",
+      "next": "Grow a carrot at Island Farm, then give it to Wren at the mending bench or outside the lilac-roofed cottage.",
+      "gates": {
+        "all": [],
+        "any": [],
+        "trust": 0,
+        "stop": "any",
+        "from": 0,
+        "until": 24
+      }
+    },
+    {
+      "id": "wren-swell",
+      "title": "Wren’s swollen gate",
+      "coins": 5,
+      "offer": "“All that rain has swollen the gate. It catches halfway again. Would you plane the edge down for me? Swing it first to see where it binds.”",
+      "reminder": "“Swing the gate to see where it catches, plane the edge with the toolbox, then tell me honestly how it goes.”",
+      "detail": "",
+      "next": "",
+      "gates": {
+        "all": [],
+        "any": [],
+        "trust": 0,
+        "stop": "any",
+        "from": 0,
+        "until": 24
+      }
+    },
+    {
+      "id": "wren-pie",
+      "title": "Fish for Wren’s pie",
+      "coins": 5,
+      "offer": "“I’m baking a fish pie for the neighbors on Saturday. Could you spare two fish?”",
+      "reminder": "“Two fish for the pie, whenever you have a catch.”",
+      "detail": "Wren is baking a fish pie for the neighbors and needs two fish.",
+      "next": "Catch two fish, then give them to Wren at the mending bench or the lilac-roofed cottage.",
+      "gates": {
+        "all": [],
+        "any": [],
+        "trust": 0,
+        "stop": "any",
+        "from": 0,
+        "until": 24
+      }
+    },
+    {
+      "id": "wren-soup",
+      "title": "Carrots for Wren’s soup",
+      "coins": 5,
+      "offer": "“The garden won’t give me carrots until spring. Two from Island Farm would make a soup for the week.”",
+      "reminder": "“Two carrots for the soup, when the farm has some ready.”",
+      "detail": "Wren would like two carrots for a week of soup.",
+      "next": "Grow carrots at Island Farm, then give two to Wren at the mending bench or the lilac-roofed cottage.",
+      "gates": {
+        "all": [],
+        "any": [],
+        "trust": 0,
+        "stop": "any",
+        "from": 0,
+        "until": 24
+      }
+    }
+  ]
+}

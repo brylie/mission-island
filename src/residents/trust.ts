@@ -29,9 +29,9 @@ export type ResidentRecords = Record<string, ResidentRecord>
 export interface FavorReceipt { resident: string, favor: string, coins: number }
 
 // One breach costs the confidence of two kept favors, and two later favors win it back.
-const breachCost = 2
+export const breachCost = 2
 export const rebuildFavors = 2
-const trustedThreshold = 3
+export const trustedThreshold = 3
 
 export function blankRecord(): ResidentRecord {
   return { trust: 0, kept: [], active: null, checked: null, breach: null, forgiven: 0 }

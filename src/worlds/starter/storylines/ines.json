@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "resident": "ines",
+  "offers": [
+    {
+      "id": "ines-display",
+      "title": "Fresh fish for the market display",
+      "coins": 5,
+      "offer": "“My morning display looks bare without fresh fish. Could your crew bring me two from the harbor?”",
+      "reminder": "“Two fresh fish for the display, when you have a catch. Mara can show you the best spot on the dock.”",
+      "detail": "Ines needs two fresh fish for the morning display.",
+      "next": "Catch two fish, then give them to Ines at the Seabrook Market stall or her coral house across the square.",
+      "gates": {
+        "all": [],
+        "any": [],
+        "trust": 0,
+        "stop": "any",
+        "from": 0,
+        "until": 24
+      }
+    }
+  ]
+}

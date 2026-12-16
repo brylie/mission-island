@@ -1,0 +1,215 @@
+import { goldfinch } from '../assets/geometry/goldfinch.ts'
+import { penny } from '../assets/geometry/penny-post.ts'
+import { windfish } from '../assets/geometry/windfish.ts'
+import { market } from '../farm.ts'
+import { gateway } from '../gate-layout.ts'
+import { jobBoard, jobs } from '../jobs.ts'
+import { repairQuantity } from '../materials-work.ts'
+import type { FavorDefinition, ResidentDefinition } from '../residents/definition.ts'
+import { residentVisitingHours } from '../residents/schedule.ts'
+import { breachCost, rebuildFavors, trustedThreshold } from '../residents/trust.ts'
+import { hoursPerDay } from '../weather.ts'
+import { repairSite } from '../worlds/starter/materials.ts'
+import { storyResidents } from './authoring.ts'
+import type { StoryDraft, StoryGraph, StoryNode, StoryPlace } from './model.ts'
+import { fixedNeeds } from './validation.ts'
+
+function place(name: string, { x, z }: { x: number, z: number }): StoryPlace {
+  return { name, x, z }
+}
+
+function residentNode({ id, identity, schedule }: ResidentDefinition): StoryNode {
+  const { home, work, household: { goesIn, wakes, bedtime, stepsOut }, departs, returns } = schedule
+  return {
+    id: 'resident:' + id,
+    title: identity.name,
+    resident: id,
+    kind: 'resident',
+    careers: [],
+    places: [place(work.name, work), place(home.name, home)],
+    starts: `Meet ${identity.name}, ${identity.role.toLowerCase()}.`,
+    conditions: ['Stand nearby outdoors on the same level. You can also meet on the walk.'],
+    completion: 'Talk to hear the first eligible offer. Talking alone earns no trust.',
+    schedule: { departs, returns, goesIn, wakes, bedtime, stepsOut },
+    timing: residentVisitingHours(schedule),
+    repeat: true,
+    scope: 'crew',
+    rewards: [],
+    source: `src/worlds/starter/residents/${id}.ts`,
+  }
+}
+
+function extraPlaces({ id, kind }: FavorDefinition): StoryPlace[] {
+  if ('cargo' in kind) return [place(kind.place, kind.drop)]
+  switch (id) {
+    case 'wren-edging': return [repairSite]
+    case 'wren-gate':
+    case 'wren-swell': return [place('Garden gate', gateway)]
+    case 'mara-penny': return [place('Lantern Water', penny.broken)]
+    case 'ines-goldfinch': return [place('Goldfinch hollow', goldfinch.hollow)]
+    case 'tove-windfish': return [place('Wind fish', windfish.site)]
+    default: return []
+  }
+}
+
+function completion({ kind, id }: FavorDefinition, name: string) {
+  if ('goods' in kind) return `Give ${name} ${kind.quantity} ${kind.goods === 'carrots' && kind.quantity === 1 ? 'carrot' : kind.goods} in one hand-in.`
+  if ('notes' in kind) return `Show ${name} the crew journal with all these entries: ${kind.notes.join(', ')}.`
+  if ('cargo' in kind) return `Set a crate within ${kind.radius} m of ${kind.place}. A timber haul or delivery order takes priority.`
+  if ('check' in kind) return 'Swing the gate, plane the edge with the toolbox, swing again and report a clear swing to Wren. Reporting a fault keeps the job open.'
+  switch (id) {
+    case 'wren-gate': return 'Inspect the hinge, collect and fit the pin, then test the repaired gate.'
+    case 'wren-edging': return `Deliver ${repairQuantity} pieces of the chosen material at the ferry approach.`
+    case 'mara-penny': return 'Bring news of Penny’s first crossing to Mara.'
+    case 'kit-penny': return 'Talk to Kit after the next dawn to collect the print.'
+    case 'tove-windfish': return 'Raise both bridles and tell Tove the wind fish is flying.'
+    case 'ines-goldfinch': return 'Free the cart, then tell Ines that Goldfinch is out of the mud.'
+    default: throw new Error('Describe the host action for ' + id)
+  }
+}
+
+function conditions({ id, gates }: FavorDefinition) {
+  const list: string[] = []
+  if (id === 'wren-gate') list.push('The garden gate is sagging.')
+  if (id === 'wren-edging') list.push('Mend the gate. Return timber then stone samples to qualify.')
+  if (id === 'wren-swell') list.push(`A dawn has passed after repair. Trust at least ${trustedThreshold} with no breach.`)
+  if (id === 'wren-bench-lunch') list.push('Before completing the swollen gate.')
+  if (id === 'kit-penny') list.push('Wait until the dawn after Mara receives the reply.')
+  if (id === 'bram-staging' || id === 'kit-sail') list.push('Finish the starter mission.')
+  if (id === 'kit-sail') list.push('No timber haul in progress.')
+  if (gates) {
+    list.push('No active favor with this resident. Earlier eligible offers take priority.')
+    if (gates.trust) list.push('Trust at least ' + gates.trust)
+    if (gates.stop !== 'any') list.push('Accept at ' + gates.stop)
+    if (gates.from || gates.until < hoursPerDay) list.push(`Accept from ${gates.from}:00 until ${gates.until}:00.`)
+  }
+  return list
+}
+
+function favorCareers({ kind, id }: FavorDefinition) {
+  if ('goods' in kind) return [kind.goods === 'fish' ? 'fishing' : 'farming']
+  if ('cargo' in kind) return ['delivery']
+  if (id === 'ines-goldfinch') return ['rescue']
+  if (id.endsWith('-penny')) return ['post']
+  if (id.startsWith('tove-')) return ['research']
+  return ['construction']
+}
+
+function favorNode(person: StoryNode, favor: FavorDefinition): StoryNode {
+  const { id, title, gates, trust, coins } = favor
+  const starts = id === 'wren-gate'
+    ? 'Talk to Wren to accept.'
+    : id === 'wren-edging'
+      ? 'Choose timber or stone at the edging.'
+      : gates ? favor.offer : 'World event, no conversation slot required.'
+  return {
+    ...person,
+    id,
+    title,
+    kind: 'favor',
+    careers: favorCareers(favor),
+    starts,
+    gates,
+    trust,
+    coins,
+    editable: Boolean(gates),
+    repeat: false,
+    places: [...extraPlaces(favor), ...person.places],
+    conditions: conditions(favor),
+    completion: completion(favor, person.title),
+    rewards: [`${coins} crew coins`, `+${trust} trust with ${person.title} unless making amends`],
+    source: gates ? `src/worlds/starter/storylines/${person.resident}.json` : person.source,
+  }
+}
+
+function addResident(graph: StoryGraph, resident: ResidentDefinition) {
+  const person = residentNode(resident)
+  graph.nodes.push(person)
+  let previous: StoryNode | undefined
+  for (const favor of resident.favors) {
+    const node = favorNode(person, favor)
+    const { id: to, gates } = node
+    graph.nodes.push(node)
+    graph.edges.push({ from: person.id, to, kind: 'offers', label: gates ? 'Conversation' : 'World action' })
+    if (gates || to === 'wren-gate' || to === 'wren-edging') {
+      node.priority = (previous?.priority ?? 0) + 1
+      if (previous) graph.edges.push({ from: previous.id, to, kind: 'priority', label: 'Offered first if eligible' })
+      previous = node
+    }
+    for (const from of new Set([...fixedNeeds(to), ...gates?.all ?? []])) {
+      graph.edges.push({ from, to, kind: 'requires', mode: 'all', group: 'kept', label: 'Keep this favor' })
+    }
+    for (const from of gates?.any ?? []) {
+      graph.edges.push({ from, to, kind: 'alternative', mode: 'any', group: 'choice', label: 'Keep any one' })
+    }
+  }
+}
+
+function addTrust(graph: StoryGraph) {
+  const swell = graph.nodes.find(({ id }) => id === 'wren-swell')!
+  for (const from of ['wren-gate', 'wren-edging', 'wren-bench-lunch']) {
+    graph.edges.push({ from, to: swell.id, kind: 'contributes', label: 'Earn trust', group: 'trust', mode: 'count', count: trustedThreshold })
+  }
+  const story = [
+    ['breach', 'False report', 'A broken promise', 'Claim the swing was clear after seeing a fault.', 'Check the gate again. The favor stays active.', `Lose up to ${breachCost} trust once`],
+    ['amends', 'Repair and report', 'Make amends', 'Repair the gate and report a clear swing.', 'The crew keeps the favor. Wren remains wary.', 'Coins but no trust'],
+    ['rebuilt', 'Rebuild trust', 'Wren trusts the crew again', `Keep ${rebuildFavors} more distinct promises to Wren.`, 'Wren forgives the breach.', 'One bonus trust point'],
+  ]
+  let from = swell.id
+  for (const [key, label, title, starts, completion, reward] of story) {
+    const to = 'outcome:wren-' + key
+    graph.nodes.push({
+      id: to,
+      title,
+      kind: 'outcome',
+      resident: 'wren',
+      careers: [],
+      starts,
+      completion,
+      conditions: [],
+      places: swell.places,
+      timing: swell.timing,
+      scope: 'crew',
+      repeat: false,
+      rewards: [reward],
+      source: 'src/residents/trust.ts',
+    })
+    graph.edges.push({ from, to, kind: key === 'breach' ? 'outcome' : 'recovery', label })
+    from = to
+  }
+  for (const { id, resident, kind } of graph.nodes) {
+    if (resident !== 'wren' || kind !== 'favor' || !fixedNeeds(id).includes(swell.id)) continue
+    graph.edges.push({ from: id, to: from, kind: 'contributes', group: 'rebuild', mode: 'count', count: rebuildFavors, label: 'Keep after amends' })
+  }
+}
+
+function addOrders(graph: StoryGraph) {
+  for (const [id, job] of Object.entries(jobs)) {
+    const conditions = ['Starter mission complete, no active order.', 'Awake on foot, empty hands, no barrow.']
+    if (job.kind === 'delivery') conditions.push('No timber haul in progress.')
+    graph.nodes.push({
+      id: 'order:' + id,
+      title: job.title,
+      kind: 'order',
+      careers: [],
+      conditions,
+      starts: 'Choose a crew order at the Harbor Depot job board.',
+      timing: 'Any hour',
+      repeat: true,
+      scope: 'crew',
+      coins: job.coins,
+      places: [place('Harbor Depot job board', jobBoard), job.kind === 'delivery' ? place(job.destination, job.drop) : place('Seabrook Market', market)],
+      completion: job.kind === 'delivery' ? `Deliver ${job.quantity} ${job.cargo} to ${job.destination}.` : `Contribute ${job.quantity} ${job.goods} at the market across one or more visits.`,
+      rewards: [`${job.coins} crew coins`, 'One ferry charter mark'],
+      source: 'src/jobs.ts',
+    })
+  }
+}
+
+export function residentGraph(draft?: StoryDraft): StoryGraph {
+  const graph: StoryGraph = { nodes: [], edges: [] }
+  for (const resident of storyResidents(draft)) addResident(graph, resident)
+  addTrust(graph)
+  addOrders(graph)
+  return graph
+}

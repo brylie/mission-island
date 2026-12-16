@@ -1,3 +1,4 @@
+import type { OfferGates } from '../storylines/model.ts'
 import type { CrewAppearance } from '../crew-appearance.ts'
 import type { Goods } from '../farm.ts'
 import type { Player, Snapshot } from '../protocol.ts'
@@ -72,6 +73,8 @@ export interface FavorDefinition {
   coins: number
   trust: number
   kind: FavorKind
+  gates?: OfferGates
+  requires?: string[]
   // The resident asks only while this holds. Defaults to always.
   available?(state: Snapshot): boolean
   // What the resident says when asking, and while waiting.

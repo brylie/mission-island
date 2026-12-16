@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "resident": "tove",
+  "offers": [
+    {
+      "id": "tove-silver",
+      "title": "The silver page",
+      "coins": 3,
+      "offer": "“What keeps changing shape off Driftwood? Bring me a journal note and you can borrow our mask.”",
+      "reminder": "Look into the water from Driftwood’s middle umbrella. Aim at the silver fish and press E. V raises binoculars.",
+      "detail": "“What keeps changing shape off Driftwood? Bring me a journal note and you can borrow our mask.”",
+      "next": "Look into the water from Driftwood’s middle umbrella. Aim at the silver fish and press E. V raises binoculars.",
+      "gates": {
+        "all": [],
+        "any": [],
+        "trust": 0,
+        "stop": "any",
+        "from": 0,
+        "until": 24
+      }
+    },
+    {
+      "id": "tove-return",
+      "title": "A forest underwater",
+      "coins": 6,
+      "offer": "“What grows beneath the shoal? I promised the school a picture.”",
+      "reminder": "Swim off the middle umbrella. Press V for the mask and E near the waving kelp.",
+      "detail": "“What grows beneath the shoal? I promised the school a picture.”",
+      "next": "Swim off the middle umbrella. Press V for the mask and E near the waving kelp.",
+      "gates": {
+        "all": [],
+        "any": [],
+        "trust": 0,
+        "stop": "any",
+        "from": 0,
+        "until": 24
+      }
+    },
+    {
+      "id": "tove-chorus",
+      "title": "The missing sound",
+      "coins": 6,
+      "offer": "“My grandfather wrote ‘the valley sings when I stand still’. What did he hear?”",
+      "reminder": "Follow Highwood’s fire road to the west track. Near the ford, look downstream for brown spires. Walk close and press E.",
+      "detail": "“My grandfather wrote ‘the valley sings when I stand still’. What did he hear?”",
+      "next": "Follow Highwood’s fire road to the west track. Near the ford, look downstream for brown spires. Walk close and press E.",
+      "gates": {
+        "all": [],
+        "any": [],
+        "trust": 0,
+        "stop": "any",
+        "from": 0,
+        "until": 24
+      }
+    }
+  ]
+}
