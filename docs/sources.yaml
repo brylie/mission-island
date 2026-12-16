@@ -4181,21 +4181,32 @@
   title: Oystercatcher
   publisher: Royal Society for the Protection of Birds
   url: https://www.rspb.org.uk/birds-and-wildlife/oystercatcher
-  archived:
+  archived: https://web.archive.org/web/20260915034547/https://www.rspb.org.uk/birds-and-wildlife/oystercatcher
   accessed: 2026-12-16
   opened: true
   tier: 1
   region: United Kingdom
   supports:
-    - claim: "Eurasian Oystercatchers show a pale underside, dark upperparts and an orange bill."
-      quote: "Black above, white below with a long, bright orange bill"
-      used-in: field-guide/places/shell-strand.md#on-a-real-shore
+    - claim: "Eurasian Oystercatchers show a pale underside and dark upperparts."
+      quote: "Black above, white below"
+      quote-match: exact (2026-12-16)
+      used-in: field-guide/places/shell-strand.md#what-you-see
+    - claim: "Look for the orange bill."
+      quote: "bright orange bill"
+      quote-match: exact (2026-12-16)
+      used-in: field-guide/places/shell-strand.md#what-you-see
     - claim: "Mussels and cockles are among their coastal foods."
-      quote: "they eat cockles and mussels"
-      used-in: field-guide/places/shell-strand.md#on-a-real-shore
+      quote: "eat cockles and mussels"
+      quote-match: exact (2026-12-16)
+      used-in: field-guide/places/shell-strand.md#why-here
+    - claim: "Most of the UK population winters on the coast."
+      quote: "Most UK birds spend the winter on the coast"
+      quote-match: exact (2026-12-16)
+      used-in: field-guide/places/shell-strand.md#what-changes-it
     - claim: "Listen for a brief whistle."
-      quote: "Oystercatchers have a short, sharp whistling call."
-      used-in: field-guide/places/shell-strand.md#on-a-real-shore
+      quote: "short, sharp whistling call"
+      quote-match: exact (2026-12-16)
+      used-in: field-guide/places/shell-strand.md#life
 
 - id: fletcher-organ-pipes
   title: "Organ pipes — a physicist’s view"

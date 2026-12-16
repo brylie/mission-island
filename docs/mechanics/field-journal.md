@@ -38,7 +38,7 @@ Ask the neighbour again after a find. Their answer appears below the original me
 
 The two players share the same pages. Conversations and finds can happen in either order. The top of the page holds questions you can pick up whenever you like. Below them, the latest place you found comes first. Some margin notes change if you return in different light or at another tide. Look closely again when the action appears.
 
-There’s another thread in the painting at Mountain Camp. You can ask Bram about it or find the birds on your own. Either player can read the words on the rail, free a wing or return to Bram. A flag with one stripe remembers the first crew slot. Two stripes belong to the second. Pushing a wheel again keeps the same flag. When both are in reach, the prompt names the big or little wheel. After the second wheel turns, try looking in from either end.
+The picture at Mountain Camp hints at a place Bram once visited with his daughter. Press **E** to read the camp book, then ask him about his walks. If you find the birds first, press **E** to read the words on the rail. Either reading opens the conversation for both players. Either of you can free a wing or return to Bram. A flag with one stripe remembers the first crew slot. Two stripes belong to the second. Pushing a wheel again keeps the same flag. When both are in reach, the prompt names the big or little wheel. After the second wheel turns, try looking in from either end.
 
 If you’re listening to Bram when your partner finds something, the lines you’ve heard stay on screen. Close and reopen **Ask about a favourite walk** to hear what he has to add.
 
