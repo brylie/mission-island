@@ -71,6 +71,7 @@ function newWalk(before: Journal | undefined, journal: Journal) {
 
 // The crew's shared field journal: a paper checklist either player opens with J or the HUD button.
 export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonElement, canOpen: () => boolean, pause: () => void) {
+  const scroll = dialog.querySelector<HTMLElement>('#journal-scroll')!
   const tally = dialog.querySelector<HTMLElement>('#journal-tally')!
   const job = dialog.querySelector<HTMLElement>('#journal-job')!
   const list = dialog.querySelector<HTMLElement>('#journal-list')!
@@ -133,13 +134,14 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
     if (dialog.open || !canOpen()) return
     pause()
     dialog.showModal()
-    dialog.scrollTop = 0
+    scroll.scrollTop = 0
     render()
   }
 
   for (const tab of tabs) {
     tab.addEventListener('click', () => {
       page = tab.dataset.page as Page
+      scroll.scrollTop = 0
       render()
     })
   }

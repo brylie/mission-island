@@ -20,6 +20,7 @@ interface LandscapeView {
   time: number
 }
 
+const highWater = 0.5
 const farmThermal = liftSites.find(({ id }) => id === 'farm-fields') ?? liftSites[0]
 
 const { focusHeight: driftwoodHeight, ...driftwood } = landscapeShotPresets['driftwood-fish']
@@ -60,6 +61,7 @@ export const landscapeViews: Readonly<Record<string, LandscapeView>> = {
   'farm-thermal-gulls': { ...farm, focus: { x: farmThermal.x, z: farmThermal.z, height: groundHeight(farmThermal) + farmHeight } },
   'fernfall-overlook': { ...fernfall, focus: { ...falls, height: fernfallHeight } },
   ...Object.fromEntries(walkIds.map((id) => ['walk-' + id, walkShot(id)])),
+  'tide-window-high': { ...walkShot('arch'), label: 'Tide Window · High water', time: shellglassCycle * highWater },
 }
 
 export const scenicChoices = [...Object.entries(landscapeViews).map(([id, view]) => [id, view.label]), [longAcreSubject, 'Long Acre Fields pollinators'], [brinewickMarketSubject, 'Brinewick Fish Market routine'], [lookoutRecoverySubject, 'Forest Lookout recovery']]
