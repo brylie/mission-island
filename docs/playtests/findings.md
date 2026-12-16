@@ -1,6 +1,6 @@
 # Starter Island playtest findings
 
-**Playtest log · Active on Juniper Island · Last tended 2026-12-15**
+**Playtest log · Active on Juniper Island · Last tended 2026-12-16**
 
 Keep observations from actual sessions here. The [first-payday guide](starter-island-first-payout.md) sets up the opening, the [second-shift brief](../design/second-shift.md) tests what brings players back, and the [economy sheet](../design/starter-economy.md) holds timings and bank arithmetic.
 
@@ -27,6 +27,7 @@ For each session, copy the block below. Give each distinct observation a short t
 - **Both screens.** The first reader found the watch. The other could see a sketch but could miss what Wren said on the way back. Save the [answer actually heard](../mechanics/field-journal.md#walks) and allow the second reader to open it. Only the visitor gets the brief prompt. Both can add a ribbon. One can hide their job while the other keeps it on screen.
 - **At the shelter.** Aiming at the book from beside a bed sometimes offered rest. Reading and resting now have separate targets. [The test](../../test/game-walks.test.mjs) aims from both sides. The first player saw a pending vote. When the second player agreed, both woke to the same sunrise.
 - **Retest.** Both browsers finished the route on the game at `445d33c`. With two return conversations open, the fixed header stayed clear of the last lines. Home and End reached both ends with no horizontal scrolling at 320, 360 and 810 px. The separate save tests cover a disk reload. A first visit by a family, spoken feedback with a screen reader and two physical machines remain to be tried.
+- **Wayfinding check.** A separate movement replay steered around obstacles at 30 and 60 steps per second. It reached both wooded sites from the upper footbridge and the other six approaches from the fishing dock, Cairn Summit, Juniper Hollow, Fallow Ridge, West Spur and the old Westfell shelter. At West Spur the route followed all three flights down from the deck. Getting to Mountain Camp took about 115 metres on the ground. This checked that a path exists. We still need to see which way a new player goes without help.
 - **Tooling.** The handbook checker treated Workbench query parameters as part of the filename and missed an explicit river anchor. Check the path alone and recognise a named HTML anchor outside a fenced example. A negative fixture still rejected a missing file, a missing heading and an example-only anchor.
 
 ### 2026-11-24 · Highwood fire road · Trees in the road, sinking feet and torn road edges

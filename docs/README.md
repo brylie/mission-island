@@ -1,5 +1,7 @@
 # Mission Island design handbook
 
+**Reference · Handbook index · Last tended 2026-12-16**
+
 Mission Island is a third-person co-op game about two people making a home on a working island. One good session might end with three crates delivered. Another might end with a carrot harvest and the discovery of a path the crew has driven past a dozen times.
 
 ## Find the right page

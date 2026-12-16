@@ -1,5 +1,7 @@
 # Mission Island field guide
 
+**Reference · Field guide index · Last tended 2026-12-16**
+
 For a walk through the game landscape with its maps, scientific names and places to watch for change, open the [Juniper field and stewardship plan](../design/juniper-stewardship.md).
 
 The field guide is the real-world part of the project's [knowledge base](../README.md#learn-from-mission-island). The [craft pages](../craft/README.md) explain how the game simulates these subjects. Design decisions, mechanics and architecture have their own pages in the handbook.

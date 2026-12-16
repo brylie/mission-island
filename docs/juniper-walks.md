@@ -91,12 +91,12 @@ Start near a familiar place. Take a different path back from the fishing dock. L
 | Singing Stones | Walk west from the Cairn fire lookout | Look through each slot for a different length of windblown silk. |
 | Moon Garden | North edge of Juniper Hollow | Watch the low flowers open near sunset. Look for the cup by the basin and small lights on a dry night. |
 | Surveyor’s Secret | East from Fallow Ridge | Stand in the brass footprints and look north through two sights. |
-| Tide Window | Head southwest from West Spur to the sea | Compare the rock pool at both ends of a Shellglass cycle, then look back through the opening from the water. |
-| Mountain Camp | Go west and uphill a little north of Westfell | The two rolls face east. Look at the book, the two cups, and the picture under the roof by lantern light. |
+| Tide Window | Head southwest from West Spur to the sea | Compare the rock pool at low and high water, half a cycle apart. Look back through the opening from the water. |
+| Mountain Camp | Go northwest from the old rock shelter on Westfell | The two rolls face east. Look at the book, the two cups, and the picture under the roof by lantern light. |
 
 **Play it twice.** Ask Wren at the mending bench and Kit at the Ferry Green workshop. Either partner can bring a story back. The next time you open **J**, the new Walks page should be ready. Try the shelf when the water is up or the bed of flowers before dusk. A second look at the right time changes the entry. Neither player has to wait to add the place itself.
 
-- Compare Wren’s watch with the initials and the old berth number. Once you have heard about all three objects and found them, a line appears in the margin by the landing sketch. Ask Bram about his walk again. His reply depends on what the crew has pieced together, in either order.
+- Compare Wren’s watch with the initials and the old berth number. When the crew has heard about all three objects and found them, look in the margin by the landing sketch. If Bram hasn’t already named the pair, a line suggests going back to him. Asking him last can give you his fuller answer straight away.
 - Each player can tie one ribbon after inspecting the watch. The two keepsakes belong to the two saved crew slots. A player can give the seat a new push when the first push has had time to move away.
 - At the compass, stand on the shoe prints and press **E** to line up the sights. Only the person at the lens gets the close view. The body and forked tail are in the near ring, the two hinged blades on the far post. Move away, press **E** again or give it four seconds. The spread wings stay for the crew. [The camera test](../test/survey-lens.test.mjs) checks the active camera and both sight lines.
 - In the shelter, stop by the book beside the entrance. Walk farther in to rest beside the blankets. Each connected player has to agree to a skip. Rest together in daylight for evening, then choose again to wake for sunrise. Press **E** while waiting to withdraw a vote.

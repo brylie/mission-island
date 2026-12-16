@@ -1,5 +1,7 @@
 # Craft: how we build a living island
 
+**Reference · Craft index · Last tended 2026-12-16**
+
 The craft pages explain **how** Mission Island simulates the world:
 - the algorithms and techniques;
 - the considerations that shaped each one;

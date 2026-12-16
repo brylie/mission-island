@@ -1,5 +1,7 @@
 # Glossary
 
+**Reference · Field guide and development terms · Last tended 2026-12-16**
+
 Terms used in the field guide, design docs and code. Each says what the word means in the real world. Where the game uses it differently or more narrowly, the entry says so.
 
 | Term | Meaning |

@@ -76,7 +76,9 @@ The host advances the [individual fish simulation](../../src/simulation/driftwoo
 
 ## Sharing and saving
 
-Either player can write a note and both see it at once. A notice names the entry and, for your partner’s notes, who wrote it. A named place is ticked for the crew when either player first walks there. Each player’s own map label and minimap dot still appear only after their own visit.
+[Walks](#walks) have their own optional record in `world.journal.walks`. Old books can start without it. The crew shares memories, finds, replies and ribbons. The brief confirmation of a find goes only to the visitor. Walks give no observation XP and do not change the species tally.
+
+For field observations, either player can write a note and both see it at once. A notice names the entry and, for your partner’s notes, who wrote it. A named place is ticked for the crew when either player first walks there. Each player’s own map label and minimap dot still appear only after their own visit.
 
 The host checks each request against the current subject and range. Mara’s hare observations also check behaviour. Her outing checks the sightline from the player to the subject. Simultaneous observations share one entry. The host saves the journal with the island and sends the same version to both players.
 

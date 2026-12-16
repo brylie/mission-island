@@ -4096,7 +4096,7 @@
     - claim: "A collapsed arch may leave a stack."
       quote: "sea arches may collapse to form sea stacks"
       quote-match: exact (2026-12-16)
-      used-in: field-guide/places/tide-window.md#why-here
+      used-in: field-guide/places/tide-window.md#what-changes-it
 
 - id: wt-rocky-reef-refuge
   title: "Rocky reefs"
@@ -4148,7 +4148,7 @@
     - claim: "The introduced plant has established on verges and dunes."
       quote: "roadside verges, sand dunes"
       quote-match: unfetchable (2026-12-16)
-      used-in: field-guide/places/moon-garden.md#what-you-see
+      used-in: field-guide/places/moon-garden.md#why-here
     - claim: "Common evening-primrose has four yellow petals and opens in the evening."
       quote: "large, yellow flowers, comprising four petals"
       quote-match: unfetchable (2026-12-16)
@@ -4160,7 +4160,7 @@
     - claim: "Summer flowers attract nectar-feeding insects."
       quote: "June to September and attract bees, butterflies and moths"
       quote-match: unfetchable (2026-12-16)
-      used-in: field-guide/places/moon-garden.md#what-you-see
+      used-in: field-guide/places/moon-garden.md#life
 
 - id: nasa-starchild-parallax
   title: "Parallax"

@@ -1,5 +1,7 @@
 # Mission Island roadmap
 
+**Reference · Playable features and plans · Last tended 2026-12-16**
+
 This is the running record of ideas from the playtests. The [game design](game-design.md) and linked mechanic specifications describe the current rules.
 
 The [Starter Island milestone](https://github.com/brylie/mission-island/milestone/4) connects the first payday, local relationships, a field outing, and ferry restoration. See [crew progression](design/progression.md) for the player journey and [design decisions](design/decisions.md) for the choices still open.
@@ -17,7 +19,7 @@ The [Starter Island milestone](https://github.com/brylie/mission-island/mileston
 | Crew | Use **Set name** in the crew panel or **Options → Name**. Names appear overhead. Characters blink and have selectable uniforms and skin tones. |
 | Equipment | Each starting cottage has a private chest with a rod, hoe, watering can, and one starter carrot seed. Left click reaches, uses a tool, or charges a throw or cast. |
 | Fishing | Cast from shore, a dock, or the skiff. Time the meter, then reel between pulls. Line tension can snap the line. Five named fish bite by hour, weather and water. |
-| Field journal | Press **J** for the crew's shared paper checklist of fish, places and nature. Landing a fish or walking somewhere new ticks it off. Aim at an animal, plant or landmark and press **E** to record it. The journal and its tally survive a restart. [Field journal](mechanics/field-journal.md) |
+| Field journal | Press **J** for the crew's shared paper checklist of fish, places and nature. Landing a fish or walking somewhere new ticks it off. Aim at an animal, plant or landmark and press **E** to record it. The journal and its tally survive a restart. [Walks](mechanics/field-journal.md#walks) keeps several residents’ stories together. [Current job](mechanics/field-journal.md#current-job) lets each player put away the job display. |
 | Farming | Till, plant bought seeds, water by hand or rain, and harvest after daylight growth. |
 | Hauling | Walk up to the truck to board. Load physically simulated crates by hand or toss them over the bed lip. Side rails retain cargo during turns. Headlights, taillights, and nearby street lamps come on around dusk. |
 | Sound | Generated surf along the coast, footsteps on eight surfaces that soak in the rain, the flatbed's engine, wind with sheltered and exposed places, rustling crowns and understory, gulls and woodland song, and crate impacts both crewmates hear from their own positions. Ambience and effects levels and mute are under **Options → Sound**. Audition the recipes in the Workbench under **Effects → Sound**. |
