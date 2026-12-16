@@ -75,6 +75,7 @@ const authoredWorldLayouts = [
   'src/worlds/starter/layout/routes.ts',
   'src/worlds/starter/layout/scenery.ts',
   'src/worlds/starter/layout/sites.ts',
+  'src/worlds/starter/layout/soundings.ts',
   'src/worlds/starter/layout/storm-flow.ts',
   'src/worlds/starter/layout/terrain.ts',
   'src/worlds/starter/layout/watershed.ts',

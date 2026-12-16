@@ -19,6 +19,49 @@ export function tideBed(m: MeshFactory, shader: ShaderMaterial) {
   const pos: number[] = [], indices: number[] = [], colors: number[] = []
   const random = seededRandom(tideGarden.seed)
   const shade = patches()
+  const { shale, bloom } = reefDetails(pos, indices, colors, random)
+  for (const [x, z, size] of heads) {
+    const angle = random() * fullTurnRadians
+    const y = groundHeight({ x, z })
+    shale(x, z, size, angle, y)
+    shade.bed({ x, z, size }, shadow)
+    for (let i = 0; i < rock.pile + rock.crumbs; i++) {
+      const a = fullTurnRadians * random(), large = i < rock.pile
+      const spread = size * (large ? rock.shift : rock.drift)
+      const px = x + Math.sin(a) * spread, pz = z + Math.cos(a) * spread
+      const radius = rock.fine + random() * (large ? size * rock.scale : rock.stone)
+      const bottom = groundHeight({ x: px, z: pz })
+      shale(px, pz, radius, angle + a * rock.turn, bottom)
+      if (!large) continue
+      shade.bed({ x: px, z: pz, size: radius }, shadow)
+      if (random() < polyps.chance)bloom(px, pz, bottom + radius * rock.slope * half, half + random() * half)
+    }
+    for (let i = 0; i < fans.count; i++) {
+      const a = fullTurnRadians * random()
+      const at = { x: x + size * fans.radius * Math.sin(a), z: z + size * fans.radius * Math.cos(a) }
+      appendScallop(pos, indices, colors, at, fans.size + random() * fans.extra, a, fans.ink[i % fans.ink.length], (p) => groundHeight(p) + fans.lift)
+    }
+  }
+  const uv = Array.from({ length: pos.length / xyz }, () => [stripe, 1]).flat()
+  const mesh = m.surface('Cove shells and shale', pos, indices, shader, undefined, uv)
+  mesh.setVerticesData(VertexBuffer.ColorKind, colors)
+  mesh.freezeWorldMatrix()
+  const dye = new ShaderMaterial('Reef occlusion', m.scene, underShade, { attributes: ['position', 'color', 'uv'], uniforms: ['worldViewProjection', 'eye'], needAlphaBlending: true })
+  dye.backFaceCulling = false
+  dye.disableDepthWrite = true
+  function shadows() {
+    const base = shade.draw(m, dye, 'Holdfast shade')
+    base.freezeWorldMatrix()
+    return (visible: boolean) => {
+      mesh.setEnabled(visible)
+      base.setEnabled(visible)
+      if (visible && m.scene.activeCamera)dye.setVector3('eye', m.scene.activeCamera.globalPosition)
+    }
+  }
+  return { shade, shadows, dye }
+}
+
+export function reefDetails(pos: number[], indices: number[], colors: number[], random: () => number) {
   function pin(x: number, y: number, z: number, tint: RGB, tone: number, row: number, k: number, stride: number) {
     const n = pos.length / xyz
     pos.push(x, y, z)
@@ -61,43 +104,5 @@ export function tideBed(m: MeshFactory, shader: ShaderMaterial) {
     }
   }
 
-  for (const [x, z, size] of heads) {
-    const angle = random() * fullTurnRadians
-    const y = groundHeight({ x, z })
-    shale(x, z, size, angle, y)
-    shade.bed({ x, z, size }, shadow)
-    for (let i = 0; i < rock.pile + rock.crumbs; i++) {
-      const a = fullTurnRadians * random(), large = i < rock.pile
-      const spread = size * (large ? rock.shift : rock.drift)
-      const px = x + Math.sin(a) * spread, pz = z + Math.cos(a) * spread
-      const radius = rock.fine + random() * (large ? size * rock.scale : rock.stone)
-      const bottom = groundHeight({ x: px, z: pz })
-      shale(px, pz, radius, angle + a * rock.turn, bottom)
-      if (!large) continue
-      shade.bed({ x: px, z: pz, size: radius }, shadow)
-      if (random() < polyps.chance)bloom(px, pz, bottom + radius * rock.slope * half, half + random() * half)
-    }
-    for (let i = 0; i < fans.count; i++) {
-      const a = fullTurnRadians * random()
-      const at = { x: x + size * fans.radius * Math.sin(a), z: z + size * fans.radius * Math.cos(a) }
-      appendScallop(pos, indices, colors, at, fans.size + random() * fans.extra, a, fans.ink[i % fans.ink.length], (p) => groundHeight(p) + fans.lift)
-    }
-  }
-  const uv = Array.from({ length: pos.length / xyz }, () => [stripe, 1]).flat()
-  const mesh = m.surface('Cove shells and shale', pos, indices, shader, undefined, uv)
-  mesh.setVerticesData(VertexBuffer.ColorKind, colors)
-  mesh.freezeWorldMatrix()
-  const dye = new ShaderMaterial('Reef occlusion', m.scene, underShade, { attributes: ['position', 'color', 'uv'], uniforms: ['worldViewProjection', 'eye'], needAlphaBlending: true })
-  dye.backFaceCulling = false
-  dye.disableDepthWrite = true
-  function shadows() {
-    const base = shade.draw(m, dye, 'Holdfast shade')
-    base.freezeWorldMatrix()
-    return (visible: boolean) => {
-      mesh.setEnabled(visible)
-      base.setEnabled(visible)
-      if (visible && m.scene.activeCamera)dye.setVector3('eye', m.scene.activeCamera.globalPosition)
-    }
-  }
-  return { shade, shadows }
+  return { shale, bloom }
 }

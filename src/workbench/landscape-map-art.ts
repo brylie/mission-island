@@ -15,7 +15,9 @@ const fullTurn = Math.PI * halves
 
 function relief(elevation: number, surface: number, light: number) {
   const dry = elevation - surface
-  if (dry < -seaGarden.light) return chart.sea
+  if (dry < -chart.channelDepth) return chart.sea
+  if (dry < -seaGarden.light) return '#245162'
+  if (dry < -chart.bankDepth) return '#285967'
   if (dry < -chart.shoal) return '#2b626b'
   if (dry < 0) return '#427471'
   const rise = Math.min(1, elevation / chart.ridge)

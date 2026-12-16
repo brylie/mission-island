@@ -1,5 +1,5 @@
 import { seededRandom } from '../seeded-random.ts'
-import { withinSkiffBoundary, waterLevel, waterDepth } from '../terrain.ts'
+import { withinSkiffBoundary, waterLevel, waterDepth, islandHeight } from '../terrain.ts'
 import { waterAt } from '../lantern-water.ts'
 import { seaTile, tileSeed } from '../sea-garden.ts'
 import { seaGarden as s } from '../worlds/starter/layout/wildlife.ts'
@@ -11,19 +11,19 @@ import { feedingRun, weighShelf } from './feeding-grounds.ts'
 // The same shelf pockets feed fish and support fronds. Only the host
 // advances a live school. No cell boundary is consulted during a swim.
 export function shoalSite(x: number, z: number, reserved: readonly Point[]) {
-  const bank = seaTile(x, z).filter((p) => p.depth > s.swim && p.depth < s.light && reserved.every((q) => distance(q, p) > s.leave))
+  const bank = seaTile(x, z).filter((p) => !p.offshore && p.depth > s.swim && p.depth < s.light && reserved.every((q) => distance(q, p) > s.leave))
     .sort((a, b) => b.shelter - a.shelter)[0]
   const key = tileSeed(x, z)
   if (bank) {
     const site = weighShelf(bank)
     if (site.score > s.merit) return { site, key }
   }
-  // Beyond the lit shelf, a sparse school can feed in the water column
-  // even where there's no shallow seabed for the garden to take root.
+  // Keep the offshore admission roll even above a new submerged ridge.
+  // The actual contour, including the ridge, steers the feeding run.
   const roll = seededRandom(key ^ s.salt)
   if (roll() >= s.openChance) return
   const p = { x: (x + roll()) * s.span, z: (z + roll()) * s.span }
-  if (!withinSkiffBoundary(p) || waterAt(p) !== waterLevel || waterDepth(p) < s.light
+  if (!withinSkiffBoundary(p) || waterAt(p) !== waterLevel || waterLevel - islandHeight(p) < s.light
     || reserved.some((q) => distance(p, q) <= s.leave)) return
   return { site: weighShelf(p), key }
 }

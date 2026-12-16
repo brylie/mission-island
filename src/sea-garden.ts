@@ -1,5 +1,7 @@
+import { shelfLife as life } from './assets/geometry/cove-reef.ts'
+import { sounding } from './soundings.ts'
 import { seededRandom } from './seeded-random.ts'
-import { coastRadius, coastalSurface, groundHeight, waterLevel, withinSkiffBoundary } from './terrain.ts'
+import { coastRadius, coastalSurface, groundHeight, islandHeight, waterLevel, withinSkiffBoundary } from './terrain.ts'
 import { starterCoastSeed } from './worlds/starter/layout/terrain.ts'
 import { distance, onDock } from './world.ts'
 import { kelpCove, seaGarden as s } from './worlds/starter/layout/wildlife.ts'
@@ -24,7 +26,28 @@ export function seaTile(x: number, z: number, seed: number = starterCoastSeed) {
     const slope = Math.hypot(dx, dz) / s.probe
     if (slope > s.slope) continue
     const shelter = 1 - Math.min(1, slope + Math.max(0, depth - s.light) / s.floor)
-    banks.push({ ...at, key, depth, shelter, rock: cover.rock, heading: Math.atan2(dx, -dz) })
+    const offshore = waterLevel - islandHeight(at) >= s.light
+    const bed = sounding(at)
+    const rock = offshore ? bed.rock : cover.rock
+    const current = offshore ? bed.current : 0
+    const lee = offshore ? shelter * (1 - current * life.current) : shelter
+    const heading = Math.atan2(dx, -dz)
+    const form = offshore ? offshoreForm(key, current, rock, lee) : 'ribbon'
+    if (!form) continue
+    banks.push({ ...at, key, depth, shelter: lee, rock, heading, offshore, current, form })
   }
   return banks
+}
+
+function offshoreForm(key: number, current: number, rock: number, lee: number) {
+  // Draw locally so uncrowded sand never shifts the next bank.
+  const roll = seededRandom(key)()
+  const meadow = Math.max(0, life.calm - current - life.bare)
+  const hold = life.scattered + rock * life.stems * lee + meadow
+  if (rock > life.stone && roll < rock * life.rubble) return 'shale'
+  if (roll < hold) {
+    if (rock > life.shoulder && current < life.flow && lee > life.flow) return 'grove'
+    else return rock > life.cluster ? 'canopy' : 'tuft'
+  }
+  if (roll > 1 - life.shells) return 'shell'
 }

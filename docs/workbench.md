@@ -19,6 +19,8 @@ See the [Effects shelf and field checks](effects-workbench.md) for the preview s
 
 ## Watch wildlife across Juniper
 
+On the wildlife map, lighter water shows shallows and submerged banks. Darker blue marks deeper channels. The tints describe the floor, independent of whether a school is active.
+
 For a field check, paddle just inside the buoys and note quiet stretches too. At Driftwood, swap beach observer and swimmer. Compare when each of you saw the same shoal scatter and regroup with the track on the map.
 
 Choose **Wildlife map** in the Workbench header or open [the map](../workbench.html?view=wildlife). Drag or use arrow keys to pan. Zoom with the wheel or + and −. Click the land or press Enter to pin the centre. **Fit island** returns to the whole coast. Coordinates are island metres (east, north).

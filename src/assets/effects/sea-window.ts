@@ -82,7 +82,10 @@ export const sandWaves = `
       vec3 skew = vec3(.82,.0,.57) * (.086*cos(line)+.026*cos(line*2.+.88));
       // A hard change of vertex normal at the toe of the authored
       // shelf otherwise draws a straight line through the eelgrass.
-      float toe = smoothstep(3.24,4.17,depthInSea)*sandShare;
+      float toe = smoothstep(3.24,4.17,depthInSea)*sandShare*(1.-smoothstep(.0,.08,length(faceNormal.xz)));
+      float exposure = clamp(dot(faceNormal.xz,vec2(.72,.69)),-.5,.5);
+      float ledge = smoothstep(1.9,3.2,depthInSea)*nearBottom;
+      surfaceAlbedo *= 1. + ledge*(exposure*.83 - rockShare*.28);
       normalW = normalize(mix(normalW,vec3(.0,1.,.0),toe)+skew*nearBottom*(1.-cliff));
     #endif
   }

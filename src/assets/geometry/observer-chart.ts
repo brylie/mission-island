@@ -9,6 +9,8 @@ export const chart = {
   step: 1.65,
   ink: '#123034',
   sea: '#204758',
+  bankDepth: 3.2,
+  channelDepth: 3.94,
   buoy: '#ff9875',
   paper: '#fff3d4',
   accent: '#ffc163',
