@@ -208,6 +208,7 @@ body[data-ferry-welcome]:not(:has(dialog[open])) :is(.mission, .crew):not(:hover
 .mission button { margin-top: 13px; padding: 7px 10px; background: #31584c; color: #fff5db; font-size: 12px; font-weight: 750; border: 0; border-radius: 4px; }
 .mission button span { margin-left: 5px; }
 .mission-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+#mission-card[hidden] + .mission-actions { margin-top: 0; }
 .mission-actions button { margin-top: 0; padding: 6px 8px; font-weight: 600; }
 #mission-toggle { position: absolute; top: 5px; right: 7px; margin: 0; color: #305448; font-weight: 600; text-decoration: underline; background: transparent; padding: 5px 7px; }
 .mission .eyebrow { min-height: 17px; padding-right: 54px; }
@@ -490,7 +491,13 @@ body:has(#crew-guide-dialog[open] #resident-conversation:not([hidden])) :is(#pro
 .options-dialog .journal-pages button { margin: 0; padding: 5px 10px; color: var(--pencil); background: transparent; border: 1.5px solid #8d877a; border-radius: 4px 9px 5px 8px; font: inherit; font-size: 14px; }
 .options-dialog .journal-pages button[aria-pressed="true"] { background: #e9dfc0; border-color: var(--pencil); text-decoration: underline; text-underline-offset: 3px; }
 .journal-pages button span { font-size: 12px; }
-.journal-dialog[data-walks] #journal-help { display: none; }
+.journal-dialog[data-walks] #journal-help, #journal-job:not([hidden]) ~ #journal-help { display: none; }
+#journal-job { margin-top: 12px; border-top: 1px solid var(--rule); }
+#journal-job h3 { margin: 12px 0 4px; font-size: 19px; }
+#journal-job :is(p, label) { font-family: system-ui, sans-serif; }
+#job-progress { font-weight: 700; color: #295445; padding: 8px 0 2px; }
+#job-aside { margin-top: 12px; padding-left: 10px; border-left: 3px solid #bd7f36; }
+#journal-job label { margin-top: 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
 .walk-row, .walk-start { display: flex; align-items: flex-start; gap: 12px; padding: 12px 4px; color: var(--pencil); }
 .walk-row { border-bottom: 1px solid var(--rule); }
 .walk-row strong { margin-right: 6px; font-size: 17px; }

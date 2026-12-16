@@ -20,6 +20,7 @@ export const platforms = {
     foot: -5.92,
     path: 0.79,
     trunk: [-0.73, 1.02, 0.38],
+    fork: [-1.25, 1.09, 0.33],
     rail: 0.78,
     railWidth: 0.09,
     depth: 0.124,

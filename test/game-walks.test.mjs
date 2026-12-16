@@ -100,7 +100,7 @@ test('Bram recognises the names only when the crew can connect the three objects
   assert.equal(walkAnswer('landing', page), memories.landing.reply)
   assert.equal(returnHint('landing', page), '')
   page.heard.push('landing')
-  assert.match(walkAnswer('landing', page), /Wren and Kit/)
+  assert.match(walkAnswer('landing', page), /Seven was the school boat.*Wren and Kit/)
   assert.match(returnHint('landing', page), /Bram/)
   page.visited.pop()
   assert.equal(walkAnswer('landing', page), memories.landing.reply)

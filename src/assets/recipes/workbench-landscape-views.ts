@@ -2,7 +2,7 @@
 // framed from the same world location that the crew can visit.
 export const walkOrbits = {
   tree: { height: 1.99, alpha: -1.65, beta: 1.55, radius: 6.87, hour: 9, time: 60 },
-  house: { height: 1.24, alpha: 2.19, beta: 1.28, radius: 7.95, hour: 13, time: 130 },
+  house: { height: 1.24, alpha: 1.1, beta: 1.35, radius: 7.47, hour: 13, time: 130 },
   landing: { height: 0.39, alpha: -1.16, beta: 1.19, radius: 7.47, hour: 8, time: 45 },
   stones: { height: 1.64, alpha: -1.11, beta: 1.51, radius: 6.56, hour: 11, time: 19 },
   garden: { height: 0.82, alpha: -1.38, beta: 1.33, radius: 4.71, hour: 19, time: 263 },

@@ -63,6 +63,32 @@ function bridge(p: Props) {
   }
 }
 
+// Kit and Wren opened four panels of sailcloth around the two alder stems.
+// Follow the slope of the boom so the binding and stitches catch the light.
+function awning(p: Props, peak: number, start: number) {
+  const stripe = (l.mast + l.mast) / l.strips
+  const s = l.sleeve, left = -l.mast, right = left + s.strips * stripe
+  const at = (u: number, v: number, lift = 0): Vec3 => [u, l.top + (peak - l.top) * (l.pier - v) / (l.pier - start) + lift, v]
+  for (let i = 0; i < l.strips; i++) {
+    const u = left + stripe * (i + half)
+    const dye = i % both.length ? c.canvas : c.ivory
+    if (i < s.strips) {
+      p.beam(at(u, start), at(u, s.low), stripe, l.seam, dye)
+      p.beam(at(u, s.high), at(u, l.pier), stripe, l.seam, dye)
+    }
+    else p.beam(at(u, start), at(u, l.pier), stripe, l.seam, dye)
+    p.box([u, l.top - l.awning, l.pier], [stripe, l.drop, l.seam], dye)
+  }
+  for (const u of [left, right]) p.line(at(u, s.low), at(u, s.high), s.edge, c.red)
+  for (const v of [s.low, s.high]) {
+    p.line(at(left, v), at(right, v), s.edge, c.red)
+    for (let i = 0; i < s.bites; i++) {
+      const u = left + (i + half) * (right - left) / s.bites
+      p.line(at(u, v - s.edge, s.lip), at(u + s.stitch, v + s.edge, s.lip), s.stitch, c.ivory)
+    }
+  }
+}
+
 function sail(p: Props) {
   const [x, y, z] = h.swing
   // The salvaged boom extends over the open side. Its mast carries the patched sail.
@@ -74,13 +100,7 @@ function sail(p: Props) {
   }
   p.beam([-h.right, y, z], [h.right, y, z], l.beam, l.beam, c.post)
   p.line([-l.mast, l.top, l.pier], [l.mast, l.top, l.pier], l.peg, c.grain)
-  const stripe = (l.mast + l.mast) / l.strips
-  for (let i = 0; i < l.strips; i++) {
-    const u = -l.mast + stripe * (i + half)
-    const dye = i % both.length ? c.canvas : c.ivory
-    p.beam([u, y + l.awning, z], [u, l.top, l.pier], stripe, l.seam, dye)
-    p.box([u, l.top - l.awning, l.pier], [stripe, l.drop, l.seam], dye)
-  }
+  awning(p, y + l.awning, z)
   for (const sign of both) {
     const hook = x + sign * l.swing.x
     for (let i = 0; i < l.lashes; i++) {

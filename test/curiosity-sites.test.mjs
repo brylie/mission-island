@@ -60,6 +60,8 @@ test('shoes, sightlines and solids match the raised structures', () => {
   }
   assert.ok(walkingHeight(atWalk('landing', [0, landing.south - 0.1])) < landing.level)
   assert.ok(propTop(atWalk('house', [0, house.side]), 0) >= house.level + house.rail)
+  const [x, z] = house.fork
+  assert.ok(propTop(atWalk('house', [x, z]), 0) > house.level + house.rail)
   assert.ok(inCamp(walks.camp))
   assert.ok(!inCamp(atWalk('camp', [camp.porch, 0])))
   assert.ok(Number.isFinite(walkCeiling(walks.camp)))

@@ -1,8 +1,8 @@
 # Field journal
 
-**Player guide · Playable on Juniper · Last tended 2026-12-15**
+**Player guide · Playable on Juniper · Last tended 2026-12-16**
 
-The field journal is the crew’s shared notebook. Press **J** or the **Field journal** button to open it. It has pages for fish, places, nature, and Mara’s outing.
+The field journal is the crew’s shared notebook. Press **J** or the **Field journal** button to open it. It has pages for fish, places, nature, Mara’s outing, [Walks](#walks) and [Current job](#current-job).
 
 An empty square sits beside a clue. Each stretch of northern country has its own hint. Following the banks can fill a box for the surrounding landscape before you reach the exact spot that gives the place its name. On discovery the crew sees a tick and the name. If both press **E** on the same visitor, both lenses keep showing its name and bearing. The journal keeps a single entry. Screen readers get one state per line, “Checked” or “Unchecked”. A known site follows the name unless it repeats it. Mara’s outing keeps its own observation titles. Nature keeps one shared entry per kind. The saved note keeps the island time for ordering and history. The page shows what the crew saw and where to find it again. The newest sighting comes first. The Catches tab lists fish landed with the rod. There is one observation XP per top-level record. Watching the fish scatter or a jay take flight is its own reward. Older saves keep their first notes and any extra details already stored.
 
@@ -20,10 +20,25 @@ At [Mara’s pier](../harbor-gull-landings.md) the two colours of dock gull shar
 | Places | The wrack line where turf meets sand at Driftwood | Press **E** on the worn trail. |
 | Nature | Examples include silver fish, hares, foxes, clover, the fallen willow, Scots pine, pearl-bordered fritillaries, deer, [crested tits](../spring-above-the-mill.md), frogs and bats | Aim at it and press **E**. |
 | Mara’s outing | Eight observations at Driftwood Beach, Shellglass Tide Pool and Juniper Hollow | Follow Mara’s clues and press **E** when the inspection or behavior prompt appears. |
+| Walks | Memories and sketches from the crew’s walks | Ask a neighbour about a favourite walk, or press **E** when you get close to an unusual object. |
 
-Aiming works from up to 14 metres. The reticle tip names the subject and offers **Jot a note**. If you stand within 3 metres of a subject and no other prompt is showing, **E** writes the note without an aim. This keeps recording possible in the island view and without mouse look.
+For a nature or place note, aiming works from up to 14 metres. The reticle tip names the subject and offers **Jot a note**. If you stand within 3 metres of a subject and no other prompt is showing, **E** writes the note without an aim. This keeps recording possible in the island view and without mouse look.
 
 Bring up **V** at the swimming dock or to look closely at a Scots pine trunk in Highwood. Pine targets follow the standing trees that survived road clearance. Watch for a pearl-bordered fritillary near the woodland floor within 7 m. The woodland birds and roe deer can be recorded up to 41 m away. A moving animal carries its location with it. A distant observer on the bank can record the Alder tidal shelf even if they are standing in the marsh.
+
+## Walks
+
+Ask someone in Seabrook about a favourite walk. Try Wren at the mending bench. The next time you open **J**, look for a sketch and her own words. Either of you can follow the clue. If your partner is already reading another page it stays open.
+
+Walk up to the object and use the action shown by **E**. A place name takes the place of the clue. Open the little fold under the sketch to read the original memory again. Find something by chance first? You’ll have a sketch to take home. See who knows its story. Someone you’ve spoken to before may remember a little more on the way back.
+
+The two players share the same pages. Conversations and finds can happen in either order. The top of the page holds questions you can pick up whenever you like. Below them, the latest place you found comes first. Some margin notes change if you return in different light or at another tide. Look closely again when the action appears.
+
+A walk leaves your current job and rewards alone. You can take several questions with you at once. There’s no countdown, score or route on the map. For a few ideas to try together see [Juniper walks for two](../juniper-walks.md).
+
+## Current job
+
+Open **J → Current job** for the order, a progress line and the next step. A note you’re following appears below the job. To leave more room for the view, uncheck **Show job on my screen**. The job still updates here. Open the same page and tick the box to bring it back. This choice lasts for the browser tab. Your partner can keep their job visible.
 
 ## Mara’s outing
 

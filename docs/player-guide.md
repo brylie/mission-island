@@ -110,6 +110,8 @@ When you talk to a neighbour, open **Ask about a favourite walk**. Both players 
 
 Follow what the person remembers. At the place, get close on foot and press **E** to look or try something. A sketch and a line from the trip stay in your shared book. You can also find a place first. Go back to the person who remembers it and ask again for their side of the story.
 
+For a clearer view, open **J → Current job** and uncheck **Show job on my screen**. Your job and next step stay in the journal. You can show the card again with the same checkbox. Each player chooses their own view.
+
 For a gentle start, ask Wren and Kit. If you'd like directions, open the last foldout on [Juniper walks for two](juniper-walks.md#a-walk-someone-remembers).
 
 ## Mara’s field outing

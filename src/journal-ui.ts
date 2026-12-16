@@ -6,7 +6,7 @@ import type { Player, Snapshot } from './protocol'
 import { starterDiscoveries } from './scenery'
 import { shellglassTideAt } from './shellglass-tide'
 
-type Page = JournalPage | 'outing' | 'walks'
+type Page = JournalPage | 'outing' | 'walks' | 'job'
 const crewName = (state: Snapshot, id: number | undefined) =>
   id === undefined ? undefined : state.players.find((player) => player.id === id)?.name || `Crew ${id + 1}`
 
@@ -71,6 +71,7 @@ function newWalk(before: Journal | undefined, journal: Journal) {
 // The crew's shared field journal: a paper checklist either player opens with J or the HUD button.
 export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonElement, canOpen: () => boolean, pause: () => void) {
   const tally = dialog.querySelector<HTMLElement>('#journal-tally')!
+  const job = dialog.querySelector<HTMLElement>('#journal-job')!
   const list = dialog.querySelector<HTMLElement>('#journal-list')!
   const clues = dialog.querySelector<HTMLElement>('#journal-clues')!
   const tabs = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-page]'))
@@ -91,7 +92,7 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
     for (const tab of tabs) {
       const name = tab.dataset.page as Page
       tab.setAttribute('aria-pressed', String(name === page))
-      if (name === 'walks') continue
+      if (name === 'walks' || name === 'job') continue
       tab.querySelector('span')!.textContent = name === 'outing'
         ? `${completed} of ${outingIds.length}`
         : `${pages[name].recorded} of ${pages[name].total}`
@@ -99,6 +100,9 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
     const outing = page === 'outing'
     clues.hidden = !outing
     dialog.toggleAttribute('data-walks', page === 'walks')
+    job.hidden = page !== 'job'
+    list.hidden = tally.hidden = page === 'job'
+    if (page === 'job') return
     if (page === 'walks') return walkList(list, tally, state.journal.walks)
     if (outing) {
       const leads = state.journal.heardMara

@@ -116,6 +116,7 @@ export const loft = {
   top: 2.32,
   awning: 0.11,
   strips: 9,
+  sleeve: { strips: 4, low: 0.57, high: 1.47, edge: 0.03, stitch: 0.012, bites: 15, lip: 0.022 },
   edge: 0.09,
   swing: { x: 0.29, rope: 0.017, ropeEnd: 0.05, seat: [0.72, 0.08, 0.331], lip: [0.72, 0.044, 0.05], edge: 0.151, knots: [0.034, 0.055, 0.04], binding: 0.12 },
   carving: [

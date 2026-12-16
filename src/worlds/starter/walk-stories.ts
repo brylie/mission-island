@@ -83,7 +83,7 @@ function schoolBoat(notes: WalkJournal) {
 
 export function walkAnswer(key: Walk, notes: WalkJournal) {
   if (!notes.visited.includes(key)) return memories[key].clue
-  if (key === 'landing' && schoolBoat(notes)) return 'I used to take ages tying my shoes on that dock. It gave Wren and Kit another minute. Once, even that wasn’t long enough.'
+  if (key === 'landing' && schoolBoat(notes)) return 'Seven was the school boat. I used to take ages tying my shoes on that dock. It gave Wren and Kit another minute. Once, even that wasn’t long enough.'
   return memories[key].reply
 }
 

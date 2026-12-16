@@ -68,7 +68,8 @@ export function boardFloor(at: Point, height: (point: Point) => number) {
 
 function houseTop(x: number, z: number, pad: number, height: (point: Point) => number) {
   const [tx, tz, r] = hut.trunk
-  if (inside(x - tx, z - tz, r + pad)) return hut.level + m.tree
+  const [fx, fz, limb] = hut.fork
+  if (inside(x - tx, z - tz, r + pad) || inside(x - fx, z - fz, limb + pad)) return hut.level + m.tree
   const side = Math.abs(z), edge = hut.railWidth + pad
   if (x > hut.foot && x < hut.left && Math.abs(side - hut.path) < edge) return houseStep(x, height(houseStart)) + hut.rail
   if ((Math.abs(side - hut.side) < edge && Math.abs(x) < hut.right + pad)
