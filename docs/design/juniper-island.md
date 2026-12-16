@@ -1,6 +1,6 @@
 # Juniper Island • from your doorstep to Highwood
 
-**Type: design explanation · Status: master plan · Last tended 2026-12-15**
+**Type: design explanation · Status: master plan · Last tended 2026-12-16**
 
 What happens if I step into the shoal? Can you see where the fish went? A short walk from a familiar street should give one player a question and the other a way to answer it. A useful answer changes something back home. Keep discoveries shared, cottage choices personal and the ferry optional.
 
@@ -21,6 +21,8 @@ Future doorway contract for every lot, including small remote buildings: use loc
 **Next, after the family character build.** Walk-in cottage decorating and shop interiors, tandem soaring and additional transport stories, general mission authoring, shared editing and wider interface work remain future work.
 
 ## Two promises to a crew
+
+Follow [The Island of Curiosities](../roadmap.md#the-island-of-curiosities) for the agreed development order and the next family outing.
 
 **Depth of Play** is the existing adventure. What happened today that we’ll be telling each other about tomorrow? Who noticed something that changed the other person’s plan? A child can lead on a hunch. A parent can do the fiddly bit or the reverse. Either can leave, come back and find the other’s contribution still there. Give the pair reasons to stay within earshot and a way to make progress alone.
 
