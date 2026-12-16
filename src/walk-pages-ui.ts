@@ -3,7 +3,7 @@ import type { Walk } from './curiosity-sites'
 import type { InteractionChoice } from './interaction-options'
 import type { WalkJournal } from './walks'
 import { starterResident, starterResidents } from './worlds/starter/residents'
-import { memories, returnHint, walkAnswer, walksOf } from './worlds/starter/walk-stories'
+import { memories, returnHint, sharedReply, walksOf, wantsWalkReply } from './worlds/starter/walk-stories'
 
 const sketches: Record<Walk, string> = {
   tree: 'M12 9V3h8v6m0 14v6h-8v-6 M25 16a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M11 13l5 3 6-4',
@@ -45,6 +45,8 @@ function walkRow(key: Walk, notes: WalkJournal) {
     if (told) {
       const detail = document.createElement('details')
       detail.append(Object.assign(document.createElement('summary'), { textContent: person + '’s memory' }), line('“' + clue + '”'))
+      const reply = sharedReply(key, notes)
+      if (reply) detail.append(line('“' + reply + '”'))
       body.append(detail)
     }
   }
@@ -101,16 +103,17 @@ export function residentWalks(dialog: HTMLDialogElement, act: (choice: Interacti
       const keys = walksOf(starterResidents[index].id)
       details.hidden = !keys.length
       const told = keys.every((key) => notes?.heard.includes(key))
-      canAsk = nearby && !told
+      canAsk = nearby && wantsWalkReply(keys, notes)
       if (!details.open) return
       const lines = told
-        ? keys.map((key) => '“' + walkAnswer(key, notes!) + '”')
+        ? keys.map((key) => '“' + (sharedReply(key, notes!) ?? memories[key].clue) + '”')
         : []
+      const footer = canAsk ? 'Ask again to share what you found.' : 'In your shared journal · J → Walks'
       const text = lines.join(' ') || (nearby ? 'Waiting for a reply…' : 'Catch up with them and ask again when you’re close.')
-      if (shown === text) return
-      shown = text
+      if (shown === text + footer) return
+      shown = text + footer
       const foot = document.createElement('small')
-      foot.textContent = told ? 'In your shared journal · J → Walks' : text
+      foot.textContent = told ? footer : text
       story.replaceChildren(...lines.map(line), foot)
     },
   }

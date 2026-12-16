@@ -64,6 +64,7 @@ function newWalk(before: Journal | undefined, journal: Journal) {
   const notes = journal.walks
   return notes.heard.length !== (prior?.heard.length ?? 0)
     || notes.visited.length !== (prior?.visited.length ?? 0)
+    || (notes.replies?.length ?? 0) !== (prior?.replies?.length ?? 0) || notes.schoolBoat !== prior?.schoolBoat
     || notes.bloom !== prior?.bloom || notes.star !== prior?.star
     || notes.ribbons.length !== (prior?.ribbons.length ?? 0)
 }
@@ -145,7 +146,7 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
   button.addEventListener('click', open)
   window.addEventListener('keydown', (event) => {
     if (event.code !== 'KeyJ' || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
-    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return
+    if ((event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') || event.target instanceof HTMLSelectElement) return
     event.preventDefault()
     if (dialog.open) dialog.close()
     else open()

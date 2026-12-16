@@ -148,9 +148,11 @@ export function tideArch(kit: Kit): Move {
   sandstone(kit)
   eelgrass(kit)
   const { ink, group, random } = kit
-  const [x, y, z] = s.pool
-  ink.rod([[x, s.toe, z, s.rock[0]], [x, y, z, s.rock[0]]], s.wet[0], s.wet[1])
-  ink.pad(s.pool, s.rock, s.wet[1])
+  const [x, z] = tide.pool, y = s.basinFloor
+  const base = tide.shelf + tide.apron
+  const lip = tide.bed - tide.apron * tide.descent
+  ink.rod([[x, s.toe, z, base], [x, lip, z, base], [x, y, z, s.rock[0]]], s.wet[0], s.wet[1])
+  ink.pad([x, y, z], s.rock, s.wet[1])
   for (let i = 0; i < s.pebbles; i++) {
     const a = turn * (i + s.scatter * random()) / s.pebbles
     const u = x + Math.cos(a) * (s.rock[0] - s.spray + s.steep * (random() - half))
@@ -161,13 +163,16 @@ export function tideArch(kit: Kit): Move {
     ink.pad([u, top, v], [w * (s.scale + random()), height, d * (s.scale + random())], s.wet[i % s.wet.length], a + Math.PI * half)
     if (random() > half) ink.pad([u, top + height, v], s.limpets, s.shells[i % s.shells.length])
   }
-  seaStar(ink, s.star)
+  const rays = group()
+  seaStar(rays, [x, s.starHeight, z])
+  const visitor = rays.build('Sea star at low water', false)
   const basin = group()
-  basin.pad(s.basin, s.radius, s.water)
+  basin.pad([x, 0, z], s.radius, s.water)
   basin.ring([x, s.lap, z], s.ring, s.eddy, s.ripple, true, s.gather)
   const wash = basin.build('The rising pool', false)
   return ({ time, seconds }) => {
-    const { level } = tideWindow(seconds)
+    const { level, revealed } = tideWindow(seconds)
+    visitor.setEnabled(revealed)
     wash.position.y = level - s.lap + s.ebb * Math.sin(time)
     wash.scaling.x = 1 + margins.low * Math.cos(time)
   }

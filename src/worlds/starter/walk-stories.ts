@@ -9,7 +9,7 @@ export const memories = {
     title: 'The stopped watch',
     clue: 'My watch fell in Alder Creek. Go upstream from the ford to the upper footbridge. Northeast of there, look for gold hanging from an alder. Can you tell the time?',
     find: 'Inspect the scratched watch',
-    found: 'A crack runs through the glass. The hands still say ten past ten. There’s room for two more wishes.',
+    found: 'A crack runs through the glass. The hands still say ten past ten.',
     reply: 'Ten past ten! Kit and I missed the boat that morning. We had the whole day to ourselves.',
   },
   house: {
@@ -76,9 +76,22 @@ export function walksOf(resident: string) {
 
 // Once the crew have heard both children’s accounts and seen all three
 // objects, Bram remembers his part in that morning. No new quest state.
-function schoolBoat(notes: WalkJournal) {
+export function schoolBoat(notes: Pick<WalkJournal, 'heard' | 'visited'>) {
   const traces: Walk[] = ['tree', 'house', 'landing']
   return traces.every((id) => notes.heard.includes(id) && notes.visited.includes(id))
+}
+
+export function wantsWalkReply(keys: Walk[], notes?: WalkJournal) {
+  return keys.some((key) => !notes?.heard.includes(key)
+    || (notes.visited.includes(key) && !notes.replies?.includes(key))
+    || (key === 'landing' && schoolBoat(notes) && !notes.schoolBoat))
+}
+
+// Preserve the words the neighbours have actually said. The name of
+// the pair at berth seven stays with Bram until someone asks him again.
+export function sharedReply(key: Walk, notes: WalkJournal) {
+  if (!notes.replies?.includes(key)) return
+  return key === 'landing' && notes.schoolBoat ? walkAnswer(key, notes) : memories[key].reply
 }
 
 export function walkAnswer(key: Walk, notes: WalkJournal) {
@@ -88,7 +101,7 @@ export function walkAnswer(key: Walk, notes: WalkJournal) {
 }
 
 export function returnHint(key: Walk, notes: WalkJournal) {
-  if (key === 'landing' && schoolBoat(notes)) return 'Ten past ten. W + K. I wonder if Bram knew those two.'
+  if (key === 'landing' && schoolBoat(notes) && !notes.schoolBoat) return 'Ten past ten. W + K. I wonder if Bram knew those two.'
   if (key === 'garden') return notes.bloom ? 'After dusk the buds unfolded into pale stars.' : 'Try the basin again after sunset.'
   if (key === 'arch') return notes.star ? 'Low water revealed a tiny orange sea star.' : 'Come back when the water falls.'
   if (key === 'tree') {

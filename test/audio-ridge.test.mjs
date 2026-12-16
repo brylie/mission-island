@@ -24,7 +24,7 @@ test('wind holes sing from their real openings and use the same timed breath as 
       const i = cue.job.traits.index
       const slot = Math.floor(motionTime(frame) / r.beat)
       const [x, z] = platforms.pipes[i]
-      assert.equal(options.gain, r.gain * stoneSong(slot * r.beat, 0, i))
+      assert.equal(options.gain, r.gain * stoneSong(slot * r.beat + r.duration / 2, 0, i))
       assert.equal(options.position.x, walks.stones.x + x)
       assert.equal(options.position.z, walks.stones.z + z)
       assert.equal(options.bus, 'ambience')
@@ -37,6 +37,21 @@ test('wind holes sing from their real openings and use the same timed breath as 
   frame.islandTime += 480
   hear(walks.garden, frame)
   assert.equal(calls.length, n)
+})
+
+test('the strongest silk at the peak of a voice belongs to a sounding stone', () => {
+  const tones = []
+  const hear = hearRidge({ state: () => 'running', play: (cue) => tones.push(cue.job.traits.index) })
+  for (const rain of [0, 0.6]) {
+    for (let slot = 0; slot < 500; slot++) {
+      const t = slot * r.beat
+      tones.length = 0
+      hear(walks.stones, { islandTime: t + 0.001, weather: { rain } })
+      const lifts = platforms.pipes.map((_, i) => stoneSong(t + r.duration / 2, rain, i))
+      if (Math.max(...lifts) < r.threshold) assert.deepEqual(tones, [])
+      else assert.ok(tones.includes(lifts.indexOf(Math.max(...lifts))), t)
+    }
+  }
 })
 
 test('the rope sounds once per new push, never on a rejoin or unmute', () => {
@@ -55,6 +70,11 @@ test('the rope sounds once per new push, never on a rejoin or unmute', () => {
   notes.swingAt++
   listen()
   listen()
+  assert.equal(calls.length, 1)
+  for (const dayMinutes of [8, summerDay]) {
+    notes.swingAt++
+    hear(walks.house, { islandTime: notes.swingAt + 36, dayMinutes, weather: { rain: 0 }, journal: { walks: notes } })
+  }
   assert.equal(calls.length, 1)
   assert.ok(renderJob(calls[0].job).some((v) => Math.abs(v) > 0.1))
 })

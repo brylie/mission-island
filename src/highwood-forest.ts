@@ -10,6 +10,7 @@ import { fieldStands } from './assets/field-stands'
 import { treeMaterialVariant } from './assets/trees/crown-light'
 import { buildTreeTemplate, type TreeTemplate } from './assets/trees/tree-template'
 import type { MeshFactory } from './island-meshes'
+import { besideCamp } from './curiosity-sites'
 import { westShrub } from './west-track'
 import { plantMatrix, plantNormalMatrix } from './plant-matrix'
 import { shearedNormalsMaterial } from './sheared-normals'
@@ -152,7 +153,7 @@ export function createHighwoodForest(meshes: MeshFactory) {
     }
     // Keep shrubby willows below a walker's face where the old trail
     // passes through a thicket. The canopy and perch anchors stay put.
-    if (plant.layer === 'understory') tile.understory.push(westShrub(plant))
+    if (plant.layer === 'understory') tile.understory.push(besideCamp(westShrub(plant)))
     else tile.canopy.push(plant)
   }
   // Exposed crest trees stand on skylines, where a switch between tiers would show; they

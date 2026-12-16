@@ -32,6 +32,22 @@ export function houseStep(x: number, foot: number) {
 }
 export const houseStart = atWalk('house', [hut.foot, 0])
 
+// An older save can have a parked vehicle or a crew member on what is
+// now a trunk, a bridge or the underside of a raised deck. Clear once.
+const footprint = (id: Walk, x: number, z: number, w: number, d = w) => ({ ...atWalk(id, [x, z]), w, d })
+export const walkFootprints = [
+  footprint('house', 0, 0, hut.right - hut.left, across * hut.side),
+  footprint('house', half * (hut.foot + hut.left), 0, hut.left - hut.foot, across * hut.path),
+  footprint('camp', half * (camp.left + camp.porch), 0, camp.porch - camp.left, across * camp.side),
+  footprint('landing', 0, half * (landing.north + landing.south), across * landing.half, landing.north - landing.south),
+  ...landing.posts.map(([x, z]) => footprint('landing', x, z, across * m.pier)),
+  ...[-1, 1].map((sign) => footprint('arch', sign * tide.support, 0, across * tide.pier, across * tide.depth)),
+  ...p.pipes.map(([x, z, r]) => footprint('stones', x, z, across * r)),
+  ...[sight.front, sight.back].map((z) => footprint('survey', 0, z, across * sight.base)),
+  footprint('tree', 0, 0, across * m.oak),
+  footprint('garden', 0, walks.garden.spot[1], across * m.moon),
+]
+
 export function inCamp(at: Point) {
   const x = at.x - walks.camp.x
   return x >= camp.left && x <= camp.right && Math.abs(at.z - walks.camp.z) < camp.side
@@ -50,7 +66,12 @@ export function walkCeiling(at: Point) {
 
 export function walkFloor(at: Point, height: (point: Point) => number) {
   const [u, v] = tide.pool
-  if (inside(at.x - walks.arch.x - u, at.z - walks.arch.z - v, tide.shelf)) return Math.max(tide.bed, height(at))
+  const x = at.x - walks.arch.x - u, z = at.z - walks.arch.z - v
+  // A submerged apron graduates the step from swimming back to wading.
+  if (inside(x, z, tide.shelf + tide.apron)) {
+    const run = Math.max(0, Math.hypot(x, z) - tide.shelf)
+    return Math.max(tide.bed - run * tide.descent, height(at))
+  }
   return boardFloor(at, height)
 }
 
@@ -89,6 +110,23 @@ function campTop(x: number, z: number, pad: number) {
   return -Infinity
 }
 
+function atArchSupport(x: number, z: number, pad: number) {
+  return inside((Math.abs(x) - tide.support) / (tide.pier + pad), z / (tide.depth + pad), 1)
+}
+
+function pileTop(x: number, z: number, pad: number) {
+  for (const [px, pz, y] of landing.posts) if (inside(x - px, z - pz, m.pier + pad)) return y
+  return -Infinity
+}
+
+export function shoalAt(point: Point, pad: number, keel: number) {
+  const x = point.x - walks.landing.x, z = point.z - walks.landing.z
+  const a = point.x - walks.arch.x, b = point.z - walks.arch.z
+  return (Math.abs(x) < landing.half + pad && z > landing.south - pad && z < landing.north + pad)
+    || pileTop(x, z, pad) >= keel || atArchSupport(a, b, pad)
+    || inside(a - tide.pool[0], b - tide.pool[1], tide.shelf + pad)
+}
+
 function top(id: Walk, x: number, z: number, pad: number, height: (point: Point) => number) {
   switch (id) {
     case 'house': return houseTop(x, z, pad, height)
@@ -96,9 +134,7 @@ function top(id: Walk, x: number, z: number, pad: number, height: (point: Point)
     case 'tree':
       if (inside(x, z, m.oak + pad)) return height(walks.tree) + m.tree
       break
-    case 'landing':
-      for (const [px, pz, y] of landing.posts) if (inside(x - px, z - pz, m.pier + pad)) return y
-      break
+    case 'landing': return pileTop(x, z, pad)
     case 'stones':
       for (const [px, pz, r, h] of p.pipes) if (inside(x - px, z - pz, r + pad)) return height(atWalk(id, [px, pz])) + h
       break
@@ -109,7 +145,7 @@ function top(id: Walk, x: number, z: number, pad: number, height: (point: Point)
       for (const s of [sight.front, sight.back]) if (inside(x, z - s, sight.base + pad)) return height(walks.survey) + sight.rise
       break
     case 'arch':
-      if (inside((Math.abs(x) - tide.support) / (tide.pier + pad), z / (tide.depth + pad), 1)) return tide.lintel
+      if (atArchSupport(x, z, pad)) return tide.lintel
   }
   return -Infinity
 }
@@ -123,6 +159,17 @@ export function walkTop(at: Point, pad: number, height: (point: Point) => number
     if (Math.abs(z) <= m.region + pad) return top(id, x, z, pad, height)
   }
   return -Infinity
+}
+
+// Keep the baked understory rooted in place. Shorten only the bracken
+// whose outer leaves would reach through the shelter or its doorstep.
+export function besideCamp<T extends Point & { scale: number }>(p: T) {
+  const x = p.x - walks.camp.x
+  const dx = Math.max(0, camp.left - x, x - camp.porch)
+  if (dx >= camp.frond) return p
+  const dz = Math.max(0, Math.abs(p.z - walks.camp.z) - camp.side)
+  const room = Math.hypot(dx, dz) / camp.frond
+  return room < 1 ? { ...p, scale: p.scale * room } : p
 }
 
 export function walkClearing(at: Point) {

@@ -299,7 +299,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local), tendingLine(last, viewer), portrait, truck, listeningAtMill(local))
     const field = review?.view(time)
     const optical = binocularView.frame({ local, subject, review: field }, binoculars)
-    const sight = brass.view(time, subject && !field && !optical ? local : undefined)
+    const sight = brass.view(time, !field && !optical ? local : undefined)
     const camera = lens.frame(optical ?? field?.camera ?? sight ?? pinned(normalCamera))
     return { subject, camera, field, sight }
   }
@@ -326,7 +326,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     canvas.toggleAttribute('data-brass', Boolean(sight))
     const close = Boolean(field || subject)
     drawEnvironment(delta, factor, { camera, close, field, livePlayer: !field && subject ? local : undefined })
-    renderView(scene, review, dev, { islandTime: last?.islandTime ?? ambientTime, state: last }, time, sight ? subject : binocularView.self(subject))
+    renderView(scene, review, dev, { islandTime: last?.islandTime ?? ambientTime, state: last }, time, sight && local ? crew[local.id].root : binocularView.self(subject))
     const viewport = camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight())
     labels.update(last, local, close, camera.position, (element, x, y, z) => locate(element, viewport, x, y, z))
     updateCrewTags(close, viewport)

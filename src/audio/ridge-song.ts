@@ -6,13 +6,16 @@ import type { Snapshot } from '../protocol.ts'
 import { seededRandom } from '../seeded-random.ts'
 import { groundHeight } from '../terrain.ts'
 import { stoneSong } from '../walks.ts'
-import { motionTime } from '../weather.ts'
+import { calendarRate, motionTime } from '../weather.ts'
 import { distance } from '../world.ts'
 import { addMode, band, finish, recipeRate, samples, whiteNoise } from './dsp.ts'
 import type { AudioEngine, Point3 } from './engine.ts'
 import type { Rendered } from './recipes.ts'
 
 const rope = r.pitches.length
+// The amplitude envelope peaks midway through the note.
+const midpoint = 0.5
+const crest = r.duration * midpoint
 const sources = platforms.pipes.map(([x, z, , h]) => {
   const at = atWalk('stones', [x, z])
   return { ...at, y: groundHeight(at) + r.height * h }
@@ -65,7 +68,8 @@ export function hearRidge(engine: AudioEngine) {
   let slot = -1, pushed: number | undefined, joined = false
   return (ear: Point3, state: Pick<Snapshot, 'islandTime' | 'weather'> & Partial<Pick<Snapshot, 'dayMinutes' | 'journal'>>) => {
     const now = state.journal?.walks?.swingAt
-    const newPush = joined && now !== undefined && pushed !== now
+    const age = now === undefined ? Infinity : (state.islandTime - now) / calendarRate(state.dayMinutes)
+    const newPush = joined && pushed !== now && age >= 0 && age <= r.late
     pushed = now
     joined = true
     if (engine.state() !== 'running') return
@@ -76,7 +80,7 @@ export function hearRidge(engine: AudioEngine) {
     if (slot === current) return
     slot = current
     for (const [index, position] of sources.entries()) {
-      const wind = stoneSong(slot * r.beat, state.weather.rain, index)
+      const wind = stoneSong(slot * r.beat + crest, state.weather.rain, index)
       if (wind < r.threshold) continue
       engine.play(cue(index), { position, bus: 'ambience', gain: r.gain * wind * (1 - d / r.reach), lateness: r.late })
     }

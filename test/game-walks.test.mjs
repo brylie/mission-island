@@ -5,6 +5,9 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { readJournal } from '../server/journal-save.ts'
 import { islandSaveFile } from '../server/save.ts'
+import { campArt } from '../src/assets/geometry/bivouac.ts'
+import { platforms } from '../src/assets/geometry/curiosity.ts'
+import { aimedInteraction } from '../src/reticle-target.ts'
 import { atWalk, walkIds } from '../src/curiosity-sites.ts'
 import { defaultInteraction, interactions } from '../src/interaction-options.ts'
 import { emptyJournal, journalTally } from '../src/journal/journal.ts'
@@ -12,7 +15,7 @@ import { residentAt } from '../src/residents/schedule.ts'
 import { walkingHeight } from '../src/terrain.ts'
 import { daySeconds } from '../src/weather.ts'
 import { starterResidents } from '../src/worlds/starter/residents.ts'
-import { memories, returnHint, walkAnswer, walksOf } from '../src/worlds/starter/walk-stories.ts'
+import { memories, returnHint, sharedReply, walkAnswer, walksOf } from '../src/worlds/starter/walk-stories.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
 
 const spots = {
@@ -56,6 +59,9 @@ test('the first visit is open on every walk with a shift still active, with no r
     assert.deepEqual(a.state.journal.walks.heard, [])
     assert.deepEqual(journalTally(a.state.journal), tally)
     assert.equal(a.state.mission, shift)
+    const receipt = (m) => m.type === 'walk-found' && m.id === id
+    assert.ok(a.messages.some(receipt))
+    assert.ok(!b.messages.some(receipt))
     if (id === 'survey') {
       assert.ok(a.messages.some((m) => m.type === 'survey-sight'))
       assert.ok(!b.messages.some((m) => m.type === 'survey-sight'))
@@ -87,7 +93,14 @@ test('talk, ask and visit in either order with separate crew roles and multiple 
     advance()
     assert.deepEqual(b.state.journal.walks.heard, keys)
     assert.deepEqual(a.state.journal.walks.visited, [keys[0]])
+    if (!(subject % 2)) {
+      assert.ok(has(a, 'ask-walk'))
+      assert.equal(sharedReply(keys[0], b.state.journal.walks), undefined)
+      press(a, 'ask-walk', subject)
+      advance()
+    }
     assert.ok(!has(a, 'ask-walk'))
+    assert.equal(sharedReply(keys[0], b.state.journal.walks), memories[keys[0]].reply)
     assert.equal(b.state.crewCoins, coins)
   }
   assert.deepEqual(new Set(walkIds.map((id) => memories[id].owner)), new Set(starterResidents.map((r) => r.id)))
@@ -102,7 +115,14 @@ test('Bram recognises the names only when the crew can connect the three objects
   page.heard.push('landing')
   assert.match(walkAnswer('landing', page), /Seven was the school boat.*Wren and Kit/)
   assert.match(returnHint('landing', page), /Bram/)
+  page.replies = ['landing']
+  assert.equal(sharedReply('landing', page), memories.landing.reply)
+  page.schoolBoat = true
+  assert.match(sharedReply('landing', page), /Wren and Kit/)
+  assert.equal(returnHint('landing', page), '')
+  assert.ok(readJournal({ ...emptyJournal(), walks: page }, 0))
   page.visited.pop()
+  assert.equal(readJournal({ ...emptyJournal(), walks: page }, 0), undefined)
   assert.equal(walkAnswer('landing', page), memories.landing.reply)
 })
 
@@ -150,6 +170,22 @@ test('arrive at the wrong hour, learn a return hint and come back together', (t)
   assert.ok(!has(late.a, 'visit-walk') && !has(late.b, 'visit-walk'))
 })
 
+test('an aim at the actual book beats the nearby blankets, which still offer a rest', (t) => {
+  const { a, b } = crew(t, [at('camp', [1.11, -0.65]), at('camp', [0.72, 0.88])])
+  const [x, y, z] = campArt.book
+  const mark = { ...at('camp', [x, z]), y: platforms.camp.level + y }
+  for (const person of [a, b]) {
+    const origin = { ...person.player, y: person.player.y + 1.53 }
+    const gap = Math.hypot(mark.x - origin.x, mark.y - origin.y, mark.z - origin.z)
+    const direction = { x: (mark.x - origin.x) / gap, y: (mark.y - origin.y) / gap, z: (mark.z - origin.z) / gap }
+    const choices = interactions(person.state, person.player)
+    const aim = aimedInteraction(choices, { origin, direction, reach: 10 })
+    assert.deepEqual(aim?.at, mark)
+    assert.equal(aim.action, 'visit-walk')
+    assert.ok(has(person, 'wait-for-dusk'))
+  }
+})
+
 test('Mountain Camp waits for both players at dusk and again at dawn', (t) => {
   const { a, b, advance } = crew(t, [at('camp', [0, 0.28]), at('camp', [0, -0.28])])
   for (const action of ['wait-for-dusk', 'sleep']) {
@@ -169,7 +205,7 @@ test('old journals still load, invalid or unbounded walk data does not', () => {
   assert.deepEqual(readJournal(bare, 0), bare)
   const book = { heard: ['house'], visited: ['tree', 'house', 'garden', 'arch'], ribbons: [0], swingAt: 2, star: true, bloom: true }
   assert.deepEqual(readJournal({ ...bare, walks: book }, 2)?.walks, book)
-  for (const patch of [{ heard: ['__proto__'] }, { heard: ['tree', 'tree'] }, { heard: 2 }, { visited: [] }, { visited: ['x'] }, { ribbons: [2] }, { ribbons: [1, 1] }, { swingAt: 3 }, { star: false }, { bloom: 1 }, { extra: 'none' }]) {
+  for (const patch of [{ heard: ['__proto__'] }, { heard: ['tree', 'tree'] }, { heard: 2 }, { visited: [] }, { visited: ['x'] }, { ribbons: [2] }, { ribbons: [1, 1] }, { swingAt: 3 }, { star: false }, { bloom: 1 }, { replies: ['landing'] }, { replies: ['house', 'house'] }, { schoolBoat: true }, { extra: 'none' }]) {
     assert.equal(readJournal({ ...bare, walks: { ...book, ...patch } }, 2), undefined)
   }
 })

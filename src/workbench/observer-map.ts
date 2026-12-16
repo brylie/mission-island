@@ -189,12 +189,16 @@ function drawWalks(ink: CanvasRenderingContext2D, screen: (p: Point) => Point, z
   }
 }
 
-function drawLabels(ink: CanvasRenderingContext2D, screen: (p: Point) => Point, zoom: number, w: number, h: number) {
+function drawLabels(ink: CanvasRenderingContext2D, screen: (p: Point) => Point, zoom: number, w: number, h: number, excursions: boolean) {
+  const diamonds = excursions ? Object.values(walks).map(screen) : []
   for (const [name, x, z] of c.labels) {
     if (zoom < c.detail && (name === 'Pinewoods' || name === 'Harbour' || name === 'Juniper Hollow')) continue
     const p = screen({ x, z })
     if (p.x < 0 || p.x > w || p.z < 0 || p.z > h || zoom >= c.fine) continue
-    label(ink, { x: Math.min(w - c.drift, p.x), z: p.z - c.drift }, name)
+    const at = { x: Math.min(w - c.drift, p.x), z: p.z - c.drift }
+    const width = ink.measureText(name).width * c.half + c.radius
+    if (diamonds.some((d) => Math.abs(d.x - at.x) < width && Math.abs(d.z - at.z) < c.label + c.ring)) at.z -= c.margin
+    label(ink, at, name)
   }
 }
 
@@ -266,7 +270,7 @@ export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof 
         ink.strokeRect(p.x - c.dot, p.z - c.dot, c.dot * c.ratio, c.dot * c.ratio)
       }
     }
-    drawLabels(ink, screen, zoom, w, h)
+    drawLabels(ink, screen, zoom, w, h, excursions)
     for (const walker of walkers) circle(screen(walker), c.close * scale, '#c6ffe019', '#ffffff96')
     if (excursions) drawWalks(ink, screen, zoom)
     const focus = screen(pin)

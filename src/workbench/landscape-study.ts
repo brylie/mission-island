@@ -22,6 +22,7 @@ import { landscapeDuration } from '../playtest-link'
 import { createJuniperHabitat } from '../juniper-habitat'
 import { poseFloating } from '../assets/waterfront'
 import { createIslandWorld } from '../island-world'
+import { walks } from '../assets/geometry/curiosity'
 import { falls, tidePool } from '../terrain'
 import { dryMarketRainAge, marketRunoffPreview } from '../market-runoff'
 import { createStreamView } from '../stream-view'
@@ -157,9 +158,9 @@ export const landscapeStudy: Entry = {
         if (match) return observe(match.label)
         observe(wood
           ? wood.reason
-          : Math.hypot(camera.x - tidePool.x, camera.z - tidePool.z) < tideReadoutRadius
-            ? `${tide.phase} · ${Math.round(tide.fraction * percentScale)}% of cycle`
-            : moonName(Number(settings.islandNight ?? 1) - 1))
+          : [tidePool, walks.arch].some((p) => Math.hypot(camera.x - p.x, camera.z - p.z) < tideReadoutRadius)
+              ? `${tide.phase} · ${Math.round(tide.fraction * percentScale)}% of cycle`
+              : moonName(Number(settings.islandNight ?? 1) - 1))
       }
     }
   },

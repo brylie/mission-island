@@ -1,4 +1,5 @@
 import { platforms as p } from './assets/geometry/curiosity.ts'
+import { sill } from './assets/geometry/strand-walk.ts'
 import type { Walk } from './curiosity-sites.ts'
 import { smoothstep } from './math/smoothstep.ts'
 import { shellglassTideAt } from './shellglass-tide.ts'
@@ -9,6 +10,8 @@ import { gustAt } from './wind.ts'
 export interface WalkJournal {
   heard: Walk[]
   visited: Walk[]
+  replies?: Walk[]
+  schoolBoat?: true
   ribbons: number[]
   swingAt?: number
   star?: true
@@ -24,9 +27,13 @@ const twilight = 0.195
 const half = 0.5
 export const bloomAt = (hour: number) => smoothstep(half - Math.sin(solarAngle(hour)) / twilight)
 
+// Require all five tips to clear even the top of the little wash. The
+// visible star and the journal action use this same decision on both tides.
+const washCrest = sill.radius[1] - sill.lap + sill.ebb
+const tipHeight = sill.starHeight + sill.taper
 export function tideWindow(clock: number) {
   const { level } = shellglassTideAt(clock)
-  return { level, revealed: level < p.tide.bed }
+  return { level, revealed: level + washCrest < tipHeight }
 }
 
 // The same breeze drives the visible vanes and the sound, even if a player mutes it.

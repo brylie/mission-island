@@ -1,4 +1,6 @@
 import { windfish } from '../src/assets/geometry/windfish.ts'
+import { shoalAt } from '../src/curiosity-sites.ts'
+import { margins, walks } from '../src/assets/geometry/curiosity.ts'
 import { windAt } from '../src/island-wind.ts'
 import { gustAt } from '../src/wind.ts'
 import { motionTime } from '../src/weather.ts'
@@ -43,7 +45,22 @@ function navigable(point: Point) {
   return !byDock && withinSkiffBoundary(point) && waterDepth(point) >= minimumNavigableDepthM
 }
 
+// Four depth probes can straddle a thin post. Sweep overlapping discs
+// along the hull only within sight of the two new coastal structures.
+const spans = 5
+function hitsShoreWalk(pose: Pose) {
+  if (Math.abs(pose.x - walks.landing.x) > margins.region && Math.abs(pose.x - walks.arch.x) > margins.region) return false
+  const start = hullSternProbeM + hullStarboardProbeM
+  const end = hullBowProbeM - hullStarboardProbeM
+  for (let i = 0; i <= spans; i++) {
+    const point = offset(pose, 0, start + (end - start) * i / spans)
+    if (shoalAt(point, hullStarboardProbeM, waterLevel - minimumNavigableDepthM)) return true
+  }
+  return false
+}
+
 function hullIsNavigable(pose: Pose) {
+  if (hitsShoreWalk(pose)) return false
   const centre = localPoint(pose, windfish.site)
   const { halfBeam, bow, stern } = windfish.mooring
   const to = Math.max(stern, Math.min(bow, centre.z))

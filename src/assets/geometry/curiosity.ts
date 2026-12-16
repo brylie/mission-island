@@ -1,14 +1,14 @@
 // Juniper metres. North is +z. The walks start on open ground, facing the place.
 // The review approaches belong to the Workbench, never the player's map.
 export const walks = {
-  tree: { name: 'Wishing Tree', x: -386, z: 312, approach: [-0.74, -5.3], spot: [0, -1.32], reach: 2.45, height: 1.53 },
-  house: { name: 'Old Treehouse', x: -434.5, z: 305.9, approach: [-6.4, -0.2], spot: [1.01, -0.95], reach: 2.06, height: 1.12 },
-  landing: { name: 'Forgotten Landing', x: -67.2, z: -25.15, approach: [2.4, 4.3], spot: [-1.12, -0.55], reach: 2.32, height: 0.83 },
+  tree: { name: 'Wishing Tree', x: -386, z: 312, approach: [-0.74, -5.3], spot: [0, -1.32], reach: 2.45 },
+  house: { name: 'Old Treehouse', x: -434.5, z: 305.9, approach: [-6.4, -0.2], spot: [1.01, -0.95], reach: 2.06 },
+  landing: { name: 'Forgotten Landing', x: -67.2, z: -25.15, approach: [2.4, 4.3], spot: [-1.12, -0.55], reach: 2.32 },
   stones: { name: 'Singing Stones', x: -135, z: 226, approach: [4.73, -2.74], spot: [0, -0.66], reach: 2.8, height: 1.44 },
   garden: { name: 'Moon Garden', x: -60, z: 103, approach: [0.24, -4.55], spot: [0, 0.44], reach: 2.35, height: 0.83 },
   survey: { name: 'Surveyor’s Secret', x: -204, z: 381, approach: [0, -4.1], spot: [0, 0], reach: 1.25, height: 0.35 },
-  arch: { name: 'Tide Window', x: -145.5, z: 58.86, approach: [0.55, 4.1], spot: [0, 0.22], reach: 1.84, height: 0.51 },
-  camp: { name: 'Mountain Camp', x: -873, z: 454, approach: [3.84, 0.21], spot: [1.68, 0], reach: 1.84, height: 0.68 },
+  arch: { name: 'Tide Window', x: -145.5, z: 58.86, approach: [0.55, 4.1], spot: [0, 0.22], reach: 1.84 },
+  camp: { name: 'Mountain Camp', x: -873, z: 454, approach: [3.84, 0.21], spot: [1.68, 0], reach: 1.84 },
 } as const
 
 export const platforms = {
@@ -42,6 +42,7 @@ export const platforms = {
     eaves: 2.07,
     peak: 3.04,
     ceiling: 0.32,
+    frond: 1.31,
   },
   landing: { level: 0.11, north: 0.82, south: -2.03, half: 1.01, posts: [
     [-1.12, -0.55, 1.02],
@@ -63,8 +64,10 @@ export const platforms = {
   sight: { front: 2.1, back: 5.46, rise: 1.54, radius: 0.38, post: 0.091, base: 0.22, tolerance: 0.47 },
   tide: {
     bed: -0.035,
-    pool: [0.24, -0.67],
+    pool: [0.9, -0.67],
     shelf: 0.9,
+    apron: 0.72,
+    descent: 1.31,
     pier: 1.55,
     support: 2.92,
     depth: 1.36,

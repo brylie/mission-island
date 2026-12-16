@@ -1,10 +1,14 @@
+import { campArt } from '../assets/geometry/bivouac.ts'
+import { wishing } from '../assets/geometry/bough-house.ts'
+import { wharf, sill } from '../assets/geometry/strand-walk.ts'
 import { platforms, walks } from '../assets/geometry/curiosity.ts'
 import { atWalk, inCamp, walkIds, type Walk } from '../curiosity-sites.ts'
 import type { Player, Snapshot } from '../protocol.ts'
 import { bloomAt, tideWindow, type WalkJournal } from '../walks.ts'
 import { calendarRate } from '../weather.ts'
+import { groundHeight } from '../terrain.ts'
 import { distance } from '../world.ts'
-import { memories, walksOf } from '../worlds/starter/walk-stories.ts'
+import { memories, walksOf, wantsWalkReply } from '../worlds/starter/walk-stories.ts'
 import { starterResidents } from '../worlds/starter/residents.ts'
 import { aimedAt, type InteractionOption, type InteractionPolicies } from './definition.ts'
 
@@ -42,6 +46,24 @@ function closeEnough(player: Player, id: Walk) {
   return Math.abs(player.y - aimedAt(spot, 0).y) <= heightTolerance
 }
 
+// A broad spot lets two people gather around the find. Aim at the object
+// itself so looking at the book beside a bed never selects a rest vote.
+const [x, y, z, drop] = wishing.strings.find((line) => line[4] === 'watch')!
+const watch = [x, y - drop - wishing.hoop, z] as const
+const [sx, sy, sz] = platforms.house.swing
+const seat = [sx, sy - platforms.house.swingLength, sz] as const
+const aimPoints = { tree: watch, camp: campArt.book, house: seat, landing: wharf.tag }
+
+function aim(id: Walk) {
+  if (id === 'arch') return { ...atWalk(id, platforms.tide.pool), y: sill.starHeight }
+  if (id === 'tree' || id === 'camp' || id === 'house' || id === 'landing') {
+    const [u, h, v] = aimPoints[id]
+    const ground = id === 'tree' ? groundHeight(walks.tree) : platforms[id].level
+    return { ...atWalk(id, [u, v]), y: ground + h }
+  }
+  return aimedAt(atWalk(id), walks[id].height)
+}
+
 // Targets are checked again by the host. A visitor never needs a story,
 // a particular tide or a second player to make the first entry.
 export function walkInteractions(state: Snapshot, player: Player): InteractionOption<WalkAction>[] {
@@ -50,7 +72,7 @@ export function walkInteractions(state: Snapshot, player: Player): InteractionOp
   for (const [subject, id] of walkIds.entries()) {
     if (!closeEnough(player, id)) continue
     const site = walks[id]
-    const target = { key: 'E', name: site.name, subject, at: aimedAt(atWalk(id), site.height), radius: gaze }
+    const target = { key: 'E', name: site.name, subject, at: aim(id), radius: gaze }
     if (!notes?.visited.includes(id)) return [{ ...target, action: 'visit-walk', label: memories[id].find }]
     if (id === 'tree' && !notes.ribbons.includes(player.id)) {
       return [{ ...target, action: 'tie-wish', label: 'Tie your ribbon', radius: rope }]
@@ -69,7 +91,7 @@ export function walkQuestions(talk: readonly InteractionOption<string>[], notes?
   const questions: InteractionOption<WalkAction>[] = []
   for (const { action, subject, name } of talk) {
     if (action !== 'talk' || subject === undefined) continue
-    if (walksOf(starterResidents[subject].id).every((key) => notes?.heard.includes(key))) continue
+    if (!wantsWalkReply(walksOf(starterResidents[subject].id), notes)) continue
     questions.push({ action: 'ask-walk', key: 'E', subject, label: 'Ask about a favourite walk', name })
   }
   return questions

@@ -1,3 +1,4 @@
+import type { Walk } from './curiosity-sites.ts'
 import type { Sheets } from './windfish'
 import type { LiveTrial, ScenarioSummary } from './live-checkpoints.ts'
 import type { FreightTicket } from './ore-contracts'
@@ -179,6 +180,7 @@ export type CrewMarkNotice =
 
 export type ServerMessage =
   | Snapshot
+  | { type: 'walk-found', id: Walk }
   | { type: 'welcome', id: number, scenarios?: readonly ScenarioSummary[] }
   | { type: 'fishing-result', result: FishingResult, fish?: FishId }
   | { type: 'market-sale', coins: number }

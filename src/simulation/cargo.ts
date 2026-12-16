@@ -1,4 +1,6 @@
 import { lanternWater as pond } from '../assets/geometry/lantern-site.ts'
+import { boardFloor } from '../curiosity-sites.ts'
+import { addWalkColliders } from './walk-colliders.ts'
 import { millWorks } from '../assets/geometry/lantern-water.ts'
 import { hallBoards, millDeck, poolDeck, waterAt } from '../lantern-water.ts'
 import { yardSolids } from '../yard-space.ts'
@@ -162,6 +164,7 @@ function addIslandColliders(world: World) {
     body.quaternion.setFromEuler(0, column.heading, 0)
     world.addBody(body)
   }
+  addWalkColliders(world)
   const board = millWorks.deck.height * half
   for (const { x, y, z, w, d } of [pond.crossing, pond.deck, ...hallBoards]) {
     world.addBody(new Body({
@@ -248,7 +251,7 @@ export function createCargoPhysics() {
     item.onBed = false
   }
 
-  function release(item: Item, point: Point, y = (poolDeck(point) ?? millDeck(point) ?? groundHeight(point)) + crateHalfSize + releaseClearance, onBed = false) {
+  function release(item: Item, point: Point, y = (poolDeck(point) ?? millDeck(point) ?? boardFloor(point, groundHeight) ?? groundHeight(point)) + crateHalfSize + releaseClearance, onBed = false) {
     if (item.kind !== 'crate') return
     const body = crates[item.id]
     body.position.set(point.x, y, point.z)

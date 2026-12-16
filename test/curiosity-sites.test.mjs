@@ -3,7 +3,7 @@ import test from 'node:test'
 import { platforms, walks } from '../src/assets/geometry/curiosity.ts'
 import { groundSurface } from '../src/audio/surface.ts'
 import { visibleArm } from '../src/camera-clearance.ts'
-import { atWalk, houseStart, inCamp, walkCeiling, walkClearing, walkIds, walkViews } from '../src/curiosity-sites.ts'
+import { atWalk, besideCamp, houseStart, inCamp, walkCeiling, walkClearing, walkIds, walkViews } from '../src/curiosity-sites.ts'
 import { overlapsProp, propTop } from '../src/scenery.ts'
 import { shellglassCycle } from '../src/shellglass-tide.ts'
 import { stepPlayerOnTerrain } from '../src/simulation/movement.ts'
@@ -62,6 +62,11 @@ test('shoes, sightlines and solids match the raised structures', () => {
   assert.ok(propTop(atWalk('house', [0, house.side]), 0) >= house.level + house.rail)
   const [x, z] = house.fork
   assert.ok(propTop(atWalk('house', [x, z]), 0) > house.level + house.rail)
+  const fern = Object.freeze({ ...atWalk('camp', [-2.3, 2.2]), scale: 1.1 })
+  assert.ok(besideCamp(fern).scale < 0.3)
+  assert.equal(fern.scale, 1.1)
+  const far = { ...fern, x: fern.x - 3 }
+  assert.equal(besideCamp(far), far)
   assert.ok(inCamp(walks.camp))
   assert.ok(!inCamp(atWalk('camp', [camp.porch, 0])))
   assert.ok(Number.isFinite(walkCeiling(walks.camp)))
@@ -77,6 +82,8 @@ test('the moon bed opens at dusk, the window follows Shellglass, and the ropes s
   assert.ok(Math.abs(bloomAt(18) - 0.5) < 0.001)
   assert.ok(tideWindow(0).revealed && tideWindow(shellglassCycle).revealed)
   assert.ok(!tideWindow(shellglassCycle / 2).revealed)
+  for (const t of [250, shellglassCycle - 250]) assert.ok(tideWindow(t).revealed)
+  for (const t of [350, shellglassCycle - 350]) assert.ok(!tideWindow(t).revealed)
   assert.equal(swingAngle(Infinity), 0)
   assert.ok(swingAngle(0.5) > 0.2 && Math.abs(swingAngle(40)) < 0.001)
   const voices = new Set()
