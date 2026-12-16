@@ -242,11 +242,12 @@ function update(state: Snapshot) {
   editCrewName.hidden = !player
   if (player) editCrewName.textContent = player.name ? 'Edit name' : 'Set name'
   // Refresh the reticle every update, even while feedback holds the prompt, so E never sends a stale target.
-  const focus = reticle.update(state, player, renderer?.aimRay())
+  const sight = canvas.hasAttribute('data-brass')
+  const focus = reticle.update(state, sight ? undefined : player, renderer?.aimRay())
   renderer?.pinTip(reticle.tip, focus?.at)
   const ridgeHint = player && ridgeActionHint(state, player)
   const binding = ridgeHint ?? (player?.charge ? ['', primary === 'keyboard' ? 'Release G' : 'Release left click'] : player ? actionHint(state, player, focus, listening) : ['', ''])
-  showAction(binding, checkpointControls.waitingPrompt(state.playtest), actionFeedback)
+  showAction(sight ? ['E', 'Step back from the sight'] : binding, checkpointControls.waitingPrompt(state.playtest), actionFeedback)
 }
 
 function receive(incoming: ServerMessage) {

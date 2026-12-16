@@ -1,10 +1,12 @@
-import { landscapeShotPresets, shellglassShots, shellglassView } from '../assets/recipes/workbench-landscape-views'
+import { walks } from '../assets/geometry/curiosity'
+import { walkDatum, walkIds, type Walk } from '../curiosity-sites'
+import { landscapeShotPresets, shellglassShots, shellglassView, walkOrbits } from '../assets/recipes/workbench-landscape-views'
 import { lookoutRecoverySubject } from '../lookout-recovery'
 import { brinewickMarketSubject } from '../second-island/brinewick-market'
 import { longAcreSubject } from '../second-island/long-acre'
 import { shellglassCycle } from '../shellglass-tide'
 import { driftwoodShallows } from '../simulation/driftwood-school'
-import { falls, groundHeight } from '../terrain'
+import { falls, groundHeight, waterLevel } from '../terrain'
 import type { Point } from '../world'
 import { liftSites } from '../worlds/starter/lift'
 
@@ -28,6 +30,14 @@ function shellglassShot({ label, hour, phase }: { label: string, hour?: number, 
   return { ...shellglassView, label, hour: hour ?? shellglassView.hour, time: shellglassCycle * phase }
 }
 
+function walkShot(id: Walk): LandscapeView {
+  const { x, z, name } = walks[id]
+  const { height, ...orbit } = walkOrbits[id]
+  const ground = groundHeight({ x, z })
+  const rise = walkDatum(id, ground) - Math.max(waterLevel, ground)
+  return { ...orbit, label: 'Walk · ' + name, focus: { x, z, height: rise + height } }
+}
+
 export const landscapeViews: Readonly<Record<string, LandscapeView>> = {
   'pinewoods-sunrise': landscapeShotPresets['pinewoods-sunrise'],
   'harbor-gulls': landscapeShotPresets['harbor-gulls'],
@@ -49,6 +59,7 @@ export const landscapeViews: Readonly<Record<string, LandscapeView>> = {
   'shellglass-night': shellglassShot(shellglassShots.night),
   'farm-thermal-gulls': { ...farm, focus: { x: farmThermal.x, z: farmThermal.z, height: groundHeight(farmThermal) + farmHeight } },
   'fernfall-overlook': { ...fernfall, focus: { ...falls, height: fernfallHeight } },
+  ...Object.fromEntries(walkIds.map((id) => ['walk-' + id, walkShot(id)])),
 }
 
 export const scenicChoices = [...Object.entries(landscapeViews).map(([id, view]) => [id, view.label]), [longAcreSubject, 'Long Acre Fields pollinators'], [brinewickMarketSubject, 'Brinewick Fish Market routine'], [lookoutRecoverySubject, 'Forest Lookout recovery']]

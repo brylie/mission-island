@@ -19,16 +19,29 @@ const sources = platforms.pipes.map(([x, z, , h]) => {
 })
 const perch = { ...atWalk('house'), y: platforms.house.level + r.seat }
 
+function ropeSound(out: Float32Array, noise: Float32Array) {
+  for (const [hz, decay, level] of r.wood) addMode(out, hz, decay, level)
+  // The seat knocks first. The fibres catch and slip as the rope takes
+  // the weight, then the short rising rub falls away again.
+  let phase = 0
+  for (let i = 0; i < out.length; i++) {
+    const t = i / recipeRate
+    const ease = (t - r.loose) / r.friction
+    const tension = Math.exp(-ease * ease)
+    const grain = Math.sin(t * r.judder * turn + r.slip * Math.sin(t * r.flutterHz * turn))
+    phase += (r.strain + tension * r.flex) * (1 + r.grain * grain) * turn / recipeRate
+    const fibre = r.pull * Math.sin(phase) + r.catch * Math.sin(phase + phase) + noise[i] * r.rub
+    out[i] += tension * fibre * (1 + r.slip * grain)
+  }
+  return finish(out)
+}
+
 export function renderRidge(index: number) {
   const creak = index === rope
   const out = samples(creak ? r.creak : r.duration)
   const [low, high] = creak ? r.fibre : r.noise
   const noise = band(whiteNoise(out.length, seededRandom(r.seed + index)), low, high)
-  if (creak) {
-    for (const [hz, decay, level] of r.wood) addMode(out, hz, decay, level)
-    for (let i = 0; i < out.length; i++) out[i] += noise[i] * r.twine * Math.exp(-Math.abs(i / recipeRate - r.loose) / r.friction)
-    return finish(out)
-  }
+  if (creak) return ropeSound(out, noise)
   let phase = 0
   for (let i = 0; i < out.length; i++) {
     const t = i / recipeRate
@@ -50,8 +63,8 @@ function cue(index: number): Rendered {
 // world position. Skipping a night must never queue the intervening notes.
 export function hearRidge(engine: AudioEngine) {
   let slot = -1, pushed: number | undefined, joined = false
-  return (ear: Point3, state: Pick<Snapshot, 'islandTime' | 'dayMinutes' | 'journal' | 'weather'>) => {
-    const now = state.journal.walks?.swingAt
+  return (ear: Point3, state: Pick<Snapshot, 'islandTime' | 'weather'> & Partial<Pick<Snapshot, 'dayMinutes' | 'journal'>>) => {
+    const now = state.journal?.walks?.swingAt
     const newPush = joined && now !== undefined && pushed !== now
     pushed = now
     joined = true

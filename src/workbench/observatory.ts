@@ -1,4 +1,5 @@
 import './observatory.css'
+import { walkIds } from '../curiosity-sites'
 import { walks } from '../assets/geometry/curiosity'
 import { chart as c } from '../assets/geometry/observer-chart'
 import { juniperCenter } from '../juniper-habitat'
@@ -88,7 +89,22 @@ function list(rows: RecordLine[]) {
   })
 }
 
+const openWalk = el('open-walk') as HTMLAnchorElement
+const pinRange = 14
+function offerWalk() {
+  const id = enabled('walks') && walkIds.find((key) => distance(pin, walks[key]) < pinRange)
+  openWalk.hidden = !id
+  if (!id) {
+    openWalk.removeAttribute('href')
+    text('open-walk', '')
+    return
+  }
+  openWalk.href = '?view=walk-' + id + '#landscape'
+  text('open-walk', 'See ' + walks[id].name + ' in 3D ↗')
+}
+
 function render() {
+  offerWalk()
   const ocean = waterAt(pin) === waterLevel && waterDepth(pin) > 0
   if (surveyed !== pin) {
     marks.length = permanent

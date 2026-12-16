@@ -2,6 +2,7 @@ import { hearDrum } from '../audio/drum'
 import { waterAt } from '../lantern-water'
 import { treeCalls } from '../audio/island-audio'
 import { auditionPiece } from '../audio/garden'
+import { hearRidge } from '../audio/ridge-song'
 import { hearSail } from '../audio/westfell'
 import { hearSpring } from '../audio/spring'
 import { hearPasture } from '../audio/pasture'
@@ -34,6 +35,7 @@ function setup(scene: Scene) {
   let voices = afterDark(engine)
   const wind = createWindPlayer(engine)
   let drum = hearDrum(engine)
+  let ridge = hearRidge(engine)
   let sail = hearSail(engine)
   let spring = hearSpring(engine)
   let shelf = auditionPiece(engine)
@@ -64,6 +66,7 @@ function setup(scene: Scene) {
       engine.stopAll()
       country.reset()
       drum = hearDrum(engine)
+      ridge = hearRidge(engine)
       sail = hearSail(engine)
       spring = hearSpring(engine)
       shelf = auditionPiece(engine)
@@ -81,7 +84,11 @@ function setup(scene: Scene) {
       clock += delta
       engine.setListener(listener, forward)
       engine.muffle(waterAt(listener) - listener.y)
-      if (animals.seek) drum = hearDrum(engine)
+      if (animals.seek) {
+        drum = hearDrum(engine)
+        ridge = hearRidge(engine)
+      }
+      ridge(listener, { islandTime: animals.flightTime, weather })
       const atSea = drum(listener, animals.windfish, animals.flightTime, animals.schoolSail)
       if (animals.camp) sail(listener, clock, animals.camp.show)
       if (animals.mill) spring(listener, animals.mill.clock, animals.mill.rill, animals.forest)

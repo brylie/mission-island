@@ -10,20 +10,26 @@ const [, centre] = walks.garden.spot
 function china({ ink, ground, group }: Kit) {
   const y = ground(0, centre)
   ink.rod(g.foot.map(([dy, r]) => [0, y + dy, centre, r]), g.pot, g.source)
-  ink.ring([0, y + g.height, centre], g.edge, g.bead, g.top, true)
-  ink.pad([0, y + g.height, centre], g.pool, g.water)
+  // Use one glazed batch so the cup and fragments still catch a little
+  // light when the garden opens in the long shadow of the hill.
+  const porcelain = group()
+  porcelain.ring([0, y + g.height, centre], g.edge, g.bead, g.glaze, true)
+  porcelain.pad([0, y + g.height, centre], g.pool, g.water)
+  porcelain.ring([0, y + g.height + g.ring, centre], g.edge - g.inset, g.seam, g.glint, true)
   for (let i = 0; i < g.sherds; i++) {
     const a = i * turn / g.sherds
-    ink.pad([Math.cos(a) * g.edge, y + g.height - g.ring, centre + Math.sin(a) * g.edge], g.jewel, i % g.rays ? g.tile : g.rim, a + Math.PI * half)
+    porcelain.pad([Math.cos(a) * g.edge, y + g.height - g.ring, centre + Math.sin(a) * g.edge], g.jewel, i % g.rays ? g.tile : g.rim, a + Math.PI * half)
   }
   const [x, dy, z] = g.china
   const base = y + g.height + dy
-  ink.rod([[x, base, z, g.handle], [x, base + g.depth, z, g.plate]], g.rim)
-  ink.ring([x, base + g.depth, z], g.plate, g.seam, g.tile, true)
-  ink.ring([x + g.plate, base + g.angle, z], g.handle, g.spine, g.rim)
+  porcelain.rod([[x, base, z, g.handle], [x, base + g.angle, z, g.crescent], [x, base + g.depth, z, g.plate]], g.tile, g.glaze)
+  porcelain.ring([x, base + g.depth, z], g.plate, g.thread, g.rim, true)
+  porcelain.ring([x, base + g.crescent, z], g.crescent, g.seam, g.rim, true)
+  porcelain.ring([x + g.handleX, base + g.crescent, z], g.handle, g.thread, g.glaze)
+  porcelain.pad([x, base + g.depth, z], [g.inset, g.seam, g.inset], g.tea)
   for (let i = 0; i < g.rays; i++) {
     const a = turn * i / g.rays
-    ink.pad([x + g.crescent * Math.cos(a), base + g.handle, z + g.crescent * Math.sin(a)], g.speck, g.tile)
+    porcelain.pad([x + g.crescent * Math.cos(a), base + g.handle, z + g.crescent * Math.sin(a)], g.speck, g.rim)
   }
   const [, dy2, dz] = g.lantern
   const moon: Array<[number, number, number, number]> = []
@@ -31,9 +37,8 @@ function china({ ink, ground, group }: Kit) {
     const t = i / g.tips, a = (t - half) * turn * g.dew
     moon.push([-g.size * Math.cos(a), y + dy2 + g.size + g.size * Math.sin(a), dz, g.horn + g.thick * Math.sin(t * Math.PI)])
   }
-  const crescent = group()
-  crescent.rod(moon, g.gold, g.top)
-  crescent.build('The garden moon', false, true)
+  porcelain.rod(moon, g.gold, g.top)
+  porcelain.build('Ines’s china and the garden moon', false, true)
   ink.line([0, y + g.height, dz], [0, y + dy2 + g.ring, dz], g.ring, g.source)
 }
 
@@ -51,7 +56,7 @@ function heads({ ink, random, ground, group }: Kit) {
     const r = g.inner + (g.outer - g.inner) * (g.cut + random() * half)
     const u = Math.sin(a) * r, v = centre - Math.cos(a) * r
     for (let j = 0; j < g.arms; j++) {
-      const t = turn * j / g.arms, x = u + g.spread * Math.cos(t), z = v + g.spread * Math.sin(t)
+      const t = turn * (j + random() * half) / g.arms, x = u + g.spread * Math.cos(t), z = v + g.spread * Math.sin(t)
       const y = ground(x, z), h = g.heightMin + random() * g.heightMax
       const top: Vec3 = [x + Math.sin(t) * g.lean, y + h, z + Math.cos(t) * g.lean]
       ink.rod([[x, y - g.bead, z, g.slip], [x, y + h * half, z, g.spine], [...top, g.spine]], g.stem)

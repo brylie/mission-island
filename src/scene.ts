@@ -323,6 +323,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     aviation.update(last, time)
     const local = last?.players.find((player) => player.id === viewer && player.connected)
     const { subject, camera, field, sight } = pointOfView(local, delta)
+    canvas.toggleAttribute('data-brass', Boolean(sight))
     const close = Boolean(field || subject)
     drawEnvironment(delta, factor, { camera, close, field, livePlayer: !field && subject ? local : undefined })
     renderView(scene, review, dev, { islandTime: last?.islandTime ?? ambientTime, state: last }, time, sight ? subject : binocularView.self(subject))

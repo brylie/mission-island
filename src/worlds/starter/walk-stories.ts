@@ -7,7 +7,7 @@ export const memories = {
   tree: {
     owner: 'wren',
     title: 'The stopped watch',
-    clue: 'My watch fell in the creek. I hung it in the big alder just east of Birch Flats. See if you can tell the time.',
+    clue: 'My watch fell in Alder Creek. Go upstream from the ford to the upper footbridge. Northeast of there, look for gold hanging from an alder. Can you tell the time?',
     find: 'Inspect the scratched watch',
     found: 'A crack runs through the glass. The hands still say ten past ten. There’s room for two more wishes.',
     reply: 'Ten past ten! Kit and I missed the boat that morning. We had the whole day to ourselves.',
@@ -15,9 +15,9 @@ export const memories = {
   house: {
     owner: 'kit',
     title: 'Two initials',
-    clue: 'Stay on the west bank at the upper footbridge. A little way north there’s a plank with two letters I cut in it. Wren still says mine’s backwards.',
+    clue: 'Above the swimming hole at Lantern Water, stay on the west bank. Just north of the bridge I cut two letters into a plank. Wren still says mine’s backwards.',
     find: 'Give the rope swing a push',
-    found: 'W + K, cut deep in a green plank. Someone has put fresh rope on the swing.',
+    found: 'W + K in a green plank. The K faces the wrong way. Someone’s put fresh rope on the swing.',
     reply: 'Wren put that sail up in the rain. We were the only two dry people on the creek.',
   },
   landing: {
@@ -63,7 +63,7 @@ export const memories = {
   camp: {
     owner: 'bram',
     title: 'The first page',
-    clue: 'Climb west and a little north from the old Westfell shelter. Look for a painted sunrise. I left a book by the door.',
+    clue: 'Go northwest from the old rock shelter on Westfell. Look for a painted sunrise. I left a book by the door.',
     find: 'Read the camp book',
     found: '“Two cups, two blankets. We got up early just to watch the light reach home.” There’s a drawing of two birds on the wall.',
     reply: 'My daughter drew the little bird. We went back to paint the big one the next year.',
@@ -74,7 +74,21 @@ export function walksOf(resident: string) {
   return walkIds.filter((id) => memories[id].owner === resident)
 }
 
+// Once the crew have heard both children’s accounts and seen all three
+// objects, Bram remembers his part in that morning. No new quest state.
+function schoolBoat(notes: WalkJournal) {
+  const traces: Walk[] = ['tree', 'house', 'landing']
+  return traces.every((id) => notes.heard.includes(id) && notes.visited.includes(id))
+}
+
+export function walkAnswer(key: Walk, notes: WalkJournal) {
+  if (!notes.visited.includes(key)) return memories[key].clue
+  if (key === 'landing' && schoolBoat(notes)) return 'I used to take ages tying my shoes on that dock. It gave Wren and Kit another minute. Once, even that wasn’t long enough.'
+  return memories[key].reply
+}
+
 export function returnHint(key: Walk, notes: WalkJournal) {
+  if (key === 'landing' && schoolBoat(notes)) return 'Ten past ten. W + K. I wonder if Bram knew those two.'
   if (key === 'garden') return notes.bloom ? 'After dusk the buds unfolded into pale stars.' : 'Try the basin again after sunset.'
   if (key === 'arch') return notes.star ? 'Low water revealed a tiny orange sea star.' : 'Come back when the water falls.'
   if (key === 'tree') {

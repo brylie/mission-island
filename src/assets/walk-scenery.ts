@@ -41,7 +41,7 @@ function make(m: MeshFactory, id: Walk) {
 // keeps a player at the edge of a clearing from rebuilding it on every step.
 export function walkScenery(m: MeshFactory) {
   const loaded = new Map<Walk, ReturnType<typeof make>>()
-  return ({ camera, weather, time, farmTime }: WildlifeFrame, world?: Snapshot) => {
+  return ({ camera, weather, time }: WildlifeFrame, world?: Snapshot) => {
     for (const id of walkIds) {
       const d = distance(camera, walks[id])
       let site = loaded.get(id)
@@ -55,7 +55,7 @@ export function walkScenery(m: MeshFactory) {
         loaded.delete(id)
       }
       else if (site.move) {
-        site.move({ ...weather, seconds: world?.islandTime ?? farmTime ?? time, time: world ? motionTime(world) : time, rate: calendarRate(world?.dayMinutes), notes: world?.journal.walks })
+        site.move({ ...weather, seconds: world?.islandTime ?? time, time: world ? motionTime(world) : time, rate: calendarRate(world?.dayMinutes), notes: world?.journal.walks })
       }
     }
   }

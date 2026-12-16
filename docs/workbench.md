@@ -122,6 +122,8 @@ To verify a handoff, open its link in a fresh browser profile. Check the subject
 
 Open [Juniper wildlife](../workbench.html?view=wildlife), then check **Walks**. The map draws eight gold diamonds at the sites and adds a Walks group to the place menu. Select a place to move the observation pin and zoom in. Habitat and Trails still work independently. This layer starts off so you can sample wildlife without the markers.
 
+Choose **See … in 3D** below the pin to open a Landscape view in another tab. The map stays put. Each view is also in the **Scenic view** menu under **Walk ·**. [Singing Stones](../workbench.html?view=walk-stones#landscape) uses the same gusts, strips of sail and sound recipe as the game. Choose **Listen here** and press **Play** to hear the next gust. In the [Moon Garden](../workbench.html?view=walk-garden#landscape), change the hour to see the flowers fold. At the [Tide Window](../workbench.html?view=walk-arch#landscape), time along the Shellglass cycle controls the pool. The view shows an unvisited site and never adds to a crew's journal.
+
 In a local playtest, choose the matching **Walk ·** entry in Options to stand a few paces away, facing the site. [Field checks and locations](juniper-walks.md) include spoilers.
 
 ## Look under the Westfell shelf

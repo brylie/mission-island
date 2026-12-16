@@ -12,7 +12,7 @@ import { residentAt } from '../src/residents/schedule.ts'
 import { walkingHeight } from '../src/terrain.ts'
 import { daySeconds } from '../src/weather.ts'
 import { starterResidents } from '../src/worlds/starter/residents.ts'
-import { memories, returnHint, walksOf } from '../src/worlds/starter/walk-stories.ts'
+import { memories, returnHint, walkAnswer, walksOf } from '../src/worlds/starter/walk-stories.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
 
 const spots = {
@@ -91,6 +91,19 @@ test('talk, ask and visit in either order with separate crew roles and multiple 
     assert.equal(b.state.crewCoins, coins)
   }
   assert.deepEqual(new Set(walkIds.map((id) => memories[id].owner)), new Set(starterResidents.map((r) => r.id)))
+})
+
+test('Bram recognises the names only when the crew can connect the three objects', () => {
+  const page = { heard: ['house', 'tree'], visited: ['tree', 'house'], ribbons: [] }
+  assert.equal(walkAnswer('landing', page), memories.landing.clue)
+  page.visited.unshift('landing')
+  assert.equal(walkAnswer('landing', page), memories.landing.reply)
+  assert.equal(returnHint('landing', page), '')
+  page.heard.push('landing')
+  assert.match(walkAnswer('landing', page), /Wren and Kit/)
+  assert.match(returnHint('landing', page), /Bram/)
+  page.visited.pop()
+  assert.equal(walkAnswer('landing', page), memories.landing.reply)
 })
 
 test('both crew ribbons, clues and places survive a real save, a reload and seat reversal', (t) => {

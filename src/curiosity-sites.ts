@@ -9,6 +9,11 @@ const { house: hut, camp, landing, sight, tide } = p
 const half = 0.5
 const across = 2
 const inside = (x: number, z: number, r: number) => x * x + z * z <= r * r
+export function walkDatum(id: Walk, ground: number) {
+  if (id === 'arch') return 0
+  return id === 'house' || id === 'camp' || id === 'landing' ? p[id].level : ground
+}
+
 export function atWalk(key: Walk, offset: readonly [number, number] = walks[key].spot): Point {
   return { x: walks[key].x + offset[0], z: walks[key].z + offset[1] }
 }
@@ -121,6 +126,8 @@ export function walkTop(at: Point, pad: number, height: (point: Point) => number
 
 export function walkClearing(at: Point) {
   const tree = walks.tree, house = walks.house, garden = walks.garden
+  const dock = at.z - walks.landing.z
+  if (dock > landing.south - m.cover && dock < landing.north + m.cover && Math.abs(at.x - walks.landing.x) < landing.half + m.cover) return true
   if (inside(at.x - tree.x, at.z - tree.z, m.anchor) || inside(at.x - garden.x, at.z - garden.z, m.porch)) return true
   if (Math.abs(at.x - house.x) < across && Math.abs(at.z - house.z) < hut.side) return true
   if (Math.abs(at.x - walks.camp.x) < camp.porch && Math.abs(at.z - walks.camp.z) < camp.side) return true

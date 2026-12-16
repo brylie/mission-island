@@ -1,3 +1,16 @@
+// Metres above the deck, sea datum or local ground. A walk is always
+// framed from the same world location that the crew can visit.
+export const walkOrbits = {
+  tree: { height: 1.99, alpha: -1.65, beta: 1.55, radius: 6.87, hour: 9, time: 60 },
+  house: { height: 1.24, alpha: 2.19, beta: 1.28, radius: 7.95, hour: 13, time: 130 },
+  landing: { height: 0.39, alpha: -1.16, beta: 1.19, radius: 7.47, hour: 8, time: 45 },
+  stones: { height: 1.64, alpha: -1.11, beta: 1.51, radius: 6.56, hour: 11, time: 19 },
+  garden: { height: 0.82, alpha: -1.38, beta: 1.33, radius: 4.71, hour: 19, time: 263 },
+  survey: { height: 1.45, alpha: -1.94, beta: 1.47, radius: 4.09, hour: 13, time: 67 },
+  arch: { height: 1.84, alpha: 1.97, beta: 1.26, radius: 8.67, hour: 7, time: 5 },
+  camp: { height: 1.29, alpha: 0.22, beta: 1.53, radius: 6.44, hour: 20, time: 295 },
+} as const
+
 export const shellglassView = {
   focus: { x: 45.35, z: -33.65, height: 0.49 },
   alpha: 2.11,

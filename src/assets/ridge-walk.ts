@@ -6,7 +6,7 @@ import { type Kit, type Move, type Props, type Vec3, half, both, turn } from './
 const { sight, pipes } = platforms
 type Pipe = typeof pipes[number]
 
-function outcrop({ ink, ground }: Kit, pipe: Pipe) {
+function outcrop({ ink, ground, random }: Kit, pipe: Pipe, index: number) {
   const [x, z, r, h, dx, dz, angle] = pipe
   const y = ground(x, z)
   const point = (t: number, across = 0, depth = 0): Vec3 => [
@@ -14,9 +14,21 @@ function outcrop({ ink, ground }: Kit, pipe: Pipe) {
     y + h * t,
     z + dz * t + r * (depth * Math.cos(angle) + across * Math.sin(angle)),
   ]
+  // Keep the joins between courses continuous, but give each stone its
+  // own crown and worn edges. Don't displace the centre of the wind hole.
+  const sides = c.faces.map(([u, v]) => [
+    u + (random() - half) * c.chip,
+    v + (random() - half) * c.chip,
+    (random() - half) * c.fault,
+  ])
+  const tilt = Math.sin(index + angle) * c.tilt
   function slab(a: number, b: number, low: number, high: number, offset = 0, width = 1) {
-    const ring = c.faces.map(([u, v]) => {
-      const row = (t: number, k: number) => point(t + (u * c.vein + v * c.cut) * c.lower, offset + u * width * k, v * c.depth * k)
+    const ring = sides.map(([u, v, ridge]) => {
+      const row = (t: number, k: number) => {
+        const y = t + (u * c.vein + v * c.cut) * c.lower + ridge + tilt * (offset + u * width)
+        const x = t > c.lintel ? (t - c.lintel) * c.offset : 0
+        return point(y, x + offset + u * width * k, v * c.depth * k)
+      }
       return [row(a, low), row(b, high)]
     })
     for (const [k, [bot, top]] of ring.entries()) {
@@ -34,14 +46,14 @@ function outcrop({ ink, ground }: Kit, pipe: Pipe) {
   // Two independent cheeks, leaving an actual through-hole for the sky.
   for (const sign of both) slab(c.ledge, c.lintel, 1, c.taper, sign * c.shoulder, c.arch)
   slab(c.lintel, c.peak, c.taper, 1)
-  slab(c.peak, 1, 1, c.top)
+  slab(c.peak, 1, 1, c.top * c.profile[index])
   return point
 }
 
 export function singingStones(kit: Kit): Move {
   const { random, ink } = kit
   const tails = pipes.map((pipe, index) => {
-    const point = outcrop(kit, pipe)
+    const point = outcrop(kit, pipe, index)
     for (let i = 0; i < c.lichen; i++) {
       const x = (random() - half) * c.taper, z = (random() - half) * c.depth
       ink.pad(point(1, x, z), c.fleck, c.drips[i % c.drips.length], x)
@@ -56,9 +68,24 @@ export function singingStones(kit: Kit): Move {
     const at = point(c.lintel, 0, -c.ear * half)
     const p = kit.group()
     p.line([0, 0, 0], [0, -c.stride, 0], c.threadWidth, c.thread)
-    p.box([0, -c.length, 0], [c.strip, c.stripe, c.seam], c.gold)
-    p.box([0, -(c.length + c.stride) * half, 0], [c.strip, c.length - c.stride, c.threadWidth], c.silk[index])
-    p.line([0, -c.length, 0], [0, -c.length - c.tatter, 0], c.knot * half, c.thread)
+    const length = c.lengths[index]
+    p.box([0, -length, 0], [c.strip, c.stripe, c.seam], c.gold)
+    const edge = c.strip * half, fold = (length + c.stride) * half
+    const fabric = c.silk[index]
+    for (const sign of both) {
+      const left = sign * edge
+      const a: Vec3 = [-left, -c.stride, 0], b: Vec3 = [left, -c.stride, 0]
+      const d: Vec3 = [left - c.corner, -fold, -c.tip], e: Vec3 = [-left - c.corner, -fold, -c.tip]
+      const f: Vec3 = [left, -length, 0], g: Vec3 = [-left, -length, 0]
+      p.face(a, b, d, e, fabric)
+      p.face(e, d, f, g, fabric)
+      const tip: Vec3 = [left, -length - c.tatter, c.corner]
+      const v: Vec3 = [0, -length - c.tip, c.corner]
+      const mid: Vec3 = [0, -length, 0]
+      p.face(mid, f, tip, v, fabric)
+      p.face(v, tip, f, mid, fabric)
+    }
+    p.pad([0, -c.stride, 0], [c.knot, c.corner, c.corner], c.thread)
     const tail = p.build('Silk in a wind hole', false)
     tail.position.set(...at)
     tail.rotation.y = -pipe[6]
@@ -97,6 +124,35 @@ function theodolite(p: Props, z: number) {
   for (const x of both) p.line([0, y - g.lift, z], [x * g.rune, y + g.base, z], g.line, g.metal)
 }
 
+function swallow(p: Props) {
+  const { rise, front, radius } = sight
+  p.pad([0, rise, front], g.body, g.jade)
+  p.pad([0, rise, front - g.enamel], g.breast, g.jewel)
+  p.pad([0, rise + g.crown, front], g.head, g.jade)
+  p.rod(g.beak.map(([x, y, radius]) => [x, rise + y, front, radius]), g.metal, g.bright)
+  for (const side of both) {
+    p.pad([side * g.enamel, rise + g.crown, front - g.enamel], [g.eye, g.eye, g.eye], g.bright)
+    p.rod(g.tail.map(([x, y, r]) => [side * x, rise + y, front, r]), g.jade, g.jewel)
+    p.line([side * radius, rise, front], [0, rise, front], g.wire, g.metal)
+  }
+}
+
+function wingBlade(wing: Props, side: number) {
+  const line = g.quill.map(([x, y, low]) => {
+    const top: Vec3 = [x * side, y, 0], base: Vec3 = [x * side, low, 0]
+    return { top, base }
+  })
+  for (const [i, { top, base }] of line.entries()) {
+    const prev = line[i - 1]
+    if (!prev) continue
+    wing.face(prev.top, top, base, prev.base, g.vane[i - 1])
+    wing.face(prev.top, prev.base, base, top, g.vane[i - 1])
+    wing.line(prev.top, top, g.pin, g.bright)
+    wing.line(prev.base, base, g.spindle, g.copper)
+    wing.line(prev.base, top, g.wire, g.bright)
+  }
+}
+
 export function surveyor(kit: Kit): Move {
   const { ink, group } = kit
   medallion(ink)
@@ -113,15 +169,10 @@ export function surveyor(kit: Kit): Move {
   }
   // Viewed from the brass footprints these two distant wings complete
   // the swallow's body in the front sight.
-  ink.pad([0, rise, front], g.body, g.jade)
-  ink.pad([0, rise + g.neck, front], g.head, g.metal)
-  for (const side of both) {
-    ink.rod(g.notch.map(([x, y, r]) => [x * side, rise + y, front, r]), g.jade, g.iron)
-    ink.line([side * radius, rise, front], [0, rise, front], g.line, g.metal)
-  }
+  swallow(ink)
   const arms = both.map((side) => {
     const wing = group()
-    wing.rod(g.quill.map(([x, y, r]) => [x * side, y, 0, r]), g.metal, g.bright)
+    wingBlade(wing, side)
     const part = wing.build('A brass wing')
     part.position.set(0, rise, back)
     return { part, side }

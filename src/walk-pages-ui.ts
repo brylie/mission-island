@@ -3,7 +3,7 @@ import type { Walk } from './curiosity-sites'
 import type { InteractionChoice } from './interaction-options'
 import type { WalkJournal } from './walks'
 import { starterResident, starterResidents } from './worlds/starter/residents'
-import { memories, returnHint, walksOf } from './worlds/starter/walk-stories'
+import { memories, returnHint, walkAnswer, walksOf } from './worlds/starter/walk-stories'
 
 const sketches: Record<Walk, string> = {
   tree: 'M12 9V3h8v6m0 14v6h-8v-6 M25 16a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M11 13l5 3 6-4',
@@ -38,7 +38,7 @@ function walkRow(key: Walk, notes: WalkJournal) {
   heading.textContent = seen ? walks[key].name : title
   const credit = document.createElement('small')
   credit.textContent = seen ? (told ? 'Found · ' + person : 'Found') : 'Look for · ' + person
-  body.append(heading, credit, line(seen ? found : '“' + clue + '”'))
+  body.append(heading, ' ', credit, line(seen ? found : '“' + clue + '”'))
   if (seen) {
     const hint = returnHint(key, notes)
     if (hint) body.append(line(hint))
@@ -58,7 +58,7 @@ export function walkList(list: HTMLElement, tally: HTMLElement, notes?: WalkJour
   const pending = notes?.heard.filter((key) => !notes.visited.includes(key)) ?? []
   const found = notes?.visited.slice().reverse() ?? []
   const order = [...pending, ...found]
-  tally.textContent = order.length ? 'Our shared walks · Take your time. Ask again when you get back.' : 'Where do the neighbours go on a day off?'
+  tally.textContent = order.length ? 'Our shared walks · Ask again when you get back.' : 'Where do the neighbours go on a day off?'
   if (!notes || !order.length) {
     const start = document.createElement('li')
     start.className = 'walk-start'
@@ -104,10 +104,7 @@ export function residentWalks(dialog: HTMLDialogElement, act: (choice: Interacti
       canAsk = nearby && !told
       if (!details.open) return
       const lines = told
-        ? keys.map((key) => {
-            const memory = memories[key]
-            return '“' + (notes!.visited.includes(key) ? memory.reply : memory.clue) + '”'
-          })
+        ? keys.map((key) => '“' + walkAnswer(key, notes!) + '”')
         : []
       const text = lines.join(' ') || (nearby ? 'Waiting for a reply…' : 'Catch up with them and ask again when you’re close.')
       if (shown === text) return

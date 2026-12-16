@@ -3,7 +3,7 @@ import test from 'node:test'
 import { platforms, walks } from '../src/assets/geometry/curiosity.ts'
 import { groundSurface } from '../src/audio/surface.ts'
 import { visibleArm } from '../src/camera-clearance.ts'
-import { atWalk, houseStart, inCamp, walkCeiling, walkIds, walkViews } from '../src/curiosity-sites.ts'
+import { atWalk, houseStart, inCamp, walkCeiling, walkClearing, walkIds, walkViews } from '../src/curiosity-sites.ts'
 import { overlapsProp, propTop } from '../src/scenery.ts'
 import { shellglassCycle } from '../src/shellglass-tide.ts'
 import { stepPlayerOnTerrain } from '../src/simulation/movement.ts'
@@ -51,6 +51,8 @@ test('each approach leads to the curiosity and back without teleporting past an 
 
 test('shoes, sightlines and solids match the raised structures', () => {
   const { house, camp, landing } = platforms
+  assert.ok(walkClearing(atWalk('landing', [landing.half, landing.north])))
+  assert.ok(!walkClearing(atWalk('landing', [landing.half + 4, landing.north])))
   assert.ok(Math.abs(groundHeight(houseStart) - walkingHeight(houseStart)) < 0.001)
   for (const id of ['landing', 'camp', 'house']) {
     assert.equal(walkingHeight(walks[id]), platforms[id].level)

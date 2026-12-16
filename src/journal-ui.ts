@@ -158,7 +158,6 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
       const firstWalk = newWalk(before, state.journal)
       if (firstWalk && !dialog.open) page = 'walks'
       render()
-      if (firstWalk) return
       const found = earlier && starterDiscoveries.find(({ id }) => player.discoveries.includes(id) && !earlier.discoveries?.includes(id))
       if (found) return `Discovered ${found.name}`
       const confirmed = before && outingIds.find((key) => state.journal.entries[key]?.outing && !before.entries[key]?.outing)
@@ -170,7 +169,7 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
       const added = before && Object.keys(state.journal.entries).find((id) => !before.entries[id])
       const entry = added ? journalEntry(added) : undefined
       if (!added || !entry || entry.parent) return undefined
-      if (!dialog.open) page = entry.page
+      if (!dialog.open && !firstWalk) page = entry.page
       const subject = entry.name
       const by = state.journal.entries[added].first?.by
       return by === undefined || by === player.id ? `Journal · ${subject} recorded` : `${crewName(state, by)} recorded ${subject} in the journal`

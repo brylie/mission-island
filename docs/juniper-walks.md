@@ -84,7 +84,7 @@ Start near a familiar place. Take a different path back from the fishing dock. L
 | Place | How to approach it | A detail to check |
 | --- | --- | --- |
 | Wishing Tree | East and a little north of Birch Flats | The watch has a scratch across its face. Look for beads, bangles, bells and glass at several heights. |
-| Old Treehouse | Follow the west bank north from the upper footbridge | Walk the sloping bridge. The initials face into the deck under the old sail. |
+| Old Treehouse | Follow the west bank north from the upper footbridge | Walk the sloping bridge. Look back at the rail from the swing. The K in the green plank faces backwards. |
 | Forgotten Landing | Follow the beach west from Mara’s fishing dock | Slabs lead to a worn quay. Two pairs of broken piles continue below the water. |
 | Singing Stones | Walk west from the Cairn fire lookout | Look through each slot for a different length of windblown silk. |
 | Moon Garden | North edge of Juniper Hollow | Watch the low flowers open near sunset. Look for the cup by the basin and small lights on a dry night. |
@@ -92,10 +92,11 @@ Start near a familiar place. Take a different path back from the fishing dock. L
 | Tide Window | Head southwest from West Spur to the sea | Compare the rock pool at both ends of a Shellglass cycle, then look back through the opening from the water. |
 | Mountain Camp | Go west and uphill a little north of Westfell | The two rolls face east. Look at the book, the two cups, and the picture under the roof by lantern light. |
 
-**Play it twice.** Ask Wren at the mending bench and Kit at the workshop. Either partner can bring a story back. The next time you open **J**, the new Walks page should be ready. Try the shelf when the water is up or the bed of flowers before dusk. A second look at the right time changes the entry. Neither player has to wait to add the place itself.
+**Play it twice.** Ask Wren at the mending bench and Kit at the Ferry Green workshop. Either partner can bring a story back. The next time you open **J**, the new Walks page should be ready. Try the shelf when the water is up or the bed of flowers before dusk. A second look at the right time changes the entry. Neither player has to wait to add the place itself.
 
+- Compare Wren’s watch with the initials and the old berth number. Once you have heard about all three objects and found them, a line appears in the margin by the landing sketch. Ask Bram about his walk again. His reply depends on what the crew has pieced together, in either order.
 - Each player can tie one ribbon after inspecting the watch. The two keepsakes belong to the two saved crew slots. A player can give the seat a new push when the first push has had time to move away.
-- At the compass, stand on the shoe prints and press **E** to line up the sights. The view belongs to the person who asked. Move away, press **E** again or give it four seconds. The spread wings stay for the crew.
+- At the compass, stand on the shoe prints and press **E** to line up the sights. Only the person at the lens gets the close view. The body and forked tail are in the near ring, the two hinged blades on the far post. Move away, press **E** again or give it four seconds. The spread wings stay for the crew. [The camera test](../test/survey-lens.test.mjs) checks the active camera and both sight lines.
 - In the shelter, stop by the book beside the entrance. Walk farther in to rest beside the blankets. Each connected player has to agree to a skip. Rest together in daylight for evening, then choose again to wake for sunrise. Press **E** while waiting to withdraw a vote.
 - The strips of sail in the wind holes move even with the sound off. The highest rock sings the lowest part. A melody in this game is a choice by the island's designers.
 

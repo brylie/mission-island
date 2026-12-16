@@ -493,7 +493,7 @@ body:has(#crew-guide-dialog[open] #resident-conversation:not([hidden])) :is(#pro
 .journal-dialog[data-walks] #journal-help { display: none; }
 .walk-row, .walk-start { display: flex; align-items: flex-start; gap: 12px; padding: 12px 4px; color: var(--pencil); }
 .walk-row { border-bottom: 1px solid var(--rule); }
-.walk-row strong { margin-right: 10px; font-size: 17px; }
+.walk-row strong { margin-right: 6px; font-size: 17px; }
 .walk-row small { color: #854616; font-size: 13px; white-space: nowrap; }
 .walk-row[data-found] small { color: #295445; }
 .walk-row p, .walk-start p { font-family: system-ui, sans-serif; color: #3e453c; }
@@ -706,6 +706,7 @@ body:has(#crew-guide-dialog[open] #resident-conversation:not([hidden])) :is(#pro
 }
 .binoculars-help span { margin: 0 9px 0 3px; }
 .binoculars-help kbd { font-size: 11px; }
+#island[data-brass] ~ :is(.mission, .crew, .controls, .controls-toggle, .reticle, .charge-meter, #markers),
 body[data-binoculars] .playfield > :is(.mission, .crew, .controls, .controls-toggle, .reticle, .charge-meter) { display: none; }
 body[data-binoculars] #markers > .place { display: none; }
 body[data-binoculars] .prompt { display: none; }

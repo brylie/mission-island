@@ -1,11 +1,11 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
-import { atWalk, type Walk } from '../curiosity-sites'
+import { atWalk, walkDatum, type Walk } from '../curiosity-sites'
 import type { MeshFactory } from '../island-meshes'
 import { seededRandom } from '../seeded-random'
 import type { WalkJournal } from '../walks'
 import { groundHeight } from '../terrain'
 import { fieldMesh } from './field-mesh'
-import { walks, platforms } from './geometry/curiosity'
+import { walks } from './geometry/curiosity'
 import { add, normalize, scale, type Rgb, type Vec3 } from './trees/tree-mesh'
 
 export type { Vec3 }
@@ -91,7 +91,7 @@ function batch(m: MeshFactory, root: TransformNode, random: () => number) {
 
 export function walkKit(m: MeshFactory, id: Walk) {
   const place = walks[id]
-  const y = id === 'arch' ? 0 : id === 'house' || id === 'camp' || id === 'landing' ? platforms[id].level : groundHeight(place)
+  const y = walkDatum(id, groundHeight(place))
   const root = new TransformNode(place.name, m.scene)
   root.position.set(place.x, y, place.z)
   const random = seededRandom(Math.trunc(place.x * place.z))

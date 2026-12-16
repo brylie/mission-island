@@ -1,4 +1,5 @@
 import { tideWindow } from '../walks'
+import { add, scale } from './trees/tree-mesh'
 import { forestPatina as c } from './geometry/bough-house'
 import { platforms, margins } from './geometry/curiosity'
 import { wharf as f, sill as s } from './geometry/strand-walk'
@@ -64,18 +65,45 @@ export function forgottenLanding({ ink: p, ground, random }: Kit) {
 
 // Caps fan inwards. Every ledge has a slightly different fractured face and
 // the lower beds run right down through the sea floor.
-function bed({ random, ink }: Kit, [left, right, base, top, depth, offset, tint]: typeof s.beds[number]) {
+const between = (from: Vec3, to: Vec3, fraction: number) => add(from, scale(add(to, scale(from, -1)), fraction))
+
+function shells({ random, ink }: Kit, a: Vec3, b: Vec3, c: Vec3, d: Vec3) {
+  // Cluster on the actual sloping face, including the hidden seaward side.
+  const centre = random()
+  for (let j = 0; j < s.spots; j++) {
+    const t = Math.max(0, Math.min(1, centre + (random() - half) * s.scatter))
+    const p = between(between(a, b, t), between(d, c, t), s.spray + random() * s.crust)
+    if (p[1] > 0) ink.pad(p, scale(s.limpets, s.scale + random() * s.crust), s.shells[j % s.shells.length])
+  }
+}
+
+function bed(kit: Kit, [left, right, base, top, depth, offset, tint]: typeof s.beds[number]) {
+  const { random, ink } = kit
   const x = (left + right) * half, width = (right - left) * half
-  const bottom: Vec3 = [x, base, offset], roof: Vec3 = [x, top, offset]
+  const bottom: Vec3 = [x, base + x * s.bedding, offset], roof: Vec3 = [x, top + x * s.bedding, offset]
+  const tilt = s.lean * (random() - half)
+  const ledge = s.ledge + (random() - half) * s.fault
+  const shoulder = top - s.chip * (s.scale + random())
   const rib = (k: number, y: number, cut: number): Vec3 => {
     const [u, v] = s.facet[k]
-    return [x + width * u * cut + s.shift * (random() - half), y + s.bedding * (x + width * u) + s.slipFace * (random() - half), offset + v * cut * depth + s.shift * (random() - half)]
+    const fault = Math.sin(v + u * s.fracture) * s.fault
+    const px = x + width * u * cut + s.shift * (random() - half)
+    const py = y + s.bedding * px + s.slipFace * (random() - half) + u * tilt
+    return [px, py, offset + v * cut * depth + fault + s.shift * (random() - half)]
   }
-  const rings = s.facet.map((_, i) => [rib(i, base, s.ledge), rib(i, top - s.chip, 1), rib(i, top, s.ledge)])
+  const rings = s.facet.map((_, i) => [rib(i, base, ledge), rib(i, shoulder, 1), rib(i, top, s.ledge)])
   for (const [k, [a, b, d]] of rings.entries()) {
     const [e, f, g] = rings[(k + 1) % rings.length]
-    ink.face(a, e, f, b, tint)
-    ink.face(b, f, g, d, tint)
+    const split = base > 0 && random() < s.split
+    const strata = s.minerals[k % s.minerals.length]
+    if (split) {
+      const cut = between(a, b, s.seam), tip = between(e, f, random() * s.split)
+      ink.face(a, e, tip, cut, strata)
+      ink.face(cut, tip, f, b, tint)
+    }
+    else ink.face(a, e, f, b, tint)
+    if (top < s.washLine && random() < s.crust) shells(kit, a, e, f, b)
+    ink.face(b, f, g, d, split ? strata : tint)
     ink.face(d, g, roof, roof, tint)
     ink.face(e, a, bottom, bottom, tint)
   }
@@ -88,15 +116,9 @@ function sandstone(kit: Kit) {
     for (let k = 0; k < s.tufts; k++) {
       const t = turn * random()
       const a = x + s.wind * Math.cos(t), z = s.wind * Math.sin(t)
-      ink.line([a, y - s.margin, z], [a + s.wind, y + random() * s.wind, z + s.wind * Math.sin(t)], s.curve, s.grass[k % s.grass.length], s.eddy)
+      const level = y + s.bedding * a
+      ink.line([a, level - s.margin, z], [a + s.wind, level + random() * s.wind, z + s.wind * Math.sin(t)], s.curve, s.grass[k % s.grass.length], s.eddy)
     }
-  }
-  for (let i = 0; i < s.spots; i++) {
-    const side = i % both.length ? 1 : -1
-    const a = turn * random(), r = random() * s.spray
-    const x = side * tide.width + Math.cos(a) * (tide.rock - r)
-    const z = Math.sin(a) * (tide.depth - r)
-    ink.pad([x, r, z], s.limpets, s.shells[i % s.shells.length])
   }
 }
 
@@ -130,11 +152,14 @@ export function tideArch(kit: Kit): Move {
   ink.rod([[x, s.toe, z, s.rock[0]], [x, y, z, s.rock[0]]], s.wet[0], s.wet[1])
   ink.pad(s.pool, s.rock, s.wet[1])
   for (let i = 0; i < s.pebbles; i++) {
-    const a = turn * i / s.pebbles
-    const u = x + Math.cos(a) * (s.rock[0] - s.spray)
-    const v = z + Math.sin(a) * s.rock[2]
-    ink.pad([u, y + s.under + random() * s.curve, v], s.pebble, s.wet[i % s.wet.length], a)
-    if (random() > half) ink.pad([u, y + s.lip + s.spray, v], s.limpets, s.shells[i % s.shells.length])
+    const a = turn * (i + s.scatter * random()) / s.pebbles
+    const u = x + Math.cos(a) * (s.rock[0] - s.spray + s.steep * (random() - half))
+    const v = z + Math.sin(a) * (s.rock[2] + s.spray * (random() - half))
+    const [w, h, d] = s.pebble
+    const height = h * (s.scale + random() * s.crust)
+    const top = y + s.under + random() * s.curve
+    ink.pad([u, top, v], [w * (s.scale + random()), height, d * (s.scale + random())], s.wet[i % s.wet.length], a + Math.PI * half)
+    if (random() > half) ink.pad([u, top + height, v], s.limpets, s.shells[i % s.shells.length])
   }
   seaStar(ink, s.star)
   const basin = group()

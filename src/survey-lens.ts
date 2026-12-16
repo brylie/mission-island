@@ -1,10 +1,10 @@
-import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
-import { Vector3 } from '@babylonjs/core/Maths/math.vector'
-import type { Scene } from '@babylonjs/core/scene'
-import { walks, platforms } from './assets/geometry/curiosity'
-import type { Player } from './protocol'
-import { groundHeight } from './terrain'
-import { distance } from './world'
+import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera.js'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
+import type { Scene } from '@babylonjs/core/scene.js'
+import { walks, platforms } from './assets/geometry/curiosity.ts'
+import type { Player } from './protocol.ts'
+import { groundHeight } from './terrain.ts'
+import { distance } from './world.ts'
 
 const seconds = 4
 const field = 0.79
@@ -25,7 +25,10 @@ export function surveyLens(scene: Scene) {
     },
     view(time: number, player?: Player) {
       if (time >= end) return
-      if (player?.grounded && !player.seat && distance(player, survey) <= sight.tolerance) return lens
+      if (player?.grounded && !player.seat && distance(player, survey) <= sight.tolerance) {
+        scene.activeCamera = lens
+        return lens
+      }
       end = -Infinity
     },
   }

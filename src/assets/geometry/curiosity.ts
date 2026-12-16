@@ -69,7 +69,6 @@ export const platforms = {
     depth: 1.36,
     shoulder: 3.92,
     lintel: 3.83,
-    rock: 1.17,
     width: 2.59,
     lap: 0.2,
   },
