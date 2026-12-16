@@ -14,6 +14,7 @@ import { previewLetter } from './penny-preview'
 import { previewShelf } from './shelf-preview'
 import { previewCourt } from './free-play'
 import { quietPier } from '../simulation/pier-gulls'
+import { shorebirds } from '../simulation/oystercatchers'
 import { landscapeSound, listeningActions } from './listen-landscape'
 import { almanacLength, moonName } from '../lantern-moon'
 import { landscapeControls } from '../assets/recipes/workbench-landscape-views'
@@ -101,7 +102,11 @@ export const landscapeStudy: Entry = {
       const { field, survey, pasture, farmTime, threats, pier, hollow } = visit()
       function visit() {
         const field = settings.survey ? sample({ x: Number(settings.x), z: Number(settings.z) }, start, rain, time) : undefined
-        const survey = field && { walkers: field.players, frogs: field.frogs }
+        const survey = field && {
+          walkers: field.players,
+          frogs: field.frogs,
+          shore: shorebirds(field.players[0], clock, weather.hour, field.players),
+        }
         const pasture = field?.greenLife.pasture ?? pastureView(time, settings, weather)
         const farmTime = field?.islandTime ?? time
         const threats = survey?.walkers.filter((p) => p.grounded) ?? under?.walkers ?? []

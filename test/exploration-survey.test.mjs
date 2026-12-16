@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { URL } from 'node:url'
+import { forestPreview } from '../src/assets/forest-preview.ts'
 import { waterAt } from '../src/lantern-water.ts'
 import { landscapeDuration, landscapeWindow, readLandscapeView } from '../src/playtest-link.ts'
 import { overlapsProp } from '../src/scenery.ts'
@@ -94,6 +95,24 @@ test('field links replay the walker’s time at each pin, including the same fee
       }
     }
   }
+})
+
+test('orbiting towards land during an empty sea visit cannot wake a second woodland', () => {
+  const { land, sea } = surveyRoutes()
+  const see = previewField(), show = forestPreview()
+  const visit = see(sea[0], 80, 0, 0.9)
+  assert.equal(visit.forest, undefined)
+  const survey = { walkers: visit.players, frogs: visit.frogs, shore: [] }
+  const ordinary = { camera: land[4], time: visit.islandTime, weather: visit.weather }
+  assert.ok(show(ordinary)?.animals.length)
+  for (const camera of [sea[0], land[4], land[0]]) {
+    assert.equal(show({ ...ordinary, camera, survey }, visit.forest), undefined)
+  }
+  const woods = see(land[4], 80, 0, 0.9)
+  assert.ok(woods.forest?.animals.length)
+  assert.equal(show({ ...ordinary, camera: sea[0], survey: { walkers: woods.players, shore: [] } }, woods.forest), woods.forest)
+  assert.equal(show({ ...ordinary, survey }, visit.forest), undefined)
+  assert.ok(show(ordinary)?.animals.length)
 })
 
 test('replay links bound the simulation work and ordinary camera links stay independent', () => {

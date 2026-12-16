@@ -17,9 +17,9 @@ function visitor(meshes: MeshFactory) {
 export function strandVisitors(meshes: MeshFactory) {
   const pool: ReturnType<typeof visitor>[] = []
   const strands = shellStrands(meshes)
-  return ({ time, camera, weather, seek }: WildlifeFrame, walkers: readonly Point[]) => {
+  return ({ time, camera, weather, seek, survey }: WildlifeFrame, walkers: readonly Point[]) => {
     strands(camera)
-    const birds = camera.y > g.ceiling ? [] : shorebirds(camera, time, weather.hour, walkers)
+    const birds = camera.y > g.ceiling ? [] : survey?.shore ?? shorebirds(camera, time, weather.hour, walkers)
     for (const bird of pool) {
       if (bird.step.id && !birds.some((b) => b.id === bird.step.id)) {
         bird.step.id = ''

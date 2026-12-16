@@ -109,7 +109,7 @@ function setup(scene: Scene) {
       if (letter) country.letter(listener, letter.story, letter.boat)
       wind.frame(listener, clock, weather.rain, delta, { shelter: roofShare(listener) })
       const mix = harbourMix(listener, welcome, roofShare(listener))
-      birds.frame(listener, animals.flightTime, weather, undefined, mix.birds * musicSpace(listener, song), animals.pier, animals.survey?.walkers)
+      birds.frame(listener, animals.flightTime, weather, undefined, mix.birds * musicSpace(listener, song), animals.pier, animals.survey)
       surf.frame(listener, { strength: preview.clear + weather.rain * preview.gain, spacing: 1, cover: Math.max(mix.lee, atSea) }, delta)
     },
   }

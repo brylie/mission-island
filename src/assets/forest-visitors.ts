@@ -18,18 +18,17 @@ import { groundHeight } from '../terrain'
 import { createPoseBlender } from '../animals/animal-behavior'
 import { birdModel } from './branch-bird'
 import { createAnimal } from '../animals/animal-rig'
-import { stepS } from '../habitat/habitat-state'
+import { forestPreview } from './forest-preview'
 import type { MeshFactory } from '../island-meshes'
 import type { Snapshot } from '../protocol'
 import { jayTag } from '../post-perches'
 import { roofGull } from './roof-gull'
-import { createForestLife, type ForestFrame, type WoodAnimal } from '../simulation/forest-life'
+import type { ForestFrame, WoodAnimal } from '../simulation/forest-life'
 import type { WildlifeFrame } from '../wildlife'
 import { distance } from '../world'
 import { woodland } from '../worlds/starter/layout/wildlife'
 
 const { birds: b, view } = woodland
-const maxPreviewSteps = 3
 
 interface VisitorModel {
   root: import('@babylonjs/core/Meshes/transformNode').TransformNode
@@ -74,26 +73,6 @@ function visibility(species: WoodAnimal['species']) {
   }
 }
 
-// Workbench landscape cameras are observers. A game client always uses
-// the host frame, including when a site is asleep or the crew is elsewhere.
-function preview() {
-  let run: ReturnType<typeof createForestLife> | undefined, previous = -Infinity
-  let frame: ForestFrame | undefined
-  return ({ time, camera, weather, seek, farmTime }: WildlifeFrame) => {
-    if (!run || seek || time < previous) {
-      run = createForestLife()
-      previous = time - stepS
-    }
-    const observer = { x: camera.x, z: camera.z, connected: true, sleeping: false, id: 0, seat: null }
-    previous = Math.max(previous, time - maxPreviewSteps * stepS)
-    while (previous + stepS <= time) {
-      frame = run({ players: [observer], weather, islandTime: farmTime ?? time }, stepS, true)
-      previous += stepS
-    }
-    return frame
-  }
-}
-
 export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
   const walks = walkScenery(m)
   const close = oldOrchard(m)
@@ -104,7 +83,7 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
   const runs = browseWear(m, shade)
   const signs = deerSign(m, shade)
   const models = new Map<string, ReturnType<typeof model>>()
-  const study = preview()
+  const study = forestPreview()
   const floor = groundLayer(m)
   const thicket = coppices(m)
   const flock = farmFlock(m, shade)
@@ -123,7 +102,7 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
   }
   return (frame: WildlifeFrame, light: number, quality: ShaderQuality, world?: Snapshot, previewFrame?: ForestFrame, grips?: readonly TransformNode[]) => {
     const { camera, time, delta } = frame
-    const snapshot = world ? world.forest : previewFrame ?? study(frame)
+    const snapshot = world ? world.forest : study(frame, previewFrame)
     let nearest: WoodAnimal | undefined
     for (const animal of snapshot?.animals ?? []) {
       if (animal.species === 'roe-deer' && (!nearest || distance(camera, animal) < distance(camera, nearest))) nearest = animal

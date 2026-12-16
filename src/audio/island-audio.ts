@@ -215,7 +215,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       surf.frame(listener, { strength: surfStrength(rain), spacing: 1, cover: Math.max(lee, atSea) }, delta)
       wind.frame(listener, time, rain, delta, { shelter: cover })
       country.frame(listener, time, delta, weather, state, actor)
-      birds.frame(listener, time, weather, weatherAt, level * musicSpace(listener, songFrame(state)), pier ?? state?.pier, state?.players)
+      birds.frame(listener, time, weather, weatherAt, level * musicSpace(listener, songFrame(state)), pier ?? state?.pier, { walkers: state?.players })
       if (state) neighbourhood(listener, state, actor)
       if (state && motors && delta > 0) fleet.frame(state, motors, delta, tracks)
     }),

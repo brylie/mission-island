@@ -160,6 +160,28 @@ test('the live map and the two journals agree on a single shared species sightin
   assert.deepEqual(c.state.journal.entries['sight:oystercatcher'].first, first)
 })
 
+test('during a survey only birds at the pin can call and the camera remains the listener', () => {
+  const away = { x: -520, z: 410 }
+  const listen = (at, pin) => {
+    const calls = []
+    const birds = createBirdCalls({ state: () => 'running', play: (cue, at) => {
+      if (cue.job.traits.call === 'pipe') calls.push(at.position)
+    } })
+    const walkers = [north]
+    for (let frame = 0; frame < 300; frame++) {
+      const t = frame / 10
+      const shore = pin && shorebirds(pin, t, 10, walkers)
+      birds.frame(at, t, { hour: 10, rain: 0 }, undefined, 1, undefined, { walkers, shore })
+    }
+    return calls
+  }
+  const game = listen(north)
+  assert.ok(game.length)
+  assert.deepEqual(listen(north, north), game)
+  assert.deepEqual(listen(north, away), [])
+  assert.deepEqual(listen(away, north), [])
+})
+
 test('a brief pipe comes from the bird, stays quiet on seeks and is suppressed by heavy rain', () => {
   const calls = []
   const birds = createBirdCalls({ state: () => 'running', play: (cue, at) => {

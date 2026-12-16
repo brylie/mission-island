@@ -92,6 +92,7 @@ test('the first hand on one axle wins a tie while the other can work the other e
   b.request('interact')
   advance()
   assert.equal(page(a).wheels[1].by, b.player.id)
+  assert.match(returnHint('birds', page(b)), /either end/)
 })
 
 test('one visitor can do both, and Bram remembers the race when the other returns to talk', (t) => {

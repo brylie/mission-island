@@ -127,7 +127,7 @@ export function returnHint(key: Walk, notes: WalkJournal) {
   if (key === 'birds') {
     if (!freeWheels(notes)) return 'A tangle of green cord holds each wheel still.'
     if (!bothTurning(notes)) return 'One bird is running. Try the cord at the other end.'
-    return notes.windStory ? 'Two passengers, side by side.' : 'The doors slid open. Two people in one little boat. Let’s tell Bram.'
+    return notes.windStory ? 'Two passengers, side by side.' : 'Look in from either end. Two people in one little boat. Let’s tell Bram.'
   }
   if (key === 'camp' && !notes.heard.includes('birds') && !notes.visited.includes('birds')) return 'I wonder if Bram made anything else with his daughter.'
   if (key === 'landing' && schoolBoat(notes) && !notes.schoolBoat) return 'Ten past ten. W + K. I wonder if Bram knew those two.'
