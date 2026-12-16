@@ -1,3 +1,4 @@
+import { crateCredit } from './ore-contracts.ts'
 import { boardCopy, installedBoard } from './storylines/board.ts'
 import { jobBoardGeometry } from './assets/geometry/site-props.ts'
 import type { Goods } from './farm.ts'
@@ -19,14 +20,14 @@ export const lookoutSprayReach = 5
 export const secondIslandGoal = 4
 
 type Job = { title: string, quantity: number, coins: number } & (
-  { kind: 'delivery', cargo: string, color: string, destination: string, drop: Point }
+  { kind: 'delivery', driverXp: typeof crateCredit, cargo: string, color: string, destination: string, drop: Point }
   | { kind: 'market', goods: keyof Goods }
 )
 
 export function boardJobs(rows = installedBoard) {
   return {
-    'farm-supplies': { ...boardCopy(rows, 'farm-supplies'), kind: 'delivery', cargo: 'seed crates', color: '#a9d69f', quantity: farmSupplyCrates, destination: 'Island Farm', drop: harborJobSites.farmDrop },
-    'beach-gear': { ...boardCopy(rows, 'beach-gear'), kind: 'delivery', cargo: 'beach gear crates', color: '#8cdaec', quantity: beachGearCrates, destination: 'Driftwood Beach', drop: harborJobSites.beachDrop },
+    'farm-supplies': { ...boardCopy(rows, 'farm-supplies'), kind: 'delivery', driverXp: crateCredit, cargo: 'seed crates', color: '#a9d69f', quantity: farmSupplyCrates, destination: 'Island Farm', drop: harborJobSites.farmDrop },
+    'beach-gear': { ...boardCopy(rows, 'beach-gear'), kind: 'delivery', driverXp: crateCredit, cargo: 'beach gear crates', color: '#8cdaec', quantity: beachGearCrates, destination: 'Driftwood Beach', drop: harborJobSites.beachDrop },
     'market-fish': { ...boardCopy(rows, 'market-fish'), kind: 'market', goods: 'fish', quantity: fishOrderCount },
     'market-carrots': { ...boardCopy(rows, 'market-carrots'), kind: 'market', goods: 'carrots', quantity: carrotOrderCount },
   } satisfies Record<string, Job>

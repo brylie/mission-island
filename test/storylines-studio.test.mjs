@@ -64,3 +64,26 @@ test('a late visit names the missing favors and keeps each unmet condition visib
   ])
   assert.ok(previewOffer({ ...offer, gates }, visit).reasons.includes('Keep wren-gate'))
 })
+
+test('practice routes keep parallel chains apart and pool XP without dropping contributing stops', () => {
+  for (const career of ['rescue', 'farming']) {
+    const graph = queryStory(storyGraph(), { career })
+    const { cards, links, xpPath } = storyLayout(graph)
+    const byId = new Map(cards.map((card) => [card.node.id, card]))
+    const pooled = links.filter((link) => link.pooled)
+    assert.equal(pooled.length, graph.edges.filter((edge) => edge.kind === 'contributes').length)
+    assert.match(xpPath, /^M\d+ \d+ V\d+$/)
+    for (const { edge, path } of pooled) {
+      assert.match(path, /^M\d+ \d+ H\d+$/)
+      assert.notEqual(byId.get(edge.from).x, byId.get(edge.to).x)
+    }
+    const route = storyDraft().tours[career].map((id) => byId.get(id))
+    assert.equal(new Set(route.map(({ x }) => x)).size, 1)
+    const paths = links.filter((link) => !link.pooled).map(({ edge }) => [byId.get(edge.from), byId.get(edge.to)])
+    for (const [a, b] of paths) {
+      for (const [c, d] of paths) {
+        if (a.y === c.y && b.y === d.y && a.x < c.x) assert.ok(b.x <= d.x)
+      }
+    }
+  }
+})

@@ -1,6 +1,7 @@
 import { goldfinch as g } from './assets/geometry/goldfinch.ts'
 import { cartPose, inesLead, inMarket, songStarted, type RoadSong } from './goldfinch.ts'
 import type { Exchange } from './letter-exchange.ts'
+import { goldfinchLines } from './storylines/scenes.ts'
 import type { Snapshot } from './protocol.ts'
 import type { FavorGuide } from './residents/definition.ts'
 import { distance } from './world.ts'
@@ -19,7 +20,7 @@ export function marketExchange(state: Snapshot): Exchange[] {
   if (story?.free !== undefined) return [
     { line: '“My sister’s all right! ' + memory(story) + ' Now Nell can play all forty of her perfectly awful tunes.”', question: 'Which one is your favorite?' },
     { line: '“A silly little one called Two Left Boots. I pretend I can’t dance. Otherwise she’ll make me join in.”', question: 'Can we play it?' },
-    { line: inMarket(story, state.islandTime)
+    { line: inMarket(story, state.islandTime) || goldfinchLines.concert === 'on-report'
       ? '“Goldfinch is by the produce boxes at the market. One handle sings low, one sings high. Try them together.”'
       : '“After dawn, look for Goldfinch by the produce boxes at the market. You can play one handle each.”' },
   ]

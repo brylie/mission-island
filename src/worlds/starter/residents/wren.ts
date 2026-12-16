@@ -3,7 +3,7 @@ import { gateFavor, gateMendedStage, gateRepairGuide, wrenLendsToolbox, wrenLine
 import { swellFavor, swellGuide } from '../../../gate-swell.ts'
 import { gatheringAdvice, materialsGuide, materialsOpen } from '../../../materials-work.ts'
 import type { ConversationContext, FavorDefinition, ResidentDefinition } from '../../../residents/definition.ts'
-import type { Snapshot } from '../../../protocol.ts'
+import { trustedThreshold } from '../../../residents/trust.ts'
 import { repairSite } from '../materials.ts'
 import { wrenSchedule } from './wren-route.ts'
 import { wrenRemarks } from './remarks.ts'
@@ -69,7 +69,11 @@ export const repairSupplyFavor: FavorDefinition = {
   coins: pathEdgingRewardCoins,
   trust: 1,
   kind: { custom: true },
-  available: (state) => materialsOpen(state) && state.materialsWork.checkout === 'qualified',
+  conditions: [{
+    after: gateFavor,
+    label: 'Mend the gate. Return timber then stone samples to qualify.',
+    test: (state) => materialsOpen(state) && state.materialsWork.checkout === 'qualified',
+  }],
   offer: '',
   reminder: '',
   detail: '',
@@ -79,7 +83,6 @@ export const repairSupplyFavor: FavorDefinition = {
 }
 
 // The pie and the soup are the favors that rebuild trust after the swollen gate, so they wait for it.
-const afterSwell = (state: Snapshot) => Boolean(state.residents.wren?.kept.includes(swellFavor))
 export const benchLunchFavor = 'wren-bench-lunch'
 
 // Wren mends things at the bench by the ferry freight yard and lives in the lilac-roofed cottage.
@@ -90,6 +93,7 @@ export const wren: ResidentDefinition = {
   identity: { name: 'Wren', role: 'Neighbor' },
   appearance: { look: { uniform: 'default', skin: 'deep', iris: 'amber', shirt: 'coral', hair: 'bun', hairColor: 'black', hat: 'none', trousers: 'sand' } },
   schedule: wrenSchedule,
+  extraAfter: swellFavor,
   conversation: { lines },
   remarks: wrenRemarks,
   favors: [{
@@ -98,7 +102,7 @@ export const wren: ResidentDefinition = {
     coins: gateRepairRewardCoins,
     trust: 1,
     kind: { custom: true },
-    available: (state) => state.gateRepair.stage === 'sagging',
+    conditions: [{ label: 'The garden gate is sagging.', test: (state) => state.gateRepair.stage === 'sagging' }],
     offer: '',
     reminder: '',
     detail: '',
@@ -111,11 +115,19 @@ export const wren: ResidentDefinition = {
     ...authoredOffer(benchLunchFavor),
     kind: { goods: 'carrots', quantity: 1 },
     requires: [repairSupplyFavor.id],
-    available: (state) => !afterSwell(state),
+    conditions: [{
+      label: 'Before completing the swollen gate.',
+      test: (state) => !state.residents.wren?.kept.includes(swellFavor),
+    }],
   }, {
     ...authoredOffer(swellFavor),
     kind: { check: true },
-    available: (state) => gateMendedStage(state) === 'settled' && wrenLendsToolbox(state),
+    minimumTrust: trustedThreshold,
+    conditions: [{
+      after: gateFavor,
+      label: 'A dawn has passed after repair and Wren will lend the toolbox.',
+      test: (state) => gateMendedStage(state) === 'settled' && wrenLendsToolbox(state),
+    }],
     guide(state, player) {
       const guide = swellGuide(state, player)
       return { title: this.title, detail: this.detail || guide.detail, next: this.next || guide.next }

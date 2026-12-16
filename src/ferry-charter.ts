@@ -1,3 +1,4 @@
+import { rounds } from './worlds/starter/residents/rounds.ts'
 import { secondIslandGoal } from './jobs.ts'
 import type { Snapshot } from './protocol.ts'
 
@@ -6,16 +7,46 @@ import type { Snapshot } from './protocol.ts'
 type Charter = Pick<Snapshot, 'jobs'> & Partial<Pick<Snapshot, 'residents' | 'greenLife' | 'aviation'>>
 const neighbours = { mara: 'Mara', kit: 'Kit', tove: 'Tove', wren: 'Wren', ines: 'Ines', bram: 'Bram' }
 
-export function ferrySignatures({ residents, greenLife, aviation }: Charter) {
-  const signs: string[] = []
-  for (const [id, name] of Object.entries(neighbours)) {
-    if (residents?.[id]?.kept.length) signs.push(name)
-  }
-  if (greenLife?.post?.count) signs.push('Post office')
-  if (aviation?.qualified) signs.push('Windstone gliders')
-  const cat = greenLife?.lantern?.passenger
-  if (cat === 'landed' || cat === 'home') signs.push('Button’s paw print')
-  return signs
+// Keys group a signer's contributions in the story tools. The public
+// names and order are the ones shown on the ferry tally board.
+interface Signer {
+  key: string
+  name: string
+  sources?: string[]
+  signed(state: Charter): boolean
+}
+
+export const charterSigners: readonly Signer[] = [
+  ...Object.entries(neighbours).map(([key, name]) => ({
+    key,
+    name,
+    signed: ({ residents }: Charter) => Boolean(residents?.[key]?.kept.length),
+  })),
+  {
+    key: 'Post office',
+    name: 'Post office',
+    sources: Object.keys(rounds).map((id) => 'post:' + id),
+    signed: ({ greenLife }) => Boolean(greenLife?.post?.count),
+  },
+  {
+    key: 'Windstone',
+    name: 'Windstone gliders',
+    sources: ['aviation:checkout'],
+    signed: ({ aviation }) => Boolean(aviation?.qualified),
+  },
+  {
+    key: 'Button',
+    name: 'Button’s paw print',
+    sources: ['loft:button'],
+    signed({ greenLife }) {
+      const cat = greenLife?.lantern?.passenger
+      return cat === 'landed' || cat === 'home'
+    },
+  },
+]
+
+export function ferrySignatures(state: Charter) {
+  return charterSigners.filter((signer) => signer.signed(state)).map(({ name }) => name)
 }
 
 export function charterCount(state: Charter) {

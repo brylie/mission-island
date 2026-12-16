@@ -27,9 +27,9 @@ export function createFarmOrders(state: Snapshot, notifyCrew: CrewBroadcast, clo
     const complete = progress.delivered >= order.quantity
     metrics?.emit(state, { event: 'job-progress', job: `produce:${id}`, slot, progress: progress.delivered, target: order.quantity, complete })
     if (!complete) return
-    progress.stage = id === 'starter' ? 'qualified' : 'complete'
+    progress.stage = order.next
     progress.delivered = 0
-    if (id === 'starter') work.barrow = restoreFarmWork(progress).barrow
+    if (!work.barrow) work.barrow = restoreFarmWork(progress).barrow
     state.crewCoins += order.coins
     notifyCrew({ type: 'farm-pay', id, coins: order.coins })
   }

@@ -1,6 +1,7 @@
 import console from 'node:console'
 import process from 'node:process'
 import { readFileSync } from 'node:fs'
+import { text } from 'node:stream/consumers'
 import { parseArgs } from 'node:util'
 import { queryStory } from '../src/storylines/query.ts'
 
@@ -33,6 +34,7 @@ No filters returns the whole graph.
                Add --kind remark for wren-talk.json or use island for shared lines.
                --kind order emits board.json. --career rescue or farming
                emits that tour's file. Keep its final stop in place.
+               --scene goldfinch emits goldfinch.json including scene choices.
 --draft FILE   Preview full JSON or one Git file over installed data.
                Use - to read stdin.
                Combine --draft and --source to normalize a validated draft.
@@ -67,10 +69,10 @@ function parseQuery(values) {
   return { ...values, depth: Number(depth) }
 }
 
-function readDraft(api, file) {
+async function readDraft(api, file) {
   const current = api.storyDraft()
   if (!file) return { draft: current, diagnostics: api.validateStoryDraft(current) }
-  const input = readFileSync(file === '-' ? 0 : file, 'utf8')
+  const input = file === '-' ? await text(process.stdin) : readFileSync(file, 'utf8')
   const parsed = JSON.parse(input)
   let name
   if (parsed?.resident !== undefined) name = residentFile(api, parsed.resident, Object.hasOwn(parsed, 'remarks'))
@@ -126,7 +128,7 @@ async function run() {
   if ([check, source, outline].filter(Boolean).length > 1) throw new Error('Choose one of --check, --source or --outline.')
   if (check && Object.keys(filters).length) throw new Error('Use --check without filters.')
   const api = await import('../src/storylines/authoring.ts')
-  const { draft, diagnostics } = readDraft(api, file)
+  const { draft, diagnostics } = await readDraft(api, file)
   if (!draft || diagnostics.some((item) => item.severity === 'error')) {
     process.exitCode = 1
     return console.error(JSON.stringify({ diagnostics }))

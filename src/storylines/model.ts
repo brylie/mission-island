@@ -15,6 +15,7 @@ export interface StoryNode {
   scope: 'crew' | 'personal'
   rewards: string[]
   source: string
+  layoutSource?: string
   editable?: boolean
   script?: string
   priority?: number
@@ -79,7 +80,13 @@ export interface StoryRemark {
 
 export interface StoryOrder { id: string, title: string, coins: number }
 export interface StoryTours { rescue: string[], farming: string[] }
-export interface GoldfinchLines { lead: string, request: string, thanks: string }
+export interface GoldfinchLines {
+  lead: string
+  request: string
+  thanks: string
+  encounter: 'ines' | 'explore'
+  concert: 'next-dawn' | 'on-report'
+}
 export interface StoryDraft {
   scenes: { goldfinch: GoldfinchLines }
   version: 1

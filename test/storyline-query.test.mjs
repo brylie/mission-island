@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { Buffer } from 'node:buffer'
+import { spawn, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
 import process from 'node:process'
+import { text } from 'node:stream/consumers'
 import test from 'node:test'
+import { setTimeout } from 'node:timers/promises'
 import { ferryStages } from '../src/ferry-repair.ts'
 import { jobs, secondIslandGoal } from '../src/jobs.ts'
 import { careerUnlockXp, learnerVehicles, practiceStopXp } from '../src/learner-vehicles.ts'
@@ -170,7 +174,7 @@ test('Ines introduces Nell and only the report grants a signature', () => {
   const route = queryStory(graph, { id: 'goldfinch:duet', direction: 'before' })
   assert.ok(ids(route).includes('ines-goldfinch'))
   assert.ok(!ids(route).includes('goldfinch:pickup'))
-  assert.match(node('goldfinch:duet').timing, /dawn/)
+  assert.match(node('goldfinch:duet').timing, storyDraft().scenes.goldfinch.concert === 'on-report' ? /reports/ : /dawn/)
   assert.ok(!incoming('ferry:charter').some((edge) => edge.from.startsWith('goldfinch:')))
 })
 
@@ -250,5 +254,21 @@ test('Goldfinch dialogue can change without changing the encounter gate', () => 
   assert.equal(lead.starts, 'Ines · ' + file.lines.lead)
   assert.equal(pull.starts, 'Nell · ' + file.lines.request)
   assert.deepEqual(pull.rewards, ['Nell · ' + file.lines.thanks])
-  assert.ok(edges.some((edge) => edge.from === lead.id && edge.to === 'goldfinch:find' && edge.kind === 'requires'))
+  assert.ok(edges.some((edge) => edge.from === lead.id && edge.to === 'goldfinch:find' && edge.kind === (file.encounter === 'explore' ? 'related' : 'requires')))
+})
+
+test('CLI waits for a streamed scene draft, including a split UTF-8 character', async () => {
+  const file = JSON.parse(readFileSync('src/worlds/starter/storylines/goldfinch.json', 'utf8'))
+  file.lines.lead = 'Nell’s missing.'
+  file.encounter = 'explore'
+  const bytes = Buffer.from(JSON.stringify(file))
+  const split = bytes.indexOf('’') + 1
+  const child = spawn(process.execPath, ['--experimental-strip-types', 'scripts/storylines.mjs', '--draft', '-', '--source', '--scene', 'goldfinch'])
+  const result = Promise.all([once(child, 'close'), text(child.stdout), text(child.stderr)])
+  child.stdin.write(bytes.subarray(0, split))
+  await setTimeout(500)
+  child.stdin.end(bytes.subarray(split))
+  const [[status], output, error] = await result
+  assert.equal(status, 0, error)
+  assert.deepEqual(JSON.parse(output), file)
 })

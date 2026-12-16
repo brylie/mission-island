@@ -5,6 +5,9 @@ import { oreFreightBays } from './worlds/saltwind/layout/sites.ts'
 export const qualifyingMetres = 8
 export const crateDriverXp = 10
 export const haulerUnlockXp = 100
+export const crateCredit = { track: 'delivery', amount: crateDriverXp } as const
+export const oreCertification = { track: crateCredit.track, threshold: haulerUnlockXp } as const
+export type CreditCrate = (id: number, credit: typeof crateCredit) => void
 export const oreNames = { 'magnetite-seam': 'Magnetite', 'malachite-bloom': 'Malachite', 'honey-calcite': 'Honey calcite' } as const
 export type Ore = keyof typeof oreNames
 

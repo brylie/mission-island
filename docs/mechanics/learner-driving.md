@@ -24,7 +24,7 @@ Pull up within 4 m of the ring's centre and brake to a full stop with **Space**.
 
 ## Two Left Boots
 
-**Talk to Ines first.** Find her at Seabrook Market or outside the coral house across the square. Either crewmate can hear why her sister Nell is late with the organ. That conversation opens the search for both players. Crews with an earlier save who already heard Nell answer, found her or freed the cart can continue from there.
+**On the default route, talk to Ines first.** Find her at Seabrook Market or outside the coral house across the square. Either crewmate can hear why her sister Nell is late with the organ. That conversation opens the search for both players. Crews with an earlier save who already heard Nell answer, found her or freed the cart can continue from there.
 
 **Something else…** keeps the fish and farm conversations available during the search. Follow the music from the conversation or the crew guide. Each player can put the reminder away independently. This choice hides the practice ring, lesson directions and tour introduction on that screen. The host still counts a practice stop if the driver happens to make one.
 
@@ -42,7 +42,9 @@ At the instrument, walk up to the little red or blue end of the wooden footboard
 
 A driver who brings the red pickup to a stop within 8.6 m of the scarf’s road position after the lead and before freeing the cart earns 10 emergency driving XP once. The field credit belongs to the individual, independently of the tour summary. It neither claims a stop nor resets a finished run. This and the cart can both be done before or after restoring the ferry.
 
-After freeing the cart, talk to Ines. She remembers the help and offers seven coins and one point of shared trust, once. From the following dawn the instrument stands by the market boxes. The two sides play different parts of an original tune. Try coming in late with the high part. On each note one of the toy finches pops up. With both parts playing, the caption says “Low and high together”. Nell keeps market hours there but leaves the instrument out. The crew can play it after dark, too.
+After freeing the cart, talk to Ines. She remembers the help and offers seven coins and one point of shared trust, once. By default the instrument stands by the market boxes from the following dawn. The two sides play different parts of an original tune. Try coming in late with the high part. On each note one of the toy finches pops up. With both parts playing, the caption says “Low and high together”. Nell keeps market hours there but leaves the instrument out. The crew can play it after dark, too.
+
+In [Storylines](../storylines.md#follow-a-story), authors can let crews find Nell by exploring or move the concert to the moment the crew reports back. Both versions require freeing the cart and telling Ines before playing at the market.
 
 ## The rescue tour
 

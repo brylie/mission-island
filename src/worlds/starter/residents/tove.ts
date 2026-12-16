@@ -1,3 +1,4 @@
+import { finsFavor, finsReady, maskFavor } from '../../../diving.ts'
 import { toveRemarks } from './remarks.ts'
 import { authoredOffer } from '../../../storylines/source.ts'
 import { storyFavor } from '../../../residents/penny-favors.ts'
@@ -24,7 +25,9 @@ function fieldStudy(id: string, first: string, more: Record<string, string> = {}
 }
 
 const flightPay = 5
-export const taleOfFlight = storyFavor('tove-windfish', 'The fish that flew', flightPay, 'The school wind fish dances again.', 'Look for a new sail on the skiff.')
+export const taleOfFlight = storyFavor('tove-windfish', 'The fish that flew', flightPay, 'The school wind fish dances again.', 'Look for a new sail on the skiff.', [
+  { label: 'Borrow the fins from Tove.', after: finsFavor, test: finsReady },
+])
 
 export const tove: ResidentDefinition = {
   id: 'tove',
@@ -43,15 +46,15 @@ export const tove: ResidentDefinition = {
   conversation: {
     lines({ kept }) {
       if (kept.includes('tove-chorus')) return ['“Your frog page is the most borrowed book in Seabrook.”', '“Go back in rain. Does the valley sound different?”']
-      if (kept.includes('tove-return')) return ['“The children drew a forest under the sea. They put your little silver fish between the fronds.”', '“Try these fins. In your mask, Space takes you down through the kelp and back up.”']
-      if (kept.includes('tove-silver')) return ['“So that silver patch was a whole school! I’ve put your sketch in the library.”', '“Borrow our snorkel mask. Press V when swimming off the middle umbrella.”']
+      if (kept.includes(finsFavor)) return ['“The children drew a forest under the sea. They put your little silver fish between the fronds.”', '“Try these fins. In your mask, Space takes you down through the kelp and back up.”']
+      if (kept.includes(maskFavor)) return ['“So that silver patch was a whole school! I’ve put your sketch in the library.”', '“Borrow our snorkel mask. Press V when swimming off the middle umbrella.”']
       return ['“I’m Tove. We lend books here. Some pages are still blank.”', '“Take the path opposite the hall past the farm to the beach. The middle umbrella is my favourite lookout.”']
     },
   },
   favors: [
-    fieldStudy('tove-silver', 'sight:school'),
+    fieldStudy(maskFavor, 'sight:school'),
     // A time gate can defer the first study. The mask still comes before the dive.
-    { ...fieldStudy('tove-return', 'sight:kelp'), requires: ['tove-silver'] },
+    { ...fieldStudy(finsFavor, 'sight:kelp'), requires: [maskFavor] },
     fieldStudy('tove-chorus', 'sight:reed', {
       'sight:frog': 'Pause by the reeds and look low for movement. Try V and E from the bank. Turn back uphill to find the track.',
     }),

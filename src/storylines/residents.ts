@@ -1,3 +1,4 @@
+import { boardRules } from './board-rules.ts'
 import { goldfinch } from '../assets/geometry/goldfinch.ts'
 import { penny } from '../assets/geometry/penny-post.ts'
 import { windfish } from '../assets/geometry/windfish.ts'
@@ -7,12 +8,12 @@ import { boardJobs, jobBoard } from '../jobs.ts'
 import { repairQuantity } from '../materials-work.ts'
 import type { FavorDefinition, ResidentDefinition } from '../residents/definition.ts'
 import { residentVisitingHours } from '../residents/schedule.ts'
-import { breachCost, rebuildFavors, trustedThreshold } from '../residents/trust.ts'
+import { breachCost, rebuildFavors } from '../residents/trust.ts'
 import { hoursPerDay } from '../weather.ts'
 import { repairSite } from '../worlds/starter/materials.ts'
 import { storyResidents } from './runtime.ts'
 import type { StoryDraft, StoryGraph, StoryNode, StoryPlace } from './model.ts'
-import { fixedNeeds } from './validation.ts'
+import { offerGates, prerequisites } from './gates.ts'
 
 function place(name: string, { x, z }: { x: number, z: number }): StoryPlace {
   return { name, x, z }
@@ -68,15 +69,9 @@ function completion({ kind, id }: FavorDefinition, name: string) {
   }
 }
 
-function conditions({ id, gates }: FavorDefinition) {
-  const list: string[] = []
-  if (id === 'wren-gate') list.push('The garden gate is sagging.')
-  if (id === 'wren-edging') list.push('Mend the gate. Return timber then stone samples to qualify.')
-  if (id === 'wren-swell') list.push(`A dawn has passed after repair. Trust at least ${trustedThreshold} with no breach.`)
-  if (id === 'wren-bench-lunch') list.push('Before completing the swollen gate.')
-  if (id === 'kit-penny') list.push('Wait until the dawn after Mara receives the reply.')
-  if (id === 'bram-staging' || id === 'kit-sail') list.push('Finish the starter mission.')
-  if (id === 'kit-sail') list.push('No timber haul in progress.')
+function conditions(favor: FavorDefinition) {
+  const list = favor.conditions?.map(({ label }) => label) ?? []
+  const gates = offerGates(favor)
   if (gates) {
     list.push('No active favor with this resident. Earlier eligible offers take priority.')
     if (gates.trust) list.push('Trust at least ' + gates.trust)
@@ -96,7 +91,8 @@ function favorCareers({ kind, id }: FavorDefinition) {
 }
 
 function favorNode(person: StoryNode, favor: FavorDefinition): StoryNode {
-  const { id, title, gates, trust, coins } = favor
+  const { id, title, trust, coins } = favor
+  const gates = offerGates(favor, true)
   const starts = id === 'wren-gate'
     ? 'Talk to Wren to accept.'
     : id === 'wren-edging'
@@ -122,7 +118,7 @@ function favorNode(person: StoryNode, favor: FavorDefinition): StoryNode {
   }
 }
 
-function addResident(graph: StoryGraph, resident: ResidentDefinition) {
+function addResident(graph: StoryGraph, resident: ResidentDefinition, includeMilestones: boolean) {
   const person = residentNode(resident)
   graph.nodes.push(person)
   let previous: StoryNode | undefined
@@ -131,12 +127,15 @@ function addResident(graph: StoryGraph, resident: ResidentDefinition) {
     const { id: to, gates } = node
     graph.nodes.push(node)
     graph.edges.push({ from: person.id, to, kind: 'offers', label: gates ? 'Conversation' : 'World action' })
-    if (gates || to === 'wren-gate' || to === 'wren-edging') {
+    if (!favor.eventOnly) {
       node.priority = (previous?.priority ?? 0) + 1
       if (previous) graph.edges.push({ from: previous.id, to, kind: 'priority', label: 'Offered first if eligible' })
       previous = node
     }
-    for (const from of new Set([...fixedNeeds(to), ...gates?.all ?? []])) {
+    for (const { milestone, label } of favor.conditions ?? []) {
+      if (includeMilestones && milestone) graph.edges.push({ from: milestone, to, kind: 'requires', mode: 'all', label })
+    }
+    for (const from of prerequisites(favor)) {
       graph.edges.push({ from, to, kind: 'requires', mode: 'all', group: 'kept', label: 'Keep this favor' })
     }
     for (const from of gates?.any ?? []) {
@@ -145,10 +144,13 @@ function addResident(graph: StoryGraph, resident: ResidentDefinition) {
   }
 }
 
-function addTrust(graph: StoryGraph) {
-  const swell = graph.nodes.find(({ id }) => id === 'wren-swell')!
-  for (const from of ['wren-gate', 'wren-edging', 'wren-bench-lunch']) {
-    graph.edges.push({ from, to: swell.id, kind: 'contributes', label: 'Earn trust', group: 'trust', mode: 'count', count: trustedThreshold })
+function addTrust(graph: StoryGraph, resident: ResidentDefinition, report: FavorDefinition) {
+  const swell = graph.nodes.find(({ id }) => id === report.id)!
+  const later = resident.favors.filter((favor) => prerequisites(favor).includes(report.id))
+  for (const favor of resident.favors) {
+    if (favor === report || later.includes(favor) || !favor.trust) continue
+    const from = favor.id
+    graph.edges.push({ from, to: swell.id, kind: 'contributes', label: 'Earn trust', group: 'trust', mode: 'count', count: swell.gates?.trust })
   }
   const story = [
     ['breach', 'False report', 'A broken promise', 'Claim the swing was clear after seeing a fault.', 'Check the gate again. The favor stays active.', `Lose up to ${breachCost} trust once`],
@@ -177,8 +179,7 @@ function addTrust(graph: StoryGraph) {
     graph.edges.push({ from, to, kind: key === 'breach' ? 'outcome' : 'recovery', label })
     from = to
   }
-  for (const { id, resident, kind } of graph.nodes) {
-    if (resident !== 'wren' || kind !== 'favor' || !fixedNeeds(id).includes(swell.id)) continue
+  for (const { id } of later) {
     graph.edges.push({ from: id, to: from, kind: 'contributes', group: 'rebuild', mode: 'count', count: rebuildFavors, label: 'Keep after amends' })
   }
 }
@@ -186,13 +187,13 @@ function addTrust(graph: StoryGraph) {
 function addOrders(graph: StoryGraph, draft?: StoryDraft) {
   const jobs = boardJobs(draft?.board)
   for (const [id, job] of Object.entries(jobs)) {
-    const conditions = ['Starter mission complete, no active order.', 'Awake on foot, empty hands, no barrow.']
-    if (job.kind === 'delivery') conditions.push('No timber haul in progress.')
+    const conditions = boardRules(job).map((rule) => rule.condition)
     graph.nodes.push({
       id: 'order:' + id,
       title: job.title,
       kind: 'order',
-      careers: [],
+      careers: [job.kind === 'delivery' ? job.driverXp.track : job.goods === 'fish' ? 'fishing' : 'farming'],
+      ...(job.kind === 'delivery' ? { xp: { ...job.driverXp } } : {}),
       conditions,
       starts: 'Choose a crew order at the Harbor Depot job board.',
       timing: 'Any hour',
@@ -208,10 +209,13 @@ function addOrders(graph: StoryGraph, draft?: StoryDraft) {
   }
 }
 
-export function residentGraph(draft?: StoryDraft): StoryGraph {
+export function residentGraph(draft?: StoryDraft, includeMilestones = false): StoryGraph {
   const graph: StoryGraph = { nodes: [], edges: [] }
-  for (const resident of storyResidents(draft)) addResident(graph, resident)
-  addTrust(graph)
+  const residents = storyResidents(draft)
+  for (const resident of residents) addResident(graph, resident, includeMilestones)
+  for (const resident of residents) {
+    for (const favor of resident.favors) if (favor.report) addTrust(graph, resident, favor)
+  }
   addOrders(graph, draft)
   return graph
 }

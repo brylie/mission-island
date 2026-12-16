@@ -15,15 +15,47 @@ function orderForm(draft: StoryDraft, order: StoryOrder, apply: Apply) {
   }, apply)
 }
 
+const encounterLabels = { ines: 'After talking to Ines', explore: 'By exploring' }
+const concertLabels = { 'next-dawn': 'Next dawn', 'on-report': 'On report' }
+
+function sceneChoice<T extends string>(title: string, name: string, labels: Record<T, string>, selected: T) {
+  const part = element('fieldset', '', 'scene-choice')
+  part.append(element('legend', title))
+  const options = (Object.keys(labels) as T[]).map((value) => {
+    const row = element('label', labels[value])
+    const radio = element('input')
+    radio.type = 'radio'
+    radio.name = name
+    radio.value = value
+    radio.checked = value === selected
+    row.prepend(radio)
+    part.append(row)
+    return { value, radio }
+  })
+  return { part, read: () => options.find(({ radio }) => radio.checked)!.value }
+}
+
 function sceneForm(draft: StoryDraft, apply: Apply) {
-  const form = element('form')
+  const form = element('form', '', 'scene-form')
   const scene = draft.scenes.goldfinch
+  const encounter = sceneChoice('Meet Nell', 'encounter', encounterLabels, scene.encounter)
+  const concert = sceneChoice('Market concert', 'concert', concertLabels, scene.concert)
   const lead = field('Ines introduces Nell', scene.lead, undefined, true)
   const request = field('Nell asks for help', scene.request, undefined, true)
   const thanks = field('Nell thanks the crew', scene.thanks, undefined, true)
-  form.append(element('h2', 'Ines & Nell'), element('p', 'Write one line up to 160 characters for each moment. The game adds the speaker’s name.'), lead.part, request.part, thanks.part)
+  form.append(element('h2', 'Ines & Nell'), encounter.part, concert.part)
+  form.append(element('p', 'Exploring makes Ines’s clue optional. The crew must still free the cart and report back to Ines.', 'fixed-rules'))
+  form.append(element('h3', 'Dialogue'), element('p', 'Up to 160 characters per line. The game adds the speaker’s name.'), lead.part, request.part, thanks.part)
+  form.append(element('p', 'Apply to preview the path. Save to project changes the game after restart.'))
   openForm(form, () => {
-    const goldfinch = { lead: lead.input.value, request: request.input.value, thanks: thanks.input.value }
+    const goldfinch = {
+      ...scene,
+      encounter: encounter.read(),
+      concert: concert.read(),
+      lead: lead.input.value,
+      request: request.input.value,
+      thanks: thanks.input.value,
+    }
     return { ...draft, scenes: { ...draft.scenes, goldfinch } }
   }, apply)
 }
@@ -73,11 +105,23 @@ function tourForm(draft: StoryDraft, graph: StoryGraph, career: keyof StoryTours
 }
 
 export function projectAction(draft: StoryDraft, graph: StoryGraph, node: StoryNode, apply: Apply) {
+  if (!node.editable) return
   const order = draft.board.find((item) => 'order:' + item.id === node.id)
-  if (order) return button('Edit order', () => orderForm(draft, order, apply), 'gold')
-  if (node.id === 'goldfinch:lead' || node.id === 'goldfinch:pull') return button('Edit dialogue', () => sceneForm(draft, apply), 'gold')
+  if (order) return {
+    button: button('Edit order', () => orderForm(draft, order, apply), 'gold'),
+    note: 'Edit title and pay. Cargo and destination are fixed.',
+  }
+  if (node.source.endsWith('/goldfinch.json')) {
+    const { encounter, concert } = draft.scenes.goldfinch
+    return {
+      button: button('Edit scene', () => sceneForm(draft, apply), 'gold'),
+      note: 'Meet Nell · ' + encounterLabels[encounter] + '\nMarket concert · ' + concertLabels[concert] + '\nCart physics and the report to Ines are fixed.',
+    }
+  }
   for (const career of ['rescue', 'farming'] as const) {
-    const header = career === 'rescue' ? 'tour:pickup' : 'tour:tractor'
-    if (node.id === header || draft.tours[career].includes(node.id)) return button('Edit route', () => tourForm(draft, graph, career, apply), 'gold')
+    if (node.source.endsWith('/' + career + '-tour.json')) return {
+      button: button('Edit route', () => tourForm(draft, graph, career, apply), 'gold'),
+      note: 'Edit stop order. Locations and driving rules are fixed.',
+    }
   }
 }

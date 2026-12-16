@@ -4,7 +4,7 @@ import { symbol } from './storylines-symbols'
 import { button, byId, element, label } from './storylines-dom'
 
 interface Actions {
-  projectAction?: HTMLButtonElement
+  projectAction?: { button: HTMLButtonElement, note: string }
   remark?: StoryRemark
   select: (id: string) => void
   focus: () => void
@@ -31,7 +31,7 @@ export function inspect(graph: StoryGraph, node: StoryNode, offer: StoryOffer | 
   const owner = node.resident ? label(node.resident) + ' · ' : ''
   head.append(element('small', owner + node.kind + ' · ' + (node.scope === 'crew' ? 'Shared' : 'Personal')), element('h2', node.title))
   const actionsRow = element('div', '', 'story-row')
-  if (actions.projectAction) actionsRow.append(actions.projectAction)
+  if (actions.projectAction) actionsRow.append(actions.projectAction.button)
   if (offer) actionsRow.append(button('Edit favor', () => actions.edit(offer), 'gold'))
   if (node.kind === 'remark') actionsRow.append(button('Edit line', actions.editLine, 'gold'))
   else {
@@ -40,6 +40,7 @@ export function inspect(graph: StoryGraph, node: StoryNode, offer: StoryOffer | 
     if (node.kind === 'resident') actionsRow.append(button('Small talk', actions.talk))
   }
   head.append(actionsRow)
+  if (actions.projectAction) head.append(element('p', actions.projectAction.note, 'authored-note'))
   panel.append(head)
   function section(title: string, lines: string[]) {
     if (!lines.length) return

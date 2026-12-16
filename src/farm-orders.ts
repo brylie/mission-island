@@ -9,9 +9,10 @@ const starterCarrotQuota = 2
 const starterOrderCoins = 8
 const barrowCarrotQuota = 6
 const barrowOrderCoins = 22
+const barrowUnlock = 'qualified'
 export const farmOrders = {
-  starter: { title: 'Carrots for Ines', quantity: starterCarrotQuota, coins: starterOrderCoins },
-  harvest: { title: 'Seabrook barrow order', quantity: barrowCarrotQuota, coins: barrowOrderCoins },
+  starter: { offered: 'offer', next: barrowUnlock, title: 'Carrots for Ines', quantity: starterCarrotQuota, coins: starterOrderCoins },
+  harvest: { offered: barrowUnlock, next: 'complete', title: 'Seabrook barrow order', quantity: barrowCarrotQuota, coins: barrowOrderCoins },
 } as const
 
 const barrowStandReach = 1.8
@@ -28,7 +29,7 @@ export type FarmProgress = { stage: Stage, delivered: number, load: number }
 export type FarmWork = { progress: FarmProgress, barrow: (Pose & { handler: number | null }) | null }
 
 export function farmingQualified(stage: Stage) {
-  return stage === 'qualified' || stage === 'harvest' || stage === 'complete'
+  return stage === farmOrders.starter.next || stage === 'harvest' || stage === farmOrders.harvest.next
 }
 
 export function restoreFarmWork(progress: FarmProgress = { stage: 'offer', delivered: 0, load: 0 }): FarmWork {
@@ -77,8 +78,8 @@ function produceInteractions(progress: FarmProgress, player: Player): Interactio
   const { stage, delivered } = progress
   const counter = (action: FarmAction, label: string) => targeted(action, label, 'Ines’s produce counter', produceCounter, 1)
   if (distance(player, produceCounter) < produceCounterReach) {
-    if (stage === 'offer') options.push(counter('accept-produce', `Take Ines’s order · ${farmOffer('starter')}`))
-    if (stage === 'qualified') options.push(counter('accept-barrow-order', `Take Ines’s barrow order · ${farmOffer('harvest')}`))
+    if (stage === farmOrders.starter.offered) options.push(counter('accept-produce', `Take Ines’s order · ${farmOffer('starter')}`))
+    if (stage === farmOrders.harvest.offered) options.push(counter('accept-barrow-order', `Take Ines’s barrow order · ${farmOffer('harvest')}`))
     if (stage === 'starter' && player.goods.carrots > 0) {
       const quantity = Math.min(player.goods.carrots, farmOrders.starter.quantity - delivered)
       options.push(counter('deliver-produce', `Give Ines ${carrotCount(quantity)}`))

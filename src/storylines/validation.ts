@@ -2,10 +2,11 @@ import { validBoard } from './board.ts'
 import { validGoldfinch } from './scenes.ts'
 import { tourError } from './tours.ts'
 import { validateRemarks } from './remark-validation.ts'
-import { trustedThreshold } from '../residents/trust.ts'
+import { breakPromise, initialResidents, keepFavor, trustedThreshold } from '../residents/trust.ts'
 import { hoursPerDay } from '../weather.ts'
 import { nativeResidents } from '../worlds/starter/residents/native.ts'
-import { sampleStop } from './gates.ts'
+import { bindResidents } from './bind-residents.ts'
+import { offerGates, prerequisites, progressReasons, sampleStop } from './gates.ts'
 import type { OfferGates, StoryDiagnostic, StoryDraft, StoryOffer } from './model.ts'
 import { source } from './source.ts'
 
@@ -82,27 +83,16 @@ function canVisit({ resident, gates: { from, until, stop } }: StoryOffer) {
   return false
 }
 
-// Fixed physical dependencies of the host's world events. Do not treat
-// ordinary offer priority as a prerequisite.
-export function fixedNeeds(id: string): string[] {
-  if (id === 'kit-penny') return ['mara-penny']
-  if (id === 'tove-windfish') return ['tove-return']
-  if (id === 'wren-edging') return ['wren-gate']
-  if (id === 'wren-swell') return ['wren-gate']
-  if (!ids.has(id) && id.startsWith('wren-')) return ['wren-swell']
-  return objectives.find(({ favor }) => favor.id === id)?.favor.requires ?? []
-}
-
 function problems(draft: StoryDraft) {
   const errors: StoryDiagnostic[] = []
-  const all = new Set(ids)
+  const residents = bindResidents(draft)
+  const all = new Map(residents.flatMap(({ favors }) => favors.map((favor) => [favor.id, favor] as const)))
   const rows = new Map<string, StoryOffer>()
   function error(id: string, message: string) {
     errors.push({ severity: 'error', path: 'offers.' + id, message, id })
   }
   for (const row of draft.offers) {
     if (rows.has(row.id)) error(row.id, 'Duplicate offer id.')
-    all.add(row.id)
     rows.set(row.id, row)
     if (!canVisit(row)) error(row.id, 'No outdoor visit at this stop in that window on a normal day.')
   }
@@ -115,7 +105,8 @@ function problems(draft: StoryDraft) {
     const row = rows.get(id)
     const refs = row ? [...row.gates.all, ...row.gates.any] : []
     if (new Set(refs).size !== refs.length) error(id, 'Repeated prerequisite.')
-    for (const ref of [...refs, ...fixedNeeds(id)]) {
+    const favor = all.get(id)!
+    for (const ref of [...prerequisites(favor), ...(favor.gates?.any ?? [])]) {
       if (!all.has(ref)) error(id, 'Unknown prerequisite ' + ref)
       else if (ref === id) error(id, 'A favor cannot require itself.')
       else visit(ref)
@@ -123,33 +114,36 @@ function problems(draft: StoryDraft) {
     visiting.delete(id)
     done.add(id)
   }
-  all.forEach(visit)
+  for (const id of all.keys()) visit(id)
   if (errors.length) return errors
-  for (const id of unreachable(all, rows)) error(id, 'Prerequisites or trust cannot be reached. Check earlier promises and recovery after a breach.')
+  for (const id of unreachable(residents)) error(id, 'Prerequisites or trust cannot be reached. Check earlier promises and recovery after a breach.')
   return errors
 }
 
-// Grow the set of feasible completions from a fresh crew. Assume a breach at
-// the second gate so that recovery is still possible after a false report.
-function unreachable(all: Set<string>, rows: Map<string, StoryOffer>) {
-  const left = new Set(all)
-  const trust = new Map<string, number>()
-  const kept = (id: string) => !left.has(id)
+// Physical work can be done in the world. Check the dependencies and
+// trust that can be earned in a fresh crew. Run the actual host ledger,
+// including a false report and amends, so the recovery route stays open.
+function unreachable(residents: ReturnType<typeof bindResidents>) {
+  const state = { residents: initialResidents(residents), crewCoins: 0, islandTime: 0 }
+  const left = new Set(residents.flatMap((resident) => resident.favors.map((favor) => ({ resident, favor }))))
+  const kept = (id: string) => Object.values(state.residents).some((record) => record.kept.includes(id))
   let previous: number
   do {
     previous = left.size
-    for (const id of left) {
-      const row = rows.get(id)
-      const owner = row?.resident ?? objectives.find((entry) => entry.favor.id === id)!.resident
-      const points = trust.get(owner) ?? 0
-      if (!fixedNeeds(id).every(kept)) continue
-      if (row && (!row.gates.all.every(kept) || (row.gates.any.length && !row.gates.any.some(kept)) || points < row.gates.trust)) continue
-      if (id === 'wren-swell' && points < trustedThreshold) continue
-      trust.set(owner, id === 'wren-swell' ? 1 : points + 1)
-      left.delete(id)
+    for (const entry of left) {
+      const { resident, favor } = entry
+      const record = state.residents[resident.id]
+      const gates = offerGates(favor, true)
+      if (gates ? progressReasons(gates, { trust: record.trust, kept }).length : !prerequisites(favor).every(kept)) continue
+      if (favor.report) {
+        record.active = favor.id
+        breakPromise(state, resident, favor)
+      }
+      keepFavor(state, resident, favor)
+      left.delete(entry)
     }
   } while (left.size < previous)
-  return left
+  return [...left].map(({ favor }) => favor.id)
 }
 
 // A long-running editor can pass the latest checked disk snapshot to protect

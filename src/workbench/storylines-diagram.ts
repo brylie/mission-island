@@ -31,14 +31,20 @@ function connectors(layout: ReturnType<typeof storyLayout>) {
     marker.append(arrow)
     svg.append(marker)
   }
-  for (const { path, edge } of layout.links) {
+  if (layout.xpPath) {
+    const total = document.createElementNS(ns, 'path')
+    total.setAttribute('d', layout.xpPath)
+    total.setAttribute('class', 'xp-total')
+    svg.append(total)
+  }
+  for (const { path, edge, pooled } of layout.links) {
     const line = document.createElementNS(ns, 'path')
     const title = document.createElementNS(ns, 'title')
     title.textContent = edge.label
     line.append(title)
     line.setAttribute('d', path)
-    line.setAttribute('class', linkColor(edge))
-    line.setAttribute('marker-end', 'url(#' + linkColor(edge) + ')')
+    line.setAttribute('class', pooled ? 'xp-total' : linkColor(edge))
+    if (!pooled) line.setAttribute('marker-end', 'url(#' + linkColor(edge) + ')')
     svg.append(line)
   }
   return svg
@@ -126,6 +132,13 @@ export function createDiagram(select: (id: string) => void) {
       if (incoming.length) {
         const parents = new Set(incoming.map(({ edge }) => layout.cards.find((item) => item.node.id === edge.from)?.node.title))
         card.append(element('span', 'From ' + [...parents].join(' · '), 'origins'))
+      }
+      if (incoming.some((link) => link.pooled)) {
+        const caption = element('span', 'XP from ' + incoming.length + ' sources', 'condition xp-total')
+        caption.style.left = x + half * cardWidth + 'px'
+        caption.style.top = y - half * verticalGap - lineHeight * half + 'px'
+        drawing.append(caption)
+        continue
       }
       const grouped = incoming.find(({ edge }) => edge.mode === 'count')
       if (grouped) {

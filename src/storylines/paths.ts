@@ -1,9 +1,12 @@
+import { boardStarter } from './board-rules.ts'
+import { timberDriverXp } from '../ferry-repair.ts'
+import { flightMilestones, openFlight, willowSurveyMinimumHeightM, willowSurveyRangeM } from '../aviation.ts'
+import { starterFinishId, starterShift } from './starter.ts'
 import { stopKey } from './tours.ts'
 import { goldfinch } from '../assets/geometry/goldfinch.ts'
 import { farmOrders } from '../farm-orders.ts'
-import { jobs } from '../jobs.ts'
-import { careerUnlockXp, drivingCareers, learnerVehicleIds, learnerVehicles, practiceRoute, practiceStops, practiceStopRadiusM, practiceStopSpeedMps, practiceStopXp } from '../learner-vehicles.ts'
-import { crateDriverXp, dispatchBay, haulerUnlockXp, hopperBay, oreContracts, oreNames, qualifyingMetres } from '../ore-contracts.ts'
+import { practiceLesson, drivingCareers, learnerVehicleIds, learnerVehicles, practiceRoute, practiceStops, practiceStopRadiusM, practiceStopSpeedMps, practiceStopXp } from '../learner-vehicles.ts'
+import { dispatchBay, oreCertification, hopperBay, oreContracts, oreNames, qualifyingMetres } from '../ore-contracts.ts'
 import { crateStarts, harbor, lookout, starterPay, town, type Point } from '../world.ts'
 import { barrowPickup, barrowPickupName, produceCounter } from '../worlds/starter/farm-order-sites.ts'
 import { timberStack, yardDrop } from '../worlds/starter/ferry-terminal.ts'
@@ -23,19 +26,20 @@ function starter({ nodes, edges }: StoryGraph) {
   nodes.push({
     ...crew,
     id: 'starter:delivery',
-    title: 'Harbor delivery',
+    title: starterShift.delivery.title,
     kind: 'mission',
-    careers: ['delivery'],
+    careers: [starterShift.delivery.driverXp.track],
+    xp: { ...starterShift.delivery.driverXp },
     places: [place('Harbor Depot', harbor), place('Seabrook', town)],
     starts: 'The first shift opens at Harbor Depot.',
     conditions: ['Deliver crates at the Seabrook drop.'],
     completion: `Deliver all ${crateStarts.length} crates.`,
     rewards: [`${crate.coins} coins per crate before the last`, `${delivery.coins} coins for the final crate`],
-    source: 'server/orders.ts',
+    source: 'src/storylines/starter.ts',
   }, {
     ...crew,
-    id: 'starter:fire',
-    title: 'Lookout fire',
+    id: starterFinishId,
+    title: starterShift.fire.title,
     kind: 'mission',
     careers: ['rescue'],
     places: [place('Lookout', lookout)],
@@ -44,18 +48,16 @@ function starter({ nodes, edges }: StoryGraph) {
     completion: 'Extinguish the lookout fire.',
     rewards: [`${fire.coins} crew coins`, 'Harbor job board'],
     coins: fire.coins,
-    source: 'server/orders.ts',
+    source: 'src/storylines/starter.ts',
   })
-  edges.push({ from: 'starter:delivery', to: 'starter:fire', kind: 'unlocks', label: 'Final crate delivered' })
+  edges.push({ from: 'starter:delivery', to: starterFinishId, kind: 'unlocks', label: 'Final crate delivered' })
   for (const node of nodes) {
-    if (node.kind === 'order' || node.id === 'kit-sail' || node.id === 'bram-staging') {
-      edges.push({ from: 'starter:fire', to: node.id, kind: 'requires', label: 'Starter shift complete' })
-    }
+    if (node.kind === 'order') edges.push({ from: boardStarter.from, to: node.id, kind: 'requires', label: boardStarter.condition })
   }
 }
 
 function freight({ nodes, edges }: StoryGraph) {
-  const track = 'delivery'
+  const { track, threshold } = oreCertification
   const careers = [track]
   const certificate = 'delivery:certified'
   nodes.push({
@@ -63,6 +65,7 @@ function freight({ nodes, edges }: StoryGraph) {
     kind: 'activity',
     title: 'Haul ferry timber',
     careers: [track, 'construction'],
+    xp: { ...timberDriverXp },
     places: [place(timberStack.name, timberStack), place('Ferry yard pallet', yardDrop)],
     starts: 'Order timber at the terminal while a stage still needs parts.',
     conditions: ['No open delivery or timber haul.', 'All depot crates must be idle.'],
@@ -71,19 +74,12 @@ function freight({ nodes, edges }: StoryGraph) {
     repeat: true,
     scope: 'crew',
     rewards: ['One part per crate toward the current stage'],
-    source: 'server/ferry-repair.ts',
+    source: 'src/ferry-repair.ts',
   })
   edges.push({ from: 'ferry:charter', to: 'ferry:timber', kind: 'unlocks', label: 'Optional haul' })
-  const crates = ['starter:delivery', 'ferry:timber']
-  for (const [id, job] of Object.entries(jobs)) {
-    const order = nodes.find((node) => node.id === 'order:' + id)
-    if (!order) continue
-    order.careers.push(job.kind === 'delivery' ? track : job.goods === 'fish' ? 'fishing' : 'farming')
-    if (job.kind === 'delivery') crates.push(order.id)
-  }
-  for (const node of nodes.filter((node) => crates.includes(node.id))) {
-    node.xp = { track, amount: crateDriverXp }
-    node.rewards.push(`+${crateDriverXp} driver XP per qualifying crate`)
+  for (const node of nodes) {
+    if (node.xp?.track !== track || !node.xp.amount) continue
+    node.rewards.push(`+${node.xp.amount} driver XP per qualifying crate`)
     edges.push({ from: node.id, to: certificate, kind: 'contributes', label: 'Qualifying crates only' })
   }
   nodes.push({
@@ -93,12 +89,12 @@ function freight({ nodes, edges }: StoryGraph) {
     kind: 'qualification',
     careers,
     places: [place('Saltwind · Slatecliff dispatch', dispatchBay)],
-    xp: { track, threshold: haulerUnlockXp },
+    xp: { ...oreCertification },
     starts: 'Drive a flatbed carrying a delivery crate on Juniper Island.',
     conditions: [`Drive at least ${qualifyingMetres} m with that crate on the bed. The crew must then deliver it.`],
-    completion: `Accumulate ${haulerUnlockXp} personal driver XP across deliveries.`,
+    completion: `Accumulate ${threshold} personal driver XP across deliveries.`,
     rewards: ['Slatecliff ore truck and dispatch tickets'],
-    source: 'server/freight.ts',
+    source: 'src/ore-contracts.ts',
   })
   for (const { id, purpose, buyer, coins, ore } of oreContracts) {
     const target = 'ore:' + id
@@ -126,6 +122,8 @@ function practice({ nodes, edges }: StoryGraph, tours?: StoryTours) {
   for (const vehicle of learnerVehicleIds) {
     const { career, tour, park } = learnerVehicles[vehicle]
     const stops = practiceStops(career, tours)
+    const { credit, qualification } = practiceLesson(vehicle)
+    const source = 'src/worlds/starter/storylines/' + career + '-tour.json'
     const path = drivingCareers[career]
     const careers = [career]
     const prefix = 'tour:' + vehicle
@@ -145,7 +143,7 @@ function practice({ nodes, edges }: StoryGraph, tours?: StoryTours) {
       repeat: true,
       timing: 'Restart beside the stopped vehicle after finishing.',
       rewards: ['Personal XP for the driver at each stop'],
-      source: 'src/worlds/starter/storylines/' + career + '-tour.json',
+      source,
     }, {
       ...driver,
       id: certificate,
@@ -153,10 +151,10 @@ function practice({ nodes, edges }: StoryGraph, tours?: StoryTours) {
       kind: 'qualification',
       careers,
       places,
-      xp: { track: career, threshold: careerUnlockXp },
+      xp: qualification,
       starts: 'Earn personal XP behind the wheel.',
       conditions: ['XP carries across tours. Crew members earn it separately.'],
-      completion: `Reach ${careerUnlockXp} ${path.name} XP.`,
+      completion: `Reach ${qualification.threshold} ${path.name} XP.`,
       rewards: ['Future jobs only · ' + path.qualifies],
       source: 'src/learner-vehicles.ts',
     })
@@ -172,14 +170,16 @@ function practice({ nodes, edges }: StoryGraph, tours?: StoryTours) {
         scope: 'crew',
         repeat: true,
         timing: 'Once per tour',
-        xp: { track: career, amount: practiceStopXp },
+        xp: credit,
         starts: 'Follow the next ring on the ' + tour.name + '.',
         conditions: ['Only the current driver earns XP.'],
         completion: `Stop within ${practiceStopRadiusM} m at no more than ${practiceStopSpeedMps} m/s.`,
-        rewards: [`+${practiceStopXp} ${path.name} XP`, ...('lesson' in stop && stop.lesson ? [stop.lesson] : [])],
-        source: vehicle === 'pickup' ? 'src/rescue-tour.ts' : 'src/worlds/starter/layout/places.ts',
+        rewards: [`+${credit.amount} ${path.name} XP`, ...('lesson' in stop && stop.lesson ? [stop.lesson] : [])],
+        editable: true,
+        source,
+        layoutSource: vehicle === 'pickup' ? 'src/rescue-tour.ts' : 'src/worlds/starter/layout/places.ts',
       })
-      edges.push({ from, to: id, kind: 'requires', label: from === prefix ? 'First stop' : 'Next stop' }, { from: id, to: certificate, kind: 'contributes', label: `+${practiceStopXp} driver XP` })
+      edges.push({ from, to: id, kind: 'requires', label: from === prefix ? 'First stop' : 'Next stop' }, { from: id, to: certificate, kind: 'contributes', label: `+${credit.amount} driver XP` })
       from = id
     }
   }
@@ -190,12 +190,13 @@ function practice({ nodes, edges }: StoryGraph, tours?: StoryTours) {
     kind: 'event',
     careers: ['rescue'],
     places: [place('Southwest bank', goldfinch.verge)],
-    starts: 'Hear Ines’s lead and drive the pickup to the first stream before freeing Goldfinch.',
+    starts: 'Drive the pickup to the first stream during the search, before freeing Goldfinch.',
     conditions: ['Stay in the driver’s seat of the Fire and Rescue pickup.'],
     completion: `Stop on the verge within ${goldfinch.parking} m.`,
     xp: { track: 'rescue', amount: practiceStopXp },
     rewards: [`+${practiceStopXp} emergency XP for the driver`],
-    source: 'server/goldfinch.ts',
+    editable: true,
+    source: 'src/worlds/starter/storylines/goldfinch.json',
   })
   edges.push({ from: 'goldfinch:pickup', to: 'ines-goldfinch', kind: 'related', label: 'Optional rescue driving' })
   edges.push({ from: 'goldfinch:pickup', to: 'tour:pickup:qualified', kind: 'contributes', label: 'Emergency XP' })
@@ -219,7 +220,7 @@ function farming({ nodes, edges }: StoryGraph) {
     rewards: [`${starter.coins} crew coins`],
   }, {
     ...base,
-    id: 'produce:qualified',
+    id: 'produce:' + starter.next,
     title: 'Farming qualification',
     kind: 'qualification',
     places: [stand],
@@ -239,12 +240,12 @@ function farming({ nodes, edges }: StoryGraph) {
     coins: harvest.coins,
     rewards: [`${harvest.coins} crew coins`],
   })
-  edges.push({ from: 'produce:starter', to: 'produce:qualified', kind: 'unlocks', label: 'Crew qualifies' }, { from: 'produce:qualified', to: 'produce:harvest', kind: 'requires', label: 'Shared barrow' })
+  edges.push({ from: 'produce:starter', to: 'produce:' + starter.next, kind: 'unlocks', label: 'Crew qualifies' }, { from: 'produce:' + harvest.offered, to: 'produce:harvest', kind: 'requires', label: 'Shared barrow' })
 }
 
 function aviation({ nodes, edges }: StoryGraph) {
   const places = [place('Windstone rack', ridgeRack), place('Landing meadow', ridgeMeadow)]
-  const base = { ...crew, careers: ['aviation'], source: 'server/aviation.ts', places }
+  const base = { ...crew, careers: ['aviation'], source: 'src/aviation.ts', places }
   nodes.push({
     ...base,
     id: 'aviation:checkout',
@@ -260,13 +261,13 @@ function aviation({ nodes, edges }: StoryGraph) {
     title: 'Mirror Pool survey',
     kind: 'task',
     starts: 'Borrow the wing after checkout.',
-    conditions: ['Pass over the fallen willow with altitude to spare.'],
+    conditions: [`Fly within ${willowSurveyRangeM} m of the fallen willow at least ${willowSurveyMinimumHeightM} m above ground.`, 'Aerial sightings also count on a safe landing.'],
     places: [...places, place('Mirror Pool willow', mirrorPoolWillow)],
     completion: 'Land in the field with the observation.',
     rewards: ['Free flights'],
   }, {
     ...base,
-    id: 'aviation:free',
+    id: 'aviation:' + openFlight,
     title: 'Free flight',
     kind: 'activity',
     repeat: true,
@@ -276,7 +277,10 @@ function aviation({ nodes, edges }: StoryGraph) {
     completion: 'Land safely to keep observations.',
     rewards: ['Aerial records'],
   })
-  edges.push({ from: 'aviation:checkout', to: 'aviation:survey', kind: 'unlocks', label: 'Qualified crew' }, { from: 'aviation:survey', to: 'aviation:free', kind: 'unlocks', label: 'Survey recorded' })
+  for (const [i, { outing, label }] of flightMilestones.entries()) {
+    const next = flightMilestones[i + 1]?.outing ?? openFlight
+    edges.push({ from: 'aviation:' + outing, to: 'aviation:' + next, kind: 'unlocks', label })
+  }
 }
 
 export function addPaths(graph: StoryGraph, tours?: StoryTours) {

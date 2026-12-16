@@ -1,5 +1,5 @@
-import { atFreightBay, crateDriverXp, dispatchBay, emptyTicket, haulerUnlockXp, hopperBay, oreContracts, parkedHauler, qualifyingMetres } from '../src/ore-contracts.ts'
-import type { DriverStatus, FreightAction, FreightTicket, FreightOrder } from '../src/ore-contracts.ts'
+import { atFreightBay, oreCertification, dispatchBay, emptyTicket, hopperBay, oreContracts, parkedHauler, qualifyingMetres } from '../src/ore-contracts.ts'
+import type { CreditCrate, DriverStatus, FreightAction, FreightTicket, FreightOrder } from '../src/ore-contracts.ts'
 import { advanceHauler, type HaulPose, type HaulStep } from '../src/simulation/ore-truck.ts'
 import type { Item, Player, Snapshot } from '../src/protocol.ts'
 import { crateStarts, distance } from '../src/world.ts'
@@ -25,10 +25,10 @@ export function createFreight(crew: Pick<ReturnType<typeof createCrewRoster>, 'p
       distances[item.id] = Math.min(qualifyingMetres, distances[item.id] + metres)
     }
   }
-  function creditCrate(id: number) {
+  const creditCrate: CreditCrate = (id, credit) => {
     for (const player of crew.profiles()) {
       if (!player.drivenCrates) continue
-      if (player.drivenCrates[id] >= qualifyingMetres) player.deliveryXp = (player.deliveryXp ?? 0) + crateDriverXp
+      if (player.drivenCrates[id] >= qualifyingMetres) player.deliveryXp = (player.deliveryXp ?? 0) + credit.amount
       player.drivenCrates[id] = 0
     }
   }
@@ -74,7 +74,7 @@ export function createFreight(crew: Pick<ReturnType<typeof createCrewRoster>, 'p
 
   function act(token: string, command: FreightAction) {
     const player = crew.profile(token)
-    if (!player || (player.deliveryXp ?? 0) < haulerUnlockXp) return `Ore truck certification requires ${haulerUnlockXp} driver XP from Juniper Island deliveries.`
+    if (!player || (player.deliveryXp ?? 0) < oreCertification.threshold) return `Ore truck certification requires ${oreCertification.threshold} driver XP from Juniper Island deliveries.`
     const ticket = player.freightTicket ?? emptyTicket()
     if (ticket.revision !== command.revision) return 'Your dispatch ticket has changed.'
     const cab = cabs.get(token)

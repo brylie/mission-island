@@ -148,6 +148,15 @@ export const learnerVehicles = {
 
 export type LearnerVehicleId = keyof typeof learnerVehicles
 export const learnerVehicleIds = Object.keys(learnerVehicles) as LearnerVehicleId[]
+// The tour index is shared. Only the driver at this stop receives credit.
+export function practiceLesson(id: LearnerVehicleId) {
+  const { career: track } = learnerVehicles[id]
+  return {
+    credit: { track, amount: practiceStopXp },
+    qualification: { track, threshold: careerUnlockXp },
+  }
+}
+
 export type LearnerSeat = 'driver' | 'passenger'
 
 export function seatOffset(id: LearnerVehicleId, seat: LearnerSeat) {

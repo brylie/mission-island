@@ -3,6 +3,7 @@ import { cleanCrewName } from '../src/crew-appearance.ts'
 import { firstGreen } from '../src/green-life.ts'
 import { distance } from '../src/world.ts'
 import { bareFish, bridles, fairlead, layOut, towPoint, windlass, type Windfish, type Bridle, type Grip, type FishAction, type WindDrum } from '../src/windfish.ts'
+import { finsReady } from '../src/diving.ts'
 import { tove, taleOfFlight } from '../src/worlds/starter/residents/tove.ts'
 import type { Snapshot } from '../src/protocol.ts'
 import type { CrewMember } from './crew.ts'
@@ -29,7 +30,7 @@ export function validWindfish(raw: unknown, now: number) {
 
 export function toldTove(records: Snapshot['residents'], tale?: Windfish) {
   const kept = records.tove?.kept ?? []
-  return (tale?.told !== undefined) === kept.includes(taleOfFlight.id) && (!tale || kept.includes('tove-return'))
+  return (tale?.told !== undefined) === kept.includes(taleOfFlight.id) && (!tale || finsReady({ residents: records }))
 }
 
 function pull(state: Snapshot, grip: Grip, side: Bridle, dt: number) {

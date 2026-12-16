@@ -4,6 +4,7 @@ import { hoursPerDay } from '../weather.ts'
 import { nativeResidents } from '../worlds/starter/residents/native.ts'
 import { gateReasons, sampleStop } from './gates.ts'
 import type { StoryDiagnostic, StoryDraft, StoryOffer, StoryRemark } from './model.ts'
+import { upgradeScene } from './scenes.ts'
 import { assemble, source, storyFilenames } from './source.ts'
 import { validateRules } from './validation.ts'
 
@@ -54,6 +55,9 @@ export function parseStoryDraft(json: string): { draft?: StoryDraft, diagnostics
   if (utf8.encode(json).byteLength > storyFileBytes) return { diagnostics: [{ severity: 'error', path: 'file', message: 'Story file is too large.' }] }
   try {
     const value: unknown = JSON.parse(json)
+    if (value && typeof value === 'object' && 'scenes' in value && value.scenes && typeof value.scenes === 'object' && 'goldfinch' in value.scenes) {
+      value.scenes.goldfinch = upgradeScene(value.scenes.goldfinch)
+    }
     const diagnostics = validateStoryDraft(value)
     return diagnostics.length ? { diagnostics } : { diagnostics, draft: value as StoryDraft }
   }
@@ -104,8 +108,8 @@ function fileContent(draft: StoryDraft, name: string) {
   const { version } = draft
   if (name === 'board.json') return { version, board: draft.board.map(({ id, title, coins }) => ({ id, title, coins })) }
   if (name === 'goldfinch.json') {
-    const { lead, request, thanks } = draft.scenes.goldfinch
-    return { version, scene: 'goldfinch', lines: { lead, request, thanks } }
+    const { lead, request, thanks, encounter, concert } = draft.scenes.goldfinch
+    return { version, scene: 'goldfinch', encounter, concert, lines: { lead, request, thanks } }
   }
   if (name === 'rescue-tour.json' || name === 'farming-tour.json') {
     const career = name === 'rescue-tour.json' ? 'rescue' : 'farming'

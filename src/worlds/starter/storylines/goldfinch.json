@@ -1,6 +1,8 @@
 {
   "version": 1,
   "scene": "goldfinch",
+  "encounter": "ines",
+  "concert": "next-dawn",
   "lines": {
     "lead": "My sister Nell’s late for her organ concert at the market. Could you look for her by the first stream on Fire Road?",
     "request": "I was taking my organ, Goldfinch, to market. We’re stuck in mud! Can you pull it onto the firm planks?",

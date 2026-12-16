@@ -20,9 +20,18 @@ export type AviationState = AviationProgress & {
 }
 export type FlightResult = 'qualified' | 'surveyed' | 'short' | 'missed' | 'obstruction' | 'interrupted' | 'approach' | 'observation' | 'blocked' | 'landed'
 
-// The rack lends the wing for the checkout, then the Mirror Pool survey, then free flights around the island.
-export function nextOuting({ qualified, surveyed }: AviationProgress): AviationOuting {
-  return !qualified ? 'checkout' : !surveyed ? 'survey' : 'free'
+// The first unfinished flight determines what the rack lends the crew next.
+// Successful landing results double as the persistent crew flags.
+export const flightMilestones = [
+  { outing: 'checkout', result: 'qualified', label: 'Qualified crew', check: 'approach', missing: 'approach' },
+  { outing: 'survey', result: 'surveyed', label: 'Survey recorded', check: 'observed', missing: 'observation' },
+] as const
+export const openFlight = 'free'
+export const willowSurveyMinimumHeightM = 2
+export const willowSurveyRangeM = 7
+
+export function nextOuting(progress: AviationProgress): AviationOuting {
+  return flightMilestones.find(({ result }) => !progress[result])?.outing ?? openFlight
 }
 
 // Every place a player can discover on foot has an aerial survey. A qualified pilot records it by

@@ -3,7 +3,6 @@ import { readStorage, writeStorage } from '../browser-storage'
 import { trustedThreshold } from '../residents/trust'
 import { previewOffer, splitStoryFiles, storyDraft } from '../storylines/authoring'
 import type { StoryDraft, StoryGraph, StoryOffer } from '../storylines/model'
-import { fixedNeeds } from '../storylines/validation'
 import { hoursPerDay } from '../weather'
 import { storySavePath, workbenchSaveHeader } from '../workbench-save-contract'
 import { element, label } from './storylines-dom'
@@ -69,10 +68,8 @@ export function renderReplay(container: HTMLElement, offer: StoryOffer, graph: S
   const hour = choice(row, 'Island hour', hoursPerDay, noon, ':00')
   const trust = choice(row, 'Trust', trustedThreshold + 1, 0)
   container.replaceChildren(element('h3', 'Try a visit'), row)
-  const all = [...new Set([...fixedNeeds(offer.id), ...offer.gates.all])]
-  const minimum = offer.id === 'wren-swell' ? trustedThreshold : offer.gates.trust
-  const gates = { ...offer.gates, all, trust: minimum }
-  const prerequisites = new Set([...all, ...gates.any])
+  const gates = graph.nodes.find(({ id }) => id === offer.id)?.gates ?? offer.gates
+  const prerequisites = new Set([...gates.all, ...gates.any])
   if (prerequisites.size) container.append(element('p', 'Kept favors'))
   const title = (id: string) => graph.nodes.find((node) => node.id === id)?.title ?? label(id)
   const boxes = Array.from(prerequisites, (id) => {

@@ -1,4 +1,4 @@
-import { aerialSighting, aviationInteraction, nextOuting, type AviationState, type FlightResult } from '../src/aviation.ts'
+import { flightMilestones, willowSurveyMinimumHeightM, willowSurveyRangeM, aerialSighting, aviationInteraction, nextOuting, type AviationState, type FlightResult } from '../src/aviation.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
 import { canOccupyGround, isInsideTruck } from '../src/simulation/movement.ts'
 import { landingFootRadiusM, startRidgeFlight, stepRidgeFlight } from '../src/simulation/ridge-flight.ts'
@@ -13,8 +13,6 @@ import type { IslandSave } from './save.ts'
 
 const launchRecoveryBehindM = -1.5
 const launchRecoveryAheadM = 1.5
-const willowSurveyMinimumHeightM = 2
-const willowSurveyRangeM = 7
 
 const recoveryPoints = [ridgeLaunch, offset({ ...ridgeLaunch, heading: ridgeHeading }, 0, launchRecoveryBehindM), offset({ ...ridgeLaunch, heading: ridgeHeading }, 0, launchRecoveryAheadM), ridgeReturn, ridgeMeadow]
 const meadowPose = { ...ridgeMeadow, heading: ridgeHeading }
@@ -24,10 +22,10 @@ function landedPose({ x, z, heading }: Pose) {
 }
 
 function landingResult(record: NonNullable<AviationState['flight']>, outcome: 'field' | 'early' | 'missed'): FlightResult {
-  if (record.outing === 'free') return 'landed'
+  const step = flightMilestones.find(({ outing }) => outing === record.outing)
+  if (!step) return 'landed'
   if (outcome !== 'field') return outcome === 'early' ? 'short' : 'missed'
-  if (record.outing === 'checkout') return record.approach ? 'qualified' : 'approach'
-  return record.observed ? 'surveyed' : 'observation'
+  return record[step.check] ? step.result : step.missing
 }
 
 export function createAviation(state: Snapshot, notifyCrew: (notice: CrewNotice) => void, checkpoint?: () => void, metrics?: Pick<GameplayPlaytestMetrics, 'use' | 'result' | 'touch'>) {
@@ -90,8 +88,8 @@ export function createAviation(state: Snapshot, notifyCrew: (notice: CrewNotice)
     flight = undefined
     aviation.flight = null
     aviation.marked = false
-    if (result === 'qualified') aviation.qualified = true
-    if (result === 'surveyed') aviation.surveyed = true
+    const milestone = flightMilestones.find((step) => step.result === result)
+    if (milestone) aviation[milestone.result] = true
     // Aerial surveys count only after a safe landing. A crash or an interruption loses this flight's sightings.
     const aerial = recover ? [] : spotted.filter((id) => !aviation.aerial?.includes(id))
     if (aerial.length) aviation.aerial = [...aviation.aerial ?? [], ...aerial]

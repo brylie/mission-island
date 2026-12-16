@@ -118,7 +118,7 @@ test('coincident attempts, a shared pull, a lost connection, restart without loo
   assert.equal(after.b.state.crewCoins, before + 7)
   assert.equal(after.a.state.residents.ines.trust, 1)
   assert.match(marketExchange(after.b.state)[0].line, /Lou and Fern pulled together/)
-  assert.match(songGuide(after.b.state).next, /dawn/)
+  assert.match(songGuide(after.b.state).next, scene.concert === 'on-report' ? /Play together/ : /dawn/)
   const path = mkdtempSync(join(tmpdir(), 'juniper-music-'))
   t.after(() => rmSync(path, { recursive: true, force: true }))
   const file = islandSaveFile(path, 5173)
@@ -335,7 +335,7 @@ test('meeting Nell, lifting a rope or landing the throw bag first explains the r
   }
 })
 
-test('the hollow stays quiet until Ines speaks, including whistles and throws by the hidden wheel', (t) => {
+test('the hollow stays quiet until Ines speaks, including whistles and throws by the hidden wheel', { skip: scene.encounter === 'explore' }, (t) => {
   const at = offset(cartPose(emptySong()), 0, 3.2)
   for (const kind of ['whistle', 'throw-bag']) {
     const run = pair(t, [at, nellAt], undefined, gear(kind))

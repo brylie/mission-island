@@ -1,4 +1,5 @@
 import { kitRemarks } from './remarks.ts'
+import { afterStarter } from '../../../storylines/gates.ts'
 import { authoredOffer } from '../../../storylines/source.ts'
 import { dawnsBetween } from '../../../weather.ts'
 import { afterNight } from '../../../sky-fold.ts'
@@ -55,6 +56,6 @@ export const kit: ResidentDefinition = {
   favors: [{
     ...authoredOffer('kit-sail'),
     kind: { cargo: 'crate', drop, radius, place: 'the brass square beside the workshop' },
-    available: (state) => state.mission === 'complete' && !state.ferryRepair.haul,
+    conditions: [afterStarter, { label: 'No timber haul in progress.', test: (state) => !state.ferryRepair.haul }],
   }, firstPrint],
 }

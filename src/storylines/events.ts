@@ -1,3 +1,7 @@
+import { charterSigners } from '../ferry-charter.ts'
+import { buttonVisit } from '../boat-loft.ts'
+import { pennyRepairs } from '../penny-post.ts'
+import { starterFinishId } from './starter.ts'
 import { loft } from '../assets/geometry/boat-loft.ts'
 import { goldfinch } from '../assets/geometry/goldfinch.ts'
 import { penny } from '../assets/geometry/penny-post.ts'
@@ -5,7 +9,7 @@ import { brassPockets } from '../assets/geometry/seabrook-post.ts'
 import { nightWatch } from '../assets/recipes/night-watch.ts'
 import { ferryStages } from '../ferry-repair.ts'
 import { cartPose, emptySong, nellAt } from '../goldfinch.ts'
-import { postPay } from '../island-post.ts'
+import { needsFerry, postPay, printRound } from '../island-post.ts'
 import { secondIslandGoal } from '../jobs.ts'
 import { ferryTerminal } from '../world.ts'
 import { starterFireSites } from '../worlds/starter/layout/fire-sites.ts'
@@ -13,6 +17,7 @@ import { watchSites } from '../worlds/starter/layout/places.ts'
 import { rounds } from '../worlds/starter/residents/rounds.ts'
 import type { GoldfinchLines, StoryGraph } from './model.ts'
 import { place } from './paths.ts'
+import { goldfinchRules } from './scenes.ts'
 
 const once = { scope: 'crew', repeat: false, timing: 'Once per crew' } as const
 
@@ -28,27 +33,23 @@ function mailboat({ nodes, edges }: StoryGraph) {
     conditions: ['Approach on foot.'],
     completion: 'Lift the hull.',
     rewards: ['Choose one repair'],
-  }, {
-    ...base,
-    id: 'penny:wood',
-    title: 'Carve a keel',
-    kind: 'choice',
-    places: [place('Cradle', penny.cradle)],
-    starts: 'Bring the hull to the cradle.',
-    conditions: ['Carry one timber.', 'Penny still needs repair.'],
-    completion: 'Fit a wooden keel.',
-    rewards: ['Penny can float'],
-  }, {
-    ...base,
-    id: 'penny:sail',
-    title: 'Sew a storm sail',
-    kind: 'choice',
-    places: [place('Loom', penny.loom)],
-    starts: 'Visit Kit for a sailcloth loan.',
-    conditions: ['Kit has lent cloth.', 'Penny still needs repair.'],
-    completion: 'Stitch the sail at the loom.',
-    rewards: ['Penny can float'],
-  }, {
+  })
+  for (const repair of pennyRepairs) {
+    const id = 'penny:' + repair.kind
+    nodes.push({
+      ...base,
+      id,
+      title: repair.title,
+      kind: 'choice',
+      places: [place(repair.place, repair.site)],
+      starts: repair.kind === 'wood' ? 'Bring the hull to the cradle.' : 'Visit Kit for a sailcloth loan.',
+      conditions: [repair.condition, 'Penny still needs repair.'],
+      completion: repair.label,
+      rewards: ['Penny can float'],
+    })
+    edges.push({ from: 'penny:hull', to: id, kind: 'requires', label: 'Recover the hull' }, { from: id, to: 'penny:launch', kind: 'alternative', group: 'repair', mode: 'any', label: 'Either repair' })
+  }
+  nodes.push({
     ...base,
     id: 'penny:launch',
     title: 'Send Penny down the pool',
@@ -61,19 +62,21 @@ function mailboat({ nodes, edges }: StoryGraph) {
     repeat: true,
     timing: 'After repair',
   })
-  for (const to of ['penny:wood', 'penny:sail']) {
-    edges.push({ from: 'penny:hull', to, kind: 'requires', label: 'Recover the hull' }, { from: to, to: 'penny:launch', kind: 'alternative', group: 'repair', mode: 'any', label: 'Either repair' })
-  }
-  edges.push({ from: 'penny:launch', to: 'mara-penny', kind: 'requires', label: 'First voyage' })
 }
 
 function post({ nodes, edges }: StoryGraph) {
   for (const [id, route] of Object.entries(rounds)) {
     const target = 'post:' + id
     const conditions = ['No other active round or completion today.']
-    if (id === 'shipyard') conditions.push('Kit’s print takes priority until stamped.')
+    if (id === printRound.id) {
+      conditions.push('Kit’s print takes priority until stamped.')
+      edges.push({ from: printRound.after, to: target, kind: 'unlocks', label: 'First print' })
+    }
     else conditions.push('The post office chooses the next route in rotation.')
-    if (id === 'reunion') conditions.push('Ferry service restored.')
+    if (needsFerry(id)) {
+      conditions.push('Ferry service restored.')
+      edges.push({ from: 'ferry:' + ferryStages.at(-1)!.id, to: target, kind: 'unlocks', label: 'Added to rotation' })
+    }
     const pockets = route.stops.map((key) => brassPockets[key])
     nodes.push({
       id: target,
@@ -86,31 +89,29 @@ function post({ nodes, edges }: StoryGraph) {
       conditions,
       completion: `Visit ${pockets.map((pocket) => pocket.name).join(' then ')}. File the reply at the clock hall.`,
       timing: 'One completed round per island day. Open rounds carry over.',
-      repeat: id !== 'shipyard',
+      repeat: id !== printRound.id,
       coins: postPay,
       rewards: [`${postPay} coins split between ferry and crew`, 'First round earns the post office signature'],
       source: 'src/island-post.ts',
     })
   }
-  edges.push({ from: 'kit-penny', to: 'post:shipyard', kind: 'unlocks', label: 'First print' }, { from: 'ferry:open', to: 'post:reunion', kind: 'unlocks', label: 'Added to rotation' })
 }
 
 function music({ nodes, edges }: StoryGraph, lines: GoldfinchLines) {
-  const script = { editable: true, source: 'src/worlds/starter/storylines/goldfinch.json' }
-  const base = { ...once, source: 'server/goldfinch.ts', resident: 'ines', careers: ['rescue'] }
+  const rules = goldfinchRules(lines)
+  const base = { ...once, editable: true, source: 'src/worlds/starter/storylines/goldfinch.json', resident: 'ines', careers: ['rescue'] }
   const hollow = place('Goldfinch hollow', nellAt)
   const verge = place('Fire Road · first stream', goldfinch.verge)
   const market = place('Seabrook Market', goldfinch.market)
   const boards = place('Firm planks', cartPose({ ...emptySong(), along: goldfinch.stage }))
   nodes.push({
     ...base,
-    ...script,
     id: 'goldfinch:lead',
     title: 'Ines misses the music',
     kind: 'event',
     places: nodes.find((row) => row.id === 'resident:ines')!.places,
     starts: 'Ines · ' + lines.lead,
-    conditions: ['Talk to Ines during visiting hours.'],
+    conditions: [rules.needsLead ? 'Talk to Ines during visiting hours.' : 'Optional clue. The woods are open to exploration.'],
     completion: 'Listen for directions to the yellow scarf at the first stream on Fire Road.',
     rewards: ['A whistle nearby can draw a musical reply.'],
   }, {
@@ -119,13 +120,12 @@ function music({ nodes, edges }: StoryGraph, lines: GoldfinchLines) {
     title: 'A musician in the woods',
     kind: 'task',
     places: [verge, hollow],
-    starts: 'Follow Ines’s directions to the yellow scarf.',
+    starts: rules.needsLead ? 'Follow Ines’s directions to the yellow scarf.' : 'Look for a yellow scarf in the woods or ask Ines for directions.',
     conditions: ['A vehicle and rescue gear are optional.'],
     completion: 'Find Nell beside the organ cart.',
     rewards: [],
   }, {
     ...base,
-    ...script,
     id: 'goldfinch:pull',
     title: 'Goldfinch in the mud',
     kind: 'task',
@@ -142,14 +142,13 @@ function music({ nodes, edges }: StoryGraph, lines: GoldfinchLines) {
     places: [market],
     starts: 'Find Goldfinch beside the produce boxes.',
     conditions: ['Tell Ines the cart is free.'],
-    timing: 'From the dawn following the report to Ines',
+    timing: rules.timing,
     repeat: true,
     completion: 'Play a crank alone or turn red and blue together for a duet.',
     rewards: ['Low and high parts of Nell’s tune'],
-    source: 'src/goldfinch.ts',
   })
-  edges.push({ from: 'goldfinch:lead', to: 'goldfinch:find', kind: 'requires', label: 'Ines asks for help' }, { from: 'goldfinch:lead', to: 'goldfinch:pickup', kind: 'unlocks', label: 'Optional pickup stop' }, { from: 'goldfinch:find', to: 'goldfinch:pull', kind: 'requires', label: 'Find Nell' })
-  edges.push({ from: 'goldfinch:pull', to: 'ines-goldfinch', kind: 'requires', label: 'Cart free' }, { from: 'ines-goldfinch', to: 'goldfinch:duet', kind: 'unlocks', label: 'Next dawn' })
+  edges.push(...rules.links())
+  if (!rules.needsLead) edges.push({ from: 'goldfinch:lead', to: 'goldfinch:find', kind: 'related', label: 'Optional clue' })
 }
 
 function independent({ nodes, edges }: StoryGraph) {
@@ -210,7 +209,7 @@ function independent({ nodes, edges }: StoryGraph) {
     rewards: ['Crew coins depend on severity and spread'],
     source: 'server/wildfire.ts',
   })
-  edges.push({ from: 'loft:crossing', to: 'loft:button', kind: 'unlocks', label: 'Next dawn' }, { from: 'starter:fire', to: 'event:wildfire', kind: 'unlocks', label: 'Begin scheduling' })
+  edges.push({ from: buttonVisit.after, to: 'loft:button', kind: 'unlocks', label: buttonVisit.label }, { from: starterFinishId, to: 'event:wildfire', kind: 'unlocks', label: 'Begin scheduling' })
 }
 
 function ferry({ nodes, edges }: StoryGraph) {
@@ -228,12 +227,11 @@ function ferry({ nodes, edges }: StoryGraph) {
     rewards: ['Ferry repairs open'],
     source: 'src/ferry-charter.ts',
   })
-  edges.push({ from: 'starter:fire', to: charter, kind: 'requires', label: 'Starter shift complete', group: 'starter', mode: 'all' })
+  edges.push({ from: starterFinishId, to: charter, kind: 'requires', label: 'Starter shift complete', group: 'starter', mode: 'all' })
   const contribution = { to: charter, kind: 'contributes', group: 'charter', mode: 'count', count: secondIslandGoal } as const
-  const signs: Record<string, string> = { 'loft:button': 'Button', 'aviation:checkout': 'Windstone' }
   for (const { id, kind, resident } of nodes) {
     if (kind === 'order') edges.push({ ...contribution, from: id, label: 'Each completion counts' })
-    const signature = kind === 'favor' ? resident : id.startsWith('post:') ? 'Post office' : signs[id]
+    const signature = charterSigners.find(({ key, sources }) => sources ? sources.includes(id) : kind === 'favor' && resident === key)?.key
     if (signature) edges.push({ ...contribution, from: id, signature, label: 'One signature · ' + signature })
   }
   let from = charter
@@ -245,9 +243,9 @@ function ferry({ nodes, edges }: StoryGraph) {
       title: stage.title,
       kind: 'task',
       starts: 'Contribute at the terminal yard.',
-      conditions: ['Order a timber haul or fit local parts at the pallet.', stage.id === 'deck' ? 'Fit timber only.' : 'Fit timber or stone.'],
+      conditions: ['Order a timber haul or fit local parts at the pallet.', stage.acceptsStone ? 'Fit timber or stone.' : 'Fit timber only.'],
       completion: `Supply ${stage.coins} crew coins and ${stage.crates} parts in any order.`,
-      rewards: [stage.id === 'open' ? 'Ferry service restored' : 'Next repair stage'],
+      rewards: [stage === ferryStages.at(-1) ? 'Ferry service restored' : 'Next repair stage'],
       source: 'src/ferry-repair.ts',
     })
     edges.push({ from, to: id, kind: 'requires', label: from === charter ? 'Charter ready' : 'Previous stage complete' })

@@ -1,3 +1,4 @@
+import { starterFinished } from '../src/storylines/starter.ts'
 import { rememberFire } from '../src/fire-ground.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
 import { plotBearing, seesPlume } from '../src/watch-bearings.ts'
@@ -120,7 +121,7 @@ function crewAwake(state: Pick<Snapshot, 'players'>) {
 
 function canIgnite(state: Pick<Snapshot, 'mission' | 'weather' | 'players' | 'islandTime'>) {
   const { hour, rain } = state.weather
-  return state.mission === 'complete' && hour >= ignitionFirstHour && hour < ignitionLastHour && rain <= ignitionMaxRain && crewAwake(state)
+  return starterFinished(state) && hour >= ignitionFirstHour && hour < ignitionLastHour && rain <= ignitionMaxRain && crewAwake(state)
     && dryHoursAt(state.islandTime) >= minimumDryHours
 }
 
@@ -190,7 +191,7 @@ export function createWildfire(
   function tick(tickSeconds: number) {
     if (call && !stillWatching(state, call)) call = undefined
     const { events } = state
-    if (state.mission !== 'complete') return
+    if (!starterFinished(state)) return
     if (events.nextFireAt === null && !events.fire) scheduleNextFire(events, state.islandTime)
     const fire = events.fire
     if (!fire) {
@@ -269,7 +270,7 @@ export function createWildfire(
 
   // A playtest starts a fire on demand, skipping the schedule, the hour and the weather checks.
   function start(choice: WildfireChoice) {
-    if (state.mission !== 'complete') return { ok: false, text: 'Finish the starter shift before starting a wildfire.' }
+    if (!starterFinished(state)) return { ok: false, text: 'Finish the starter shift before starting a wildfire.' }
     if (state.events.fire) return { ok: false, text: 'A wildfire is already burning. End it first.' }
     call = undefined
     const lit = igniteFire(state.events, state.islandTime, choice)

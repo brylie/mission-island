@@ -3,7 +3,7 @@ import { cleanCrewName } from '../src/crew-appearance.ts'
 import { firstGreen } from '../src/green-life.ts'
 import { driftLetter, hasReply, postLaunch, type Craft, type PennyPost, type PostalAction } from '../src/penny-post.ts'
 import { pennyHint } from '../src/penny-story.ts'
-import { firstPassage, firstPrint } from '../src/residents/penny-favors.ts'
+import { firstPassage, firstPrint, printReady, voyageReady } from '../src/residents/penny-favors.ts'
 import type { Snapshot } from '../src/protocol.ts'
 import { kit } from '../src/worlds/starter/residents/kit.ts'
 import { mara } from '../src/worlds/starter/residents/mara.ts'
@@ -64,7 +64,7 @@ export function createMailboat(state: Snapshot, notify: CrewBroadcast, keep: Ret
   function fisher(member: CrewMember) {
     const post = record()
     post.asked ??= member.player.id
-    if (post.first && post.reply === undefined) {
+    if (voyageReady.test(state) && post.reply === undefined) {
       post.reply = state.islandTime
       keep(mara, firstPassage, member.player.id)
     }
@@ -73,7 +73,7 @@ export function createMailboat(state: Snapshot, notify: CrewBroadcast, keep: Ret
   function builder(member: CrewMember) {
     const post = record()
     post.loan ??= member.player.id
-    if (hasReply(post, state.islandTime) && post.print === undefined) {
+    if (printReady.test(state) && post.print === undefined) {
       post.print = state.islandTime
       keep(kit, firstPrint, member.player.id)
     }

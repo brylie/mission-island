@@ -1,3 +1,4 @@
+import { afterStarter } from '../../../storylines/gates.ts'
 import { authoredOffer } from '../../../storylines/source.ts'
 import { quarterTurnRadians } from '../../../math/angles.ts'
 import type { ResidentDefinition } from '../../../residents/definition.ts'
@@ -72,6 +73,6 @@ export const bram: ResidentDefinition = {
   favors: [{
     ...authoredOffer('bram-staging'),
     kind: { cargo: 'crate', drop: stagingBay, radius: stagingBayReachM, place: 'the marked staging bay beside the depot' },
-    available: (state) => state.mission === 'complete',
+    conditions: [afterStarter],
   }],
 }

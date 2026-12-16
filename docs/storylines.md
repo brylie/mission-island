@@ -5,8 +5,11 @@ Run `npm run dev` and open [Storylines on this computer](http://localhost:5173/w
 ## Follow a story
 
 1. Choose **Ines** and select **Ines misses the music**. Read her request, then choose **Focus path**. Choose **All steps**, then **After**. **Before** traces earlier events. **Both** explores each direction separately. **List** gives you the same selection in rows.
-2. On a new island a conversation with Ines opens the search. Find Nell, pull the organ onto firm planks and tell Ines. The market duet opens the following dawn. Parking the rescue pickup can earn the driver XP along the way. The crew can finish on foot. [Play Two Left Boots](mechanics/learner-driving.md#two-left-boots).
-3. Select **Edit dialogue** on the lead or the cart rescue. Keep one clear request and say why it matters. Use up to 160 characters per line. The game adds the speaker labels. Leave off the surrounding quotes. **Apply to draft** updates the graph. The host still controls when each line plays and when the crew earns its reward.
+2. By default, a conversation with Ines opens the search for both players. Find Nell, pull the organ onto firm planks and tell Ines. The market duet opens the following dawn. Parking the rescue pickup can earn the driver XP along the way. The crew can finish on foot. [Play Two Left Boots](mechanics/learner-driving.md#two-left-boots).
+3. Select **Edit scene** on the lead, the pickup stop, the discovery, the cart rescue or the duet. All five open the same scene. Keep one clear request and say why it matters. Use up to 160 characters per line. The game adds the speaker labels. Leave off the surrounding quotes. **Apply to draft** updates the graph.
+4. Under **Meet Nell**, switch **After talking to Ines** to **By exploring**. Ines’s clue becomes a related story. The crew can now discover the cart directly. Under **Market concert**, choose **On report** to put the organ at the market immediately after the crew reports back. **Next dawn** keeps the overnight wait.
+
+The [scene rules](../src/storylines/scenes.ts) drive both the graph and the game. The [host](../server/goldfinch.ts) still checks the physical pull, the report and the one-time reward. A crew that already heard Nell answer, found her or freed the cart can continue even if the project later requires Ines’s lead.
 
 Select a node to see its start, conditions, completion, place, timing, rewards, source and permanent ID. Copy the address to share the selection with someone using the same project. The link carries no draft. Search across the index or choose a career or type to find other branches, including repeatable events such as Night watch.
 
@@ -30,16 +33,18 @@ The project keeps small versioned [JSON files in Git](../src/worlds/starter/stor
 | [wren-talk.json](../src/worlds/starter/storylines/wren-talk.json), other speakers and [island-talk.json](../src/worlds/starter/storylines/island-talk.json) | **Small talk** lets you add or edit a line, its weight, filters and up to eight related moments. Island lines can come from any resident. Scripted checks stay attached to their IDs. |
 | [board.json](../src/worlds/starter/storylines/board.json) | **Edit order** changes the title and crew pay. Cargo, quantities, destinations and hand-ins stay fixed. |
 | [rescue-tour.json](../src/worlds/starter/storylines/rescue-tour.json) and [farming-tour.json](../src/worlds/starter/storylines/farming-tour.json) | **Edit route** moves existing stops earlier or later. Use each stop once and keep the final stop fixed. Leave a stop between Fire Watch and Fire Supplies. Changing the sequence restarts that vehicle’s shared tour on load. Drivers keep their personal XP. |
-| [goldfinch.json](../src/worlds/starter/storylines/goldfinch.json) | Ines’s lead and Nell’s request and thanks. The rescue, report and concert use [host rules](../server/goldfinch.ts). |
+| [goldfinch.json](../src/worlds/starter/storylines/goldfinch.json) | Ines’s lead, Nell’s request and thanks, `encounter` (`ines` or `explore`) and `concert` (`next-dawn` or `on-report`). |
 
 Keep the reminder short. Put route clues and controls in the guide. Small talk allows 160 characters and the tokens `{hello}`, `{listener}`, `{today}` and `{sky}`. Weight 1–10 affects selection among fitting lines. Filter by weather, trust tier, standing, stop or hours. A remark window can cross midnight. **Schedule advice** warns about unlikely combinations such as an outdoor conversation from 22:00 to 04:00. Warnings allow saving.
+
+Select a tour or any of its stops to **Edit route**. In the CLI graph, `editable` means the node has an editor. The tour’s `source` points to the JSON that sets stop order. Each stop’s `layoutSource` points to the code that places it. A dashed blue line groups XP contributions in the diagram. Each stop still appears individually in the list and qualification details.
 
 Schedules, scripted world actions, native repair steps, qualifications and XP thresholds live in code. The details panel identifies their source. A tour awards the current driver 10 XP per stop. Each learner track qualifies at 100 XP for future driving jobs. The playable ore truck requires 100 personal delivery XP. Drive a crate on the flatbed at least 8 m and earn 10 XP when the crew delivers it. [Learner driving](mechanics/learner-driving.md) explains the distinction between crew stops and personal progress.
 
 ## Save and recover
 
 - **Apply to draft** validates the edit and keeps it in this browser when storage is available. If another tab changed the draft or storage fails, export before closing. **Discard** returns to the project.
-- **Export JSON** downloads one complete draft. **Import JSON** validates a complete draft up to 1 MiB and replaces local edits on confirmation. When the project changes underneath a stored draft, use **Recover JSON** to download the earlier version before clearing it.
+- **Export JSON** downloads one complete draft. **Import JSON** validates a complete draft up to 1 MiB and replaces local edits on confirmation. Older dialogue-only Goldfinch files and draft imports default to Ines first and the following dawn. When the project changes underneath a stored draft, use **Recover JSON** to download the earlier version before clearing it.
 - **Save to project** writes changed files on the local Vite development server. Use the same origin on localhost or a loopback address. The [save handler](../server/workbench-save.ts) requires a same-origin Workbench request from this computer. It checks fixed filenames, regular files and the project baseline. LAN guests and deployed builds can use export. Saving can restart the server. Warn the crew, reload, rejoin if necessary and review the Git diff.
 - On a conflict or custom formatting warning, export your draft, compare it with the current files and merge intentionally. If a save was interrupted, check the diff before retrying. A remaining `.workbench-save` directory blocks new saves. Stop the server, preserve that directory, compare its `.original` backups and staged files with the installed JSON, then restore a consistent set. Move the recovery directory outside the story folder and validate before resuming.
 
@@ -55,7 +60,7 @@ npm run -s storylines -- --career delivery --kind qualification
 npm run -s storylines -- --check
 ```
 
-Use `--source` alone for full interchange JSON. Add `--resident wren` for one favor file, `--resident wren --kind remark` for speech, `--kind order` for the board, `--career rescue` for a tour or `--scene goldfinch` for dialogue. Preview a single file over the rest of the installed project, or supply a full export. Use a fresh filename for the working copy.
+Use `--source` alone for full interchange JSON. Add `--resident wren` for one favor file, `--resident wren --kind remark` for speech, `--kind order` for the board, `--career rescue` for a tour or `--scene goldfinch` for dialogue and scene choices. Preview a single file over the rest of the installed project, or supply a full export. Use a fresh filename for the working copy.
 
 ```sh
 npm run -s storylines -- --source --scene goldfinch > my-scene.json
@@ -63,4 +68,10 @@ npm run -s storylines -- --draft my-scene.json --check
 npm run -s storylines -- --draft my-scene.json --id goldfinch:pull
 ```
 
-Edit the copy before checking it. Invalid input exits nonzero with diagnostics. Warnings appear in a successful check. Use `--draft -` to read standard input and `--help` for more examples.
+Edit the copy before checking it. Keep the version and published IDs unchanged. To see the effect of `"encounter": "explore"`, trace the lead again with related moments included. Nell remains reachable as a related clue even though Ines’s request is optional.
+
+```sh
+npm run -s storylines -- --draft - --id goldfinch:lead --direction after --related --outline < my-scene.json
+```
+
+Invalid input exits nonzero with diagnostics. Warnings appear in a successful check. Use `--draft -` to read standard input and `--help` for more examples.
