@@ -1,3 +1,5 @@
+import { headwaters as bend } from '../assets/geometry/headwaters.ts'
+import { succession } from '../green-life.ts'
 import { groundHeight } from '../terrain.ts'
 import { scars } from '../fire-ground.ts'
 import { folded, nook } from '../simulation/brush-shelter.ts'
@@ -9,8 +11,7 @@ import { distance } from '../world.ts'
 import { motionTime } from '../weather.ts'
 import { belonging, catalogue, flatWeave, layout, type Arrangement, type Garden, type PieceKey } from '../yard.ts'
 import type { AudioEngine, Point3 } from './engine.ts'
-import { recipeRate } from './dsp.ts'
-import type { YardVoice } from './garden-recipes.ts'
+import { fittingCue, type YardVoice } from './garden-recipes.ts'
 
 function material(id: PieceKey) {
   if (flatWeave(id)) return 'linen'
@@ -19,11 +20,7 @@ function material(id: PieceKey) {
 
 function tap(engine: AudioEngine, listener: Point3, position: Point3, kind: YardVoice, variant: number) {
   const away = distance(position, listener)
-  if (away > s.reach) return
-  const seed = variant % s.variants.length
-  const key = 'fitting/' + kind + '/' + seed
-  const gain = s[kind].gain * (1 - away / s.reach)
-  engine.play({ key, job: { family: 'fitting', traits: { kind }, seed }, gain, rate: recipeRate }, { position })
+  if (away < s.reach) engine.play(fittingCue(kind, variant, away), { position })
 }
 
 function hearGuest(engine: AudioEngine, listener: Point3, state: Snapshot, last: Snapshot) {
@@ -48,16 +45,43 @@ function hearBrush(engine: AudioEngine, listener: Point3, state: Snapshot, last:
   }
 }
 
+// Hear the two pieces separately, even if they move in the same frame.
+// The loose branch lands where the roll ends. Never queue a timer over a
+// pause or a return to the island.
+function hearBend(engine: AudioEngine, listener: Point3, state: Snapshot, last: Snapshot, landing?: number) {
+  const now = state.greenLife?.verge
+  const before = last.greenLife?.verge
+  if (!now || (landing === undefined && before?.branch === now.branch && before?.grate === now.grate)) return
+  if (engine.state() !== 'running') return
+  const { epoch } = succession(state.islandTime)
+  if (now.grate === epoch && before?.grate !== epoch) {
+    tap(engine, listener, { ...bend.grate, y: groundHeight(bend.grate) + bend.lift }, 'litter', epoch)
+  }
+  if (now.branch !== epoch) return
+  const time = motionTime(state)
+  if (before?.branch !== epoch && distance(listener, bend.branch) < s.reach) {
+    tap(engine, listener, { ...bend.branch, y: groundHeight(bend.branch) }, 'brush', epoch)
+    return time + bend.motion.turn
+  }
+  if (landing === undefined || time < landing) return landing
+  tap(engine, listener, { ...bend.pile, y: groundHeight(bend.pile) }, 'bough', epoch)
+}
+
 // Listen only to committed edits, never to the ghost under a pointer.
 // Suppress reconstruction after a clock jump, joining or starting audio.
 export function gardenSounds(engine: AudioEngine) {
   let previous: Snapshot | undefined
+  let landing: number | undefined
   return (listener: Point3, state: Snapshot) => {
     const last = previous
     previous = state
     if (!last || !state.players) return
     const elapsed = motionTime(state) - motionTime(last)
-    if (elapsed < 0 || elapsed > s.hush) return
+    if (elapsed < 0 || elapsed > s.hush) {
+      landing = undefined
+      return
+    }
+    landing = hearBend(engine, listener, state, last, landing)
     hearGuest(engine, listener, state, last)
     hearBrush(engine, listener, state, last)
     for (const p of state.players) {

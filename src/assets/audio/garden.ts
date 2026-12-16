@@ -7,8 +7,25 @@ export const shelfSounds = {
   variants: [1, 0.952, 1.058],
   seed: 24193,
   joint: { dip: 0.048, pitch: 415, slow: 9, fast: 42, grit: 0.134, rasp: 0.27, lift: 0.09, release: 0.097, start: 0.04 },
-  drag: { flecks: 11, span: 0.561, crack: 0.37, step: 0.23, fall: 0.012, width: 0.065, scrape: 0.029 },
+  // Sticky leaves slide across iron. Keep the two high ticks close to
+  // the release, then throw little bursts of noise into the tail.
+  litter: {
+    gain: 0.33,
+    knock: [142, 106, 0.031, 0.12],
+    grain: [743, 5810, 0.037, 0.115, 0.43],
+    modes: [[838, 0.035, 0.098, 0.056], [1564, 0.042, 0.05, 0.062], [677, 0.047, 0.092, 0.194], [1104, 0.029, 0.078, 0.198]],
+    drag: { flecks: 23, span: 0.531, crack: 0.38, step: 0.54, fall: 0.007, width: 0.032, scrape: 0.009 },
+  },
+  // Wet soil damps the body of the branch. Its fine tips catch up later.
+  bough: {
+    gain: 0.37,
+    knock: [123, 61, 0.046, 0.79],
+    grain: [104, 1820, 0.009, 0.057, 0.65],
+    modes: [[172, 0.04, 0.31, 0.001], [369, 0.025, 0.13, 0.008], [710, 0.018, 0.097, 0.049], [244, 0.042, 0.142, 0.092]],
+    drag: { flecks: 10, span: 0.339, crack: 0.25, step: 0.27, fall: 0.007, width: 0.024, scrape: 0.008 },
+  },
   brush: {
+    drag: { flecks: 11, span: 0.561, crack: 0.37, step: 0.23, fall: 0.012, width: 0.065, scrape: 0.029 },
     gain: 0.36,
     knock: [213, 94, 0.082, 0.43],
     grain: [158, 1808, 0.038, 0.079, 0.57],

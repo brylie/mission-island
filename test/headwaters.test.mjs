@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { validGreenLife } from '../server/green-life.ts'
+import { renderJob } from '../src/audio/recipes.ts'
+import { fittingCue } from '../src/audio/garden-recipes.ts'
+import { gardenSounds } from '../src/audio/garden.ts'
 import { headwaters } from '../src/assets/geometry/headwaters.ts'
 import { firstGreen, greenInteractions, succession } from '../src/green-life.ts'
 import { defaultInteraction } from '../src/interaction-options.ts'
 import { walkingHeight } from '../src/terrain.ts'
-import { daySeconds } from '../src/weather.ts'
+import { calendarRate, daySeconds } from '../src/weather.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
 
 const use = (client, action, subject = 0) => client.request('interact', { choice: { action, subject } })
@@ -15,6 +18,56 @@ function crew(t, saved) {
   const h = setup(t, { saved, players: [stand(0, headwaters.start), stand(1, headwaters.partner)] })
   return { h, a: h.join(tokens[0]), b: h.join(tokens[1]) }
 }
+
+test('Workbench and game share bounded nearby sounds with related variations', () => {
+  for (const kind of ['litter', 'brush', 'bough']) {
+    const heard = fittingCue(kind, 0, 0)
+    const voice = renderJob(heard.job)
+    assert.ok(voice.every((sample) => Number.isFinite(sample) && Math.abs(sample) <= 1))
+    assert.ok(voice.some((sample) => Math.abs(sample) > 0.1))
+    assert.ok(heard.gain > fittingCue(kind, 0, 5).gain)
+    assert.equal(fittingCue(kind, 0, 20).gain, 0)
+    assert.deepEqual(fittingCue(kind, 3, 0), heard)
+    assert.notDeepEqual(renderJob(fittingCue(kind, 1, 0).job), voice)
+  }
+})
+
+test('both walkers hear the lift, roll and landing once at their own sources', () => {
+  for (const dayMinutes of [8, 60]) for (const ear of [headwaters.start, headwaters.partner]) {
+    const heard = []
+    let audio = 'running'
+    const hear = gardenSounds({
+      state: () => audio,
+      play: (cue, { position }) => heard.push([cue.job.traits.kind, position.x, position.z]),
+    })
+    const step = (age, verge, at = ear) => {
+      const islandTime = 20 + age * calendarRate(dayMinutes)
+      hear(at, { players: [], greenLife: { verge }, islandTime, dayMinutes })
+    }
+    const done = { grate: 0, branch: 0 }
+    step(-0.2)
+    step(0, done)
+    for (const age of [0.2, 0.6, 1, 1.3]) step(age, done)
+    assert.equal(heard.length, 2)
+    step(1.4, done)
+    step(1.5, done)
+    const source = (kind, p) => [kind, p.x, p.z]
+    assert.deepEqual(heard, [source('litter', headwaters.grate), source('brush', headwaters.branch), source('bough', headwaters.pile)])
+    heard.length = 0
+    // Starting from a finished bend, seeking, listening from the
+    // village or turning on sound later never plays the old work.
+    step(-1)
+    step(0, done)
+    step(0.1)
+    step(0.2, done, { x: 0, z: 0 })
+    step(0.3)
+    audio = 'suspended'
+    step(0.4, done)
+    audio = 'running'
+    for (const age of [0.6, 1, 1.4, 1.8, 2]) step(age, done)
+    assert.deepEqual(heard, [])
+  }
+})
 
 test('two walkers can clear the bend at once, leaving a single shared change and no job', (t) => {
   const { h, a, b } = crew(t)

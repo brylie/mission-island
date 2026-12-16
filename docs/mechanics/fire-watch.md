@@ -35,7 +35,7 @@ This is Juniper's invented sky. The [night recipe](../../src/assets/recipes/nigh
 
 ### The bend above Alder Creek
 
-Start from the harbor, follow **Fire Road** to **West Track**, then turn at **Westfell** before the ford. The other end joins Pine Draw. At the long bend above the tributaries, look on the verge for a split branch and an iron grate. With hands free, **E** moves each piece. One player can leave a half-finished job for another, or do both on a solo walk. Look closely at the stone when the leaves come off.
+Start from the harbor, follow **Fire Road** to **West Track**, then turn at **Westfell** before the ford. The other end joins Pine Draw. At the long bend above the tributaries, look on the verge for a split branch and an iron grate. With hands free, **E** moves each piece. One player can leave a half-finished job for another, or do both on a solo walk. Listen for a scrape where the leaves lift and a low thud as the bough rolls onto the bank. Look closely at the concrete when the leaves come off.
 
 The [two actions](../../src/green-life.ts) share the island’s existing storm cycle. Each saves the last storm it tended. A later cloudburst renews the debris, even after skipped nights. The branch and leaves move off the wheel track to the same bank. The drain belongs to the [road solver](../../src/assets/culvert-plan.ts). Moving the litter changes the scene. The simulation keeps using the same drainage and leaves the road passable throughout. Neither action takes over a job or earns money.
 
