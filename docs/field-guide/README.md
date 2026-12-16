@@ -29,6 +29,8 @@ Different readers use it in different ways:
 | [Granite uplands](places/granite-uplands.md) | Place: how granite cracks along joints into blocks, tors and crags, weathers to grus gravel, and grows lichen |
 | [Water margins](places/water-margins.md) | The reedbed and cattails at Alder Creek, and kelp at Driftwood |
 | [Wet woodland](places/wet-woodland.md) | Place: alder and willow carr, trees that live with their roots in water |
+| [A pool under a sea arch](places/tide-window.md) | How an arch can form, what stays wet at low tide and where to look for sea stars |
+| [Flowers in the evening](places/moon-garden.md) | Evening-primrose and the imaginary flowers in Ines’s garden |
 | [Forest roads](practices/forest-roads.md) | Practice: how a road is fitted to a hill: grade, switchbacks, cut and fill, drainage and fords |
 | [Spotting and ranging](practices/spotting-and-ranging.md) | Practice: how binoculars, laser rangefinders and compass bearings work, and how fire lookouts report a smoke |
 | [Glossary](glossary.md) | Terms used in the guide, design docs and code, such as snag, root plate, whorl, phenology, catchment and time of concentration |

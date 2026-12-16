@@ -1,6 +1,6 @@
 # Mission Island architecture
 
-**Status:** The physics section is verified by [the broadphase tests](../test/broadphase.test.mjs). Type: reference. Last tended 2026-12-15. Older sections predate the [knowledge framework](knowledge-framework.md).
+**Status:** The physics section is verified by [the broadphase tests](../test/broadphase.test.mjs) and [the walking surface tests](../test/walk-physics.test.mjs). Type: reference. Last tended 2026-12-16. Older sections predate the [knowledge framework](knowledge-framework.md).
 
 The LAN host owns gameplay state, including movement, crew membership, orders, the shared bank, and saved progress. The game client renders host snapshots and sends player input. The Workbench and Saltwind preview run local sessions and can reuse mechanics and assets.
 
@@ -198,6 +198,16 @@ Stock cannon-es grows with the square of the body count in two places on every s
 The step now costs about the number of moving bodies times the number of static bodies. Adding scenery colliders adds cost linearly. When a new world builds its own cannon `World`, call `useSparseCollisions(world)`. Both classes override cannon-es 0.20 internals (`SAPBroadphase.collisionPairs` and `ArrayCollisionMatrix`). After upgrading cannon-es, run the broadphase tests before anything else.
 
 Coverage instruments every executed line, including cannon-es in `node_modules`, so physics-heavy tests run several times slower under it. Measured on 2026-11-22 on a 10-core laptop: before this change the suite took 58 s under `npm test` and 338 s under `npm run coverage`; after it, 20 s and 76 s.
+
+### Sharing a walk
+
+The [layout](../src/assets/geometry/curiosity.ts) owns the eight sites. The [resident stories](../src/worlds/starter/walk-stories.ts) link stable walk keys to residents. The client offers actions from [the same rules as the host](../src/interactions/walks.ts). At each press the host checks the live action and subject, including reach and the current state of the object. Aim can resolve two valid nearby choices, such as a logbook and a bed. A client cannot add a find by sending a journal change.
+
+[Walk handlers](../server/walks.ts) record heard clues, places examined and answers actually given separately. A new combination of clues can suggest another conversation. The `schoolBoat` flag records when Bram has told that part. Ribbon slots, a last push time and two return sightings complete the record. [Save validation](../server/journal-save.ts) checks these against the visited sites and allows old journals without the section. The [crew tests](../test/game-walks.test.mjs) cover asking before or after a visit, a late reader, an out-of-reach action and a reload.
+
+Only the visitor receives the brief confirmation and the instruction to [look through the brass](../src/survey-lens.ts). The wings are visible to both players. Rest uses the existing island clock and consent of each connected player. The [job card](../src/mission-ui.ts) uses the current job in the snapshot. Its visibility stays in the reader’s tab. The [walk pages](../src/walk-pages-ui.ts) can update a shared memory without taking the other reader away from the page they chose.
+
+The renderer [streams the art](../src/assets/walk-scenery.ts) by camera distance. [Walking heights](../src/curiosity-sites.ts), [Cannon supports](../src/simulation/walk-colliders.ts) for crates on raised planks and the [skiff’s hull check](../server/skiff.ts) stay active. The tilt of the bridge support puts its top on the same slope as a walker. [Layout migration](../server/juniper-save.ts) uses `walkSites` to check old positions against new obstructions once. [Physics regressions](../test/walk-physics.test.mjs) cover the shoreline, decks, bridge, shelter and save boundary.
 
 ## Static checks
 

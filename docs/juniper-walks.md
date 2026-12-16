@@ -1,5 +1,7 @@
 # Juniper walks for two
 
+**Type: how-to · Playable · Last tended 2026-12-16**
+
 Choose together.
 
 ### Little lanterns on a log
@@ -106,14 +108,16 @@ The [Workbench](workbench.md#walk-the-approaches) locates the sites. Use the nor
 
 ### How the island holds the details
 
-The [layout](../src/assets/geometry/curiosity.ts) gives both host and renderer positions in metres. North is positive z. [Walking surfaces and solids](../src/curiosity-sites.ts) exist even when a player looks away. The visual batches [load near the camera](../src/assets/walk-scenery.ts) and unload at a larger distance so a step across the boundary does not keep rebuilding the place. Only the moving parts need separate transforms.
+The [layout](../src/assets/geometry/curiosity.ts) follows [the island’s conventions](conventions.md) for both host and renderer. [Walking surfaces and solids](../src/curiosity-sites.ts) exist even when a player looks away. The visual batches [load near the camera](../src/assets/walk-scenery.ts) and unload at a larger distance so a step across the boundary does not keep rebuilding the place. Only the moving parts need separate transforms.
 
 The watch hangs on extra forks grown with the island's alder bark. One vertex buffer serves all the opening flowers. Refitting its local bounds at dusk also requires refreshing the world bounds, or a distant garden can lose its flowers to camera culling. Compare the view from the path before and after dusk. The sea stays at the ordinary island level. Only the perched pool inside the arch follows [Shellglass](../src/shellglass-tide.ts). Its water and the evening blooms are compressed island effects.
 
 ## Keeping a shared memory
 
-[The eight stories](../src/worlds/starter/walk-stories.ts) use a stable place name in code and a resident ID. The resident’s question and the object each have a separate action. The host checks [which questions and visits are available](../src/interactions/walks.ts) at the moment of a press. It [adds only the missing part](../server/walks.ts) to the saved journal. Hearing a memory leaves the shift, a current favour, coins, observation XP and species records alone. What the crew has heard and what they have seen can arrive in either order. The reply on a later visit uses both pieces.
+[The eight stories](../src/worlds/starter/walk-stories.ts) use a stable place name in code and a resident ID. The resident’s question and the object each have a separate action. The host checks [which questions and visits are available](../src/interactions/walks.ts) at the moment of a press. It [adds only the missing part](../server/walks.ts) to the saved journal. Hearing a memory leaves the shift, a current favour, coins, observation XP and species records alone. What the crew has heard and what they have seen can arrive in either order. The reply on a later visit uses both pieces. The book keeps the answer the crew heard until someone asks again.
+
+The water in the little basin rises and falls with Shellglass. The star and the second look use [one threshold](../src/walks.ts) on the way in and the way out. See the [field guide to the pool](field-guide/places/tide-window.md) and [evening flowers](field-guide/places/moon-garden.md) for comparisons with real shores and gardens. See [A place worth coming back to](craft/places-to-remember.md) for the brass sight, sound and flowers.
 
 For a new place, put its approach and point of interest in the layout. Add one memory, an object to inspect and a sketch for the page. Put any moving parts in the site builder. Add a trip there and back to the route test and a press in [the two-person tests](../test/game-walks.test.mjs). Check that old saves without a Walks section still open, another crew member sees the result, and a request from afar cannot add an entry. The [save reader](../server/journal-save.ts) checks that ribbons, late sightings and the timestamp of a push make sense for places already visited.
 
-The [audio recipe](../src/assets/audio/ridge-song.ts) supplies one voice per wind hole. A [shared gust calculation](../src/walks.ts) lifts each strip of silk. The sound worker adds a little filtered noise and bends each note as the simulated breath rises. The host clock determines which hole to hear, so a change of frame rate cannot pile up sounds. Rejoining at the swing does not play an old creak. [Audio tests](../test/audio-ridge.test.mjs) check which stone is sounding, distance, mute and the end of each voice.
+The [audio recipe](../src/assets/audio/ridge-song.ts) supplies one voice per wind hole. A [shared gust calculation](../src/walks.ts) lifts each strip of silk. The sound worker adds a little filtered noise and bends each note as the simulated breath rises. The host clock determines which hole to hear, so a change of frame rate cannot pile up sounds. Each voice follows the gust at the loudest point of its note. The tallest stone has the lowest voice at 196 Hz. Rejoining at the swing does not play an old creak. A new push belongs to the whole crew, but a nearby listener plays the sound only within 0.43 real seconds of it. [Audio tests](../test/audio-ridge.test.mjs) check which stone is sounding, distance, mute and the end of each voice.

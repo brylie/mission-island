@@ -1,11 +1,14 @@
 # Design decisions and open questions
 
+**Type: reference · Established decisions with open questions · Last tended 2026-12-16.** Older tables use the three-column format. Alternatives are recorded alongside the reason.
+
 Record a choice here when another designer could reasonably make the opposite choice while working on a different system. Include the reason, the consequence a player can notice, and the evidence that would make the team revisit it. GitHub issues hold the implementation work.
 
 ## Established direction
 
 | Choice | Reason and consequence | Where to follow it |
 | --- | --- | --- |
+| Walks are optional questions for the whole crew. The job card is a personal display choice. | A child might find the object before a parent hears the story. Either order belongs in their shared book, alongside other plans. A second on-screen tracker would compete with the view and imply a deadline. Revisit how clues reach the reader if families miss the connection on a return visit. | [Field journal](../mechanics/field-journal.md#walks) and [walks for two](../juniper-walks.md#a-walk-someone-remembers) |
 | Two players can join from separate browsers on the LAN. | A parent and child can build and play together with one host laptop. A client refresh should be enough to try an edit. | [Running the game](../../README.md#play-on-your-local-network) |
 | Vehicle exteriors support a third-person driving view. | The crew can see a partner approaching, cargo shifting, and the space around the truck. Check the same proportions on foot and from above. | [Game design](../game-design.md#feel-and-art-direction) |
 | One crew bank follows the players across islands. Planned careers and trust are shared. | A market sale or a completed job advances the same goal even when the players work apart. Either player can spend crew coins. | [Progression and ownership](progression.md#what-belongs-to-whom) |

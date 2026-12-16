@@ -16,6 +16,7 @@ These pages are for anyone who wants to make something similar, learn from it or
 | A guided first build: grow your first tree species | [Tutorial](first-tree-species.md) | Run by its author |
 | Add or change a tree species, as a checklist | [How-to](add-tree-species.md) | Steps run |
 | Growing trees, shrubs and groundcover from rules and seeds | [Procedural flora](procedural-flora.md) | Written |
+| Making a discovery visible from two viewpoints, over a gust or at dusk | [A place worth coming back to](places-to-remember.md) | Written |
 | Distance, level of detail, draw calls and triangle budgets | [Rendering, distance and level of detail](rendering-and-detail.md) | Written |
 | Fitting roads into a heightfield: profiles, cut and fill, junctions, culverts and seamless surfaces | [Graded roads](graded-roads.md) | Written |
 | Watersheds from a heightfield, storm flow, stream size and flood hazard, drawn as water | [Watersheds and streams](watersheds-and-streams.md) | Written |

@@ -1,6 +1,6 @@
 # Asset Workbench
 
-**Developer guide · Working tool · Last tended 2026-12-15**
+**Developer guide · Working tool · Last tended 2026-12-16**
 
 Choose a workspace to narrow the library to one job. Search matches words in subject names, descriptions, groups and workspace names across the whole catalog. Enter opens the first result and Escape clears the search. A subject’s URL works directly, including the original landscape, biome and material bookmarks.
 
@@ -122,7 +122,7 @@ To verify a handoff, open its link in a fresh browser profile. Check the subject
 
 Open [Juniper wildlife](../workbench.html?view=wildlife), then check **Walks**. The map draws eight gold diamonds at the sites and adds a Walks group to the place menu. Select a place to move the observation pin and zoom in. Habitat and Trails still work independently. This layer starts off so you can sample wildlife without the markers.
 
-Choose **See … in 3D** below the pin to open a Landscape view in another tab. The map stays put. Each view is also in the **Scenic view** menu under **Walk ·**. [Singing Stones](../workbench.html?view=walk-stones#landscape) uses the same gusts, strips of sail and sound recipe as the game. Choose **Listen here** and press **Play** to hear the next gust. In the [Moon Garden](../workbench.html?view=walk-garden#landscape), change the hour to see the flowers fold. At the [Tide Window](../workbench.html?view=walk-arch#landscape), time along the Shellglass cycle controls the pool. The view shows an unvisited site and never adds to a crew's journal.
+Choose **See … in 3D** below the pin to open a Landscape view in another tab. The map stays put. Each view is also in the **Scenic view** menu under **Walk ·**. [Singing Stones](../workbench.html?view=walk-stones#landscape) uses the same gusts, strips of sail and sound recipe as the game. Choose **Listen here** and press **Play** to hear the next gust. In the [Moon Garden](../workbench.html?view=walk-garden#landscape), change the hour to see the flowers fold. At [Tide Window](../workbench.html?view=walk-arch#landscape), the readout shows the phase and percentage of the Shellglass cycle. Choose [Tide Window · High water](../workbench.html?view=tide-window-high#landscape) to compare the same light and camera half a cycle later. The view shows an unvisited site and never adds to a crew's journal.
 
 In a local playtest, choose the matching **Walk ·** entry in Options to stand a few paces away, facing the site. [Field checks and locations](juniper-walks.md) include spoilers.
 

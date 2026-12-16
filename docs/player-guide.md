@@ -108,7 +108,9 @@ Some jobs end with telling the resident how it went. If Wren asks whether the ga
 
 When you talk to a neighbour, open **Ask about a favourite walk**. Both players can read the reply in **J → Walks**. Keep several clues there while you work on a delivery or head off on your own. No rush. Someone else can find the place you heard about.
 
-Follow what the person remembers. At the place, get close on foot and press **E** to look or try something. A sketch and a line from the trip stay in your shared book. You can also find a place first. Go back to the person who remembers it and ask again for their side of the story.
+Follow what the person remembers. At the place, get close on foot and press **E** to look or try something. A brief **J → Walks** reminder goes to whoever made the find. A sketch and a line from the trip stay in your shared book. You can also find a place first. The neighbour may have a different answer when you already know the place. Open their memory under the sketch to read what they told your partner.
+
+If you come across two blankets in a shelter, look towards the book to read it. Step in beside the blankets to rest. You both have to agree to skip ahead. While waiting, press **E** again to change your mind.
 
 For a clearer view, open **J → Current job** and uncheck **Show job on my screen**. Your job and next step stay in the journal. You can show the card again with the same checkbox. Each player chooses their own view.
 

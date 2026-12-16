@@ -4078,3 +4078,117 @@
     - claim: "Rest periods vary with season and rainfall."
       quote: "2 weeks of rest and regrowth per paddock in the spring or during rainy periods"
       used-in: field-guide/places/two-bells-meadow.md#a-trace-in-the-grass
+
+- id: nps-rocky-coast-arches
+  title: "Rocky Coast Landforms"
+  publisher: "National Park Service"
+  url: https://www.nps.gov/articles/rocky-coast-landforms.htm
+  archived: https://web.archive.org/web/20261127085650/https://www.nps.gov/articles/rocky-coast-landforms.htm
+  accessed: 2026-12-16
+  opened: true
+  tier: 1
+  region: United States
+  supports:
+    - claim: "Erosion of a headland can make an arch."
+      quote: "The constant erosion of rocky headlands may produce a variety of particular geomorphic structures, including sea arches"
+      quote-match: exact (2026-12-16)
+      used-in: field-guide/places/tide-window.md#why-here
+    - claim: "A collapsed arch may leave a stack."
+      quote: "sea arches may collapse to form sea stacks"
+      quote-match: exact (2026-12-16)
+      used-in: field-guide/places/tide-window.md#why-here
+
+- id: wt-rocky-reef-refuge
+  title: "Rocky reefs"
+  publisher: "The Wildlife Trusts"
+  url: https://www.wildlifetrusts.org/habitats/marine/rocky-reefs
+  accessed: 2026-12-16
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Rockpools shelter shore life as the water recedes."
+      quote: "rockpools that form are a refuge for many sea creatures"
+      quote-match: unfetchable (2026-12-16)
+      used-in: field-guide/places/tide-window.md#life
+    - claim: "Limpets are among the animals of the upper shore."
+      quote: "limpets, barnacles and sea snails attached to the rock"
+      quote-match: unfetchable (2026-12-16)
+      used-in: field-guide/places/tide-window.md#life
+
+- id: wt-uk-starfish
+  title: "Identify UK starfish"
+  publisher: "The Wildlife Trusts"
+  url: https://www.wildlifetrusts.org/wildlife/how-identify/identify-uk-starfish
+  archived: https://web.archive.org/web/20260619231842/https://www.wildlifetrusts.org/wildlife/how-identify/identify-uk-starfish
+  accessed: 2026-12-16
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Common starfish occur in pools and in deeper water."
+      quote: "found in rockpools and out at sea"
+      quote-match: unfetchable (2026-12-16)
+      used-in: field-guide/places/tide-window.md#life
+    - claim: "They usually have five orange arms."
+      quote: "five arms, usually orange in colour"
+      quote-match: unfetchable (2026-12-16)
+      used-in: field-guide/places/tide-window.md#life
+
+- id: wt-common-evening-primrose
+  title: "Common evening-primrose"
+  publisher: "The Wildlife Trusts"
+  url: https://www.wildlifetrusts.org/wildlife-explorer/wildflowers/common-evening-primrose
+  archived: https://web.archive.org/web/20260620110147/https://www.wildlifetrusts.org/wildlife-explorer/wildflowers/common-evening-primrose
+  accessed: 2026-12-16
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "The introduced plant has established on verges and dunes."
+      quote: "roadside verges, sand dunes"
+      quote-match: unfetchable (2026-12-16)
+      used-in: field-guide/places/moon-garden.md#what-you-see
+    - claim: "Common evening-primrose has four yellow petals and opens in the evening."
+      quote: "large, yellow flowers, comprising four petals"
+      quote-match: unfetchable (2026-12-16)
+      used-in: field-guide/places/moon-garden.md#what-you-see
+    - claim: "This plant opens in the evening."
+      quote: "only open in the evening"
+      quote-match: unfetchable (2026-12-16)
+      used-in: field-guide/places/moon-garden.md#what-you-see
+    - claim: "Summer flowers attract nectar-feeding insects."
+      quote: "June to September and attract bees, butterflies and moths"
+      quote-match: unfetchable (2026-12-16)
+      used-in: field-guide/places/moon-garden.md#what-you-see
+
+- id: nasa-starchild-parallax
+  title: "Parallax"
+  publisher: "NASA Goddard Space Flight Center"
+  url: https://starchild.gsfc.nasa.gov/docs/StarChild/questions/parallax.html
+  archived: https://web.archive.org/web/20260418005304/https://starchild.gsfc.nasa.gov/docs/StarChild/questions/parallax.html
+  accessed: 2026-12-16
+  opened: true
+  tier: 1
+  region: General
+  supports:
+    - claim: "Changing viewpoint changes the apparent alignment of near and distant objects."
+      quote: "the apparent shift in position of a relatively nearby object against more distant ones when viewed from different vantage points"
+      quote-match: exact (2026-12-16)
+      used-in: craft/places-to-remember.md#technique
+
+- id: fletcher-organ-pipes
+  title: "Organ pipes — a physicist’s view"
+  publisher: "Neville Fletcher, Australian National University"
+  url: https://www.phys.unsw.edu.au/music/people/publications/Fletcher1998b.pdf
+  archived: https://web.archive.org/web/20250712061500/https://www.phys.unsw.edu.au/music/people/publications/Fletcher1998b.pdf
+  accessed: 2026-12-16
+  opened: true
+  tier: 1
+  region: General
+  note: "PDF, page 3. Pipe model for comparison only. The song is composed."
+  supports:
+    - claim: "In an ideal cylinder open at both ends the fundamental wavelength is about twice the length. The ends and mouth matter."
+      quote: "the sound wavelength will be just twice the length of the pipe. This is, however, only a rough approximation"
+      quote-match: unfetchable (2026-12-16)
+      used-in: craft/places-to-remember.md#technique

@@ -20,6 +20,15 @@ For each session, copy the block below. Give each distinct observation a short t
 - Retest — setup, observable pass condition, owner if assigned, and result/build when repeated.
 ```
 
+### 2026-12-16 · Juniper walks · Reading a place together
+
+- **Starting point.** Juniper summer checkpoint. Two separate browser contexts on one machine with saves off, 60-minute days. Automated placement and time changes between stops. Normal interactions within each stop. [Walks for two](../juniper-walks.md#a-walk-someone-remembers) has the route and spoilers.
+- **At the shore.** A close view showed a sea star. At normal interaction distance a player could stand in front of it. Earlier art also allowed a skiff to pass through the old posts. Moved the pool, the ledge and the action together. Tested the [hull and both clear passages](../../test/walk-physics.test.mjs). The star now clears the walker’s silhouette. The [paired views](../workbench.md#walk-the-approaches) show the ledge exposed and submerged.
+- **Both screens.** The first reader found the watch. The other could see a sketch but could miss what Wren said on the way back. Save the [answer actually heard](../mechanics/field-journal.md#walks) and allow the second reader to open it. Only the visitor gets the brief prompt. Both can add a ribbon. One can hide their job while the other keeps it on screen.
+- **At the shelter.** Aiming at the book from beside a bed sometimes offered rest. Reading and resting now have separate targets. [The test](../../test/game-walks.test.mjs) aims from both sides. The first player saw a pending vote. When the second player agreed, both woke to the same sunrise.
+- **Retest.** Both browsers finished the route on the game at `445d33c`. With two return conversations open, the fixed header stayed clear of the last lines. Home and End reached both ends with no horizontal scrolling at 320, 360 and 810 px. The separate save tests cover a disk reload. A first visit by a family, spoken feedback with a screen reader and two physical machines remain to be tried.
+- **Tooling.** The handbook checker treated Workbench query parameters as part of the filename and missed an explicit river anchor. Check the path alone and recognise a named HTML anchor outside a fenced example. A negative fixture still rejected a missing file, a missing heading and an example-only anchor.
+
 ### 2026-11-24 · Highwood fire road · Trees in the road, sinking feet and torn road edges
 
 - Starting point — The Highwood fire road branch ([PR #291](https://github.com/brylie/mission-island/pull/291)), before the fixes below. A solo playtest of the fire road and its surroundings.

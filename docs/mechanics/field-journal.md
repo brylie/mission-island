@@ -30,7 +30,9 @@ Bring up **V** at the swimming dock or to look closely at a Scots pine trunk in 
 
 Ask someone in Seabrook about a favourite walk. Try Wren at the mending bench. The next time you open **J**, look for a sketch and her own words. Either of you can follow the clue. If your partner is already reading another page it stays open.
 
-Walk up to the object and use the action shown by **E**. A place name takes the place of the clue. Open the little fold under the sketch to read the original memory again. Find something by chance first? You’ll have a sketch to take home. See who knows its story. Someone you’ve spoken to before may remember a little more on the way back.
+Walk up to the object and use the action shown by **E**. The person who looked gets a brief reminder of where to read about it. A place name takes the place of the clue. Open the little fold under the sketch to read the original memory again. Find something by chance first? You’ll have a sketch to take home. See who knows its story.
+
+Ask the neighbour again after a find. Their answer appears below the original memory for both readers. A connection between three places can change what Bram remembers. The book will keep his earlier answer until someone goes to ask him about it.
 
 The two players share the same pages. Conversations and finds can happen in either order. The top of the page holds questions you can pick up whenever you like. Below them, the latest place you found comes first. Some margin notes change if you return in different light or at another tide. Look closely again when the action appears.
 
