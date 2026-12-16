@@ -27,6 +27,7 @@ export const birdRecipe = {
     wear: 0.36,
     count: 6,
   },
+  pipe: { seconds: 0.53, voice: [[0, 0.103, 1790, 2450], [0.087, 0.112, 2460, 2025], [0.316, 0.119, 2230, 1850]], harmonics: [1, 0.165, 0.052], breath: 0.042, vibrato: 16, bend: 0.009, jitter: 0.054, shape: 0.4 },
   owl: { seconds: 2.92, voice: [[0, 0.53, 439, 414], [1.32, 0.153, 473, 488], [1.58, 0.86, 508, 392]], harmonics: [1, 0.184, 0.061], breath: 0.085, vibrato: 11.6, bend: 0.019, jitter: 0.059, shape: 0.54 },
   night: { owlSeconds: 16.3, delay: 0.21, spread: 0.5, start: 17.95, dawn: 5.85, wind: 0.79, call: 0.54, away: 44, banks: 8.67, answer: 1.37, chirrup: 0.58, span: 21, high: 0.074, voice: 0.64, hush: 0.056, shift: 0.61, chance: 0.94 },
   kitten: { seconds: 0.63, turn: 0.165, fromHz: 532, highHz: 785, toHz: 497, harmonics: [1, 0.61, 0.63, 0.54, 0.134], breath: 0.031, wobbleHz: 9, wobbleDepth: 0.016, pitchJitter: 0.04 },
@@ -91,6 +92,7 @@ export const birdLife = {
     takeoffCallChance: 0.45,
     landingCallChance: 0.37,
   },
+  strand: { earshotMetres: 26, level: 0.17, slotSeconds: 6.7, chance: 0.46, height: 0.3, maxRain: 0.75 },
   thermal: { earshotMetres: 160, level: 0.17, callSlotSeconds: 14, callChance: 0.3 },
   // Songbirds in the wooded regions during the day; they fall quiet in heavy rain.
   song: {

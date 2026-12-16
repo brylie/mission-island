@@ -85,7 +85,7 @@ const surfStrength = (rain: number) => clearWeatherSurfStrength + Math.min(1, Ma
 function islandVariants(rain: number) {
   const cues: Rendered[] = [whistleCue()]
   for (const layer of ['low', 'high', 'leaves', 'needles'] as const) cues.push(windCue({ layer }, 1))
-  for (const call of ['owl', 'kitten', 'ledge', 'slate', 'paper', 'kek', 'mew', 'flap', 'song', 'croak', 'bell', 'jay', 'bark'] as const) for (let seed = 0; seed < variants; seed++) cues.push(birdCue({ call }, seed))
+  for (const call of ['owl', 'pipe', 'kitten', 'ledge', 'slate', 'paper', 'kek', 'mew', 'flap', 'song', 'croak', 'bell', 'jay', 'bark'] as const) for (let seed = 0; seed < variants; seed++) cues.push(birdCue({ call }, seed))
   for (const layer of ['idle', 'load'] as const) cues.push(motorCue({ layer, roughness: flatbedEngineDrive.roughness }, 1))
   for (let voice = 0; voice < surfVoices; voice++) {
     for (let count = 0; count < swellVariants; count++) cues.push(swellCue({ strength: surfStrength(rain) }, swellSeed(count, voice)))
@@ -215,7 +215,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       surf.frame(listener, { strength: surfStrength(rain), spacing: 1, cover: Math.max(lee, atSea) }, delta)
       wind.frame(listener, time, rain, delta, { shelter: cover })
       country.frame(listener, time, delta, weather, state, actor)
-      birds.frame(listener, time, weather, weatherAt, level * musicSpace(listener, songFrame(state)), pier ?? state?.pier)
+      birds.frame(listener, time, weather, weatherAt, level * musicSpace(listener, songFrame(state)), pier ?? state?.pier, state?.players)
       if (state) neighbourhood(listener, state, actor)
       if (state && motors && delta > 0) fleet.frame(state, motors, delta, tracks)
     }),

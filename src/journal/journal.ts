@@ -2,7 +2,7 @@ import type { WalkJournal } from '../walks.ts'
 import { mossBank } from '../assets/geometry/moss-bank.ts'
 import { lanternWater } from '../assets/geometry/lantern-site.ts'
 import { alderMarsh, listeningPlaces } from '../worlds/starter/layout/wildlife.ts'
-import { waterDepth } from '../terrain.ts'
+import { coastRadius, groundHeight, waterDepth, waterLevel } from '../terrain.ts'
 import { farm } from '../farm.ts'
 import { shellglassPoint, splitstone } from '../routes.ts'
 import { northernRegions } from '../scenery.ts'
@@ -10,6 +10,8 @@ import { clockTime, daySeconds, isNight, weatherAt } from '../weather.ts'
 import { beach, distance, ferryTerminal, forest, harbor, harborDock, lookout, town, type Point } from '../world.ts'
 import { journalCatalog, type JournalPage } from './catalog.ts'
 
+const coastalBank = 0.68
+const seaward = 0.91
 const northernRegionDiscoveryMarginM = 4
 const smallSiteDiscoveryRangeM = 9
 const dockDiscoveryZM = -34
@@ -122,7 +124,7 @@ export function placeNear(point: Point) {
 export function fieldPlace(point: Point) {
   const name = placeNear(point)
   if (name) return name
-  if (waterDepth(point) > 0) {
+  if (waterDepth(point) > 0 || (groundHeight(point) < waterLevel + coastalBank && coastRadius(point) >= seaward)) {
     if (point.z > farNorth) return 'north-sea'
     if (point.x < westernRange) return 'west-sea'
     return point.z < highwoodStart ? 'south-sea' : 'east-sea'

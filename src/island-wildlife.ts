@@ -5,6 +5,7 @@ import { blades as newBed, juniperFern, sampleUnderstoryBlade, understoryBladeCo
 import { createGullFlock, createThermalGulls } from './gull-flock'
 import { starterGullPerches } from './gull-sites'
 import { createCoastalFish } from './school-fish'
+import { strandVisitors } from './assets/strand-visitors'
 import { createSandpipers } from './sandpipers'
 import { driftwoodShallows, offshoreSites, surveyedSchools, type DriftwoodFrame } from './simulation/driftwood-school'
 import { seaGarden, shoalSurvey, starterBatFlock, starterUnderstorySites } from './worlds/starter/layout/wildlife'
@@ -85,6 +86,7 @@ export function createStarterWildlife(meshes: MeshFactory) {
   const gulls = createGullFlock(meshes, starterGullPerches)
   const soaringGulls = createThermalGulls(meshes, liftSites, starterGullPerches.length)
   const sandpipers = createSandpipers(meshes)
+  const tideline = strandVisitors(meshes)
   const flocks = createFlocks(meshes, [{ center, landing: roost, roost, range, color, count, bat: true }])
   return (frame: WildlifeFrame, school: DriftwoodFrame | undefined, walkers: readonly Point[]) => {
     driftwood(frame, school)
@@ -94,5 +96,6 @@ export function createStarterWildlife(meshes: MeshFactory) {
     gulls(frame)
     soaringGulls(frame)
     sandpipers(frame, walkers)
+    tideline(frame, walkers)
   }
 }

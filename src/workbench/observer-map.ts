@@ -1,7 +1,8 @@
 import { surveyLayer, type Survey } from './survey-layer'
 import { walks } from '../assets/geometry/curiosity'
+import { strandsNear } from '../simulation/strand'
 import { browseRuns } from '../simulation/browse-runs'
-import { boundaryBuoys, buoyBoundaryPoint, coastSegments } from '../terrain'
+import { coastBounds, boundaryBuoys, buoyBoundaryPoint, coastSegments } from '../terrain'
 import { seaGarden } from '../worlds/starter/layout/wildlife'
 import { shoalSite } from '../simulation/shoal-walk'
 import { meadow } from '../assets/geometry/pasture'
@@ -48,7 +49,11 @@ function atlas() {
 
 export function sourceMarks() {
   const sites = listeningSites()
+  const b = coastBounds()
+  const centre = { x: (b.west + b.east) * c.half, z: (b.south + b.north) * c.half }
+  const shores = strandsNear(centre, Math.max(b.east - b.west, b.north - b.south) * Math.SQRT1_2)
   return [
+    ...shores.map(({ x, z, key }) => ({ x, z, key: 'shore-' + key, name: 'Shell strand', generated: true })),
     { ...juniperCenter, key: 'Juniper Hollow', name: 'Hollow centre', generated: false },
     ...meadow.flock.map((p, i) => ({ ...p, key: 'ewe' + i, name: p.name + ' · start', generated: false })),
     ...starterGullPerches.map((p, i) => ({ ...p, key: 'pier' + i, name: 'Gull post', generated: false })),
@@ -75,7 +80,7 @@ export function seaMarks(at: Point) {
 }
 
 export function homeMark(marks: ReturnType<typeof sourceMarks>, { id, origin, home }: RecordLine['animal']) {
-  if (home) return { ...home, name: 'Sea pocket' }
+  if (home) return { ...home, name: origin === 'Generated strand' ? 'Shell strand' : 'Sea pocket' }
   const key = origin === 'Juniper Hollow' ? origin : id.split('/')[0]
   return marks.find((m) => m.key && m.key === key)
 }

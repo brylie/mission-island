@@ -24,6 +24,8 @@ const lens = 0.88
 const lookAhead = 3
 const landTilt = 0.12
 const seaTilt = 0.035
+const minimumLook = 0.55
+const shoreEye = 0.23
 
 // A survey and the two random buttons share a distribution, never a cursor.
 export function fieldPins() {
@@ -95,12 +97,15 @@ export const canDive = (p: Point) => waterDepth(p) >= diveDepth
 export const direction = (index: number) => index * step
 
 // Inspect from the pin itself. ArcRotateCamera orbits a point just in front of the eye.
-export function pinLink(base: string, pin: Point, yaw: number, dive: boolean, hour: number, rain: number, time: number) {
+export function pinLink(base: string, pin: Point, yaw: number, dive: boolean, hour: number, rain: number, time: number, shorebird?: Point) {
   const below = dive && canDive(pin)
   const y = below
     ? waterAt(pin) - Math.min(waterDepth(pin) * half, diveLimit)
     : Math.max(groundHeight(pin), waterAt(pin)) + eyeLevel
-  const down = lookAhead * (below ? seaTilt : landTilt)
+  const tilt = shorebird && !below
+    ? (y - groundHeight(shorebird) - shoreEye) / Math.max(minimumLook, distance(shorebird, pin))
+    : below ? seaTilt : landTilt
+  const down = lookAhead * tilt
   const dx = Math.sin(yaw) * lookAhead, dz = Math.cos(yaw) * lookAhead
   return landscapeLink(base, {
     focus: [pin.x, pin.z],

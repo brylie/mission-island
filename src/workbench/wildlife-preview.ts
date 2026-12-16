@@ -21,7 +21,7 @@ export function fieldSample(at: Point, hour: number, rain: number) {
   const greenLife = firstGreen()
   const pasture = greenLife.pasture = firstPasture(start)
   const y = groundHeight(at)
-  const players = [{ x: at.x, z: at.z, y, throwing: false, swimming: y < waterLevel, connected: true, sleeping: false, seat: null, id: 0 }]
+  const players = [{ x: at.x, z: at.z, y, grounded: y >= waterLevel, throwing: false, swimming: y < waterLevel, connected: true, sleeping: false, seat: null, id: 0 }]
   const world = {
     players,
     islandTime: start,

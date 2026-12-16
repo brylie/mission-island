@@ -4177,6 +4177,26 @@
       quote-match: exact (2026-12-16)
       used-in: craft/places-to-remember.md#technique
 
+- id: rspb-oystercatcher
+  title: Oystercatcher
+  publisher: Royal Society for the Protection of Birds
+  url: https://www.rspb.org.uk/birds-and-wildlife/oystercatcher
+  archived:
+  accessed: 2026-12-16
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Eurasian Oystercatchers show a pale underside, dark upperparts and an orange bill."
+      quote: "Black above, white below with a long, bright orange bill"
+      used-in: field-guide/places/shell-strand.md#on-a-real-shore
+    - claim: "Mussels and cockles are among their coastal foods."
+      quote: "they eat cockles and mussels"
+      used-in: field-guide/places/shell-strand.md#on-a-real-shore
+    - claim: "Listen for a brief whistle."
+      quote: "Oystercatchers have a short, sharp whistling call."
+      used-in: field-guide/places/shell-strand.md#on-a-real-shore
+
 - id: fletcher-organ-pipes
   title: "Organ pipes — a physicist’s view"
   publisher: "Neville Fletcher, Australian National University"

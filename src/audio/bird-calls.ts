@@ -1,4 +1,5 @@
 import { birdLife } from '../assets/audio/birds.ts'
+import { shorebirds } from '../simulation/oystercatchers.ts'
 import { pierGull, type PierVisit } from '../simulation/pier-gulls.ts'
 import { fullTurnRadians } from '../math/angles.ts'
 import { starterGullPerches } from '../gull-sites.ts'
@@ -17,6 +18,7 @@ import { half } from './recipe-kit.ts'
 const harborFamily = 1
 const thermalFamily = 2
 const songFamily = 3
+const strandFamily = 4
 const hashPrime = 2_654_435_761
 const mixPrime = 40_503
 
@@ -104,6 +106,18 @@ export function createBirdCalls(engine: AudioEngine) {
     })
   }
 
+  function pipe(listener: Point, time: number, weather: Weather, visitors: readonly Point[]) {
+    const life = birdLife.strand
+    if (weather.rain >= life.maxRain) return
+    for (const bird of shorebirds(listener, time, weather.hour, visitors)) {
+      if (!bird.first || !within(listener, bird, life.earshotMetres)) continue
+      if (slotCall(bird.id, strandFamily, bird.key, time, life.slotSeconds, life.chance)) {
+        const variant = (bird.key + Math.floor(time / life.slotSeconds)) % birdLife.variants
+        call('pipe', { x: bird.x, y: bird.y + life.height, z: bird.z }, life.level, variant)
+      }
+    }
+  }
+
   function songbirds(listener: Point, time: number, weather: Weather) {
     const life = birdLife.song
     if (!singing(weather)) return
@@ -114,7 +128,7 @@ export function createBirdCalls(engine: AudioEngine) {
 
   return {
     // weatherAt is given only for live weather, so a fixed review weather is not overridden by the island clock.
-    frame(listener: Point, time: number, weather: Weather, weatherAt?: WeatherAt, mix = 1, pier?: PierVisit[]) {
+    frame(listener: Point, time: number, weather: Weather, weatherAt?: WeatherAt, mix = 1, pier?: PierVisit[], visitors: readonly Point[] = []) {
       perspective = mix
       if (engine.state() !== 'running') return
       if (prior === undefined || time < prior || time - prior > birdLife.quietAfter) {
@@ -125,6 +139,7 @@ export function createBirdCalls(engine: AudioEngine) {
       harbor(listener, time, weather, weatherAt, pier)
       thermals(listener, time, weather, weatherAt)
       songbirds(listener, time, weather)
+      pipe(listener, time, weather, visitors)
     },
   }
 }

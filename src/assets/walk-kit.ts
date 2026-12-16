@@ -38,7 +38,7 @@ function ink(hex: string) {
 }
 
 // Everything in a batch shares one transform. Keep moving parts separate.
-function batch(m: MeshFactory, root: TransformNode, random: () => number) {
+export function sceneryBatch(m: MeshFactory, root: TransformNode, random: () => number) {
   const mesh = fieldMesh(random)
   function rod(points: readonly Rod[], tint: string, light = tint, split = 0) {
     mesh.tube(points, ink(tint), ink(light), split)
@@ -96,7 +96,7 @@ export function walkKit(m: MeshFactory, id: Walk) {
   root.position.set(place.x, y, place.z)
   const random = seededRandom(Math.trunc(place.x * place.z))
   const ground = (x: number, z: number) => groundHeight(atWalk(id, [x, z])) - y
-  const group = () => batch(m, root, random)
+  const group = () => sceneryBatch(m, root, random)
   const ink = group()
   return { m, root, random, group, y, ground, ink }
 }

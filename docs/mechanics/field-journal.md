@@ -10,6 +10,8 @@ An empty square sits beside a clue. Each stretch of northern country has its own
 
 A jay at [Tove’s counter](../returns-desk.md) and a jay in the woods share **Jay**. So do the town and harbour gulls under **Dock gull**. If the crew already has the note, the lenses still name the bird. A story about it can come from the person who saw it.
 
+Watch for an [oystercatcher](../field-guide/places/shell-strand.md) on a low shore. A bank can hide one from uphill. Move along the water until you see its bill. Both players share the same line, even if they find birds at opposite ends of Juniper.
+
 At [Mara’s pier](../harbor-gull-landings.md) the two colours of dock gull share one line. Your partner can catch a passing bird with **V** and **E** while you walk onto the jetty. If a shoal lies behind the bird, the name and distance can stay on the bird after recording. Look past the bird to bring the shoal into focus.
 
 | Page | What it lists | How it is recorded |

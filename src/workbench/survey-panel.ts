@@ -49,7 +49,8 @@ export function surveyPanel(visit: (p: Point) => void, refresh: () => void) {
     heading.options[0].text = nearest ? 'Face nearest' : 'Auto · north'
     depth.hidden = !canDive(pin)
     view.hidden = !frame || !withinSkiffBoundary(pin)
-    if (frame && !view.hidden) view.href = pinLink(location.href, pin, yaw, dive.checked, frame.hour, frame.rain, frame.time)
+    const wader = !heading.value && nearest?.animal.species === 'oystercatcher' ? nearest.at : undefined
+    if (frame && !view.hidden) view.href = pinLink(location.href, pin, yaw, dive.checked, frame.hour, frame.rain, frame.time, wader)
     else view.removeAttribute('href')
     return { points, yaw }
   }

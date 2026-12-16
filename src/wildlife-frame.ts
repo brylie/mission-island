@@ -3,6 +3,7 @@ import { juniperCenter } from './juniper-habitat.ts'
 import type { Snapshot } from './protocol.ts'
 import type { CoastalSchoolFrame } from './simulation/coastal-school.ts'
 import { offshoreSites, surveyedSchools } from './simulation/driftwood-school.ts'
+import { shorebirds } from './simulation/oystercatchers.ts'
 import { restingFlock } from './simulation/pasture.ts'
 import { pierGull } from './simulation/pier-gulls.ts'
 import { motionTime } from './weather.ts'
@@ -39,6 +40,15 @@ const point = ({ x, z }: Point) => ({ x, z })
 // Project only wildlife and anonymous map locations. Never serialize a player or snapshot.
 export function census(s: Sample, visitors: readonly Point[]): Census {
   const tracks: Track[] = []
+  const time = motionTime(s)
+  const reported = new Set<string>()
+  for (const guest of visitors) {
+    for (const bird of shorebirds(guest, time, s.weather.hour, visitors)) {
+      if (reported.has(bird.id)) continue
+      reported.add(bird.id)
+      tracks.push({ ...point(bird), id: bird.id, species: 'oystercatcher', home: bird.home, state: bird.activity, origin: 'Generated strand' })
+    }
+  }
   function put(id: string, species: string, p: Point, state: string, origin: string) {
     tracks.push({ id, species, ...point(p), state, origin })
   }
@@ -63,5 +73,5 @@ export function census(s: Sample, visitors: readonly Point[]): Census {
     if (group) school(group, 'shelf' + i, surveyedSchools.includes(offshoreSites[i] as typeof surveyedSchools[number]) ? 'Surveyed shelf' : 'Planned shelf')
   })
   for (const group of s.driftwood.wild ?? []) school(group, 'tide' + group.key, 'Generated sea', group.home)
-  return { tracks, walkers: visitors.map(point), time: motionTime(s), hour: s.weather.hour, rain: s.weather.rain }
+  return { tracks, walkers: visitors.map(point), time, hour: s.weather.hour, rain: s.weather.rain }
 }

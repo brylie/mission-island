@@ -15,7 +15,7 @@ const noon = { hour: 12, rain: 0 }
 const crossings = (buffer) => buffer.reduce((count, value, i) => i && Math.sign(value) !== Math.sign(buffer[i - 1]) ? count + 1 : count, 0)
 
 test('each call has its own bounded, repeatable shape', () => {
-  for (const call of ['kek', 'mew', 'flap', 'song']) {
+  for (const call of ['kek', 'mew', 'flap', 'song', 'pipe']) {
     const sound = renderBird({ call }, 1)
     assert.deepEqual(renderBird({ call }, 1), sound)
     assert.ok(sound.length > 0 && sound.length < 1.5 * recipeRate)
