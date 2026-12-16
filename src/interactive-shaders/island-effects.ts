@@ -1,3 +1,4 @@
+import { swimTrail } from './swim-trail'
 import { insideYard } from '../recreation'
 import { contactDuration, treadsPerWalker } from '../foot-contact'
 import { foldFloor } from '../sky-fold'
@@ -44,8 +45,6 @@ export interface StudyActors {
 }
 
 const half = 0.5
-const rippleDepth = 0.66
-const surfaceMovement = (under = 0) => Math.max(0, 1 - under / rippleDepth)
 const wadingIdleStrength = 0.23
 const verticalViewRatio = 0.75
 const headlampReach = 2.22
@@ -54,11 +53,6 @@ const nearEffectRange = 46
 const trailViewRange = 43
 const tidePoolBlendRadius = 2.2
 const wadingViewRange = 37
-const wadingStartStrength = 0.13
-const wadingPreviousWeight = 0.79
-const wadingSpeedWeight = 0.21
-const wadingBaseStrength = 0.10
-const wadingVelocityGain = 0.15
 const moonViewRange = 70
 const minVisibleResponse = 0.001
 const minVisibleDroplets = 0.02
@@ -154,10 +148,8 @@ export function createIslandShaderEffects(meshes: MeshFactory, includeCottage: b
   const wake = entries.find(({ id }) => id === 'skiff-wake')!
   const tracks = walkers.effect as ReturnType<typeof createFootprintTrail>
   const secondTracks = createFootprintTrail(meshes, walkers.origin, false)
-  const secondRipple = studyBuilders['wading-rings'](meshes, { ...tidePool, y: waterLevel }, false)
   const ripples = [tracks, secondTracks].map(() => Array.from({ length: treadsPerWalker }, () =>
     studyBuilders['wading-rings'](meshes, { ...tidePool, y: waterLevel }, false)))
-  const lastWaders = new Map<number, { point: Pose, time: number, strength: number }>()
   let trailDemo = false
 
   function updateWake(frame: EffectFrame, signals: WorldSignals) {
@@ -194,50 +186,34 @@ export function createIslandShaderEffects(meshes: MeshFactory, includeCottage: b
     }
   }
 
-  function footRings(frame: EffectFrame, index: number, signals: WorldSignals, demo: boolean) {
-    const live = !demo && signals.quality !== 'off'
-    for (const [slot, wave] of ripples[index].entries()) {
-      const mark = frame.steps?.[index][slot]
-      const active = mark?.wet !== undefined && live
-        && sameSiteAsCamera(frame.camera, { ...mark, y: mark.wet }, wadingViewRange)
-      wave.root.setEnabled(active)
-      if (!active || mark.wet === undefined) continue
-      setSurfaceOrigin(wave.root, mark, mark.wet + look.interfaceLift.liveWader)
-      wave.pose(frame, mark.force, 1 + mark.age / contactDuration)
-    }
-  }
-
+  const strokes = ripples.map((_, index) => swimTrail(index))
+  const study = entries.find(({ id }) => id === 'wading-rings')!
   function updateWaders(frame: EffectFrame, signals: WorldSignals) {
-    const first = entries.find(({ id }) => id === 'wading-rings')!
-    const demo = signals.inspection?.id === first.id
-    for (const [index, ripple] of [first.effect, secondRipple].entries()) {
-      footRings(frame, index, signals, demo)
-      const swimmer = signals.waterCrew?.find((player) => player.id === index)
-      const scripted = index === 0 && demo
-      if (!swimmer) lastWaders.delete(index)
-      if ((!swimmer || (frame.steps && !swimmer.swimming)) && !scripted) {
-        ripple.root.setEnabled(false)
-        continue
+    const demo = signals.inspection?.id === study.id
+    const live = signals.quality !== 'off'
+    study.effect.root.setEnabled(live && demo)
+    if (live && demo) study.effect.pose(frame, signals.inspection!.value)
+    const time = signals.snapshot ? motionTime(signals.snapshot) : frame.time
+    for (const [index, waves] of ripples.entries()) {
+      const actor = live && !demo ? signals.waterCrew?.find((p) => p.id === index && p.swimming) : undefined
+      const level = !actor
+        ? waterLevel
+        : Math.hypot(actor.x - tidePool.x, actor.z - tidePool.z) < tidePoolBlendRadius
+          ? Math.max(waterLevel, signals.tideLevel)
+          : waterAt(actor)
+      const trail = strokes[index](time, actor, level)
+      let stroke = 0
+      for (const [slot, wave] of waves.entries()) {
+        const foot = frame.steps?.[index][slot]
+        const mark = foot?.wet !== undefined ? foot : trail[stroke++]
+        const active = live && !demo && mark?.wet !== undefined
+          && sameSiteAsCamera(frame.camera, { ...mark, y: mark.wet }, wadingViewRange)
+        wave.root.setEnabled(active)
+        if (!active || mark.wet === undefined) continue
+        setSurfaceOrigin(wave.root, mark, mark.wet + look.interfaceLift.liveWader)
+        const age = mark === foot ? mark.age : Math.max(0, mark.age + frame.time - time)
+        wave.pose(frame, mark.force, 1 + Math.min(1, age / contactDuration))
       }
-      const actor = scripted ? { ...first.origin, heading: 0 } : swimmer!
-      const level = Math.hypot(actor.x - tidePool.x, actor.z - tidePool.z) < tidePoolBlendRadius
-        ? Math.max(waterLevel, signals.tideLevel)
-        : waterAt(actor)
-      setSurfaceOrigin(ripple.root, actor, level + look.interfaceLift.liveWader)
-      let strength = signals.inspection?.value ?? 0
-      if (swimmer && !scripted) {
-        const time = signals.snapshot ? motionTime(signals.snapshot) : frame.time
-        const previous = lastWaders.get(index)
-        strength = previous?.strength ?? wadingStartStrength
-        if (previous && time > previous.time) {
-          const velocity = Math.hypot(previous.point.x - swimmer.x, previous.point.z - swimmer.z) / (time - previous.time)
-          strength = strength * wadingPreviousWeight + Math.min(1, wadingBaseStrength + velocity * wadingVelocityGain) * wadingSpeedWeight
-        }
-        lastWaders.set(index, { point: swimmer, time, strength })
-        strength *= surfaceMovement(swimmer.under)
-      }
-      ripple.root.setEnabled(signals.quality !== 'off' && strength > 0 && sameSiteAsCamera(frame.camera, ripple.root.position, wadingViewRange))
-      if (ripple.root.isEnabled()) ripple.pose(frame, strength)
     }
   }
 

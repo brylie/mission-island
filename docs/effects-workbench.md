@@ -8,6 +8,8 @@ Press **Play** or drag the timeline. The standard emission window runs from 0.25
 
 **Rain streaks** is an isolated particle study. Both islands use a [world-space shower](craft/rendering-and-detail.md) for the weather. Try the **rain-race** landscape capture to compare the rain over the pond. Running the particle emitter beside the player as well would bring rain through the roof.
 
+**Swimming ripples.** In the game, watch a swimmer pass a piling and turn. The catch and kick leave small rings where they happened. Both seats use the shared island clock, with a gentler pulse for treading water. A dive stops new rings as the swimmer leaves the surface. Existing rings finish fading. Wading still follows individual boot contacts. The isolated wading study loops at its fixed origin.
+
 ## Existing effects inventory
 
 | Source before this work | Shelf handoff |

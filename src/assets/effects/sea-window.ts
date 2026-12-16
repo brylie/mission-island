@@ -239,12 +239,10 @@ vec2 contact(vec3 source, float swell, float chop) {
   float bend = .035*sin(crease*16.+time*2.7+chop*3.1)
               +.023*sin(18.*rel.y-7.*rel.x-time*3.2);
   float d = r+bend+.045*(swell-.5);
-  float small = 1.-smoothstep(.0,.062,abs(d-.263));
-  float skin = 1.-smoothstep(.2,.7,d);
-  float rim = (1.-smoothstep(.0,.027,abs(d-.33-.043*sin(time*4.))));
-  float slips = .5+.5*sin(d*23.-time*6.28);
-  float pulse = .38+.24*sin(time*3.14+rel.x*7.9);
-  return vec2(skin*.6+small*.41,
-    (small*.39 + rim*.53 + slips*slips*pulse*(1.-smoothstep(.34,1.05,d)))*(.4+.56*chop))*source.z;
+  // Only the water touching the body follows it. The expanding
+  // disturbances are independent world-space stroke contacts.
+  float skin = 1.-smoothstep(.18,.46,d);
+  float glint = smoothstep(.16,.29,d)*(1.-smoothstep(.29,.38,d));
+  return vec2(skin*.69, glint*chop*.23)*source.z;
 }
 `
