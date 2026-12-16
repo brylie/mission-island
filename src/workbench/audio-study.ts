@@ -35,7 +35,8 @@ function source(distance: number): Point3 {
 const number = (values: Values, key: string, fallback: number) => typeof values[key] === 'number' ? values[key] : fallback
 
 function cue(layer: Layer, values: Values, variant: number): Rendered {
-  const seed = number(values, 'seed', auditionControls.seed.value) * cueVariants + variant % cueVariants
+  const base = number(values, 'seed', auditionControls.seed.value)
+  const seed = base * cueVariants + variant % cueVariants
   if (layer === 'surf') return swellCue({ strength: number(values, 'breaker', auditionControls.breaker[0]) }, seed)
   if (layer === 'footsteps') {
     const strength = Math.min(1, number(values, 'pace', auditionControls.pace[0]) / auditionControls.pace[2])
@@ -43,7 +44,7 @@ function cue(layer: Layer, values: Values, variant: number): Rendered {
   }
   if (layer !== 'crate') {
     const away = values.spatial === false ? 0 : number(values, 'distance', auditionControls.distance[0])
-    return fittingCue(layer, seed, away)
+    return fittingCue(layer, base + variant, away)
   }
   return crateCue({ strength: number(values, 'impact', auditionControls.impact[0]), surface: String(values.receiving) as CrateSurface }, seed)
 }

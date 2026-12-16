@@ -21,6 +21,7 @@ import { groundHeight, walkingHeight } from '../src/terrain.ts'
 import { distance, offset, type Point } from '../src/world.ts'
 import { earlierLookouts, greenHomes, retiredWatch as oldWatch } from '../src/worlds/starter/layout/places.ts'
 import { stackedOn } from './crate-seat.ts'
+import { isSavedBearing } from './events-save.ts'
 import { layouts } from './juniper-layout.ts'
 import type { IslandSave } from './save.ts'
 
@@ -85,8 +86,12 @@ function oldSteps(point: Point) {
 }
 
 function updateLookouts(save: IslandSave) {
-  // A line drawn from an old finder would locate smoke from its new origin.
-  if (!save.headwaters && save.world.events.fire) delete save.world.events.fire.bearings
+  const fire = save.world.events.fire
+  if (save.headwaters || !fire?.bearings) return
+  // Only Cairn kept the same horizontal origin when the towers changed.
+  const { cairn } = fire.bearings
+  if (isSavedBearing(cairn)) fire.bearings = { cairn }
+  else delete fire.bearings
 }
 
 // Only the first restore of an earlier layout can move a parked vehicle. Translate

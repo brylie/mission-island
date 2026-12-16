@@ -35,12 +35,16 @@ function isHotspot(value: unknown) {
   return isShare(heat) && isShare(peak) && (heat as number) <= (peak as number)
 }
 
+export function isSavedBearing(degrees: unknown): degrees is number {
+  return isNumber(degrees) && isCount(degrees) && degrees < fullTurn
+}
+
 function isFire(value: unknown, islandTime: number) {
   if (!isRecord(value) || !isCount(value.id) || !isSite(value.site) || !isSize(value.size) || typeof value.located !== 'boolean'
     || !isNumber(value.startedAt) || value.startedAt < 0 || value.startedAt > islandTime || !Array.isArray(value.hotspots)
     || (value.spreadElapsed !== undefined && (!isNumber(value.spreadElapsed) || value.spreadElapsed < 0))) return false
   if (value.bearings !== undefined && (!isRecord(value.bearings) || !Object.entries(value.bearings).every(([id, degrees]) =>
-    watchSites.some((tower) => tower.id === id) && isNumber(degrees) && isCount(degrees) && degrees < fullTurn))) return false
+    watchSites.some((tower) => tower.id === id) && isSavedBearing(degrees)))) return false
   return value.hotspots.length === wildfireSizes[value.size as keyof typeof wildfireSizes].hotspots && value.hotspots.every(isHotspot)
 }
 

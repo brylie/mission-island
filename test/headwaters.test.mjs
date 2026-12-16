@@ -69,6 +69,25 @@ test('both walkers hear the lift, roll and landing once at their own sources', (
   }
 })
 
+test('the roll and landing each use the listener position at that instant', () => {
+  const bank = { x: headwaters.pile.x - 10, z: headwaters.pile.z }
+  const away = { ...bank, x: bank.x - 5 }
+  function listen(start, end) {
+    const heard = []
+    const hear = gardenSounds({ state: () => 'running', play: (cue) => heard.push(cue.job.traits.kind) })
+    const dayMinutes = 60
+    hear(start, { players: [], islandTime: 20, dayMinutes })
+    for (const age of [0.1, 0.6, 1, 1.5, 1.6]) {
+      const islandTime = 20 + age * calendarRate(dayMinutes)
+      hear(age < 1.5 ? start : end, { players: [], islandTime, dayMinutes, greenLife: { verge: { branch: 0 } } })
+    }
+    return heard
+  }
+  assert.deepEqual(listen(bank, bank), ['bough'])
+  assert.deepEqual(listen(away, bank), ['bough'])
+  assert.deepEqual(listen(headwaters.branch, away), ['brush'])
+})
+
 test('two walkers can clear the bend at once, leaving a single shared change and no job', (t) => {
   const { h, a, b } = crew(t)
   assert.equal(defaultInteraction(a.state, a.player).action, 'roll-bough')

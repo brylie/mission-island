@@ -59,7 +59,7 @@ function hearBend(engine: AudioEngine, listener: Point3, state: Snapshot, last: 
   }
   if (now.branch !== epoch) return
   const time = motionTime(state)
-  if (before?.branch !== epoch && distance(listener, bend.branch) < s.reach) {
+  if (before?.branch !== epoch) {
     tap(engine, listener, { ...bend.branch, y: groundHeight(bend.branch) }, 'brush', epoch)
     return time + bend.motion.turn
   }

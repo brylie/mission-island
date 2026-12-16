@@ -55,6 +55,18 @@ test('every lookout can be climbed from the trail and walked back down without j
   }
 })
 
+test('only Cairn keeps its bearing when the other finders move', () => {
+  const save = createGame().snapshotForSave()
+  delete save.headwaters
+  const bearings = { cairn: 0, west: 22, windstone: 84, westfell: 130 }
+  save.world.events.fire = { id: 8, bearings, located: false }
+  assert.deepEqual(prepareJuniperSave(save).world.events.fire.bearings, { cairn: 0 })
+  for (const invalid of [-1, 0.5, 360, '0']) {
+    bearings.cairn = invalid
+    assert.equal(prepareJuniperSave(save).world.events.fire.bearings, undefined)
+  }
+})
+
 test('an earlier watch save makes room once and sets the crew and cargo down together', () => {
   const save = createGame().snapshotForSave()
   assert.equal(save.headwaters, true)

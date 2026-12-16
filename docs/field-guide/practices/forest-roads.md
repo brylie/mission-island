@@ -1,6 +1,6 @@
 # Forest roads
 
-**Type: explanation (practice). Real world: draft, sourced, not yet checked by a person. On the island: playable**, see [the fire road](../../backcountry.md#fire-road). Last tended 2026-12-02. Model purpose: **illustrate** how a road is fitted to hilly ground. The game models the road's line, height and earthworks. It finds where culverts are needed and draws them, and has one ford whose stream floods in a cloudburst ([watersheds](../processes/watersheds.md)). It doesn't model soil, rain running off along or across a road's surface, or wear. The only water that crosses a road is the stream at the ford.
+**Type: explanation (practice). Real world: draft, sourced, not yet checked by a person. On the island: playable**, see [the fire road](../../backcountry.md#fire-road). Last tended 2026-12-16. Model purpose: **illustrate** how a road is fitted to hilly ground. The game models the road's line, height and earthworks. It finds where culverts are needed and draws them, and has one ford whose stream floods in a cloudburst ([watersheds](../processes/watersheds.md)). It doesn't model soil, rain running off along or across a road's surface, or wear. The only water that crosses a road is the stream at the ford.
 
 A forest road lets the vehicles a job needs reach the places it needs to reach, in most weather, without washing away. Fire crews, foresters, rangers and farmers depend on them. Most of what makes one look the way it does comes from four limits:
 - how steep a loaded vehicle can climb;

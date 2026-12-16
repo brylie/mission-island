@@ -159,7 +159,7 @@ Open [Juniper Island sound](../workbench.html#starter-audio) under **Effects →
 - **Surf:** breaker strength and spacing.
 - **Footsteps:** surface (gravel, sand, dock boards, pavement, grass, leaf litter, shallow water or bare earth), **Soaked ground**, and walking pace.
 - **Crate impact:** drop strength and receiving surface.
-- Try **Headwaters · lift leaves**, **roll branch** and **branch landing** at a distance of 3 m. Listen for little ticks from the iron under the leaves, the scuff on the gravel and a lower thud on the bank. At 14 m the close sounds fall silent. The [game](mechanics/fire-watch.md) times the landing to the end of the roll.
+- Try **Headwaters · lift leaves**, **roll branch** and **branch landing** at a distance of 3 m. Listen for little ticks from the iron under the leaves, the scuff on the gravel and a lower thud on the bank. Repeat a solo Headwaters sound to hear three variations in turn. At 14 m the close sounds fall silent. The [game](mechanics/fire-watch.md) times the landing to the end of the roll.
 
 **Seed** picks related variations. **Listener distance** places the source ahead and to the right of the listener. Clear **Spatial audition** for an unspatialised baseline at the recipe's own level. Clear **Solo layer** to combine surf and footsteps with either the selected Headwaters sound or the crate. The observations line shows the audio state, the active layer, the last cue and the voice count, so you can inspect a muted session. **Copy setup link** keeps the seed, distance and recipe settings, and the game uses the same recipes from `src/audio/recipes.ts`.
 
