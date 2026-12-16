@@ -23,8 +23,8 @@ function mushroom(data: MeshData, random: () => number, size: number) {
     for (let i = 0; i < h.sides; i++) {
       const t = i * turn / h.sides
       const scale = 1 + h.rib * Math.sin(t * xyz) + random() * h.rib
-      const r = width * h.span * size * scale
-      data.positions.push(Math.cos(t) * r + lean * lift * h.stem, lift * size * h.stem + r * lean * Math.cos(t), -Math.sin(t) * r)
+      const r = width * h.span * size * scale * (1 - Math.max(0, 1 - size) * h.closed)
+      data.positions.push(Math.cos(t) * r + lean * lift * h.stem * size, lift * size * h.stem + r * lean * Math.cos(t), -Math.sin(t) * r)
       data.colors.push(red, green * warmth, blue * warmth, 1)
       if (!j) continue
       const a = start + (j - 1) * h.sides + i
@@ -73,11 +73,13 @@ function cluster(m: MeshFactory, site: Colony) {
   const anchors: Vector3[] = []
   const side = random() < half ? -1 : 1
   const count = h.caps + Math.floor(random() * h.extra)
+  const spread = h.stride * (1 + random() * half)
   for (let i = 0; i < count; i++) {
-    const t = site.start - h.stride * (i + h.spacing * (random() - half)) / count
-    const cross = side * (h.arc + (random() - half) * h.scatter)
+    const [offset, age, roll] = h.family[i]
+    const t = site.start - spread * (offset + h.spacing * (random() - half))
+    const cross = side * (h.arc + roll + (random() - half) * h.scatter * half)
     const root = seat(t, cross)
-    const size = h.button + random() * (1 - h.button) - i / count * h.tilt
+    const size = age * (1 + h.tilt * (random() - half))
     const begin = data.positions.length
     mushroom(data, random, size)
     for (let j = begin; j < data.positions.length; j += xyz) anchors.push(root)

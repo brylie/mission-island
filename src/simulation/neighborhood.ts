@@ -1,3 +1,4 @@
+import type { BirdTraces } from './bird-traces.ts'
 import { firstGreen } from '../green-life.ts'
 import { postSeats, type GuestBook } from '../post-perches.ts'
 import type { Snapshot } from '../protocol.ts'
@@ -16,8 +17,8 @@ const leap = 2.34
 // The two visitors have lives even while the household is out. Keep
 // their flight and Tove's line of sight on one clock. Only send the
 // poses while one of the crew can see the roofs or hear the calls.
-export function neighborhood() {
-  const life = createForestLife()
+export function neighborhood(memory?: BirdTraces) {
+  const life = createForestLife(undefined, memory)
   const last = new Map<number, Point>()
   let pair: ReturnType<typeof visitingBirds> | undefined
   let book: GuestBook | undefined

@@ -1,3 +1,4 @@
+import { birdTraces, cacheVisit, owlWatch, type BirdTrace } from './bird-traces.ts'
 import { woodVisits, type WoodVisit } from './honey-wood.ts'
 import type { Bite } from './nibbles.ts'
 import { besideRun, browseRuns } from './browse-runs.ts'
@@ -37,6 +38,7 @@ export interface WoodAnimal extends Point {
 export interface ForestFrame {
   animals: WoodAnimal[]
   tracks: Hoofprint[]
+  signs?: BirdTrace[]
   wood?: WoodVisit[]
   bites?: Bite[]
 }
@@ -46,7 +48,7 @@ const nearest = (trees: BirdTree[], at: Point) => trees.reduce((best, t) => dist
 // Follow an owl through the same hunt as in the habitat sandbox. Perches
 // constrain where it stops to listen. Prey, alarm, hunger and catches belong
 // to the ecology step, and an attack descends towards that actual vole.
-function owlMotion(trees: BirdTree[], state: HabitatState) {
+function owlMotion(trees: BirdTree[], state: HabitatState, note: ReturnType<typeof owlWatch>) {
   const altitudes = new Map<number, number>()
   return (animal: HabitatAnimal, dt: number) => {
     const tree = nearest(trees, animal)
@@ -66,11 +68,12 @@ function owlMotion(trees: BirdTree[], state: HabitatState) {
     const y = Math.max(groundHeight(animal), last + Math.max(-pace, Math.min(pace, target - last)))
     altitudes.set(animal.id, y)
     const flying = animal.speed || (landing && gap > pace) || Math.abs(target - last) > pace
+    note(animal.id, tree, animal.activity === 'feeding', landing && !flying, dt)
     return { y, activity: flying ? 'gliding' : habitatPose(animal) }
   }
 }
 
-export function woodlandPatch(site: ListeningPlace, day: number) {
+export function woodlandPatch(site: ListeningPlace, day: number, memory = birdTraces()) {
   const trees = birdTrees(site)
   const grid = buildHabitatGrid(site, g.side, g.cell, highwoodSample)
   // The general vegetation survey is coarser than a particular crown.
@@ -93,8 +96,8 @@ export function woodlandPatch(site: ListeningPlace, day: number) {
   const shelter = grid.cells.flatMap((cell, i) => distance(cellCentre(grid, i), gathering.blowdown) < g.fallenReach ? [{ cell, base: cell.cover }] : [])
   const deer = site.deer ? roeTrail({ ...site, seed }, grid) : undefined
   const drumming = trees.length > minimumTrees ? treeBird(dayTrees, 'woodpecker', seed) : undefined
-  const singing = trees.length > minimumTrees ? treeBird(dayTrees, 'jay', seed) : undefined
-  const owl = owlMotion(roosts, state)
+  const singing = trees.length > minimumTrees ? treeBird(dayTrees, 'jay', seed, cacheVisit(memory, site.id + '/jay', seed)) : undefined
+  const owl = owlMotion(roosts, state, owlWatch(memory, site.id))
   let time = 0
 
   function step(dt: number, visitors: Visitor[], weather: Weather, cover: boolean): ForestFrame {
@@ -134,9 +137,9 @@ function addBites(frame: ForestFrame, bites?: Bite[]) {
 }
 
 // Either player can wake a site. Pause it outside earshot, once all its cast are out of view.
-export function createForestLife(study?: ListeningPlace[]) {
+export function createForestLife(study?: ListeningPlace[], memory = birdTraces()) {
   const sites = study ?? listeningSites()
-  const flight = study ? undefined : canopyFlight(sites)
+  const flight = study ? undefined : canopyFlight(sites, memory)
   let routes = study ? [] : browseRuns()
   const residents = () => routes.map((site) => ({ site, step: runVisitor(site) }))
   let runs = residents()
@@ -159,6 +162,7 @@ export function createForestLife(study?: ListeningPlace[]) {
       const noise = p.seat ? roe.engine : Math.min(speed, roe.noiseLimit) * roe.hearing
       return { x: p.x, z: p.z, noise }
     })
+    memory.tick(world.islandTime)
     const wood = logs(visitors, world.islandTime, world.weather, dt, observing)
     let frame: ForestFrame | undefined
     if (visitors.some((p) => distance(p, mossBank.head) < mossBank.wake)) {
@@ -184,7 +188,7 @@ export function createForestLife(study?: ListeningPlace[]) {
       if (!visitors.some((p) => distance(site, p) < g.wake || signs?.some((q) => distance(p, q) < g.wake))) continue
       let patch = patches.get(site.id)
       if (!patch) {
-        patch = woodlandPatch(site, Math.floor(world.islandTime / daySeconds))
+        patch = woodlandPatch(site, Math.floor(world.islandTime / daySeconds), memory)
         patches.set(site.id, patch)
       }
       const { shelter } = succession(world.islandTime, world.greenLife?.gathered)
@@ -195,11 +199,12 @@ export function createForestLife(study?: ListeningPlace[]) {
       frame.animals.push(...next.animals)
       frame.tracks.push(...next.tracks)
     }
-    return withWood(frame, wood)
+    return withWood(frame, wood, memory.nearby(visitors))
   }
 }
 
-function withWood(frame: ForestFrame | undefined, wood: WoodVisit[]) {
+function withWood(frame: ForestFrame | undefined, wood: WoodVisit[], signs: BirdTrace[]) {
+  if (signs.length) return { animals: [], tracks: [], ...frame, wood, signs }
   if (!wood.length) return frame
   return { animals: [], tracks: [], ...frame, wood }
 }

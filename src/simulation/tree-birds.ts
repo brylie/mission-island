@@ -1,3 +1,4 @@
+import type { cacheVisit } from './bird-traces.ts'
 import { sounding } from '../bird-phrase.ts'
 import { woodland } from '../worlds/starter/layout/wildlife.ts'
 import { smoothstep } from '../math/smoothstep.ts'
@@ -13,7 +14,7 @@ export type TreeBird = 'jay' | 'woodpecker'
 const half = 0.5
 const climbingStream = 769
 
-export function treeBird(trees: BirdTree[], species: TreeBird, seed: number) {
+export function treeBird(trees: BirdTree[], species: TreeBird, seed: number, cache?: ReturnType<typeof cacheVisit>) {
   const climber = species === 'woodpecker'
   const random = seededRandom(seed + (climber ? climbingStream : 0))
   let tree = climber ? trees[0] : trees[1]
@@ -43,7 +44,7 @@ export function treeBird(trees: BirdTree[], species: TreeBird, seed: number) {
     phase = time + b.change * (1 + random())
     change('flying', time, trip.duration)
   }
-  function update(time: number, weather: Weather, walkers: Visitor[], other: BirdTree) {
+  function ordinary(time: number, weather: Weather, walkers: Visitor[], other: BirdTree) {
     const dark = isNight(weather.hour)
     const danger = nearestVisitor(tree.plant, walkers).gap < b.alert
     const wet = weather.rain > b.rain
@@ -78,6 +79,10 @@ export function treeBird(trees: BirdTree[], species: TreeBird, seed: number) {
     const lean = 'lean' in at ? at.lean : undefined
     const phrase = state === 'probing' || state === 'calling' ? age : undefined
     return { x: at.x, y: at.y, z: at.z, heading: at.heading, lean, phrase, species, activity, speed: 0 }
+  }
+  function update(time: number, weather: Weather, walkers: Visitor[], other: BirdTree) {
+    const visit = cache?.(time, tree, state === 'watching', weather, walkers)
+    return visit ? { ...visit, species } : ordinary(time, weather, walkers, other)
   }
   return { update, tree: () => tree }
 }

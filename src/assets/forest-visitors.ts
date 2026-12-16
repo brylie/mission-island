@@ -1,3 +1,4 @@
+import { birdLitter } from './bird-litter'
 import { fruitingWood } from './fruiting-wood'
 import { browseWear } from './browse-wear'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -84,6 +85,7 @@ function preview() {
 }
 
 export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
+  const traces = birdLitter(m)
   const logs = fruitingWood(m)
   const runs = browseWear(m, shade)
   const signs = deerSign(m, shade)
@@ -94,6 +96,7 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
   const flock = farmFlock(m, shade)
   function underfoot(frame: WildlifeFrame, light: number, quality: ShaderQuality, snapshot: ForestFrame | undefined, world?: Snapshot, nearest?: WoodAnimal, grips?: readonly TransformNode[]) {
     const local = world ? { ...frame, recovery: { events: world.events, seconds: world.islandTime, minutes: world.dayMinutes }, pasture: world.greenLife?.pasture, threats: world.players.filter((p) => p.connected && p.grounded && !p.seat) } : frame
+    traces(frame.camera, snapshot?.signs)
     logs(frame.camera, snapshot?.wood, frame.delta)
     floor(local, light, quality, nearest, snapshot?.bites)
     thicket(local, grips, world?.players)

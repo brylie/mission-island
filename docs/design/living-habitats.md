@@ -96,6 +96,16 @@ Both players share up to six recent bites per route deer. Each camera renders it
 
 **The host owns animal state.** Decided on 2026-12-05. In co-op, every screen must show the same animals doing the same things, so two players can point at the same owl and share the discovery. The host steps the simulation and sends each animal's place, heading and activity; each screen poses the kit model from that. This is how Juniper Hollow's hares and fox already work. The alternative, replaying each animal from a seed on every screen, only reproduces while nothing the animal senses has changed, and a walker is always changing it.
 
+## What the birds leave behind
+
+Look north-west from Westfell’s north shoulder in quiet morning light. Watch a jay from several steps away. If it drops from a low branch to work the litter, look for a patch of turned soil after it leaves. Remember the gap between the trees. A jay might come back for its seed, or you might find a small green shoot on another morning. Try looking below a favourite resting branch farther west for a few soft grey, flecked owl pellets.
+
+These are game rules. Some woodland and canopy jays try one cache in a clear landing gap. Nearby walkers, heavy rain and darkness discourage the visit. The ground mark requires an actual gathering pose. A returning jay can clear it at the same spot before growth begins. The pine starts after 0.43 island days and reaches its small final size by 2.4 days. It uses Juniper’s young pine model and stays decorative. No new collision, canopy, seed source or player task is created.
+
+The host keeps up to 96 unrecovered seeds in the optional **seedCaches** save field, one per bird identity, with position and island time. Older saves start empty. A new host checks locations again and leaves surviving seeds to grow even if its birds have changed. Sleep and travel advance growth. Time with the server stopped does not. A paused bird never retrieves a seed offscreen.
+
+An owl must settle on a real roost. Time on that branch accumulates while the patch runs. Feeding shortens the wait. Signs last through a night away, fading by 2.8 island days without renewed use. Pellets and perch attendance reset on host restart. Both walkers receive the same nearby marks. The independent landscape study uses its own temporary history. There are no map pins for these clues.
+
 ## Fallen wood after rain
 
 Try the Westfell edge. Walk about nine metres north-east from the playtest arrival and look along the mossy log after the first afternoon shower. Stand back a few steps and give the bark five quiet seconds. Either walker can send a tiny beetle into hiding. Come back the following morning to compare the wood.
