@@ -1,3 +1,6 @@
+import { validBoard } from './board.ts'
+import { validGoldfinch } from './scenes.ts'
+import { tourError } from './tours.ts'
 import { validateRemarks } from './remark-validation.ts'
 import { trustedThreshold } from '../residents/trust.ts'
 import { hoursPerDay } from '../weather.ts'
@@ -152,13 +155,14 @@ function unreachable(all: Set<string>, rows: Map<string, StoryOffer>) {
 // A long-running editor can pass the latest checked disk snapshot to protect
 // newly published identities even before the next game restart.
 export function validateRules(value: unknown, published: StoryDraft = source): StoryDiagnostic[] {
-  if (!object(value, ['version', 'offers', 'remarks']) || value.version !== 1 || !Array.isArray(value.offers)) {
-    return [{ severity: 'error', path: 'version', message: 'Expected version 1, offers and remarks.' }]
+  if (!object(value, ['version', 'offers', 'remarks', 'tours', 'board', 'scenes']) || value.version !== 1 || !Array.isArray(value.offers)) {
+    return [{ severity: 'error', path: 'version', message: 'Expected version 1, offers, remarks, tours, board and scenes.' }]
   }
   if (value.offers.length < Math.max(editable.length, published.offers.length) || value.offers.length > maxOffers) {
     return [{ severity: 'error', path: 'offers', message: 'Keep every published offer and limit the file to 128 offers.' }]
   }
   const errors = validateRemarks(value.remarks, published, nativeResidents.map(({ id }) => id))
+  validateActivities(value, errors)
   const positions = new Map<string, number>()
   for (const [index, row] of (value.offers as unknown[]).entries()) {
     const owner = row && typeof row === 'object' && 'resident' in row && typeof row.resident === 'string' ? row.resident : ''
@@ -172,4 +176,18 @@ export function validateRules(value: unknown, published: StoryDraft = source): S
     if ((positions.get(id) ?? 0) < expected) errors.push({ severity: 'error', path: id, message: 'Keep every published offer.' })
   }
   return errors.length ? errors : problems(value as unknown as StoryDraft)
+}
+
+function validateActivities(value: Record<string, unknown>, errors: StoryDiagnostic[]) {
+  if (!validBoard(value.board)) errors.push({ severity: 'error', path: 'board', message: 'Keep board IDs and order. Use titles up to 64 characters and 0 to 100 whole coins.' })
+  if (!object(value.scenes, ['goldfinch']) || !validGoldfinch(value.scenes.goldfinch)) {
+    errors.push({ severity: 'error', path: 'scenes.goldfinch', message: 'Keep all three Goldfinch lines. Use up to 160 characters per line without quotes.' })
+  }
+  if (!object(value.tours, ['rescue', 'farming'])) errors.push({ severity: 'error', path: 'tours', message: 'Keep the rescue and farming tours.' })
+  else {
+    for (const career of ['rescue', 'farming'] as const) {
+      const message = tourError(career, value.tours[career])
+      if (message) errors.push({ severity: 'error', path: 'tours.' + career, message })
+    }
+  }
 }

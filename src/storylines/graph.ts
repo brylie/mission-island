@@ -8,8 +8,8 @@ import { residentGraph } from './residents.ts'
 // Pass only a checked draft. No snapshot, renderer or running host is required.
 export function storyGraph(draft?: StoryDraft): StoryGraph {
   const graph = residentGraph(draft)
-  addPaths(graph)
-  addEvents(graph)
+  addPaths(graph, draft?.tours)
+  addEvents(graph, (draft ?? source).scenes.goldfinch)
   addRemarks(graph, (draft ?? source).remarks)
   return graph
 }

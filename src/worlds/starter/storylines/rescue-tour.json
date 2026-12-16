@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "career": "rescue",
+  "stops": [
+    "tour:pickup:fire-watch",
+    "tour:pickup:island-farm",
+    "tour:pickup:harbor-depot",
+    "tour:pickup:fire-road-trailhead",
+    "tour:pickup:fire-road-culvert",
+    "tour:pickup:cairn-turnoff",
+    "tour:pickup:alder-creek",
+    "tour:pickup:pine-draw-hairpin",
+    "tour:pickup:cairn-ridge",
+    "tour:pickup:ridge-junction",
+    "tour:pickup:summit-pad",
+    "tour:pickup:fire-supplies"
+  ]
+}

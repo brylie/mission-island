@@ -221,24 +221,29 @@
         </section>
       </div>
       <div id="resident-conversation" hidden>
-        <p id="resident-line" role="status"></p>
-        <div id="letter-buttons" hidden>
-          <button type="button" id="letter-more"></button>
-          <button type="button" id="letter-help" hidden>We’ll help</button>
-          <button type="button" id="letter-switch"></button>
+        <div id="resident-context">
+          <p id="resident-line" role="status"></p>
+          <p id="resident-advice"></p>
         </div>
-        <p id="resident-advice"></p>
         <div id="ferry-slips" class="resident-choices" hidden>
           <button type="button" id="ferry-donate" hidden></button>
           <button type="button" id="ferry-order" hidden></button>
         </div>
         <p id="resident-remark"></p>
-        <p id="resident-favor" hidden></p>
+        <p id="resident-favor" role="status" hidden></p>
         <div class="resident-choices">
           <button id="resident-accept" type="button" hidden></button>
           <button id="resident-report-sound" type="button" hidden></button>
           <button id="resident-report-fault" type="button" hidden></button>
         </div>
+        <div id="letter-buttons" hidden>
+          <button type="button" id="letter-more"></button>
+          <button type="button" id="letter-help" hidden>We’ll help</button>
+          <button type="button" id="letter-switch"></button>
+        </div>
+        <details id="resident-background" hidden>
+          <summary></summary>
+        </details>
         <details id="resident-walks" hidden>
           <summary>Ask about a favourite walk</summary>
           <div id="walk-stories" aria-live="polite"></div>

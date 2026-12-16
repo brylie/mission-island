@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "career": "farming",
+  "stops": [
+    "tour:tractor:seabrook-market",
+    "tour:tractor:meadow-slope",
+    "tour:tractor:island-farm-lane"
+  ]
+}

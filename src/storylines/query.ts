@@ -9,6 +9,7 @@ export interface StoryQuery {
   text?: string
   direction?: 'before' | 'after' | 'both'
   depth?: number
+  related?: boolean
 }
 
 function matches(node: StoryNode, query: StoryQuery) {
@@ -59,6 +60,15 @@ export function queryStory(graph: StoryGraph, query: StoryQuery = {}): StoryGrap
     for (const reverse of [true, false]) {
       if (query.direction === (reverse ? 'after' : 'before')) continue
       for (const id of walk(graph.edges, seeds, reverse, query.depth)) ids.add(id)
+    }
+  }
+  if (query.related) {
+    // Read a snapshot so a related line cannot bring in its own neighbors.
+    const selected = new Set(ids)
+    for (const { from, to, kind } of graph.edges) {
+      if (kind !== 'related') continue
+      if (selected.has(from)) ids.add(to)
+      if (selected.has(to)) ids.add(from)
     }
   }
   return {

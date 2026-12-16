@@ -1,6 +1,6 @@
 import { goldfinch as g } from '../src/assets/geometry/goldfinch.ts'
 import { cleanCrewName } from '../src/crew-appearance.ts'
-import { cartHandle, cartPose, echoAge, emptyCart, emptySong, inMarket, inReach, rollCart } from '../src/goldfinch.ts'
+import { cartHandle, cartPose, echoAge, emptyCart, emptySong, inMarket, inReach, nellRequest, nellThanks, rollCart, songStarted } from '../src/goldfinch.ts'
 import { firstGreen } from '../src/green-life.ts'
 import { heldItem } from '../src/interactions/cargo.ts'
 import { practiceStopSpeedMps, practiceStopXp } from '../src/learner-vehicles.ts'
@@ -21,7 +21,7 @@ function signed(player: Player) {
 
 export function signalNell(state: Snapshot, player: Player, gear: string, notify: CrewBroadcast) {
   const song = state.greenLife?.song
-  if (!song || song.free !== undefined || !state.handcart) return
+  if (!songStarted(song) || song.free !== undefined || !state.handcart) return
   const here = cartPose(song)
   if (gear === 'radio' && song.told !== undefined && !song.found) {
     notify({ type: 'green-news', text: 'Ines · Try the first culvert on the Highwood road. Nell said something about a yellow scarf.' })
@@ -39,10 +39,11 @@ export function signalNell(state: Snapshot, player: Player, gear: string, notify
 // remains a normal recoverable piece of gear, including after a missed throw.
 export function drawLine(state: Snapshot, player: Player, landing: Point, notify: CrewBroadcast) {
   const song = state.greenLife?.song
-  if (!song || song.free !== undefined || song.line || distance(player, landing) < g.slack || distance(landing, cartPose(song)) > g.touch) return
+  if (!songStarted(song) || song.free !== undefined || song.line || distance(player, landing) < g.slack || distance(landing, cartPose(song)) > g.touch) return
+  const first = !song.found
   song.found ??= signed(player)
   song.line = signed(player)
-  notify({ type: 'green-news', text: 'Nell · Got it! I’ve doubled the ropes. Give one a pull toward the boards.' })
+  notify({ type: 'green-news', text: first ? nellRequest : 'Nell · Got it! I’ve doubled the ropes. Pull toward the planks.' })
 }
 
 function available(player: Player, state: Snapshot, anchor: Point) {
@@ -96,15 +97,17 @@ export function createGoldfinch(state: Snapshot, notify: CrewBroadcast, keep: Re
     'meet-nell'({ player }) {
       song.found ??= signed(player)
       cart.reply = motionTime(state)
-      news('Nell · I’m fine! Pull either rope to the planks. See those roots? A throw bag could give me an extra loop.')
+      news(nellRequest)
     },
     'take-trace'(member, end) {
       const { player } = member
+      const first = !song.found
       song.found ??= signed(player)
       stowTool(member)
       cart.grips[end] = player.id
       slack.set(end, { x: player.x, z: player.z })
-      member.notify?.({ type: 'green-news', text: 'Nell · W toward the boards. A and D steer. Watch those roots!' })
+      if (first) news(nellRequest)
+      else member.notify?.({ type: 'green-news', text: 'Nell · W toward the planks. A and D steer around the roots.' })
     },
     'drop-trace'(_, end) {
       cart.grips[end] = null
@@ -126,8 +129,8 @@ export function createGoldfinch(state: Snapshot, notify: CrewBroadcast, keep: Re
   }
 
   function tick(dt: number) {
-    if (song.free !== undefined) return
-    if (!song.driver && (song.told !== undefined || song.answered || song.found)) {
+    if (!songStarted(song) || song.free !== undefined) return
+    if (!song.driver) {
       const driver = parked(state)
       if (driver) {
         song.driver = signed(driver)
@@ -158,7 +161,7 @@ export function createGoldfinch(state: Snapshot, notify: CrewBroadcast, keep: Re
     cart.grips.fill(null)
     cart.speed = 0
     cart.reply = motionTime(state)
-    news('Nell · There she goes! Tell Ines at Seabrook Market I can take it from here.')
+    news(nellThanks)
   }
   return { interactions, market, tick }
 }

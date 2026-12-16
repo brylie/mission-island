@@ -236,3 +236,8 @@ dialog fieldset label { margin-right: 8px; }
 dialog fieldset legend { color: var(--mint); }
 .related-picker { max-height: 23vh; overflow-y: auto; font-size: 13px; }
 dialog .story-field small { font-size: 10px; letter-spacing: .04em; font-weight: 500; text-align: right; }
+
+.tour-stops { padding-left: 0; counter-reset: stop; }
+.tour-stops li { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); padding-block: 7px; }
+.tour-stops li::before { counter-increment: stop; content: counter(stop); min-width: 22px; color: var(--mint); font-weight: 700; }
+.tour-stops span { margin-right: auto; }

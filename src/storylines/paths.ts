@@ -1,14 +1,15 @@
+import { stopKey } from './tours.ts'
 import { goldfinch } from '../assets/geometry/goldfinch.ts'
 import { farmOrders } from '../farm-orders.ts'
 import { jobs } from '../jobs.ts'
-import { careerUnlockXp, drivingCareers, learnerVehicleIds, learnerVehicles, practiceStopRadiusM, practiceStopSpeedMps, practiceStopXp } from '../learner-vehicles.ts'
+import { careerUnlockXp, drivingCareers, learnerVehicleIds, learnerVehicles, practiceRoute, practiceStops, practiceStopRadiusM, practiceStopSpeedMps, practiceStopXp } from '../learner-vehicles.ts'
 import { crateDriverXp, dispatchBay, haulerUnlockXp, hopperBay, oreContracts, oreNames, qualifyingMetres } from '../ore-contracts.ts'
 import { crateStarts, harbor, lookout, starterPay, town, type Point } from '../world.ts'
 import { barrowPickup, barrowPickupName, produceCounter } from '../worlds/starter/farm-order-sites.ts'
 import { timberStack, yardDrop } from '../worlds/starter/ferry-terminal.ts'
 import { mirrorPoolWillow } from '../worlds/starter/layout/sites.ts'
 import { ridgeMeadow, ridgeRack } from '../worlds/starter/ridge-scout.ts'
-import type { StoryGraph } from './model.ts'
+import type { StoryGraph, StoryTours } from './model.ts'
 
 export function place(name: string, { x, z }: Point) {
   return { name, x, z }
@@ -121,9 +122,10 @@ function freight({ nodes, edges }: StoryGraph) {
   }
 }
 
-function practice({ nodes, edges }: StoryGraph) {
+function practice({ nodes, edges }: StoryGraph, tours?: StoryTours) {
   for (const vehicle of learnerVehicleIds) {
-    const { career, tour, stops, park } = learnerVehicles[vehicle]
+    const { career, tour, park } = learnerVehicles[vehicle]
+    const stops = practiceStops(career, tours)
     const path = drivingCareers[career]
     const careers = [career]
     const prefix = 'tour:' + vehicle
@@ -133,16 +135,17 @@ function practice({ nodes, edges }: StoryGraph) {
       ...crew,
       id: prefix,
       title: tour.name,
+      editable: true,
       kind: 'career',
       careers,
       places,
       starts: 'Board ' + path.vehicle + '.',
-      conditions: [tour.route],
+      conditions: [practiceRoute(career, stops)],
       completion: `Visit ${stops.length} stops in order. The crew may change drivers between stops.`,
       repeat: true,
       timing: 'Restart beside the stopped vehicle after finishing.',
       rewards: ['Personal XP for the driver at each stop'],
-      source: 'src/learner-vehicles.ts',
+      source: 'src/worlds/starter/storylines/' + career + '-tour.json',
     }, {
       ...driver,
       id: certificate,
@@ -159,7 +162,7 @@ function practice({ nodes, edges }: StoryGraph) {
     })
     let from = prefix
     for (const stop of stops) {
-      const id = prefix + ':' + stop.name.toLowerCase().replace(/\s+/g, '-')
+      const id = stopKey(vehicle, stop.name)
       nodes.push({
         id,
         title: stop.name,
@@ -187,7 +190,7 @@ function practice({ nodes, edges }: StoryGraph) {
     kind: 'event',
     careers: ['rescue'],
     places: [place('Southwest bank', goldfinch.verge)],
-    starts: 'Hear about, answer or discover Goldfinch.',
+    starts: 'Hear Ines’s lead and drive the pickup to the first stream before freeing Goldfinch.',
     conditions: ['Stay in the driver’s seat of the Fire and Rescue pickup.'],
     completion: `Stop on the verge within ${goldfinch.parking} m.`,
     xp: { track: 'rescue', amount: practiceStopXp },
@@ -276,10 +279,10 @@ function aviation({ nodes, edges }: StoryGraph) {
   edges.push({ from: 'aviation:checkout', to: 'aviation:survey', kind: 'unlocks', label: 'Qualified crew' }, { from: 'aviation:survey', to: 'aviation:free', kind: 'unlocks', label: 'Survey recorded' })
 }
 
-export function addPaths(graph: StoryGraph) {
+export function addPaths(graph: StoryGraph, tours?: StoryTours) {
   starter(graph)
   freight(graph)
-  practice(graph)
+  practice(graph, tours)
   farming(graph)
   aviation(graph)
 }

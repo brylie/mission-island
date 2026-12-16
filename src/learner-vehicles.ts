@@ -1,3 +1,5 @@
+import { installedTours, orderedStops, originalOrder } from './storylines/tours.ts'
+import type { StoryTours } from './storylines/model.ts'
 import { compactTractorColliders, compactTractorSpec } from './assets/geometry/compact-tractor.ts'
 import type { CrewSignal } from './rescue-gear.ts'
 import { responsePickupColliders, responsePickupSpec } from './assets/geometry/response-pickup.ts'
@@ -80,6 +82,23 @@ const tractorMassKg = 950
 const tractorCentreOfMassM = 0.7
 const half = 0.5
 
+const farmStops = orderedStops('tractor', learnerVehicleLayout.tractor.stops, installedTours.farming)
+
+// Both the game and the story editor use this resolver. The default arrays
+// are cached, with pickup positions calculated lazily after roads are ready.
+export function practiceStops(career: DrivingCareer, tours: StoryTours = installedTours): readonly PracticeStop[] {
+  if (career === 'rescue') return rescueTourStops(tours.rescue)
+  return tours === installedTours ? farmStops : orderedStops('tractor', learnerVehicleLayout.tractor.stops, tours.farming)
+}
+
+export function practiceRoute(career: DrivingCareer, stops: readonly PracticeStop[]) {
+  if (originalOrder(career, stops)) return career === 'rescue' ? rescueTourIntro : 'Seabrook Market, the meadow slope and the farm lane'
+  if (!stops.length) return 'No route available'
+  const first = stops[0].name
+  const last = stops.at(-1)!.name
+  return career === 'farming' ? stops.map(({ name }) => name).join(' → ') : first + ' to ' + last
+}
+
 export const learnerVehicles = {
   pickup: {
     name: responsePickupSpec.name,
@@ -101,8 +120,8 @@ export const learnerVehicles = {
     ],
     labelHeight: pickupLabelHeightM,
     ...learnerVehicleLayout.pickup,
-    get stops() { return rescueTourStops() },
-    tour: { name: 'Rescue tour', route: rescueTourIntro },
+    get stops() { return practiceStops('rescue') },
+    tour: { name: 'Rescue tour', get route() { return practiceRoute('rescue', practiceStops('rescue')) } },
   },
   tractor: {
     name: compactTractorSpec.name,
@@ -122,7 +141,8 @@ export const learnerVehicles = {
     ],
     labelHeight: tractorLabelHeightM,
     ...learnerVehicleLayout.tractor,
-    tour: { name: 'Farm tour', route: 'Seabrook Market, the meadow slope and the farm lane' },
+    stops: farmStops,
+    tour: { name: 'Farm tour', get route() { return practiceRoute('farming', farmStops) } },
   },
 } as const
 

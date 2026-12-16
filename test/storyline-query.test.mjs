@@ -163,3 +163,92 @@ test('one Git file can be previewed alongside unchanged residents and queried as
   assert.equal(invalid.status, 1)
   assert.ok(JSON.parse(invalid.stderr).diagnostics.length)
 })
+
+test('Ines introduces Nell and only the report grants a signature', () => {
+  assert.deepEqual(incoming('goldfinch:find').map((edge) => edge.from), ['goldfinch:lead'])
+  assert.deepEqual(incoming('goldfinch:pull').map((edge) => edge.from), ['goldfinch:find'])
+  const route = queryStory(graph, { id: 'goldfinch:duet', direction: 'before' })
+  assert.ok(ids(route).includes('ines-goldfinch'))
+  assert.ok(!ids(route).includes('goldfinch:pickup'))
+  assert.match(node('goldfinch:duet').timing, /dawn/)
+  assert.ok(!incoming('ferry:charter').some((edge) => edge.from.startsWith('goldfinch:')))
+})
+
+test('related links expand exactly one hop from either side without following a loop', () => {
+  const related = {
+    nodes: ['a', 'b', 'c', 'd'].map((id) => ({ id, places: [] })),
+    edges: ['ab', 'bc', 'cd', 'da'].map(([from, to]) => ({ from, to, kind: 'related' })),
+  }
+  assert.deepEqual(ids(queryStory(related, { id: 'a', direction: 'both' })), ['a'])
+  assert.deepEqual(ids(queryStory(related, { id: 'a', related: true })), ['a', 'b', 'd'])
+})
+
+test('CLI round trips talk files and links a shared line back to an event', () => {
+  const talk = cli(['--source', '--resident', 'wren', '--kind', 'remark'])
+  assert.equal(talk.status, 0, talk.stderr)
+  assert.equal(talk.stdout, readFileSync('src/worlds/starter/storylines/wren-talk.json', 'utf8'))
+  const file = JSON.parse(readFileSync('src/worlds/starter/storylines/island-talk.json', 'utf8'))
+  const line = file.remarks[0]
+  line.related = ['goldfinch:find']
+  const result = cli(['--draft', '-', '--id', 'goldfinch:find', '--related'], JSON.stringify(file))
+  assert.equal(result.status, 0, result.stderr)
+  assert.ok(ids(JSON.parse(result.stdout)).includes('remark:' + line.id))
+})
+
+test('a late-night remark produces advice without rejecting the draft', () => {
+  const file = JSON.parse(readFileSync('src/worlds/starter/storylines/island-talk.json', 'utf8'))
+  file.remarks[0].hours = [22, 4]
+  const result = cli(['--draft', '-', '--check'], JSON.stringify(file))
+  assert.equal(result.status, 0, result.stderr)
+  assert.ok(JSON.parse(result.stdout).diagnostics.some((issue) => issue.id === file.remarks[0].id && issue.severity === 'warning'))
+})
+
+test('CLI reads the board and previews a title and pay edit without changing installed data', () => {
+  const result = cli(['--source', '--kind', 'order'])
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout, readFileSync('src/worlds/starter/storylines/board.json', 'utf8'))
+  const file = JSON.parse(result.stdout)
+  const order = file.board[0]
+  order.coins = 17
+  order.title = 'Special delivery'
+  const output = cli(['--draft', '-', '--id', 'order:' + order.id], JSON.stringify(file))
+  assert.equal(output.status, 0, output.stderr)
+  const [preview] = JSON.parse(output.stdout).nodes
+  assert.equal(preview.title, order.title)
+  assert.equal(preview.coins, order.coins)
+  assert.notEqual(node(preview.id).title, preview.title)
+})
+
+test('CLI reads both tours, previews a reordered path and rejects a moved final stop', () => {
+  for (const career of ['rescue', 'farming']) {
+    const result = cli(['--source', '--career', career])
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout, readFileSync('src/worlds/starter/storylines/' + career + '-tour.json', 'utf8'))
+    const tour = JSON.parse(result.stdout)
+    const [first, second, ...rest] = tour.stops
+    tour.stops = [second, first, ...rest]
+    const preview = cli(['--draft', '-', '--career', career, '--outline'], JSON.stringify(tour))
+    assert.equal(preview.status, 0, preview.stderr)
+    assert.ok(JSON.parse(preview.stdout).edges.some((edge) => edge.from === second && edge.to === first))
+    tour.stops.reverse()
+    assert.equal(cli(['--draft', '-', '--check'], JSON.stringify(tour)).status, 1)
+  }
+})
+
+test('Goldfinch dialogue can change without changing the encounter gate', () => {
+  const result = cli(['--source', '--scene', 'goldfinch'])
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout, readFileSync('src/worlds/starter/storylines/goldfinch.json', 'utf8'))
+  const file = JSON.parse(result.stdout)
+  file.lines = { lead: 'Find my sister Nell.', request: 'Help me pull the organ!', thanks: 'Thank you for the music.' }
+  const preview = cli(['--draft', '-', '--resident', 'ines'], JSON.stringify(file))
+  assert.equal(preview.status, 0, preview.stderr)
+  const { nodes, edges } = JSON.parse(preview.stdout)
+  const lead = nodes.find((row) => row.id === 'goldfinch:lead')
+  const pull = nodes.find((row) => row.id === 'goldfinch:pull')
+  assert.ok(lead.editable && pull.editable)
+  assert.equal(lead.starts, 'Ines · ' + file.lines.lead)
+  assert.equal(pull.starts, 'Nell · ' + file.lines.request)
+  assert.deepEqual(pull.rewards, ['Nell · ' + file.lines.thanks])
+  assert.ok(edges.some((edge) => edge.from === lead.id && edge.to === 'goldfinch:find' && edge.kind === 'requires'))
+})

@@ -1,14 +1,26 @@
-import type { StoryEdge, StoryGraph, StoryNode, StoryOffer } from '../storylines/model'
+import type { StoryEdge, StoryGraph, StoryNode, StoryOffer, StoryRemark } from '../storylines/model'
+import { remarkAdvisories } from '../storylines/remark-advice'
 import { symbol } from './storylines-symbols'
 import { button, byId, element, label } from './storylines-dom'
 
 interface Actions {
+  projectAction?: HTMLButtonElement
+  remark?: StoryRemark
   select: (id: string) => void
   focus: () => void
   editLine: () => void
   talk: () => void
   career: (career: string) => void
   edit: (offer?: StoryOffer) => void
+}
+
+function venue(node: StoryNode, remark?: StoryRemark) {
+  const places = node.places.map((place) => place.name)
+  if (remark?.stop?.length !== 1) return places.join(' · ')
+  // The resident profile lists the workplace first, then the home.
+  const [work, home] = places
+  if (remark.stop[0] === 'walking') return 'On the walk'
+  return remark.stop[0] === 'work' ? work : home
 }
 
 export function inspect(graph: StoryGraph, node: StoryNode, offer: StoryOffer | undefined, actions: Actions) {
@@ -19,6 +31,7 @@ export function inspect(graph: StoryGraph, node: StoryNode, offer: StoryOffer | 
   const owner = node.resident ? label(node.resident) + ' · ' : ''
   head.append(element('small', owner + node.kind + ' · ' + (node.scope === 'crew' ? 'Shared' : 'Personal')), element('h2', node.title))
   const actionsRow = element('div', '', 'story-row')
+  if (actions.projectAction) actionsRow.append(actions.projectAction)
   if (offer) actionsRow.append(button('Edit favor', () => actions.edit(offer), 'gold'))
   if (node.kind === 'remark') actionsRow.append(button('Edit line', actions.editLine, 'gold'))
   else {
@@ -47,9 +60,11 @@ export function inspect(graph: StoryGraph, node: StoryNode, offer: StoryOffer | 
     return action
   }
   const context = element('div', '', 'locations')
-  if (node.places.length) {
+  const remark = actions.remark
+  const place = venue(node, remark)
+  if (place) {
     const where = element('p')
-    where.append(symbol('pin'), element('span', node.places.map((place) => place.name).join(' · ')))
+    where.append(symbol('pin'), element('span', place))
     context.append(where)
   }
   const when = element('p')
@@ -59,8 +74,9 @@ export function inspect(graph: StoryGraph, node: StoryNode, offer: StoryOffer | 
     for (const career of node.careers) context.append(button(label(career), () => actions.career(career)))
   }
   panel.append(context)
+  if (remark) section('Schedule advice', remarkAdvisories(remark).map((item) => item.message))
   if (offer) panel.append(element('blockquote', offer.offer))
-  else if (!node.editable) panel.append(element('p', 'Defined in game code · Read only', 'locked'))
+  else if (!node.editable && !actions.projectAction) panel.append(element('p', 'Defined in game code · Read only', 'locked'))
   if (node.starts !== offer?.offer) section('Start', [node.starts])
   section('Requirements', node.conditions)
   section(node.kind === 'remark' ? 'Selection' : 'Finish', [node.completion])

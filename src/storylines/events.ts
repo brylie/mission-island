@@ -1,15 +1,17 @@
 import { loft } from '../assets/geometry/boat-loft.ts'
+import { goldfinch } from '../assets/geometry/goldfinch.ts'
 import { penny } from '../assets/geometry/penny-post.ts'
 import { brassPockets } from '../assets/geometry/seabrook-post.ts'
 import { nightWatch } from '../assets/recipes/night-watch.ts'
 import { ferryStages } from '../ferry-repair.ts'
+import { cartPose, emptySong, nellAt } from '../goldfinch.ts'
 import { postPay } from '../island-post.ts'
 import { secondIslandGoal } from '../jobs.ts'
 import { ferryTerminal } from '../world.ts'
 import { starterFireSites } from '../worlds/starter/layout/fire-sites.ts'
 import { watchSites } from '../worlds/starter/layout/places.ts'
 import { rounds } from '../worlds/starter/residents/rounds.ts'
-import type { StoryGraph } from './model.ts'
+import type { GoldfinchLines, StoryGraph } from './model.ts'
 import { place } from './paths.ts'
 
 const once = { scope: 'crew', repeat: false, timing: 'Once per crew' } as const
@@ -91,6 +93,63 @@ function post({ nodes, edges }: StoryGraph) {
     })
   }
   edges.push({ from: 'kit-penny', to: 'post:shipyard', kind: 'unlocks', label: 'First print' }, { from: 'ferry:open', to: 'post:reunion', kind: 'unlocks', label: 'Added to rotation' })
+}
+
+function music({ nodes, edges }: StoryGraph, lines: GoldfinchLines) {
+  const script = { editable: true, source: 'src/worlds/starter/storylines/goldfinch.json' }
+  const base = { ...once, source: 'server/goldfinch.ts', resident: 'ines', careers: ['rescue'] }
+  const hollow = place('Goldfinch hollow', nellAt)
+  const verge = place('Fire Road · first stream', goldfinch.verge)
+  const market = place('Seabrook Market', goldfinch.market)
+  const boards = place('Firm planks', cartPose({ ...emptySong(), along: goldfinch.stage }))
+  nodes.push({
+    ...base,
+    ...script,
+    id: 'goldfinch:lead',
+    title: 'Ines misses the music',
+    kind: 'event',
+    places: nodes.find((row) => row.id === 'resident:ines')!.places,
+    starts: 'Ines · ' + lines.lead,
+    conditions: ['Talk to Ines during visiting hours.'],
+    completion: 'Listen for directions to the yellow scarf at the first stream on Fire Road.',
+    rewards: ['A whistle nearby can draw a musical reply.'],
+  }, {
+    ...base,
+    id: 'goldfinch:find',
+    title: 'A musician in the woods',
+    kind: 'task',
+    places: [verge, hollow],
+    starts: 'Follow Ines’s directions to the yellow scarf.',
+    conditions: ['A vehicle and rescue gear are optional.'],
+    completion: 'Find Nell beside the organ cart.',
+    rewards: [],
+  }, {
+    ...base,
+    ...script,
+    id: 'goldfinch:pull',
+    title: 'Goldfinch in the mud',
+    kind: 'task',
+    places: [hollow, place('Organ cart', cartPose(emptySong())), boards],
+    starts: 'Nell · ' + lines.request,
+    conditions: ['Speak to Nell, take a rope or land a throw bag by the wheel.', 'Pull alone or together. Steer around the roots.'],
+    completion: 'Get the wheels onto the firm planks so Nell can roll the organ to market.',
+    rewards: ['Nell · ' + lines.thanks],
+  }, {
+    ...base,
+    id: 'goldfinch:duet',
+    title: 'Two Left Boots',
+    kind: 'activity',
+    places: [market],
+    starts: 'Find Goldfinch beside the produce boxes.',
+    conditions: ['Tell Ines the cart is free.'],
+    timing: 'From the dawn following the report to Ines',
+    repeat: true,
+    completion: 'Play a crank alone or turn red and blue together for a duet.',
+    rewards: ['Low and high parts of Nell’s tune'],
+    source: 'src/goldfinch.ts',
+  })
+  edges.push({ from: 'goldfinch:lead', to: 'goldfinch:find', kind: 'requires', label: 'Ines asks for help' }, { from: 'goldfinch:lead', to: 'goldfinch:pickup', kind: 'unlocks', label: 'Optional pickup stop' }, { from: 'goldfinch:find', to: 'goldfinch:pull', kind: 'requires', label: 'Find Nell' })
+  edges.push({ from: 'goldfinch:pull', to: 'ines-goldfinch', kind: 'requires', label: 'Cart free' }, { from: 'ines-goldfinch', to: 'goldfinch:duet', kind: 'unlocks', label: 'Next dawn' })
 }
 
 function independent({ nodes, edges }: StoryGraph) {
@@ -196,9 +255,10 @@ function ferry({ nodes, edges }: StoryGraph) {
   }
 }
 
-export function addEvents(graph: StoryGraph) {
+export function addEvents(graph: StoryGraph, lines: GoldfinchLines) {
   mailboat(graph)
   post(graph)
+  music(graph, lines)
   independent(graph)
   ferry(graph)
 }

@@ -6,8 +6,8 @@
       "id": "kit-sail",
       "title": "A sail for Ferry Green",
       "coins": 6,
-      "offer": "“Could you bring one crate up from the depot? There’s an old sail in there that’ll keep the rain off our work.”",
-      "reminder": "“Put the crate down on the brass square east of my stall on Ferry Green.”",
+      "offer": "“One depot crate holds a sail to keep us dry. Could you bring it up?”",
+      "reminder": "“Leave the crate on the brass square east of my stall on Ferry Green.”",
       "detail": "Kit needs sailcloth from the depot to shelter the workshop.",
       "next": "Finish any timber haul or delivery. Take a depot crate along Harbor Road, turn north and set it down on the brass square by the workshop.",
       "gates": {

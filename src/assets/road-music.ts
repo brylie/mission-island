@@ -225,7 +225,7 @@ export function roadMusic(m: MeshFactory, contact: ShaderMaterial) {
     const view = sample ?? { song: fallback, cart: stopped, hour: weather.hour, time, now: time }
     const { song, cart } = view
     const { open, atMarket, bass, treble, calling } = musicPhase(view)
-    const woods = distance(camera, g.hollow) <= k.show
+    const woods = Boolean(sample) && distance(camera, g.hollow) <= k.show
     prints(woods, song.trail)
     roadClues()
     function roadClues() {
@@ -238,7 +238,7 @@ export function roadMusic(m: MeshFactory, contact: ShaderMaterial) {
       if (woods && !atMarket) clues?.flutter(time, bass < g.call)
     }
     const at = atMarket ? g.market : cartPose(song)
-    const show = distance(camera, at) <= k.show
+    const show = Boolean(sample) && distance(camera, at) <= k.show
     rehearsal(frame, show && Boolean(view.rehearsal), bass, treble)
     const { root, handles, double, nell, runners, turns, leaders, leads, birds } = stage
     root.setEnabled(show)

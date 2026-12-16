@@ -1,3 +1,4 @@
+import { installedTours, orderedStops, rescueNames } from './storylines/tours.ts'
 import { harborRoad } from './paved-roads.ts'
 import { samplePolyline, sampleRoad, turnRadii, type RoadSample } from './road-shape.ts'
 import { roadCulverts } from './roads.ts'
@@ -74,71 +75,92 @@ function draftStops(): Draft[] {
   const hairpin = tightestBend(pineDraw)
   return [
     {
-      name: 'Fire Watch',
+      name: rescueNames.watch,
       ...nearest(harborRoadSamples, station('fire-watch')),
       lesson: 'Try Cairn, West Spur, Windstone or Westfell. Use the brass finders on two ridges to cross smoke bearings.',
     },
     {
-      name: 'Island Farm',
+      name: rescueNames.farm,
       ...at(harborJobSites.farmDrop),
       lesson: 'Dry fields and the Long Acre hedgerow are where grass fires start. The farm’s fire station stands beside the fields.',
     },
     {
-      name: 'Harbor Depot',
+      name: rescueNames.depot,
       ...nearest(harborRoadSamples, station('harbor')),
       lesson: 'The depot’s fire station stands west of the road, by the crate stack. Press E at any red station to refill an extinguisher.',
     },
     {
-      name: 'Fire road trailhead',
+      name: rescueNames.trailhead,
       ...layout('fire-road')?.points[0],
       lesson: 'The paving ends and the Highwood fire road begins: packed earth, one lane, 4 m wide. Drive slowly and watch for a vehicle coming the other way.',
     },
     {
-      name: 'Fire road culvert',
+      name: rescueNames.culvert,
       ...sampleAlong(fireRoad, culvert?.along),
       lesson: 'A culvert carries water under the road here. Its inlet beside the road has a stone headwall, and packed stone below the outlet stops the water washing the bank away.',
     },
     {
-      name: 'Cairn turnoff',
+      name: rescueNames.turnoff,
       ...spur[0],
       lesson: 'The summit spur leaves the fire road here; the tour comes back down it later. Keep on the fire road, which climbs the valley at up to 12%.',
     },
     {
-      name: 'Alder Creek',
+      name: rescueNames.creek,
       ...nearest(fireRoad, layout('west-track')?.points[0]),
       lesson: 'The west track leaves here and fords Alder Creek below. In a cloudburst the creek floods the ford: never drive or wade through water running over a road.',
     },
     {
-      name: 'Pine Draw hairpin',
+      name: rescueNames.hairpin,
       ...hairpin,
-      lesson: `A switchback: to climb a slope steeper than a road may be, the road crosses it and turns back on itself. This bend is about ${metres(hairpin?.radius ?? 0)} m in radius. Turn round here and take the Cairn ridge road, which leaves just before it.`,
+      lesson: `A switchback: to climb a slope steeper than a road may be, the road crosses it and turns back on itself. This bend is about ${metres(hairpin?.radius ?? 0)} m in radius.`,
     },
     {
-      name: 'Cairn ridge',
+      name: rescueNames.ridge,
       ...middle(ridge),
       lesson: 'The ridge road climbs onto Cairn’s ridge at up to 15%. Fire runs faster uphill, as the flames lean over and heat the slope above them, so the slopes below a ridge are where a fire would run.',
     },
     {
-      name: 'Ridge junction',
+      name: rescueNames.junction,
       ...ridgeEnd,
       lesson: 'The ridge road joins the summit spur here and closes a loop, so a crew can drive round instead of turning back, and has a second way out.',
     },
     {
-      name: 'Summit pad',
+      name: rescueNames.summit,
       ...spur.at(-1),
       lesson: 'The spur ends in a turning pad on Cairn’s ridge, so a crew vehicle can turn round on a dead-end road. Turn here in three moves, then head down the spur and the fire road for home. The last climb to the summit is on foot.',
     },
     {
-      name: 'Fire Supplies',
+      name: rescueNames.base,
       ...at(learnerVehicleLayout.pickup.park),
       lesson: 'Back at Fire Supplies, where the pickup parks for the next crew. Its stock refills an extinguisher like any red station.',
     },
   ]
 }
 
+let sites: readonly PracticeStop[] | undefined
 let built: readonly PracticeStop[] | undefined
 
-export function rescueTourStops(): readonly PracticeStop[] {
-  built ??= draftStops().flatMap(({ x, z, ...stop }) => (x === undefined || z === undefined ? [] : [{ ...stop, x, z }]))
-  return built
+// Keep lessons attached to their site, including when a road is absent.
+// Directions that depend on the following stop only apply on that leg.
+function arrange(order: string[]) {
+  sites ??= draftStops().flatMap(({ x, z, ...stop }) => (x === undefined || z === undefined ? [] : [{ ...stop, x, z }]))
+  const stops = orderedStops('pickup', sites, order)
+  return stops.map((site, index) => {
+    const next = stops[index + 1]?.name
+    if (site.name === rescueNames.turnoff && next !== rescueNames.creek) {
+      return { ...site, lesson: 'The summit spur leaves the fire road here. The fire road climbs the valley at up to 12%.' }
+    }
+    if (site.name === rescueNames.hairpin && next === rescueNames.ridge) {
+      return { ...site, lesson: site.lesson + ' Turn round here and take the Cairn ridge road, which leaves just before it.' }
+    }
+    if (site.name === rescueNames.summit && next !== rescueNames.base) {
+      return { ...site, lesson: 'The spur ends in a turning pad. Turn here in three moves. The last climb to the summit is on foot.' }
+    }
+    return site
+  })
+}
+
+export function rescueTourStops(order = installedTours.rescue): readonly PracticeStop[] {
+  if (order !== installedTours.rescue) return arrange(order)
+  return built ??= arrange(order)
 }

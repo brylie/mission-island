@@ -1,10 +1,11 @@
+import { remarkAdvisories } from '../storylines/remark-advice'
 import { hoursPerDay } from '../weather'
 import type { StoryDraft, StoryGraph, StoryNode, StoryRemark } from '../storylines/model'
 import { button, byId, element, label } from './storylines-dom'
 import { field, openForm } from './storylines-editor'
 import { symbol } from './storylines-symbols'
 
-export function speakers(graph: StoryGraph) {
+function speakers(graph: StoryGraph) {
   return ['island', ...new Set(graph.nodes.flatMap((node) => node.kind === 'resident' && node.resident ? [node.resident] : []))]
 }
 
@@ -123,6 +124,9 @@ export function editLine(draft: StoryDraft, graph: StoryGraph, owner: string, ap
   const related = relatedStories(graph, current)
   if (node?.script) form.append(element('p', 'Fixed game condition · ' + node.script, 'fixed-rules'))
   form.append(row, element('p', 'Higher weights make a line more likely. Hours may cross midnight. Leave boxes empty for any.'), stop.part, tier.part, standing.part, related.part)
+  const advice = element('p', '', 'fixed-rules')
+  advice.setAttribute('role', 'status')
+  stop.part.after(advice)
   function candidate(): StoryDraft {
     const entry: StoryRemark = { id: id.input.value, resident: who.input.value, text: line.input.value }
     if (rain.input.value !== 'any') entry.rain = rain.input.value === 'rain'
@@ -132,8 +136,12 @@ export function editLine(draft: StoryDraft, graph: StoryGraph, owner: string, ap
     if (tier.values().length) entry.tier = tier.values()
     if (standing.values().length) entry.standing = standing.values()
     if (related.selected.size) entry.related = [...related.selected]
+    const [warning] = remarkAdvisories(entry)
+    advice.hidden = !warning
+    advice.textContent = warning ? 'Tip · ' + warning.message : ''
     const remarks = current ? draft.remarks.map((item) => item.id === current.id ? entry : item) : [...draft.remarks, entry]
     return { ...draft, remarks }
   }
+  candidate()
   openForm(form, candidate, (edited) => apply(edited, 'remark:' + id.input.value))
 }

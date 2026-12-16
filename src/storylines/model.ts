@@ -77,4 +77,14 @@ export interface StoryRemark {
   standing?: ('steady' | 'wronged' | 'wary')[]
 }
 
-export interface StoryDraft { version: 1, offers: StoryOffer[], remarks: StoryRemark[] }
+export interface StoryOrder { id: string, title: string, coins: number }
+export interface StoryTours { rescue: string[], farming: string[] }
+export interface GoldfinchLines { lead: string, request: string, thanks: string }
+export interface StoryDraft {
+  scenes: { goldfinch: GoldfinchLines }
+  version: 1
+  offers: StoryOffer[]
+  remarks: StoryRemark[]
+  tours: StoryTours
+  board: StoryOrder[]
+}

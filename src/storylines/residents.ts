@@ -3,7 +3,7 @@ import { penny } from '../assets/geometry/penny-post.ts'
 import { windfish } from '../assets/geometry/windfish.ts'
 import { market } from '../farm.ts'
 import { gateway } from '../gate-layout.ts'
-import { jobBoard, jobs } from '../jobs.ts'
+import { boardJobs, jobBoard } from '../jobs.ts'
 import { repairQuantity } from '../materials-work.ts'
 import type { FavorDefinition, ResidentDefinition } from '../residents/definition.ts'
 import { residentVisitingHours } from '../residents/schedule.ts'
@@ -183,7 +183,8 @@ function addTrust(graph: StoryGraph) {
   }
 }
 
-function addOrders(graph: StoryGraph) {
+function addOrders(graph: StoryGraph, draft?: StoryDraft) {
+  const jobs = boardJobs(draft?.board)
   for (const [id, job] of Object.entries(jobs)) {
     const conditions = ['Starter mission complete, no active order.', 'Awake on foot, empty hands, no barrow.']
     if (job.kind === 'delivery') conditions.push('No timber haul in progress.')
@@ -201,7 +202,8 @@ function addOrders(graph: StoryGraph) {
       places: [place('Harbor Depot job board', jobBoard), job.kind === 'delivery' ? place(job.destination, job.drop) : place('Seabrook Market', market)],
       completion: job.kind === 'delivery' ? `Deliver ${job.quantity} ${job.cargo} to ${job.destination}.` : `Contribute ${job.quantity} ${job.goods} at the market across one or more visits.`,
       rewards: [`${job.coins} crew coins`, 'One ferry charter mark'],
-      source: 'src/jobs.ts',
+      source: 'src/worlds/starter/storylines/board.json',
+      editable: true,
     })
   }
 }
@@ -210,6 +212,6 @@ export function residentGraph(draft?: StoryDraft): StoryGraph {
   const graph: StoryGraph = { nodes: [], edges: [] }
   for (const resident of storyResidents(draft)) addResident(graph, resident)
   addTrust(graph)
-  addOrders(graph)
+  addOrders(graph, draft)
   return graph
 }

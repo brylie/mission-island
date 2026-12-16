@@ -6,8 +6,8 @@
       "id": "bram-staging",
       "title": "Stage a load for Bram",
       "coins": 5,
-      "offer": "“Tomorrow’s outgoing load needs staging. Could your crew set a crate in the marked bay beside the depot, off the road?”",
-      "reminder": "“One crate in the marked bay beside the depot. Keep the road clear while you work.”",
+      "offer": "“Could you stage one crate in the marked bay beside the depot for tomorrow?”",
+      "reminder": "“One crate in the yellow bay. Keep the road clear.”",
       "detail": "Bram needs one crate staged in the marked bay beside the depot.",
       "next": "Carry a crate from the freight yard and set it down in the yellow staging bay beside Harbor Depot. Keep Harbor Depot road clear.",
       "gates": {

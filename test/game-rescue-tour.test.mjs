@@ -1,3 +1,4 @@
+import tour from '../src/worlds/starter/storylines/rescue-tour.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { actionHint } from '../src/actions.ts'
@@ -200,7 +201,8 @@ const onCarriageway = (point) => network.roads.some((road) => road.samples.some(
 
 test('the tour is a circuit of road stops, each with its own ring and lesson', () => {
   const names = pickup.stops.map(({ name }) => name)
-  assert.deepEqual(names, [
+  assert.deepEqual(names.map((name) => 'tour:pickup:' + name.toLowerCase().replace(/\s+/g, '-')), tour.stops)
+  assert.deepEqual([...names].sort(), [
     'Fire Watch',
     'Island Farm',
     'Harbor Depot',
@@ -213,7 +215,7 @@ test('the tour is a circuit of road stops, each with its own ring and lesson', (
     'Ridge junction',
     'Summit pad',
     'Fire Supplies',
-  ])
+  ].sort())
   for (const stop of pickup.stops) {
     const offRoad = [harborJobSites.farmDrop, pickup.park].some((site) => distance(stop, site) === 0)
     assert.ok(onCarriageway(stop) || offRoad, `${stop.name} is on a road the pickup can drive`)

@@ -17,6 +17,8 @@ import { canWalkAt } from '../src/simulation/movement.ts'
 import { maxWadeDepth, walkingHeight, waterLevel } from '../src/terrain.ts'
 import { dawnsBetween, daySeconds } from '../src/weather.ts'
 import { crateStarts, distance } from '../src/world.ts'
+import maraStory from '../src/worlds/starter/storylines/mara.json' with { type: 'json' }
+import inesStory from '../src/worlds/starter/storylines/ines.json' with { type: 'json' }
 import { starterResidents } from '../src/worlds/starter/residents.ts'
 import { stagingBay } from '../src/worlds/starter/residents/bram.ts'
 import { door, player, setup, tokens } from './support/game-harness.mjs'
@@ -154,7 +156,12 @@ test('a resident asks, either crewmate agrees in the conversation, and the partn
     choose(a, 'talk', id)
     h.advance()
     assert.deepEqual(a.messages.at(-1), { type: 'resident-chat', resident: id })
-    assert.match(favorLine(resident, a.state), new RegExp(goods === 'fish' ? 'two from the harbor' : 'couple of carrots'))
+    const story = id === 'ines' ? inesStory : maraStory
+    const asked = openOffer(resident, a.state)
+    assert.equal(story.resident, id)
+    assert.equal(asked.id, story.offers[0].id)
+    assert.deepEqual(asked.kind, { goods, quantity: 2 })
+    assert.equal(favorLine(resident, a.state), story.offers[0].offer)
     assert.equal(a.state.residents[id].trust, 0, 'talking earns nothing')
 
     // Both press Agree on the same tick: the favor opens once for the crew.

@@ -1,3 +1,4 @@
+import { storyFileBytes } from '../workbench-save-contract.ts'
 import { storyGraph } from './graph.ts'
 import { hoursPerDay } from '../weather.ts'
 import { nativeResidents } from '../worlds/starter/residents/native.ts'
@@ -26,7 +27,7 @@ export function validateStoryDraft(value: unknown, published: StoryDraft = sourc
 }
 
 const indent = 2
-const maxLength = 1000000
+const utf8 = new TextEncoder()
 const defaultCoins = 5
 
 export function storyDraft(): StoryDraft {
@@ -50,7 +51,7 @@ export function newStoryOffer(resident: string, id: string): StoryOffer {
 }
 
 export function parseStoryDraft(json: string): { draft?: StoryDraft, diagnostics: StoryDiagnostic[] } {
-  if (json.length > maxLength) return { diagnostics: [{ severity: 'error', path: 'file', message: 'Story file is too large.' }] }
+  if (utf8.encode(json).byteLength > storyFileBytes) return { diagnostics: [{ severity: 'error', path: 'file', message: 'Story file is too large.' }] }
   try {
     const value: unknown = JSON.parse(json)
     const diagnostics = validateStoryDraft(value)
@@ -81,7 +82,7 @@ export function previewOffer(offer: StoryOffer, sample: { hour: number, trust: n
 
 export function joinStoryFiles(files: Record<string, string>): StoryDraft {
   const values = Object.fromEntries(Object.entries(files).map(([name, text]) => {
-    if (!storyFilenames.includes(name) || typeof text !== 'string' || text.length > maxLength) throw new Error('Unexpected story file or size.')
+    if (!storyFilenames.includes(name) || typeof text !== 'string' || utf8.encode(text).byteLength > storyFileBytes) throw new Error('Unexpected story file or size.')
     return [name, JSON.parse(text) as unknown]
   }))
   const draft = assemble(values)
@@ -99,15 +100,23 @@ function talkRow({ id, text, weight, rain, hours, stop, tier, standing, related 
   return { id, text, weight, rain, hours, stop, tier, standing, related }
 }
 
+function fileContent(draft: StoryDraft, name: string) {
+  const { version } = draft
+  if (name === 'board.json') return { version, board: draft.board.map(({ id, title, coins }) => ({ id, title, coins })) }
+  if (name === 'goldfinch.json') {
+    const { lead, request, thanks } = draft.scenes.goldfinch
+    return { version, scene: 'goldfinch', lines: { lead, request, thanks } }
+  }
+  if (name === 'rescue-tour.json' || name === 'farming-tour.json') {
+    const career = name === 'rescue-tour.json' ? 'rescue' : 'farming'
+    return { version, career, stops: draft.tours[career] }
+  }
+  const resident = name.split(/[-.]/)[0]
+  if (name.endsWith('-talk.json')) return { version, resident, remarks: draft.remarks.filter((row) => row.resident === resident).map(talkRow) }
+  return { version, resident, offers: draft.offers.filter((row) => row.resident === resident).map(sourceRow) }
+}
+
 export function splitStoryFiles(draft: StoryDraft): Record<string, string> {
   assertValid(draft)
-  return Object.fromEntries(storyFilenames.map((name) => {
-    const resident = name.split(/[-.]/)[0]
-    if (name.endsWith('-talk.json')) {
-      const remarks = draft.remarks.filter((row) => row.resident === resident).map(talkRow)
-      return [name, JSON.stringify({ version: draft.version, resident, remarks }, null, indent) + '\n']
-    }
-    const offers = draft.offers.filter((row) => row.resident === resident).map(sourceRow)
-    return [name, JSON.stringify({ version: draft.version, resident, offers }, null, indent) + '\n']
-  }))
+  return Object.fromEntries(storyFilenames.map((name) => [name, JSON.stringify(fileContent(draft, name), null, indent) + '\n']))
 }

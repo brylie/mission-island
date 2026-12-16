@@ -40,9 +40,41 @@ function gardenIntro(state: Snapshot, last?: number) {
   return { first, next: !here && first ? garden?.patch?.when : last }
 }
 
+// Only a standalone favor can take the lead. A custom favor, letter or
+// notice board already speaks through the original conversation lines.
+function backgroundLines(dialog: HTMLDialogElement) {
+  const panel = dialog.querySelector<HTMLDetailsElement>('#resident-background')!
+  const title = panel.querySelector('summary')!
+  const context = dialog.querySelector<HTMLElement>('#resident-context')!
+  const conversation = dialog.querySelector<HTMLElement>('#resident-conversation')!
+  return (name?: string) => {
+    panel.hidden = !name
+    if (!name) {
+      panel.open = false
+      if (context.parentElement !== conversation) conversation.prepend(context)
+      return
+    }
+    const caption = 'More from ' + name
+    if (title.textContent !== caption) title.textContent = caption
+    if (context.parentElement !== panel) panel.append(context)
+  }
+}
+
+function bindAnswers(dialog: HTMLDialogElement, buttons: Record<Choice, HTMLButtonElement>, choices: Map<Choice, InteractionChoice>, act: (choice: InteractionChoice) => void) {
+  // Every choice goes back through the host, which checks the resident is still in reach and still waiting.
+  for (const [action, button] of Object.entries(buttons) as [Choice, HTMLButtonElement][]) {
+    button.addEventListener('click', () => {
+      const choice = choices.get(action)
+      if (choice) act(choice)
+      dialog.close()
+    })
+  }
+}
+
 // The conversation half of the crew guide dialog. Each talk adds one remark chosen for the moment; the
 // count and the last remark are this client's own, so talking again gives a different line when one fits.
 export function createResidentConversation(dialog: HTMLDialogElement, act: (choice: InteractionChoice) => void) {
+  const background = backgroundLines(dialog)
   const walks = residentWalks(dialog, act)
   const greeting = dialog.querySelector<HTMLElement>('#resident-line')!
   const remark = dialog.querySelector<HTMLElement>('#resident-remark')!
@@ -96,14 +128,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     return Boolean(turn)
   }
 
-  // Every choice goes back through the host, which checks the resident is still in reach and still waiting.
-  for (const [action, button] of Object.entries(buttons) as [Choice, HTMLButtonElement][]) {
-    button.addEventListener('click', () => {
-      const choice = choices.get(action)
-      if (choice) act(choice)
-      dialog.close()
-    })
-  }
+  bindAnswers(dialog, buttons, choices, act)
 
   function present(state: Snapshot, player: Player) {
     current = { state, player }
@@ -112,6 +137,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     walks.present(speaker, atResident(resident, state, player), state.journal.walks)
     if (letterTurn(resident.id, state)) {
       choices.clear()
+      background()
       favor.hidden = clues.hidden = true
       for (const button of Object.values(buttons)) button.hidden = true
       return
@@ -121,6 +147,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     if (advice.textContent !== lines[1]) advice.textContent = lines[1]
     const asking = favorLine(resident, state) ?? ''
     if (favor.textContent !== asking) favor.textContent = asking
+    background(asking ? resident.identity.name : undefined)
     favor.hidden = !asking
     // Field clues a resident passes on, such as Mara's tide-pool outing, follow the shared journal too.
     const notes = resident.conversation.fieldNotes?.(state) ?? []
@@ -141,6 +168,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
   return {
     // A notice board read in the same dialog: plain lines, nobody to answer and nothing to choose.
     board(lines: readonly string[]) {
+      background()
       walks.close()
       speaker = -1
       current = undefined
@@ -157,6 +185,7 @@ export function createResidentConversation(dialog: HTMLDialogElement, act: (choi
     // Fills the conversation and returns the title, or undefined when the id is not a resident.
     show(state: Snapshot, player: Player, id: string) {
       clues.open = false
+      background()
       walks.close()
       visiting = id === 'ines' ? !talks.has(id) || state.greenLife?.song?.free !== undefined : !state.greenLife?.post?.stamped
       if (id === 'tove') visiting = state.greenLife?.windfish?.up !== undefined || !state.residents.tove.active

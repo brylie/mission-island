@@ -14,6 +14,7 @@ import { button, byId, element, label } from './storylines-dom'
 import { editStory } from './storylines-editor'
 import { packStoryDraft, restoreStoryDraft, sameProject } from './storylines-storage'
 import { editLine, talkList } from './storylines-talk'
+import { projectAction } from './storylines-routes'
 import { inspect } from './storylines-inspector'
 
 document.title = 'Storylines · Mission Island Workbench'
@@ -144,6 +145,8 @@ function browse(next: StoryQuery, id?: string, reset = true) {
   }
   const offer = node.editable ? draft.offers.find((row) => row.id === selection) : undefined
   inspect(graph, node, offer, {
+    projectAction: projectAction(draft, graph, node, commit),
+    remark: node.kind === 'remark' ? draft.remarks.find((line) => 'remark:' + line.id === node.id) : undefined,
     select,
     talk: () => browse({ kind: 'remark', resident: node.resident }),
     editLine: () => editLine(draft, graph, node.resident!, commit, node),

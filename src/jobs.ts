@@ -1,3 +1,4 @@
+import { boardCopy, installedBoard } from './storylines/board.ts'
 import { jobBoardGeometry } from './assets/geometry/site-props.ts'
 import type { Goods } from './farm.ts'
 import type { Player, Snapshot } from './protocol.ts'
@@ -8,13 +9,9 @@ import { harborJobSites } from './worlds/starter/layout/places.ts'
 
 const jobBoardReach = 2.8
 const farmSupplyCrates = 2
-const farmSupplyCoins = 6
 const beachGearCrates = 3
-const beachGearCoins = 10
 const fishOrderCount = 2
-const fishOrderCoins = 6
 const carrotOrderCount = 2
-const carrotOrderCoins = 8
 
 export const jobBoard = { ...harborJobSites.board, geometry: jobBoardGeometry }
 export const deliveryRadius = 4.5
@@ -26,12 +23,16 @@ type Job = { title: string, quantity: number, coins: number } & (
   | { kind: 'market', goods: keyof Goods }
 )
 
-export const jobs = {
-  'farm-supplies': { kind: 'delivery', title: 'Farm supplies', cargo: 'seed crates', color: '#a9d69f', quantity: farmSupplyCrates, coins: farmSupplyCoins, destination: 'Island Farm', drop: harborJobSites.farmDrop },
-  'beach-gear': { kind: 'delivery', title: 'Beach gear', cargo: 'beach gear crates', color: '#8cdaec', quantity: beachGearCrates, coins: beachGearCoins, destination: 'Driftwood Beach', drop: harborJobSites.beachDrop },
-  'market-fish': { kind: 'market', title: 'Fresh fish order', goods: 'fish', quantity: fishOrderCount, coins: fishOrderCoins },
-  'market-carrots': { kind: 'market', title: 'Carrot order', goods: 'carrots', quantity: carrotOrderCount, coins: carrotOrderCoins },
-} satisfies Record<string, Job>
+export function boardJobs(rows = installedBoard) {
+  return {
+    'farm-supplies': { ...boardCopy(rows, 'farm-supplies'), kind: 'delivery', cargo: 'seed crates', color: '#a9d69f', quantity: farmSupplyCrates, destination: 'Island Farm', drop: harborJobSites.farmDrop },
+    'beach-gear': { ...boardCopy(rows, 'beach-gear'), kind: 'delivery', cargo: 'beach gear crates', color: '#8cdaec', quantity: beachGearCrates, destination: 'Driftwood Beach', drop: harborJobSites.beachDrop },
+    'market-fish': { ...boardCopy(rows, 'market-fish'), kind: 'market', goods: 'fish', quantity: fishOrderCount },
+    'market-carrots': { ...boardCopy(rows, 'market-carrots'), kind: 'market', goods: 'carrots', quantity: carrotOrderCount },
+  } satisfies Record<string, Job>
+}
+
+export const jobs = boardJobs()
 
 export type JobId = keyof typeof jobs
 export type JobBoardState = { active: { id: JobId, progress: number } | null, completed: number }

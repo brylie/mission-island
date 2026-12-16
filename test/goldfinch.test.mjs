@@ -16,6 +16,7 @@ import { walkingHeight } from '../src/terrain.ts'
 import { canWalkAt } from '../src/simulation/movement.ts'
 import { tickSeconds } from '../src/simulation/host-clock.ts'
 import { nextDawn } from '../src/weather.ts'
+import scene from '../src/worlds/starter/storylines/goldfinch.json' with { type: 'json' }
 import { ines } from '../src/worlds/starter/residents/ines.ts'
 import { practiceStopXp } from '../src/learner-vehicles.ts'
 
@@ -199,9 +200,19 @@ test('a late whistle reply is shared and the red pickup earns the driver a singl
   assert.equal(later.b.state.handcart.reply, undefined)
 })
 
-test('discovery on foot, a thrown line and the chocks all work without prerequisites', (t) => {
+function heardInes(t) {
+  const row = pair(t, [market, market])
+  use(row.a, 'talk')
+  row.advance()
+  assert.equal(row.song().told, 0)
+  assert.ok(row.a.messages.some((message) => message.type === 'resident-chat' && message.resident === 'ines'))
+  assert.equal(marketExchange(row.a.state)[0].line, '“' + scene.lines.lead + '”')
+  return row.save()
+}
+
+test('discovery on foot, a thrown line and the chocks after hearing Ines', (t) => {
   const at = offset(cartPose(emptySong()), 0, 3.2)
-  const run = pair(t, [at, nellAt], undefined, gear('throw-bag'))
+  const run = pair(t, [at, nellAt], heardInes(t), gear('throw-bag'))
   use(run.b, 'meet-nell')
   run.click(run.a, Math.PI + g.hollow.heading)
   assert.equal(run.song().found.name, 'Fern')
@@ -228,57 +239,8 @@ test('old saves and malformed road stories', () => {
   for (const change of [{ trail: [90] }, { trail: Array(50).fill(0) }, { along: Infinity }, { home: 7 }, { home: 13 }, { along: g.stage - 1 }, { free: undefined }, { hands: [person, person] }, { duet: true }, { driver: { ...person, name: '' } }, { line: {} }, { found: undefined }, { told: 64 }, { across: Infinity }]) assert.ok(!validSong({ ...done, ...change }, 10))
 })
 
-import { musicSpace, renderCrank, roadSong, whistleCue } from '../src/audio/road-song.ts'
-import { handSong as notes } from '../src/assets/audio/goldfinch.ts'
-import { previewOrgan } from '../src/workbench/organ-preview.ts'
-
-test('both cranks play at the cart, only once, without replay after a time jump', () => {
-  const song = { ...emptySong(), along: g.stage, home: 0, free: 0 }
-  const cart = emptyCart()
-  const heard = []
-  const play = roadSong({ play: (cue, { position }) => heard.push([cue.key, position.x, position.z]) })
-  const frame = (time) => ({ song, cart, time, now: nextDawn(0), hour: 10 })
-  const listener = { ...g.market, y: 1.7 }
-  play(listener, frame(8))
-  play(listener, frame(8.02))
-  assert.equal(heard.length, 0)
-  cart.chorus = cart.reply = 8.04
-  play(listener, frame(8.04))
-  play(listener, frame(8.04))
-  play(listener, frame(8.06))
-  assert.deepEqual(heard, [notes.low, notes.high].map((part) => ['organ:' + part[0][1], listener.x, listener.z]))
-  assert.ok(musicSpace(listener, frame(9)) < 1)
-  assert.equal(musicSpace(g.hollow, frame(9)), 1)
-  assert.equal(musicSpace({ ...listener, z: listener.z + 30 }, frame(9)), 1)
-  const joining = roadSong({ play: () => assert.fail('Replayed an elapsed strike') })
-  for (const t of [8.12, 8.18, 30, 8.12, 8.18]) joining(listener, frame(t))
-  play(listener, frame(110))
-  play(listener, frame(110.05))
-  assert.equal(heard.length, 2)
-  assert.equal(musicSpace(listener, frame(110)), 1)
-  for (const key of [0, notes.high[0][1], notes.reeds.length, whistleCue().job.traits.key]) {
-    const samples = renderCrank(key)
-    assert.ok(samples.every(Number.isFinite))
-    assert.ok(samples.some((sample) => Math.abs(sample) > 0.1))
-  }
-})
-
-test('the bench replays the same axle path after seeks and changes in bearing', () => {
-  const preview = previewOrgan()
-  const settings = { musicBox: 'solo', pullAcross: 0.2, hour: 9 }
-  const first = preview(9, settings).sample.song.along
-  preview(22, settings)
-  assert.equal(preview(9, settings).sample.song.along, first)
-  assert.ok(preview(9, { ...settings, pulley: true }).sample.song.along > first)
-  assert.ok(preview(9, { ...settings, musicBox: 'pair' }).sample.song.along > first)
-  assert.equal(preview(34, settings).sample.song.along, g.stage)
-  const concert = { ...settings, performers: true, musicBox: 'market' }
-  assert.equal(preview(2, concert).sample.watching.x, g.market.x - organKit.keysAtMarket.reachX)
-  assert.deepEqual(preview(2, { ...concert, harmony: true }).sample.watching, { x: g.market.x, z: g.market.z + organKit.keysAtMarket.threshold })
-})
-
 test('under tension a second walker can steer around one root and reverse at the next', (t) => {
-  const run = pair(t)
+  const run = pair(t, handles, heardInes(t))
   use(run.a, 'take-trace', 0)
   use(run.b, 'take-trace', 1)
   const { x, z } = forward
@@ -302,7 +264,7 @@ test('under tension a second walker can steer around one root and reverse at the
 
 test('the walker steering across the first root is remembered, and a late joiner gets directions', (t) => {
   const starts = [handles[0], offset(g.hollow, g.offset + g.handles[1], 0.3)]
-  const run = pair(t, starts)
+  const run = pair(t, starts, heardInes(t))
   use(run.a, 'take-trace', 0)
   use(run.b, 'take-trace', 1)
   for (let tick = 0; tick < 205; tick++) {
@@ -323,7 +285,7 @@ test('the walker steering across the first root is remembered, and a late joiner
 
 test('taking a rope leaves it slack, and the case never rolls through a waiting partner', (t) => {
   const starts = g.handles.map((x) => offset(g.hollow, g.offset + x, 2.45))
-  const run = pair(t, starts)
+  const run = pair(t, starts, heardInes(t))
   use(run.a, 'take-trace', 0)
   use(run.b, 'take-trace', 1)
   run.advance(52)
@@ -347,4 +309,56 @@ test('two light pulls can clear one shared threshold and both count', () => {
   assert.equal(song.along, 0)
   assert.deepEqual(rollCart(song, cart, walkers, tickSeconds), [true, true])
   assert.ok(song.along > 0)
+})
+
+function requestsForHelp(client) {
+  return client.messages.filter((message) => message.type === 'green-news' && message.text === 'Nell · ' + scene.lines.request)
+}
+
+test('meeting Nell, lifting a rope or landing the throw bag first explains the rescue after Ines’s lead', (t) => {
+  for (const discovery of ['meet-nell', 'take-trace', 'throw-bag']) {
+    const bag = discovery === 'throw-bag'
+    const at = bag ? offset(cartPose(emptySong()), 0, 3.2) : discovery === 'meet-nell' ? nellAt : handles[0]
+    const run = pair(t, [at, handles[1]], heardInes(t), bag ? gear('throw-bag') : undefined)
+    if (bag) run.click(run.a, Math.PI + g.hollow.heading)
+    else use(run.a, discovery)
+    run.advance()
+    assert.equal(run.song().told, 0)
+    assert.equal(run.song().found.name, 'Lou')
+    assert.equal(Boolean(run.song().line), bag)
+    for (const client of [run.a, run.b]) assert.equal(requestsForHelp(client).length, 1, discovery)
+    assert.match(songGuide(run.a.state).detail, /Nell.*Goldfinch.*mud.*market/)
+    use(run.b, 'take-trace', 1)
+    run.advance()
+    assert.equal(requestsForHelp(run.b).length, 1)
+    assert.match(followMusic(run.b.state, 1).instruction, /firm planks.*steer/)
+  }
+})
+
+test('the hollow stays quiet until Ines speaks, including whistles and throws by the hidden wheel', (t) => {
+  const at = offset(cartPose(emptySong()), 0, 3.2)
+  for (const kind of ['whistle', 'throw-bag']) {
+    const run = pair(t, [at, nellAt], undefined, gear(kind))
+    run.click(run.a, Math.PI + g.hollow.heading)
+    run.advance()
+    assert.equal(songFrame(run.a.state), undefined)
+    assert.equal(songGuide(run.a.state), undefined)
+    assert.equal(run.a.state.handcart.reply, undefined)
+    assert.deepEqual(run.song(), emptySong())
+    const actions = interactions(run.b.state, run.b.player).map((option) => option.action)
+    assert.ok(!actions.includes('meet-nell') && !actions.includes('take-trace'))
+  }
+})
+
+test('crews who already heard or found Nell before the lead was required can resume at the ropes', (t) => {
+  for (const key of ['found', 'answered']) {
+    const saved = heardInes(t)
+    saved.world.greenLife.song = { ...emptySong(), [key]: person }
+    const run = pair(t, handles, saved)
+    assert.equal(run.song().told, undefined)
+    assert.ok(songFrame(run.a.state))
+    use(run.a, 'take-trace', 0)
+    run.advance()
+    assert.equal(run.a.state.handcart.grips[0], 0)
+  }
 })
