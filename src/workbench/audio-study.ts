@@ -3,6 +3,7 @@ import { audioStage } from '../assets/geometry/workbench-audio-stage'
 import { auditionControls } from '../assets/recipes/workbench-audio-study'
 import { baseSwellSpacingSeconds, maximumSwellIntervalRatio } from '../audio/surf-player'
 import { createAudioEngine, type AudioEngine, type Point3 } from '../audio/engine'
+import { fittingCue } from '../audio/garden-recipes'
 import { crewSwing, strideCycleMetres } from '../island-render-pose'
 import { crateCue, footstepCue, swellCue, swellSeconds, type CrateSurface, type FootSurface, type Rendered } from '../audio/recipes'
 import { control, range, type Entry, type Values } from './subject'
@@ -11,8 +12,7 @@ import { control, range, type Entry, type Values } from './subject'
 let shared: AudioEngine | undefined
 const sharedAudio = () => shared ??= createAudioEngine()
 
-type Layer = 'surf' | 'footsteps' | 'crate'
-const layers: Layer[] = ['surf', 'footsteps', 'crate']
+type Layer = 'surf' | 'footsteps' | 'crate' | 'litter' | 'brush' | 'bough'
 const listener = { x: 0, y: audioStage.listener.y, z: 0 }
 const auditionDuration = 8
 const cueVariants = 4
@@ -35,11 +35,16 @@ function source(distance: number): Point3 {
 const number = (values: Values, key: string, fallback: number) => typeof values[key] === 'number' ? values[key] : fallback
 
 function cue(layer: Layer, values: Values, variant: number): Rendered {
-  const seed = number(values, 'seed', auditionControls.seed.value) * cueVariants + variant % cueVariants
+  const base = number(values, 'seed', auditionControls.seed.value)
+  const seed = base * cueVariants + variant % cueVariants
   if (layer === 'surf') return swellCue({ strength: number(values, 'breaker', auditionControls.breaker[0]) }, seed)
   if (layer === 'footsteps') {
     const strength = Math.min(1, number(values, 'pace', auditionControls.pace[0]) / auditionControls.pace[2])
     return footstepCue({ surface: String(values.surface) as FootSurface, strength, damp: values.damp === true }, seed)
+  }
+  if (layer !== 'crate') {
+    const away = values.spatial === false ? 0 : number(values, 'distance', auditionControls.distance[0])
+    return fittingCue(layer, base + variant, away)
   }
   return crateCue({ strength: number(values, 'impact', auditionControls.impact[0]), surface: String(values.receiving) as CrateSurface }, seed)
 }
@@ -57,13 +62,17 @@ function interval(layer: Layer, values: Values) {
 
 function createAudition() {
   const engine = sharedAudio()
-  const next: Record<Layer, number> = { surf: 0, footsteps: 0, crate: 0 }
+  const next: Record<Layer, number> = { surf: 0, footsteps: 0, crate: 0, litter: 0, brush: 0, bough: 0 }
   let repeating = false
   let variant = 0
   let last = 'Nothing played yet'
 
   function play(layer: Layer, values: Values, at?: number) {
     const rendered = cue(layer, values, variant++)
+    if (!rendered.gain) {
+      last = `${layer} · out of earshot`
+      return
+    }
     const spatial = values.spatial !== false
     const placed = engine.play(rendered, {
       // An audition waits for a buffer rendered on demand rather than skipping the cue.
@@ -75,8 +84,10 @@ function createAudition() {
     if (placed) last = `${layer} · ${rendered.key} · gain ${rendered.gain.toFixed(gainDisplayDigits)}`
   }
 
-  function playing(values: Values) {
-    return values.solo !== false ? [values.layer as Layer] : layers
+  function playing(values: Values): Layer[] {
+    const layer = values.layer as Layer
+    if (values.solo !== false) return [layer]
+    return ['surf', 'footsteps', layer === 'surf' || layer === 'footsteps' ? 'crate' : layer]
   }
 
   return {
@@ -123,13 +134,20 @@ export const audioStudy: Entry = {
   name: 'Juniper Island sound',
   group: 'Sound',
   source: 'src/audio/recipes.ts',
-  description: 'Audition the surf, footstep and crate recipes used on Juniper Island at a chosen seed and listening distance.',
+  description: 'Listen to the surf, footsteps, a crate landing or the cleanup at Headwaters. Change the seed or listening distance.',
   readout: 'Audition',
   duration: auditionDuration,
   angle: audioStage.angle,
   ground: { height: 0, color: '#8e9b84' },
   controls: [
-    control('layer', 'Sound layer', 'crate', { surf: 'Surf', footsteps: 'Footsteps', crate: 'Crate impact' }),
+    control('layer', 'Sound layer', 'crate', {
+      surf: 'Surf',
+      footsteps: 'Footsteps',
+      crate: 'Crate impact',
+      litter: 'Headwaters · lift leaves',
+      brush: 'Headwaters · roll branch',
+      bough: 'Headwaters · branch landing',
+    }),
     { type: 'checkbox', key: 'solo', label: 'Solo layer', value: true },
     { type: 'number', key: 'seed', label: 'Seed', ...auditionControls.seed },
     range('distance', 'Listener distance (m)', ...auditionControls.distance),

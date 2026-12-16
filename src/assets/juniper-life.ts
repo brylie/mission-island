@@ -1,6 +1,7 @@
 import { millRill } from './mill-rill'
 import { vergeBells } from './pasture-bells'
 import { bayBells } from './bay-bells'
+import { headwatersBend } from './headwaters'
 import { vergePosts } from './wayfinding'
 import { playFields } from './recreation'
 import { duskFlight } from './twilight'
@@ -92,6 +93,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
   const homes = cottages(m)
   const green = createFerryGreen(m)
   const trunk = stormGrove(m)
+  const bend = headwatersBend(m)
   const camp = westCamp(m)
   const stone = westStone(m)
   const fallback = firstGreen()
@@ -121,6 +123,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
       show(life, distance(camera, rooms[i]) < close, silver)
     })
     green(distance(camera, bell) < valleyReach, life, sail, state?.bellAt === undefined ? -1 : (clock - state.bellAt) / calendarRate(state.dayMinutes), Boolean(state && life.verse !== undefined && life.repairs.length === repairQuantity && ferryServiceRestored(state)))
+    bend(camera, time, clock, life.verge)
     trunk.update(distance(camera, blowdown) < valleyReach, clock, life.gathered)
     stone.setEnabled(distance(camera, archive) < valleyReach)
   }

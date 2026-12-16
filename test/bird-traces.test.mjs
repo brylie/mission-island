@@ -17,12 +17,16 @@ const sites = listeningSites()
 const day = { hour: 9, rain: 0 }
 
 test('two distant canopy jays really land, one recovers its seed, one leaves a pine', () => {
-  for (const [index, retrieved] of [[19, false], [77, true]]) {
-    const { centre } = canopySurvey(sites)[index]
-    assert.ok(sites.every((s) => distance(centre, s) > 170))
+  // Start at the jay end of the species draw. Check actual remote visits
+  // even when a new road or planting changes the available trees.
+  const patches = canopySurvey(sites)
+    .filter(({ centre }) => sites.every((s) => distance(centre, s) > 170))
+    .sort((a, b) => b.roll - a.roll)
+  const outcomes = new Set()
+  for (const { key, centre } of patches) {
     const memory = birdTraces()
     const fly = canopyFlight(sites, memory)
-    const id = 'canopy-' + index
+    const id = 'canopy-' + key
     let seed, last, trips = 0
     const people = [{ ...centre, noise: 0 }]
     for (let i = 0; i < 2000; i++) {
@@ -30,6 +34,7 @@ test('two distant canopy jays really land, one recovers its seed, one leaves a p
       const jay = fly(0.1, people, day, false).find((b) => b.id === id)
       const current = memory.signs.get(id)
       if (current !== last) {
+        assert.equal(jay.species, 'jay')
         assert.equal(jay.activity, 'gathering')
         assert.ok(distance(jay, (current ?? last).at) < 0.2)
         assert.ok(Math.abs(jay.y - groundHeight(jay)) < 0.03)
@@ -38,14 +43,26 @@ test('two distant canopy jays really land, one recovers its seed, one leaves a p
         seed ??= current
       }
     }
+    if (!seed) continue
+    const retrieved = !memory.signs.has(id)
+    if (!retrieved) {
+      const row = { ...seed.at, id, since: seed.since }
+      const old = { ...row, id: 'canopy-19' }
+      for (const item of [row, old]) {
+        const restored = birdTraces([item], memory.now())
+        assert.deepEqual(restored.save().seedCaches, [item])
+      }
+    }
     assert.equal(trips, retrieved ? 2 : 1)
-    assert.equal(memory.signs.has(id), !retrieved)
     memory.tick(daySeconds * 3)
     assert.deepEqual(memory.nearby([]), [])
     const sign = memory.nearby([seed.at]).find((a) => a.id === id)
     if (retrieved) assert.equal(sign, undefined)
     else assert.equal(sign.growth, 1)
+    outcomes.add(retrieved ? 'retrieved' : 'sprouted')
+    if (outcomes.size === 2) break
   }
+  assert.deepEqual(outcomes, new Set(['retrieved', 'sprouted']))
 })
 
 test('only an occupied owl branch leaves pellets, feeding shortens the wait, a quiet day keeps them', () => {

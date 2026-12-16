@@ -1,4 +1,5 @@
 import { fireWatchGeometry } from '../assets/geometry/fire-watch.ts'
+import { nextPair } from '../night-watch.ts'
 import { closestWatch } from '../fire-watch.ts'
 import type { Player, Snapshot } from '../protocol.ts'
 import { fireWatchBaseHeight } from '../terrain.ts'
@@ -36,7 +37,8 @@ export function fireWatchInteractions(state: Snapshot, player: Player): Interact
   const fireFinderHeight = fireWatchBaseHeight(fireFinder) + fireWatchGeometry.deck.top
   if (atFireFinder(player, fireFinderHeight - deckLeewayM)) {
     const { pedestal } = fireWatchGeometry.finder
-    options.push({ action: 'fire-finder', key: 'E', label: 'Sight the fire finder', name: 'Fire finder', at: { ...fireFinder, y: fireFinderHeight + pedestal[1] }, radius: finderTargetRadius })
+    const sky = nextPair(state)
+    options.push({ action: 'fire-finder', key: 'E', label: sky ? 'Call out the next shooting stars' : 'Sight the fire finder', name: sky ? 'Night watch' : 'Fire finder', at: { ...fireFinder, y: fireFinderHeight + pedestal[1] }, radius: finderTargetRadius })
   }
   const held = heldItem(state, player)
   const station = held?.kind === 'extinguisher' && extinguisherCharge(held) < 1 ? nearFireStation(player) : undefined

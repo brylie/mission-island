@@ -1,7 +1,9 @@
+import type { Material } from '@babylonjs/core/Materials/material'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { groundHeight } from '../terrain'
 import type { MeshFactory } from '../island-meshes'
 import { fireWatch, fireWatchFloor, fireWatchPoint } from '../fire-watch'
+import { compassPlates as plate } from './geometry/compass-plates'
 import { fireWatchGeometry } from './geometry/fire-watch'
 
 const half = 0.5
@@ -20,7 +22,7 @@ function floorAt(x: number, z: number) {
 }
 
 // A box stretched between two points, used for braces, stringers and sloped rails.
-function strut(box: Box, root: TransformNode, from: readonly [number, number, number], to: readonly [number, number, number], size: number, color: string) {
+function strut(box: Box, root: TransformNode, from: readonly [number, number, number], to: readonly [number, number, number], size: number, color: string | Material) {
   const [x1, y1, z1] = from, [x2, y2, z2] = to
   const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1
   const length = Math.hypot(dx, dy, dz)
@@ -61,7 +63,7 @@ function buildFrame(box: Box, root: TransformNode) {
   box(0, deck.top - deck.thickness * half, 0, maxX - minX, deck.thickness, maxZ - minZ, colors.tread, root)
 }
 
-function buildStairs(box: Box, root: TransformNode) {
+function buildStairs(box: Box, root: TransformNode, footAt: (x: number, z: number) => number) {
   const { flights, landings, treadRise, tread, stringer, stairPosts, colors } = fireWatchGeometry
   for (const { area: [minX, maxX, minZ, maxZ], rise: [low, high] } of flights) {
     const steps = Math.round(Math.abs(high - low) / treadRise)
@@ -81,7 +83,10 @@ function buildStairs(box: Box, root: TransformNode) {
     if (top === fireWatchGeometry.deck.top) continue
     box((minX + maxX) * half, top - tread.thickness, (minZ + maxZ) * half, maxX - minX, tread.thickness * double, maxZ - minZ, colors.tread, root)
     for (const x of [minX, maxX]) {
-      for (const z of [minZ, maxZ]) box(x, top * half, z, stairPosts.size, top, stairPosts.size, colors.timber, root)
+      for (const z of [minZ, maxZ]) {
+        const foot = footAt(x, z)
+        box(x, (top + foot) * half, z, stairPosts.size, top - foot, stairPosts.size, colors.timber, root)
+      }
     }
   }
   buildSkirt(box, root)
@@ -130,6 +135,52 @@ function buildRails(box: Box, root: TransformNode) {
   }
 }
 
+function compass({ paint, box }: MeshFactory, root: TransformNode) {
+  const pearl = paint(plate.ivory, true)
+  pearl.emissiveColor.setAll(plate.glimmer)
+  const centre = fireWatchGeometry.deck.top + plate.y
+  const face = plate.reach - (plate.frame[2] + plate.face[2]) * half
+  const ink = face - plate.face[2]
+  for (const { x, z, lines } of plate.marks) {
+    const yaw = Math.atan2(x, z)
+    box(plate.reach * x, centre, plate.reach * z, ...plate.frame, plate.brass, root).rotation.y = yaw
+    box(face * x, centre, face * z, ...plate.face, plate.enamel, root).rotation.y = yaw
+    const at = (u: number, v: number) => [ink * x + u * z * plate.unit, centre + v * plate.unit, ink * z - u * x * plate.unit] as const
+    for (const [a, b, c, d] of lines) strut(box, root, at(a, b), at(c, d), plate.stroke, pearl)
+  }
+}
+
+// A recessed dial with a two-tone rose. Each point has a light and a
+// shaded facet. The long rust-red needle matches the north window.
+function finderDial(meshes: MeshFactory, root: TransformNode, y: number) {
+  const { cylinder, box } = meshes
+  const p = plate.dial
+  const fullTurn = Math.PI * double
+  const top = y + p.base
+  const inner = p.width * half - p.lip
+  cylinder(0, y + p.base * half, 0, p.width, p.width, p.base, finderSides * double, p.trim, root)
+  cylinder(0, top, 0, inner * double, inner * double, p.lip, finderSides * double, p.inset, root)
+  for (let i = 0; i < p.ticks; i++) {
+    const a = i * fullTurn / p.ticks
+    const [width, height, length] = i % (p.ticks / p.divisions) ? p.minor : p.major
+    const r = inner - p.lip - length * half
+    box(Math.sin(a) * r, top + p.raised, Math.cos(a) * r, width, height, length, p.enamel, root).rotation.y = a
+  }
+  for (let i = 0; i < p.fasteners; i++) {
+    const a = i * fullTurn / p.fasteners
+    const dx = Math.sin(a), dz = Math.cos(a)
+    const reach = i % double ? p.short : p.long
+    cylinder(dx * p.edge, y, dz * p.edge, p.stud, p.stud, p.lip, roofSides * double, p.rim, root)
+    for (const sign of signs) {
+      const across = p.waist * sign
+      const color = sign < 0 ? p.trim : i === 0 ? p.needle : p.enamel
+      const points = [0, top + p.base, 0, dx * reach, top + p.raised, dz * reach, dz * across, top + p.raised, -dx * across]
+      meshes.surface('Wind rose', points, [...p.facets[Number(sign > 0)]], meshes.paint(color), root, [...p.uv])
+    }
+  }
+  cylinder(0, top + p.base, 0, ...p.hub, finderSides, p.trim, root)
+}
+
 function buildCab(meshes: MeshFactory, root: TransformNode) {
   const { box, cylinder } = meshes
   const { deck, cab, colors, finder, flag } = fireWatchGeometry
@@ -153,8 +204,14 @@ function buildCab(meshes: MeshFactory, root: TransformNode) {
   box(0, deck.top + pedestalHeight * half, 0, pedestalWidth, pedestalHeight, pedestalDepth, colors.finder, root)
   const [topWidth, topHeight] = finder.top
   cylinder(0, deck.top + pedestalHeight + topHeight * half, 0, topWidth, topWidth, topHeight, finderSides, colors.finderTop, root)
+  const face = deck.top + pedestalHeight + topHeight
+  finderDial(meshes, root, face)
   const [sightWidth, sightHeight] = finder.sight
-  for (const s of signs) box(0, deck.top + pedestalHeight + topHeight + sightHeight * half, s * finder.ring * half, sightWidth, sightHeight, sightWidth, colors.finder, root)
+  for (const s of signs) {
+    const z = s * finder.ring * half
+    box(0, face + sightHeight * half, z, sightWidth, sightHeight, sightWidth, plate.dial.glass, root)
+    box(0, face + sightHeight, z, ...plate.dial.tab, colors.finder, root)
+  }
   const poleTop = roofBase + cab.roofRise + flag.height
   box(0, (roofBase + cab.roofRise * half + poleTop) * half, 0, flag.pole, poleTop - roofBase - cab.roofRise * half, flag.pole, colors.cabTrim, root)
   const [clothWidth, clothHeight] = flag.cloth
@@ -168,14 +225,17 @@ export function createFireWatch(meshes: MeshFactory, base: number, site = fireWa
   const { deck, legs } = fireWatchGeometry
   const corner = deck.area[1] - legs.inset + legs.splay
   const footing = legs.size * double
+  // The stair stands on the same sloping ground as the four stone pads.
+  const footAt = (x: number, z: number) => Math.min(0, groundHeight(fireWatchPoint(x, z, site)) - base) - footing
   for (const x of signs) for (const z of signs) {
-    const bottom = Math.min(0, groundHeight(fireWatchPoint(x * corner, z * corner, site)) - base) - footing
+    const bottom = footAt(x * corner, z * corner)
     meshes.box(x * corner, bottom * half, z * corner, footing, -bottom + footing, footing, '#756f60', root)
   }
   buildFrame(meshes.box, root)
-  buildStairs(meshes.box, root)
+  buildStairs(meshes.box, root, footAt)
   buildRails(meshes.box, root)
   buildCab(meshes, root)
+  compass(meshes, root)
   meshes.batchModel(root)
   return root
 }

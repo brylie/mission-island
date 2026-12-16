@@ -80,12 +80,20 @@ function validOutdoors(life: Record<string, unknown>, now: number) {
   return validWindfish(life.windfish, now) && validStage(life.fold, now) && validGarden(life.garden, now) && validGuests(life.guests, now) && validRill(life.rill, now) && validPasture(life.pasture, now)
 }
 
+function validStorm(value: unknown, now: number) {
+  return value === undefined || (typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= succession(now).epoch)
+}
+
+function validVerge(value: unknown, now: number) {
+  return value === undefined || (record(value) && validStorm(value.branch, now) && validStorm(value.grate, now))
+}
+
 export function validGreenLife(life: unknown, now: number) {
   if (life === undefined) return true
   if (!record(life) || !validOutdoors(life, now) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms)
     || !repairsFit(life.repairs)) return false
   const { gathered, verse, answered } = life
-  return (gathered === undefined || (typeof gathered === 'number' && Number.isInteger(gathered) && gathered >= 0 && gathered <= succession(now).epoch))
+  return validStorm(gathered, now) && validVerge(life.verge, now)
     && (verse === undefined || (typeof verse === 'number' && verse >= 0 && verse <= now))
     && (answered === undefined || (life.repairs.length === repairQuantity && typeof verse === 'number' && typeof answered === 'number' && answered >= verse && answered <= now))
 }
@@ -95,6 +103,13 @@ export function validGreenLife(life: unknown, now: number) {
 export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoint?: () => void): InteractionHandlers<GreenAction> {
   const life = state.greenLife ??= firstGreen()
   const message = (text: string) => notify({ type: 'green-news', text })
+  function clearVerge(piece: 'branch' | 'grate', epoch: number) {
+    const verge = life.verge ??= {}
+    verge[piece] = epoch
+    if (verge.grate === epoch && verge.branch === epoch) message('Headwaters · The bend is clear. Who walked through the wet cement?')
+    else message(piece === 'branch' ? 'The branch is off the track. Leaves are caught on the grate.' : 'The grate is clear. A branch still lies in the wheel tracks.')
+    checkpoint?.()
+  }
   return {
     'stand-up': ({ player }) => { player.sitting = undefined },
     'sit-down'(member, subject) {
@@ -149,6 +164,8 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
       message('Brush round the ' + bed.name + ' · Look here tomorrow in the sun.')
       checkpoint?.()
     },
+    'roll-bough': (_, epoch) => clearVerge('branch', epoch),
+    'clear-grate': (_, epoch) => clearVerge('grate', epoch),
     'take-bough'({ player }, epoch) {
       life.gathered = epoch
       const pocket = player.materials ??= emptyMaterialPockets()

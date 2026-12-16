@@ -33,10 +33,13 @@ const hillside = 6
 
 // Grade first. A continuous monotone transform keeps the original drain
 // directions and the switchbacks, with unit slope at the foot of the hills.
-export function islandHeight(point: Point) {
-  const height = naturalGroundHeight(point) + roadDelta(point)
+export function hillHeight(height: number) {
   const rise = Math.max(0, height - hillFoot)
-  return waterworks(point, height - rise * rise / (shoulder + rise))
+  return height - rise * rise / (shoulder + rise)
+}
+
+export function islandHeight(point: Point) {
+  return waterworks(point, hillHeight(naturalGroundHeight(point) + roadDelta(point)))
 }
 
 export function groundHeight(point: Point) {

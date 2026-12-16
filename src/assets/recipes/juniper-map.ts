@@ -1,6 +1,7 @@
 export const juniperPanels = [
   [12, 12, 664, 476, -1260, 922, 0.46, 200, '01   Juniper Island    /    Highwood and the south', [
-    [-794, 436, 'Westfell', -40, -24],
+    [-781, 461, 'Westfell • watch', -50, -22],
+    [-645, 525, 'Headwaters', 9, -18],
     [-430, 234, 'Alder ford', -30, -15],
     [-225, 440, 'Pine Draw', 4, -26],
     [-92, 219, 'Cairn', 10, -18],
@@ -8,8 +9,8 @@ export const juniperPanels = [
   ]],
   [688, 12, 600, 1192, -126, 337, 2.8, 25, '02   Home waters    /    working routes', [
     [-100, 227, 'Cairn • watch', 24, -23],
-    [-119, 98, 'West Spur • watch', 6, 34],
-    [41, 142, 'Windstone • watch', -12, -24],
+    [-116.5, 99.5, 'West Spur • watch', 6, 34],
+    [41, 143.8, 'Windstone • watch', -12, -24],
     [39, 128, 'Launch', -37, 5],
     [44, 106, 'Mirror Pool', 10, -15],
     [8, 82, 'Fernfall', -18, -24],

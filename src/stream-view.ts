@@ -7,8 +7,8 @@ import { streamWater as look } from './assets/recipes/stream-water.ts'
 import { formingDischarge, reachFlowAt, reachHydrology, runoffShareAt, steadyReachFlow, streamFlow } from './stream-flow.ts'
 import { inPool, waterAt } from './lantern-water.ts'
 import { onFord } from './road-grading.ts'
-import { streamLines } from './stream-lines.ts'
-import { groundHeight, naturalGroundHeight, waterLevel } from './terrain.ts'
+import { streamBed, streamLines } from './stream-lines.ts'
+import { groundHeight, waterLevel } from './terrain.ts'
 import type { Point } from './world.ts'
 import { streamReaches } from './worlds/starter/highwood-streams.ts'
 
@@ -61,10 +61,7 @@ function courseOf(index: number): Course {
   const areas = along.map((metres) => reach.headAreaM2 + (reach.outletAreaM2 - reach.headAreaM2) * metres / total)
   // The bed is the ground, except under a road's fill, where a culvert carries the water through on
   // the natural ground. It never rises downstream: each point stands at least as high as the next.
-  const beds = points.map((point) => {
-    const ground = groundHeight(point), natural = naturalGroundHeight(point)
-    return Math.max(waterLevel - look.mouthSinkM, ground - natural > look.culvertFillM ? natural : ground)
-  })
+  const beds = points.map((point) => Math.max(waterLevel - look.mouthSinkM, streamBed(point)))
   for (let i = beds.length - beforeLast; i >= 0; i--) beds[i] = Math.max(beds[i], beds[i + 1])
   const toTide = points.map((point) => (below ? look.mouthRiseM : groundHeight(point) - waterLevel))
   const tidal = toTide.map((rise) => clamp01(1 - rise / look.mouthRiseM))

@@ -11,15 +11,17 @@ import { marketCover } from '../src/outfitter-site.ts'
 import { lockerSolids } from '../src/oilskin-locker.ts'
 import { postSolids } from '../src/post-perches.ts'
 import { pastureSolids } from '../src/pasture-solids.ts'
-import { passageSolids } from '../src/passage-solids.ts'
+import { highRoadUprights, passageSolids } from '../src/passage-solids.ts'
 import { playgroundSolids } from '../src/playgrounds.ts'
 import { greenFootprints, printStand, tallyStand } from '../src/garden-sites.ts'
 import { fireWatches } from '../src/fire-watch.ts'
+import { crateHalfSize } from '../src/simulation/cargo.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
 import { groundHeight, walkingHeight } from '../src/terrain.ts'
 import { distance, offset, type Point } from '../src/world.ts'
-import { greenHomes, retiredWatch as oldWatch } from '../src/worlds/starter/layout/places.ts'
+import { earlierLookouts, greenHomes, retiredWatch as oldWatch } from '../src/worlds/starter/layout/places.ts'
 import { stackedOn } from './crate-seat.ts'
+import { isSavedBearing } from './events-save.ts'
 import { layouts } from './juniper-layout.ts'
 import type { IslandSave } from './save.ts'
 
@@ -33,19 +35,28 @@ const directions = 16
 const newObstacles = [...playgroundSolids, ...[approachBirch, junctionRowan].map(([x, z]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth }))]
 const oldStairLength = 9
 const oldCabReach = 2.6
-const footprints = [
-  ...greenHomes,
-  ...greenFootprints,
-  ...fireWatches.map(({ x, z, geometry: { stairOuter, deck } }) => ({
-    x,
-    z: z + (stairOuter[2] + deck.area[3]) * half,
-    w: deck.area[1] - deck.area[0],
-    d: deck.area[3] - stairOuter[2],
-  })),
-]
+// Footprints of the 9.6 m cabs before the two moves. Some of the old
+// West Spur deck and the foot of its stair now hang over bare hillside.
+const earlierStair = 8.4
+const earlierDeckHalf = 2.2
+const footprints = [...greenHomes, ...greenFootprints]
+const towerLots = fireWatches.map(({ x, z, geometry: { stairOuter, deck } }) => ({
+  x,
+  z: z + (stairOuter[2] + deck.area[3]) * half,
+  w: deck.area[1] - deck.area[0],
+  d: deck.area[3] - stairOuter[2],
+}))
+
+const previousLots = earlierLookouts.map(({ x, z }) => ({
+  x,
+  z: z + (earlierDeckHalf - earlierStair) * half,
+  w: earlierDeckHalf + earlierDeckHalf,
+  d: earlierDeckHalf + earlierStair,
+}))
 
 const waterfront = [...walkFootings, ...shoreTrees.map(([x, z]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth }))]
 const newLots = [
+  ['headwaters', [...towerLots, ...highRoadUprights]],
   ['windRail', [runnerFootprint]],
   ['walkSites', walkFootprints],
   ['westFold', foldSolids],
@@ -64,6 +75,7 @@ const newLots = [
 function needsRoom(point: Point, radius: number, layout?: IslandSave) {
   const close = ({ x, z, w, d }: { x: number, z: number, w: number, d: number }) =>
     Math.abs(point.x - x) <= w * half + radius && Math.abs(point.z - z) <= d * half + radius
+  if (layout && !layout.headwaters && previousLots.some(close)) return true
   if (newLots.some(([flag, lots]) => !layout?.[flag] && lots.some(close))) return true
   if (!layout?.mill && (close(pond.hall) || inPool(point) || overRace(point) || onLanding(point))) return true
   return (!layout?.loft && loftFootprints.some(close)) || (!layout?.green && footprints.some(close))
@@ -73,11 +85,21 @@ function oldSteps(point: Point) {
   return Math.abs(point.x - oldWatch.x) <= oldCabReach && point.z >= oldWatch.z - oldStairLength && point.z <= oldWatch.z + oldCabReach
 }
 
+function updateLookouts(save: IslandSave) {
+  const fire = save.world.events.fire
+  if (save.headwaters || !fire?.bearings) return
+  // Only Cairn kept the same horizontal origin when the towers changed.
+  const { cairn } = fire.bearings
+  if (isSavedBearing(cairn)) fire.bearings = { cairn }
+  else delete fire.bearings
+}
+
 // Only the first restore of an earlier layout can move a parked vehicle. Translate
 // seats and the complete bed stack with it. Avoid both the new walls and parked neighbours.
 export function prepareJuniperSave(original?: IslandSave) {
   if (!original || layouts.every((key) => original[key])) return original
   const save = structuredClone(original)
+  updateLookouts(save)
   for (const key of layouts) save[key] = true
   const { truck, vehicles, items } = save.world
   const crew = save.crew.map(({ player }) => player)
@@ -90,7 +112,7 @@ export function prepareJuniperSave(original?: IslandSave) {
 
   for (const point of [...loose, ...crew]) pads.push({ point, radius: looseRadius })
 
-  function clear(point: Point, radius: number, together: (Point & { y?: number })[]) {
+  function clear(point: Point, radius: number, together: (Point & { y?: number })[], floor = groundHeight(point)) {
     if (!needsRoom(point, radius, original)) return
     const group = new Set<Point>(together)
     for (let gap = marchStep; gap <= maxSearch; gap += marchStep) {
@@ -99,7 +121,7 @@ export function prepareJuniperSave(original?: IslandSave) {
         const at = offset({ ...point, heading }, 0, gap)
         if (needsRoom(at, radius) || !canOccupyGround(at, radius, 0)
           || pads.some((pad) => !group.has(pad.point) && distance(pad.point, at) < pad.radius + radius)) continue
-        const dx = at.x - point.x, dz = at.z - point.z, dy = groundHeight(at) - groundHeight(point)
+        const dx = at.x - point.x, dz = at.z - point.z, dy = groundHeight(at) - floor
         for (const body of together) {
           body.x += dx
           body.z += dz
@@ -121,7 +143,7 @@ export function prepareJuniperSave(original?: IslandSave) {
     if (moved.has(body) || ('kind' in body && riding.has(body))) continue
     if (!original.green && oldSteps(body)) body.y = walkingHeight(body) + ('kind' in body ? looseRadius : 0)
     if ('seat' in body && body.seat) continue
-    if ('kind' in body && body.kind === 'crate') clear(body, looseRadius, [...stackedOn([body], crates)])
+    if ('kind' in body && body.kind === 'crate') clear(body, looseRadius, [...stackedOn([body], crates)], original.headwaters ? undefined : body.y - crateHalfSize)
     else clear(body, looseRadius, [body])
     // Feet translated off an old lid no longer have a case under them.
     if ('seat' in body && body.grounded && moved.has(body)) body.y = walkingHeight(body)

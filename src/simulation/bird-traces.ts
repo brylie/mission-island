@@ -53,8 +53,10 @@ const limit = 96
 const maxId = 48
 export interface SeedCache extends Point { id: string, since: number }
 
+// Old survey numbers and new metre coordinates both keep their ground
+// positions on load. A retired patch's seed can still become a pine.
 function usable(row: SeedCache, now: number, bounds: ReturnType<typeof coastBounds>) {
-  if (!row || typeof row.id !== 'string' || row.id.length > maxId || !/^(?:canopy-\d+|(?:alder|westfell|wild--?\d+--?\d+)\/jay)$/.test(row.id)) return false
+  if (!row || typeof row.id !== 'string' || row.id.length > maxId || !/^(?:canopy-(?:\d+|-?\d+--?\d+)|(?:alder|westfell|wild--?\d+--?\d+)\/jay)$/.test(row.id)) return false
   const { west, east, north, south } = bounds
   return Number.isFinite(row.since) && row.since >= 0 && row.since <= now
     && Number.isFinite(row.x) && Number.isFinite(row.z) && row.x > west && row.x < east && row.z > south && row.z < north && clear(row)
@@ -173,7 +175,8 @@ export function cacheVisit(memory: BirdTraces, id: string, seed: number) {
     if (!clear(at)) return
     return excursion(tree, ground, time, () => {
       if (!chosen) {
-        if (memory.signs.has(id) || (memory.save().seedCaches?.length ?? 0) >= limit) return
+        const seeds = memory.save().seedCaches ?? []
+        if (memory.signs.has(id) || seeds.length >= limit || seeds.some((p) => distance(p, at) < radius)) return
         chosen = tree
         memory.signs.set(id, { at, kind: 'cache', since: memory.now() })
       }

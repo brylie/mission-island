@@ -23,13 +23,13 @@ export const lookoutReview = {
   incidentFire: 0.77,
 } as const
 
-// The Fire Watch study frames the tower with a test fire on Lookout ridge, west of it.
+// Frame the whole lookout, including the flag above the roof.
 export const fireWatchReview = {
   duration: 8,
   angle: -0.95,
   beta: 1.12,
-  radius: 34,
-  focusHeight: 4.2,
+  radius: 42,
+  focusHeight: 8.6,
   hour: 10.5,
   fireSite: 'lookout-ridge',
   scarDawns: { ash: 0, shoots: 1, established: 3 },

@@ -1,3 +1,4 @@
+import { headwaters } from './assets/geometry/headwaters.ts'
 import { brushChoice } from './simulation/brush-shelter.ts'
 import { yardStock, yard } from './assets/geometry/yard.ts'
 import { withinReach } from './sitting.ts'
@@ -40,6 +41,8 @@ export const greenActions = {
   'turn-rill': 'default',
   'draw-brush': 'default',
   'take-bough': 'default',
+  'clear-grate': 'default',
+  'roll-bough': 'default',
   'mend-settle': 'default',
   'read-bell': 'default',
   'read-stone': 'default',
@@ -66,6 +69,7 @@ export interface GreenLife {
   repairs: number[]
   post?: Postbook
   gathered?: number
+  verge?: { grate?: number, branch?: number }
   verse?: number
   answered?: number
 }
@@ -111,6 +115,19 @@ function handsFree(state: Snapshot, player: Player) {
   return player.grounded && !player.onBed && !player.truckSurface && !player.swimming && !player.sleeping && !player.seat && !heldItem(state, player)
 }
 
+// The two pieces can be tidied independently, or at the same time. Keep
+// the epoch as the subject so a choice cannot clear next storm's litter.
+function roadsideOptions(player: Player, seconds: number, life: GreenLife, options: InteractionOption<GreenAction>[]) {
+  const { branch, grate, reach, lift } = headwaters
+  const byBranch = distance(player, branch) <= reach
+  const byGrate = distance(player, grate) <= reach
+  if (!byBranch && !byGrate) return
+  const { epoch } = succession(seconds)
+  const shared = { key: 'E', subject: epoch, radius: aimRadius }
+  if (byBranch && life.verge?.branch !== epoch) options.push({ ...shared, action: 'roll-bough', name: 'Fallen branch', label: 'Roll the branch off the track', at: aimedAt(branch, lift) })
+  if (byGrate && life.verge?.grate !== epoch) options.push({ ...shared, action: 'clear-grate', name: 'Blocked drain', label: 'Lift the leaves off the grate', at: aimedAt(grate, lift) })
+}
+
 export function greenInteractions(state: Snapshot, player: Player): InteractionOption<GreenAction>[] {
   if (player.sitting !== undefined) return [{ action: 'stand-up', name: 'Cushion', label: 'Stand up', key: 'E' }]
   if (!handsFree(state, player)) return []
@@ -124,6 +141,7 @@ export function greenInteractions(state: Snapshot, player: Player): InteractionO
   const brush = brushChoice(state.events, state.islandTime, player, state.dayMinutes)
   if (brush) option('draw-brush', 'Fallen brush', (brush.record.refuge ? 'Move shelter to the ' : 'Shelter the ') + brush.bed.name, aimedAt(brush.bed, benchHeight), brush.subject)
   rillOptions(state, player, life.rill, options)
+  roadsideOptions(player, state.islandTime, life, options)
   const pasture = life.pasture
   if (pasture) meadow.calls.forEach((post, index) => {
     if (distance(player, post) <= pianoReach) {

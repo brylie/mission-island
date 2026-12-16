@@ -283,6 +283,8 @@ export const seaGarden = {
 
 // A browse run measured from a sheltered stand out towards its lighter edge.
 export const browseRun = {
+  // Original survey draw above Alder Ford, along the unoccupied track.
+  fordBed: { x: -392.74, z: 389.56, seed: 50 },
   aligned: 0.999,
   reachLegs: 36,
   crossing: 12,
@@ -320,6 +322,8 @@ export const browseRun = {
 
 // A missing tree lets the upland run through the two old rows.
 export const pearClose = {
+  // Keep the original survey draw at the old pine south of the fruit.
+  bed: { x: -519.66, z: 182.98, seed: 4701 },
   gate: { x: -530.32, z: 191.22 },
   centre: { x: -521, z: 193.55 },
   trees: [

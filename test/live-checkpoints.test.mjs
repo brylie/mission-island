@@ -66,6 +66,19 @@ for (const { id: checkpoint } of scenarioCatalog) {
         assert.deepEqual(state.greenLife, morning.greenLife)
         assert.equal(state.mission, 'delivery')
       }
+      else if (checkpoint === 'night-watch') {
+        for (const watcher of state.players) assert.match(actionHint(state, watcher)[1], /shooting stars/)
+        if (b) {
+          const [one, two] = state.players
+          assert.ok(Math.abs(one.x - two.x) > 0.8, 'two views north')
+          assert.ok(Math.abs(one.z - two.z) > 0.8, 'neither watcher screens the other looking east or west')
+        }
+        assert.equal(state.events.fire, null)
+      }
+      else if (checkpoint === 'headwaters') {
+        assert.match(actionHint(state, state.players[0])[1], /branch/)
+        if (b) assert.match(actionHint(state, state.players[1])[1], /grate/)
+      }
       else if (checkpoint === 'returning-light') {
         assert.match(actionHint(state, state.players[0])[1], /rose bells/)
         if (b) assert.match(actionHint(state, state.players[1])[1], /gold cups/)

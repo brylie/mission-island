@@ -8,7 +8,6 @@ const eyeHeightM = 1.55
 const sampleStepM = 1
 const halfTurnDegrees = 180
 const leastSine = 0.26
-export const bearingReach = 420
 export const radians = (bearing: number) => bearing * Math.PI / halfTurnDegrees
 
 // Both the design overlay and host sight the plume above the active centre, not

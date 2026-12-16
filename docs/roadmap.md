@@ -18,6 +18,8 @@ The [Starter Island milestone](https://github.com/brylie/mission-island/mileston
 
 **First trip through this sequence.** The survey took us to a grassy point between two bays. For the [shell strand](field-guide/places/shell-strand.md), we looked for suitable banks all round the island. Only one headland has [Bram’s wooden birds](juniper-walks.md#a-walk-someone-remembers). On another shore you might find an empty shell and some weed. Leave room for both kinds of discovery.
 
+**Two ways up Alder Creek.** The [guide-closed rehearsal](playtests/findings.md#2026-12-16--two-ways-up-from-alder-creek) kept the sailcloth walk quiet and added a high [Headwaters circuit](backcountry.md#fire-road) with a lookout over Westfell. Both approaches to the high road start before the ford. Keep the low route for walking and the high one for exploring or approaching a repair from either side. Try [clearing the bend](mechanics/fire-watch.md#the-bend-above-alder-creek) together and catching a pair of stars from the deck. Future options include a washout with a marked detour and a search where one player watches from the ridge while the other drives. First see which signs real players pick up.
+
 **Where to resume.** On the next family outing, leave the guide closed. Take turns leading and remember one thing each of you called the other over to see. Afterwards, compare the route with the Observatory. Pick one quiet stretch to revisit from walking height or underwater. Check for life hidden by foliage or water before adding anything new.
 
 Look for an invitation, a mystery, something to try, a memory and a reason to return. A place can offer just one or two of these. Leave some surprises out of the journal entirely.

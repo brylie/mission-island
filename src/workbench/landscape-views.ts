@@ -1,3 +1,6 @@
+import { juniperViews } from '../assets/recipes/juniper-views'
+import { nightWatch } from '../assets/recipes/night-watch'
+import { orbitFromEye } from '../capture-plan'
 import { walks } from '../assets/geometry/curiosity'
 import { walkDatum, walkIds, type Walk } from '../curiosity-sites'
 import { landscapeShotPresets, shellglassShots, shellglassView, walkOrbits } from '../assets/recipes/workbench-landscape-views'
@@ -20,7 +23,7 @@ interface LandscapeView {
   time: number
 }
 
-const highWater = 0.5
+const half = 0.5
 const farmThermal = liftSites.find(({ id }) => id === 'farm-fields') ?? liftSites[0]
 
 const { focusHeight: driftwoodHeight, ...driftwood } = landscapeShotPresets['driftwood-fish']
@@ -39,7 +42,17 @@ function walkShot(id: Walk): LandscapeView {
   return { ...orbit, label: 'Walk · ' + name, focus: { x, z, height: rise + height } }
 }
 
+function roadShot(id: 'headwaters-verge' | 'westfell-stars' | 'alder-verge' | 'westfell-slot', time = 0): LandscapeView {
+  const { label, eye, look, fov, hour } = juniperViews[id]
+  const { target, alpha, beta, radius } = orbitFromEye(eye, look, fov)
+  return { label, focus: { x: look.x, z: look.z, height: target[1] }, alpha, beta, radius, hour, time }
+}
+
 export const landscapeViews: Readonly<Record<string, LandscapeView>> = {
+  'westfell-stars': roadShot('westfell-stars', nightWatch.first + nightWatch.flight * half),
+  'headwaters-verge': roadShot('headwaters-verge'),
+  'westfell-slot': roadShot('westfell-slot'),
+  'alder-verge': roadShot('alder-verge'),
   'pinewoods-sunrise': landscapeShotPresets['pinewoods-sunrise'],
   'harbor-gulls': landscapeShotPresets['harbor-gulls'],
   'ferry-approach': landscapeShotPresets['ferry-approach'],
@@ -61,7 +74,7 @@ export const landscapeViews: Readonly<Record<string, LandscapeView>> = {
   'farm-thermal-gulls': { ...farm, focus: { x: farmThermal.x, z: farmThermal.z, height: groundHeight(farmThermal) + farmHeight } },
   'fernfall-overlook': { ...fernfall, focus: { ...falls, height: fernfallHeight } },
   ...Object.fromEntries(walkIds.map((id) => ['walk-' + id, walkShot(id)])),
-  'tide-window-high': { ...walkShot('arch'), label: 'Tide Window · High water', time: shellglassCycle * highWater },
+  'tide-window-high': { ...walkShot('arch'), label: 'Tide Window · High water', time: shellglassCycle * half },
 }
 
 export const scenicChoices = [...Object.entries(landscapeViews).map(([id, view]) => [id, view.label]), [longAcreSubject, 'Long Acre Fields pollinators'], [brinewickMarketSubject, 'Brinewick Fish Market routine'], [lookoutRecoverySubject, 'Forest Lookout recovery']]

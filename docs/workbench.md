@@ -31,6 +31,12 @@ Choose **Wildlife map** in the Workbench header or open [the map](../workbench.h
 - Solid marks show current reports. Pick a dot or a list row and **Follow** to see a short trail. Numbers group overlapping marks. Each shoal counts once at its centre, with individual fish at close zoom. An arrow on a moving selection shows recent travel. Pale marks remain for up to 15 simulation seconds. **First seen** centres the white marker at the beginning of continuous observation, even after the trail fades. **Home site** centres the known habitat anchor or starting point when available (gold outline). Neither is evidence of a birth. A group returning to range starts a new trail.
 - The list and 25 m tally use the nearest fish in each shoal, even if its centre lies beyond the ring. Other reports use the animal’s position. The rings around visitors measure 25 metres. Neither measures line of sight. Try rain near Pinewoods, look at the same place in play and compare what leaves conceal. The view tracks shared woodland, Hollow, pasture, marsh, pier, post and shoal activity. It omits decorative flocks, bats, insects and companions. The static terrain layer shows the shipped landscape. Road and site drafts are outside its scope.
 
+### The high road
+
+The [trail behind Westfell](../workbench.html?view=westfell-slot#landscape) and the [bank above the ford](../workbench.html?view=alder-verge#landscape) show two unoccupied runs at walking height. Find each line on the Wildlife map. Try hiding the lines and following the worn ground with the camera.
+
+In **Pick a place**, choose **Headwaters · storm litter** or **Night watch · the north window**. The link below the picker opens the matching Landscape view. The [night view](../workbench.html?view=westfell-stars#landscape) pauses on the first streak. Press Play to catch its companion or scrub backwards to try the same moment. You can compare the [verge](../workbench.html?view=headwaters-verge#landscape) with the actual bend in the [two live checkpoints](mechanics/fire-watch.md#playtests). The Observatory stays read-only.
+
 ### Exploration survey
 
 Open **Exploration survey** in the [wildlife map](../workbench.html?view=wildlife). Use **Fit island** to see all eight numbered pins. Click one or use the arrows. **Sea** visits deeper water inside the buoy line. You can also pin anywhere on the map. In the seeded preview, choose **Move preview walker here** to wake the local groups. Switching pins alone leaves the walker where it was. In **Live game**, the crew decides where to go.
@@ -148,13 +154,14 @@ Open [Westfell · the night sail](../workbench.html#west-fold) and turn off the 
 
 ## Audition island sound
 
-Open **Effects → Sound → Starter Island sound**. Choose a **Sound layer**, then **Play** for one cue or **Repeat** to keep it going at the chosen pace. **Stop** ends playback. The first click in a fresh tab starts audio. Each layer has its own controls:
+Open [Juniper Island sound](../workbench.html#starter-audio) under **Effects → Sound**. Choose a **Sound layer**, then **Play** for one cue or **Repeat** to keep it going at the chosen pace. **Stop** ends playback. The first click in a fresh tab starts audio. Each layer has its own controls:
 
 - **Surf:** breaker strength and spacing.
 - **Footsteps:** surface (gravel, sand, dock boards, pavement, grass, leaf litter, shallow water or bare earth), **Soaked ground**, and walking pace.
 - **Crate impact:** drop strength and receiving surface.
+- Try **Headwaters · lift leaves**, **roll branch** and **branch landing** at a distance of 3 m. Listen for little ticks from the iron under the leaves, the scuff on the gravel and a lower thud on the bank. Repeat a solo Headwaters sound to hear three variations in turn. At 14 m the close sounds fall silent. The [game](mechanics/fire-watch.md) times the landing to the end of the roll.
 
-**Seed** picks related variations. **Listener distance** places the source ahead and to the right of the listener. Clear **Spatial audition** for an unspatialised baseline at the recipe's own level. Clear **Solo layer** to hear all three layers together. The observations line shows the audio state, the active layer, the last cue and the voice count, so you can inspect a muted session. **Copy setup link** keeps the seed, distance and recipe settings, and the game uses the same recipes from `src/audio/recipes.ts`.
+**Seed** picks related variations. **Listener distance** places the source ahead and to the right of the listener. Clear **Spatial audition** for an unspatialised baseline at the recipe's own level. Clear **Solo layer** to combine surf and footsteps with either the selected Headwaters sound or the crate. The observations line shows the audio state, the active layer, the last cue and the voice count, so you can inspect a muted session. **Copy setup link** keeps the seed, distance and recipe settings, and the game uses the same recipes from `src/audio/recipes.ts`.
 
 Open **Effects → Sound → Island sound families** for the continuous and wildlife sounds. Choose a **Sound family**, then **Play**, **Repeat** or **Stop**:
 

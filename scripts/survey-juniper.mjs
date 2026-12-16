@@ -149,7 +149,7 @@ const length = (route) => route.slice(1).reduce((s, at, i) => s + distance(at, r
 const area = (m) => (m / hectare).toFixed(digits)
 const ledger = `# Juniper • survey ledger
 
-**Game measurements · 15 December 2026.** Use these numbers to compare the cost and reach of different layouts. Generated with [survey-juniper.mjs](../../scripts/survey-juniper.mjs). Read alongside the [field plan](juniper-stewardship.md). Positions use east and north in metres. Only the displayed numbers are rounded.
+**Game measurements · 16 December 2026.** Use these numbers to compare the cost and reach of different layouts. Generated with [survey-juniper.mjs](../../scripts/survey-juniper.mjs). Read alongside the [field plan](juniper-stewardship.md). Positions use east and north in metres. Only the displayed numbers are rounded.
 
 ## Highwood
 

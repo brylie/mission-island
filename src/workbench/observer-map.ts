@@ -13,6 +13,7 @@ import { standingPlants } from '../highwood-standing'
 import { canopyRuns } from '../simulation/canopy-flight'
 import { driftwoodShallows, offshoreSites, surveyedSchools } from '../simulation/driftwood-school'
 import { frogBanks } from '../simulation/alder-marsh'
+import { sampleRoad } from '../road-shape'
 import { starterRoads } from '../worlds/starter/layout/roads'
 import { listeningSites } from '../woodland-sites'
 import { distance, type Point } from '../world'
@@ -38,7 +39,7 @@ function atlas() {
   ink.lineWidth = c.twig
   for (const path of starterRoads) {
     ink.beginPath()
-    for (const p of path.points) {
+    for (const p of sampleRoad(path)) {
       const { u, v } = pointOnMap(p)
       ink.lineTo(u * tile.width, v * tile.height)
     }
@@ -57,7 +58,7 @@ export function sourceMarks() {
     { ...juniperCenter, key: 'Juniper Hollow', name: 'Hollow centre', generated: false },
     ...meadow.flock.map((p, i) => ({ ...p, key: 'ewe' + i, name: p.name + ' · start', generated: false })),
     ...starterGullPerches.map((p, i) => ({ ...p, key: 'pier' + i, name: 'Gull post', generated: false })),
-    ...canopyRuns(sites).map(({ centre }, i) => ({ ...centre, key: 'canopy-' + i, name: 'Canopy candidate', generated: true })),
+    ...canopyRuns(sites).map(({ centre, key }) => ({ ...centre, key: 'canopy-' + key, name: 'Canopy candidate', generated: true })),
     ...browseRuns().map((p) => ({ x: p.x, z: p.z, key: p.id, name: 'Browse run · shelter', generated: true })),
     ...sites.map((p) => ({ ...p, key: p.id, name: 'Woodland patch', generated: p.id.startsWith('wild-') })),
     ...[driftwoodShallows, ...offshoreSites].map((p, i) => ({ ...p, key: i ? 'shelf' + (i - 1) : 'driftwood', name: 'School origin', generated: surveyedSchools.some((s) => s === p) })),

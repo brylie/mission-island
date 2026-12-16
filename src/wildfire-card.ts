@@ -15,7 +15,7 @@ export function wildfireCard(state: Pick<Snapshot, 'events'>) {
     return {
       label: 'FIRE WATCH',
       title: 'Smoke reported',
-      detail: rays.length ? rays.join(' · ') : 'Look for smoke from Cairn, West Spur or Windstone.',
+      detail: rays.length ? rays.join(' · ') : 'Look for smoke from Cairn, West Spur, Windstone or Westfell.',
       progress: 'Crossing bearings',
       value: rays.length ? 1 : 0,
       max: requiredRays,
