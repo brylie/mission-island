@@ -1,3 +1,4 @@
+import { harbourPrint } from './keepsakes'
 import { wallRecess } from './wall-recess'
 import { coastalProfile } from './coastal-profiles'
 import { createIslandMaterial } from '../materials'
@@ -124,6 +125,7 @@ function returns({ block }: Tools) {
 
 export function postWall(m: MeshFactory, root: TransformNode, material: Material, w: number, h: number, front: number) {
   const tools = counter(m, root, front)
+  harbourPrint(m, root, w)
   const { block } = tools
   wallRecess(m, root, material, w, h, front, opening, wood, dark)
   block(0, opening.threshold + shelf.slat * half, desk.z, desk.width, shelf.slat, opening.depth, worn)

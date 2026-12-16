@@ -1,3 +1,4 @@
+import { washedPaint } from './keepsakes'
 import { oldOrchard } from './pear-close'
 import { oldShore } from './old-shore'
 import { birdLitter } from './bird-litter'
@@ -94,6 +95,7 @@ function preview() {
 
 export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
   const close = oldOrchard(m)
+  const drift = washedPaint(m)
   const shore = oldShore(m)
   const traces = birdLitter(m)
   const logs = fruitingWood(m)
@@ -108,6 +110,7 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
     const local = world ? { ...frame, recovery: { events: world.events, seconds: world.islandTime, minutes: world.dayMinutes }, pasture: world.greenLife?.pasture, threats: world.players.filter((p) => p.connected && p.grounded && !p.seat) } : frame
     shore(frame.camera)
     close(frame.camera, world ? world.islandTime / calendarRate(world.dayMinutes) : frame.farmTime ?? frame.time, frame.weather)
+    drift(frame.camera, world?.islandTime ?? frame.farmTime ?? frame.time)
     traces(frame.camera, snapshot?.signs)
     logs(frame.camera, snapshot?.wood, frame.delta)
     floor(local, light, quality, nearest, snapshot?.bites)

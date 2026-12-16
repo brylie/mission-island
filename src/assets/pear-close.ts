@@ -1,3 +1,4 @@
+import { walkingTags } from './keepsakes'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import { smoothstep } from '../math/smoothstep'
@@ -60,6 +61,7 @@ function post(m: MeshFactory, root: TransformNode, random: () => number) {
   const part = mesh.draw(m, root, 'The hanging hinge')
   const { x, z } = site.gate
   part.position.set(x, groundHeight(site.gate), z)
+  return walkingTags(m, part)
 }
 
 function herbs(mesh: Detail, random: () => number) {
@@ -107,10 +109,10 @@ function draw(m: MeshFactory) {
   const random = seededRandom(f.seed)
   const mesh = fieldMesh(random)
   planted(m, root, mesh)
-  post(m, root, random)
+  const tags = post(m, root, random)
   herbs(mesh, random)
   mesh.draw(m, root, 'Pears and old herbs')
-  return { root, buzz: insects(m, root, random) }
+  return { root, tags, buzz: insects(m, root, random) }
 }
 
 export function oldOrchard(m: MeshFactory) {
@@ -124,5 +126,6 @@ export function oldOrchard(m: MeshFactory) {
     if (d >= f.reach) return
     close ??= draw(m)
     close.buzz(time, weather)
+    close.tags(time)
   }
 }

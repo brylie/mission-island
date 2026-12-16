@@ -122,6 +122,14 @@ On a fair afternoon look for tiny hoverflies above a bruised pear. These are loc
 
 From Pine Draw, walk northeast about 125 metres to the trees above the north coast. Look across the slope, then down toward the beach. Juniper’s fictional older shoreline echoes the modern one in the colour and shape of its pebbles and a few fan-shaped shell marks. Each traces the actual terrain near a different elevation, breaking at obstructions and steep steps. Ground cover thins around the exposed stones. Their story leaves the date and the cause of the change open. These places have no collection task or effect on saves.
 
+### Two things to compare on a walk
+
+Look back at the old hinge from inside the pear rows. Two little tags hang from its studs. Try the binoculars (V) from a couple of steps away and pan with WASD. The tags sway with the orchard clock and have no collection state.
+
+Look for a framed crossing on the side of Seabrook Hall facing the narrow lane. Compare the stripe and three bells with the old paint that washes up on the sand just west of Shellglass Tide Pool, between the pool and the parasol. This is a piece of painted timber, with no claim about what happened to Kestrel. Either end can be found first.
+
+[The board](../../src/simulation/storm-board.ts) follows one shared calendar, even when both players are away. The game uses its heavy shower cycle as a proxy for rough water. The timber moves in between 1.1 and 3.4 island hours after the rain starts, rests near the wrack until hour 20, and slips back over four hours. The Shellglass tide shifts the landing a little. Try the first clear afternoon after rain or the following dawn. A fresh dry start leaves the beach empty. There is no separate storm forecast, hydrodynamic drift simulation or save record.
+
 ## Tidal shelves
 
 **In play · 14 December 2026.** Driftwood and two older coastal sites keep a reliable encounter. All use the same [individual school simulation](../../src/simulation/fish-school.ts) as the trial. A second source of life is the [shelf survey](../../src/simulation/feeding-grounds.ts). At each terminal reach, the survey tests 60 probes. Eight surrounding depths measure turning room, shelter and the strongest downward slope. A separate random draw orders suitable mouths. At most four win, separated by at least 118 m. A designer can also reserve up to four additional fixed sites. [Try both in the Workbench](../workbench.md#travelling-shoals).

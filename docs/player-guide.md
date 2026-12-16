@@ -1,10 +1,10 @@
 # Playing on Juniper Island
 
-**Player guide · Playable on Juniper · Last tended 2026-12-15**
+**Player guide · Playable on Juniper · Last tended 2026-12-16**
 
 Join the same host using the [LAN instructions](../README.md#play-on-your-local-network). On your first visit, enter a game name or choose **Skip for now** to play as Crew 1 or Crew 2. The host saves your name and shows it above your character. Change it later in the crew panel or **Options → Crew appearance**.
 
-**A quiet walk.** From Alder ford, keep to the east bank and head north for about 110 metres. Look across the grass for a narrow worn strip bending between trees. Pick either direction. A split hoof mark can outlast the animal that made it. Elsewhere, watch from a distance for a deer turning to crop the verge.
+**A quiet walk.** From Alder ford, keep to the east bank and head north for about 110 metres. Look across the grass for a narrow worn strip bending between trees. Pick either direction. A split hoof mark can outlast the animal that made it. Elsewhere, watch from a distance for a deer turning to crop the verge. For more clues, try [Juniper walks for two](juniper-walks.md).
 
 ## Controls
 

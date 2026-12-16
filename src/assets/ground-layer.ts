@@ -1,6 +1,7 @@
 import { stoneCover } from '../old-shore'
 import type { Bite } from '../simulation/nibbles'
-import { browseRun } from '../worlds/starter/layout/wildlife'
+import { tokens } from './geometry/keepsakes'
+import { browseRun, pearClose } from '../worlds/starter/layout/wildlife'
 import { browseRuns } from '../simulation/browse-runs'
 import { wornGround } from './browse-wear'
 import '@babylonjs/core/Meshes/thinInstanceMesh'
@@ -40,6 +41,7 @@ function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMateri
   const flowers = herbs()
   const centre = { x: (column + half) * g.span, z: (row + half) * g.span }
   const wear = wornGround(centre, g.span)
+  const gate = distance(centre, pearClose.gate) < g.span + tokens.clearing
   const gravel = stoneCover(centre, g.span)
   const hidden = herbs()
   const sward = pastureTile()
@@ -47,7 +49,7 @@ function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMateri
     if (pastureCell(plant) >= 0) return sward.add(transforms, tints, plant, random)
     const compression = wear(plant)
     const recovery = affected.length ? underAsh(plant, affected) : 1
-    const scale = compression * recovery * (gravel?.(plant) ?? 1)
+    const scale = gate && distance(plant, pearClose.gate) < tokens.clearing ? 0 : compression * recovery * (gravel?.(plant) ?? 1)
     if (compression < half && recovery >= half) flowers.scatter(plant)
     // Draw the same random numbers even for herbs lost to the burn.
     if (scale < half) hidden.add(plant, random)

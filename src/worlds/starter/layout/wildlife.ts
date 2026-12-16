@@ -267,7 +267,7 @@ export const browseRun = {
 
 // A missing tree lets the upland run through the two old rows.
 export const pearClose = {
-  gate: { x: -529.2, z: 191.22 },
+  gate: { x: -530.32, z: 191.22 },
   centre: { x: -521, z: 193.55 },
   trees: [
     { x: -527.2, z: 190.44, seed: 56 },
