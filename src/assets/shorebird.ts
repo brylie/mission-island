@@ -61,8 +61,8 @@ export function createShorebird(meshes: MeshFactory, name: string, geometry: Sho
     meshes.sphere(side * ring.x, eyes.y, ring.z, ...ring.size, ring.color, head, false, eyes.segments)
     meshes.sphere(side * pupil.x, eyes.y, pupil.z, ...pupil.size, pupil.color, head, false, eyes.segments)
   }
-  function pose(time: number, feeding: boolean, stride = 0, reach = 1) {
-    for (const [i, leg] of legs.entries()) leg.rotation.x = Math.sin(time * motion.stepRate + i * Math.PI) * motion.stridePitch * stride
+  function pose(time: number, feeding: boolean, stride = 0, reach = 1, stepTime = time) {
+    for (const [i, leg] of legs.entries()) leg.rotation.x = Math.sin(stepTime * motion.stepRate + i * Math.PI) * motion.stridePitch * stride
     const dip = feeding ? reach * Math.max(0, Math.sin(time * motion.probeRate)) ** probePower : 0
     body.rotation.x = motion.mantleRest + motion.mantleDip * dip
     head.rotation.x = motion.headDip * dip

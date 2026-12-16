@@ -39,9 +39,11 @@ function forage(strip: Strand, index: number, pair: boolean, time: number, visit
   for (const p of visitors) {
     const d = distance(p, base)
     wary = Math.max(wary, smoothstep((s.watch - d) / (s.watch - walker.alertRange)))
-    flee = Math.max(flee, smoothstep(1 - d / walker.alertRange))
+    flee = Math.max(flee, smoothstep(1 - d / s.watch))
   }
-  const along = blend(walk.along, side * laneEnd, flee)
+  // A passing walker should cause a short sidestep. Pulling a bird to
+  // the end of its run made it skate metres in a fraction of a second.
+  const along = walk.along + side * Math.min(s.sidestep, laneEnd - side * walk.along) * flee
   const point = strandPoint(strip, along, s.nudge * flee)
   const normal = Math.atan2(-strip.inward.x, -strip.inward.z)
   const look = Math.sin(time * s.turns + walk.phase * Math.PI) * s.easterly

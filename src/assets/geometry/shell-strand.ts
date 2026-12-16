@@ -39,7 +39,11 @@ export const strandArt = {
   stone: [0.07, 0.046, 0.052],
   bubbles: [0.025, 0.018, 0.032],
   travel: 0.25,
-  response: 8,
+  response: 11,
+  turnRate: 16,
+  lead: 0.225,
+  still: 0.045,
+  hurry: 1.7,
   step: 0.54,
   relax: 0.26,
 } as const

@@ -3,7 +3,7 @@ import { onLanding } from '../lantern-water.ts'
 import { batFlight } from '../simulation/twilight.ts'
 import { roost } from '../assets/geometry/roost.ts'
 import { jayTag, throughHatch } from '../post-perches.ts'
-import { alderMarsh, kelpCove, woodlandNotes } from '../worlds/starter/layout/wildlife.ts'
+import { alderMarsh, kelpCove, strand, woodlandNotes } from '../worlds/starter/layout/wildlife.ts'
 import { pierGull } from '../simulation/pier-gulls.ts'
 import { starterGullPerches } from '../gull-sites.ts'
 import type { InteractionOption, InteractionPolicies } from '../interactions/definition.ts'
@@ -30,7 +30,6 @@ const foxHeight = 0.37
 const hollowAnimalAimRadiusM = 0.7
 const gullAimHeightM = 0.24
 const gullAimRadiusM = 0.7
-const shoreAimRadiusM = 0.34
 const willowAimHeightM = 0.5
 const willowAimRadiusM = 1.6
 const cloverAimHeightM = 0.1
@@ -125,7 +124,7 @@ function strandTargets(state: World, player: Observer) {
     const aim = { x: x - eye.x, y: at.y - eye.y, z: z - eye.z }
     const reach = Math.hypot(aim.x, aim.y, aim.z)
     if (distance(player, at) > sightingRange || rangeFind(eye, aim, reach)) return undefined
-    return { at, radius: shoreAimRadiusM }
+    return { at, radius: strand.aimRadius }
   })
 }
 

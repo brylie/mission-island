@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { strandArt } from '../src/assets/geometry/shell-strand.ts'
+import { firstStep, stepAlongSand } from '../src/assets/strand-steps.ts'
+import { propTop } from '../src/scenery.ts'
 import { groundCommunity } from '../src/assets/floor-community.ts'
 import { createBirdCalls } from '../src/audio/bird-calls.ts'
 import { interactions } from '../src/interaction-options.ts'
@@ -8,7 +11,7 @@ import { strandFlock, shorebirds } from '../src/simulation/oystercatchers.ts'
 import { feedingStrip, strandPoint, strandsNear } from '../src/simulation/strand.ts'
 import { coastBounds, groundHeight, waterLevel } from '../src/terrain.ts'
 import { motionTime } from '../src/weather.ts'
-import { distance } from '../src/world.ts'
+import { crewSprintMultiplier, crewWalkSpeed, distance } from '../src/world.ts'
 import { strand } from '../src/worlds/starter/layout/wildlife.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
 
@@ -25,6 +28,7 @@ test('strands follow the wash on many shores and some have no current visitors',
       const p = strandPoint(strip, d)
       const dry = groundHeight(p) - waterLevel
       assert.ok(dry > 0 && dry < 0.4)
+      assert.ok(propTop(p, 0.14) < groundHeight(p), 'a solid in the feeding lane at ' + strip.key)
     }
   }
   const bank = feedingStrip(-16, 24)
@@ -56,6 +60,44 @@ test('the same pair probes, steps away from either visitor and settles when left
   assert.deepEqual(activities, new Set(['walking', 'probing']))
   assert.deepEqual(shorebirds(north, 80, 23, []), [])
   assert.deepEqual(shorebirds({ x: -520, z: 410 }, 80, 10, []), [])
+})
+
+test('a passing crewmate gives the waders time to turn and the feet stay inside the binocular target', () => {
+  const centre = feedingStrip(-16, 24)
+  for (const hz of [15, 30, 60]) {
+    for (const speed of [crewWalkSpeed, crewWalkSpeed * crewSprintMultiplier]) {
+      const pose = firstStep()
+      let stepped = 0, stopped = 0
+      for (let frame = 0; frame < hz * 8; frame++) {
+        const time = frame / hz
+        const reach = (time - 4) * speed
+        const person = { x: centre.x + reach * centre.along.x, z: centre.z + reach * centre.along.z }
+        const target = shorebirds(centre, time, 10, [person]).find((bird) => bird.key === centre.key)
+        const old = { ...pose }
+        stepAlongSand(pose, target, time)
+        assert.ok(distance(pose, target) < strand.aimRadius)
+        assert.ok(groundHeight(pose) > waterLevel)
+        if (!frame) continue
+        const d = distance(pose, old)
+        if (d * hz < 0.14) stopped++
+        else {
+          const forward = (pose.x - old.x) * Math.sin(pose.heading) + (pose.z - old.z) * Math.cos(pose.heading)
+          assert.ok(forward >= 0, 'sliding backwards at ' + time)
+          assert.ok(pose.feet > old.feet)
+          stepped++
+        }
+        assert.ok(d * hz < 3.6)
+        const frozen = { ...pose }
+        assert.deepEqual(stepAlongSand(pose, target, time), frozen)
+      }
+      assert.ok(stepped > hz && stopped > hz)
+      const other = shorebirds(centre, 48, 10, [])[1]
+      stepAlongSand(pose, other, 48, true)
+      assert.equal(distance(pose, other), 0)
+      assert.equal(pose.feet, 48 + other.phase)
+      assert.ok(strandArt.lead < strand.aimRadius)
+    }
+  }
 })
 
 test('the live map and the two journals agree on a single shared species sighting', (t) => {

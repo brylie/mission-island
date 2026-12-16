@@ -1,5 +1,7 @@
 import { waterAt } from '../lantern-water.ts'
 import { blend, clamp } from '../math/noise.ts'
+import { onRoadsChange } from '../roads.ts'
+import { overlapsProp } from '../scenery.ts'
 import { tileSeed } from '../sea-garden.ts'
 import { coastRadius, groundHeight, waterLevel } from '../terrain.ts'
 import { distance, harborDock, onDock, type Point } from '../world.ts'
@@ -42,9 +44,12 @@ function contour(centre: Point, key: number): Strand | undefined {
     const lower = advance(p, inward, -s.search), upper = advance(p, inward, s.search)
     if (groundHeight(lower) >= waterLevel || groundHeight(upper) < waterline || waterAt(p) !== waterLevel) return
     const here = crossing(lower, upper)
+    if (overlapsProp(here, s.clearance)) return
     if (previous) {
       if (distance(here, previous) > Math.hypot(s.maxStep, s.pace)) return
-      const level = groundHeight(between(previous, here, half)) - waterLevel
+      const mid = between(previous, here, half)
+      if (overlapsProp(mid, s.clearance)) return
+      const level = groundHeight(mid) - waterLevel
       if (level < s.minimum || level > s.maximum) return
     }
     path.push(here)
@@ -87,6 +92,7 @@ export function strandPoint(strip: Strand, metres: number, inland = 0) {
 // Only cache immutable terrain. Replay, two clients and the Observatory
 // can ask about different parts of the island in any order.
 const cells = new Map<string, Strand | undefined>()
+onRoadsChange(() => cells.clear())
 export function strandsNear(at: Point, radius: number = s.reach) {
   const result: Strand[] = []
   for (let x = Math.floor((at.x - radius) / s.span); x <= Math.floor((at.x + radius) / s.span); x++) {
