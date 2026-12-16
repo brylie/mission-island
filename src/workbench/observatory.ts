@@ -124,7 +124,7 @@ function render() {
     .map((r) => ({ ...r, ...closestToPin(pin, r.animal) }))
   const current = rows.filter((r) => r.present && Number.isFinite(r.metres))
   const near = current.filter((r) => r.metres <= c.close)
-  const overlay = survey(pin, frame, near)
+  const overlay = survey(pin, frame, near, kind.value ? nice(kind.value) : '')
   const record = book.lines.get(selected)
   if (record && following) map.focus(record.animal)
   map.draw(rows, selected, pin, frame?.walkers ?? [], enabled('sites'), enabled('tails'), enabled('walks'), overlay)
@@ -184,7 +184,6 @@ function start() {
   book = fieldBook()
   selected = ''
   following = false
-  kind.length = 1
   note = 'Loading'
   for (const id of ['move', 'lab']) el(id).hidden = live()
   text('hint', live() ? 'Read only · open the game on this computer to see shared activity.' : 'Hollow marks are habitat. Local groups sleep out of range. Pin a spot, then move the walker to sample it.')
@@ -212,7 +211,10 @@ el('move').onclick = () => {
   start()
 }
 el('reset').onclick = start
-source.onchange = start
+source.onchange = () => {
+  kind.length = 1
+  start()
+}
 select('hour').onchange = start
 select('rain').onchange = start
 kind.onchange = () => choose('')

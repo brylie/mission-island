@@ -7,7 +7,11 @@ import { solarAngle } from './weather.ts'
 import { gustAt } from './wind.ts'
 
 // Small shared scrapbook, independent of jobs, earnings and species counts.
+export interface WheelTurn { by: number, freeAt: number, spinAt: number }
+
 export interface WalkJournal {
+  wheels?: [WheelTurn | null, WheelTurn | null]
+  windStory?: true
   heard: Walk[]
   visited: Walk[]
   replies?: Walk[]

@@ -21,6 +21,7 @@ const trails = {
   survey: [[0, 0]],
   arch: [[0, 0], [0, -2]],
   camp: [[1.6, 0], [0, 0], [1.6, 0]],
+  birds: [[0, -1.21], [-1.04, -1.05], [1.01, -1.15], [0, -1.21]],
 }
 
 function walk(motor, goal, label) {

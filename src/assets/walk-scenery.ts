@@ -4,6 +4,7 @@ import type { Snapshot } from '../protocol'
 import { calendarRate, motionTime } from '../weather'
 import type { WildlifeFrame } from '../wildlife'
 import { distance } from '../world'
+import { windBirds } from './wind-birds'
 import { mountainCamp } from './bivouac'
 import { singingStones, surveyor } from './ridge-walk'
 import { moonGarden } from './moon-garden'
@@ -22,6 +23,7 @@ const build: Record<Walk, (kit: Kit) => Move | void> = {
   stones: singingStones,
   survey: surveyor,
   camp: mountainCamp,
+  birds: windBirds,
 }
 
 function make(m: MeshFactory, id: Walk) {
@@ -41,7 +43,7 @@ function make(m: MeshFactory, id: Walk) {
 // keeps a player at the edge of a clearing from rebuilding it on every step.
 export function walkScenery(m: MeshFactory) {
   const loaded = new Map<Walk, ReturnType<typeof make>>()
-  return ({ camera, weather, time }: WildlifeFrame, world?: Snapshot) => {
+  return ({ camera, weather, time, windStudy }: WildlifeFrame, world?: Snapshot) => {
     for (const id of walkIds) {
       const d = distance(camera, walks[id])
       let site = loaded.get(id)
@@ -55,7 +57,7 @@ export function walkScenery(m: MeshFactory) {
         loaded.delete(id)
       }
       else if (site.move) {
-        site.move({ ...weather, seconds: world?.islandTime ?? time, time: world ? motionTime(world) : time, rate: calendarRate(world?.dayMinutes), notes: world?.journal.walks })
+        site.move({ ...weather, seconds: world?.islandTime ?? time, time: world ? motionTime(world) : time, rate: calendarRate(world?.dayMinutes), notes: world ? world.journal.walks : windStudy })
       }
     }
   }

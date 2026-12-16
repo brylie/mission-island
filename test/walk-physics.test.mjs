@@ -61,6 +61,21 @@ test('a delivery crate put down on the boards survives a reload and remains with
   }
 })
 
+test('an earlier walk save clears the wind rail once and leaves the crew on the old deck alone', (t) => {
+  const centre = atWalk('birds')
+  const h = setup(t, { players: [player(0, centre), player(1, atWalk('house'), { y: platforms.house.level })] })
+  const save = h.game.snapshotForSave()
+  assert.equal(save.windRail, true)
+  delete save.windRail
+  Object.assign(save.crew[0].player, { ...centre, y: groundHeight(centre) })
+  const next = prepareJuniperSave(save)
+  const p = next.crew[0].player
+  assert.ok(Math.hypot(p.x - centre.x, p.z - centre.z) > 0.5)
+  assert.equal(p.y, walkingHeight(p))
+  assert.deepEqual(next.crew[1].player, save.crew[1].player)
+  assert.equal(prepareJuniperSave(next), next)
+})
+
 test('old saves move off a new cabin wall once, current saves keep a player on deck', (t) => {
   const camp = atWalk('camp', [platforms.camp.left, 0])
   const h = setup(t, { players: [player(0, atWalk('house'), { y: platforms.house.level })] })

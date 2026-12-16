@@ -1,4 +1,5 @@
 import { walkIds, type Walk } from '../../curiosity-sites.ts'
+import { bothTurning, freeWheels } from '../../wind-runners.ts'
 import type { WalkJournal } from '../../walks.ts'
 
 // A resident remembers a particular object. A player can find it first,
@@ -68,10 +69,20 @@ export const memories = {
     found: '“Two cups, two blankets. We got up early just to watch the light reach home.” There’s a drawing of two birds on the wall.',
     reply: 'My daughter drew the little bird. We went back to paint the big one the next year.',
   },
+  birds: {
+    owner: 'bram',
+    title: 'The race on the headland',
+    clue: 'From Lantern Water, walk north and a little west until you reach the sea. On a grassy point between two little bays, my daughter and I set two wooden birds racing.',
+    find: 'Read the words between the wheels',
+    found: '“First one home wins.” A big bird and a little bird, each with a wheel for a wing.',
+    reply: 'Try the string on each wing. My girl put something behind those doors. I promised I wouldn’t peek.',
+  },
 } as const satisfies Record<Walk, { owner: string, title: string, clue: string, find: string, found: string, reply: string }>
 
-export function walksOf(resident: string) {
-  return walkIds.filter((id) => memories[id].owner === resident)
+export function walksOf(resident: string, notes?: WalkJournal) {
+  // A second chapter for the camp, also open to anyone who finds it first.
+  return walkIds.filter((id) => memories[id].owner === resident
+    && (id !== 'birds' || notes?.visited.includes('birds') || notes?.visited.includes('camp')))
 }
 
 // Once the crew have heard both children’s accounts and seen all three
@@ -84,23 +95,32 @@ export function schoolBoat(notes: Pick<WalkJournal, 'heard' | 'visited'>) {
 export function wantsWalkReply(keys: Walk[], notes?: WalkJournal) {
   return keys.some((key) => !notes?.heard.includes(key)
     || (notes.visited.includes(key) && !notes.replies?.includes(key))
-    || (key === 'landing' && schoolBoat(notes) && !notes.schoolBoat))
+    || (key === 'landing' && schoolBoat(notes) && !notes.schoolBoat)
+    || (key === 'birds' && bothTurning(notes) && !notes.windStory))
 }
 
 // Preserve the words the neighbours have actually said. The name of
 // the pair at berth seven stays with Bram until someone asks him again.
 export function sharedReply(key: Walk, notes: WalkJournal) {
   if (!notes.replies?.includes(key)) return
+  if (key === 'birds' && notes.windStory) return walkAnswer(key, notes)
   return key === 'landing' && notes.schoolBoat ? walkAnswer(key, notes) : memories[key].reply
 }
 
 export function walkAnswer(key: Walk, notes: WalkJournal) {
   if (!notes.visited.includes(key)) return memories[key].clue
+  if (key === 'birds' && bothTurning(notes)) return 'She put us both in the same boat! I spent a whole summer making my wheel go faster. She knew how the race would end.'
   if (key === 'landing' && schoolBoat(notes)) return 'Seven was the school boat. I used to take ages tying my shoes on that dock. It gave Wren and Kit another minute. Once, even that wasn’t long enough.'
   return memories[key].reply
 }
 
 export function returnHint(key: Walk, notes: WalkJournal) {
+  if (key === 'birds') {
+    if (!freeWheels(notes)) return 'A tangle of green cord holds each wheel still.'
+    if (!bothTurning(notes)) return 'One bird is running. Try the cord at the other end.'
+    return notes.windStory ? 'Two passengers, side by side.' : 'The doors slid open. Two people in one little boat. Let’s tell Bram.'
+  }
+  if (key === 'camp' && !notes.heard.includes('birds') && !notes.visited.includes('birds')) return 'I wonder if Bram made anything else with his daughter.'
   if (key === 'landing' && schoolBoat(notes) && !notes.schoolBoat) return 'Ten past ten. W + K. I wonder if Bram knew those two.'
   if (key === 'garden') return notes.bloom ? 'After dusk the buds unfolded into pale stars.' : 'Try the basin again after sunset.'
   if (key === 'arch') return notes.star ? 'Low water revealed a tiny orange sea star.' : 'Come back when the water falls.'

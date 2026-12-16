@@ -30,5 +30,17 @@ export const ridgeSong = {
   flutterHz: 7.3,
   grain: 0.024,
   fibre: [680, 2600],
+  axle: {
+    reach: 13,
+    gain: 0.095,
+    decay: 0.24,
+    grain: 0.01,
+    tap: 0.085,
+    // Large oak peg, then its smaller and brighter answer.
+    modes: [
+      [[348, 0.029, 0.53], [671, 0.024, 0.24], [985, 0.012, 0.11]],
+      [[522, 0.026, 0.45], [1117, 0.018, 0.23], [1687, 0.011, 0.15]],
+    ],
+  },
   wood: [[177, 0.077, 0.42], [417, 0.047, 0.17], [629, 0.034, 0.11]],
 } as const

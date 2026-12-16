@@ -29,6 +29,20 @@ function isNote(value: unknown, islandTime: number): value is JournalNote {
     && (value.rain === undefined || within(value.rain, 1))
 }
 
+function runnerDetails(walks: Record<string, unknown>, now: number, visited: Walk[]) {
+  const { wheels, windStory, replies } = walks
+  if (wheels === undefined) return windStory === undefined
+  const pair = 2
+  if (!visited.includes('birds') || !Array.isArray(wheels) || wheels.length !== pair || !wheels.some(Boolean)) return false
+  for (const turn of wheels) {
+    if (turn === null) continue
+    if (!isRecord(turn) || !within(turn.by, spawns.length - 1) || !Number.isInteger(turn.by)
+      || !within(turn.spinAt, now) || !within(turn.freeAt, turn.spinAt)
+      || !Object.keys(turn).every((key) => ['by', 'freeAt', 'spinAt'].includes(key))) return false
+  }
+  return windStory === undefined || (windStory === true && wheels.every(Boolean) && Array.isArray(replies) && replies.includes('birds'))
+}
+
 function supportingDetails(walks: Record<string, unknown>, now: number, visited: Walk[]) {
   const { swingAt, star, bloom } = walks
   return (swingAt === undefined || (within(swingAt, now) && visited.includes('house')))
@@ -45,8 +59,8 @@ function walkPage(value: unknown, now: number) {
   if (!list(ribbons) || !ribbons.every((seat) => within(seat, spawns.length - 1) && Number.isInteger(seat))) return false
   return (value.schoolBoat === undefined || (value.schoolBoat === true && replies?.includes('landing') && schoolBoat({ heard, visited })))
     && (!ribbons.length || visited.includes('tree'))
-    && supportingDetails(value, now, visited)
-    && Object.keys(value).every((key) => ['heard', 'visited', 'replies', 'schoolBoat', 'ribbons', 'swingAt', 'star', 'bloom'].includes(key))
+    && supportingDetails(value, now, visited) && runnerDetails(value, now, visited)
+    && Object.keys(value).every((key) => ['heard', 'visited', 'replies', 'schoolBoat', 'ribbons', 'swingAt', 'star', 'bloom', 'wheels', 'windStory'].includes(key))
 }
 
 function isSavedJournal(value: Record<string, unknown>, islandTime: number): value is Record<string, unknown> & Journal {

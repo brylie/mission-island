@@ -9,6 +9,7 @@ export const walkOrbits = {
   survey: { height: 1.45, alpha: -1.94, beta: 1.47, radius: 4.09, hour: 13, time: 67 },
   arch: { height: 1.84, alpha: 1.97, beta: 1.26, radius: 8.67, hour: 7, time: 5 },
   camp: { height: 1.29, alpha: 0.22, beta: 1.53, radius: 6.44, hour: 20, time: 295 },
+  birds: { height: 1.02, alpha: -1.82, beta: 1.3, radius: 4.77, hour: 9.5, time: 12 },
 } as const
 
 export const shellglassView = {

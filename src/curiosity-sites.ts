@@ -1,3 +1,4 @@
+import { windBirds as wind } from './assets/geometry/wind-birds.ts'
 import { campArt } from './assets/geometry/bivouac.ts'
 import { margins as m, platforms as p, walks } from './assets/geometry/curiosity.ts'
 import type { Point } from './world.ts'
@@ -35,6 +36,7 @@ export const houseStart = atWalk('house', [hut.foot, 0])
 // An older save can have a parked vehicle or a crew member on what is
 // now a trunk, a bridge or the underside of a raised deck. Clear once.
 const footprint = (id: Walk, x: number, z: number, w: number, d = w) => ({ ...atWalk(id, [x, z]), w, d })
+export const runnerFootprint = footprint('birds', 0, 0, wind.rail.width, wind.rail.depth)
 export const walkFootprints = [
   footprint('house', 0, 0, hut.right - hut.left, across * hut.side),
   footprint('house', half * (hut.foot + hut.left), 0, hut.left - hut.foot, across * hut.path),
@@ -129,6 +131,9 @@ export function shoalAt(point: Point, pad: number, keel: number) {
 
 function top(id: Walk, x: number, z: number, pad: number, height: (point: Point) => number) {
   switch (id) {
+    case 'birds':
+      if (Math.abs(x) < half * wind.rail.width + pad && Math.abs(z) < half * wind.rail.depth + pad) return height(walks.birds) + wind.rail.top
+      break
     case 'house': return houseTop(x, z, pad, height)
     case 'camp': return campTop(x, z, pad)
     case 'tree':
@@ -173,6 +178,9 @@ export function besideCamp<T extends Point & { scale: number }>(p: T) {
 }
 
 export function walkClearing(at: Point) {
+  const dx = Math.abs(at.x - walks.birds.x), dz = Math.abs(at.z - walks.birds.z)
+  const rim = half * wind.rail.width + wind.rail.clear
+  if (dx < rim && dz < wind.rail.apron && Math.hypot(dx / rim, dz / wind.rail.apron) < 1) return true
   const tree = walks.tree, house = walks.house, garden = walks.garden
   const dock = at.z - walks.landing.z
   if (dock > landing.south - m.cover && dock < landing.north + m.cover && Math.abs(at.x - walks.landing.x) < landing.half + m.cover) return true

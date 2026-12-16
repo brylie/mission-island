@@ -1,5 +1,6 @@
 import { ridgeSong as r } from '../assets/audio/ridge-song.ts'
 import { platforms, walks } from '../assets/geometry/curiosity.ts'
+import { windBirds } from '../assets/geometry/wind-birds.ts'
 import { atWalk } from '../curiosity-sites.ts'
 import { fullTurnRadians as turn } from '../math/angles.ts'
 import type { Snapshot } from '../protocol.ts'
@@ -7,12 +8,19 @@ import { seededRandom } from '../seeded-random.ts'
 import { groundHeight } from '../terrain.ts'
 import { stoneSong } from '../walks.ts'
 import { calendarRate, motionTime } from '../weather.ts'
+import type { WalkJournal } from '../walks.ts'
+import { windRunner } from '../wind-runners.ts'
 import { distance } from '../world.ts'
 import { addMode, band, finish, recipeRate, samples, whiteNoise } from './dsp.ts'
 import type { AudioEngine, Point3 } from './engine.ts'
 import type { Rendered } from './recipes.ts'
 
 const rope = r.pitches.length
+const firstAxle = rope + 1
+const axles = windBirds.hands.map(({ x, y }) => ({
+  ...atWalk('birds', [x, 0]),
+  y: groundHeight(walks.birds) + y,
+}))
 // The amplitude envelope peaks midway through the note.
 const midpoint = 0.5
 const crest = r.duration * midpoint
@@ -39,7 +47,17 @@ function ropeSound(out: Float32Array, noise: Float32Array) {
   return finish(out)
 }
 
+function knock(index: number) {
+  const { decay, grain, tap, modes } = r.axle
+  const out = samples(decay)
+  for (const [hz, tail, gain] of modes[index]) addMode(out, hz, tail, gain)
+  const noise = whiteNoise(out.length, seededRandom(r.seed + firstAxle + index))
+  for (let i = 0; i < out.length; i++) out[i] += noise[i] * tap * Math.exp(-i / (grain * recipeRate))
+  return finish(out)
+}
+
 export function renderRidge(index: number) {
+  if (index >= firstAxle) return knock(index - firstAxle)
   const creak = index === rope
   const out = samples(creak ? r.creak : r.duration)
   const [low, high] = creak ? r.fibre : r.noise
@@ -62,11 +80,45 @@ function cue(index: number): Rendered {
   return { key: 'ridge/' + index, job: { family: 'ridge', traits: { index }, seed: 0 }, gain: 1, rate: recipeRate }
 }
 
+type Clock = Pick<Snapshot, 'islandTime' | 'weather'> & Partial<Pick<Snapshot, 'dayMinutes' | 'journal'>>
+
+// One peg per axle. Only a fresh push produces audible knocks, even
+// though the light breeze keeps the freed wings moving afterwards.
+function hearWheels(engine: AudioEngine) {
+  const pegs = axles.map(() => ({ spin: -1, lap: 0 }))
+  let previous = -Infinity
+  return (ear: Point3, state: Clock, wheels: WalkJournal['wheels']) => {
+    const time = motionTime(state)
+    const gap = time - previous
+    const near = distance(ear, walks.birds) < r.axle.reach && engine.state() === 'running'
+    previous = near ? time : -Infinity
+    if (!near || !wheels) return
+    const rate = calendarRate(state.dayMinutes)
+    wheels.forEach((wheel, i) => {
+      if (!wheel) return
+      const { energy, angle } = windRunner(i, wheel, time, rate)
+      const lap = Math.floor(Math.abs(angle) / turn)
+      const peg = pegs[i]
+      const tap = peg.spin !== wheel.spinAt || peg.lap !== lap
+      peg.spin = wheel.spinAt
+      peg.lap = lap
+      if (!tap || gap < 0 || gap > r.late || energy <= 0) return
+      engine.play(cue(firstAxle + i), {
+        position: axles[i],
+        gain: r.axle.gain * energy,
+        lateness: r.late,
+      })
+    })
+  }
+}
+
 // Leave space between breaths. Both players hear the same reed at the same
 // world position. Skipping a night must never queue the intervening notes.
 export function hearRidge(engine: AudioEngine) {
   let slot = -1, pushed: number | undefined, joined = false
-  return (ear: Point3, state: Pick<Snapshot, 'islandTime' | 'weather'> & Partial<Pick<Snapshot, 'dayMinutes' | 'journal'>>) => {
+  const clack = hearWheels(engine)
+  return (ear: Point3, state: Clock, wheels = state.journal?.walks?.wheels) => {
+    clack(ear, state, wheels)
     const now = state.journal?.walks?.swingAt
     const age = now === undefined ? Infinity : (state.islandTime - now) / calendarRate(state.dayMinutes)
     const newPush = joined && pushed !== now && age >= 0 && age <= r.late

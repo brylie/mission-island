@@ -1,6 +1,7 @@
 import { walkIds } from '../src/curiosity-sites.ts'
 import { revealAt, type WalkAction } from '../src/interactions/walks.ts'
 import type { Snapshot } from '../src/protocol.ts'
+import { bothTurning } from '../src/wind-runners.ts'
 import type { WalkJournal } from '../src/walks.ts'
 import { starterResidents } from '../src/worlds/starter/residents.ts'
 import { schoolBoat, walksOf } from '../src/worlds/starter/walk-stories.ts'
@@ -13,12 +14,13 @@ export function walkHandlers(state: Snapshot, checkpoint?: () => void): Interact
   return {
     'ask-walk': (_, subject) => {
       const book = page()
-      const keys = walksOf(starterResidents[subject].id)
+      const keys = walksOf(starterResidents[subject].id, book)
       for (const id of keys) {
         if (!book.heard.includes(id)) book.heard.push(id)
         if (book.visited.includes(id) && !book.replies?.includes(id)) (book.replies ??= []).push(id)
       }
       if (keys.includes('landing') && schoolBoat(book)) book.schoolBoat = true
+      if (keys.includes('birds') && bothTurning(book)) book.windStory = true
       checkpoint?.()
     },
     'visit-walk': (member, subject) => {
@@ -31,6 +33,16 @@ export function walkHandlers(state: Snapshot, checkpoint?: () => void): Interact
       if (id === 'garden' && revealAt(id, state)) book.bloom = true
       if (first || id === 'arch' || id === 'garden') {
         member.notify?.({ type: 'walk-found', id })
+        checkpoint?.()
+      }
+    },
+    'turn-wheel': ({ player }, subject) => {
+      const pair = page().wheels ??= [null, null]
+      const now = state.islandTime
+      const prior = pair[subject]
+      if (prior) prior.spinAt = now
+      else {
+        pair[subject] = { by: player.id, freeAt: now, spinAt: now }
         checkpoint?.()
       }
     },

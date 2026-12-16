@@ -1,3 +1,4 @@
+import { freeWheels } from './wind-runners'
 import { walkList } from './walk-pages-ui'
 import { journalCatalog, journalEntry, type JournalEntry, type JournalPage } from './journal/catalog'
 import { journalTally, journalLocation, type Journal } from './journal/journal'
@@ -62,11 +63,13 @@ function newWalk(before: Journal | undefined, journal: Journal) {
   if (!before || !journal.walks) return false
   const prior = before.walks
   const notes = journal.walks
-  return notes.heard.length !== (prior?.heard.length ?? 0)
-    || notes.visited.length !== (prior?.visited.length ?? 0)
-    || (notes.replies?.length ?? 0) !== (prior?.replies?.length ?? 0) || notes.schoolBoat !== prior?.schoolBoat
-    || notes.bloom !== prior?.bloom || notes.star !== prior?.star
-    || notes.ribbons.length !== (prior?.ribbons.length ?? 0)
+  if (!prior) return Boolean(notes.heard.length || notes.visited.length)
+  return notes.heard.length !== prior.heard.length
+    || notes.visited.length !== prior.visited.length
+    || (notes.replies?.length ?? 0) !== (prior.replies?.length ?? 0) || notes.schoolBoat !== prior.schoolBoat
+    || notes.bloom !== prior.bloom || notes.star !== prior.star
+    || notes.ribbons.length !== prior.ribbons.length
+    || notes.windStory !== prior.windStory || freeWheels(notes) !== freeWheels(prior)
 }
 
 // The crew's shared field journal: a paper checklist either player opens with J or the HUD button.

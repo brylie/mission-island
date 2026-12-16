@@ -14,6 +14,7 @@ const sketches: Record<Walk, string> = {
   survey: 'M15 17Q9 9 2 12q8 2 12 9l-3 5 5-3 4 2-1-6Q24 9 30 9q-8-3-14 7l-4-1',
   arch: 'M16 3 19 12 29 11 21 18 25 28 16 22 7 28 11 18 3 11 13 12Z M16 11v4m-3 3-1 2m7-2 2 2',
   camp: 'M4 18l12-12 12 12 M7 16v10h18V16 M12 26v-8h8v8 M24 8l2-4m-5 2V3m6 9 3-2',
+  birds: 'M6 27h20M10 26V15m12 11V15 M5 10c6-11 13-7 11 0-5 5-10 3-13 1l2-1M16 8l6 1-6 1M9 10l-5 5m5-5 5 5m7 1h7m-3 3v-6',
 }
 
 function sketch(key: Walk) {
@@ -100,7 +101,7 @@ export function residentWalks(dialog: HTMLDialogElement, act: (choice: Interacti
     },
     present(index: number, nearby: boolean, notes?: WalkJournal) {
       speaker = index
-      const keys = walksOf(starterResidents[index].id)
+      const keys = walksOf(starterResidents[index].id, notes)
       details.hidden = !keys.length
       const told = keys.every((key) => notes?.heard.includes(key))
       canAsk = nearby && wantsWalkReply(keys, notes)

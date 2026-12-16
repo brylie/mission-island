@@ -31,7 +31,7 @@ export function surveyPanel(visit: (p: Point) => void, refresh: () => void) {
   route.onchange = () => visit(pins()[0])
   box.ontoggle = heading.onchange = dive.onchange = refresh
 
-  return (pin: Point, frame: Census | null, near: { at: Point, metres: number, animal: Track }[]) => {
+  return (pin: Point, frame: Census | null, near: { at: Point, metres: number, animal: Track }[], species: string) => {
     if (!box.open) return
     const points = pins()
     const snap = 0.01
@@ -45,7 +45,7 @@ export function surveyPanel(visit: (p: Point) => void, refresh: () => void) {
     const yaw = heading.value ? direction(Number(heading.value)) : toward?.yaw ?? 0
     sighting.textContent = nearest && toward
       ? nearest.animal.species.replaceAll('-', ' ').replace(/^./u, (x) => x.toUpperCase()) + ' · ' + Math.round(nearest.metres) + ' m ' + toward.name.toLowerCase()
-      : 'No ' + (underwater ? 'fish ' : '') + 'reports within ' + c.close + ' m'
+      : 'No ' + (species ? species.toLowerCase() + ' ' : underwater ? 'fish ' : '') + 'reports within ' + c.close + ' m'
     heading.options[0].text = nearest ? 'Face nearest' : 'Auto · north'
     depth.hidden = !canDive(pin)
     view.hidden = !frame || !withinSkiffBoundary(pin)

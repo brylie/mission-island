@@ -20,6 +20,10 @@ A narrow silk strip in each slot lets a player see which one is singing. Every 2
 
 **Leave one thing still.** In the [Moon Garden](../../workbench.html?view=walk-garden#landscape) use the broken blue china as the landmark. Make the flower heads as two sets of matching vertices, buds and open flowers. Blend their positions according to the height of the sun. Recompute the normals and bounds when the flowers move. Reuse that one mesh across the bed. The china, basin and foliage can stay still.
 
+**Let the crew finish the picture.** At [Wind Runners](../../workbench.html?view=walk-birds#landscape), a parent and child on shore see two birds racing. Read the rail, free a string and wait. One wheel turns. The little closed doors invite a second try. A flag hangs where you left the cord. Freeing the other wheel opens the view of two people in the same boat.
+
+Build the blades in the plane of the wheel. Turn the same cross section around the pin four times. Each blade keeps its stripe and shows the same amount of paint. Use different speeds for the two wheels. A push adds two turns over 3.6 seconds with a soft stop. The extra turns are whole ones so the next push starts at the same angle where the breeze left the wheel. The peg sounds once at release and then at full turns while the extra spin wears off. It falls quiet in the steady breeze. The little wheel has the higher voice. These are sound and motion choices for the story.
+
 ## Why it works
 
 The same silhouette can be a question from the side and an answer from the front. A ribbon gives away a sound before you can name it. The cup gives two players a way to find the same patch of flowers hours apart. Each place has a detail that can be pointed out without opening a menu.
@@ -32,6 +36,8 @@ The same silhouette can be a question from the side and an answer from the front
 - The strongest strip at the start of a note could be slack by the time the note carried. Sampling at the crest lets the eye follow the sound.
 - Walkers and a dropped crate used different floors. A family carrying something up to the treehouse could lose it under the boards. Give the bridge and deck physical supports even when the art is out of view.
 
+Tall stems in front of the wooden theatre hid both passengers at walking height. An oval of worn ground leaves space for feet. Grass and flowers still reach around the sides of the two posts. Stand near the ends to give your partner a view.
+
 ## Cost and limits
 
 The [streaming distances](../../src/assets/geometry/curiosity.ts) load a site within 102 metres and keep it until the camera is more than 124 metres away. The gap prevents a quick step backwards and forwards from rebuilding it. Static pieces share batches. The animated pieces need extra transforms or changing vertices. The same geometry is available in Landscape, where there is no crew to leave ribbons or open the wings. The tide changes a single sheltered pool. It never pushes the whole island’s ocean up the cliffs.
@@ -40,6 +46,7 @@ The [streaming distances](../../src/assets/geometry/curiosity.ts) load a site wi
 
 - [Placement and dimensions](../../src/assets/geometry/curiosity.ts), [streaming and disposal](../../src/assets/walk-scenery.ts), [walking surfaces](../../src/curiosity-sites.ts) and [cargo supports](../../src/simulation/walk-colliders.ts).
 - [The ridge](../../src/assets/ridge-walk.ts), [the local eye](../../src/survey-lens.ts), [voices](../../src/assets/audio/ridge-song.ts) and [listening](../../src/audio/ridge-song.ts).
+- [The birds and flags](../../src/assets/wind-birds.ts), [the two-sided theatre](../../src/assets/wind-theatre.ts), [wheel motion](../../src/wind-runners.ts) and [a reversible preview](../../src/workbench/wind-runner-preview.ts).
 - [The flowers](../../src/assets/moon-garden.ts), [the pool](../../src/assets/strand-walk.ts) and [their shared timing](../../src/walks.ts).
 - [World conventions](../conventions.md) and [sources](../sources.yaml) under `nasa-starchild-parallax` and `fletcher-organ-pipes`.
 

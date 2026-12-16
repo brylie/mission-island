@@ -27,6 +27,7 @@ const spots = {
   survey: [0, 0],
   arch: [0, 0.35],
   camp: [1.71, -0.44],
+  birds: [0, -1.21],
 }
 const at = (id, offset = spots[id]) => atWalk(id, offset)
 const near = (id, spot) => player(id, spot, { y: walkingHeight(spot) })

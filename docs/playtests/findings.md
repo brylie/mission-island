@@ -20,6 +20,13 @@ For each session, copy the block below. Give each distinct observation a short t
 - Retest — setup, observable pass condition, owner if assigned, and result/build when repeated.
 ```
 
+### 2026-12-16 · The grassy point between two bays
+
+- **Survey.** In a clear morning preview, sampled 48 land and 48 sea points before placing the rail. One isolated point at −493, 785 had an open grassy bank. Looked at the ground, the water and the view back to the woods. In a separate dive the nearest fish were behind the viewer. Kept the compass control so a quiet frame can be checked in the other direction.
+- **Two screens.** Two automated browsers shared a local summer checkpoint with 60-minute days and saves off. Placed the crew at opposite ends and used the normal controls. One read the rail and freed the little wheel. The other saw the unfinished repair in Walks, freed the big wheel and took the news to Bram. His answer arrived in the shared book. The harbour delivery stayed active.
+- **Decision.** Stems hid the picture when the doors slid open. Clear an oval under people’s feet and keep the tall grass round the edges. At the ends of the rail both visitors have a view. Give every repair a striped flag. Keep the two voices quiet once the extra push runs down.
+- **Next outing.** Try finding the point from the painting and the conversation with the guide closed. We verified the interaction and a local walk in and out. Following the clue across the island still needs a fresh pair of human players.
+
 ### 2026-12-16 · Juniper walks · Reading a place together
 
 - **Starting point.** Juniper summer checkpoint. Two separate browser contexts on one machine with saves off, 60-minute days. Automated placement and time changes between stops. Normal interactions within each stop. [Walks for two](../juniper-walks.md#a-walk-someone-remembers) has the route and spoilers.

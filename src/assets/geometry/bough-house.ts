@@ -1,3 +1,5 @@
+export const ribbonColours = ['#ee6746', '#38cdcb'] as const
+
 export const forestPatina = {
   bark: '#654632',
   cleft: '#402e28',
@@ -45,8 +47,8 @@ export const wishing = {
     [2.34, 2.64, -1.22, 1.07, 'glass', '#9cdaeb'],
     [2.72, 2.84, -1.33, 0.72, 'loop', '#ffba3d'],
     [-2.18, 3.11, -1.95, 0.69, 'glass', '#98c7b1'],
-    [1.31, 2.59, -1.04, 1.26, 'pennant', '#ee6746'],
-    [2.03, 2.6, -1.16, 1.24, 'pennant', '#38cdcb'],
+    [1.31, 2.59, -1.04, 1.26, 'pennant', ribbonColours[0]],
+    [2.03, 2.6, -1.16, 1.24, 'pennant', ribbonColours[1]],
   ],
   line: 0.011,
   hoop: 0.117,

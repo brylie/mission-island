@@ -1,6 +1,7 @@
 import { Body, Box, Vec3, type World } from 'cannon-es'
 import { campArt } from '../assets/geometry/bivouac.ts'
 import { margins, platforms } from '../assets/geometry/curiosity.ts'
+import { windBirds } from '../assets/geometry/wind-birds.ts'
 import { wharf } from '../assets/geometry/strand-walk.ts'
 import { atWalk, houseStart, type Walk } from '../curiosity-sites.ts'
 import { groundHeight } from '../terrain.ts'
@@ -23,6 +24,13 @@ export function addWalkColliders(world: World) {
     world.addBody(body)
   }
 
+  const { rail, theatre } = windBirds
+  const base = groundHeight(atWalk('birds'))
+  block('birds', 0, 0, base + rail.height + rail.thick * half, rail.width, rail.depth, rail.thick)
+  block('birds', 0, 0, base + theatre.y + theatre.height * half, theatre.width, rail.depth, theatre.height)
+  for (const { x } of windBirds.hands) {
+    block('birds', x, 0, base + rail.height, rail.post, rail.post, rail.height + rail.bury)
+  }
   const width = house.right - house.left, depth = house.side * across
   block('house', 0, 0, house.level, width, depth, house.depth)
   const rise = house.level - groundHeight(houseStart)

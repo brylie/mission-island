@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ridgeSong as r } from '../src/assets/audio/ridge-song.ts'
 import { platforms, walks } from '../src/assets/geometry/curiosity.ts'
+import { windBirds } from '../src/assets/geometry/wind-birds.ts'
 import { recipeRate } from '../src/audio/dsp.ts'
 import { renderJob } from '../src/audio/recipes.ts'
 import { hearRidge } from '../src/audio/ridge-song.ts'
-import { motionTime, summerDay } from '../src/weather.ts'
+import { calendarRate, motionTime, summerDay } from '../src/weather.ts'
 import { stoneSong } from '../src/walks.ts'
 
 test('wind holes sing from their real openings and use the same timed breath as the silks', () => {
@@ -51,6 +52,55 @@ test('the strongest silk at the peak of a voice belongs to a sounding stone', ()
       if (Math.max(...lifts) < r.threshold) assert.deepEqual(tones, [])
       else assert.ok(tones.includes(lifts.indexOf(Math.max(...lifts))), t)
     }
+  }
+})
+
+test('only fresh spins sound, with one wooden knock per peg, at each real axle', () => {
+  for (const dayMinutes of [8, summerDay]) {
+    const rate = calendarRate(dayMinutes)
+    const calls = []
+    let running = true
+    const engine = { state: () => running ? 'running' : 'locked', play: (cue, options) => calls.push({ cue, options }) }
+    const hear = hearRidge(engine)
+    const wheels = [null, null]
+    const frame = (t, at = walks.birds) => hear(at, { islandTime: t * rate, dayMinutes, journal: { walks: { wheels } } })
+    frame(0)
+    wheels[0] = { freeAt: rate / 10, spinAt: rate / 10 }
+    frame(0.1)
+    frame(0.1)
+    assert.equal(calls.length, 1)
+    wheels[1] = { freeAt: rate / 5, spinAt: rate / 5 }
+    frame(0.2)
+    assert.equal(calls.length, 2)
+    for (const [i, { cue, options }] of calls.entries()) {
+      assert.equal(options.position.x, walks.birds.x + windBirds.hands[i].x)
+      assert.equal(options.position.z, walks.birds.z)
+      const pcm = renderJob(cue.job)
+      assert.equal(pcm.length, Math.round(recipeRate * r.axle.decay))
+      assert.ok(pcm.every((v) => Number.isFinite(v) && Math.abs(v) < 1))
+      assert.ok(pcm.some((v) => Math.abs(v) > 0.5))
+      assert.equal(Math.abs(pcm[0]), 0)
+      assert.ok(Math.abs(pcm.at(-1)) < 0.0001)
+    }
+    assert.notEqual(calls[0].cue.key, calls[1].cue.key)
+    for (let i = 7; i <= 120; i++) frame(i / 30)
+    assert.ok(calls.length >= 5 && calls.length <= 8)
+    const n = calls.length
+    for (let i = 121; i <= 300; i++) frame(i / 30)
+    assert.equal(calls.length, n)
+    wheels[0].spinAt = 10 * rate
+    frame(10)
+    assert.equal(calls.length, n + 1)
+    frame(10.03, walks.tree)
+    frame(10.8)
+    running = false
+    wheels[1].spinAt = 11 * rate
+    frame(11)
+    running = true
+    frame(11)
+    frame(14)
+    hearRidge(engine)(walks.birds, { islandTime: 11 * rate, dayMinutes }, wheels)
+    assert.equal(calls.length, n + 1)
   }
 })
 

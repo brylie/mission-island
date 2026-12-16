@@ -20,4 +20,4 @@ Either player can record **Oystercatcher** once for the crew in the [field journ
 
 ## Try it at the Workbench
 
-Use the [Exploration survey](../../workbench.md#exploration-survey). Choose Land 1 and move the preview walker. In daylight filter for **Oystercatcher**, pause and open the 3D view. Try facing east instead to see the woods behind the narrow bank. In the [coastal meadow study](../../../workbench.html#biome), change the number of birds and walk between them. The study and island share a [model](../../../workbench.html#oystercatcher) and gait. On the island the shape of the bank guides their steps.
+Use the [Exploration survey](../../workbench.md#exploration-survey). Turn on **Walks**, select **Wind Runners** and move the preview walker. In daylight filter for **Oystercatcher**, pause and open the 3D view. Try facing east instead to see the woods behind the narrow bank. In the [coastal meadow study](../../../workbench.html#biome), change the number of birds and walk between them. The study and island share a [model](../../../workbench.html#oystercatcher) and gait. On the island the shape of the bank guides their steps.

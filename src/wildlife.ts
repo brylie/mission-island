@@ -22,6 +22,7 @@ export interface WildlifeFrame {
   floorQuality?: ShaderQuality
   weather: Weather
   mill?: { rill: import('./moss-rill').Rill, clock: number }
+  windStudy?: import('./walks').WalkJournal
   schoolSail?: boolean
   windfish?: import('./windfish').Windfish
   camp?: { show: import('./sky-fold').ShadowPlay, time: number }

@@ -1,3 +1,5 @@
+import { windBirds as wind } from '../assets/geometry/wind-birds.ts'
+import { readyToTurn } from '../wind-runners.ts'
 import { campArt } from '../assets/geometry/bivouac.ts'
 import { wishing } from '../assets/geometry/bough-house.ts'
 import { wharf, sill } from '../assets/geometry/strand-walk.ts'
@@ -16,6 +18,7 @@ export const walkActions = {
   'ask-walk': 'explicit',
   'visit-walk': 'default',
   'tie-wish': 'default',
+  'turn-wheel': 'default',
 } as const satisfies InteractionPolicies
 export type WalkAction = keyof typeof walkActions
 
@@ -64,6 +67,18 @@ function aim(id: Walk) {
   return aimedAt(atWalk(id), walks[id].height)
 }
 
+function wheels(player: Player, state: Snapshot, notes: WalkJournal): InteractionOption<WalkAction>[] {
+  const options: InteractionOption<WalkAction>[] = []
+  const height = groundHeight(walks.birds)
+  for (const [subject, hand] of wind.hands.entries()) {
+    const at = { ...atWalk('birds', [hand.x, 0]), y: height + hand.y }
+    const wheel = notes.wheels?.[subject]
+    if (distance(player, at) > wind.reach || !readyToTurn(wheel, state.islandTime, calendarRate(state.dayMinutes))) continue
+    options.push({ action: 'turn-wheel', key: 'E', subject, name: hand.name, at, radius: wind.choose, label: wheel ? 'Give it a spin' : 'Untangle the cord' })
+  }
+  return options.sort((a, b) => distance(a.at!, player) - distance(b.at!, player))
+}
+
 // Targets are checked again by the host. A visitor never needs a story,
 // a particular tide or a second player to make the first entry.
 export function walkInteractions(state: Snapshot, player: Player): InteractionOption<WalkAction>[] {
@@ -74,6 +89,7 @@ export function walkInteractions(state: Snapshot, player: Player): InteractionOp
     const site = walks[id]
     const target = { key: 'E', name: site.name, subject, at: aim(id), radius: gaze }
     if (!notes?.visited.includes(id)) return [{ ...target, action: 'visit-walk', label: memories[id].find }]
+    if (id === 'birds') return wheels(player, state, notes)
     if (id === 'tree' && !notes.ribbons.includes(player.id)) {
       return [{ ...target, action: 'tie-wish', label: 'Tie your ribbon', radius: rope }]
     }
@@ -91,7 +107,7 @@ export function walkQuestions(talk: readonly InteractionOption<string>[], notes?
   const questions: InteractionOption<WalkAction>[] = []
   for (const { action, subject, name } of talk) {
     if (action !== 'talk' || subject === undefined) continue
-    if (!wantsWalkReply(walksOf(starterResidents[subject].id), notes)) continue
+    if (!wantsWalkReply(walksOf(starterResidents[subject].id, notes), notes)) continue
     questions.push({ action: 'ask-walk', key: 'E', subject, label: 'Ask about a favourite walk', name })
   }
   return questions

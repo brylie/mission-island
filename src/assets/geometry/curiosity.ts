@@ -9,6 +9,7 @@ export const walks = {
   survey: { name: 'Surveyor’s Secret', x: -204, z: 381, approach: [0, -4.1], spot: [0, 0], reach: 1.25, height: 0.35 },
   arch: { name: 'Tide Window', x: -145.5, z: 58.86, approach: [0.55, 4.1], spot: [0, 0.22], reach: 1.84 },
   camp: { name: 'Mountain Camp', x: -873, z: 454, approach: [3.84, 0.21], spot: [1.68, 0], reach: 1.84 },
+  birds: { name: 'Wind Runners', x: -492, z: 781, approach: [-0.28, -5.05], spot: [0, 0], reach: 2.64, height: 0.84 },
 } as const
 
 export const platforms = {

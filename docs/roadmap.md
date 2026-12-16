@@ -8,13 +8,15 @@ The [Starter Island milestone](https://github.com/brylie/mission-island/mileston
 
 ## The Island of Curiosities
 
-**Agreed development order · 16 December 2026.** The [eight Juniper walks](juniper-walks.md#a-walk-someone-remembers) are playable. Use this sequence again when choosing what to improve. Players can wander in any order, including finding a place before anyone tells them about it.
+**Agreed development order · 16 December 2026.** The [nine Juniper walks](juniper-walks.md#a-walk-someone-remembers) are playable. Use this sequence again when choosing what to improve. Players can wander in any order, including finding a place before anyone tells them about it.
 
 1. **Exploration survey.** Use the [Exploration survey](workbench.md#exploration-survey) and [Walks in the Observatory](workbench.md#walk-the-approaches) to spot stretches of land and water we have overlooked. Put the map away and check what a player can actually see or hear along the way.
 2. **Environmental storytelling.** Let the ground, wildlife and traces of earlier inhabitants tell the history of a place. A line of old pilings can suggest where a boat used to go.
 3. **Interactive curiosities.** Give people more than one way to explore together. One can look through the brass sight while the other watches the wings move from the side.
 4. **Shared memories.** Let both players leave something that lasts. At the Wishing Tree, either can come back to find the two ribbons they tied.
 5. **Depth of play.** Weave discoveries into friendships, local stories and adventures over time. Keep several leads in [the shared journal](mechanics/field-journal.md#walks) while the crew gets on with its day.
+
+**First trip through this sequence.** The survey took us to a grassy point between two bays. For the [shell strand](field-guide/places/shell-strand.md), we looked for suitable banks all round the island. Only one headland has [Bram’s wooden birds](juniper-walks.md#a-walk-someone-remembers). On another shore you might find an empty shell and some weed. Leave room for both kinds of discovery.
 
 **Where to resume.** On the next family outing, leave the guide closed. Take turns leading and remember one thing each of you called the other over to see. Afterwards, compare the route with the Observatory. Pick one quiet stretch to revisit from walking height or underwater. Check for life hidden by foliage or water before adding anything new.
 
