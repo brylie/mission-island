@@ -96,6 +96,14 @@ Both players share up to six recent bites per route deer. Each camera renders it
 
 **The host owns animal state.** Decided on 2026-12-05. In co-op, every screen must show the same animals doing the same things, so two players can point at the same owl and share the discovery. The host steps the simulation and sends each animal's place, heading and activity; each screen poses the kit model from that. This is how Juniper Hollow's hares and fox already work. The alternative, replaying each animal from a seed on every screen, only reproduces while nothing the animal senses has changed, and a walker is always changing it.
 
+## Fallen wood after rain
+
+Try the Westfell edge. Walk about nine metres north-east from the playtest arrival and look along the mossy log after the first afternoon shower. Stand back a few steps and give the bark five quiet seconds. Either walker can send a tiny beetle into hiding. Come back the following morning to compare the wood.
+
+Juniper’s honey caps and bronze beetles are fictional. The short growth cycle makes change visible within a family session. The caps are scenery, with no collecting or field identification. A seed, ground wetness and shelter choose some ordinary fallen logs. The story blowdown above Alder ford keeps its own succession. Each cluster follows the calendar from the start of the most recent scheduled shower. A new game starts dry. The delay varies by log, growth takes 3.2 island hours and sheltered, damp sites retain caps longer. All taper away before the next shower. Changing day length changes the wait in real minutes. A Workbench weather override can change beetle activity but cannot create past showers.
+
+The host checks up to three nearby logs per awake player within 21 metres, sharing overlaps. Beetles move in daylight between downpours. When everybody leaves, their small movements stop and restart on return. Cap size is reconstructed from island time even after sleep or reload. The same tilted bark triangles support both at close range. Look within 16 metres. In the landscape study a camera can inspect without startling a beetle. The wildlife map has no extra pins for these tiny encounters.
+
 ## Tidal shelves
 
 **In play · 14 December 2026.** Driftwood and two older coastal sites keep a reliable encounter. All use the same [individual school simulation](../../src/simulation/fish-school.ts) as the trial. A second source of life is the [shelf survey](../../src/simulation/feeding-grounds.ts). At each terminal reach, the survey tests 60 probes. Eight surrounding depths measure turning room, shelter and the strongest downward slope. A separate random draw orders suitable mouths. At most four win, separated by at least 118 m. A designer can also reserve up to four additional fixed sites. [Try both in the Workbench](../workbench.md#travelling-shoals).

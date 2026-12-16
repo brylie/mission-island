@@ -1,3 +1,4 @@
+import { fruitingWood } from './fruiting-wood'
 import { browseWear } from './browse-wear'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
@@ -67,7 +68,7 @@ function visibility(species: WoodAnimal['species']) {
 function preview() {
   let run: ReturnType<typeof createForestLife> | undefined, previous = -Infinity
   let frame: ForestFrame | undefined
-  return ({ time, camera, weather, seek }: WildlifeFrame) => {
+  return ({ time, camera, weather, seek, farmTime }: WildlifeFrame) => {
     if (!run || seek || time < previous) {
       run = createForestLife()
       previous = time - stepS
@@ -75,7 +76,7 @@ function preview() {
     const observer = { x: camera.x, z: camera.z, connected: true, sleeping: false, id: 0, seat: null }
     previous = Math.max(previous, time - maxPreviewSteps * stepS)
     while (previous + stepS <= time) {
-      frame = run({ players: [observer], weather, islandTime: 0 }, stepS, true)
+      frame = run({ players: [observer], weather, islandTime: farmTime ?? time }, stepS, true)
       previous += stepS
     }
     return frame
@@ -83,6 +84,7 @@ function preview() {
 }
 
 export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
+  const logs = fruitingWood(m)
   const runs = browseWear(m, shade)
   const signs = deerSign(m, shade)
   const models = new Map<string, ReturnType<typeof model>>()
@@ -92,6 +94,7 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
   const flock = farmFlock(m, shade)
   function underfoot(frame: WildlifeFrame, light: number, quality: ShaderQuality, snapshot: ForestFrame | undefined, world?: Snapshot, nearest?: WoodAnimal, grips?: readonly TransformNode[]) {
     const local = world ? { ...frame, recovery: { events: world.events, seconds: world.islandTime, minutes: world.dayMinutes }, pasture: world.greenLife?.pasture, threats: world.players.filter((p) => p.connected && p.grounded && !p.seat) } : frame
+    logs(frame.camera, snapshot?.wood, frame.delta)
     floor(local, light, quality, nearest, snapshot?.bites)
     thicket(local, grips, world?.players)
     const elapsed = ((world?.islandTime ?? frame.farmTime ?? frame.time) - (local.pasture?.rang ?? -Infinity)) / calendarRate(world?.dayMinutes)

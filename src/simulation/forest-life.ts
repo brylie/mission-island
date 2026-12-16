@@ -1,3 +1,4 @@
+import { woodVisits, type WoodVisit } from './honey-wood.ts'
 import type { Bite } from './nibbles.ts'
 import { besideRun, browseRuns } from './browse-runs.ts'
 import { runVisitor } from './run-visitor.ts'
@@ -36,6 +37,7 @@ export interface WoodAnimal extends Point {
 export interface ForestFrame {
   animals: WoodAnimal[]
   tracks: Hoofprint[]
+  wood?: WoodVisit[]
   bites?: Bite[]
 }
 
@@ -145,6 +147,7 @@ export function createForestLife(study?: ListeningPlace[]) {
     }
   }
   const crest = millFlight()
+  const logs = study ? () => [] : woodVisits()
   const patches = new Map<string, ReturnType<typeof woodlandPatch>>()
   const previous = new Map<number, Point>()
   const roaming = new Map<string, Point[]>()
@@ -156,6 +159,7 @@ export function createForestLife(study?: ListeningPlace[]) {
       const noise = p.seat ? roe.engine : Math.min(speed, roe.noiseLimit) * roe.hearing
       return { x: p.x, z: p.z, noise }
     })
+    const wood = logs(visitors, world.islandTime, world.weather, dt, observing)
     let frame: ForestFrame | undefined
     if (visitors.some((p) => distance(p, mossBank.head) < mossBank.wake)) {
       const guest = crest(dt, world.islandTime, world.weather, observing ? [] : visitors, world.greenLife?.rill)
@@ -191,6 +195,11 @@ export function createForestLife(study?: ListeningPlace[]) {
       frame.animals.push(...next.animals)
       frame.tracks.push(...next.tracks)
     }
-    return frame
+    return withWood(frame, wood)
   }
+}
+
+function withWood(frame: ForestFrame | undefined, wood: WoodVisit[]) {
+  if (!wood.length) return frame
+  return { animals: [], tracks: [], ...frame, wood }
 }
