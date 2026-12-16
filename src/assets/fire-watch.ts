@@ -61,7 +61,7 @@ function buildFrame(box: Box, root: TransformNode) {
   box(0, deck.top - deck.thickness * half, 0, maxX - minX, deck.thickness, maxZ - minZ, colors.tread, root)
 }
 
-function buildStairs(box: Box, root: TransformNode) {
+function buildStairs(box: Box, root: TransformNode, footAt: (x: number, z: number) => number) {
   const { flights, landings, treadRise, tread, stringer, stairPosts, colors } = fireWatchGeometry
   for (const { area: [minX, maxX, minZ, maxZ], rise: [low, high] } of flights) {
     const steps = Math.round(Math.abs(high - low) / treadRise)
@@ -81,7 +81,10 @@ function buildStairs(box: Box, root: TransformNode) {
     if (top === fireWatchGeometry.deck.top) continue
     box((minX + maxX) * half, top - tread.thickness, (minZ + maxZ) * half, maxX - minX, tread.thickness * double, maxZ - minZ, colors.tread, root)
     for (const x of [minX, maxX]) {
-      for (const z of [minZ, maxZ]) box(x, top * half, z, stairPosts.size, top, stairPosts.size, colors.timber, root)
+      for (const z of [minZ, maxZ]) {
+        const foot = footAt(x, z)
+        box(x, (top + foot) * half, z, stairPosts.size, top - foot, stairPosts.size, colors.timber, root)
+      }
     }
   }
   buildSkirt(box, root)
@@ -168,12 +171,14 @@ export function createFireWatch(meshes: MeshFactory, base: number, site = fireWa
   const { deck, legs } = fireWatchGeometry
   const corner = deck.area[1] - legs.inset + legs.splay
   const footing = legs.size * double
+  // The stair stands on the same sloping ground as the four stone pads.
+  const footAt = (x: number, z: number) => Math.min(0, groundHeight(fireWatchPoint(x, z, site)) - base) - footing
   for (const x of signs) for (const z of signs) {
-    const bottom = Math.min(0, groundHeight(fireWatchPoint(x * corner, z * corner, site)) - base) - footing
+    const bottom = footAt(x * corner, z * corner)
     meshes.box(x * corner, bottom * half, z * corner, footing, -bottom + footing, footing, '#756f60', root)
   }
   buildFrame(meshes.box, root)
-  buildStairs(meshes.box, root)
+  buildStairs(meshes.box, root, footAt)
   buildRails(meshes.box, root)
   buildCab(meshes, root)
   meshes.batchModel(root)

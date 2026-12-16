@@ -8,7 +8,9 @@
 // and filled into the island; paved roads are the village's, laid on the ground as it is.
 export const roadKinds = {
   'fire-road': { width: 4, shoulderWidth: 1, maxGrade: 0.12, minTurnRadiusM: 8, cutSlope: 1, fillSlope: 1.5, rockCutSlope: 0.25, crown: 0.05, surface: 'earth', graded: true },
-  'track': { width: 3, shoulderWidth: 0.6, maxGrade: 0.16, minTurnRadiusM: 6, cutSlope: 1, fillSlope: 1.5, rockCutSlope: 0.25, crown: 0.03, surface: 'earth', graded: true },
+  // Leave room either side of the wheel tracks for the one-metre terrain
+  // grid to meet a wider branch without lifting the track's outside edge.
+  'track': { width: 3, shoulderWidth: 0.75, maxGrade: 0.16, minTurnRadiusM: 6, cutSlope: 1, fillSlope: 1.5, rockCutSlope: 0.25, crown: 0.03, surface: 'earth', graded: true },
   'paved': { width: 6, shoulderWidth: 0.7, maxGrade: 0.1, minTurnRadiusM: 8, cutSlope: 1, fillSlope: 1.5, rockCutSlope: 0.25, crown: 0, surface: 'asphalt', graded: false },
 } as const
 

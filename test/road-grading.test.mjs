@@ -127,7 +127,7 @@ test('the shipped roads keep to their grades and bends, never stand in a wall, a
 const maxCentreCutM = 4.5
 const maxCentreFillM = 4
 // The shipped roads' culverts, and how many of them have an outlet.
-const shippedCulverts = { all: 20, withOutlet: 19 }
+const shippedCulverts = { all: 40, withOutlet: 39 }
 
 test('the shipped roads keep their centreline cuts and fills within limits', () => {
   const shipped = createRoadGrading(starterRoads, naturalGroundHeight)
@@ -165,6 +165,8 @@ test('the shipped roads join where they are meant to, so a moved dot or reordere
     'fire-road.start -> harbor-road',
     'green-road.end -> harbor-road',
     'green-road.start -> harbor-road',
+    'headwaters.end -> pine-draw-road',
+    'headwaters.start -> west-track',
     'pine-draw-road.start -> fire-road',
     'summit-spur.start -> fire-road',
     'west-track.start -> fire-road',

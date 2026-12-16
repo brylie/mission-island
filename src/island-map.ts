@@ -14,7 +14,7 @@ import { boundaryBuoys, buoyBoundaryPoint, coastBounds, coastSegments, coastalSu
 import { gradedRoads } from './roads'
 import { crewHomes, ferryTerminal, harbor, lookout } from './world'
 import { fireWatches } from './fire-watch'
-import { bearingReach, radians } from './watch-bearings'
+import { radians } from './watch-bearings'
 import { fireCentre } from './wildfire'
 import { playerColors } from './assets/crew'
 
@@ -221,6 +221,9 @@ export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapsh
     ink.arc(mx(x), mz(z), radius, 0, fullTurn)
     ink.stroke()
   }
+  // Even the westernmost sightline must reach the far shore. Let the
+  // canvas trim it, so the end of a lone line never gives the range away.
+  const bearingReach = Math.hypot(mapWidth, mapHeight)
   if (state.events.fire) for (const watch of fireWatches) {
     ring(watch.x, watch.z, look.wildfire.ring, look.wildfire.radius)
     const degrees = state.events.fire.bearings?.[watch.id]

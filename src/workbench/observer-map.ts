@@ -13,6 +13,7 @@ import { standingPlants } from '../highwood-standing'
 import { canopyRuns } from '../simulation/canopy-flight'
 import { driftwoodShallows, offshoreSites, surveyedSchools } from '../simulation/driftwood-school'
 import { frogBanks } from '../simulation/alder-marsh'
+import { sampleRoad } from '../road-shape'
 import { starterRoads } from '../worlds/starter/layout/roads'
 import { listeningSites } from '../woodland-sites'
 import { distance, type Point } from '../world'
@@ -38,7 +39,7 @@ function atlas() {
   ink.lineWidth = c.twig
   for (const path of starterRoads) {
     ink.beginPath()
-    for (const p of path.points) {
+    for (const p of sampleRoad(path)) {
       const { u, v } = pointOnMap(p)
       ink.lineTo(u * tile.width, v * tile.height)
     }

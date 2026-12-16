@@ -10,14 +10,15 @@ interface Flight {
   rise: readonly [atMinZ: number, atMaxZ: number]
 }
 
-const flightRise = 3.2
+// Three flights of 24 treads keep the old pitch and stride on the way above the pines.
+const flightRise = 4.8
 const deckTop = flightRise * 3
 const deckHalf = 2.2
 const flightWidth = 1.35
 const railGap = 0.15
 const stairNorthZ = -deckHalf
 const landingDepth = 1.3
-const flightRun = 3.6
+const flightRun = 5.4
 const flightNorthZ = stairNorthZ - landingDepth
 const flightSouthZ = flightNorthZ - flightRun
 const stairSouthZ = flightSouthZ - landingDepth
@@ -64,7 +65,7 @@ export const fireWatchGeometry = {
     [-deckHalf, -deckHalf, -deckHalf, deckHalf],
   ] as const,
   legs: { size: 0.26, inset: 0.18, splay: 0.45 },
-  braceLevels: [1.4, 3.3, 5.3, 7.4] as const,
+  braceLevels: [1.4, 3.5, 5.6, 7.8, 10, 12.2] as const,
   brace: { size: 0.11 },
   stairPosts: { size: 0.18 },
   cab: {

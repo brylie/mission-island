@@ -76,7 +76,7 @@ function draftStops(): Draft[] {
     {
       name: 'Fire Watch',
       ...nearest(harborRoadSamples, station('fire-watch')),
-      lesson: 'Fire Supplies marks the old lookout. Try Cairn, West Spur or Windstone now. Cross smoke bearings from two ridges with the fire finder.',
+      lesson: 'Try Cairn, West Spur, Windstone or Westfell. Use the brass finders on two ridges to cross smoke bearings.',
     },
     {
       name: 'Island Farm',

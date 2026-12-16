@@ -55,10 +55,16 @@ export const publicBuildings: StarterBuilding[] = [
 
 // Keep order stable. Old playtest links target the main cab on Cairn.
 export const retiredWatch = { x: 21, z: 36 }
+export const earlierLookouts = [
+  { x: -119, z: 98 }, // West Spur
+  { x: 41, z: 142 }, // Windstone
+] as const
 export const watchSites = [
   { id: 'cairn', name: 'Cairn', x: -100, z: 227, heading: 0 },
-  { id: 'west', name: 'West Spur', x: -119, z: 98, heading: 0 },
-  { id: 'windstone', name: 'Windstone', x: 41, z: 142, heading: 0 },
+  { id: 'west', name: 'West Spur', x: -116.5, z: 99.5, heading: 0 },
+  // Keep the longer stair clear of the ridge school and the lichen rocks.
+  { id: 'windstone', name: 'Windstone', x: 41, z: 143.8, heading: 0 },
+  { id: 'westfell', name: 'Westfell', x: -781, z: 461, heading: 0 },
 ] as const
 
 // Supply order defines the initial item IDs.

@@ -31,7 +31,7 @@ export const capturePresets = {
   'tower-dawn-north': {
     label: 'Fire Watch deck looking north at dawn',
     kind: 'landscape',
-    eye: { x: -100, z: 229.5, height: 9 },
+    eye: { x: -100, z: 228.6, height: 15.94 },
     look: { x: -100, z: 321, height: 18 },
     fov: 0.9,
     hour: 6.7,
@@ -167,7 +167,7 @@ export const capturePresets = {
   'highwood-tower-north': {
     label: 'Cairn Summit looking north at dawn',
     kind: 'landscape',
-    eye: { x: -95, z: 224, height: 10 },
+    eye: { x: -99, z: 228.4, height: 15.94 },
     look: { x: -215, z: 385, height: 12 },
     fov: 0.8,
     hour: 6.4,

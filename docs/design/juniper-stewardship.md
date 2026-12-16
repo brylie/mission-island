@@ -1,6 +1,6 @@
 # A walk up Alder Creek
 
-**Juniper Island field and stewardship plan** • Working edition, 15 December 2026
+**Juniper Island field and stewardship plan** • Working edition, 16 December 2026
 [Island plan](juniper-island.md) · [Measured inventory](juniper-inventory.md) · [Field guide](../field-guide/README.md) · [Family walk](../playtests/juniper-family.md)
 
 Stand at the ford in the morning. Look for a break in the rushes downstream. Turn around. The light on the higher water gives away a second destination. The shortest route to a swimming spot is also a walk back through the valley's history.
@@ -17,13 +17,13 @@ Keep room for that walk. Give the village enough work and pleasure to fill a day
 
 ### Plate 1 • A compact inhabited coast
 
-**Measured.** The roads occupy the southeastern part of the island. Read the hatched area there with the [street plan](juniper-map.svg). A hard edge on these four plates marks the limit of our survey of generated ground. The land continues across it.
+**Measured.** The village streets occupy the southeast. Headwaters curves around the western high ground. Its 22 drains appear in the [inventory](juniper-inventory.md#roads). Read the hatched area there with the [street plan](juniper-map.svg). A hard edge on these four plates marks the limit of our survey of generated ground. The land continues across it.
 
 **Interpretation.** Look for a shoulder below the crest. That is where a loaded vehicle can round a bend and a second walker can see the next valley. Protect three long views, from the school toward Cairn, from the fire road to the west track and from the upper bridge downstream. Keep the Westfell slopes roadless. Retain the option of a small clearing on the northern plateau in the master plan. A route to it should earn its space by connecting people already living on the island.
 
 **How the land got here.** The [terrain recipe](../../src/worlds/starter/layout/island-generation.ts) raises ridges, cuts branching channels and relaxes steep ground. The [ground material](../../src/beach-material.ts) uses rock exposure and local slope to break up steep faces. Road cuts and fills, the low swimming shelf and the level floor of the old mill come later. Read pale ledges as a hint of former surfaces. We do not date the rocks, infer a real soil series or claim an ice history from their shape.
 
-**Measured from the latest terrain bake.** The footprint is still about 0.563 km². Roughly 31% of sampled land rises by more than 60 cm per metre. The [ledger](juniper-inventory.md) records 20 culverts and 33,501 plants in the wider Highwood bake. A local layer follows the broken edges at Lantern Water. Look for pockets of bilberry, heather, birch shoots and low windswept juniper between the cuts. Those small [groups](../../src/bank-sprays.ts) are chosen by a placement rule at the ledges. They carry no new collision or biological simulation. A walker descending from above meets the stone itself. Compare wet and clear days from the mouth of the inlet, then from the deck.
+**Measured from the latest terrain bake.** The footprint is still about 0.563 km². Roughly 31% of sampled land rises by more than 60 cm per metre. The [ledger](juniper-inventory.md) records 40 culverts and 32,925 plants in the wider Highwood bake. A local layer follows the broken edges at Lantern Water. Look for pockets of bilberry, heather, birch shoots and low windswept juniper between the cuts. Those small [groups](../../src/bank-sprays.ts) are chosen by a placement rule at the ledges. They carry no new collision or biological simulation. A walker descending from above meets the stone itself. Compare wet and clear days from the mouth of the inlet, then from the deck.
 
 **A limit worth keeping in mind.** The game stores one ground height per horizontal point. A deep tunnel cannot share that surface with the ridge overhead. A shallow recess built against a bank could have a separate interior, collision surfaces and a camera boundary. A traversable cave beneath a road would also need a portal through the terrain, a second walkable floor and tests for water, visibility, vehicles and rejoining below ground. Leave that underground route on paper for now.
 

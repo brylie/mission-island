@@ -1,10 +1,10 @@
 # Juniper • survey ledger
 
-**Game measurements · 15 December 2026.** Use these numbers to compare the cost and reach of different layouts. Generated with [survey-juniper.mjs](../../scripts/survey-juniper.mjs). Read alongside the [field plan](juniper-stewardship.md). Positions use east and north in metres. Only the displayed numbers are rounded.
+**Game measurements · 16 December 2026.** Use these numbers to compare the cost and reach of different layouts. Generated with [survey-juniper.mjs](../../scripts/survey-juniper.mjs). Read alongside the [field plan](juniper-stewardship.md). Positions use east and north in metres. Only the displayed numbers are rounded.
 
 ## Highwood
 
-Dominant habitat in a 4 m sample grid. A hectare means 10,000 square metres in game space. The sampled area excludes the designed south, the sea and the first 20 cm of exposed land. The layer counts include all 33501 placements from the Highwood bake. There are also 464 local shrubs and saplings by the ledges at Lantern Water, excluded from those counts. Individual templates or draws in a single view are different measures.
+Dominant habitat in a 4 m sample grid. A hectare means 10,000 square metres in game space. The sampled area excludes the designed south, the sea and the first 20 cm of exposed land. The layer counts include all 32925 placements from the Highwood bake. There are also 464 local shrubs and saplings by the ledges at Lantern Water, excluded from those counts. Individual templates or draws in a single view are different measures.
 
 | Habitat | Samples | Approx. ha |
 | --- | ---: | ---: |
@@ -19,21 +19,21 @@ Dominant habitat in a 4 m sample grid. A hectare means 10,000 square metres in g
 
 | Layer and model | Placed |
 | --- | ---: |
-| understory · bilberry | 9252 |
-| understory · bracken | 6112 |
-| understory · heather | 5254 |
-| canopy · scots-pine | 5115 |
-| canopy · birch | 1615 |
-| understory · juniper | 1364 |
-| understory · birch-sapling | 1359 |
-| understory · pine-sapling | 863 |
-| canopy · rowan | 810 |
-| understory · willow | 761 |
-| canopy · aspen | 393 |
-| canopy · alder | 211 |
-| deadwood · pine-snag | 148 |
-| canopy · willow | 144 |
-| deadwood · deadfall-log | 100 |
+| understory · bilberry | 8988 |
+| understory · bracken | 5911 |
+| understory · heather | 5189 |
+| canopy · scots-pine | 5043 |
+| canopy · birch | 1598 |
+| understory · juniper | 1438 |
+| understory · birch-sapling | 1306 |
+| understory · pine-sapling | 834 |
+| canopy · rowan | 801 |
+| understory · willow | 756 |
+| canopy · aspen | 385 |
+| canopy · alder | 208 |
+| deadwood · deadfall-log | 171 |
+| deadwood · pine-snag | 154 |
+| canopy · willow | 143 |
 
 ## Listening places
 
@@ -57,9 +57,10 @@ Centreline in plan, sampled at the game's road spacing. The numbers omit rise an
 | --- | ---: | ---: | ---: |
 | Highwood fire road | 453 | 3 | 2 |
 | Cairn Summit spur | 242 | 3 | 3 |
-| Pine Draw road | 208 | 2 | 2 |
-| Cairn ridge road | 126 | 7 | 7 |
-| West track | 228 | 5 | 5 |
+| Pine Draw road | 208 | 1 | 1 |
+| Cairn ridge road | 126 | 5 | 5 |
+| West track | 228 | 6 | 6 |
+| Headwaters fire road | 1113 | 22 | 22 |
 
 | Road | Metres along | Inlet | Outlet | Basin |
 | --- | ---: | --- | --- | ---: |
@@ -73,16 +74,36 @@ Centreline in plan, sampled at the game's road spacing. The numbers omit rise an
 | summit-spur | 195 | -181, 276 | -193, 275 | 19 |
 | west-track | 88 | -354, 282 | -352, 267 | 5 |
 | west-track | 81 | -348, 286 | -352, 266 | 5 |
-| west-track | 78 | -345, 287 | -352, 267 | 5 |
+| west-track | 78 | -345, 287 | -352, 266 | 5 |
+| west-track | 74 | -343, 292 | -351, 266 | 5 |
+| headwaters | 9 | -312, 305 | -345, 271 | 5 |
+| headwaters | 25 | -323, 321 | -330, 316 | 5 |
 | cairn-ridge-road | 123 | -225, 326 | -234, 330 | 5 |
+| headwaters | 54 | -354, 328 | -350, 325 | 5 |
 | cairn-ridge-road | 9 | -299, 334 | -313, 323 | 5 |
 | cairn-ridge-road | 5 | -314, 337 | -316, 324 | 5 |
+| headwaters | 59 | -351, 339 | -348, 324 | 5 |
 | cairn-ridge-road | 116 | -223, 346 | -237, 346 | 5 |
 | cairn-ridge-road | 104 | -229, 355 | -239, 349 | 5 |
-| cairn-ridge-road | 9 | -324, 353 | -319, 385 | 2 |
-| cairn-ridge-road | 13 | -322, 356 | -319, 385 | 2 |
-| pine-draw-road | 86 | -314, 364 | -319, 386 | 2 |
+| headwaters | 1109 | -322, 356 | -319, 385 | 2 |
+| headwaters | 1109 | -314, 364 | -319, 386 | 2 |
+| headwaters | 289 | -556, 390 | -552, 378 | 1 |
+| headwaters | 235 | -505, 386 | -510, 377 | 1 |
+| headwaters | 243 | -512, 386 | -510, 377 | 1 |
+| headwaters | 217 | -488, 392 | -488, 383 | 1 |
+| headwaters | 179 | -449, 391 | -466, 387 | 1 |
+| headwaters | 190 | -462, 398 | -466, 387 | 1 |
+| headwaters | 186 | -458, 400 | -465, 387 | 1 |
+| headwaters | 175 | -447, 402 | -465, 387 | 1 |
+| headwaters | 169 | -441, 405 | -465, 387 | 1 |
+| headwaters | 393 | -650, 407 | -650, 395 | 1 |
 | pine-draw-road | 175 | -254, 425 | -263, 439 | 2 |
+| headwaters | 519 | -763, 446 | -755, 453 | 1 |
+| headwaters | 557 | -768, 481 | -776, 483 | 8 |
+| headwaters | 695 | -645, 527 | -646, 520 | 1 |
+| headwaters | 796 | -550, 534 | -534, 528 | 1 |
+| headwaters | 799 | -547, 535 | -534, 528 | 1 |
+| headwaters | 826 | -520, 541 | -520, 531 | 1 |
 
 ## Drainage
 

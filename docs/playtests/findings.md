@@ -20,6 +20,14 @@ For each session, copy the block below. Give each distinct observation a short t
 - Retest — setup, observable pass condition, owner if assigned, and result/build when repeated.
 ```
 
+### 2026-12-16 · Two ways up from Alder Creek
+
+- **Starting point.** Automated walk, no family participants. Two browser clients joined the summer checkpoint with no save, near dawn at Alder Ford. The guide stayed closed. Each screen led a short leg. A separate two-client host replay followed the known route from east of the ford to the Westfell shelf, switching leaders in the woods.
+- **Both screens.** The opening in the rushes pointed out to sea. Facing west, the far bend hid the next destination. At walking height in the afternoon, a striped piece of sail was visible beyond the wheel marks, then a second at the uphill turn. The host replay reached the shelf without jumping in 58 seconds, with at most 2.36 m between the walkers. This checks passage. It cannot tell us whether two people find their own way.
+- **Afterwards.** At 18 pins we compared the Observatory’s local samples at dawn, in the afternoon and in rain. Near the ford, the closest tracks included a frog 6 m away and a vole 8 m away. At the quiet turn (−503, 237 to −523, 252) a jay was 33–37 m away, beyond a thicket. These are sample distances, not sightings. Leave the gap quiet and keep the path and its cloth marks.
+- **Driver check.** A separate steering replay drove the pickup and flatbed in each direction from the foot of the fire road around Headwaters and back. Aiming directly at each joining centreline at speed put the flatbed on the shoulder. Rounding the turns and taking them at about 5 m/s kept both vehicle centres within the road for the 2 km circuit. All four climbs and descents worked on foot. The new high road remained above water at the worst sampled flood on day seven.
+- **Retest with people.** At the fork let the other player pick which way to go. What did each person call their partner over to see? Could they give directions back without the guide? Try at dusk as well as by day.
+
 ### 2026-12-16 · The grassy point between two bays
 
 - **Survey.** In a clear morning preview, sampled 48 land and 48 sea points before placing the rail. One isolated point at −493, 785 had an open grassy bank. Looked at the ground, the water and the view back to the woods. In a separate dive the nearest fish were behind the viewer. Kept the compass control so a quiet frame can be checked in the other direction.

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fordFlowAt, inFloodedChannel, stormOn } from '../src/stream-flow.ts'
+import { gradedRoads } from '../src/roads.ts'
+import { streamBed, streamLines } from '../src/stream-lines.ts'
+import { groundHeight } from '../src/terrain.ts'
 import { daySeconds } from '../src/weather.ts'
 import { starterFords } from '../src/worlds/starter/layout/fords.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
@@ -44,6 +47,17 @@ test('a storm pattern brings one cloudburst that floods the ford, and other days
   assert.deepEqual(cloudburst, [7])
   assert.ok(fordFlowAt(ford.id, worstOn(7).at).closed, 'the cloudburst closes the ford')
   for (const day of [0, 1, 2, 4]) assert.ok(!fordFlowAt(ford.id, worstOn(day).at).closed, `day ${day} leaves the ford open`)
+})
+
+test('the high road crosses above its streams when Alder Ford floods', () => {
+  const { at } = worstOn(7)
+  const road = gradedRoads().find(({ id }) => id === 'headwaters')
+  assert.ok(inFloodedChannel(ford.at, at))
+  assert.ok(road.profile.every((p) => !inFloodedChannel(p, at)))
+  const crossings = streamLines.flat().filter((p) => road.profile.some((r) => Math.abs(r.x - p.x) < 1 && Math.abs(r.z - p.z) < 1))
+  assert.ok(crossings.some((p) => groundHeight(p) > 24), 'includes the upper pair in the compressed hills')
+  for (const p of crossings) assert.ok(groundHeight(p) - streamBed(p) >= 0.39)
+  assert.equal(streamBed(ford.at), groundHeight(ford.at))
 })
 
 test('the crew wades the ford on a dry day', (t) => {

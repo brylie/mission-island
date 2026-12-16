@@ -51,6 +51,8 @@ Presets are declarative data in [`src/assets/recipes/capture-presets.ts`](../src
 
 | Preset | View |
 | --- | --- |
+| `west-walk-turn`, `ford-to-mill` | Walk the sailcloth path from the end of the track and check what the hedge hides at eye level. |
+| `headwaters-turn`, `headwaters-brook`, `headwaters-road`, `westfell-deck` | Take the high fork, check the crossing in rain, approach the lookout and look back over the forest. |
 | `tower-dawn-north` | From the Fire Watch deck north over the meadow at dawn, in mist. |
 | `forest-edge-threshold` | From the open meadow into the Pinewoods edge. |
 | `fernfall-crossing` | The Fernfall crossing below the falls, under a light overcast. |

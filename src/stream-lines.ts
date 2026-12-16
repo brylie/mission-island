@@ -1,10 +1,21 @@
 import { streamWater as look } from './assets/recipes/stream-water.ts'
-import { groundHeight, waterLevel } from './terrain.ts'
+import { onFord } from './road-grading.ts'
+import { underGradedRoad } from './roads.ts'
+import { groundHeight, hillHeight, naturalGroundHeight, waterLevel } from './terrain.ts'
 import type { Point } from './world.ts'
 import { streamReaches } from './worlds/starter/highwood-streams.ts'
 
 // The line each stream reach's water follows. The water players see (stream-view.ts) and the water
 // the host keeps them out of (stream-flow.ts) share it, so neither ends short of the other.
+
+// Compare the channel and the road in the same hill coordinates. At a covered
+// crossing a stream passes through the bank even where the fill is shallow.
+export function streamBed(point: Point) {
+  const ground = groundHeight(point)
+  const natural = hillHeight(naturalGroundHeight(point))
+  if (!onFord(point) && underGradedRoad(point)) return Math.min(natural, ground - look.culvertFillM)
+  return ground - natural > look.culvertFillM ? natural : ground
+}
 
 const quarter = 0.25
 const threeQuarters = 0.75
