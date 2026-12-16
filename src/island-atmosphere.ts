@@ -9,7 +9,7 @@ import { Camera } from '@babylonjs/core/Cameras/camera'
 import '@babylonjs/core/Culling/ray' // Registers the camera ray methods used by Atmosphere.
 import { Constants } from '@babylonjs/core/Engines/constants'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
-import { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import { Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder'
 import { fallingRain, type RainRoof } from './falling-rain'
@@ -23,6 +23,8 @@ import { createSunShafts } from './island-sun-shafts'
 import { dawnHour, solarAngle, weatherAt } from './weather'
 import { skyFragment, skyVertex } from './assets/effects/island-atmosphere'
 import { waterAt } from './lantern-water'
+import { fallingStar } from './night-watch'
+import { nightWatch } from './assets/recipes/night-watch'
 import { islandAtmosphere } from './assets/recipes/island-atmosphere'
 
 export function sceneWeather(fixed?: Weather, live?: Weather) {
@@ -105,6 +107,7 @@ function valleyMoon(scene: Scene) {
 }
 
 export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: DirectionalLight, shadows: ShadowGenerator, diameter: number = islandAtmosphere.dome.diameter, rainRoof?: RainRoof) {
+  const meteor = Vector4.Zero()
   const { dome: skyDome, scatteringMinimum, sun: solar, tint, zenith: zenithTint, fog, visualLight } = islandAtmosphere
   const engine = scene.getEngine()
   const key = valleyMoon(scene)
@@ -146,7 +149,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
   dome.alphaIndex = -1
   const material = new ShaderMaterial('Island atmosphere', scene, { vertexSource: skyVertex, fragmentSource: skyFragment }, {
     attributes: ['position'],
-    uniforms: [...moonUniforms, 'worldViewProjection', 'sunDir', 'horizon', 'zenith', 'time', 'rain', 'light', 'physicalSky', 'submerged'],
+    uniforms: [...moonUniforms, 'worldViewProjection', 'sunDir', 'horizon', 'zenith', 'time', 'meteor', 'meteorDrop', 'rain', 'light', 'physicalSky', 'submerged'],
     needAlphaBlending: true,
   })
   material.backFaceCulling = false
@@ -212,6 +215,11 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
       material.setFloat('rain', weather.rain)
       material.setFloat('light', light)
       material.setFloat('time', time)
+      const star = fallingStar(wind ?? time)
+      if (star) meteor.set(star.x, star.y, star.phase, star.drift)
+      else meteor.set(0, 0, 0, 0)
+      material.setVector4('meteor', meteor)
+      material.setFloat('meteorDrop', nightWatch.drop)
       material.setFloat('physicalSky', Number(drawPhysicalSky))
       // A cooler, dimmer sky fill lets the warm key light carry golden hour.
       applyNight(sky, key, weather, light, golden, moon)

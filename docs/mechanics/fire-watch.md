@@ -27,6 +27,18 @@ Enter from the south beside the east rail. Three flights of 24 treads take you 1
 
 The [host and sightline overlay](../../src/watch-bearings.ts) sample the terrain once per metre towards a point 9 m above the burning centre. Trees and roof posts are porous to this check. Two bearings qualify once the absolute sine of the angle between them reaches 0.26, about 15° away from parallel. This is a game simplification. The host already knows which smoke both people saw, so it reveals that site when the geometry is good. Rounded lines can miss by several metres. The mission panel uses Cairn as a fixed reference once the location is known.
 
+### The night watch
+
+On a clear night, if there is no smoke report, **E** at the finder calls out a window for the whole crew. Look for its letter on the rail and watch just above the trees. One streak crosses the sky. A second follows back across the same patch. A friend on a different ridge can look the same way. Leave whenever you like. There is no score or entry to collect.
+
+This is Juniper's invented sky. The [night recipe](../../src/assets/recipes/night-watch.ts) sets a pair every 27 seconds, 4.4 seconds apart. The [finder and sky](../../src/night-watch.ts) share the host’s movement clock. The forecast skips a pair if there are fewer than four seconds to turn. It only offers a call in the clear from 19:00 until 05:00 when the pair will finish in time. The streaks can also be seen from the ground in darkness. Trees, the roof and the angle you look from matter. A fire takes priority over stargazing.
+
+### The bend above Alder Creek
+
+Start from the harbor, follow **Fire Road** to **West Track**, then turn at **Westfell** before the ford. The other end joins Pine Draw. At the long bend above the tributaries, look on the verge for a split branch and an iron grate. With hands free, **E** moves each piece. One player can leave a half-finished job for another, or do both on a solo walk. Look closely at the stone when the leaves come off.
+
+The [two actions](../../src/green-life.ts) share the island’s existing storm cycle. Each saves the last storm it tended. A later cloudburst renews the debris, even after skipped nights. The branch and leaves move off the wheel track to the same bank. The drain belongs to the [road solver](../../src/assets/culvert-plan.ts). Moving the litter changes the scene. The simulation keeps using the same drainage and leaves the road passable throughout. Neither action takes over a job or earns money.
+
 ## Binoculars and crew marks
 
 Every crewmate carries a pair of 8×42 binoculars with a built-in laser rangefinder and compass. They are personal kit: there is nothing to pick up, and nothing about them is saved. The [spotting and ranging](../field-guide/practices/spotting-and-ranging.md) field-guide page explains how real binoculars, rangefinders and compass bearings work.
@@ -90,6 +102,16 @@ The [ground history](../../src/fire-ground.ts) keeps `lastFire` for existing rea
 Only the record owning the middle can keep the branch choice. Its optional `refuge` holds which crew member last moved it, to which side, when, whether it crossed from the other side and, if moved, which side had grown at the last dawn. The host checks a request against current reach, event and side. [Save checks](../../server/events-save.ts) validate the choice and reject duplicate ownership. The visible branch movement uses real play seconds at either day length. Regrowth uses crossed island dawns including sleep. The clients derive the visitor from shared motion time, local flower geometry, weather and both players. There is no saved butterfly position or new journal task.
 
 ## Playtests
+
+For the optional stops, run one of these from the project root and open two browser profiles. Set the crew size to 1 to try either alone.
+
+```sh
+MISSION_ISLAND_CHECKPOINT=headwaters MISSION_ISLAND_CREW_SIZE=2 npm run playtest
+MISSION_ISLAND_CHECKPOINT=night-watch MISSION_ISLAND_CREW_SIZE=2 npm run playtest
+```
+
+- **Headwaters** starts each walker at a different piece of debris. Press E at once, then try in either order. The tracks and the grate should clear for both. In a saved game, return before and after the next cloudburst.
+- **Night watch** starts both players on Westfell’s deck facing north. Call from the dial, watch the named window, then try the next pair. Start a test fire to check that the finder switches back to smoke bearings.
 
 Start `MISSION_ISLAND_CHECKPOINT=returning-light MISSION_ISLAND_CREW_SIZE=2 npm run playtest` for a dry late afternoon. Try opposite sides in Pinewoods, check the newer burn on Windstone meadow slope and return after sleeping. The [brush](../../test/brush-shelter.test.mjs) and [ground](../../test/fire-ground.test.mjs) tests cover competing choices, later fires and loading the island again.
 

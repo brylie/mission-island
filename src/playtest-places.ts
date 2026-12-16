@@ -12,7 +12,8 @@ import { millApproach } from './mill-hall.ts'
 import { lanternWater as water } from './assets/geometry/lantern-site.ts'
 import { walkLine } from './lantern-water.ts'
 import { juniperStops } from './worlds/starter/layout/sites.ts'
-import { fireWatches, fireFinder, fireWatchEntrance } from './fire-watch.ts'
+import { headwaters } from './assets/geometry/headwaters.ts'
+import { fireWatches, fireFinder, fireWatchEntrance, fireWatchPoint } from './fire-watch.ts'
 import type { Point } from './world.ts'
 import { capturePresets } from './assets/recipes/capture-presets.ts'
 import { highwoodPlaces } from './worlds/starter/layout/island-generation.ts'
@@ -25,6 +26,7 @@ const deckStandM = 1.2
 export const playtestPlaces: readonly { id: string, label: string, point: Point, partner?: Point, heading?: number }[] = [
   { id: 'fire-watch-stairs', label: 'Fire Watch stairs', point: fireWatchEntrance },
   { id: 'fire-watch-deck', label: 'Fire Watch deck', point: { x: fireFinder.x + deckStandM, z: fireFinder.z } },
+  { id: 'headwaters', label: 'Headwaters · the blocked drain', point: headwaters.start, partner: headwaters.partner },
   ...juniperStops,
   ...listeningViews,
   ...walkViews,
@@ -44,7 +46,10 @@ export const playtestPlaces: readonly { id: string, label: string, point: Point,
   { id: 'landing', label: 'Lantern Water landing', point: water.deck, heading: 0 },
   { id: 'circle', label: 'Hillside walk', point: walkLine()[0], heading: 0 },
   { id: 'upper-bridge', label: 'Upper footbridge', point: water.crossing, heading: Math.PI },
-  ...fireWatches.slice(1).map((watch) => ({ id: watch.id + '-deck', label: watch.name + ' deck', point: { x: watch.x + deckStandM, z: watch.z } })),
+  ...fireWatches.slice(1).flatMap((watch) => [
+    { id: watch.id + '-stairs', label: watch.name + ' stairs', point: fireWatchPoint(watch.geometry.entrance.x, watch.geometry.entrance.z, watch) },
+    { id: watch.id + '-deck', label: watch.name + ' deck', point: { x: watch.x + deckStandM, z: watch.z }, partner: { x: watch.x - deckStandM, z: watch.z } },
+  ]),
   { id: 'cairn-summit', label: 'Cairn Summit', point: highwoodPlaces.cairnCrown },
   { id: 'fallow-ridge', label: 'Fallow Ridge', point: highwoodPlaces.fallowRidge },
   { id: 'pine-draw', label: 'Pine Draw', point: highwoodPlaces.pineDraw },

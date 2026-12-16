@@ -18,6 +18,8 @@ uniform vec3 sunDir;
 uniform vec3 horizon;
 uniform vec3 zenith;
 uniform float time;
+uniform vec4 meteor;
+uniform float meteorDrop;
 uniform float rain;
 uniform float light;
 uniform float physicalSky, submerged;
@@ -80,16 +82,17 @@ void main() {
     float band = abs(dot(d,normalize(vec3(.4,.51,-.77))));
     float dust = noise(d.xz*31.+d.y*9.);
     color += vec3(.032,.038,.06)*(1.-smoothstep(.01,.18,band))*dust*darkness*(1.-moonLight);
-    float interval = floor(time/41.);
-    float flash = fract(time/41.)*41. - 9.;
-    if (flash > 0. && flash < 1.1) {
-      vec2 head = vec2(hash(vec2(interval,8.))*6.-3.,.32+hash(vec2(interval,2.))*.61);
-      vec2 direction = vec2(.32,-.14);
-      vec2 ray = sky-head-direction*flash;
-      ray.x = atan(sin(ray.x),cos(ray.x));
-      float trail = clamp(-dot(ray,direction)/dot(direction,direction),0.,.37);
-      float glow = (1.-smoothstep(.0008,.009,length(ray+direction*trail))) * (1.-trail/.38);
-      color += vec3(.79,.88,1.) * glow * sin(flash*2.856) * darkness;
+    if (meteor.z > 0. && rain == 0.) {
+      vec2 delta = sky-meteor.xy;
+      delta.x = atan(sin(delta.x),cos(delta.x));
+      vec2 direction = vec2(meteor.w,-meteorDrop);
+      float trail = clamp(-dot(delta,direction)/dot(direction,direction),0.,min(meteor.z,.37));
+      float r = length(delta+direction*trail);
+      float core = 1.-smoothstep(.0006,.005,r);
+      float halo = .26*(1.-smoothstep(.002,.016,r));
+      float tip = 1.-smoothstep(.002,.011,length(delta));
+      vec3 tail = mix(vec3(.84,.9,1.),vec3(.39,.64,1.),trail*2.);
+      color += (tail*(core+halo)*(1.-trail/.37)+tip)*sin(meteor.z*3.141593)*darkness;
     }
   }
   // Resolve the terminator on a sphere. On a new night this entire

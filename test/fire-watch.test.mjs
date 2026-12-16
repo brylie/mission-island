@@ -2,6 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createGame } from '../server/game.ts'
 import { prepareJuniperSave } from '../server/juniper-save.ts'
+import { actionHint } from '../src/actions.ts'
+import { fallingStar, nextPair } from '../src/night-watch.ts'
+import { nightWatch } from '../src/assets/recipes/night-watch.ts'
+import { daySeconds, motionTime, weatherAt } from '../src/weather.ts'
 import { fireWatchGeometry } from '../src/assets/geometry/fire-watch.ts'
 import { fireWatchPoint, fireWatches, onFireWatchDeck } from '../src/fire-watch.ts'
 import { stepPlayerOnTerrain } from '../src/simulation/movement.ts'
@@ -71,6 +75,49 @@ test('an earlier watch save makes room once and sets the crew and cargo down tog
   assert.equal(migrated.world.events.fire.bearings, undefined)
   assert.equal(save.world.events.fire.bearings.west, 22)
   assert.equal(prepareJuniperSave(migrated), migrated)
+})
+
+test('a lookout calls the same night window to a partner across the island', (t) => {
+  const hour = daySeconds * 2 + 320
+  const watcher = player(0, fireWatchPoint(0.9, 0), { y: deckTop })
+  const h = setup(t, { players: [watcher, player(1)], arrange: (save) => void (save.islandTime = hour) })
+  const a = h.join(tokens[0]), b = h.join(tokens[1])
+  assert.deepEqual(actionHint(a.state, a.player), ['E', 'Call out the next shooting stars'])
+  const sky = nextPair(a.state)
+  a.request('interact')
+  h.advance()
+  for (const client of [a, b]) {
+    const call = client.messages.find((m) => m.type === 'green-news' && m.text.includes('shooting stars'))
+    assert.ok(call?.text.includes(sky.name + ' (' + sky.letter + ')'))
+    assert.equal(client.state.events.fire, null)
+  }
+  assert.equal(nextPair({ ...a.state, weather: { hour: 22, rain: 1 } }), undefined)
+  assert.equal(nextPair({ ...a.state, events: { fire: {} } }), undefined)
+  const dawn = daySeconds - 21
+  assert.equal(nextPair({ ...a.state, islandTime: dawn, weather: weatherAt(dawn), dayMinutes: 8 }), undefined)
+})
+
+test('the brass dial and both streaks agree in real seconds at either day length', () => {
+  const windows = new Set()
+  for (const dayMinutes of [8, 60]) {
+    for (let islandTime = 1200; islandTime < 1450; islandTime += 3) {
+      const state = { islandTime, dayMinutes, events: {}, weather: weatherAt(islandTime) }
+      const sky = nextPair(state)
+      if (!sky) continue
+      windows.add(sky.letter)
+      assert.ok(sky.seconds >= nightWatch.lead && sky.seconds <= nightWatch.interval + nightWatch.lead)
+      const now = motionTime(state)
+      const first = nightWatch.first + Math.round((now + sky.seconds - nightWatch.first) / nightWatch.interval) * nightWatch.interval
+      const peak = first + nightWatch.flight / 2
+      assert.equal(fallingStar(first - 0.1), undefined)
+      const a = fallingStar(peak), b = fallingStar(peak + nightWatch.echo)
+      assert.ok(Math.abs(a.x - sky.azimuth) < 0.001 && Math.abs(b.x - sky.azimuth) < 0.001)
+      assert.ok(a.drift * b.drift < 0)
+      assert.equal(fallingStar(first + nightWatch.echo + nightWatch.flight + 0.1), undefined)
+    }
+  }
+  assert.deepEqual(windows, new Set(['E', 'W', 'N']))
+  assert.equal(fallingStar(0), undefined)
 })
 
 test('rails keep walkers and jumpers on the deck, and the tower base cannot be walked into', () => {

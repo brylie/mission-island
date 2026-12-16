@@ -1,5 +1,6 @@
 import './observatory.css'
 import { walkIds } from '../curiosity-sites'
+import { juniperViews } from '../assets/recipes/juniper-views'
 import { walks } from '../assets/geometry/curiosity'
 import { chart as c } from '../assets/geometry/observer-chart'
 import { juniperCenter } from '../juniper-habitat'
@@ -29,6 +30,8 @@ const marks = sourceMarks()
 const permanent = marks.length
 let surveyed: Point | undefined
 const places: [string, Point][] = [['Westfell', listeningPlaces[0]], ['Alder', listeningPlaces[1]], ['Pinewoods', forest], ['Seabrook', town], ['Juniper Hollow', juniperCenter], ['Driftwood', driftwoodShallows]]
+const highRoad = ['headwaters-verge', 'westfell-stars'] as const
+for (const id of highRoad) places.push([juniperViews[id].label, juniperViews[id].look])
 places.forEach(([name], i) => void select('place').add(new Option(name, String(i))))
 const excursions = document.createElement('optgroup')
 excursions.label = 'Walks'
@@ -93,6 +96,13 @@ function list(rows: (RecordLine & { metres: number })[]) {
 const openWalk = el('open-walk') as HTMLAnchorElement
 const pinRange = 14
 function offerWalk() {
+  const stop = highRoad.find((key) => distance(pin, juniperViews[key].look) < pinRange)
+  if (stop) {
+    openWalk.hidden = false
+    openWalk.href = '?view=' + stop + '#landscape'
+    text('open-walk', stop === 'westfell-stars' ? 'Watch the night sky in 3D ↗' : 'See the bend in 3D ↗')
+    return
+  }
   const id = enabled('walks') && walkIds.find((key) => distance(pin, walks[key]) < pinRange)
   openWalk.hidden = !id
   if (!id) {

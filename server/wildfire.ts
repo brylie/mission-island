@@ -1,6 +1,7 @@
 import { rememberFire } from '../src/fire-ground.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
 import { plotBearing, seesPlume } from '../src/watch-bearings.ts'
+import { nextPair } from '../src/night-watch.ts'
 import { closestWatch } from '../src/fire-watch.ts'
 import { seededRandom } from '../src/seeded-random.ts'
 import { calendarRate, daySeconds, dryHoursAt, hoursPerDay } from '../src/weather.ts'
@@ -236,7 +237,9 @@ export function createWildfire(
   function sightFireFinder(player: Player) {
     const fire = state.events.fire
     if (!fire) {
-      notifyAll({ type: 'wildfire', event: 'clear', playerId: player.id })
+      const sky = nextPair(state)
+      if (sky) notifyAll({ type: 'green-news', text: `${closestWatch(player).name} · Look ${sky.name} (${sky.letter}), just above the trees. Two shooting stars in ${sky.seconds}s.` })
+      else notifyAll({ type: 'wildfire', event: 'clear', playerId: player.id })
       return
     }
     const watch = closestWatch(player)

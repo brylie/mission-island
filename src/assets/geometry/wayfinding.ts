@@ -1,6 +1,15 @@
 // Approached from the cottages. Headings are radians clockwise from north.
 // The signed verges leave the unmarked path beyond the ford for explorers.
+export const highRoadPosts = [
+  { x: -311, z: 303, heading: -1.93, out: 'WESTFELL  ↱', back: '↰  WESTFELL' },
+  { x: -325, z: 347, heading: 0.35, out: '↰  WESTFELL', back: 'WESTFELL  ↱' },
+  { x: -768.5, z: 448.75, heading: -0.85, out: '↖  LOOKOUT', back: 'LOOKOUT  ↗' },
+  { x: -340.5, z: 359.25, heading: 2.4, out: 'HARBOR  ↱', back: 'HEADWATERS' },
+  { x: -324.75, z: 308, heading: 3, out: '↰  HARBOR', back: 'HEADWATERS' },
+] as const
+
 export const forks = [
+  ...highRoadPosts,
   { x: -6, z: 10, heading: 0.81, out: '↰  FIRE ROAD', back: 'DEPOT  ↑' },
   { x: -261, z: 232, heading: -0.83, out: 'CAIRN  ↗', back: 'HARBOR  ↑' },
   { x: -277, z: 281, heading: -0.26, out: '↰  WEST TRACK', back: 'SEABROOK  ↑' },

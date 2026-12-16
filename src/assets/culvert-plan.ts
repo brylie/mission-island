@@ -1,3 +1,4 @@
+import { roadSurfaceModel } from './geometry/route-profiles.ts'
 import type { Culvert } from '../road-culverts.ts'
 import type { Point } from '../world.ts'
 import { culvertModel as model } from './geometry/culverts.ts'
@@ -5,6 +6,10 @@ import { culvertModel as model } from './geometry/culverts.ts'
 // Where each culvert's ends are built, as forest-road cross-drains are: an inlet beside the road
 // takes a headwall, one in a cut or on the road a drop inlet off the carriageway; the outlet's
 // headwall stands where the pipe leaves the fill. Ends closer than `shareM` share one structure.
+
+// The gravel is a raised mesh. Set the casting proud of its finished
+// surface so the wearing course cannot bury the bars or the inlet.
+export const dropRimRise = roadSurfaceModel.lift + model.dropInlet.riseM
 
 const fullTurn = Math.PI + Math.PI
 

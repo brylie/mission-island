@@ -1,7 +1,8 @@
 import { secondsAtIslandHour } from '../../src/residents/schedule.ts'
 import { fireSite } from '../../src/wildfire.ts'
-import { fireWatchEntrance } from '../../src/fire-watch.ts'
-import { daySeconds, weatherAt } from '../../src/weather.ts'
+import { headwaters } from '../../src/assets/geometry/headwaters.ts'
+import { fireWatchEntrance, fireWatchPoint, fireWatches } from '../../src/fire-watch.ts'
+import { daySeconds, summerDay, weatherAt } from '../../src/weather.ts'
 import { extinguisherStations, offset } from '../../src/world.ts'
 import { igniteFire } from '../wildfire.ts'
 import { standAt, type Scenario } from './scenario.ts'
@@ -30,6 +31,43 @@ export const fireWatchScenario: Scenario = {
   placePlayer(player) {
     if (player.id === 0) standAt(player, fireWatchEntrance, 0)
     else standAt(player, offset({ ...fireWatchStation, heading: fireWatchStation.heading }, crewSpacingM, stationSetbackM), fireWatchStation.heading + Math.PI)
+  },
+}
+
+const dryAfternoon = 15
+// Both the quick clock and the long summer day give the crew a first
+// pair through the north window shortly after they join.
+const lateWatch = 23.5
+const westfell = fireWatches.find((site) => site.id === 'westfell')!
+const dialSide = 0.94
+const dialSetback = -0.46
+
+export const headwatersScenario: Scenario = {
+  id: 'headwaters',
+  title: 'Headwaters · After the storm',
+  island: 'Juniper Island',
+  prepareWorld(state) {
+    state.islandTime = dryDay * daySeconds + secondsAtIslandHour(dryAfternoon)
+    state.weather = weatherAt(state.islandTime)
+    Object.assign(state, { mission: 'complete', fire: 0 })
+  },
+  placePlayer(player) {
+    standAt(player, player.id === 0 ? headwaters.start : headwaters.partner)
+  },
+}
+
+export const nightWatchScenario: Scenario = {
+  id: 'night-watch',
+  title: 'Westfell · Shooting stars',
+  island: 'Juniper Island',
+  prepareWorld(state) {
+    state.dayMinutes = summerDay
+    state.islandTime = dryDay * daySeconds + secondsAtIslandHour(lateWatch)
+    state.weather = weatherAt(state.islandTime)
+    Object.assign(state, { mission: 'complete', fire: 0 })
+  },
+  placePlayer(player) {
+    standAt(player, fireWatchPoint(player.id === 0 ? dialSide : -dialSide, dialSetback, westfell))
   },
 }
 

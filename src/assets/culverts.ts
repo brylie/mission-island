@@ -4,7 +4,7 @@ import { seededRandom } from '../seeded-random'
 import type { Point } from '../world'
 import { culvertModel as model } from './geometry/culverts'
 import { facetBatch, type Corner } from './stone-facets'
-import { planCulverts, type RoadQueries } from './culvert-plan'
+import { dropRimRise, planCulverts, type RoadQueries } from './culvert-plan'
 
 // The roads' culverts, drawn where `planCulverts` puts their ends: headwalls, drop inlets, and a
 // riprap apron below each outlet. One batch for them all.
@@ -89,11 +89,11 @@ function cobble(batch: Batch, centre: Point, size: number, ground: Ground, rando
 
 // A drop inlet: a stone catch basin flush with the ground, capped with a dark grate.
 function dropInlet(batch: Batch, at: Point, facing: Point, ground: Ground) {
-  const { sizeM, depthM, riseM, grateInset, grateShade } = model.dropInlet
+  const { sizeM, depthM, grateInset, grateShade } = model.dropInlet
   const across = { x: -facing.z, z: facing.x }
   const corner = (u: number, v: number, scale = 1) => ({ x: at.x + (across.x * u + facing.x * v) * sizeM * half * scale, z: at.z + (across.z * u + facing.z * v) * sizeM * half * scale })
   const plan = [corner(-1, 1), corner(1, 1), corner(1, -1), corner(-1, -1)]
-  const rim = ground(at) + riseM
+  const rim = ground(at) + dropRimRise
   box(batch, plan.map((p): Corner => [p.x, rim - depthM, p.z]), plan.map((p): Corner => [p.x, rim, p.z]), model.headwall.tone)
   const grate = [corner(-1, 1, 1 - grateInset), corner(1, 1, 1 - grateInset), corner(1, -1, 1 - grateInset), corner(-1, -1, 1 - grateInset)]
   batch.face(grate.map((p): Corner => [p.x, rim + model.pipe.proudM, p.z]), grateShade)

@@ -11,7 +11,7 @@ import { marketCover } from '../src/outfitter-site.ts'
 import { lockerSolids } from '../src/oilskin-locker.ts'
 import { postSolids } from '../src/post-perches.ts'
 import { pastureSolids } from '../src/pasture-solids.ts'
-import { passageSolids } from '../src/passage-solids.ts'
+import { highRoadUprights, passageSolids } from '../src/passage-solids.ts'
 import { playgroundSolids } from '../src/playgrounds.ts'
 import { greenFootprints, printStand, tallyStand } from '../src/garden-sites.ts'
 import { fireWatches } from '../src/fire-watch.ts'
@@ -55,7 +55,7 @@ const previousLots = earlierLookouts.map(({ x, z }) => ({
 
 const waterfront = [...walkFootings, ...shoreTrees.map(([x, z]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth }))]
 const newLots = [
-  ['headwaters', towerLots],
+  ['headwaters', [...towerLots, ...highRoadUprights]],
   ['windRail', [runnerFootprint]],
   ['walkSites', walkFootprints],
   ['westFold', foldSolids],
