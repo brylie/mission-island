@@ -1,10 +1,12 @@
+import { browsePatches } from '../src/simulation/nibbles.ts'
+import { daySeconds, hoursPerDay } from '../src/weather.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { browseRuns } from '../src/simulation/browse-runs.ts'
+import { browseRuns, besideRun } from '../src/simulation/browse-runs.ts'
 import { runVisitor } from '../src/simulation/run-visitor.ts'
 import { createForestLife } from '../src/simulation/forest-life.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
-import { distance } from '../src/world.ts'
+import { offset, distance } from '../src/world.ts'
 import { groundHeight } from '../src/terrain.ts'
 import { browseRun as b, woodland } from '../src/worlds/starter/layout/wildlife.ts'
 
@@ -51,13 +53,15 @@ test('both walkers share one animal, sleep freezes progress, day visits return t
 })
 
 test('pursuit past either end leaves actual prints off the worn strip, then a quiet return', () => {
-  for (const side of [-1, 1]) {
+  for (const deer of runs.filter((r) => r.deer)) for (const side of [-1, 1]) {
+    // At 4.9 m/s the original 20 seconds cannot span a 138 m link.
+    const extra = Math.max(0, deer.run.length - 1 - b.legs) * b.steps * b.sample
     const next = runVisitor(deer)
     let { animal } = next(step, [], day)
     const endpoint = side < 0 ? deer.run[0] : deer.run.at(-1)
     const refuge = side < 0 ? deer.before.at(-1) : deer.after[0]
     let passed = false
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < 200 + Math.ceil(extra / (woodland.roe.bound * step)); i++) {
       const nearest = deer.run.reduce((a, p) => distance(p, animal) < distance(a, animal) ? p : a)
       const j = deer.run.indexOf(nearest)
       const a = deer.run[Math.max(0, j - 1)], z = deer.run[Math.min(deer.run.length - 1, j + 1)]
@@ -72,11 +76,97 @@ test('pursuit past either end leaves actual prints off the worn strip, then a qu
         break
       }
     }
-    assert.ok(passed, String(side))
+    assert.ok(passed, deer.id + String(side))
     let state
-    for (let i = 0; i < 1600; i++) state = next(step, [], { ...day, rain: 1 })
+    for (let i = 0; i < 1600 + Math.ceil(extra / (b.pace[deer.species] * step)); i++) state = next(step, [], { ...day, rain: 1 })
     assert.ok(distance(state.animal, deer.run[0]) < 0.1)
     assert.equal(state.animal.activity, 'resting')
     assert.deepEqual(state.tracks, [])
   }
+})
+
+test('long links keep a single resident awake even past view distance from the shelter', () => {
+  const links = runs.filter((r) => r.run.length > b.legs + 1)
+  assert.ok(links.length < runs.length / 2 && links.some((r) => !r.species))
+  const site = links.find((r) => r.deer && distance(r, r.run.at(-1)) > b.view)
+  const end = site.run.at(-1)
+  const life = createForestLife()
+  const walker = { id: 0, ...end, connected: true }
+  const both = [walker, { ...walker, id: 1, x: site.x, z: site.z }]
+  for (const players of [[walker], both, both.slice(1)]) {
+    const frame = life({ weather: day, islandTime: 0, players }, step)
+    assert.equal(frame.animals.filter((a) => a.id === site.id + '/roe-deer').length, 1)
+  }
+  const [a, z] = site.run
+  const centre = { x: (a.x + z.x) / 2, z: (a.z + z.z) / 2 }
+  assert.ok(besideRun(centre, site, 0.01))
+  assert.ok(!besideRun({ x: centre.x + 300, z: centre.z }, site, b.view))
+})
+
+test('fresh slots point along actual travel and feeding only shortens the grass by the mouth', () => {
+  const next = runVisitor(deer)
+  let prev, bites = 0, prints = 0
+  for (let i = 0; i < 1800; i++) {
+    const frame = next(step, [], day)
+    const { animal, tracks } = frame
+    const print = tracks.at(-1)
+    if (prev && print?.time === 0) {
+      assert.equal(distance(animal, print), 0)
+      assert.equal(print.heading, Math.atan2(animal.x - prev.x, animal.z - prev.z))
+      prints++
+    }
+    if (frame.bites.length && !bites) {
+      assert.equal(animal.activity, 'grazing')
+      assert.equal(animal.speed, 0)
+      assert.ok(distance(offset(animal, 0, b.foraging.mouth), frame.bites[0]) < 0.001)
+      bites++
+    }
+    assert.ok(frame.bites.length <= b.foraging.limit)
+    prev = animal
+  }
+  assert.ok(prints > 20 && bites)
+  const wet = { ...day, rain: 1 }
+  assert.deepEqual(next(step, [], wet, daySeconds).bites, [])
+  assert.equal(runVisitor(runs.find((r) => r.species === 'red-fox'))(step, [], day).bites, undefined)
+})
+
+test('a shared bite changes the next choice and recovers by the island clock while away', () => {
+  const grass = browsePatches()
+  const mouth = offset({ ...deer, heading: 0 }, 0, b.foraging.mouth)
+  grass.grow(0)
+  assert.ok(!grass.spent(mouth))
+  assert.ok(grass.bite({ ...deer, heading: 0 }, b.foraging.biteSeconds))
+  const full = grass.frame()[0].cut
+  assert.ok(grass.spent(mouth))
+  assert.ok(!grass.spent(deer.run.at(-1)))
+  const elapsed = daySeconds / hoursPerDay * b.foraging.regrowHours
+  grass.grow(elapsed / 2)
+  assert.equal(grass.frame()[0].cut, full / 2)
+  grass.grow(elapsed)
+  assert.ok(!grass.spent(mouth))
+  assert.deepEqual(grass.frame(), [])
+})
+
+test('feeding turns aside to a safe verge and both cameras receive one crop', () => {
+  const life = createForestLife()
+  const site = runs.find((r) => r.deer && r.run.length <= b.legs)
+  const players = [0, 1].map((id) => ({ id, ...site.run[id], connected: true }))
+  const world = { weather: day, islandTime: 0, players }
+  let patch
+  for (let i = 0; i < 1200 && !patch; i++) {
+    world.islandTime += step
+    const frame = life(world, step, true)
+    const a = frame.animals.find((a) => a.id === site.id + '/roe-deer')
+    if (a.activity !== 'grazing') continue
+    const mouth = offset(a, 0, b.foraging.mouth)
+    assert.ok(canOccupyGround(mouth, woodland.roe.radius, woodland.roe.shore))
+    const local = frame.bites.filter((p) => distance(p, mouth) < b.foraging.radius)
+    assert.equal(local.length, 1)
+    patch = local[0]
+    assert.ok(!besideRun(patch, site, b.throat))
+  }
+  assert.ok(patch)
+  assert.equal(life({ ...world, players: [] }, step), undefined)
+  const dawn = life({ ...world, islandTime: world.islandTime + daySeconds, weather: { ...day, rain: 1 } }, step)
+  assert.ok(!dawn.bites?.length)
 })

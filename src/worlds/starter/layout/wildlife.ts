@@ -230,6 +230,12 @@ export const seaGarden = {
 
 // A browse run measured from a sheltered stand out towards its lighter edge.
 export const browseRun = {
+  aligned: 0.999,
+  reachLegs: 36,
+  crossing: 12,
+  through: 0.39,
+  buffer: 8,
+  foraging: { angles: [1.32, -1.32, 1.68, -1.68], maxRock: 0.45, mouth: 0.81, radius: 1.18, biteSeconds: 4, regrowHours: 3, limit: 6, tries: 5, spent: 0.48 },
   spacing: 76,
   sample: 0.5,
   steps: 6,

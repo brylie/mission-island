@@ -17,6 +17,13 @@ export const groundLayerShader = {
       uniform mat4 lightSpace;
       varying vec3 shadowPoint;
     #endif
+    #ifdef INSTANCES
+      uniform vec4 nipA, nipB, nipC, nipD;
+      float bite(vec2 root, vec4 patchData) {
+        vec2 delta = root - patchData.xy;
+        return patchData.z * (1.-smoothstep(.17,patchData.w*patchData.w,dot(delta,delta)));
+      }
+    #endif
     uniform vec2 hoof, guestA, guestB;
     uniform vec4 sole0, sole1, sole2, sole3, sole4, sole5;
     varying vec3 pigment;
@@ -32,6 +39,11 @@ export const groundLayerShader = {
         vec3 root = world3.xyz;
         vec3 p = root + world0.xyz*position.x + world1.xyz*position.y + world2.xyz*position.z;
         float tall = world1.y * position.y;
+        if (nipA.z > 0.) {
+          float cut = max(max(bite(root.xz,nipA),bite(root.xz,nipB)),max(bite(root.xz,nipC),bite(root.xz,nipD)));
+          p -= world1.xyz * position.y * cut;
+          tall *= 1.-cut;
+        }
         float petiole = uv.x;
         vec3 base = instanceColor.rgb * color.rgb;
         float side = uv.y;

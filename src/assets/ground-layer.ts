@@ -1,3 +1,5 @@
+import type { Bite } from '../simulation/nibbles'
+import { browseRun } from '../worlds/starter/layout/wildlife'
 import { browseRuns } from '../simulation/browse-runs'
 import { wornGround } from './browse-wear'
 import '@babylonjs/core/Meshes/thinInstanceMesh'
@@ -25,6 +27,7 @@ import { groundLayer as g } from './geometry/ground-layer'
 const half = 0.5
 const colorStride = 4
 const nowhere = -9999
+const bites = ['nipA', 'nipB', 'nipC', 'nipD']
 const footprints = ['sole0', 'sole1', 'sole2', 'sole3', 'sole4', 'sole5']
 function compression(at?: Contact) {
   return at ? new Vector4(at.x, at.z, pressure(at), at.age) : new Vector4(nowhere, nowhere, 0, 0)
@@ -127,7 +130,7 @@ export function groundLayer(m: MeshFactory) {
       }
     } while (queue.length && built < g.perFrame && performance.now() < until)
   }
-  return ({ time, camera, threats, steps, weather, pasture, recovery, floorSeed = g.seed, floorQuality }: WildlifeFrame, light: number, detail: ShaderQuality, deer?: Point) => {
+  return ({ time, camera, threats, steps, weather, pasture, recovery, floorSeed = g.seed, floorQuality }: WildlifeFrame, light: number, detail: ShaderQuality, deer?: Point, patchesEaten?: Bite[]) => {
     const quality = floorQuality ?? detail
     const high = quality === 'full'
     const radius = quality === 'off' || camera.y - groundHeight(camera) > g.altitude ? -1 : high ? g.radius : 1
@@ -157,6 +160,7 @@ export function groundLayer(m: MeshFactory) {
     if (radius < 0) return
     if (queue.length) grow()
     for (const tile of active.values()) tile?.show(focus, high ? g.range : g.low, pasture?.grass)
+    grass.clip(camera, patchesEaten)
     grass.pose(time, high, weather, light, camera, focus, threats, steps, deer)
     buds.pose(time, high, weather, light, camera, focus, threats, steps, deer)
   }
@@ -166,7 +170,7 @@ function layerMaterial(m: MeshFactory, name: string) {
   const shader = new ShaderMaterial(name, m.scene, groundLayerShader, {
     attributes: ['position', 'color', 'uv'],
     samplers: ['leafShadow'],
-    uniforms: ['lightSpace', 'lowSun', 'moonTint', 'door', 'viewProjection', 'rain', 'light', 'clock', 'rangeM', 'fieldCentre', 'observer', 'hoof', 'guestA', 'guestB', ...footprints],
+    uniforms: ['lightSpace', 'lowSun', 'moonTint', 'door', 'viewProjection', 'rain', 'light', 'clock', 'rangeM', 'fieldCentre', 'observer', 'hoof', 'guestA', 'guestB', ...footprints, ...bites],
   })
   shader.backFaceCulling = false
   let sampling = false
@@ -198,5 +202,13 @@ function layerMaterial(m: MeshFactory, name: string) {
     while (index < footprints.length) shader.setVector4(footprints[index++], compression())
     for (const [name, at] of [['hoof', deer], ['guestA', threats[0]], ['guestB', threats[1]]] as const) shader.setVector2(name, new Vector2(at?.x ?? nowhere, at?.z ?? nowhere))
   }
-  return { shader, pose }
+  function clip(camera: Point, eaten?: Bite[]) {
+    const nearest = eaten?.filter((p) => distance(camera, p) < g.range + browseRun.foraging.radius)
+      .sort((a, b) => distance(camera, a) - distance(camera, b))
+    for (const [i, name] of bites.entries()) {
+      const p = nearest?.[i]
+      shader.setVector4(name, p ? new Vector4(p.x, p.z, p.cut, browseRun.foraging.radius) : new Vector4(nowhere, nowhere, 0, 1))
+    }
+  }
+  return { shader, pose, clip }
 }

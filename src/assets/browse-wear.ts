@@ -2,7 +2,7 @@ import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import type { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
 import type { MeshFactory } from '../island-meshes'
 import { seededRandom } from '../seeded-random'
-import { browseRuns, type Run } from '../simulation/browse-runs'
+import { besideRun, browseRuns, type Run } from '../simulation/browse-runs'
 import { highwoodGroundAt } from '../worlds/starter/highwood-habitat'
 import { groundHeight } from '../terrain'
 import { distance, offset, type Point } from '../world'
@@ -18,7 +18,7 @@ const sides = [-1, 1]
 export function wornGround(centre: Point, radius: number) {
   const segments: { a: Point, dx: number, dz: number, bed: boolean }[] = []
   for (const { run } of browseRuns()) {
-    if (distance(run[0], centre) > b.room + radius) continue
+    if (distance(run[0], centre) > (run.length - 1) * leg + radius + b.bed) continue
     for (let i = 1; i < run.length; i++) {
       const a = run[i - 1], z = run[i]
       if (distance(a, centre) > radius + leg + b.bed) continue
@@ -92,7 +92,7 @@ export function browseWear(m: MeshFactory, material: ShaderMaterial) {
       previous = sites
     }
     for (const site of sites) {
-      if (distance(eye, site) < b.view) {
+      if (besideRun(eye, site, b.view)) {
         if (!active.has(site)) active.set(site, ribbon(m, material, site))
       }
       else if (active.has(site)) {

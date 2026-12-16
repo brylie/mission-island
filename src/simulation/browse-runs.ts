@@ -1,5 +1,5 @@
 import { nearGradedRoad, roadClearance, onRoadsChange } from '../roads.ts'
-import { highwoodGroundAt } from '../worlds/starter/highwood-habitat.ts'
+import { highwoodGroundAt, habitatFromGround, dominantHabitat } from '../worlds/starter/highwood-habitat.ts'
 import { seededRandom } from '../seeded-random.ts'
 import { groundHeight } from '../terrain.ts'
 import { listeningSites, type ListeningPlace } from '../woodland-sites.ts'
@@ -61,12 +61,16 @@ function survey(random: () => number) {
     let best = [at]
     for (const turn of woodland.roe.angles) {
       const path = extend(at, bearing + turn, b.refugeLegs)
+      const next = path[1]
+      // A trunk behind the bed can make the longest escape double back
+      // along the incoming path. Prefer a shorter, open side exit instead.
+      if (!next || (next.x - at.x) * (at.x - from.x) + (next.z - at.z) * (at.z - from.z) < 0) continue
       if (path.length > best.length) best = path
       if (best.length > b.refugeLegs) break
     }
     return best.slice(1)
   }
-  return { trace, refuge }
+  return { trace, refuge, extend }
 }
 
 export function browseRuns() {
@@ -98,9 +102,58 @@ export function browseRuns() {
     else if (resident < b.presence) species = 'roe-deer'
     const before = refuge(run[0], run[1]).reverse()
     const after = refuge(run[stop], run[stop - 1])
+    // Where a trunk closes the gap, leave the first checked leg unworn
+    // as a way out and start the bed one bend farther into the wood.
+    if (!before.length && stop > b.minimum) before.push(...run.splice(0, 1))
     if (!before.length || !after.length) continue
     runs.push({ ...run[0], run, before, after, id: 'wild-run-' + i, seed, deer: species === 'roe-deer', species })
   }
+  for (const site of runs) continueRun(site, runs)
   cached = runs
   return runs
+}
+
+const pair = 2
+const stride = b.sample * b.steps
+export function besideRun(p: Point, site: Run, radius: number) {
+  const { run } = site
+  if (distance(p, site) > (run.length - 1) * stride + radius) return false
+  for (let i = 1; i < run.length; i++) {
+    const a = run[i - 1], dx = run[i].x - a.x, dz = run[i].z - a.z
+    const u = p.x - a.x, v = p.z - a.z
+    const t = Math.max(0, Math.min(1, (u * dx + v * dz) / (stride * stride)))
+    if ((u - t * dx) ** pair + (v - t * dz) ** pair < radius * radius) return true
+  }
+  return false
+}
+
+// A second pass preserves existing beds and species. Only link different
+// patches, with space to leave the last clearing if someone gives chase.
+function continueRun(site: Run, sites: Run[]) {
+  const random = seededRandom(site.seed + b.reachLegs)
+  if (random() >= b.through || (site.species && !site.deer)) return
+  const { run } = site
+  const at = run[run.length - 1], prev = run[run.length - pair]
+  const { extend, refuge } = survey(random)
+  const path = extend(at, Math.atan2(at.x - prev.x, at.z - prev.z), b.reachLegs)
+  const habitat = dominantHabitat(habitatFromGround(highwoodGroundAt(at)))
+  let best = -Infinity, end = 0
+  for (let i = 1; i < path.length; i++) {
+    const p = path[i]
+    if (sites.some((r) => r !== site && besideRun(p, r, b.buffer))) break
+    if (i > b.steps && besideRun(p, site, b.buffer)) break
+    if (i < b.crossing) continue
+    const ground = highwoodGroundAt(p)
+    if (dominantHabitat(habitatFromGround(ground)) === habitat) continue
+    const score = ground.gapPatch + ground.wetness * half - ground.rock - ground.slope + i / b.reachLegs
+    if (score > best) {
+      end = i
+      best = score
+    }
+  }
+  if (!end) return
+  const after = refuge(path[end], path[end - 1])
+  if (!after.length) return
+  run.push(...path.slice(1, end + 1))
+  site.after = after
 }

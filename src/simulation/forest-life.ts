@@ -1,4 +1,5 @@
-import { browseRuns } from './browse-runs.ts'
+import type { Bite } from './nibbles.ts'
+import { besideRun, browseRuns } from './browse-runs.ts'
 import { runVisitor } from './run-visitor.ts'
 import { canopyFlight } from './canopy-flight.ts'
 import { mossBank } from '../assets/geometry/moss-bank.ts'
@@ -35,6 +36,7 @@ export interface WoodAnimal extends Point {
 export interface ForestFrame {
   animals: WoodAnimal[]
   tracks: Hoofprint[]
+  bites?: Bite[]
 }
 
 const nearest = (trees: BirdTree[], at: Point) => trees.reduce((best, t) => distance(t.perch, at) < distance(best.perch, at) ? t : best)
@@ -125,6 +127,10 @@ type World = Pick<Snapshot, 'weather' | 'greenLife' | 'islandTime'> & {
   players: readonly Pick<Snapshot['players'][number], 'id' | 'x' | 'z' | 'connected' | 'sleeping' | 'seat'>[]
 }
 
+function addBites(frame: ForestFrame, bites?: Bite[]) {
+  if (bites?.length) (frame.bites ??= []).push(...bites)
+}
+
 // Either player can wake a site. Pause it outside earshot, once all its cast are out of view.
 export function createForestLife(study?: ListeningPlace[]) {
   const sites = study ?? listeningSites()
@@ -162,9 +168,10 @@ export function createForestLife(study?: ListeningPlace[]) {
     }
     refreshRuns()
     for (const { site, step } of runs) {
-      if (!step || !visitors.some((p) => distance(p, site) < browseRun.room + browseRun.wake && site.run.some((q) => distance(p, q) < browseRun.wake))) continue
-      const next = step(dt, observing ? [] : visitors, world.weather)
+      if (!step || !visitors.some((p) => besideRun(p, site, browseRun.wake))) continue
+      const next = step(dt, observing ? [] : visitors, world.weather, world.islandTime)
       frame ??= { animals: [], tracks: [] }
+      addBites(frame, next.bites)
       frame.animals.push(next.animal)
       frame.tracks.push(...next.tracks)
     }

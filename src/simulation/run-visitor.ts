@@ -1,3 +1,4 @@
+import { browsePatches } from './nibbles.ts'
 import { seededRandom } from '../seeded-random.ts'
 import { groundHeight } from '../terrain.ts'
 import { isNight } from '../weather.ts'
@@ -27,6 +28,7 @@ export function runVisitor({ run, before, after, id, seed, species }: Run) {
   const length = leg * (run.length - 1)
   const path = [...before, ...run, ...after]
   const lower = -before.length * leg, upper = length + after.length * leg
+  const browse = species === 'roe-deer' ? browsePatches() : undefined
   const prints: Hoofprint[] = []
   function point(metres: number) {
     const index = (Math.min(upper, Math.max(lower, metres)) - lower) / leg
@@ -39,7 +41,7 @@ export function runVisitor({ run, before, after, id, seed, species }: Run) {
   let nextStop = random() * length
   let last: Point | undefined
   let heading: number | undefined
-  function aim(at: Point, visitor: Visitor) {
+  function aim(visitor: Visitor) {
     const ahead = point(s + leg), behind = point(s - leg)
     direction = distance(ahead, visitor) > distance(behind, visitor) ? 1 : -1
     escape = r.minEscape
@@ -52,60 +54,76 @@ export function runVisitor({ run, before, after, id, seed, species }: Run) {
     if (hide || s < 0) return 0
     return direction > 0 ? length : 0
   }
-  function turn(dt: number) {
+  let verge: number | undefined
+  function pose(at: Point, action: string, dt: number) {
     const a = point(s - half), z = point(s + half)
-    const target = Math.atan2(direction * (z.x - a.x), direction * (z.z - a.z))
-    heading ??= target
+    const ahead = Math.atan2(direction * (z.x - a.x), direction * (z.z - a.z))
+    if (action !== 'grazing') verge = undefined
+    else if (browse && verge === undefined) {
+      verge = browse.verge({ ...at, heading: ahead })
+      if (verge === undefined) pause = 0
+    }
+    const target = verge ?? ahead
+    heading ??= ahead
     const diff = target - heading
     const limit = dt * b.turn
     heading += Math.max(-limit, Math.min(limit, Math.atan2(Math.sin(diff), Math.cos(diff))))
-    return heading
+    let activity = action
+    if (action === 'grazing' && browse) {
+      if (verge === undefined || Math.cos(target - heading) < b.aligned) activity = 'alert'
+      else if (browse.bite({ ...at, heading }, dt)) pause = 0
+    }
+    return { heading, activity }
   }
-  return (dt: number, visitors: Visitor[], weather: Weather) => {
+  function settle(hide: boolean, here: Point) {
+    if (hide) {
+      pause = r.look
+      return
+    }
+    direction *= -1
+    pause = r.graze * (1 + random())
+    nextStop = random() * length
+    for (let i = 0; i < b.foraging.tries && browse?.spent(point(nextStop)); i++) nextStop = random() * length
+    if (browse?.spent(here) && s > 0) pause = r.look
+    escape = 0
+  }
+  function travel(dt: number, end: number) {
+    const speed = escape > 0 ? r.bound : b.pace[kind]
+    const previous = s
+    s += Math.sign(end - s) * Math.min(Math.abs(end - s), speed * dt)
+    if (escape > 0) return { speed, activity: 'fleeing' }
+    if ((s - nextStop) * (previous - nextStop) < 0 && !browse?.spent(point(s))) {
+      pause = r.look + random() * r.graze
+      if (random() < b.turnBack) direction *= -1
+    }
+    return { speed, activity: moving[kind] }
+  }
+  return (dt: number, visitors: Visitor[], weather: Weather, islandTime = time + dt) => {
     time += dt
+    browse?.grow(islandTime)
     const here = point(s)
     const { gap, visitor } = nearestVisitor(here, visitors)
     const shelter = weather.rain > r.heavy || (kind === 'roe-deer' && isNight(weather.hour))
     const danger = visitor && gap < r.bolt
     escape -= dt
     pause -= dt
-    if (danger) aim(here, visitor)
+    if (danger) aim(visitor)
     const end = destination(shelter)
     const stopped = s === end
-    let activity: string
-    if (stopped) {
-      if (!danger && !shelter) {
-        direction *= -1
-        pause = r.graze * (1 + random())
-        nextStop = random() * length
-        escape = 0
-      }
-      else pause = r.look
-    }
-    let speed = 0
-    if (pause > 0) activity = still(kind, gap, s === 0 || shelter)
-    else {
-      speed = escape > 0 ? r.bound : b.pace[kind]
-      const previous = s
-      s += Math.sign(end - s) * Math.min(Math.abs(end - s), speed * dt)
-      if (escape > 0) activity = 'fleeing'
-      else {
-        activity = moving[kind]
-        if ((s - nextStop) * (previous - nextStop) < 0) {
-          pause = r.look + random() * r.graze
-          if (random() < b.turnBack) direction *= -1
-        }
-      }
-    }
+    if (stopped) settle(Boolean(danger || shelter), here)
+    const { speed, activity: action } = pause > 0
+      ? { speed: 0, activity: still(kind, gap, s === 0 || shelter) }
+      : travel(dt, end)
     const at = point(s)
-    const heading = turn(dt)
+    const { heading, activity } = pose(at, action, dt)
     if (kind === 'roe-deer' && speed && (!last || distance(at, last) >= r.hoofGap)) {
-      prints.push({ ...at, heading, time })
+      prints.push({ ...at, heading: Math.atan2(at.x - here.x, at.z - here.z), time })
       last = at
     }
     while (prints.length && (prints.length > r.trackLimit || time - prints[0].time > r.trackSeconds)) prints.shift()
     return {
       animal: { ...at, id: id + '/' + kind, species: kind, y: groundHeight(at), activity, speed, heading },
+      bites: browse?.frame(),
       tracks: prints.map((p) => ({ ...p, time: time - p.time })),
     }
   }

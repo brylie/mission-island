@@ -90,9 +90,9 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
   const floor = groundLayer(m)
   const thicket = coppices(m)
   const flock = farmFlock(m, shade)
-  function underfoot(frame: WildlifeFrame, light: number, quality: ShaderQuality, world?: Snapshot, nearest?: WoodAnimal, grips?: readonly TransformNode[]) {
+  function underfoot(frame: WildlifeFrame, light: number, quality: ShaderQuality, snapshot: ForestFrame | undefined, world?: Snapshot, nearest?: WoodAnimal, grips?: readonly TransformNode[]) {
     const local = world ? { ...frame, recovery: { events: world.events, seconds: world.islandTime, minutes: world.dayMinutes }, pasture: world.greenLife?.pasture, threats: world.players.filter((p) => p.connected && p.grounded && !p.seat) } : frame
-    floor(local, light, quality, nearest)
+    floor(local, light, quality, nearest, snapshot?.bites)
     thicket(local, grips, world?.players)
     const elapsed = ((world?.islandTime ?? frame.farmTime ?? frame.time) - (local.pasture?.rang ?? -Infinity)) / calendarRate(world?.dayMinutes)
     flock(local, local.pasture, elapsed)
@@ -104,7 +104,7 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
     for (const animal of snapshot?.animals ?? []) {
       if (animal.species === 'roe-deer' && (!nearest || distance(camera, animal) < distance(camera, nearest))) nearest = animal
     }
-    underfoot(frame, light, quality, world, nearest, grips)
+    underfoot(frame, light, quality, snapshot, world, nearest, grips)
     runs(camera)
     signs(camera, snapshot, nearest)
     if (!snapshot && !models.size) return
