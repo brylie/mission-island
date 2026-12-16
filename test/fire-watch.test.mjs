@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createWildfire, initialEvents } from '../server/wildfire.ts'
 import { createGame } from '../server/game.ts'
 import { prepareJuniperSave } from '../server/juniper-save.ts'
 import { actionHint } from '../src/actions.ts'
 import { fallingStar, nextPair } from '../src/night-watch.ts'
 import { nightWatch } from '../src/assets/recipes/night-watch.ts'
-import { daySeconds, motionTime, weatherAt } from '../src/weather.ts'
+import { calendarRate, daySeconds, motionTime, weatherAt } from '../src/weather.ts'
 import { fireWatchGeometry } from '../src/assets/geometry/fire-watch.ts'
 import { fireWatchPoint, fireWatches, onFireWatchDeck } from '../src/fire-watch.ts'
 import { stepPlayerOnTerrain } from '../src/simulation/movement.ts'
@@ -95,6 +96,54 @@ test('a lookout calls the same night window to a partner across the island', (t)
   assert.equal(nextPair({ ...a.state, events: { fire: {} } }), undefined)
   const dawn = daySeconds - 21
   assert.equal(nextPair({ ...a.state, islandTime: dawn, weather: weatherAt(dawn), dayMinutes: 8 }), undefined)
+})
+
+test('a repeated night call by either watcher holds the window through the second streak', () => {
+  for (const dayMinutes of [8, 60]) {
+    const state = { dayMinutes, events: initialEvents(() => 0), mission: 'complete', players: [] }
+    const notices = []
+    const host = createWildfire(state, (notice) => notices.push(notice))
+    const rate = calendarRate(dayMinutes)
+    const index = Math.floor((1300 / rate - nightWatch.first) / nightWatch.interval)
+    const first = nightWatch.first + index * nightWatch.interval
+    function at(offset) {
+      state.islandTime = (first + offset) * rate
+      state.weather = weatherAt(state.islandTime)
+    }
+    function call(id) {
+      host.sightFireFinder(player(id, fireWatchPoint(id ? -0.9 : 0.9, 0), { y: deckTop }))
+      return notices.at(-1).text
+    }
+    at(-5)
+    const window = nextPair(state).name
+    assert.ok(call(0).includes(window))
+    at(-2)
+    const following = nextPair(state).name
+    assert.notEqual(following, window)
+    assert.ok(call(1).includes(window))
+    at(2)
+    const echo = call(0)
+    assert.ok(echo.includes(window))
+    assert.match(echo, /second star/)
+    at(nightWatch.echo + nightWatch.flight + 0.1)
+    assert.ok(call(1).includes(following))
+
+    for (const interruption of ['rain', 'fire', 'morning']) {
+      at(-5)
+      assert.ok(call(1).includes(window))
+      if (interruption === 'fire') {
+        assert.ok(host.start({ site: 'meadow-slope', size: 'patch' }).ok)
+        host.end()
+      }
+      else {
+        if (interruption === 'morning') at(120 / rate)
+        else state.weather.rain = 1
+        host.tick(tick)
+      }
+      at(-2)
+      assert.ok(call(0).includes(following))
+    }
+  }
 })
 
 test('the brass dial and both streaks agree in real seconds at either day length', () => {

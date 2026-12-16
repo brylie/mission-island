@@ -31,7 +31,7 @@ The [host and sightline overlay](../../src/watch-bearings.ts) sample the terrain
 
 On a clear night, if there is no smoke report, **E** at the finder calls out a window for the whole crew. Look for its letter on the rail and watch just above the trees. One streak crosses the sky. A second follows back across the same patch. A friend on a different ridge can look the same way. Leave whenever you like. There is no score or entry to collect.
 
-This is Juniper's invented sky. The [night recipe](../../src/assets/recipes/night-watch.ts) sets a pair every 27 seconds, 4.4 seconds apart. The [finder and sky](../../src/night-watch.ts) share the host’s movement clock. The forecast skips a pair if there are fewer than four seconds to turn. It only offers a call in the clear from 19:00 until 05:00 when the pair will finish in time. The streaks can also be seen from the ground in darkness. Trees, the roof and the angle you look from matter. A fire takes priority over stargazing.
+This is Juniper's invented sky. The [night recipe](../../src/assets/recipes/night-watch.ts) sets a pair every 27 seconds, 4.4 seconds apart. The [finder and sky](../../src/night-watch.ts) share the host’s movement clock. A first call skips a pair if there are fewer than four seconds to turn. The time is a rough estimate at the moment of the call. If either player calls again, the finder keeps pointing to the same window until the second streak ends. It only offers a call in the clear from 19:00 until 05:00 when the pair will finish in time. The streaks can also be seen from the ground in darkness. Trees, the roof and the angle you look from matter. A fire takes priority over stargazing.
 
 ### The bend above Alder Creek
 

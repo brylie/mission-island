@@ -1,8 +1,8 @@
 // Enamel plates on the inner handrail. Strokes read from inside the cabin,
 // right and up in letter units. The same lettering works after batching.
 export const compassPlates = {
-  reach: 2.118,
-  y: 0.884,
+  reach: 2.15,
+  y: 1.21,
   frame: [0.42, 0.323, 0.051],
   face: [0.381, 0.285, 0.014],
   unit: 0.046,

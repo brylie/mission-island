@@ -1,7 +1,8 @@
 import { secondsAtIslandHour } from '../../src/residents/schedule.ts'
 import { fireSite } from '../../src/wildfire.ts'
 import { headwaters } from '../../src/assets/geometry/headwaters.ts'
-import { fireWatchEntrance, fireWatchPoint, fireWatches } from '../../src/fire-watch.ts'
+import { fireWatchEntrance, fireWatches } from '../../src/fire-watch.ts'
+import { deckWatchers } from '../../src/playtest-places.ts'
 import { daySeconds, summerDay, weatherAt } from '../../src/weather.ts'
 import { extinguisherStations, offset } from '../../src/world.ts'
 import { igniteFire } from '../wildfire.ts'
@@ -38,9 +39,7 @@ const dryAfternoon = 15
 // Both the quick clock and the long summer day give the crew a first
 // pair through the north window shortly after they join.
 const lateWatch = 23.5
-const westfell = fireWatches.find((site) => site.id === 'westfell')!
-const dialSide = 0.94
-const dialSetback = -0.46
+const westfell = deckWatchers(fireWatches.find((site) => site.id === 'westfell')!)
 
 export const headwatersScenario: Scenario = {
   id: 'headwaters',
@@ -67,7 +66,7 @@ export const nightWatchScenario: Scenario = {
     Object.assign(state, { mission: 'complete', fire: 0 })
   },
   placePlayer(player) {
-    standAt(player, fireWatchPoint(player.id === 0 ? dialSide : -dialSide, dialSetback, westfell))
+    standAt(player, player.id === 0 ? westfell.point : westfell.partner)
   },
 }
 

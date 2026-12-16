@@ -1,7 +1,7 @@
 import { rememberFire } from '../src/fire-ground.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
 import { plotBearing, seesPlume } from '../src/watch-bearings.ts'
-import { nextPair } from '../src/night-watch.ts'
+import { nextPair, pairCue, stillWatching } from '../src/night-watch.ts'
 import { closestWatch } from '../src/fire-watch.ts'
 import { seededRandom } from '../src/seeded-random.ts'
 import { calendarRate, daySeconds, dryHoursAt, hoursPerDay } from '../src/weather.ts'
@@ -139,6 +139,8 @@ export function createWildfire(
   notifyAll: (notice: CrewNotice) => void,
   checkpoint?: () => void,
 ) {
+  let call: ReturnType<typeof nextPair>
+
   function finish(outcome: 'extinguished' | 'burned-out' | 'rained-out') {
     const { events } = state
     const fire = events.fire
@@ -186,6 +188,7 @@ export function createWildfire(
   }
 
   function tick(tickSeconds: number) {
+    if (call && !stillWatching(state, call)) call = undefined
     const { events } = state
     if (state.mission !== 'complete') return
     if (events.nextFireAt === null && !events.fire) scheduleNextFire(events, state.islandTime)
@@ -237,8 +240,8 @@ export function createWildfire(
   function sightFireFinder(player: Player) {
     const fire = state.events.fire
     if (!fire) {
-      const sky = nextPair(state)
-      if (sky) notifyAll({ type: 'green-news', text: `${closestWatch(player).name} · Look ${sky.name} (${sky.letter}), just above the trees. Two shooting stars in ${sky.seconds}s.` })
+      call = nextPair(state, call)
+      if (call) notifyAll({ type: 'green-news', text: `Look ${call.name} (${call.letter}) above the trees. ${pairCue(call)}` })
       else notifyAll({ type: 'wildfire', event: 'clear', playerId: player.id })
       return
     }
@@ -268,6 +271,7 @@ export function createWildfire(
   function start(choice: WildfireChoice) {
     if (state.mission !== 'complete') return { ok: false, text: 'Finish the starter shift before starting a wildfire.' }
     if (state.events.fire) return { ok: false, text: 'A wildfire is already burning. End it first.' }
+    call = undefined
     const lit = igniteFire(state.events, state.islandTime, choice)
     const place = fireSite(lit.site).name
     notifyAll({ type: 'wildfire', event: 'smoke', place, size: lit.size })
