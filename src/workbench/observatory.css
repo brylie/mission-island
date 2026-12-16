@@ -25,6 +25,17 @@ small{display:block;color:var(--gold);letter-spacing:1.2px;text-transform:upperc
 #walk-key,#open-walk{color:var(--gold)}
 #open-walk:not([hidden]){display:block;margin-bottom:12px;line-height:1.55;text-underline-offset:3px}
 #place{width:100%}
+#survey{white-space:normal;margin-top:14px;border:1px solid #456463;border-radius:10px;padding:9px 12px;background:#14292b}
+#survey summary{font-weight:600;color:#a6e2d4;font-size:14px}
+#survey button{min-width:40px;font-size:18px;line-height:1}
+#survey .row{gap:4px}
+#survey p{font-size:12px}
+#station{font-variant-numeric:tabular-nums}
+#survey #landmark{color:#f7f2dc;font-size:13px;font-weight:600}
+#survey #sighting{color:#9edfd4;margin-top:3px}
+#inspect{display:block;color:var(--gold);line-height:2;text-underline-offset:3px}
+#heading{min-width:135px}
+#survey a[hidden]{display:none}
 .row{margin:10px 0;justify-content:space-between}
 input{accent-color:var(--gold);vertical-align:middle}
 label{cursor:pointer}

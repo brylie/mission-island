@@ -1,3 +1,4 @@
+import { surveyLayer, type Survey } from './survey-layer'
 import { walks } from '../assets/geometry/curiosity'
 import { browseRuns } from '../simulation/browse-runs'
 import { boundaryBuoys, buoyBoundaryPoint, coastSegments } from '../terrain'
@@ -211,6 +212,7 @@ export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof 
   const world = (x: number, y: number) => ({ x: centre.x + (x - w * c.half) / scale, z: centre.z - (y - h * c.half) / scale })
   let hits: { p: Point, lines: RecordLine[] }[] = []
   const { circle, drawTracks } = symbols(ink, screen)
+  const survey = surveyLayer(ink, screen)
   function drawBoundary() {
     ink.save()
     ink.strokeStyle = c.bank
@@ -241,7 +243,7 @@ export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof 
       ink.stroke()
     }
   }
-  function draw(rows: RecordLine[], selected: string, pin: Point, walkers: Point[], habitat: boolean, trails: boolean, excursions = false) {
+  function draw(rows: RecordLine[], selected: string, pin: Point, walkers: Point[], habitat: boolean, trails: boolean, excursions = false, overlay?: Survey) {
     w = canvas.clientWidth
     h = canvas.clientHeight
     const dpr = Math.min(devicePixelRatio, c.ratio)
@@ -277,6 +279,7 @@ export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof 
     circle(focus, c.halo, 'transparent', c.paper, c.line)
     circle(focus, c.small, c.paper, c.ink)
     hits = drawTracks(w, h, zoom, rows, selected, trails)
+    survey.draw(pin, overlay)
     const chosen = rows.find((r) => r.animal.id === selected)
     const home = chosen && homeMark(marks, chosen.animal)
     if (home && zoom >= c.jump) {
@@ -321,7 +324,9 @@ export function observerMap(canvas: HTMLCanvasElement, marks: ReturnType<typeof 
     if (drag && Math.hypot(e.offsetX - drag.x, e.offsetY - drag.y) < c.drag) {
       const p = { x: e.offsetX, z: e.offsetY }
       const hit = hits.sort((a, b) => distance(p, a.p) - distance(p, b.p))[0]
-      pick(world(p.x, p.z), hit && distance(hit.p, p) < c.touch ? hit.lines : [])
+      const station = survey.hit(p)
+      if (station) pick(station, [])
+      else pick(world(p.x, p.z), hit && distance(hit.p, p) < c.touch ? hit.lines : [])
     }
     drag = undefined
   }

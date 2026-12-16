@@ -83,7 +83,7 @@ const regions = new Map([
   ['east-sea', 'East coast'],
   ['juniper-island', 'Juniper Island'],
 ])
-const namedPlaces: readonly { key: string, name: string, point: Point, range: number }[] = [
+export const namedPlaces: readonly { key: string, name: string, point: Point, range: number }[] = [
   { key: 'alder-mouth', name: 'Alder Marsh', point: alderMarsh.outlet, range: alderRange },
   { key: 'alder-shelf', name: 'Alder tidal shelf', point: alderMarsh.shelf, range: estuaryRange },
   { key: 'mill-bank', name: 'Old Mill bank', point: mossBank.head, range: millRange },

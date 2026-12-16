@@ -323,6 +323,24 @@
           <a id="open-walk" hidden target="_blank" rel="noopener"></a>
           <button id="move">Move preview walker here</button>
           <p id="hint">Click to pin. Only moving the walker changes which local groups wake.</p>
+          <details id="survey">
+            <summary>Exploration survey</summary>
+            <p>Numbered pins are far from named places. Pick one on the map or step through them.</p>
+            <div class="row">
+              <select id="route" aria-label="Survey area"><option value="land">Land</option><option value="sea">Sea</option></select>
+              <button id="back" aria-label="Previous survey pin">←</button>
+              <span id="station"></span>
+              <button id="next" aria-label="Next survey pin">→</button>
+            </div>
+            <p id="landmark"></p>
+            <p id="sighting"></p>
+            <div class="row">
+              <select id="heading" aria-label="Viewing direction"><option value="">Face nearest</option></select>
+              <label id="depth"><input id="dive" type="checkbox" checked> Dive</label>
+            </div>
+            <a id="inspect" target="_blank" rel="noopener">View from this pin in 3D ↗</a>
+            <p>Opens a separate scene at this time of day and weather. Wildlife can differ.</p>
+          </details>
           <hr>
           <div class="row"><h2 id="count"></h2><select id="kind" aria-label="Filter by species"><option value="">All species</option></select></div>
           <div id="detail" hidden><strong id="name"></strong><p id="info"></p><button id="follow">Follow</button> <button id="first-mark">First seen</button> <button id="home-mark">Home site</button> <button id="clear">Clear</button></div>
@@ -330,7 +348,7 @@
           <details><summary>How to read this map</summary>
           <p>Turn on Walks to see gold diamonds and add the eight places to the location menu. Pin the sea inside the buoy line to survey nearby pockets. Darker blue means deeper water. Hollow marks show potential woodland, canopy, frog or school sites. A site without a dot may be dormant, outside reporting range or still preparing. Nearest-site text refers to the pin.</p>
           <p>Solid dots are reported animals or whole shoals. Numbers group overlapping dots. Pale dots are last known positions for up to 15 simulation seconds. First report means first sampled in this view, never birth.</p>
-          <p>Distances ignore terrain, leaves and camera direction. Only shared wildlife is tracked. Scenery flocks, insects, bats and private story companions are outside this view.</p></details>
+          <p>Distances use the nearest fish in each shoal and ignore height, terrain, leaves and camera direction. The survey picks eight separated pins per route from 48 samples, starting furthest from a journal place, walk or lookout. The fan points where the 3D view will face. No nearby report can also mean the walker is elsewhere. Only shared wildlife is tracked. Scenery flocks, insects, bats and private story companions are outside this view.</p></details>
         </aside>
       </main>
     </template>
