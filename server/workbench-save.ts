@@ -1,7 +1,7 @@
 import { lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join } from 'node:path'
-import type { Plugin } from 'vite'
+import type { Plugin, ViteDevServer } from 'vite'
 import { readRoadLayouts, roadsSource } from '../src/road-layout-source.ts'
 import { joinStoryFiles, serializeStoryDraft, splitStoryFiles, storyFilenames, validateStoryDraft } from '../src/storylines/authoring.ts'
 import type { StoryDraft } from '../src/storylines/model.ts'
@@ -111,7 +111,7 @@ function publish(directory: string, stage: string, before: Record<string, string
   }
 }
 
-function saveStories(root: string, body: string, response: ServerResponse) {
+function saveStories(root: string, body: string, response: ServerResponse, server: ViteDevServer) {
   let request: { baseline: StoryDraft, draft: StoryDraft }
   let baseline: Record<string, string>
   try {
@@ -126,6 +126,7 @@ function saveStories(root: string, body: string, response: ServerResponse) {
   const stage = join(directory, '.workbench-save')
   mkdirSync(stage)
   let keepBackups = false
+  let paths: string[] = []
   try {
     const before = Object.fromEntries(storyFilenames.map((name) => [name, readSource(directory, name)]))
     const project = joinStoryFiles(before)
@@ -143,9 +144,16 @@ function saveStories(root: string, body: string, response: ServerResponse) {
     if (changed.some((name) => before[name] !== disk[name])) {
       return reply(response, httpConflict, 'Edited files have custom formatting. Export and merge manually.')
     }
+    if (!changed.length) return reply(response, httpOk)
+    // Each JSON import is a Vite config dependency. Restarting once per
+    // file can interrupt the browser mid-reload. The new server watches
+    // all files again. On a failed write keep the current watcher active.
+    paths = changed.map((name) => join(directory, name))
+    server.watcher.unwatch(paths)
     publish(directory, stage, before, after, changed)
   }
   catch (error) {
+    if (paths.length) server.watcher.add(paths)
     keepBackups = error instanceof RecoveryRequired
     throw error
   }
@@ -153,6 +161,10 @@ function saveStories(root: string, body: string, response: ServerResponse) {
     if (!keepBackups) rmSync(stage, { recursive: true, force: true })
   }
   reply(response, httpOk)
+  void server.restart().catch((error: unknown) => {
+    server.watcher.add(paths)
+    server.config.logger.error('Story files saved. Restart the dev server to load them. ' + String(error))
+  })
 }
 
 function saveRoads(root: string, body: string, response: ServerResponse) {
@@ -167,7 +179,7 @@ export function workbenchSave(root: string): Plugin {
     name: 'mission-island-workbench-save',
     apply: 'serve',
     configureServer(server) {
-      function register(path: string, save: typeof saveRoads, maxBodyBytes: number) {
+      function register(path: string, save: typeof saveStories, maxBodyBytes: number) {
         server.middlewares.use(path, (request, response) => {
           if (request.method !== 'POST' || request.headers[workbenchSaveHeader] !== 'save' || !fromThisComputer(request)) {
             reply(response, httpForbidden, 'Workbench saves are accepted only from this computer.')
@@ -187,7 +199,7 @@ export function workbenchSave(root: string): Plugin {
           request.on('end', () => {
             if (bytes > maxBodyBytes) return reply(response, httpTooLarge, 'The save is too large.')
             try {
-              save(root, body, response)
+              save(root, body, response, server)
             }
             catch (error) {
               reply(response, httpServerError, String(error))

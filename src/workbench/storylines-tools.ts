@@ -2,7 +2,7 @@ import './storylines-tools.css'
 import { readStorage, writeStorage } from '../browser-storage'
 import { trustedThreshold } from '../residents/trust'
 import { previewOffer, splitStoryFiles, storyDraft } from '../storylines/authoring'
-import type { StoryDraft, StoryOffer } from '../storylines/model'
+import type { StoryDraft, StoryGraph, StoryOffer } from '../storylines/model'
 import { fixedNeeds } from '../storylines/validation'
 import { hoursPerDay } from '../weather'
 import { storySavePath, workbenchSaveHeader } from '../workbench-save-contract'
@@ -64,7 +64,7 @@ function choice(row: HTMLElement, title: string, count: number, initial: number,
   return select
 }
 
-export function renderReplay(container: HTMLElement, offer: StoryOffer, draft: StoryDraft) {
+export function renderReplay(container: HTMLElement, offer: StoryOffer, graph: StoryGraph) {
   const row = element('div', '', 'story-row')
   const hour = choice(row, 'Island hour', hoursPerDay, noon, ':00')
   const trust = choice(row, 'Trust', trustedThreshold + 1, 0)
@@ -74,9 +74,9 @@ export function renderReplay(container: HTMLElement, offer: StoryOffer, draft: S
   const gates = { ...offer.gates, all, trust: minimum }
   const prerequisites = new Set([...all, ...gates.any])
   if (prerequisites.size) container.append(element('p', 'Kept favors'))
+  const title = (id: string) => graph.nodes.find((node) => node.id === id)?.title ?? label(id)
   const boxes = Array.from(prerequisites, (id) => {
-    const title = draft.offers.find((entry) => entry.id === id)?.title ?? label(id)
-    const field = element('label', title, 'visit-kept')
+    const field = element('label', title(id), 'visit-kept')
     const box = element('input')
     box.type = 'checkbox'
     box.value = id
@@ -89,7 +89,7 @@ export function renderReplay(container: HTMLElement, offer: StoryOffer, draft: S
   container.append(result, element('p', 'Tests visit filters on a normal day with a mended gate. Check the requirements above for world events. Active work and priority can change the outcome.', 'locked'))
   function update() {
     const kept = boxes.filter((box) => box.checked).map((box) => box.value)
-    const sample = previewOffer({ ...offer, gates }, { hour: Number(hour.value), trust: Number(trust.value), kept })
+    const sample = previewOffer({ ...offer, gates }, { hour: Number(hour.value), trust: Number(trust.value), kept }, title)
     result.dataset.pass = String(sample.eligible)
     result.textContent = label(sample.stop) + ' · ' + (sample.eligible ? 'Visit checks pass' : sample.reasons.join(' · '))
   }

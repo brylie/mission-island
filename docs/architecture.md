@@ -73,12 +73,14 @@ A [resident definition](../src/residents/definition.ts) combines traits the same
 
 | Responsibility | Where it lives |
 | --- | --- |
-| Definition | One file per resident in [`src/worlds/starter/residents/`](../src/worlds/starter/residents), listed in the island's [registry](../src/worlds/starter/residents.ts). The registry index is each resident's interaction subject. |
+| Definition | Native traits in [`src/worlds/starter/residents/`](../src/worlds/starter/residents), listed in the island's [registry](../src/worlds/starter/residents.ts). The registry index is each resident's interaction subject. |
 | Behavior | [Schedules](../src/residents/schedule.ts) place a resident from the island clock, so every client and the host agree. [Favors](../src/residents/favors.ts) decide what a resident is asking, and [resident interactions](../src/residents/interactions.ts) add **Talk**, **Agree to help** and the hand-in to the shared interaction list. |
 | Instance state | The host keeps one [record](../src/residents/trust.ts) per resident in the snapshot and the save: trust, kept favors, the favor under way, the last finding on checked work, and any broken promise. [Host residents](../server/residents.ts) accept, credit each favor once through `keepFavor`, and keep a crate in the yard for a cargo favor. |
 | Appearance and placement | The [resident scene](../src/resident-scene.ts) builds and poses one rig per definition, marks cargo bays, and gives the place labels their names. The world layer chooses homes, stops and bays. |
 
-To add a villager, write a definition file and append it to the registry. A visitor arriving by ferry can use the same traits once the ferry runs. A save made before the resident existed loads them as a stranger. Walk the route with the Workbench's **Resident routines** study and the walkability test in [the resident tests](../test/game-residents.test.mjs). See [Residents and favors](mechanics/resident-favors.md) for the playable rules.
+[Storylines](storylines.md) keeps dialogue, offer filters, board pay and practice routes in [small Git files](../src/worlds/starter/storylines). The [runtime](../src/storylines/runtime.ts) binds authored offers to native objectives. The [host and client use the same visit filters](../src/storylines/gates.ts). Crew progress stays in the island save. The [Workbench and CLI graph](../src/storylines/graph.ts) describes those rules and their connections without running a game. Its related links give authors context and never unlock work.
+
+To add a villager, write a definition file and append it to the registry. Register new story files explicitly in the [source manifest](../src/storylines/source.ts) and check their ownership and order in the [validator](../src/storylines/validation.ts). A visitor arriving by ferry can use the same traits once the ferry runs. A save made before the resident existed loads them as a stranger. Walk the route with the Workbench's **Resident routines** study and the walkability test in [the resident tests](../test/game-residents.test.mjs). See [Residents and favors](mechanics/resident-favors.md) for the playable rules.
 
 ### Animals and plants
 

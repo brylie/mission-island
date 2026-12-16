@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { storyDraft } from '../src/storylines/authoring.ts'
+import { previewOffer, storyDraft } from '../src/storylines/authoring.ts'
 import { storyGraph } from '../src/storylines/graph.ts'
 import { queryStory } from '../src/storylines/query.ts'
 import { storyLayout } from '../src/workbench/storylines-layout.ts'
@@ -45,4 +45,22 @@ test('project changes preserve the last draft as a recovery download without ove
   assert.equal(recovery.draft, undefined)
   assert.deepEqual(JSON.parse(recovery.recovery), draft)
   assert.deepEqual(restoreStoryDraft(project, 'broken'), { recovery: 'broken' })
+})
+
+test('a late visit names the missing favors and keeps each unmet condition visible', () => {
+  const draft = storyDraft()
+  const graph = storyGraph(draft)
+  const offer = draft.offers.find(({ id }) => id === 'wren-swell')
+  const gates = { ...offer.gates, trust: 3, all: ['wren-gate'], any: ['wren-edging', 'wren-bench-lunch'] }
+  const title = (id) => graph.nodes.find((node) => node.id === id).title
+  const visit = { hour: 23, trust: 0, kept: [] }
+  const sample = previewOffer({ ...offer, gates }, visit, title)
+  assert.equal(sample.stop, 'indoors')
+  assert.deepEqual(sample.reasons, [
+    'Try another hour',
+    'Reach trust 3',
+    'Keep ' + title('wren-gate'),
+    'Keep one of ' + title('wren-edging') + ', ' + title('wren-bench-lunch'),
+  ])
+  assert.ok(previewOffer({ ...offer, gates }, visit).reasons.includes('Keep wren-gate'))
 })

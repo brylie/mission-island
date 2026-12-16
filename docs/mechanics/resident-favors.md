@@ -1,6 +1,6 @@
 # Residents and favors
 
-**Player guide · Playable on Juniper · Last tended 2026-12-15**
+**Player guide · Playable on Juniper · Last tended 2026-12-16**
 
 Six residents live on Juniper Island. Each one has a home, a walk to work, working hours, a conversation with varied small talk, and at least one favor. Both players see the same routines on the shared island clock. Trust is shared by the crew and kept separately for each resident.
 
@@ -65,17 +65,21 @@ Wren lends the toolbox freely to either crewmate after the hinge, edging and lun
 
 ### Music for market day
 
-Ines keeps a separate memory of [Two Left Boots](learner-driving.md#two-left-boots). She can introduce Nell without putting the fish display on hold. After the cart comes free, either player can carry the news. The first conversation keeps the story favor even if the crew found Nell without hearing the lead. Ines distinguishes a lone pull, a relay or two people pulling together and remembers the thrower or caller. The news opens up a shared instrument at her shop after dawn and the family’s signature counts toward the ferry charter.
+Ines keeps a separate memory of [Two Left Boots](learner-driving.md#two-left-boots). Talk to Ines to start the search for her sister Nell. The fish display can stay active. Once the cart comes free, either player can report back to keep the favor. Earlier saves with a search already under way keep their progress. Ines distinguishes a lone pull, a relay or two people pulling together and remembers the thrower or caller. The news opens up a shared instrument at her shop after dawn and the family’s signature counts toward the ferry charter.
 
 ## Small talk
 
-Every conversation adds one remark chosen for the moment, between the greeting and the advice. A remark can depend on the hour, the rain, where the resident is (home, work or walking), the crew's trust tier and standing, or anything both players can see in the shared world. For example, a resident might mention smoke over the lookout, a glider seen over Windstone Ridge, ripe carrots at Island Farm, or how far the crew is from the second island. Residents also pass on gossip: once Mara has had her carrots, Ines might mention it, and after a broken promise to Wren the other residents notice Wren is upset.
+Ordinary conversations can include a remark between the greeting and the advice. Story dialogue can take that space instead. A remark can depend on the hour, the rain, where the resident is (home, work or walking), the crew's trust tier and standing, or anything both players can see in the shared world. For example, a resident might mention smoke over the lookout, a glider seen over Windstone Ridge, ripe carrots at Island Farm, or how far the crew is from the second island. Residents also pass on gossip: once Mara has had her carrots, Ines might mention it, and after a broken promise to Wren the other residents notice Wren is upset.
 
-Remarks fill small tokens, such as a time-of-day hello, the weather, and the name of the crewmate talking, from pools chosen for the moment. So the same remark comes out in several ways. Each crewmate's client picks the remark from a seed and never repeats the previous one for that resident. The island's shared remarks are in [`island-remarks.ts`](../../src/worlds/starter/island-remarks.ts), and each resident's own lines are in [`residents/remarks.ts`](../../src/worlds/starter/residents/remarks.ts). To add a line, give it the conditions it suits. A line with no conditions fits any moment.
+Remarks fill small tokens, such as a time-of-day hello, the weather, and the name of the crewmate talking, from pools chosen for the moment. So the same remark comes out in several ways. Each crewmate's client picks the remark from a seed and never repeats the previous one for that resident. Edit [shared remarks](../../src/worlds/starter/storylines/island-talk.json) and each resident’s own lines in [Storylines](../storylines.md). Ordinary lines can fit any visit. Some lines also have [scripted conditions](../../src/worlds/starter/island-remarks.ts), such as smoke on the island.
 
 ## Saved state
 
 The island save keeps one record per resident: trust, the favors kept, the favor under way, the crew's last finding on checked work, any broken promise with its amends and rebuilding count, and how many breaches have been rebuilt. It also keeps the last favor receipt and whether Wren's gate is swollen or planed. Island saves are version 6. A version 5 save starts every record with no breach, and a version 3 save carries Wren's trust and the gate's progress into Wren's record. A resident added after a save was made starts as a stranger, with no migration.
+
+## Editing an offer
+
+Use [Storylines](../storylines.md) to change a request, add a goods favor or test an outdoor visit. The crew can keep favors for different residents in parallel. Each resident offers the first eligible favor in order. Extra visit, hour and trust conditions apply when offering work. A crew that already agreed can still complete the task under its usual hand-in rules.
 
 ## Adding a resident
 

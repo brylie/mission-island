@@ -13,13 +13,13 @@ interface Visit {
   kept: (id: string) => boolean
 }
 
-export function gateReasons(gates: OfferGates, visit: Visit) {
+export function gateReasons(gates: OfferGates, visit: Visit, title = (id: string) => id) {
   const reasons: string[] = []
   if (visit.hour < gates.from || visit.hour >= gates.until) reasons.push(`Visit between ${gates.from}:00 and ${gates.until}:00`)
   if (gates.stop !== 'any' && visit.stop !== gates.stop) reasons.push('Visit at ' + gates.stop)
   if (visit.trust < gates.trust) reasons.push('Reach trust ' + gates.trust)
-  for (const id of gates.all) if (!visit.kept(id)) reasons.push('Keep ' + id)
-  if (gates.any.length && !gates.any.some(visit.kept)) reasons.push('Keep one of ' + gates.any.join(', '))
+  for (const id of gates.all) if (!visit.kept(id)) reasons.push('Keep ' + title(id))
+  if (gates.any.length && !gates.any.some(visit.kept)) reasons.push('Keep one of ' + gates.any.map(title).join(', '))
   return reasons
 }
 

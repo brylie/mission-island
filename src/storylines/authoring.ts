@@ -72,11 +72,11 @@ export function serializeStoryDraft(draft: StoryDraft) {
   return JSON.stringify(draft, null, indent) + '\n'
 }
 
-export function previewOffer(offer: StoryOffer, sample: { hour: number, trust: number, kept: string[] }) {
+export function previewOffer(offer: StoryOffer, sample: { hour: number, trust: number, kept: string[] }, title?: (id: string) => string) {
   const { schedule } = nativeResidents.find(({ id }) => id === offer.resident)!
   const spot = sampleStop(schedule, sample.hour)
-  const reasons = gateReasons(offer.gates, { ...sample, stop: spot.stop, kept: (id) => sample.kept.includes(id) })
-  if (spot.indoors) reasons.push('The resident is indoors.')
+  const reasons = gateReasons(offer.gates, { ...sample, stop: spot.stop, kept: (id) => sample.kept.includes(id) }, title)
+  if (spot.indoors) reasons.unshift('Try another hour')
   return { eligible: !reasons.length, reasons, stop: spot.indoors ? 'indoors' : spot.stop }
 }
 

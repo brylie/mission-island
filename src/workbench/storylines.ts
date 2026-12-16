@@ -154,7 +154,7 @@ function browse(next: StoryQuery, id?: string, reset = true) {
     career: (career) => browse({ career }, selection),
     edit: (current) => editStory(draft, graph, node.resident!, current, commit),
   })
-  if (offer) renderReplay(byId('story-replay'), offer, draft)
+  if (offer) renderReplay(byId('story-replay'), offer, graph)
   const params = new URLSearchParams({ node: selection })
   for (const [k, value] of Object.entries(query)) params.set(k, String(value))
   history.replaceState(null, '', '#' + params.toString())

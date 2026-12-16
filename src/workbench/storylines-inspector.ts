@@ -68,7 +68,9 @@ export function inspect(graph: StoryGraph, node: StoryNode, offer: StoryOffer | 
     context.append(where)
   }
   const when = element('p')
-  when.append(symbol('clock'), element('span', (node.repeat ? 'Repeatable' : 'Once') + ' · ' + node.timing))
+  const frequency = node.repeat ? 'Repeatable' : 'Once'
+  const timing = node.timing.startsWith(frequency) ? node.timing : frequency + ' · ' + node.timing
+  when.append(symbol('clock'), element('span', timing))
   context.append(when)
   if (node.careers.length) {
     for (const career of node.careers) context.append(button(label(career), () => actions.career(career)))
