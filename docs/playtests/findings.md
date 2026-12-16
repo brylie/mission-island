@@ -27,7 +27,7 @@ For each session, copy the block below. Give each distinct observation a short t
 - **Alternate opening.** In a disposable project, choose **By exploring** and **On report** in [Edit scene](../storylines.md#follow-a-story). Applying the draft left files unchanged. Saving changed only `goldfinch.json`. On a fresh run, Crew 1 saw Nell while Crew 2 stayed at the talk prompt.
 - **Node probe.** Browser play stopped at the clearing. With `told = 0` and `free = 60`, neither version showed the cart at market at island time 80. Adding `home = 80` opened only **On report**. Both opened by the following dawn.
 - **Concert retest.** The rescue tune could carry into the market. In the passing [two-player host test](../../test/goldfinch-rules.test.mjs), one player freed the cart and the other reported to Ines one second later. With **On report**, the host cleared the tune and crank timers immediately. Both handle prompts were available. Listening in the browser remains open.
-- **Phone retest.** At 390 × 844 the revised scene dialog fit, but the review also found clipped route cues. Check those at the same width.
+- **Phone retest.** At 390 × 844, all three dialogue fields showed their full text, including the route cue. Cancel and Apply remained visible.
 
 ### 2026-12-16 · Storylines review · What survives an edit
 

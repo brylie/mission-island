@@ -474,6 +474,7 @@ body:has(#crew-guide-dialog[open] #resident-conversation:not([hidden])) :is(#pro
 #job-list p { color: var(--muted); }
 #job-list button { align-self: start; margin: auto 0 0; }
 #job-list button:disabled { opacity: 0.55; cursor: default; }
+#job-list .active-job button:disabled { padding-inline: 0; color: var(--ink); background: transparent; opacity: 1; text-align: left; }
 
 /* The field journal reads as a ruled paper page filled in with pencil. */
 .journal-dialog {
