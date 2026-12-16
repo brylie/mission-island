@@ -102,20 +102,22 @@
       </div>
 
       <section class="mission" aria-label="Shared mission">
-        <div class="eyebrow"><span class="mission-mark" aria-hidden="true"></span><span id="mission-label">MISSION 01 / 02</span></div>
-        <h1 id="mission-title">Harbor delivery</h1>
-        <button id="mission-toggle" type="button" aria-controls="mission-info" aria-expanded="true">Less detail</button>
-        <div id="mission-info">
-        <p id="mission-description">Bring three supply crates from Harbor Depot to Seabrook.</p>
-        <div id="mission-progress" class="progress">
-          <div id="progress-track" class="progress-track" role="progressbar" aria-label="Crates delivered" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
-            <i></i><i></i><i></i>
-            <i hidden></i>
+        <div id="mission-card">
+          <div class="eyebrow"><span class="mission-mark" aria-hidden="true"></span><span id="mission-label">MISSION 01 / 02</span></div>
+          <h1 id="mission-title">Harbor delivery</h1>
+          <button id="mission-toggle" type="button" aria-controls="mission-info" aria-expanded="true">Less detail</button>
+          <div id="mission-info">
+            <p id="mission-description">Bring three supply crates from Harbor Depot to Seabrook.</p>
+            <div id="mission-progress" class="progress">
+              <div id="progress-track" class="progress-track" role="progressbar" aria-label="Crates delivered" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+                <i></i><i></i><i></i>
+                <i hidden></i>
+              </div>
+              <span id="progress-label">0 / 3 delivered</span>
+            </div>
           </div>
-          <span id="progress-label">0 / 3 delivered</span>
+          <p id="mission-step" class="mission-step">Pick up crates and load the flatbed.</p>
         </div>
-        </div>
-        <p id="mission-step" class="mission-step">Pick up crates and load the flatbed.</p>
         <div class="mission-actions">
           <button id="open-crew-guide" type="button" aria-haspopup="dialog" aria-controls="crew-guide-dialog" disabled>Crew guide</button>
           <button id="open-job-board" type="button" aria-haspopup="dialog" aria-controls="job-board-dialog" hidden>Harbor job board</button>
@@ -237,6 +239,10 @@
           <button id="resident-report-sound" type="button" hidden></button>
           <button id="resident-report-fault" type="button" hidden></button>
         </div>
+        <details id="resident-walks" hidden>
+          <summary>Ask about a favourite walk</summary>
+          <div id="walk-stories" aria-live="polite"></div>
+        </details>
         <details id="resident-clues" hidden>
           <summary>Ask about places to explore</summary>
           <section id="resident-field-notes" aria-label="Field clues"></section>
@@ -246,18 +252,32 @@
     </dialog>
 
     <dialog id="journal-dialog" class="options-dialog journal-dialog" aria-labelledby="journal-title">
-      <form method="dialog"><button type="submit" autofocus>Close</button></form>
-      <h2 id="journal-title">Field journal</h2>
-      <p id="journal-tally" role="status"></p>
-      <div class="journal-pages" role="group" aria-label="Journal pages">
-        <button type="button" data-page="fish" aria-pressed="true">Catches <span></span></button>
-        <button type="button" data-page="places" aria-pressed="false">Places <span></span></button>
-        <button type="button" data-page="nature" aria-pressed="false">Nature <span></span></button>
-        <button type="button" data-page="outing" aria-pressed="false">Mara’s outing <span></span></button>
+      <header>
+        <h2 id="journal-title">Field journal</h2>
+        <form method="dialog"><button type="submit" autofocus>Close</button></form>
+      </header>
+      <div id="journal-scroll" role="region" aria-label="Journal entries" tabindex="0">
+        <p id="journal-tally" role="status"></p>
+        <div class="journal-pages" role="group" aria-label="Journal pages">
+          <button type="button" data-page="fish" aria-pressed="true">Catches <span></span></button>
+          <button type="button" data-page="places" aria-pressed="false">Places <span></span></button>
+          <button type="button" data-page="nature" aria-pressed="false">Nature <span></span></button>
+          <button type="button" data-page="outing" aria-pressed="false">Mara’s outing <span></span></button>
+          <button type="button" data-page="walks" aria-pressed="false">Walks</button>
+          <button type="button" data-page="job" aria-pressed="false">Current job</button>
+        </div>
+        <section id="journal-job" aria-labelledby="job-heading" hidden>
+          <h3 id="job-heading"></h3>
+          <p id="job-description"></p>
+          <p id="job-progress"></p>
+          <p id="job-next"></p>
+          <p id="job-aside" hidden></p>
+          <label><input id="show-job" type="checkbox" checked> Show job on my screen</label>
+        </section>
+        <ul id="journal-clues" aria-label="Clues from Mara" hidden></ul>
+        <ul id="journal-list"></ul>
+        <p id="journal-help">The journal notes a fish when you land it and a place when you walk there. Aim at an animal, a plant or a landmark and press E to record it. Both of you share one journal.</p>
       </div>
-      <ul id="journal-clues" aria-label="Clues from Mara" hidden></ul>
-      <ul id="journal-list"></ul>
-      <p id="journal-help">The journal notes a fish when you land it and a place when you walk there. Aim at an animal, a plant or a landmark and press E to record it. Both of you share one journal.</p>
     </dialog>
 
     <dialog id="job-board-dialog" class="options-dialog job-board-dialog" aria-labelledby="board-title">

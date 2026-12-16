@@ -1,3 +1,4 @@
+import { walkClearing } from '../curiosity-sites.ts'
 import { yard } from './geometry/yard.ts'
 import { shoreMeadow } from './geometry/sailmakers-walk.ts'
 import { onRose } from '../green-crossing.ts'
@@ -23,7 +24,7 @@ import { nearGradedRoad, roadClearance, roadFormation } from '../roads.ts'
 import { distanceToRoute, footpaths, roads, walkways } from '../routes.ts'
 import { clamp, valueNoise } from '../math/noise.ts'
 import { seededRandom } from '../seeded-random.ts'
-import { coastalSurface, groundHeight } from '../terrain.ts'
+import { coastRadius, coastalSurface, groundHeight, waterLevel } from '../terrain.ts'
 import { buildings, ferryTerminal, type Point } from '../world.ts'
 import { onBeachTowel } from '../worlds/starter/sites.ts'
 import { inFerryYard, rampDeck } from '../worlds/starter/ferry-terminal.ts'
@@ -35,6 +36,9 @@ import { blendColor, shade } from './trees/tree-kit.ts'
 import type { Rgb } from './trees/tree-mesh.ts'
 
 const half = 0.5
+const beachEdge = 0.91
+const washLine = 0.24
+const bankRise = 0.57
 const pitches = Object.values(grounds)
 const beds = farmPlots.map((p) => ({ ...p, w: plotSize, d: plotSize }))
 const keepOff = [loftDeck, ...buildings, ...beds, ...greenFootprints]
@@ -98,7 +102,7 @@ function civicPaving(p: Point) {
 }
 
 export function canGrow(p: Point) {
-  if (civicPaving(p) || belowSpring(p)) return false
+  if (walkClearing(p) || civicPaving(p) || belowSpring(p)) return false
   if (nearGradedRoad(p) && roadClearance(p) < g.clearance) return false
   if (p.z < ferryTerminal.z && p.z > rampDeck.far && Math.abs(p.x - ferryTerminal.x) < ferryTerminal.width * half + g.gap) return false
   if (Math.abs(p.x - millDoor.x) < mill.deck.w * half + g.gap && Math.abs(p.z - millDoor.z) < mill.deck.d + g.gap) return false
@@ -132,7 +136,10 @@ export function groundCommunity(at: Point, y: number, grade: number, clearance: 
   const wet = hill && clearance < g.upland
   const bare = clamp((grade - s.rock) / (s.cliff - s.rock) + rock)
   const richness = clamp(g.gapLight * wide + g.scattered * patch + (patch - half) * g.lean + bracken * g.thicket + moss * g.scattered + g.freckle)
-  const verge = millVerge(at) * westWear(at, patch)
+  // Thin the tall rushes at the sea's wash. Leave the freshwater
+  // pond, raised creek banks and their cover untouched.
+  const wash = y < waterLevel + washLine + bankRise && coastRadius(at) >= beachEdge ? clamp((y - waterLevel - washLine) / bankRise) : 1
+  const verge = millVerge(at) * westWear(at, patch) * wash
   // Keep the grazing lawn low enough to see ears above it. The taller
   // simulation plants and ferns still give real cover. Feather the margins.
   const gap = Math.hypot(x - juniperCenter.x, z - juniperCenter.z)

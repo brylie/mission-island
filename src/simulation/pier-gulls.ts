@@ -17,7 +17,7 @@ export interface PierVisit {
 }
 
 const roosting = (hour: number) => hour < dawnHour || hour >= roostHour
-type Harbor = Pick<Snapshot, 'islandTime' | 'dayMinutes' | 'players' | 'weather' | 'skiff' | 'pier'>
+type Harbor = Pick<Snapshot, 'islandTime' | 'dayMinutes' | 'weather' | 'skiff' | 'pier'> & { players: Pick<Snapshot['players'][number], 'id' | 'connected' | 'sleeping' | 'throwing' | 'seat' | 'x' | 'z'>[] }
 const roostHour = 19.25
 const westPosts = 2
 const fairLapS = 17.8

@@ -1,3 +1,4 @@
+import type { SeedCache } from '../src/simulation/bird-traces.ts'
 import { layouts, type IslandLayout } from './juniper-layout.ts'
 import { validPace } from '../src/weather.ts'
 import { concertPaid } from './road-song.ts'
@@ -32,6 +33,7 @@ const privateDirectoryMode = 0o700
 const privateSaveFileMode = 0o600
 
 export type IslandSave = IslandLayout & {
+  seedCaches?: SeedCache[]
   dayMinutes?: number
   version: typeof currentSaveVersion
   crewCoins: number

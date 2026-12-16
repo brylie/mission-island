@@ -1,3 +1,6 @@
+import { walkFloor } from './curiosity-sites.ts'
+import { soundings } from './worlds/starter/layout/soundings.ts'
+import { sounding } from './soundings.ts'
 import { foldFloor } from './sky-fold.ts'
 import { fold } from './assets/geometry/sky-fold.ts'
 import { smoothstep } from './math/smoothstep.ts'
@@ -30,10 +33,17 @@ const hillside = 6
 
 // Grade first. A continuous monotone transform keeps the original drain
 // directions and the switchbacks, with unit slope at the foot of the hills.
-export function groundHeight(point: Point) {
+export function islandHeight(point: Point) {
   const height = naturalGroundHeight(point) + roadDelta(point)
   const rise = Math.max(0, height - hillFoot)
   return waterworks(point, height - rise * rise / (shoulder + rise))
+}
+
+export function groundHeight(point: Point) {
+  const height = islandHeight(point)
+  if (height >= soundings.ceiling) return height
+  const y = sounding(point).y
+  return y > shoreStations.seabed.y ? Math.max(height, y) : height
 }
 
 function crossShoreSlope(point: Point, radius: number, rayLengthM: number) {
@@ -111,7 +121,7 @@ function hillsideFloor(point: Point) {
 
 export function walkingHeight(point: Point) {
   if (onDock(point)) return harborDock.top
-  const deck = poolDeck(point) ?? millDeck(point)
+  const deck = poolDeck(point) ?? millDeck(point) ?? walkFloor(point, groundHeight)
   if (deck !== undefined) return deck
   const board = foldFloor(point)
   if (board !== undefined) return groundHeight(fold) + board

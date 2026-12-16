@@ -1,5 +1,7 @@
 # Glossary
 
+**Reference · Field guide and development terms · Last tended 2026-12-16**
+
 Terms used in the field guide, design docs and code. Each says what the word means in the real world. Where the game uses it differently or more narrowly, the entry says so.
 
 | Term | Meaning |
@@ -64,6 +66,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Nitrogen fixation** | Turning nitrogen from the air into a form plants can use. Alder does it with the help of bacteria in its root nodules. |
 | **Objective lens** | The large front lens of binoculars or a telescope, which gathers the light. Its diameter in millimetres is the second number in a size such as 8×42. |
 | **Outslope** | A road surface tilted toward its downhill side, so water runs straight off the edge. See [forest roads](practices/forest-roads.md#water). |
+| **Parallax** | From a new viewpoint a nearby object appears to move against the background. Try it at [the brass sights](../craft/places-to-remember.md#technique). |
 | **Pellet** | The undigested parts of a bird's meal, such as fur and bones, brought back up as a lump (`wikipedia-pellet`). A tawny owl's pellets are grey and lie in groups under its roost. See [tawny owl](highwood-animals.md#tawny-owl). |
 | **Phenology** | The timing of seasonal events in nature, such as flowering, fruiting, leaf fall and bird migration. |
 | **Pinnate** | A leaf made of many leaflets on either side of a central stalk, as in rowan and bracken. |
@@ -77,6 +80,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Runoff coefficient** | The share of rain that runs off the ground instead of soaking in, written *C*. It rises as the soil wets. On the island it rises from 0.25 to 0.75. See [watersheds](processes/watersheds.md#soaking-in-then-running-off). |
 | **Runway** | A worn path that voles use again and again under cover of plants or leaf litter. The paths are sourced; the word *runway* for them is unsourced. The island has none. See [bank vole](highwood-animals.md#bank-vole). |
 | **Sally** | A short flight out from a perch to catch an insect. *The wording of the definition is unsourced.* See [whinchat](highwood-animals.md#whinchat). |
+| **Sea arch** | An opening right through a coastal headland with rock still above it. See [the pool beneath the arch](places/tide-window.md#why-here). |
 | **Self-pruning** | The natural loss of shaded lower branches as a tree grows taller in a stand. |
 | **Shoulder** | The strip along each edge of a road's running surface, between it and the batter or ditch. On the island the fire road has 1 m shoulders. See [forest roads](practices/forest-roads.md#in-the-game). |
 | **Snag** | A standing dead tree. |
@@ -86,6 +90,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Summer visitor** | A bird that comes to breed in spring and summer and spends the winter elsewhere. The whinchat winters in Africa. *The definition is unsourced.* The animal kit has no seasons, so the island's whinchat stays all year. See [whinchat](highwood-animals.md#whinchat). |
 | **Switchback** | A hairpin turn where a road climbing across a steep slope turns back to climb across it the other way. See [forest roads](practices/forest-roads.md#grade). |
 | **Thalweg** | The line along a stream or valley's lowest, usually deepest, points, where the main current runs (unsourced). The island's baked streams run along the lowest cells of the terrain, but each is drawn with an even depth across, with no deeper middle. See [watersheds](processes/watersheds.md#where-the-island-differs). |
+| **Tide pool, rock pool** | A hollow on the rocky shore that holds seawater as the tide retreats. Compare the [sheltered pool on Juniper](places/tide-window.md#in-the-game). |
 | **Time of concentration** | How long water takes to run from the farthest point of a catchment to its outlet. Small, steep catchments have short ones and flood fast. See [watersheds](processes/watersheds.md#time-of-concentration). |
 | **Time of flight** | Measuring distance by timing light, or sound, out to a target and back. Distance is the speed times the time, halved. A laser rangefinder works this way. |
 | **Tor** | A tower or pile of solid rock blocks left standing on a hilltop, where joints were far apart and the rock around them wore away. |

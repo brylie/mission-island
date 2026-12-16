@@ -1,5 +1,7 @@
 # Mission Island design handbook
 
+**Reference · Handbook index · Last tended 2026-12-16**
+
 Mission Island is a third-person co-op game about two people making a home on a working island. One good session might end with three crates delivered. Another might end with a carrot harvest and the discovery of a path the crew has driven past a dozen times.
 
 ## Find the right page
@@ -8,6 +10,7 @@ Mission Island is a third-person co-op game about two people making a home on a 
 | --- | --- |
 | How do we care for the woods and water? | [Juniper field and stewardship plan](design/juniper-stewardship.md) and [measured inventory](design/juniper-inventory.md) |
 | Where do we build on Juniper Island? | [Island map, Seabrook frontage and move ledger](design/juniper-island.md) |
+| What could we stumble upon together? | [Juniper walks for two](juniper-walks.md), [shared memories](mechanics/field-journal.md#walks) and [building a place worth coming back to](craft/places-to-remember.md) |
 | What are we making, and what should a session feel like? | [Product and game design](game-design.md) and [creative direction and inspirations](design/creative-direction.md) |
 | How do jobs teach practical skills and lead to later careers? | [Learning through island work](design/learning-and-careers.md) and the [Co-op Gameplay Designer skill](../.agents/skills/mission-island-coop-gameplay/SKILL.md) |
 | How do jobs, favors and incidents share the crew’s attention? | [Island activity scheduler](design/island-activity-scheduler.md) |

@@ -1,3 +1,5 @@
+import { schoolBoat } from '../src/worlds/starter/walk-stories.ts'
+import { isWalk, type Walk } from '../src/curiosity-sites.ts'
 import { journalEntry } from '../src/journal/catalog.ts'
 import { emptyJournal, placeName, type Journal, type JournalNote } from '../src/journal/journal.ts'
 import { isOutingId, outingSubjects, type OutingId } from '../src/journal/outing.ts'
@@ -27,8 +29,43 @@ function isNote(value: unknown, islandTime: number): value is JournalNote {
     && (value.rain === undefined || within(value.rain, 1))
 }
 
+function runnerDetails(walks: Record<string, unknown>, now: number, visited: Walk[]) {
+  const { wheels, windStory, replies } = walks
+  if (wheels === undefined) return windStory === undefined
+  const pair = 2
+  if (!visited.includes('birds') || !Array.isArray(wheels) || wheels.length !== pair || !wheels.some(Boolean)) return false
+  for (const turn of wheels) {
+    if (turn === null) continue
+    if (!isRecord(turn) || !within(turn.by, spawns.length - 1) || !Number.isInteger(turn.by)
+      || !within(turn.spinAt, now) || !within(turn.freeAt, turn.spinAt)
+      || !Object.keys(turn).every((key) => ['by', 'freeAt', 'spinAt'].includes(key))) return false
+  }
+  return windStory === undefined || (windStory === true && wheels.every(Boolean) && Array.isArray(replies) && replies.includes('birds'))
+}
+
+function supportingDetails(walks: Record<string, unknown>, now: number, visited: Walk[]) {
+  const { swingAt, star, bloom } = walks
+  return (swingAt === undefined || (within(swingAt, now) && visited.includes('house')))
+    && (star === undefined || (star === true && visited.includes('arch')))
+    && (bloom === undefined || (bloom === true && visited.includes('garden')))
+}
+
+function walkPage(value: unknown, now: number) {
+  if (!isRecord(value)) return false
+  const { heard, visited, replies, ribbons } = value
+  const list = (v: unknown): v is unknown[] => Array.isArray(v) && new Set(v).size === v.length
+  if (!list(heard) || !heard.every(isWalk) || !list(visited) || !visited.every(isWalk)) return false
+  if (replies !== undefined && (!list(replies) || !replies.every((id) => isWalk(id) && heard.includes(id) && visited.includes(id)))) return false
+  if (!list(ribbons) || !ribbons.every((seat) => within(seat, spawns.length - 1) && Number.isInteger(seat))) return false
+  return (value.schoolBoat === undefined || (value.schoolBoat === true && replies?.includes('landing') && schoolBoat({ heard, visited })))
+    && (!ribbons.length || visited.includes('tree'))
+    && supportingDetails(value, now, visited) && runnerDetails(value, now, visited)
+    && Object.keys(value).every((key) => ['heard', 'visited', 'replies', 'schoolBoat', 'ribbons', 'swingAt', 'star', 'bloom', 'wheels', 'windStory'].includes(key))
+}
+
 function isSavedJournal(value: Record<string, unknown>, islandTime: number): value is Record<string, unknown> & Journal {
   if (value.version !== 1 || typeof value.heardMara !== 'boolean' || !isRecord(value.entries)) return false
+  if (value.walks !== undefined && !walkPage(value.walks, islandTime)) return false
   return Object.entries(value.entries).every(([id, entry]) => {
     if (!journalEntry(id) || !isRecord(entry)) return false
     const { first, outing } = entry

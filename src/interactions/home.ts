@@ -1,3 +1,4 @@
+import { campBeds, inCamp } from '../curiosity-sites.ts'
 import { fold } from '../assets/geometry/sky-fold.ts'
 import { blankets, foldFloor, steppingOn } from '../sky-fold.ts'
 import { berthAlmanac } from '../lantern-moon.ts'
@@ -61,6 +62,25 @@ function clothingInteraction(player: Player) {
   if (atClothingCounter(player) && distance(player, clothingCounter) < distance(player, market)) return 'open-clothing-counter'
 }
 
+function restPlaces(state: Snapshot, player: Player) {
+  const options: InteractionOption<HomeAction>[] = []
+  const home = crewHomes[player.id]
+  const bunk = berths[player.id]
+  const dusk = canWaitForEvening(state.weather.hour)
+  if (bunk && (dusk || isNight(state.weather.hour)) && canBrowseClothing(player) && besideBerth(player, bunk)) {
+    options.push({ action: dusk ? 'wait-for-dusk' : 'sleep', key: 'E', label: dusk ? 'Rest until evening' : 'Bed down together in the loft', name: home.name + ' berth · ' + berthAlmanac(state.islandTime), at: aimedAt(bunk, bunk.h), radius: doorTargetRadius })
+  }
+  if (foldFloor(player) !== undefined && canBrowseClothing(player) && steppingOn(player) < 0) {
+    const roll = blankets.find((at) => Math.abs(player.z - at.z) <= fold.bed.z && besideBerth(player, at))
+    if (roll) options.push({ action: dusk ? 'wait-for-dusk' : 'sleep', key: 'E', label: dusk ? 'Camp until evening' : 'Sleep under the rock until dawn', name: 'Westfell · ' + berthAlmanac(state.islandTime), at: aimedAt(roll, roll.h), radius: doorTargetRadius })
+  }
+  if (inCamp(player) && canBrowseClothing(player)) {
+    const roll = campBeds.find((at) => besideBerth(player, at))
+    if (roll) options.push({ action: dusk ? 'wait-for-dusk' : 'sleep', key: 'E', label: dusk ? 'Watch for evening' : 'Stay for sunrise', name: 'Mountain Camp · ' + berthAlmanac(state.islandTime), at: aimedAt(roll, roll.h), radius: doorTargetRadius })
+  }
+  return options
+}
+
 export function homeInteractions(state: Snapshot, player: Player): InteractionOption<HomeAction>[] {
   const home = crewHomes[player.id]
   const options: InteractionOption<HomeAction>[] = []
@@ -71,15 +91,7 @@ export function homeInteractions(state: Snapshot, player: Player): InteractionOp
   else if (clothing) {
     options.push({ action: clothing, key: 'E', label: 'Browse the clothing counter', name: 'Clothing counter', at: aimedAt(clothingCounter, 1), radius: clothingCounterTargetRadius })
   }
-  const bunk = berths[player.id]
-  const dusk = canWaitForEvening(state.weather.hour)
-  if (bunk && (dusk || isNight(state.weather.hour)) && canBrowseClothing(player) && besideBerth(player, bunk)) {
-    options.push({ action: dusk ? 'wait-for-dusk' : 'sleep', key: 'E', label: dusk ? 'Rest until evening' : 'Bed down together in the loft', name: home.name + ' berth · ' + berthAlmanac(state.islandTime), at: aimedAt(bunk, bunk.h), radius: doorTargetRadius })
-  }
-  if (foldFloor(player) !== undefined && canBrowseClothing(player) && steppingOn(player) < 0) {
-    const roll = blankets.find((at) => Math.abs(player.z - at.z) <= fold.bed.z && besideBerth(player, at))
-    if (roll) options.push({ action: dusk ? 'wait-for-dusk' : 'sleep', key: 'E', label: dusk ? 'Camp until evening' : 'Sleep under the rock until dawn', name: 'Westfell · ' + berthAlmanac(state.islandTime), at: aimedAt(roll, roll.h), radius: doorTargetRadius })
-  }
+  options.push(...restPlaces(state, player))
   const ownDoor = atHomeDoor(player)
   if (ownDoor && isNight(state.weather.hour)) {
     options.push({ action: 'sleep', key: 'E', label: 'Turn in for the night', name: 'Your door', at: aimedAt(cottageDoor(home), doorTargetHeight), radius: doorTargetRadius })

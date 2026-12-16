@@ -102,9 +102,10 @@ if (sharedRecipe) {
   Object.assign(saved, { id: 'biome', camera: undefined, time: 0, playing: true })
 }
 if (shared) {
-  const timeline = landscapeWindow(shared.time)
+  const timeline = landscapeWindow(shared.time, shared.surveyAge)
   Object.assign(saved, { id: 'landscape', camera: shared.camera })
   saved.options = { ...saved.options, landscape: {
+    survey: shared.surveyAge !== undefined,
     x: shared.focus[0],
     z: shared.focus[1],
     hour: shared.hour,
@@ -255,9 +256,7 @@ function loadAsset(camera?: CameraState) {
   if (asset.id === 'fish-school' && typeof previous?.route === 'string') values.route = previous.route
   resetLoom(previous?.wrap)
   element('return-to-biome').hidden = asset.id !== 'fish-school'
-  if (asset.landscape && typeof previous?.clockStart === 'number' && Number.isFinite(previous.clockStart)) {
-    values.clockStart = previous.clockStart
-  }
+  if (asset.landscape && typeof previous?.clockStart === 'number' && Number.isFinite(previous.clockStart)) values.clockStart = previous.clockStart
   optionsByAsset[asset.id] = values
   showFieldSwitch()
   element('asset-title').textContent = asset.name
@@ -305,7 +304,7 @@ function restoreStudy(shot: LandscapeShot, framingOnly = false) {
   }
   playing = turntable.checked = false
   const clock = Number(shot.options.clockStart ?? 0) + shot.time
-  const timeline = landscapeWindow(clock)
+  const timeline = landscapeWindow(clock, values.survey ? shot.time : undefined)
   values.clockStart = timeline.start
   seekTo(timeline.time)
   stage?.setCamera(shot.camera, values)
@@ -385,6 +384,7 @@ function openLandscapeView(id: string) {
   const view = landscapeViews[id]
   const timeline = landscapeWindow(view.time)
   Object.assign(values, {
+    survey: false,
     x: view.focus.x,
     z: view.focus.z,
     focusHeight: view.focus.height,
@@ -546,7 +546,7 @@ function currentSetupLink() {
     wireframe: wireframe.checked,
     ...(scaleFigure.checked && { scaleFigure: true }),
   }, lightSelect.value as LightingPreset)
-  return landscapeLink(location.href, { focus: [Number(values.x), Number(values.z)], camera: { ...camera, fov: camera.fov ?? studioCamera.fov }, hour: Number(values.hour), islandNight: Number(values.islandNight ?? 1), rain: Number(values.rain), marketRainAge: Number(values.marketRainAge), time: Number(values.clockStart ?? 0) + time, grid: grid.checked, wireframe: wireframe.checked })
+  return landscapeLink(location.href, { focus: [Number(values.x), Number(values.z)], camera: { ...camera, fov: camera.fov ?? studioCamera.fov }, hour: Number(values.hour), islandNight: Number(values.islandNight ?? 1), rain: Number(values.rain), marketRainAge: Number(values.marketRainAge), surveyAge: values.survey ? time : undefined, time: Number(values.clockStart ?? 0) + time, grid: grid.checked, wireframe: wireframe.checked })
 }
 const shareSetup = () => {
   const link = currentSetupLink()

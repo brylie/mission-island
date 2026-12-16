@@ -1,5 +1,7 @@
 # Mission Island field guide
 
+**Reference · Field guide index · Last tended 2026-12-16**
+
 For a walk through the game landscape with its maps, scientific names and places to watch for change, open the [Juniper field and stewardship plan](../design/juniper-stewardship.md).
 
 The field guide is the real-world part of the project's [knowledge base](../README.md#learn-from-mission-island). The [craft pages](../craft/README.md) explain how the game simulates these subjects. Design decisions, mechanics and architecture have their own pages in the handbook.
@@ -21,6 +23,7 @@ Different readers use it in different ways:
 | [Highwood animals](highwood-animals.md) | A roster of 22 Highwood animals with accounts of the jay, great spotted woodpecker, common pipistrelle and the original fifteen studies including roe deer, capercaillie, red squirrel, mountain hare, red fox, pine marten, common frog, crested tit, otter, common lizard, meadow pipit, tawny owl, whinchat, pearl-bordered fritillary and bank vole |
 | [Highwood habitats](highwood-habitats.md) | Pinewood, edges and gaps, heath and juniper scrub, the exposed ridge, wet woodland and bracken slopes |
 | [Two bells meadow](places/two-bells-meadow.md) | How a flock moves and grass recovers after a visit |
+| [A line of split shells](places/shell-strand.md) | Find an oystercatcher by its bill, its whistle, or the shoreline left behind |
 | [Dock gulls](places/dock-gulls.md) | Compare a folded wing with a flying bird and spot differences between two neighbours |
 | [Night sky](processes/night-sky.md) | Moon phases, the hour of a sighting and reflections at Lantern Water |
 | [Wildfire](processes/wildfire.md) | Process: how fire starts, spreads and is fought, why some land is burned on purpose, and how ground recovers |
@@ -29,6 +32,8 @@ Different readers use it in different ways:
 | [Granite uplands](places/granite-uplands.md) | Place: how granite cracks along joints into blocks, tors and crags, weathers to grus gravel, and grows lichen |
 | [Water margins](places/water-margins.md) | The reedbed and cattails at Alder Creek, and kelp at Driftwood |
 | [Wet woodland](places/wet-woodland.md) | Place: alder and willow carr, trees that live with their roots in water |
+| [A pool under a sea arch](places/tide-window.md) | How an arch can form, what stays wet at low tide and where to look for sea stars |
+| [Flowers in the evening](places/moon-garden.md) | Evening-primrose and the imaginary flowers in Ines’s garden |
 | [Forest roads](practices/forest-roads.md) | Practice: how a road is fitted to a hill: grade, switchbacks, cut and fill, drainage and fords |
 | [Spotting and ranging](practices/spotting-and-ranging.md) | Practice: how binoculars, laser rangefinders and compass bearings work, and how fire lookouts report a smoke |
 | [Glossary](glossary.md) | Terms used in the guide, design docs and code, such as snag, root plate, whorl, phenology, catchment and time of concentration |

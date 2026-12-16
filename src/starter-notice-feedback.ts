@@ -1,3 +1,4 @@
+import { walks } from './assets/geometry/curiosity'
 import { farmFeedback } from './farm-order-ui'
 import { learnerFeedback } from './learner-feedback'
 import { ferryFeedback } from './ferry-repair-ui'
@@ -51,6 +52,8 @@ function greenNews(incoming: Extract<ServerMessage, { type: 'green-news' }>, loc
 function describeNotice(incoming: ServerMessage, localId: number, snapshot: Snapshot | undefined) {
   const neighborly = neighborFeedback(incoming, localId, performance.now())
   switch (incoming.type) {
+    case 'walk-found':
+      return { key: walks[incoming.id].name, label: 'J → Walks', until: performance.now() + tideFeedbackDurationMs }
     case 'green-news':
       return greenNews(incoming, localId, snapshot)
     case 'fishing-result': {

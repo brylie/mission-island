@@ -1,6 +1,6 @@
 # A long day on Juniper
 
-**Player guide and engineering note · Playable · Last tended 2026-12-15**
+**Player guide and engineering note · Playable · Last tended 2026-12-16**
 
 A summer afternoon should leave time to argue about which road to try, turn around for a bird or spend half an hour at home. No real-time appointment is required. Everyone in the crew sees the same clock, including someone who joins during an outing.
 
@@ -8,9 +8,9 @@ A summer afternoon should leave time to argue about which road to try, turn arou
 
 A normal new game takes 60 real minutes for a complete dawn-to-dawn cycle. It starts at 06:00, so the first sunset comes half an hour later. To take a shorter outing, start the host with `MISSION_ISLAND_DAY_MINUTES=20 npm run dev`. Use a whole number from 8 to 60. The server stores the choice on the next save. Stopping the host pauses the world. The calendar continues with the host running even when everyone closes their browser. A fire waits out that absence. A daytime rest vote at the loft tells the other player to meet at the loft and names the evening destination. The old eight-minute day still runs in a legacy world unless the host chooses a new pace. Most live checkpoints use eight minutes unless explicitly overridden. The three Lantern Water night studies start on the hour-long summer clock. Headless simulations start on that quick clock too.
 
-Behind Amber cottage the shared loft has two berths. Approach your own from the centre aisle at the foot of the bed. Press **E** to rest until 17:27. When someone holds one of the Weather Boat lines, standing in line with its free partner offers that rope first. Move to the footboard or aim at the bunk to rest. Everyone connected needs to agree at their own berth or a Westfell blanket. Move or press **E** again to cancel while waiting. The short interval until sunset leaves time to walk outside. From 18:00 until dawn, the berths and front doors offer a night's sleep. One player alone can do both. The decision to wait expires when the light reaches its destination. Disconnecting releases a crew seat from the vote.
+Behind Amber cottage the shared loft has two berths. Approach your own from the centre aisle at the foot of the bed. Press **E** to rest until 17:27. When someone holds one of the Weather Boat lines, standing in line with its free partner offers that rope first. Move to the footboard or aim at the bunk to rest. Everyone connected needs to agree at their own berth or beside a blanket in either camp. Move or press **E** again to cancel while waiting. The short interval until sunset leaves time to walk outside. From 18:00 until dawn, the berths and front doors offer a night's sleep. One player alone can do both. The decision to wait expires when the light reaches its destination. Disconnecting releases a crew seat from the vote.
 
-Away in [Westfell](ferry-green.md#a-night-beyond-west-track), use either blanket. A camper can wait for a friend still on the way. All connected players must agree again before sleeping through the night. If everyone is there you can go on to dawn at 17:27. Otherwise the ordinary night window still opens at 18:00. A vote to see the evening can never turn into a vote to skip it.
+In the [old Westfell shelter](ferry-green.md#a-night-beyond-west-track) or [Mountain Camp](../juniper-walks.md#a-walk-someone-remembers) to its northwest, use either blanket. At Mountain Camp, aim at the book by the door to read before turning in. A camper can wait for a friend still on the way. All connected players must agree again before sleeping through the night. If everyone is in one of the two shelters you can go on to dawn at 17:27, even if you are in different shelters. Otherwise the ordinary night window still opens at 18:00. A vote to see the evening can never turn into a vote to skip it.
 
 ## When the doors glow
 

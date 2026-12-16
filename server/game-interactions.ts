@@ -1,3 +1,4 @@
+import { walkHandlers } from './walks.ts'
 import { lanternStage } from '../src/sky-fold.ts'
 import { createGoldfinch } from './goldfinch.ts'
 import { createWindfish } from './windfish.ts'
@@ -78,6 +79,7 @@ export function createGameInteractions(
   const stage = lanternStage()
   const loft = createLoft(state, notifyCrew, checkpoint)
   const interactions = createInteractions(state, mergeDisjoint(
+    walkHandlers(state, checkpoint),
     windfish.interactions,
     music.interactions,
     mail.interactions,

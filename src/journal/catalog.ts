@@ -51,6 +51,7 @@ export const journalSubjects = [
   { id: 'sight:fritillary', page: 'nature', name: 'Pearl-bordered fritillary', clue: 'Little orange wings in sunny woodland clearings.', behaviors: {} },
   { id: 'sight:pine', page: 'nature', name: 'Scots pine', clue: 'Train your binoculars on a tall pine trunk in Highwood.', behaviors: {} },
   { id: 'sight:crest', page: 'nature', name: 'Crested tit', clue: 'A little black and white crown above the old mill.', behaviors: {} },
+  { id: 'sight:oystercatcher', page: 'nature', name: 'Oystercatcher', clue: 'A long orange bill above a line of split shells.', behaviors: {} },
 ] as const satisfies readonly (JournalEntry & { behaviors: Record<string, string> })[]
 
 export type SubjectId = typeof journalSubjects[number]['id']

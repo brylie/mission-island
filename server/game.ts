@@ -1,3 +1,5 @@
+import { birdTraces } from '../src/simulation/bird-traces.ts'
+import { census } from '../src/wildlife-frame.ts'
 import type { TrialRun } from '../src/live-checkpoints.ts'
 import { prepareTrial } from './live-checkpoints.ts'
 import { neighborhood } from './neighborhood.ts'
@@ -179,13 +181,28 @@ function changeLook(state: Snapshot, member: CrewMember, message: Extract<CrewCo
   else setAppearance(member.player, message.appearance, state.mission, farmingQualified(state.farmWork.progress.stage))
 }
 
-export function createGame({ dayMinutes, clock = Date.now, random = Math.random, save: original, checkpoint, playtest, metrics, prepare }: GameOptions = {}) {
-  const save = prepareJuniperSave(original), physics = createCargoPhysics(), marsh = createMarsh(), forest = neighborhood(), juniper = createJuniperHabitat(), driftwood = createDriftwoodSchool(clock() >>> 0)
+function observeWildlife(state: Snapshot) {
+  const connected = state.players.filter((p) => p.connected)
+  if (!connected.length || (state.playtest && !state.playtest.started)) return null
+  return census(state, connected.filter((p) => !p.sleeping))
+}
+
+function initialIsland(original: IslandSave | undefined, clock: () => number, random: () => number, dayMinutes?: number) {
+  const save = prepareJuniperSave(original)
+  const physics = createCargoPhysics()
+  const pier = createPierGulls(), marsh = createMarsh(), juniper = createJuniperHabitat()
+  const driftwood = createDriftwoodSchool(clock() >>> 0)
   const { state, growth } = restoreIsland(physics, juniper, driftwood.frame(), save, random, dayMinutes)
+  const memory = birdTraces(save?.seedCaches, state.islandTime)
+  const forest = neighborhood(memory)
+  return { save, physics, state, growth, pier, marsh, forest, memory, juniper, driftwood }
+}
+
+export function createGame({ dayMinutes, clock = Date.now, random = Math.random, save: original, checkpoint, playtest, metrics, prepare }: GameOptions = {}) {
+  const { save, physics, state, growth, pier, marsh, forest, memory, juniper, driftwood } = initialIsland(original, clock, random, dayMinutes)
   const fleet = createLearnerFleet(state, physics, (notice) => crew.notifyAll(notice), checkpoint)
   const trial = playtest && settleTrial(state, physics, fleet, prepareTrial(state, playtest), prepare)
   let wildlifeTick = 0
-  const pier = createPierGulls()
   const crew = createCrewRoster(state, save?.crew ?? [], clock, physics, checkpoint, playtest?.seats)
   const freight = createFreight(crew, state, clock, checkpoint)
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
@@ -321,7 +338,8 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
     join,
     freight,
     playtestEvent: (event: PlaytestEvent, token?: string) => runPlaytestEvent(state, { wildfire, crew }, event, token),
-    snapshotForSave: () => saveIsland(state, growth, aviation.groundSavedPilot(crew.savedProfiles())),
+    snapshotForSave: () => ({ ...saveIsland(state, growth, aviation.groundSavedPilot(crew.savedProfiles())), ...memory.save() }),
+    observeWildlife: () => observeWildlife(state),
     get crewCoins() { return state.crewCoins },
   }
 }

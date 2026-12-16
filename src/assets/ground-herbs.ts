@@ -138,5 +138,10 @@ export function herbs() {
     }
     else if (p.heath > half) for (let j = 0; j < veins; j++)blade(p, angle + d.angle * j, h + d.radius, thin, d.fall, c.heath)
   }
-  return { pos, indices, uv, rgb, add }
+  function scatter(p: Plant) {
+    const size = d.radius * (damp + Math.abs(Math.sin(p.angle)))
+    if (Math.cos(p.angle) > damp) twig(p, p.angle, size + size, g.sink + d.fall, c.soil)
+    else if (Math.sin(p.angle) > 0) blade(p, p.angle, g.sink + d.fall, size, size * quarter, blendColor(c.needle, c.soil, p.litter), true)
+  }
+  return { pos, indices, uv, rgb, add, scatter }
 }

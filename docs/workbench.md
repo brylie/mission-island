@@ -1,6 +1,6 @@
 # Asset Workbench
 
-**Developer guide · Working tool · Last tended 2026-12-15**
+**Developer guide · Working tool · Last tended 2026-12-16**
 
 Choose a workspace to narrow the library to one job. Search matches words in subject names, descriptions, groups and workspace names across the whole catalog. Enter opens the first result and Escape clears the search. A subject’s URL works directly, including the original landscape, biome and material bookmarks.
 
@@ -16,6 +16,34 @@ Choose a workspace to narrow the library to one job. Search matches words in sub
 | Mechanics | Replay a cargo throw, compare fishing strategies, or set the crop stage in the actual field. |
 
 See the [Effects shelf and field checks](effects-workbench.md) for the preview sheet, shared setups, and on/off timing results. To render Workbench views headlessly, draw debug overlays or compare two revisions, see [Iteration tooling](iteration-tooling.md).
+
+## Watch wildlife across Juniper
+
+On the wildlife map, lighter water shows shallows and submerged banks. Darker blue marks deeper channels. The tints describe the floor, independent of whether a school is active.
+
+For a field check, paddle just inside the buoys and note quiet stretches too. At Driftwood, swap beach observer and swimmer. Compare when each of you saw the same shoal scatter and regroup with the track on the map.
+
+Choose **Wildlife map** in the Workbench header or open [the map](../workbench.html?view=wildlife). Drag or use arrow keys to pan. Zoom with the wheel or + and −. Click the land or press Enter to pin the centre. **Fit island** returns to the whole coast. Coordinates are island metres (east, north).
+
+- **Seeded preview** starts with a stationary visitor at Juniper Hollow. Pick a place or use **Random land** to sample the island bounds, rejecting water only. **Random sea** samples ocean inside the skiff boundary, including quiet water. The dotted line follows the playable limit through the 24 coral-coloured buoys. Darker blue shows deeper water. Pinning the sea surveys generated shoal sites within 36 m without waking them. The same seeded tiles occasionally support open-water fish beyond the shallow gardens. Up to two local shoals per visitor are active, shared between nearby visitors. Inspect the pin, then **Move preview walker here** to start a new sample. The camera alone never wakes wildlife. Changing weather or time restarts that sample. The preview runs the game’s animal routines on its short clock, without vehicles in motion, saved events or a second visitor.
+- **Live game** reads the current game on the same local host. Open the game separately and start playing. Use localhost or 127.0.0.1 on the host computer. The map uses no crew seat and sends no game controls. It requests a small view about three times a second. Pause freezes this view only. Neither mode edits a save.
+- Hollow circles show generated candidates and squares show authored sites. These cover surveyed woodland, possible canopy routes, frog refuges and fixed school origins. The thin gold lines on land show possible mammal runs from shelter to browse. Zoom in to separate these from a moving animal’s trail. An empty path still has worn ground in play. A tree group still needs suitable branch contacts. Roaming coastal schools can appear beyond the marked sites. Out-of-range groups can pause or stop reporting. A gap does not prove absence.
+- Solid marks show current reports. Pick a dot or a list row and **Follow** to see a short trail. Numbers group overlapping marks. Each shoal counts once at its centre, with individual fish at close zoom. An arrow on a moving selection shows recent travel. Pale marks remain for up to 15 simulation seconds. **First seen** centres the white marker at the beginning of continuous observation, even after the trail fades. **Home site** centres the known habitat anchor or starting point when available (gold outline). Neither is evidence of a birth. A group returning to range starts a new trail.
+- The list and 25 m tally use the nearest fish in each shoal, even if its centre lies beyond the ring. Other reports use the animal’s position. The rings around visitors measure 25 metres. Neither measures line of sight. Try rain near Pinewoods, look at the same place in play and compare what leaves conceal. The view tracks shared woodland, Hollow, pasture, marsh, pier, post and shoal activity. It omits decorative flocks, bats, insects and companions. The static terrain layer shows the shipped landscape. Road and site drafts are outside its scope.
+
+### Exploration survey
+
+Open **Exploration survey** in the [wildlife map](../workbench.html?view=wildlife). Use **Fit island** to see all eight numbered pins. Click one or use the arrows. **Sea** visits deeper water inside the buoy line. You can also pin anywhere on the map. In the seeded preview, choose **Move preview walker here** to wake the local groups. Switching pins alone leaves the walker where it was. In **Live game**, the crew decides where to go.
+
+The fan at the field pin points towards the nearest current report in the selected species within 25 m. With **Dive** checked, only fish count for the bearing. With no match it faces north. Pick another direction to see the other side of a bank, then **View from this pin in 3D**. Pause first to compare several headings from one moment. Clear **Dive** to look from above water. During a seeded preview, move the walker to the pin and pause within 96 seconds. Look for **Replays this walker’s visit**. The Landscape tab starts at the same instant, including the response to a swimmer entering the water. A nearby jay can turn the view up into the branches. Try moving the time slider back, then forward. Orbiting leaves the walker still.
+
+When a visit has no deer or shorebirds, pointing the camera at a distant wood or beach keeps it that way. The visitor determines which groups are active. The camera is your listening position, so moving it can bring a bird within earshot. Jumping along the timeline resets the calls and wheel knocks. You won’t hear sounds from the time you skipped. Clear **Replay a survey visit at the focus** to return to the ordinary scenery study.
+
+The status beside the link tells you when you’ll get the light and weather alone. This happens after the replay window, while the walker is elsewhere and in the live view. A new **Move preview walker here** starts a fresh visit. The link carries no live crew positions or history. Next and Previous announce the stop and nearest landmark once. The list of moving animals remains available to read separately.
+
+Each route starts with 48 points from the same seed as the random buttons. Making the routes leaves those buttons’ sequence untouched. The survey skips obstructed land pins and sea points shallower than 1.15 m. It takes the furthest point from a journal landmark, Juniper Hollow, walk or fire lookout, then the next with at least 150 m between pins. Distances are straight across the map. They tell us where to look, never how empty a place is. The numbers can move when the island gains a landmark.
+
+For a fixed comparison, enable **Walks** and select **Wind Runners**. Move the preview walker in morning light. Filter for **Oystercatcher**, pause and face the nearest bird to look down at the [shell strand](field-guide/places/shell-strand.md). Try east to look between the rushes and the first tree trunks. The species filter stays in place as you move the walker or change the light. Choose **All species** to see everything again. Switching between preview and live clears it.
 
 ## From the garden to the road
 
@@ -103,6 +131,16 @@ npm run --silent workbench:reference -- \
 The command writes one URL to standard output and exits nonzero for invalid input. Omit `--crop` to show the whole photo. The three numbers are magnification (above 1 through 8) and the focal point measured from the left and top of the full image (0 through 1). The visible edges depend on the reviewer’s pane size. For a link assembled directly, use `URLSearchParams` in the **fragment** for `ref`, optional `crop`, and optional `refAlt` (up to 300 characters). Keep existing setup and recipe parameters. [Clover reference and license](https://commons.wikimedia.org/wiki/File:White_clover.jpg)
 
 To verify a handoff, open its link in a fresh browser profile. Check the subject title, the photo’s accessible description and magnification, and the source link. Pan the photo and confirm the model camera stays put.
+
+## Walk the approaches
+
+Open [Juniper wildlife](../workbench.html?view=wildlife), then check **Walks**. The map draws nine gold diamonds at the sites and adds a Walks group to the place menu. Select a place to move the observation pin and zoom in. Habitat and Trails still work independently. This layer starts off so you can sample wildlife without the markers.
+
+Choose **See … in 3D** below the pin to open a Landscape view in another tab. The map stays put. Each view is also in the **Scenic view** menu under **Walk ·**. [Singing Stones](../workbench.html?view=walk-stones#landscape) uses the same gusts, strips of sail and sound recipe as the game. Choose **Listen here** and press **Play** to hear the next gust. In the [Moon Garden](../workbench.html?view=walk-garden#landscape), change the hour to see the flowers fold. At [Tide Window](../workbench.html?view=walk-arch#landscape), the readout shows the phase and percentage of the Shellglass cycle. Choose [Tide Window · High water](../workbench.html?view=tide-window-high#landscape) to compare the same light and camera half a cycle later. The preview runs apart from the crew’s journal.
+
+In [Wind Runners](../workbench.html?view=walk-birds#landscape) rewind to 0 s. The two green cords hold the wheels still. Choose **Listen here** and press **Play**. At 2 s the big wheel starts, at 6 s the little one joins in. Compare the flags as the picture opens. Scrub back to see the cords again. In the actual game either hand can go first and a repair lasts.
+
+In a local playtest, choose the matching **Walk ·** entry in Options to stand a few paces away, facing the site. [Field checks and locations](juniper-walks.md) include spoilers.
 
 ## Look under the Westfell shelf
 

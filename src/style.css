@@ -208,6 +208,7 @@ body[data-ferry-welcome]:not(:has(dialog[open])) :is(.mission, .crew):not(:hover
 .mission button { margin-top: 13px; padding: 7px 10px; background: #31584c; color: #fff5db; font-size: 12px; font-weight: 750; border: 0; border-radius: 4px; }
 .mission button span { margin-left: 5px; }
 .mission-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+#mission-card[hidden] + .mission-actions { margin-top: 0; }
 .mission-actions button { margin-top: 0; padding: 6px 8px; font-weight: 600; }
 #mission-toggle { position: absolute; top: 5px; right: 7px; margin: 0; color: #305448; font-weight: 600; text-decoration: underline; background: transparent; padding: 5px 7px; }
 .mission .eyebrow { min-height: 17px; padding-right: 54px; }
@@ -447,7 +448,10 @@ body:has(#crew-guide-dialog[open] #resident-conversation:not([hidden])) :is(#pro
 #letter-buttons:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 15px 0; }
 #letter-buttons button { margin: 0; }
 #letter-switch { background: #e8d9b4; color: #28473d; }
-#resident-clues { margin-top: 12px; }
+#resident-clues, #resident-walks { margin-top: 12px; }
+#resident-walks summary, .walk-row summary { color: #295445; cursor: pointer; font-weight: 650; padding: 5px 0; font-size: 14px; }
+#walk-stories { border-left: 3px solid #c58a5b; padding: 0 0 0 12px; }
+#walk-stories small { color: #37594b; }
 #resident-clues summary { cursor: pointer; font-size: 13px; font-weight: 650; color: #295445; }
 #resident-line { font-size: 15px; color: var(--ink); }
 #resident-remark { font-style: italic; }
@@ -478,15 +482,34 @@ body:has(#crew-guide-dialog[open] #resident-conversation:not([hidden])) :is(#pro
   border-left: 5px double #d99b8c;
   font-family: "Bradley Hand", "Segoe Print", "Marker Felt", "Comic Sans MS", cursive;
 }
-.journal-dialog form { float: right; position: sticky; top: 0; }
-.journal-dialog form button { margin: 0; }
-.journal-dialog h2 { margin-bottom: 4px; }
+.journal-dialog[open] { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.journal-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 21px 9px; border-bottom: 1px solid var(--rule); }
+.journal-dialog form button, .journal-dialog h2 { margin: 0; }
+#journal-scroll { overflow: auto; overscroll-behavior: contain; scroll-padding-block: 8px; padding: 8px 21px 21px; }
+#journal-scroll:focus-visible { outline: 2px solid #31584c; outline-offset: -3px; }
 .journal-dialog p { margin: 0; font-size: 14px; line-height: 1.45; }
 .journal-dialog #journal-help { margin-top: 12px; color: #55524b; }
 .journal-pages { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
 .options-dialog .journal-pages button { margin: 0; padding: 5px 10px; color: var(--pencil); background: transparent; border: 1.5px solid #8d877a; border-radius: 4px 9px 5px 8px; font: inherit; font-size: 14px; }
 .options-dialog .journal-pages button[aria-pressed="true"] { background: #e9dfc0; border-color: var(--pencil); text-decoration: underline; text-underline-offset: 3px; }
 .journal-pages button span { font-size: 12px; }
+.journal-dialog[data-walks] #journal-help, #journal-job:not([hidden]) ~ #journal-help { display: none; }
+#journal-job { margin-top: 12px; border-top: 1px solid var(--rule); }
+#journal-job h3 { margin: 12px 0 4px; font-size: 19px; }
+#journal-job :is(p, label) { font-family: system-ui, sans-serif; }
+#job-progress { font-weight: 700; color: #295445; padding: 8px 0 2px; }
+#job-aside { margin-top: 12px; padding-left: 10px; border-left: 3px solid #bd7f36; }
+#journal-job label { margin-top: 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.walk-row, .walk-start { display: flex; align-items: flex-start; gap: 12px; padding: 12px 4px; color: var(--pencil); }
+.walk-row { border-bottom: 1px solid var(--rule); }
+.walk-row strong { margin-right: 6px; font-size: 17px; }
+.walk-row small { color: #854616; font-size: 13px; white-space: nowrap; }
+.walk-row[data-found] small { color: #295445; }
+.walk-row p, .walk-start p { font-family: system-ui, sans-serif; color: #3e453c; }
+.walk-row p + p { color: #2d5a50; margin-top: 4px; }
+.walk-row summary { font-size: 13px; }
+.walk-row svg, .walk-start svg { flex: 0 0 32px; width: 32px; height: 32px; margin-top: 5px; transform: rotate(-6deg); stroke: #91512a; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.walk-row[data-found] svg { stroke: #2e635d; }
 #journal-clues { margin: 10px 0; padding-inline-start: 20px; font-size: 14px; line-height: 1.45; }
 #journal-clues li + li { margin-top: 6px; }
 #journal-list { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
@@ -692,6 +715,7 @@ body:has(#crew-guide-dialog[open] #resident-conversation:not([hidden])) :is(#pro
 }
 .binoculars-help span { margin: 0 9px 0 3px; }
 .binoculars-help kbd { font-size: 11px; }
+#island[data-brass] ~ :is(.mission, .crew, .controls, .controls-toggle, .reticle, .charge-meter, #markers),
 body[data-binoculars] .playfield > :is(.mission, .crew, .controls, .controls-toggle, .reticle, .charge-meter) { display: none; }
 body[data-binoculars] #markers > .place { display: none; }
 body[data-binoculars] .prompt { display: none; }

@@ -1,8 +1,9 @@
-import { coastBounds } from '../terrain.ts'
+import { coastBounds, offshoreLimitMetres } from '../terrain.ts'
 import type { Point } from '../world.ts'
 import type { CameraState } from './stage'
 
-const margin = 12
+const padding = 12
+const margin = padding + offshoreLimitMetres
 const metresRounding = 10
 const coast = coastBounds()
 const west = coast.west - margin

@@ -1,4 +1,7 @@
+import { onRoadsChange } from '../roads.ts'
 import { lanternWater as pond } from '../assets/geometry/lantern-site.ts'
+import { boardFloor } from '../curiosity-sites.ts'
+import { addWalkColliders } from './walk-colliders.ts'
 import { millWorks } from '../assets/geometry/lantern-water.ts'
 import { hallBoards, millDeck, poolDeck, waterAt } from '../lantern-water.ts'
 import { yardSolids } from '../yard-space.ts'
@@ -123,8 +126,14 @@ function barrowBody(world: World) {
   }
 }
 
-// Terrain and every fixed collider cargo can strike or rest on.
-function addIslandColliders(world: World) {
+// Only the fixed ground samples are shared. Give each world its own
+// Heightfield so Cannon's cached triangles stay local to that world.
+let terrain: ReturnType<typeof sampleTerrain> | undefined
+onRoadsChange(() => {
+  terrain = undefined
+})
+
+function sampleTerrain() {
   // Cover the whole island, including the wading shelf and a margin for falling cargo.
   const outerRadius = shoreProfile[shoreProfile.length - 1].radius
   const coast = coastBounds(outerRadius)
@@ -137,6 +146,12 @@ function addIslandColliders(world: World) {
   const east = Math.max(Math.ceil(coast.east) + heightfieldMarginMetres, west + north - south)
   const heights = Array.from({ length: east - west + 1 }, (_, i) =>
     Array.from({ length: north - south + 1 }, (_, j) => groundHeight({ x: west + i, z: north - j })))
+  return { west, north, heights }
+}
+
+// Terrain and every fixed collider cargo can strike or rest on.
+function addIslandColliders(world: World) {
+  const { west, north, heights } = terrain ??= sampleTerrain()
   const ground = new Body({ position: new Vec3(west, 0, north), shape: new Heightfield(heights, { elementSize: 1 }) })
   ground.quaternion.setFromEuler(-Math.PI * half, 0, 0)
   world.addBody(ground)
@@ -162,6 +177,7 @@ function addIslandColliders(world: World) {
     body.quaternion.setFromEuler(0, column.heading, 0)
     world.addBody(body)
   }
+  addWalkColliders(world)
   const board = millWorks.deck.height * half
   for (const { x, y, z, w, d } of [pond.crossing, pond.deck, ...hallBoards]) {
     world.addBody(new Body({
@@ -248,7 +264,7 @@ export function createCargoPhysics() {
     item.onBed = false
   }
 
-  function release(item: Item, point: Point, y = (poolDeck(point) ?? millDeck(point) ?? groundHeight(point)) + crateHalfSize + releaseClearance, onBed = false) {
+  function release(item: Item, point: Point, y = (poolDeck(point) ?? millDeck(point) ?? boardFloor(point, groundHeight) ?? groundHeight(point)) + crateHalfSize + releaseClearance, onBed = false) {
     if (item.kind !== 'crate') return
     const body = crates[item.id]
     body.position.set(point.x, y, point.z)

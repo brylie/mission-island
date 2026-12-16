@@ -117,3 +117,15 @@ export function dryHoursAt(seconds: number) {
   }
   return dryLookbackHours
 }
+
+// A dry morning at the start of a new game has no invented earlier shower.
+// The calendar repeats after three days, including one dry day.
+export function hoursFromShower(seconds: number) {
+  const day = seconds / daySeconds + dawnHour / hoursPerDay
+  for (let index = Math.floor(day); index >= 0 && day - index < showerCycleDays; index--) {
+    const phase = index % showerCycleDays
+    const elapsed = day - index - showerStartPhase - phase * showerDailyOffset
+    if (phase !== dryDayIndex && elapsed >= 0) return elapsed * hoursPerDay
+  }
+  return Infinity
+}

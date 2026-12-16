@@ -14,7 +14,7 @@ const reach = 0.637
 const radius = 0.503
 const half = 0.5
 const halfCell = m.step * half
-const restHeight = 0.19
+export const restHeight = 0.19
 const next = (value: number, elapsed: number) => Math.min(stages - 1, value + elapsed)
 const pair = (a: number, b: number) => String.fromCharCode(first + a * stages + b)
 const full = pair(stages - 1, stages - 1).repeat(cells * half)

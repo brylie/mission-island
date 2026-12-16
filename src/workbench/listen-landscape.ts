@@ -2,6 +2,7 @@ import { hearDrum } from '../audio/drum'
 import { waterAt } from '../lantern-water'
 import { treeCalls } from '../audio/island-audio'
 import { auditionPiece } from '../audio/garden'
+import { hearRidge } from '../audio/ridge-song'
 import { hearSail } from '../audio/westfell'
 import { hearSpring } from '../audio/spring'
 import { hearPasture } from '../audio/pasture'
@@ -34,12 +35,13 @@ function setup(scene: Scene) {
   let voices = afterDark(engine)
   const wind = createWindPlayer(engine)
   let drum = hearDrum(engine)
+  let ridge = hearRidge(engine)
   let sail = hearSail(engine)
   let spring = hearSpring(engine)
   let shelf = auditionPiece(engine)
   let farm = hearPasture(engine)
   let trees = treeCalls(engine)
-  const birds = createBirdCalls(engine)
+  let birds = createBirdCalls(engine)
   const surf = createSurfPlayer(engine)
   const country = countrysidePlayer(engine)
   const visibility = () => engine.setHidden(document.hidden)
@@ -63,7 +65,9 @@ function setup(scene: Scene) {
       playing = false
       engine.stopAll()
       country.reset()
+      birds = createBirdCalls(engine)
       drum = hearDrum(engine)
+      ridge = hearRidge(engine)
       sail = hearSail(engine)
       spring = hearSpring(engine)
       shelf = auditionPiece(engine)
@@ -73,7 +77,7 @@ function setup(scene: Scene) {
       organ = roadSong(engine)
       voices = afterDark(engine)
     },
-    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number, schoolSail?: boolean, windfish?: import('../windfish').Windfish, seek?: boolean, pasture?: Pasture, garden?: import('../yard').Garden, farmTime: number, camp?: import('../wildlife').WildlifeFrame['camp'], mill?: { clock: number, rill: import('../moss-rill').Rill } }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
+    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number, survey?: import('../wildlife').WildlifeFrame['survey'], windStudy?: import('../walks').WalkJournal, schoolSail?: boolean, windfish?: import('../windfish').Windfish, seek?: boolean, pasture?: Pasture, garden?: import('../yard').Garden, farmTime: number, camp?: import('../wildlife').WildlifeFrame['camp'], mill?: { clock: number, rill: import('../moss-rill').Rill } }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
       const cam = scene.activeCamera
       if (!cam || !playing || engine.state() !== 'running') return
       const listener = cam.globalPosition
@@ -81,7 +85,12 @@ function setup(scene: Scene) {
       clock += delta
       engine.setListener(listener, forward)
       engine.muffle(waterAt(listener) - listener.y)
-      if (animals.seek) drum = hearDrum(engine)
+      if (animals.seek) {
+        birds = createBirdCalls(engine)
+        drum = hearDrum(engine)
+        ridge = hearRidge(engine)
+      }
+      ridge(listener, { islandTime: animals.flightTime, weather }, animals.windStudy?.wheels)
       const atSea = drum(listener, animals.windfish, animals.flightTime, animals.schoolSail)
       if (animals.camp) sail(listener, clock, animals.camp.show)
       if (animals.mill) spring(listener, animals.mill.clock, animals.mill.rill, animals.forest)
@@ -100,7 +109,7 @@ function setup(scene: Scene) {
       if (letter) country.letter(listener, letter.story, letter.boat)
       wind.frame(listener, clock, weather.rain, delta, { shelter: roofShare(listener) })
       const mix = harbourMix(listener, welcome, roofShare(listener))
-      birds.frame(listener, animals.flightTime, weather, undefined, mix.birds * musicSpace(listener, song), animals.pier)
+      birds.frame(listener, animals.flightTime, weather, undefined, mix.birds * musicSpace(listener, song), animals.pier, animals.survey)
       surf.frame(listener, { strength: preview.clear + weather.rain * preview.gain, spacing: 1, cover: Math.max(mix.lee, atSea) }, delta)
     },
   }

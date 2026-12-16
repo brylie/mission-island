@@ -1,4 +1,5 @@
 import { fold as camp } from './assets/geometry/sky-fold'
+import { readStorage, writeStorage } from './browser-storage'
 import { distance } from './world'
 import { welcoming } from './bay-bells'
 import { updateFarmHud } from './farm-order-ui'
@@ -10,7 +11,37 @@ import type { Snapshot } from './protocol'
 const percentProgressMax = 100
 const percentProgressSegments = 3
 
+const tuckedKey = 'mission-island-job-in-journal'
+type Job = ReturnType<typeof missionCard>
+
+// The page and the corner use the very same job decision, including the
+// local vehicle or post route. Only this browser tab chooses to put it away.
+function journalJob(element: (id: string) => HTMLElement) {
+  const corner = element('mission-card')
+  const show = element('show-job') as HTMLInputElement
+  show.checked = readStorage('sessionStorage', tuckedKey) !== 'yes'
+  corner.hidden = !show.checked
+  show.addEventListener('change', () => {
+    corner.hidden = !show.checked
+    writeStorage('sessionStorage', tuckedKey, corner.hidden ? 'yes' : null)
+  })
+  const title = element('job-heading'), detail = element('job-description')
+  const progress = element('job-progress'), next = element('job-next'), aside = element('job-aside')
+  const set = (node: HTMLElement, text: string) => {
+    if (node.textContent !== text) node.textContent = text
+  }
+  return (job: Job, note?: Pick<Job, 'title' | 'detail' | 'instruction'>) => {
+    set(title, job.title)
+    set(detail, job.detail)
+    set(progress, job.text)
+    set(next, job.instruction)
+    aside.hidden = !note
+    set(aside, note ? [note.title, note.detail, note.instruction].join(' · ') : '')
+  }
+}
+
 export function createMissionHud(element: (id: string) => HTMLElement, boardButton: HTMLElement, spray: HTMLElement) {
+  const writeJob = journalJob(element)
   const missionLabel = element('mission-label')
   const missionTitle = element('mission-title')
   const missionDescription = element('mission-description')
@@ -94,6 +125,7 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     document.body.toggleAttribute('data-camping', Boolean(followingCamera && player && distance(player, camp) < camp.close))
     updateFarmHud(farmHud, state.farmWork)
     const { job, letter } = pinned(state, id)
+    writeJob(job, letter)
     const card = letter ? { ...job, ...letter } : job
     if (card.label !== previousLabel) {
       previousLabel = card.label

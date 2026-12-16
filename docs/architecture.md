@@ -1,6 +1,6 @@
 # Mission Island architecture
 
-**Status:** The physics section is verified by [the broadphase tests](../test/broadphase.test.mjs). Type: reference. Last tended 2026-12-15. Older sections predate the [knowledge framework](knowledge-framework.md).
+**Status:** The physics section is verified by [the broadphase tests](../test/broadphase.test.mjs) and [the walking surface tests](../test/walk-physics.test.mjs). Type: reference. Last tended 2026-12-16. Older sections predate the [knowledge framework](knowledge-framework.md).
 
 The LAN host owns gameplay state, including movement, crew membership, orders, the shared bank, and saved progress. The game client renders host snapshots and sends player input. The Workbench and Saltwind preview run local sessions and can reuse mechanics and assets.
 
@@ -188,6 +188,8 @@ Highwood's plants are baked at generation time, like the height field. The [back
 
 The cargo world in [cargo.ts](../src/simulation/cargo.ts) holds a few moving bodies, the flatbed, learner vehicles and crates, among hundreds of static ones: tree trunks, rocks, buildings, the heightfield and the dock. It steps twice per host tick. The host, the integration tests and the coverage run all pay for that step, so its cost decides how fast the whole suite runs.
 
+Ground sampling happens at world creation. Each one-metre heightfield covers the whole island, including the underwater shelves. When the host restarts a checkpoint or the Workbench rebuilds a study, a new world can reuse the same grid of numbers. The [cargo simulation](../src/simulation/cargo.ts) keeps one grid per process for the current road layout. Treat those heights as read-only. Each world creates its own body and Cannon shape with its own cached triangles. A road preview, including a return to the shipped layout, drops the grid so the next world samples the new grades. Existing worlds keep their original ground. The [terrain tests](../test/highwood-terrain.test.mjs) compare a point on a graded road before, during and after a preview.
+
 Stock cannon-es grows with the square of the body count in two places on every substep:
 
 - **The sweep.** `SAPBroadphase` sorts bodies along one axis and should stop scanning once the next body starts past the current one. It runs its "can these two collide?" filter before that bound, though. A static body skips every other static body without checking the bound, and stops only at the first moving body past it. Measured on 2026-11-22, with 363 static bodies, one substep made about 27,500 pair checks to find 3 real pairs.
@@ -198,6 +200,18 @@ Stock cannon-es grows with the square of the body count in two places on every s
 The step now costs about the number of moving bodies times the number of static bodies. Adding scenery colliders adds cost linearly. When a new world builds its own cannon `World`, call `useSparseCollisions(world)`. Both classes override cannon-es 0.20 internals (`SAPBroadphase.collisionPairs` and `ArrayCollisionMatrix`). After upgrading cannon-es, run the broadphase tests before anything else.
 
 Coverage instruments every executed line, including cannon-es in `node_modules`, so physics-heavy tests run several times slower under it. Measured on 2026-11-22 on a 10-core laptop: before this change the suite took 58 s under `npm test` and 338 s under `npm run coverage`; after it, 20 s and 76 s.
+
+### Sharing a walk
+
+The [layout](../src/assets/geometry/curiosity.ts) owns the nine sites. The [resident stories](../src/worlds/starter/walk-stories.ts) link stable walk keys to residents. The client offers actions from [the same rules as the host](../src/interactions/walks.ts). At each press the host checks the live action and subject, including reach and the current state of the object. Aim can resolve two valid nearby choices, such as a logbook and a bed. A client cannot add a find by sending a journal change.
+
+[Walk handlers](../server/walks.ts) record heard clues, places examined and answers actually given separately. A new combination of clues can suggest another conversation. The `schoolBoat` flag records when Bram has told that part. The record also has ribbon slots, the last swing push and two return sightings. [Save validation](../server/journal-save.ts) checks these against the visited sites and allows old journals without the section. The [crew tests](../test/game-walks.test.mjs) cover asking before or after a visit, a late reader, an out-of-reach action and a reload.
+
+[Wind Runners](../src/wind-runners.ts) stores one optional pair of wheels in the shared Walks page. A freed wheel keeps its original crew slot and release time. The host checks the chosen end on every press. The first release at each end checkpoints the page. A later push changes only its spin time. The renderer and sound cues use motion seconds for the wheel and calendar timestamps for the record. The `windStory` answer requires both wheels and a conversation. [Tests](../test/wind-runners.test.mjs) cover two people on one axle, independent ends, a solo repair, the drawn-out day and impossible save records.
+
+Only the visitor receives the brief confirmation and the instruction to [look through the brass](../src/survey-lens.ts). The wings are visible to both players. Rest uses the existing island clock and consent of each connected player. The [job card](../src/mission-ui.ts) uses the current job in the snapshot. Its visibility stays in the reader’s tab. The [walk pages](../src/walk-pages-ui.ts) can update a shared memory without taking the other reader away from the page they chose.
+
+The renderer [streams the art](../src/assets/walk-scenery.ts) by camera distance. [Walking heights](../src/curiosity-sites.ts), [Cannon supports](../src/simulation/walk-colliders.ts) for crates on raised planks and the [skiff’s hull check](../server/skiff.ts) stay active. The tilt of the bridge support puts its top on the same slope as a walker. [Layout migration](../server/juniper-save.ts) uses `walkSites` and the later `windRail` flag to check old positions against new obstructions once. [Physics regressions](../test/walk-physics.test.mjs) cover the shoreline, decks, bridge, shelter and save boundary.
 
 ## Static checks
 
@@ -270,6 +284,16 @@ Check each whole pitch against [roadFormation](../src/roads.ts), including the b
 The optional `playgrounds` layout flag covers the net poles, basketball post, bench, backstops and transplanted birch and rowan. On the first load from before this layout, [prepareJuniperSave](../server/juniper-save.ts) checks their solid footprints and relocates overlapping vehicles together with their riders and loads. It leaves the original save untouched and records the new layout on the next save.
 
 The [spatial mix](../src/audio/countryside-player.ts) reads the last contact on each object. It skips that contact on first sight, then uses a sequence number to avoid hearing an impact twice. Very fast collisions can coalesce. A short pressure drop and higher ringing mode give a basketball its body. The net has two pulses and a scatter of short cord sounds. Allow for the follow camera behind the player when balancing close contacts. Beyond 16.5 m the extra lift has tapered to zero. At 21 m the court falls silent. [Listening tests](../test/countryside.test.mjs) cover level, direction source, repeated contacts and stopping a roll.
+
+### Replaying a shore visit
+
+The [shell strand](field-guide/places/shell-strand.md) uses [short paths fitted to the bank](../src/simulation/strand.ts). On a road change their cache clears with the other scenery. The [bird positions](../src/simulation/oystercatchers.ts) follow from the same clock, visitor positions and immutable layout in the renderer, journal and wildlife survey. Each body has a stable strip and bird ID. The map merges both walkers’ sightings by ID. The [steps](../src/assets/strand-steps.ts) can lag the shared point by up to 0.225 m while the bird turns, inside its 0.34 m aiming radius. This visual lag never goes into a save or a packet.
+
+The [survey](workbench.md#exploration-survey) has two clocks. The island clock sets the light and shared animal phases. The visitor’s time at the pin determines how far nearby groups have advanced. For a seeded visitor at the pin, a [scenery link](../src/playtest-link.ts) can include that elapsed time as `survey`, bounded by the 96-second scrub window. Rewinding replays the [same local steps](../src/workbench/wildlife-preview.ts) with the same seed. Advancing takes only the remaining steps. Orbits leave the visitor at the focus. An empty woodland report is a valid result. Only the free [landscape preview](../src/assets/forest-preview.ts) wakes a second patch near the camera. The survey keeps its woodland, frogs and shorebirds at the pin, even when the camera moves. Sound still falls off with distance from the listener. The map receives a flat census, with perch heights kept in the Workbench. A live link omits the replay age. No animal histories or crew data travel with a link. The [replay test](../test/exploration-survey.test.mjs) compares all 16 stops, down to individual fish.
+
+Only the first oystercatcher at an occupied strip can [call](../src/audio/bird-calls.ts). Its two notes reach 26 m and stop when the rain setting reaches 0.75. Seeking clears the scheduler so crossing a call boundary with the slider stays quiet.
+
+The [Wind Runners rail](../server/walks.ts) records the first helper on each side and a separate time for the most recent spin. [A layout flag](../server/juniper-save.ts) checks that new footprint even in saves which have already cleared the earlier walks. The [collision examples](../test/walk-physics.test.mjs) include an old crew standing where the rail now goes.
 
 Check wildlife against the camera as well as the walker. The notebook reaches 14 m from the player, with a follow camera another 5.9 m behind. Keep frogs visible at 21 m. Run their whole wandering and escape range against the local water height, including the margins of the swimming hole. The [landing test](../test/lantern-water.test.mjs) follows both upper refuges through ten minutes of motion.
 

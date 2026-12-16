@@ -1,3 +1,4 @@
+import { walkViews } from './curiosity-sites.ts'
 import { fold } from './assets/geometry/sky-fold.ts'
 import { mossBank } from './assets/geometry/moss-bank.ts'
 import { juniperSupport } from './assets/geometry/biome-vegetation.ts'
@@ -26,6 +27,7 @@ export const playtestPlaces: readonly { id: string, label: string, point: Point,
   { id: 'fire-watch-deck', label: 'Fire Watch deck', point: { x: fireFinder.x + deckStandM, z: fireFinder.z } },
   ...juniperStops,
   ...listeningViews,
+  ...walkViews,
   { id: 'west-fold', label: 'Westfell · old sail', point: fold.review, partner: fold.second, heading: fold.review.heading },
   { id: 'hollow', label: 'Juniper Hollow · feeding ground', point: { x: juniperCenter.x, z: juniperCenter.z - juniperSupport.approach }, heading: 0 },
   ...(Object.keys(pitches) as (keyof typeof pitches)[]).map((id) => ({ id, label: grounds[id].title, point: pitches[id], heading: pitches[id].heading })),

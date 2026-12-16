@@ -1,3 +1,5 @@
+import { freeWheels } from './wind-runners'
+import { walkList } from './walk-pages-ui'
 import { journalCatalog, journalEntry, type JournalEntry, type JournalPage } from './journal/catalog'
 import { journalTally, journalLocation, type Journal } from './journal/journal'
 import { fieldLeads, isOutingId, outingCount, outingIds, outingSubjects, rainLead } from './journal/outing'
@@ -5,7 +7,7 @@ import type { Player, Snapshot } from './protocol'
 import { starterDiscoveries } from './scenery'
 import { shellglassTideAt } from './shellglass-tide'
 
-type Page = JournalPage | 'outing'
+type Page = JournalPage | 'outing' | 'walks' | 'job'
 const crewName = (state: Snapshot, id: number | undefined) =>
   id === undefined ? undefined : state.players.find((player) => player.id === id)?.name || `Crew ${id + 1}`
 
@@ -57,9 +59,24 @@ function row(state: Snapshot, entry: JournalEntry, outing: boolean) {
   return item
 }
 
+function newWalk(before: Journal | undefined, journal: Journal) {
+  if (!before || !journal.walks) return false
+  const prior = before.walks
+  const notes = journal.walks
+  if (!prior) return Boolean(notes.heard.length || notes.visited.length)
+  return notes.heard.length !== prior.heard.length
+    || notes.visited.length !== prior.visited.length
+    || (notes.replies?.length ?? 0) !== (prior.replies?.length ?? 0) || notes.schoolBoat !== prior.schoolBoat
+    || notes.bloom !== prior.bloom || notes.star !== prior.star
+    || notes.ribbons.length !== prior.ribbons.length
+    || notes.windStory !== prior.windStory || freeWheels(notes) !== freeWheels(prior)
+}
+
 // The crew's shared field journal: a paper checklist either player opens with J or the HUD button.
 export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonElement, canOpen: () => boolean, pause: () => void) {
+  const scroll = dialog.querySelector<HTMLElement>('#journal-scroll')!
   const tally = dialog.querySelector<HTMLElement>('#journal-tally')!
+  const job = dialog.querySelector<HTMLElement>('#journal-job')!
   const list = dialog.querySelector<HTMLElement>('#journal-list')!
   const clues = dialog.querySelector<HTMLElement>('#journal-clues')!
   const tabs = Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-page]'))
@@ -80,12 +97,18 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
     for (const tab of tabs) {
       const name = tab.dataset.page as Page
       tab.setAttribute('aria-pressed', String(name === page))
+      if (name === 'walks' || name === 'job') continue
       tab.querySelector('span')!.textContent = name === 'outing'
         ? `${completed} of ${outingIds.length}`
         : `${pages[name].recorded} of ${pages[name].total}`
     }
     const outing = page === 'outing'
     clues.hidden = !outing
+    dialog.toggleAttribute('data-walks', page === 'walks')
+    job.hidden = page !== 'job'
+    list.hidden = tally.hidden = page === 'job'
+    if (page === 'job') return
+    if (page === 'walks') return walkList(list, tally, state.journal.walks)
     if (outing) {
       const leads = state.journal.heardMara
         ? [...fieldLeads, ...(completed ? [rainLead] : [])]
@@ -114,20 +137,21 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
     if (dialog.open || !canOpen()) return
     pause()
     dialog.showModal()
-    dialog.scrollTop = 0
+    scroll.scrollTop = 0
     render()
   }
 
   for (const tab of tabs) {
     tab.addEventListener('click', () => {
       page = tab.dataset.page as Page
+      scroll.scrollTop = 0
       render()
     })
   }
   button.addEventListener('click', open)
   window.addEventListener('keydown', (event) => {
     if (event.code !== 'KeyJ' || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
-    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return
+    if ((event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') || event.target instanceof HTMLSelectElement) return
     event.preventDefault()
     if (dialog.open) dialog.close()
     else open()
@@ -141,6 +165,8 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
       latest = state
       known = state.journal
       button.disabled = false
+      const firstWalk = newWalk(before, state.journal)
+      if (firstWalk && !dialog.open) page = 'walks'
       render()
       const found = earlier && starterDiscoveries.find(({ id }) => player.discoveries.includes(id) && !earlier.discoveries?.includes(id))
       if (found) return `Discovered ${found.name}`
@@ -153,7 +179,7 @@ export function createJournalPage(dialog: HTMLDialogElement, button: HTMLButtonE
       const added = before && Object.keys(state.journal.entries).find((id) => !before.entries[id])
       const entry = added ? journalEntry(added) : undefined
       if (!added || !entry || entry.parent) return undefined
-      if (!dialog.open) page = entry.page
+      if (!dialog.open && !firstWalk) page = entry.page
       const subject = entry.name
       const by = state.journal.entries[added].first?.by
       return by === undefined || by === player.id ? `Journal · ${subject} recorded` : `${crewName(state, by)} recorded ${subject} in the journal`

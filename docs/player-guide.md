@@ -1,8 +1,10 @@
 # Playing on Juniper Island
 
-**Player guide · Playable on Juniper · Last tended 2026-12-15**
+**Player guide · Playable on Juniper · Last tended 2026-12-16**
 
 Join the same host using the [LAN instructions](../README.md#play-on-your-local-network). On your first visit, enter a game name or choose **Skip for now** to play as Crew 1 or Crew 2. The host saves your name and shows it above your character. Change it later in the crew panel or **Options → Crew appearance**.
+
+**A quiet walk.** From Alder ford, keep to the east bank and head north for about 110 metres. Look across the grass for a narrow worn strip bending between trees. Pick either direction. A split hoof mark can outlast the animal that made it. Elsewhere, watch from a distance for a deer turning to crop the verge. For more clues, try [Juniper walks for two](juniper-walks.md).
 
 ## Controls
 
@@ -101,6 +103,18 @@ Wren lives in the lilac-roofed cottage just east of the Blue cottage. The garden
 Mara fishes from the small dock, Ines keeps the Seabrook Market stall, and Bram keeps the freight tally beside the Harbor Depot job board. Each walks to work in the morning and home in the evening on the shared clock. Aim at a resident and press **E** to talk. Look for **Agree to help** or an offer like **Offer to bring carrots**. If Mara or Kit is telling you about the blue boat, choose **Something else…** for ordinary favors. For a shared mystery, ask about [Penny](mechanics/ferry-green.md#penny-post). The navigator can keep the turns on screen with **Crew guide → Follow Penny Post**. Mara would like two carrots, Ines two fish, and Bram a crate set down in the yellow bay beside the depot. Either of you can agree, and either can finish it. The crew bank gets five coins once, the resident trusts the crew a little more, and their greeting changes. Talk again another day and they'll have something new to say about the weather, the island or the neighbors.
 
 Some jobs end with telling the resident how it went. If Wren asks whether the gate swings clear, tell the truth. Saying it does when you saw it catch costs Wren's trust, and it takes the crew a repair and two more favors to win it back. See [residents and favors](mechanics/resident-favors.md).
+
+## A favourite walk
+
+When you talk to a neighbour, open **Ask about a favourite walk**. Both players can read the reply in **J → Walks**. Keep several clues there while you work on a delivery or head off on your own. No rush. Someone else can find the place you heard about.
+
+Follow what the person remembers. At the place, get close on foot and press **E** to look or try something. A brief **J → Walks** reminder goes to whoever made the find. A sketch and a line from the trip stay in your shared book. You can also find a place first. The neighbour may have a different answer when you already know the place. Open their memory under the sketch to read what they told your partner.
+
+If you come across two blankets in a shelter, look towards the book to read it. Step in beside the blankets to rest. You both have to agree to skip ahead. While waiting, press **E** again to change your mind.
+
+For a clearer view, open **J → Current job** and uncheck **Show job on my screen**. Your job and next step stay in the journal. You can show the card again with the same checkbox. Each player chooses their own view.
+
+For a gentle start, ask Wren and Kit. If you'd like directions, open the last foldout on [Juniper walks for two](juniper-walks.md#a-walk-someone-remembers).
 
 ## Mara’s field outing
 

@@ -1,3 +1,9 @@
+import { stoneCover } from '../old-shore'
+import type { Bite } from '../simulation/nibbles'
+import { tokens } from './geometry/keepsakes'
+import { browseRun, pearClose } from '../worlds/starter/layout/wildlife'
+import { browseRuns } from '../simulation/browse-runs'
+import { wornGround } from './browse-wear'
 import '@babylonjs/core/Meshes/thinInstanceMesh'
 import type { MeshFactory } from '../island-meshes'
 import { pressure, type Contact } from '../foot-contact'
@@ -23,6 +29,7 @@ import { groundLayer as g } from './geometry/ground-layer'
 const half = 0.5
 const colorStride = 4
 const nowhere = -9999
+const bites = ['nipA', 'nipB', 'nipC', 'nipD']
 const footprints = ['sole0', 'sole1', 'sole2', 'sole3', 'sole4', 'sole5']
 function compression(at?: Contact) {
   return at ? new Vector4(at.x, at.z, pressure(at), at.age) : new Vector4(nowhere, nowhere, 0, 0)
@@ -32,13 +39,20 @@ function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMateri
   const transforms: number[] = [], tints: number[] = []
   const affected = scarsIn(patches, column * g.span, row * g.span, g.span, g.pioneer.clearing)
   const flowers = herbs()
-  const hidden = affected.length ? herbs() : undefined
+  const centre = { x: (column + half) * g.span, z: (row + half) * g.span }
+  const wear = wornGround(centre, g.span)
+  const gate = distance(centre, pearClose.gate) < g.span + tokens.clearing
+  const gravel = stoneCover(centre, g.span)
+  const hidden = herbs()
   const sward = pastureTile()
   yield* plantRows(column, row, (plant, random) => {
     if (pastureCell(plant) >= 0) return sward.add(transforms, tints, plant, random)
-    const scale = hidden ? underAsh(plant, affected) : 1
+    const compression = wear(plant)
+    const recovery = affected.length ? underAsh(plant, affected) : 1
+    const scale = gate && distance(plant, pearClose.gate) < tokens.clearing ? 0 : compression * recovery * (gravel?.(plant) ?? 1)
+    if (compression < half && recovery >= half) flowers.scatter(plant)
     // Draw the same random numbers even for herbs lost to the burn.
-    if (hidden && scale < half) hidden.add(plant, random)
+    if (scale < half) hidden.add(plant, random)
     else flowers.add(plant, random, affected)
     if (scale > 0) instance(transforms, tints, scale === 1 ? plant : { ...plant, height: plant.height * scale, width: plant.width * scale })
   }, seed)
@@ -80,6 +94,7 @@ export function groundLayer(m: MeshFactory) {
   const buds = layerMaterial(m, 'Buds and litter')
   const active = new Map<string, { dispose(): void, show(at: Point, range: number, grass?: string): void } | undefined>()
   const read = scarCache()
+  let routes = browseRuns()
   let patches: Patch[] = []
   let pending: ReturnType<typeof carpet> | undefined
   let queue: { key: string, x: number, z: number, d: number }[] = []
@@ -120,7 +135,7 @@ export function groundLayer(m: MeshFactory) {
       }
     } while (queue.length && built < g.perFrame && performance.now() < until)
   }
-  return ({ time, camera, threats, steps, weather, pasture, recovery, floorSeed = g.seed, floorQuality }: WildlifeFrame, light: number, detail: ShaderQuality, deer?: Point) => {
+  return ({ time, camera, threats, steps, weather, pasture, recovery, floorSeed = g.seed, floorQuality }: WildlifeFrame, light: number, detail: ShaderQuality, deer?: Point, patchesEaten?: Bite[]) => {
     const quality = floorQuality ?? detail
     const high = quality === 'full'
     const radius = quality === 'off' || camera.y - groundHeight(camera) > g.altitude ? -1 : high ? g.radius : 1
@@ -139,7 +154,8 @@ export function groundLayer(m: MeshFactory) {
       patches = next
       previous = ''
     }
-    if (floorSeed !== planted) {
+    if (floorSeed !== planted || routes !== browseRuns()) {
+      routes = browseRuns()
       refresh(camera, -1)
       previous = ''
       planted = floorSeed
@@ -149,6 +165,7 @@ export function groundLayer(m: MeshFactory) {
     if (radius < 0) return
     if (queue.length) grow()
     for (const tile of active.values()) tile?.show(focus, high ? g.range : g.low, pasture?.grass)
+    grass.clip(camera, patchesEaten)
     grass.pose(time, high, weather, light, camera, focus, threats, steps, deer)
     buds.pose(time, high, weather, light, camera, focus, threats, steps, deer)
   }
@@ -158,7 +175,7 @@ function layerMaterial(m: MeshFactory, name: string) {
   const shader = new ShaderMaterial(name, m.scene, groundLayerShader, {
     attributes: ['position', 'color', 'uv'],
     samplers: ['leafShadow'],
-    uniforms: ['lightSpace', 'lowSun', 'moonTint', 'door', 'viewProjection', 'rain', 'light', 'clock', 'rangeM', 'fieldCentre', 'observer', 'hoof', 'guestA', 'guestB', ...footprints],
+    uniforms: ['lightSpace', 'lowSun', 'moonTint', 'door', 'viewProjection', 'rain', 'light', 'clock', 'rangeM', 'fieldCentre', 'observer', 'hoof', 'guestA', 'guestB', ...footprints, ...bites],
   })
   shader.backFaceCulling = false
   let sampling = false
@@ -190,5 +207,13 @@ function layerMaterial(m: MeshFactory, name: string) {
     while (index < footprints.length) shader.setVector4(footprints[index++], compression())
     for (const [name, at] of [['hoof', deer], ['guestA', threats[0]], ['guestB', threats[1]]] as const) shader.setVector2(name, new Vector2(at?.x ?? nowhere, at?.z ?? nowhere))
   }
-  return { shader, pose }
+  function clip(camera: Point, eaten?: Bite[]) {
+    const nearest = eaten?.filter((p) => distance(camera, p) < g.range + browseRun.foraging.radius)
+      .sort((a, b) => distance(camera, a) - distance(camera, b))
+    for (const [i, name] of bites.entries()) {
+      const p = nearest?.[i]
+      shader.setVector4(name, p ? new Vector4(p.x, p.z, p.cut, browseRun.foraging.radius) : new Vector4(nowhere, nowhere, 0, 1))
+    }
+  }
+  return { shader, pose, clip }
 }

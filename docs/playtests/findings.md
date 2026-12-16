@@ -1,6 +1,6 @@
 # Starter Island playtest findings
 
-**Playtest log · Active on Juniper Island · Last tended 2026-12-15**
+**Playtest log · Active on Juniper Island · Last tended 2026-12-16**
 
 Keep observations from actual sessions here. The [first-payday guide](starter-island-first-payout.md) sets up the opening, the [second-shift brief](../design/second-shift.md) tests what brings players back, and the [economy sheet](../design/starter-economy.md) holds timings and bank arithmetic.
 
@@ -19,6 +19,27 @@ For each session, copy the block below. Give each distinct observation a short t
 - Decision — keep, change, investigate, or observe again. Record why and link the milestone issue if opened.
 - Retest — setup, observable pass condition, owner if assigned, and result/build when repeated.
 ```
+
+### 2026-12-16 · The grassy point between two bays
+
+- **Survey.** In a clear morning preview, sampled 48 land and 48 sea points before placing the rail. One isolated point at −493, 785 had an open grassy bank. Looked at the ground, the water and the view back to the woods. In a separate dive the nearest fish were behind the viewer. Kept the compass control so a quiet frame can be checked in the other direction.
+- **Daylight shore survey.** At `d1ecec5`, we used the [whole-coast search](../../test/shell-strand.test.mjs) and grouped the 61 distinct banks by `strandFlock`. For each bank we compared that count with the birds actually present at 10:00, with the simulation clock at 80 seconds and no walkers. All 61 counts matched. We counted 28 empty banks, 13 singles and 20 pairs. Each bank was sampled separately. The game activates only the groups near a visitor.
+- **Two screens.** Two automated browsers shared a local summer checkpoint with 60-minute days and saves off. Placed the crew at opposite ends and used the normal controls. One read the rail and freed the little wheel. The other saw the unfinished repair in Walks, freed the big wheel and took the news to Bram. His answer arrived in the shared book. The harbour delivery stayed active.
+- **Decision.** Stems hid the picture when the doors slid open. Clear an oval under people’s feet and keep the tall grass round the edges. At the ends of the rail both visitors have a view. A solo visitor can free both wings from the middle and hide the boat behind their own shoulders. The journal now suggests looking in from either end. Give every repair a striped flag. Keep the two voices quiet once the extra push runs down.
+- **Retest.** The solo in-app browser walk from the review approach opened both wings and the journal at dawn. A movement replay found a dry route from Lantern Water to that approach in about 541 m at 30 and 60 steps per second. Across the shore, replaying an approaching visitor revealed a pair crossing rocks elsewhere. [The bank and gait checks](../../test/shell-strand.test.mjs) now cover solid props and a fast visitor.
+- **Second look.** Eight land views and eight dives exposed a clock mismatch. At one pin the map had just seen a swimmer arrive. The 3D school had already moved for another 80 seconds. The nearest fish was 14.6 m away instead of 1.8 m. [Replaying the visitor](../workbench.md#exploration-survey) brought both groups back into view without changing the number of fish. At other stops a tree can still hide a bird, and the sand shelf can be quiet.
+- **Review.** Jumping beside a pair made a bird slide back. The gait replay at 15, 30 and 60 Hz now covers a jump as well as a sprint. With Bram’s first two clues open, the other browser found the rail. The original lines stayed visible with an invitation to ask again. The two wheels had distinct visible labels and screen-reader text. Keyboard navigation updated the survey announcement once at each stop. A person using a screen reader still needs to try it.
+- **Next outing.** Try finding the point from the painting and the conversation with the guide closed. We verified the interaction and a local walk in and out. Following the clue across the island still needs a fresh pair of human players.
+
+### 2026-12-16 · Juniper walks · Reading a place together
+
+- **Starting point.** Juniper summer checkpoint. Two separate browser contexts on one machine with saves off, 60-minute days. Automated placement and time changes between stops. Normal interactions within each stop. [Walks for two](../juniper-walks.md#a-walk-someone-remembers) has the route and spoilers.
+- **At the shore.** A close view showed a sea star. At normal interaction distance a player could stand in front of it. Earlier art also allowed a skiff to pass through the old posts. Moved the pool, the ledge and the action together. Tested the [hull and both clear passages](../../test/walk-physics.test.mjs). The star now clears the walker’s silhouette. The [paired views](../workbench.md#walk-the-approaches) show the ledge exposed and submerged.
+- **Both screens.** The first reader found the watch. The other could see a sketch but could miss what Wren said on the way back. Save the [answer actually heard](../mechanics/field-journal.md#walks) and allow the second reader to open it. Only the visitor gets the brief prompt. Both can add a ribbon. One can hide their job while the other keeps it on screen.
+- **At the shelter.** Aiming at the book from beside a bed sometimes offered rest. Reading and resting now have separate targets. [The test](../../test/game-walks.test.mjs) aims from both sides. The first player saw a pending vote. When the second player agreed, both woke to the same sunrise.
+- **Retest.** Both browsers finished the route on the game at `445d33c`. With two return conversations open, the fixed header stayed clear of the last lines. Home and End reached both ends with no horizontal scrolling at 320, 360 and 810 px. The separate save tests cover a disk reload. A first visit by a family, spoken feedback with a screen reader and two physical machines remain to be tried.
+- **Wayfinding check.** A separate movement replay steered around obstacles at 30 and 60 steps per second. It reached both wooded sites from the upper footbridge and the other six approaches from the fishing dock, Cairn Summit, Juniper Hollow, Fallow Ridge, West Spur and the old Westfell shelter. At West Spur the route followed all three flights down from the deck. Getting to Mountain Camp took about 115 metres on the ground. This checked that a path exists. We still need to see which way a new player goes without help.
+- **Tooling.** The handbook checker treated Workbench query parameters as part of the filename and missed an explicit river anchor. Check the path alone and recognise a named HTML anchor outside a fenced example. A negative fixture still rejected a missing file, a missing heading and an example-only anchor.
 
 ### 2026-11-24 · Highwood fire road · Trees in the road, sinking feet and torn road edges
 

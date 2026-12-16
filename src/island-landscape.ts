@@ -16,7 +16,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { seededRandom } from './seeded-random'
 import { driftwoodStrand, fernfallChannel, shoreStations } from './worlds/starter/layout/terrain'
-import { coastPoint, coastRadius, coastSegments, coastalSurface, falls, fernfallProfile, fernfallSection, grove, groundHeight, headland, meadowHill, originalCoastPoint, originalCoastRadius, pool, shoreProfile, streamX, waterLevel } from './terrain'
+import { coastPoint, coastRadius, coastSegments, coastalSurface, falls, fernfallProfile, fernfallSection, grove, groundHeight, islandHeight, headland, meadowHill, originalCoastPoint, originalCoastRadius, pool, shoreProfile, streamX, waterLevel } from './terrain'
 import { roadFormation } from './roads'
 import { authoredShare } from './worlds/starter/generation/protection'
 import { highwoodHeightmap } from './assets/geometry/highwood-heightmap'
@@ -98,7 +98,7 @@ function buildGround(meshes: MeshFactory, angles: readonly number[], rings: read
     for (const angle of angles) {
       const point = originalCoastPoint(angle, ring)
       const { x, z } = point
-      const height = groundHeight(point)
+      const height = islandHeight(point)
       positions.push(x, height, z)
       field.push(roadFormation(point))
       owned.push(authoredShare(point, originalCoastRadius(point)) < fullyAuthored)
@@ -191,7 +191,7 @@ function buildGeneratedGround(meshes: MeshFactory, material: Material, wear: num
       // The grid's nodes plus one beyond each edge.
       const padded = steps + 1 + paddingNodes + paddingNodes
       const heights = new Float64Array(padded * padded)
-      for (let j = -1; j <= steps + 1; j++) for (let i = -1; i <= steps + 1; i++) heights[(j + 1) * padded + i + 1] = groundHeight({ x: Math.min(east, tx + i * cell), z: Math.min(north, tz + j * cell) })
+      for (let j = -1; j <= steps + 1; j++) for (let i = -1; i <= steps + 1; i++) heights[(j + 1) * padded + i + 1] = islandHeight({ x: Math.min(east, tx + i * cell), z: Math.min(north, tz + j * cell) })
       const heightAt = (i: number, j: number) => heights[(j + 1) * padded + i + 1]
       for (let j = 0; j <= steps; j++) {
         for (let i = 0; i <= steps; i++) {

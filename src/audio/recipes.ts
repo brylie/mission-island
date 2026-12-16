@@ -1,6 +1,7 @@
 import { countryBuffer, type CountrySound } from './countryside-recipes.ts'
 import { renderFurniture, type YardVoice } from './garden-recipes.ts'
 import { renderCove, type WaterVoice } from './cove.ts'
+import { renderRidge } from './ridge-song.ts'
 import { renderSail, type FoldVoice } from './westfell.ts'
 import { renderSpring, type SpringVoice } from './spring.ts'
 import { renderPasture } from './pasture.ts'
@@ -36,6 +37,7 @@ export type RecipeJob =
   | { family: 'country', traits: { name: CountrySound }, seed: number }
   | { family: 'fitting', traits: { kind: YardVoice }, seed: number }
   | { family: 'cove', traits: { kind: WaterVoice }, seed: number }
+  | { family: 'ridge', traits: { index: number }, seed: number }
   | { family: 'sail', traits: { kind: FoldVoice }, seed: number }
   | { family: 'spring', traits: { kind: SpringVoice }, seed: number }
   | { family: 'pasture', traits: { i: number }, seed: number }
@@ -54,6 +56,7 @@ export function renderJob(job: RecipeJob): Float32Array {
   if (job.family === 'country') return countryBuffer(job.traits.name, job.seed)
   if (job.family === 'fitting') return renderFurniture(job.traits.kind, job.seed)
   if (job.family === 'cove') return renderCove(job.traits.kind, job.seed)
+  if (job.family === 'ridge') return renderRidge(job.traits.index)
   if (job.family === 'sail') return renderSail(job.traits.kind, job.seed)
   if (job.family === 'spring') return renderSpring(job.traits.kind, job.seed)
   if (job.family === 'pasture') return renderPasture(job.traits.i, job.seed)

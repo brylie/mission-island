@@ -1,6 +1,6 @@
 # The animal kit
 
-**Type: explanation (craft), with a how-to at the end. Status: preview** (Workbench and selected Juniper habitats). **Last tended 2026-12-15.** Model purpose: **illustrate** how an animal moves and how it changes its mind, so a player can recognise the animal and read what it is doing. It does not predict real animal movement.
+**Type: explanation (craft), with a how-to at the end. Status: preview** (Workbench and selected Juniper habitats). **Last tended 2026-12-16.** Model purpose: **illustrate** how an animal moves and how it changes its mind, so a player can recognise the animal and read what it is doing. It does not predict real animal movement.
 
 The animal kit builds an animal from a model, a set of clips and a behaviour table. It was made for the Highwood animals in the [field guide](../field-guide/highwood-animals.md), and the Workbench's [animal studies](../workbench.md#model-and-animate-animals) are where you shape and check one.
 
@@ -130,6 +130,16 @@ When the state changes, the pose cross-fades from the old clip to the new one. T
 - **A head that turns level.** The tawny owl is modelled level, as it flies, and stands upright by pitching its whole body. A bird posed that way needs a neck joint to take the counter-pitch, so that the head can turn about a true vertical.
 - **Mirrored feather fans.** The mirrored copy of a fan is wound the other way from the original ([`animal-rig.ts`](../../src/animals/animal-rig.ts)), so both sides face the light alike.
 - **A blend that advanced in steps.** The behaviour runs at 60 steps a second, and a cross-fade timed in whole steps stuttered between frames. The fade is now timed continuously.
+
+### A short walk at the water’s edge
+
+On the [shell strand](../field-guide/places/shell-strand.md), we can try a smaller model of movement. Sample a line across a beach. Where it passes from wet to dry, bisect the interval several times. Use the local slope to step along the bank, then fit each new point to the height above the water again. Check the middle as well as both ends of each step. A strip beside two boulders passed the height check and still put birds inside stone. We now check the [solid scenery](../../src/simulation/strand.ts) too.
+
+One or two birds can share that strip. Leave the sides of their patrols separate. If either visitor approaches, give the bird room for a short sideways step. The first version pulled the bird to the far end of its run. A quick pass by a player could drag it back through its own footprints while it was still looking the other way.
+
+[Feet turn towards the actual movement](../../src/assets/strand-steps.ts). Shorten the stride during a tight turn. Advance the leg cycle by distance travelled and let the bill keep its own time. To check the result, look down from the landward side and send a partner along the shore. In the [movement test](../../test/shell-strand.test.mjs), compare the bird’s displacement with the direction of its bill. A negative dot product during a step is a clue that it is sliding backwards. Rewind or switch birds and the pose starts fresh.
+
+Now jump. We used to check only people with their feet on the ground, the rule for bending grass. That made a walker disappear from the bird’s world at takeoff and return in an instant. Birds lurched almost half a metre. Measuring distance in three dimensions gives a continuous response through the jump and lets a glider pass high above. The same test now includes takeoff and landing at three playback rates.
 
 ## Cost and limits
 

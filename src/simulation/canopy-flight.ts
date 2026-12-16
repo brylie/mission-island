@@ -1,3 +1,4 @@
+import { birdTraces, cacheVisit } from './bird-traces.ts'
 import { coastalCanopy } from '../green-planting.ts'
 import { standingPlants } from '../highwood-standing.ts'
 import type { Weather } from '../protocol.ts'
@@ -64,8 +65,10 @@ onRoadsChange(() => {
   survey = undefined
 })
 
-export function canopyFlight(sites: ListeningPlace[]) {
-  const runs = (survey ??= canopyRuns(sites)).map(({ centre, plants, roll }, index) => {
+export const canopySurvey = (sites: ListeningPlace[]) => survey ??= canopyRuns(sites)
+
+export function canopyFlight(sites: ListeningPlace[], memory = birdTraces()) {
+  const runs = canopySurvey(sites).map(({ centre, plants, roll }, index) => {
     let bird: ReturnType<typeof treeBird> | undefined
     let time = 0, cursor = 0
     const seats: BirdTree[] = []
@@ -74,7 +77,8 @@ export function canopyFlight(sites: ListeningPlace[]) {
       const seat = treeSeat(plants[cursor++], centre)
       if (seat) seats.push(seat)
       if (seats.length >= minimum && (seats.length >= choices || cursor === plants.length)) {
-        bird = treeBird(seats, roll < climbShare ? 'woodpecker' : 'jay', Math.floor(roll * seed))
+        const key = Math.floor(roll * seed)
+        bird = roll < climbShare ? treeBird(seats, 'woodpecker', key) : treeBird(seats, 'jay', key, cacheVisit(memory, id, key))
       }
     }
     function step(dt: number, visitors: Visitor[], weather: Weather, observing: boolean) {

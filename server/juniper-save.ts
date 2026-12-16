@@ -1,5 +1,6 @@
 import { lanternWater as pond } from '../src/assets/geometry/lantern-site.ts'
 import { inPool, overRace, onLanding } from '../src/lantern-water.ts'
+import { runnerFootprint, walkFootprints } from '../src/curiosity-sites.ts'
 import { foldSolids } from '../src/sky-fold.ts'
 import { loftFootprints } from '../src/boat-loft.ts'
 import { approachBirch, gardens, junctionRowan, shoreTrees } from '../src/assets/geometry/seabrook-gardens.ts'
@@ -45,6 +46,8 @@ const footprints = [
 
 const waterfront = [...walkFootings, ...shoreTrees.map(([x, z]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth }))]
 const newLots = [
+  ['windRail', [runnerFootprint]],
+  ['walkSites', walkFootprints],
   ['westFold', foldSolids],
   ['packetOffice', [waitingRoom.site, tallyStand]],
   ['countingDesk', [countingDesk, bench]],

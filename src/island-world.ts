@@ -129,6 +129,11 @@ function layPaths(meshes: MeshFactory, study: WorldSubstitutions['surfaceStudy']
 const reducedMist = { ...shaderPresets.dawnSilver, reduced: true }
 const unlitMist = { mistDensity: 1, scattering: 0 }
 
+// Unlike grass contacts, the birds' awareness continues through a jump.
+function shoreVisitors(frame: WildlifeFrame, world?: Snapshot) {
+  return world?.players ?? frame.survey?.walkers ?? []
+}
+
 type Environment = {
   equipmentLight?: boolean
   welcome?: import('./bay-bells').BayState
@@ -299,7 +304,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     const forest = visitors(frame, light, quality, snapshot, woodland, grips)
     const frogs = gardens(frame, light, snapshot, grips)
     observeAnimals?.({ forest, frogs })
-    wildlife(frame, driftwood, walkers ?? [])
+    wildlife(frame, driftwood, walkers ?? [], shoreVisitors(frame, snapshot))
     updateFieldScenery(frame.time)
     marketShower(frame.time, frame.camera, runoff)
     streetAt(frame, equipmentLight, snapshot)

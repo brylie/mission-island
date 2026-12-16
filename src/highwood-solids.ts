@@ -134,3 +134,13 @@ export function highwoodCrownsWithin(point: Point, reach: number) {
   }
   return found
 }
+
+// A point along the tilted collision axis for nearby wildlife reactions.
+// Close-up attachments use the actual curved bark and its planting matrix.
+export function logPoint(plant: import('./worlds/starter/highwood-planting.ts').Planting, t: number) {
+  const shape = treeCollision(plantTemplateOptions(plant, 'near') as TreeTemplateOptions)
+  if (shape.shape !== 'lying') return { x: plant.x, z: plant.z }
+  const length = shape.length * plant.scale
+  const along = length * t * Math.cos(Math.atan(logRise(plant, length)))
+  return { x: plant.x + Math.cos(plant.heading) * along, z: plant.z - Math.sin(plant.heading) * along }
+}
