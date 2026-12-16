@@ -1,0 +1,168 @@
+---
+import '../site.css'
+
+const repo = 'https://github.com/brylie/mission-island'
+const asset = (file: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${file}`
+const image = (file: string) => asset('images/' + file)
+const title = 'Mission Island · A co-op adventure on Juniper Island'
+const description = 'A little island for two. Deliver supplies, glide over the village and follow a trail home in a family co-op game for desktop browsers. Now in alpha.'
+const scenes = [
+  {
+    name: 'Seabrook Market', file: 'market', alt: 'Two crewmates at a red and gold striped market stall beside the fields.',
+    story: 'One of you tends the carrots. The other goes fishing. Sell your haul at the striped awning and decide together how to spend your coins.',
+  },
+  {
+    name: 'Windstone Ridge', file: 'ridge', alt: 'Two players above the coast beside an orange hang glider.',
+    story: 'Take turns at the launch. One of you can spot the landing from the ground while the other looks for rising air above the farm.',
+  },
+  {
+    name: 'The shallows', file: 'shoal', alt: 'A shoal of silver fish turns together in shafts of sunlight above the seabed.',
+    story: 'Swim out past the beach. Below the ripples, sunlight dances on the sand and a school of fish turns as one.',
+  },
+  {
+    name: 'Wind Runners', file: 'runners', alt: 'Two carved birds with wooden wheels for wings stand on a grassy point above the sea.',
+    story: 'Each wooden bird has a tangled wing. Take one end of the rail each. When both wheels turn, look between them for a tiny picture.',
+  },
+]
+const commands = `git clone https://github.com/brylie/mission-island.git
+cd mission-island
+npm ci
+npm run dev`
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#102a2a" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={asset('island.svg')} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:image" content={new URL(image('dock.jpg'), Astro.site)} />
+    <meta property="og:image:alt" content="Two crewmates meet Mara on Juniper Island’s fishing dock." />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body id="top">
+    <a class="skip" href="#explore">Skip to the island</a>
+    <header>
+      <nav class="wrap" aria-label="Main">
+        <a href="#top" class="brand"><img width="42" height="42" src={asset('island.svg')} alt="" />Mission Island</a>
+        <a href="#explore">Explore</a>
+        <a href="#about">Our story</a>
+        <a href="#play" class="nav-play">How to play</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <img class="vista" width="1760" height="990" fetchpriority="high" src={image('dock.jpg')} alt="Two crewmates meet Mara on a wooden fishing dock beside a little rowboat." />
+        <div class="wrap">
+          <div class="intro">
+            <p class="label"><span class="sun"></span>Playable alpha</p>
+            <h1 id="title">Mission <em>Island</em></h1>
+            <p class="lede">A co-op adventure for the whole family. <br />Bring a friend or explore on your own.</p>
+            <a class="button" href="#play">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                <path d="M7 5.7h10q3 0 4 5l1 5q.5 5-4 2l-3-3H9l-3 3q-4.5 3-4-2l1-5q1-5 4-5Z"/><path d="M6 10.4h4m-2-2v4m7-1.1h.1m2.5-2.2h.1"/>
+              </svg>
+              Set up a game
+            </a>
+          </div>
+          <a class="location" href="#explore">
+            <svg width="18" height="21" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 9q0 5-8 13Q2 14 2 9a8 8 0 0 1 16 0Z"/><circle cx="10" cy="9" r="2.6"/></svg>
+            Juniper Island
+          </a>
+        </div>
+        <svg class="tide" viewBox="0 0 1440 66" preserveAspectRatio="none" aria-hidden="true"><path fill="#28514b" opacity=".8" d="M0 26Q265-5 522 25T977 36T1440 8V66H0Z"/><path fill="currentColor" d="M0 34Q260 3 530 34T978 44T1440 15V66H0Z"/></svg>
+      </section>
+      <section class="wrap explore" id="explore" aria-labelledby="day">
+        <div class="heading">
+          <p class="label">Around the island</p>
+          <h2 id="day">A day on Juniper</h2>
+          <p>Mara left a note on your doorstep. “Can you light our boat?” Look for the loft between the cottages, or head down to the dock to ask her about it.</p>
+        </div>
+        <div class="scenes">
+          {scenes.map(({ name, file, alt, story }) => (
+            <figure>
+              <div class="view">
+                <img src={image(file + '.webp')} alt={alt} loading="lazy" width="864" height="486" />
+                {file === 'shoal' && <video aria-hidden="true" muted playsinline preload="none" data-src={image('current.mp4')}></video>}
+              </div>
+              <figcaption><h3>{name}</h3><p>{story}</p></figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      <section id="play" aria-labelledby="setup">
+        <div class="wrap setup">
+          <div>
+            <p class="label">Play the alpha</p>
+            <h2 id="setup">Start a home game</h2>
+            <p>One or two players, each with a computer, keyboard, mouse and a WebGL desktop browser. For two players, join the same home network.</p>
+            <p>This is a work in progress. One computer runs the game and keeps the save. You can browse the island here on your phone and play later on a computer.</p>
+            <a class="more" href={repo + '/blob/main/docs/player-guide.md'}>Read the player guide <span aria-hidden="true">↗</span></a>
+          </div>
+          <ol>
+            <li>
+              <h3>Start the host</h3>
+              <p>On one computer, install <a href="https://git-scm.com/downloads">Git</a> and <a href="https://nodejs.org/en/download">Node.js 24</a>. Open a terminal and run these four commands. Keep <code>git clone</code> and the address on one line.</p>
+              <pre tabindex="0" aria-label="Host setup commands"><code>{commands}</code></pre>
+              <p>Keep the terminal open. Visit the <strong>Local</strong> address it prints and choose a game name or <strong>Skip for now</strong>. Next time, run <code>npm run dev</code> in the same folder.</p>
+            </li>
+            <li>
+              <h3>Invite your crewmate</h3>
+              <p>Press <kbd>O</kbd> and find <strong>Invite a crewmate</strong>. Choose <strong>Copy LAN link</strong> and open that link on the other computer. Your guest only needs a browser. Playing solo? Skip this step.</p>
+            </li>
+            <li>
+              <h3>Meet at the cottages</h3>
+              <p>Walk with <kbd>WASD</kbd> and press <kbd>E</kbd> to interact. Follow the stones between the cottages, or take the truck at Harbor Depot with <kbd>F</kbd>. Check your shared journal with <kbd>J</kbd>.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+      <section id="about" class="wrap about" aria-labelledby="story">
+        <img src={image('dawn.webp')} width="1200" height="675" alt="Two friends fishing side by side as the sun comes up over the sea." loading="lazy" />
+        <div>
+          <p class="label">Why we’re making it</p>
+          <h2 id="story">Room for both of you</h2>
+          <p>We want a child who spots a trail to have as much say in the adventure as the grown-up driving the truck. Sometimes that means a delivery takes all afternoon.</p>
+          <p>On Juniper, small jobs add up. Help a neighbour mend a gate, bring timber to the harbour, and work together to get the ferry landing back in shape.</p>
+          <a class="more" href={repo + '/issues'}>Tell us how your playtest went <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    </main>
+    <footer><div class="wrap">
+      <a href="#top" class="brand"><img width="32" height="32" src={asset('island.svg')} alt="" />Mission Island</a>
+      <a href={repo}>GitHub <span aria-hidden="true">↗</span></a>
+      <a href={repo + '/blob/main/CONTRIBUTING.md'}>Contribute</a>
+    </div></footer>
+    <script>
+      const water = document.querySelector('video')
+      const reduced = matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)')
+      const network = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+      if (water && !reduced.matches && !network?.saveData && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting || reduced.matches) return
+          observer.disconnect()
+          water.muted = true
+          water.src = water.dataset.src!
+          water.play().catch(() => water.remove())
+        }, { threshold: 0.5 })
+        observer.observe(water)
+        water.addEventListener('playing', () => water.classList.add('visible'))
+        water.addEventListener('ended', () => water.classList.remove('visible'))
+        reduced.addEventListener('change', () => {
+          if (reduced.matches) {
+            observer.disconnect()
+            water.pause()
+            water.remove()
+          }
+        })
+      }
+    </script>
+  </body>
+</html>

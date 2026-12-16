@@ -1,22 +1,26 @@
 # Mission Island
 
-One of you backs the flatbed up to the freight yard. The other loads the last crate and climbs aboard. At Seabrook, the first crate you hand over earns coins for both of you. On the way home, there’s time to stop at the fishing dock you passed on the way out.
+**A family co-op game in alpha · 1–2 players · Desktop browsers · Home LAN**
 
-Mission Island is a third-person browser game for a crew of two. One computer hosts a persistent island. You each join from your own screen, share a bank, and decide how to spend the day. You can finish jobs solo, too.
+![Two crewmates meet Mara at the fishing dock on Juniper Island](website/public/images/dock.jpg)
 
-![Two crewmates overlooking the pine trees at Juniper Hollow on Starter Island](docs/images/juniper-hollow-crew.jpg)
+A letter is waiting at your cottage. Mara wants a hand with a little boat. You can follow the path to the dock right away, or spend the morning trying to land a glider while your crewmate calls out directions from the grass.
 
-*Juniper Hollow during a two-player wildlife playtest.*
+[Explore Juniper Island](https://brylie.github.io/mission-island/) · [Set up a home game](#play-on-your-local-network) · [Player guide](docs/player-guide.md)
 
-## Take your first shift
+| ![Two players looking down from the glider launch](website/public/images/ridge.webp) | ![Carved birds with wheels for wings above the sea](website/public/images/runners.webp) |
+| --- | --- |
+| **Windstone Ridge** · Find the rising air above the farm. | **Wind Runners** · Free a wheel each to open the little doors. |
 
-- **Earn your first payday.** Pick up the flatbed at Harbor Depot and take supplies to Seabrook. Each crate pays two coins into the crew bank, even if one of you stays behind the wheel. Finish the delivery and tackle the Forest Lookout fire to open the depot’s job board.
-- **Find your own rhythm.** Paddle the skiff together or cast from shore. Grow carrots at Island Farm and sell your harvest and catch at Seabrook Market. Either player can spend your earnings.
-- **Take the long way home.** Leave the truck and follow a trail into Juniper Hollow. Look for hares breaking cover as a fox approaches. Get back to your cottages after dark and turn in together to skip to dawn. The host saves your progress between visits.
+## Your first afternoon
+
+- **Take a job together.** Load the flatbed at Harbor Depot and drive supplies to Seabrook. Each crate you hand over earns two coins for your shared bank.
+- **Follow a clue.** Look for a split hoofprint or dive through a school of fish. Press **J** to compare discoveries in your field journal. The **Walks** page keeps leads for both players.
+- **Leave your mark.** Help Wren mend a gate or bring timber back to the ferry terminal. The host saves the island between visits.
 
 ## Play on your local network
 
-On the host computer, install Node.js 22.13 or newer. With Git installed, run these commands to start the game.
+Use one computer per player, each with a WebGL desktop browser, keyboard and mouse. Only the host needs [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org/en/download) (24 LTS recommended). On that computer, open a terminal and run the following commands.
 
 ```sh
 git clone https://github.com/brylie/mission-island.git
@@ -25,14 +29,12 @@ npm ci
 npm run dev
 ```
 
-1. Open the **Local** address printed in the host’s terminal. Keep that terminal running.
-2. Press **O** for **Options → Invite a crewmate → Copy LAN link**. Share that link, including its port, with the second player on the same network. They only need a desktop browser with WebGL, a keyboard, and a mouse.
-3. When the crew panel shows both players, open **Crew guide** or head to Harbor Depot. Use **WASD** to walk, **E** for the action shown, and **F** to board the stopped truck.
+1. Open the **Local** address printed in the terminal. Leave the terminal running. Choose a game name or **Skip for now**.
+2. For two players, connect both computers to the same home network. On the host, press **O** and choose **Invite a crewmate → Copy LAN link**. Open the full link, including the port, on the second computer. For solo play, skip this step.
+3. Walk with **WASD**, press **E** for the action shown and **F** to board a stopped truck or skiff. Open **Crew guide** for a lead.
 
-If the second computer can’t connect, check that the network allows devices to reach each other and that the host firewall allows incoming connections to Node. For controls, save slots, and returning to the same crew, see the [player guide](docs/player-guide.md). To try the opening with two newcomers, use the [fresh-save playtest guide](docs/playtests/starter-island-first-payout.md).
+If the second computer can’t connect, check that the network allows devices to reach each other and that the host allows Node on your home network. Next time, run `npm run dev` in the same folder. See the [player guide](docs/player-guide.md) for saves and controls.
 
-## Beyond the fishing dock
+## Help shape the alpha
 
-The crew’s longer-term goal is to repair the ferry terminal at the end of Harbor Depot road. We’re building toward an island where residents remember a favor, a wildlife sighting is worth bringing home, and local jobs help restore the crossing. You can already tour the larger island via **Saltwind preview**. Ferry travel and restoration are planned. [Starter Island milestone](https://github.com/brylie/mission-island/milestone/4) · [Saltwind tour](docs/saltwind-island.md)
-
-Explore the [design handbook](docs/README.md) for the vision and mechanics, or [contribute](CONTRIBUTING.md) a playtest finding, a habitat, or a change to the game.
+Try the [first shared payout playtest](docs/playtests/starter-island-first-payout.md) or [tell us where you got stuck](https://github.com/brylie/mission-island/issues). Explore the [design handbook](docs/README.md), [contributing guide](CONTRIBUTING.md) and [Astro website instructions](website/README.md).

@@ -1,0 +1,15 @@
+{
+  "name": "mission-island-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/nunito-sans": "^5.3.1",
+    "astro": "^7.5.2"
+  }
+}
