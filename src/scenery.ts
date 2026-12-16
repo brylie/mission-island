@@ -1,3 +1,4 @@
+import { pearClose } from './worlds/starter/layout/wildlife.ts'
 import { ledgeTop } from './ledge-top.ts'
 import { highwoodSolidTop } from './highwood-solids.ts'
 import { islandRockGeometry, islandTreeGeometry, northernRockGeometry, northernTreeGeometry } from './assets/geometry/starter-scenery.ts'
@@ -13,6 +14,7 @@ import { onRoadsChange, roadClearance } from './roads.ts'
 import { beach, distance, forest, harbor, island, lookout, town } from './world.ts'
 import type { Point } from './world.ts'
 
+const orchardRadius = 12
 const half = 0.5
 const square = 2
 const fullTurn = Math.PI + Math.PI
@@ -140,8 +142,15 @@ onRoadsChange(() => {
 export const islandTrees = () => scatter().trees
 export const islandRocks = () => scatter().rocks
 
+function orchardTop(point: Point, padding: number) {
+  if (distance(point, pearClose.centre) > orchardRadius + padding) return -Infinity
+  if (distance(point, pearClose.gate) < pearClose.postRadius + padding) return groundHeight(pearClose.gate) + pearClose.postHeight
+  const tree = pearClose.trees.find((p) => distance(p, point) < pearClose.trunkRadius + padding)
+  return tree ? groundHeight(tree) + pearClose.trunkHeight : -Infinity
+}
+
 export function overlapsProp(point: Point, padding: number) {
-  return overlapsLocalProp(point, padding) || highwoodSolidTop(point, padding) > -Infinity || ledgeTop(point) > -Infinity
+  return orchardTop(point, padding) > -Infinity || overlapsLocalProp(point, padding) || highwoodSolidTop(point, padding) > -Infinity || ledgeTop(point) > -Infinity
 }
 
 // Lowland placement has no reason to construct the entire upland walking
@@ -176,7 +185,7 @@ function rockTop(point: Point, rock: Point, angle: number, width: number, depth:
 }
 
 export function propTop(point: Point, padding: number) {
-  let top = Math.max(starterPropTop(point, padding), highwoodSolidTop(point, padding), ledgeTop(point))
+  let top = Math.max(orchardTop(point, padding), starterPropTop(point, padding), highwoodSolidTop(point, padding), ledgeTop(point))
   for (const tree of islandTrees()) {
     if (distance(point, tree) < islandTreeGeometry.trunkRadius + padding) top = Math.max(top, groundHeight(tree) + tree.height * islandTreeGeometry.trunkHeightRatio)
   }

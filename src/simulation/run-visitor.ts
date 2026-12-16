@@ -1,3 +1,4 @@
+import { windfall, windfallHeading } from './windfall.ts'
 import { browsePatches } from './nibbles.ts'
 import { seededRandom } from '../seeded-random.ts'
 import { groundHeight } from '../terrain.ts'
@@ -29,6 +30,7 @@ export function runVisitor({ run, before, after, id, seed, species }: Run) {
   const path = [...before, ...run, ...after]
   const lower = -before.length * leg, upper = length + after.length * leg
   const browse = species === 'roe-deer' ? browsePatches() : undefined
+  const sniff = species === 'red-fox' ? windfall(seed) : undefined
   const prints: Hoofprint[] = []
   function point(metres: number) {
     const index = (Math.min(upper, Math.max(lower, metres)) - lower) / leg
@@ -63,7 +65,7 @@ export function runVisitor({ run, before, after, id, seed, species }: Run) {
       verge = browse.verge({ ...at, heading: ahead })
       if (verge === undefined) pause = 0
     }
-    const target = verge ?? ahead
+    const target = action === 'foraging' ? windfallHeading(at) : verge ?? ahead
     heading ??= ahead
     const diff = target - heading
     const limit = dt * b.turn
@@ -98,6 +100,12 @@ export function runVisitor({ run, before, after, id, seed, species }: Run) {
     }
     return { speed, activity: moving[kind] }
   }
+  function motion(dt: number, here: Point, gap: number, shelter: boolean, end: number, weatherNow: Weather) {
+    if (sniff?.(dt, here, gap, weatherNow, shelter || escape > 0)) return { speed: 0, activity: 'foraging' }
+    return pause > 0
+      ? { speed: 0, activity: still(kind, gap, s === 0 || shelter) }
+      : travel(dt, end)
+  }
   return (dt: number, visitors: Visitor[], weather: Weather, islandTime = time + dt) => {
     time += dt
     browse?.grow(islandTime)
@@ -111,9 +119,7 @@ export function runVisitor({ run, before, after, id, seed, species }: Run) {
     const end = destination(shelter)
     const stopped = s === end
     if (stopped) settle(Boolean(danger || shelter), here)
-    const { speed, activity: action } = pause > 0
-      ? { speed: 0, activity: still(kind, gap, s === 0 || shelter) }
-      : travel(dt, end)
+    const { speed, activity: action } = motion(dt, here, gap, shelter, end, weather)
     const at = point(s)
     const { heading, activity } = pose(at, action, dt)
     if (kind === 'roe-deer' && speed && (!last || distance(at, last) >= r.hoofGap)) {

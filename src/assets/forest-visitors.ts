@@ -1,3 +1,5 @@
+import { oldOrchard } from './pear-close'
+import { oldShore } from './old-shore'
 import { birdLitter } from './bird-litter'
 import { fruitingWood } from './fruiting-wood'
 import { browseWear } from './browse-wear'
@@ -8,7 +10,7 @@ import { farmFlock } from './farm-flock'
 import { coppices } from './returning-light'
 import { groundLayer } from './ground-layer'
 import type { ShaderQuality } from '../shader-studies'
-import { roeStance } from '../animals/roe-stance'
+import { foxStance, roeStance } from '../animals/roe-stance'
 import { calendarRate } from '../weather'
 import { groundHeight } from '../terrain'
 import { createPoseBlender } from '../animals/animal-behavior'
@@ -41,6 +43,12 @@ function model(m: MeshFactory, species: WoodAnimal['species'], id: string): Visi
   function pose(activity: string, time: number, _mix: number, speed: number) {
     const sampled = blend(activity, time, species === 'roe-deer' ? speed : undefined)
     if (species === 'tawny-owl') sampled.lift = Math.max(0, sampled.lift - b.owlLift)
+    if (species === 'red-fox' && activity !== 'resting') {
+      const { x, z } = rig.root.position
+      rig.root.position.y = groundHeight({ x, z })
+      stance += (Number(speed === 0) - stance) * _mix
+      foxStance(sampled, { x, z, heading: rig.root.rotation.y }, groundHeight, stance)
+    }
     if (species === 'roe-deer') {
       const { x, z } = rig.root.position
       rig.root.position.y = groundHeight({ x, z })
@@ -85,6 +93,8 @@ function preview() {
 }
 
 export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
+  const close = oldOrchard(m)
+  const shore = oldShore(m)
   const traces = birdLitter(m)
   const logs = fruitingWood(m)
   const runs = browseWear(m, shade)
@@ -96,6 +106,8 @@ export function forestVisitors(m: MeshFactory, shade: ShaderMaterial) {
   const flock = farmFlock(m, shade)
   function underfoot(frame: WildlifeFrame, light: number, quality: ShaderQuality, snapshot: ForestFrame | undefined, world?: Snapshot, nearest?: WoodAnimal, grips?: readonly TransformNode[]) {
     const local = world ? { ...frame, recovery: { events: world.events, seconds: world.islandTime, minutes: world.dayMinutes }, pasture: world.greenLife?.pasture, threats: world.players.filter((p) => p.connected && p.grounded && !p.seat) } : frame
+    shore(frame.camera)
+    close(frame.camera, world ? world.islandTime / calendarRate(world.dayMinutes) : frame.farmTime ?? frame.time, frame.weather)
     traces(frame.camera, snapshot?.signs)
     logs(frame.camera, snapshot?.wood, frame.delta)
     floor(local, light, quality, nearest, snapshot?.bites)

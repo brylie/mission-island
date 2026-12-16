@@ -1,5 +1,6 @@
+import { redFoxModel } from '../assets/geometry/red-fox.ts'
 import { smoothstep } from '../math/smoothstep.ts'
-import { roeDeerModel as rig } from '../assets/geometry/roe-deer.ts'
+import { roeDeerModel } from '../assets/geometry/roe-deer.ts'
 import { offset, type Point, type Pose } from '../world.ts'
 import { animalSides, footPosition, settleRuff, sideKey, solveLeg, type AnimalPose } from './animal-pose.ts'
 
@@ -27,7 +28,8 @@ const axisZ = 2
 // Keep the animation's fore/aft steps and swing clearance. Tilt the shoulders
 // to the actual fall line, then lower the whole pelvis only as much as the
 // downhill leg needs. The other three knees take up the difference.
-export function roeStance(pose: AnimalPose, at: Pose, height: (p: Point) => number, stance = 1) {
+function settleFeet(pose: AnimalPose, at: Pose, height: (p: Point) => number, fox: boolean, hold: number) {
+  const rig = fox ? redFoxModel : roeDeerModel
   const ground = height(at)
   const rise = (x: number, z: number) => height(offset(at, x, z)) - ground
   const grade = Math.atan2(rise(0, footing) - rise(0, -footing), span)
@@ -40,7 +42,9 @@ export function roeStance(pose: AnimalPose, at: Pose, height: (p: Point) => numb
     const base = rig.joints.body.pivot[1] + up * Math.cos(pitch) - forward * Math.sin(pitch)
     const hipZ = up * Math.sin(pitch) + forward * Math.cos(pitch)
     for (const [side, sign] of animalSides) {
-      const foot = footPosition('roe-deer', name, side, pose)
+      const foot = footPosition(fox ? 'red-fox' : 'roe-deer', name, side, pose)
+      foot.z += hold * (forward - foot.z)
+      foot.y *= 1 - hold
       const floor = rise(sign * across, foot.z)
       const target = { z: foot.z, y: floor + Math.max(0, foot.y - soleTolerance) }
       // Match the sole along and across the slope as the hoof plants.
@@ -79,6 +83,29 @@ export function roeStance(pose: AnimalPose, at: Pose, height: (p: Point) => numb
   }
   pose.pitch = pitch
   pose.lift = lift
+  return rise
+}
+
+const sniffHeight = 0.102
+const sniffReach = 0.19
+const lowerHead = 0.68
+
+// A stationary fox keeps its paws on the bank while nosing the pears.
+// Account for the neck turning either side of the centre of the trail.
+export function foxStance(pose: AnimalPose, at: Pose, height: (p: Point) => number, plant: number) {
+  const rise = settleFeet(pose, at, height, true, plant)
+  const neck = pose.joints.neck
+  for (let i = 0; i < sampleCount && neck.x > lowerHead; i++) {
+    const nose = muzzle(pose, redFoxModel)
+    const gap = nose.y - rise(nose.x, nose.z)
+    if (gap >= sniffHeight) break
+    neck.x = Math.max(lowerHead, neck.x + (gap - sniffHeight) / sniffReach)
+  }
+  return pose
+}
+
+export function roeStance(pose: AnimalPose, at: Pose, height: (p: Point) => number, stance = 1) {
+  const rise = settleFeet(pose, at, height, false, 0)
   // Follow the bank under the muzzle as the neck comes down. Allow
   // some room for chewing and do not force the head through its chest.
   const { neck, head } = pose.joints
@@ -105,13 +132,15 @@ export function roeStance(pose: AnimalPose, at: Pose, height: (p: Point) => numb
 
 // Position of the nose tip relative to the feet for checking the grazing
 // clip (head and neck held on the sagittal plane).
-export function muzzle(pose: AnimalPose) {
+export function muzzle(pose: AnimalPose, rig: typeof roeDeerModel | typeof redFoxModel = roeDeerModel) {
   const { body, neck, head } = rig.joints
   const nose = head.shapes.find((s) => s.paint === 'dark')!.at
   const height = (p: readonly number[], pitch: number) => p[1] * Math.cos(pitch) - p[axisZ] * Math.sin(pitch)
   const angle = pose.pitch + pose.joints.neck.x
   const forward = (p: readonly number[], pitch: number) => p[axisZ] * Math.cos(pitch) + p[1] * Math.sin(pitch)
+  const x = rig === redFoxModel ? (forward(head.pivot, pose.joints.neck.x) + forward(nose, pose.joints.neck.x + pose.joints.head.x)) * Math.sin(pose.joints.neck.y) : 0
   return {
+    x,
     y: body.pivot[1] + pose.lift + height(neck.pivot, pose.pitch) + height(head.pivot, angle) + height(nose, angle + pose.joints.head.x),
     z: forward(neck.pivot, pose.pitch) + forward(head.pivot, angle) + forward(nose, angle + pose.joints.head.x),
   }

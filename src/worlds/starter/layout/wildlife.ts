@@ -264,3 +264,24 @@ export const browseRun = {
   turnBack: 0.24,
   pace: { 'roe-deer': 1.05, 'mountain-hare': 1.42, 'red-fox': 1.72 },
 } as const
+
+// A missing tree lets the upland run through the two old rows.
+export const pearClose = {
+  gate: { x: -529.2, z: 191.22 },
+  centre: { x: -521, z: 193.55 },
+  trees: [
+    { x: -527.2, z: 190.44, seed: 56 },
+    { x: -522.15, z: 190.6, seed: 72 },
+    { x: -512.09, z: 190.36, seed: 28 },
+    { x: -527.29, z: 196.12, seed: 42 },
+    { x: -522.4, z: 196.29, seed: 83 },
+    { x: -517.04, z: 196.03, seed: 14 },
+  ],
+  pears: [{ x: -515.18, z: 192.54 }, { x: -515.56, z: 192.37 }, { x: -516, z: 192.71 }, { x: -522.76, z: 191.54 }],
+  postRadius: 0.145,
+  trunkRadius: 0.25,
+  postHeight: 1.07,
+  trunkHeight: 3.2,
+}
+
+export const shoreEcho = { x: -151, z: 547, level: 5.1, modern: 0.41 }

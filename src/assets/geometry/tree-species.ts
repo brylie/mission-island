@@ -193,6 +193,22 @@ export const rowan: TreeForm = {
   old: { breakChance: 0.2, flatten: 0.15 },
 }
 
+// The old orchard uses the broadleaf branching model with a low, open bowl.
+// Its pears hang from the resulting limbs in place of ornamental berries.
+export const orchardForm: TreeForm = {
+  ...rowan,
+  name: 'Old pear',
+  accent: undefined,
+  trunk: { ...rowan.trunk, radius: { young: 0.035, mature: 0.031 }, stems: { young: [1, 1], mature: [1, 1] }, meander: 0.045 },
+  crown: {
+    ...rowan.crown,
+    base: { young: 0.36, mature: 0.42 },
+    profile: { young: [[0, 0.7], [0.4, 1], [1, 0.3]], mature: [[0, 0.9], [0.32, 1], [1, 0.29]] },
+    fork: 0.65,
+    top: { size: 0.23, height: 0.44 },
+  },
+}
+
 export const alder: TreeForm = {
   habit: 'tree',
   name: 'Alder',

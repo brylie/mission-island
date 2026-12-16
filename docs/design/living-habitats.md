@@ -114,6 +114,14 @@ Juniper’s honey caps and bronze beetles are fictional. The short growth cycle 
 
 The host checks up to three nearby logs per awake player within 21 metres, sharing overlaps. Beetles move in daylight between downpours. When everybody leaves, their small movements stop and restart on return. Cap size is reconstructed from island time even after sleep or reload. The same tilted bark triangles support both at close range. Look within 16 metres. In the landscape study a camera can inspect without startling a beetle. The wildlife map has no extra pins for these tiny encounters.
 
+## The old close and two shores
+
+From the mill horseshoe pitch, walk southwest about 70 metres, uphill from Lantern Water. Look back through the low trees toward the water. A missing tree, two short rows, a broken hinge and a few herbs hint at what used to be here. The old pears use a lower, wider version of the island's branching model with their own pruned crown and fruit attached to limb points. The wood and post are solid. Leave the gap clear for walkers and wildlife.
+
+On a fair afternoon look for tiny hoverflies above a bruised pear. These are local visual details following the same island clock. A shared fox already passes the opening on its regular run. From late afternoon into dusk it sometimes stops to nose the fruit. Stay back about eight metres. A close walker, noise or heavy rain can interrupt the visit. The fox can pass without stopping, and the trees never summon a second animal.
+
+From Pine Draw, walk northeast about 125 metres to the trees above the north coast. Look across the slope, then down toward the beach. Juniper’s fictional older shoreline echoes the modern one in the colour and shape of its pebbles and a few fan-shaped shell marks. Each traces the actual terrain near a different elevation, breaking at obstructions and steep steps. Ground cover thins around the exposed stones. Their story leaves the date and the cause of the change open. These places have no collection task or effect on saves.
+
 ## Tidal shelves
 
 **In play · 14 December 2026.** Driftwood and two older coastal sites keep a reliable encounter. All use the same [individual school simulation](../../src/simulation/fish-school.ts) as the trial. A second source of life is the [shelf survey](../../src/simulation/feeding-grounds.ts). At each terminal reach, the survey tests 60 probes. Eight surrounding depths measure turning room, shelter and the strongest downward slope. A separate random draw orders suitable mouths. At most four win, separated by at least 118 m. A designer can also reserve up to four additional fixed sites. [Try both in the Workbench](../workbench.md#travelling-shoals).

@@ -1,6 +1,6 @@
 import { clamp } from '../../math/noise.ts'
 import { barkStudy } from '../geometry/stem-plate.ts'
-import { templateBudgets } from '../geometry/tree-species.ts'
+import { orchardForm, templateBudgets } from '../geometry/tree-species.ts'
 import { growLog, growSnag } from './grow-deadwood.ts'
 import { growFronds, growMound } from './grow-shrub.ts'
 import { growTree } from './grow-tree.ts'
@@ -33,7 +33,7 @@ export interface TreeGeometry {
 }
 
 function grow(options: TreeTemplateOptions) {
-  const form = treeSpecies[options.species]
+  const form = options.pruned && options.species === 'rowan' ? orchardForm : treeSpecies[options.species]
   const streams = seedStreams(options.species, options.seed)
   switch (form.habit) {
     case 'tree': return { ...growTree(form, options, streams), foliageRecipe: form.foliage, budget: form.budget }

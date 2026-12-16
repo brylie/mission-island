@@ -37,6 +37,7 @@ export type TreeDetail = typeof treeDetail[TreeTier]
 export const authoredAge = (age: TreeAge) => age === 'old' ? 'mature' : age
 
 export interface TreeTemplateOptions {
+  pruned?: boolean
   species: TreeSpecies
   age: TreeAge
   exposure: TreeExposure

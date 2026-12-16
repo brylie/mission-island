@@ -1,3 +1,4 @@
+import { stoneCover } from '../old-shore'
 import type { Bite } from '../simulation/nibbles'
 import { browseRun } from '../worlds/starter/layout/wildlife'
 import { browseRuns } from '../simulation/browse-runs'
@@ -37,14 +38,16 @@ function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMateri
   const transforms: number[] = [], tints: number[] = []
   const affected = scarsIn(patches, column * g.span, row * g.span, g.span, g.pioneer.clearing)
   const flowers = herbs()
-  const wear = wornGround({ x: (column + half) * g.span, z: (row + half) * g.span }, g.span)
+  const centre = { x: (column + half) * g.span, z: (row + half) * g.span }
+  const wear = wornGround(centre, g.span)
+  const gravel = stoneCover(centre, g.span)
   const hidden = herbs()
   const sward = pastureTile()
   yield* plantRows(column, row, (plant, random) => {
     if (pastureCell(plant) >= 0) return sward.add(transforms, tints, plant, random)
     const compression = wear(plant)
     const recovery = affected.length ? underAsh(plant, affected) : 1
-    const scale = compression * recovery
+    const scale = compression * recovery * (gravel?.(plant) ?? 1)
     if (compression < half && recovery >= half) flowers.scatter(plant)
     // Draw the same random numbers even for herbs lost to the burn.
     if (scale < half) hidden.add(plant, random)

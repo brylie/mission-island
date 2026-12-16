@@ -47,10 +47,11 @@ function upload(meshes: MeshFactory, name: string, data: MeshData, recipe: TreeR
 
 // Bakes one species × age × exposure × seed into a template whose origin sits at the
 // trunk base. Exposed forms lean toward +x: rotate each instance so +x points downwind.
-export function buildTreeTemplate(meshes: MeshFactory, options: TreeTemplateOptions, root?: TransformNode): TreeTemplate {
+export function buildTreeTemplate(meshes: MeshFactory, options: TreeTemplateOptions, root?: TransformNode, attach?: (anchors: NonNullable<TreeGeometry['anchors']>) => void): TreeTemplate {
   const name = `${options.species} ${options.age} ${options.exposure} ${options.seed} ${options.tier}`
   const parent = root ?? new TransformNode(name, meshes.scene)
   const geometry = generateTreeGeometry(options)
+  if (geometry.anchors) attach?.(geometry.anchors)
   const tag = (treePart: TreePart): TreePartTag => ({ treePart, species: options.species, sway: geometry.sway })
   const trunk = geometry.bark.indices.length ? upload(meshes, `${name} trunk`, geometry.bark, 'bark', parent, tag('trunk')) : undefined
   const crown = geometry.foliage.indices.length ? upload(meshes, `${name} crown`, geometry.foliage, geometry.foliageRecipe, parent, tag('crown')) : undefined
