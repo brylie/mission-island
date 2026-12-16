@@ -88,7 +88,7 @@ export function createStarterWildlife(meshes: MeshFactory) {
   const sandpipers = createSandpipers(meshes)
   const tideline = strandVisitors(meshes)
   const flocks = createFlocks(meshes, [{ center, landing: roost, roost, range, color, count, bat: true }])
-  return (frame: WildlifeFrame, school: DriftwoodFrame | undefined, walkers: readonly Point[]) => {
+  return (frame: WildlifeFrame, school: DriftwoodFrame | undefined, walkers: readonly Point[], guests: readonly Point[] = walkers) => {
     driftwood(frame, school)
     for (const [i, show] of visitors.entries()) show(frame, school?.wild?.[i])
     for (const [index, draw] of schools.entries()) draw(frame, school?.offshore?.[index] ?? undefined)
@@ -96,6 +96,6 @@ export function createStarterWildlife(meshes: MeshFactory) {
     gulls(frame)
     soaringGulls(frame)
     sandpipers(frame, walkers)
-    tideline(frame, walkers)
+    tideline(frame, guests)
   }
 }

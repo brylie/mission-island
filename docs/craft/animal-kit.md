@@ -139,6 +139,8 @@ One or two birds can share that strip. Leave the sides of their patrols separate
 
 [Feet turn towards the actual movement](../../src/assets/strand-steps.ts). Shorten the stride during a tight turn. Advance the leg cycle by distance travelled and let the bill keep its own time. To check the result, look down from the landward side and send a partner along the shore. In the [movement test](../../test/shell-strand.test.mjs), compare the bird’s displacement with the direction of its bill. A negative dot product during a step is a clue that it is sliding backwards. Rewind or switch birds and the pose starts fresh.
 
+Now jump. We used to check only people with their feet on the ground, the rule for bending grass. That made a walker disappear from the bird’s world at takeoff and return in an instant. Birds lurched almost half a metre. Measuring distance in three dimensions gives a continuous response through the jump and lets a glider pass high above. The same test now includes takeoff and landing at three playback rates.
+
 ## Cost and limits
 
 - **Budget.** One skinned coat takes 3,426 vertices for a hare, 4,962 for a fox and 5,986 for a roe deer. Moving details such as eyes and ears add draws. The Hollow switches its small group off beyond 148 m from the camera. The host can keep moving animals out of view. There is no separate distant skin.

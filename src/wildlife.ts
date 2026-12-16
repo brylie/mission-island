@@ -22,6 +22,7 @@ export interface WildlifeFrame {
   floorQuality?: ShaderQuality
   weather: Weather
   mill?: { rill: import('./moss-rill').Rill, clock: number }
+  survey?: { walkers: readonly Point[], frogs?: import('./protocol').Snapshot['frogs'] }
   windStudy?: import('./walks').WalkJournal
   schoolSail?: boolean
   windfish?: import('./windfish').Windfish

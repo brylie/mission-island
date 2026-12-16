@@ -333,13 +333,14 @@
               <button id="next" aria-label="Next survey pin">→</button>
             </div>
             <p id="landmark"></p>
+            <span id="survey-result" class="sr-only" role="status" aria-atomic="true"></span>
             <p id="sighting"></p>
             <div class="row">
               <select id="heading" aria-label="Viewing direction"><option value="">Face nearest</option></select>
               <label id="depth"><input id="dive" type="checkbox" checked> Dive</label>
             </div>
             <a id="inspect" target="_blank" rel="noopener">View from this pin in 3D ↗</a>
-            <p>Opens a separate scene at this time of day and weather. Wildlife can differ.</p>
+            <p id="replay-note"></p>
           </details>
           <hr>
           <div class="row"><h2 id="count"></h2><select id="kind" aria-label="Filter by species"><option value="">All species</option></select></div>

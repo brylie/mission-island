@@ -138,8 +138,8 @@ export function createWaterGardens(m: MeshFactory, boat: TransformNode) {
     margins(time, light, motion, distance(pond, camera) < recipe.range)
     algae(frame, light, state)
     float(frame, state, grips)
-    if (!state && (!study || seek)) study = createMarsh()
-    const frogs = state ? state.frogs : study?.({ players: [{ ...camera, connected: true, sleeping: false }], weather }, delta)
+    if (!state && !frame.survey && (!study || seek)) study = createMarsh()
+    const frogs = state ? state.frogs : frame.survey ? frame.survey.frogs : study?.({ players: [{ ...camera, connected: true, sleeping: false }], weather }, delta)
     showFrogs(camera, time, frogs, !state)
     return frogs
   }

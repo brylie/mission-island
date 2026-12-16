@@ -11,7 +11,7 @@ import { calendarRate, summerDay } from '../src/weather.ts'
 import { bothTurning, readyToTurn, sunriseShow, windRunner } from '../src/wind-runners.ts'
 import { previewRunnerLabel, previewRunners } from '../src/workbench/wind-runner-preview.ts'
 import { starterResidents } from '../src/worlds/starter/residents.ts'
-import { memories, returnHint, sharedReply, walksOf } from '../src/worlds/starter/walk-stories.ts'
+import { heardLines, memories, returnHint, sharedReply, walksOf, wantsWalkReply } from '../src/worlds/starter/walk-stories.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
 
 const bram = starterResidents.findIndex((r) => r.id === 'bram')
@@ -65,7 +65,7 @@ test('two visitors can untangle opposite wheels together and come back to their 
   assert.equal(options(a).length, 0)
   assert.deepEqual(page(b).wheels, pair)
   advance(24)
-  assert.equal(ready(a).label, 'Give it a spin')
+  assert.equal(ready(a).label, 'Spin the big wheel')
   turn(a, 0)
   advance()
   const spun = page(b).wheels
@@ -81,7 +81,7 @@ test('two visitors can untangle opposite wheels together and come back to their 
 test('the first hand on one axle wins a tie while the other can work the other end or leave it for later', (t) => {
   const centre = atWalk('birds', [0, -0.85])
   const { a, b, advance } = crew(t, [hand(0), centre], book())
-  assert.equal(options(b).length, 2)
+  assert.deepEqual(options(b).map((o) => o.label).sort(), ['Untangle the big wheel', 'Untangle the little wheel'])
   turn(a, 0)
   turn(b, 0)
   advance()
@@ -118,8 +118,24 @@ test('one visitor can do both, and Bram remembers the race when the other return
   use(a, 'ask-walk', bram)
   advance()
   assert.equal(page(b).windStory, true)
-  assert.match(sharedReply('birds', page(b)), /same boat/)
+  assert.match(sharedReply('birds', page(b)), /My daughter .*same boat/)
   assert.ok(readJournal(b.state.journal, b.state.islandTime))
+})
+
+test('reading Bram’s first two clues stays possible when a companion uncovers a third', () => {
+  for (const discovery of ['camp', 'birds']) {
+    const notes = { ...book(), heard: ['landing', 'camp'], visited: [] }
+    const first = heardLines(walksOf('bram', notes), notes)
+    assert.equal(first.length, 2)
+    assert.equal(wantsWalkReply(walksOf('bram', notes), notes), false)
+    notes.visited.push(discovery)
+    const keys = walksOf('bram', notes)
+    assert.deepEqual(heardLines(keys, notes), first)
+    assert.equal(wantsWalkReply(keys, notes), true)
+    assert.ok(!notes.heard.includes('birds'))
+    notes.heard.push('birds')
+    assert.ok(heardLines(keys, notes).at(-1).includes(memories.birds.clue))
+  }
 })
 
 test('save validation preserves old walks and partial repairs but rejects invented claims', () => {

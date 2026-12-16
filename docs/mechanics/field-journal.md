@@ -38,7 +38,9 @@ Ask the neighbour again after a find. Their answer appears below the original me
 
 The two players share the same pages. Conversations and finds can happen in either order. The top of the page holds questions you can pick up whenever you like. Below them, the latest place you found comes first. Some margin notes change if you return in different light or at another tide. Look closely again when the action appears.
 
-There’s another thread in the painting at Mountain Camp. You can ask Bram about it or find the birds on your own. Either player can read the words on the rail, free a wing or return to Bram. A flag with one stripe remembers the first crew slot. Two stripes belong to the second. Pushing a wheel again keeps the same flag.
+There’s another thread in the painting at Mountain Camp. You can ask Bram about it or find the birds on your own. Either player can read the words on the rail, free a wing or return to Bram. A flag with one stripe remembers the first crew slot. Two stripes belong to the second. Pushing a wheel again keeps the same flag. When both are in reach, the prompt names the big or little wheel.
+
+If you’re listening to Bram when your partner finds something, the lines you’ve heard stay on screen. Close and reopen **Ask about a favourite walk** to hear what he has to add.
 
 A walk leaves your current job and rewards alone. You can take several questions with you at once. There’s no countdown, score or route on the map. For a few ideas to try together see [Juniper walks for two](../juniper-walks.md).
 

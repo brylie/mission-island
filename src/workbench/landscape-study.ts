@@ -19,6 +19,7 @@ import { almanacLength, moonName } from '../lantern-moon'
 import { landscapeControls } from '../assets/recipes/workbench-landscape-views'
 import { studioCamera } from '../assets/recipes/workbench-stage'
 import { previewWoodland } from './woodland-study'
+import { previewField } from './wildlife-preview'
 import { previewDriftwood } from './driftwood-preview'
 import { landscapeDuration } from '../playtest-link'
 import { createJuniperHabitat } from '../juniper-habitat'
@@ -62,6 +63,7 @@ export const landscapeStudy: Entry = {
     range('hour', 'Island hour', ...landscapeControls.hour),
     range('rain', 'Rain intensity', ...landscapeControls.rain),
     range('marketRainAge', 'Market · seconds since rain stopped', dryMarketRainAge, 0, dryMarketRainAge, marketAgeStepSeconds),
+    { type: 'checkbox', key: 'survey', label: 'Replay a survey visit at the focus', value: false },
     { type: 'checkbox', key: 'sunShafts', label: 'Volumetric sunlight', value: true },
     { type: 'checkbox', key: 'windRise', label: 'Raise from time zero with both drums full', value: false },
     { type: 'checkbox', key: 'schoolSail', label: 'Set the school sail on the harbour skiff', value: false },
@@ -72,6 +74,7 @@ export const landscapeStudy: Entry = {
   create(meshes, _values, _reportError, observe) {
     const hear = landscapeSound(meshes.scene)
     const preview = previewWoodland()
+    const sample = previewField()
     const school = previewDriftwood()
     const offshore = previewShelf()
     const court = previewCourt()
@@ -93,8 +96,22 @@ export const landscapeStudy: Entry = {
       world.buoys.forEach((buoy, index) => void poseFloating(buoy, time, index * buoyPhaseStride))
       const weather = { hour: Number(settings.hour), rain }
       const under = walk?.(time, settings)
-      const clock = Number(settings.clockStart ?? 0) + time
-      const pasture = pastureView(time, settings, weather)
+      const start = Number(settings.clockStart ?? 0)
+      const clock = start + time
+      const { field, survey, pasture, farmTime, threats, pier, hollow } = visit()
+      function visit() {
+        const field = settings.survey ? sample({ x: Number(settings.x), z: Number(settings.z) }, start, rain, time) : undefined
+        const survey = field && { walkers: field.players, frogs: field.frogs }
+        const pasture = field?.greenLife.pasture ?? pastureView(time, settings, weather)
+        const farmTime = field?.islandTime ?? time
+        const threats = survey?.walkers.filter((p) => p.grounded) ?? under?.walkers ?? []
+        const pier = field?.pier ?? quietPier(clock, weather)
+        const sky = weather.hour + '/' + rain
+        if (previousSky !== sky) habitat = createJuniperHabitat()
+        previousSky = sky
+        const hollow = field?.juniper ?? habitat(time, weather, [])
+        return { field, survey, pasture, farmTime, threats, pier, hollow }
+      }
       const mill = spring(time, settings, weather)
       const desk = counter(time, settings, weather)
       const wood = birdStudy()
@@ -109,11 +126,8 @@ export const landscapeStudy: Entry = {
           }
         : undefined
       const recovery = scar(settings)
-      const frame = { windStudy: previewRunners(clock), schoolSail: Boolean(settings.schoolSail), windfish: previewWindfish(settings, clock, time), camp: previewCamp(settings), recovery, onVisitorPose, mill, pasture, farmTime: time, time: clock, pier: quietPier(clock, weather), delta: delta * rate, seek, weather, camera, threats: under?.walkers ?? [], steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
-      const sky = weather.hour + '/' + rain
-      if (previousSky !== sky) habitat = createJuniperHabitat()
-      previousSky = sky
-      world.juniper(habitat(time, weather, []), time)
+      const frame = { survey, windStudy: previewRunners(clock), schoolSail: Boolean(settings.schoolSail), windfish: previewWindfish(settings, clock, time), camp: previewCamp(settings), recovery, onVisitorPose, mill, pasture, farmTime, time: clock, pier, delta: delta * rate, seek, weather, camera, threats, steps: under?.steps, floorSeed: under?.floorSeed, floorQuality: under?.quality }
+      world.juniper(hollow, time)
       showStreams({ rain }, time, light, rain)
       const runoff = marketRunoffPreview(rain, Number(settings.marketRainAge ?? dryMarketRainAge))
       const match = settings.pitch ? court(time, settings) : undefined
@@ -123,8 +137,12 @@ export const landscapeStudy: Entry = {
       const { welcome, packet } = previewCrossing(time, settings, world.ferry.update)
       const landing = packet?.state ?? welcome?.state
       const { garden, label: arrangement } = previewYard(settings)
-      const tide = world.updateEnvironment(frame, light, true, runoff, { layout: garden, song: song?.sample, letter, welcome: landing, driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame, book: desk?.book, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, seek, windStudy: frame.windStudy, windfish: frame.windfish, schoolSail: frame.schoolSail, camp: frame.camp, mill, pier: frame.pier, flightTime: clock, pasture, garden, farmTime: time }, match?.game, letter, landing, song?.sample) })
-      const sampleNote = firstLabel(arrangement, packet, recovery, under)
+      function groups() {
+        if (field) return { driftwood: field.driftwood, woodland: field.forest }
+        return { driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame }
+      }
+      const tide = world.updateEnvironment(frame, light, true, runoff, { layout: garden, song: song?.sample, letter, welcome: landing, ...groups(), book: desk?.book, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, seek, survey, windStudy: frame.windStudy, windfish: frame.windfish, schoolSail: frame.schoolSail, camp: frame.camp, mill, pier: frame.pier, flightTime: clock, pasture, garden, farmTime }, match?.game, letter, landing, song?.sample) })
+      const sampleNote = field ? 'Survey replay · ' + time.toFixed(1) + ' s since arrival' : firstLabel(arrangement, packet, recovery, under)
       // Each focussed study can own the framing and the readout.
       describe()
       function followBird() {

@@ -74,7 +74,8 @@ function wheels(player: Player, state: Snapshot, notes: WalkJournal): Interactio
     const at = { ...atWalk('birds', [hand.x, 0]), y: height + hand.y }
     const wheel = notes.wheels?.[subject]
     if (distance(player, at) > wind.reach || !readyToTurn(wheel, state.islandTime, calendarRate(state.dayMinutes))) continue
-    options.push({ action: 'turn-wheel', key: 'E', subject, name: hand.name, at, radius: wind.choose, label: wheel ? 'Give it a spin' : 'Untangle the cord' })
+    const label = (wheel ? 'Spin the ' : 'Untangle the ') + hand.name.toLowerCase()
+    options.push({ action: 'turn-wheel', key: 'E', subject, name: hand.name, at, radius: wind.choose, label })
   }
   return options.sort((a, b) => distance(a.at!, player) - distance(b.at!, player))
 }

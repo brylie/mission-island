@@ -27,11 +27,12 @@ export function stepAlongSand(pose: ReturnType<typeof firstStep>, at: Bird, time
     const dx = at.x - pose.x, dz = at.z - pose.z
     const gap = Math.hypot(dx, dz)
     const walk = gap > g.still * dt
-    const aim = walk ? Math.atan2(dx, dz) : at.heading
+    const travel = Math.atan2(dx, dz)
+    const aim = walk ? travel : at.heading
     const delta = aim - pose.heading
     const yaw = Math.atan2(Math.sin(delta), Math.cos(delta))
     pose.heading += Math.sign(yaw) * Math.min(Math.abs(yaw), dt * g.turnRate)
-    const facing = Math.max(0, Math.cos(aim - pose.heading))
+    const facing = Math.max(0, Math.cos(travel - pose.heading))
     const pace = gait.fleeSpeed * g.hurry * dt * facing
     const length = Math.min(gap, Math.max(gap - g.lead, pace))
     const amount = gap ? length / gap : 0

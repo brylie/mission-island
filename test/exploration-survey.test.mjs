@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { URL } from 'node:url'
 import { waterAt } from '../src/lantern-water.ts'
-import { readLandscapeView } from '../src/playtest-link.ts'
+import { landscapeDuration, landscapeWindow, readLandscapeView } from '../src/playtest-link.ts'
 import { overlapsProp } from '../src/scenery.ts'
 import { groundHeight, waterLevel, withinSkiffBoundary } from '../src/terrain.ts'
 import { distance } from '../src/world.ts'
-import { bearing, canDive, closestToPin, compass, direction, fieldPins, nearestPlace, pinLink, surveyRoutes } from '../src/workbench/exploration-survey.ts'
+import { census } from '../src/wildlife-frame.ts'
+import { fieldSample, previewField } from '../src/workbench/wildlife-preview.ts'
+import { bearing, canDive, closestToPin, compass, direction, fieldPins, nearestPlace, pinLink, surveyAge, surveyRoutes } from '../src/workbench/exploration-survey.ts'
 
 test('survey ranks distant, separated samples without consuming random button rolls', () => {
   const ordinary = fieldPins(), expected = fieldPins()
@@ -63,5 +65,50 @@ test('land, surface and dive inspection start at the pin, with a compass heading
         assert.equal(height < waterAt(p), diving && canDive(p))
       })
     }
+  }
+})
+
+test('field links replay the walker’s time at each pin, including the same feeding fish and canopy perches', () => {
+  const see = previewField()
+  const { land, sea } = surveyRoutes()
+  for (const pin of [...land, ...sea]) {
+    const next = fieldSample(pin, 10, 0)
+    const frames = Array.from({ length: 10 }, next)
+    for (const sample of [frames[8], frames[9], frames[2]]) {
+      const age = surveyAge(sample.time, 10)
+      const link = new URL(pinLink('https://island.test/?session=secret', pin, 0, true, sample.hour, 0, sample.time, undefined, age))
+      const view = readLandscapeView(link.searchParams)
+      const timeline = landscapeWindow(view.time, view.surveyAge)
+      assert.ok(Math.abs(timeline.time - age) < 1e-6)
+      const [x, z] = view.focus
+      const pose = see({ x, z }, timeline.start, 0, timeline.time)
+      const here = census(pose, pose.players)
+      assert.deepEqual(here.tracks.map((p) => p.id), sample.tracks.map((p) => p.id))
+      for (const [i, track] of here.tracks.entries()) {
+        const original = sample.tracks[i]
+        assert.ok(distance(track, original) < 0.002, track.id)
+        for (const [j, fish] of (track.fish ?? []).entries()) assert.ok(distance(fish, original.fish[j]) < 0.002, track.id)
+      }
+      for (const animal of pose.forest?.animals ?? []) {
+        assert.ok(Math.abs(sample.heights.get(animal.id) - animal.y) < 0.002)
+      }
+    }
+  }
+})
+
+test('replay links bound the simulation work and ordinary camera links stay independent', () => {
+  const p = surveyRoutes().land[0]
+  const link = new URL(pinLink('https://island.test/?survey=9', p, 0, false, 6, 0.3, 5))
+  assert.equal(link.searchParams.has('survey'), false)
+  assert.deepEqual(landscapeWindow(153, 0.9), { start: 152.1, time: 0.9 })
+  assert.equal(surveyAge(landscapeDuration + 1, 6), undefined)
+  for (const s of ['', '-1', 'Infinity', '6', '1,2', String(landscapeDuration + 1)]) {
+    link.searchParams.set('survey', s)
+    assert.equal(readLandscapeView(link.searchParams), undefined)
+  }
+  for (const y of [-100, 100]) {
+    const tilted = new URL(pinLink(link.href, p, 0, false, 10, 0, 153, { ...p, y }))
+    const { camera } = readLandscapeView(tilted.searchParams)
+    assert.equal(camera.beta > Math.PI / 2, y > 0)
   }
 })

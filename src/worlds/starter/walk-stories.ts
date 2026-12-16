@@ -99,6 +99,15 @@ export function wantsWalkReply(keys: Walk[], notes?: WalkJournal) {
     || (key === 'birds' && bothTurning(notes) && !notes.windStory))
 }
 
+// A partner can uncover a new question while we’re reading. Keep every
+// answer already heard until the reader chooses to ask again.
+export function heardLines(keys: Walk[], notes?: WalkJournal) {
+  return notes
+    ? keys.filter((key) => notes.heard.includes(key))
+        .map((key) => '“' + (sharedReply(key, notes) ?? memories[key].clue) + '”')
+    : []
+}
+
 // Preserve the words the neighbours have actually said. The name of
 // the pair at berth seven stays with Bram until someone asks him again.
 export function sharedReply(key: Walk, notes: WalkJournal) {
@@ -109,7 +118,7 @@ export function sharedReply(key: Walk, notes: WalkJournal) {
 
 export function walkAnswer(key: Walk, notes: WalkJournal) {
   if (!notes.visited.includes(key)) return memories[key].clue
-  if (key === 'birds' && bothTurning(notes)) return 'She put us both in the same boat! I spent a whole summer making my wheel go faster. She knew how the race would end.'
+  if (key === 'birds' && bothTurning(notes)) return 'My daughter put us both in the same boat! I spent a whole summer making my wheel go faster. She knew how the race would end.'
   if (key === 'landing' && schoolBoat(notes)) return 'Seven was the school boat. I used to take ages tying my shoes on that dock. It gave Wren and Kit another minute. Once, even that wasn’t long enough.'
   return memories[key].reply
 }

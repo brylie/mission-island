@@ -1,6 +1,7 @@
 import { initialGateRepair } from '../gate-repair.ts'
 import { firstGreen } from '../green-life.ts'
 import { createJuniperHabitat } from '../juniper-habitat.ts'
+import { landscapeDuration } from '../playtest-link.ts'
 import { secondsAtIslandHour } from '../residents/schedule.ts'
 import { createMarsh } from '../simulation/alder-marsh.ts'
 import { createDriftwoodSchool } from '../simulation/driftwood-school.ts'
@@ -14,10 +15,12 @@ import { census, type Census, type Track } from '../wildlife-frame.ts'
 import { skiffStart, type Point } from '../world.ts'
 
 const seed = 1693
-export function fieldSample(at: Point, hour: number, rain: number) {
+// The survey and its 3D replay run the same visitor, clock and schools.
+// Only the flat census goes to the chart. The scene keeps full poses locally.
+function runField(at: Point, start: number, rain: number) {
   const life = neighborhood(), hollow = createJuniperHabitat(), marsh = createMarsh()
   const bay = createDriftwoodSchool(seed), pier = createPierGulls()
-  const start = secondsAtIslandHour(hour)
+  const hour = weatherAt(start).hour
   const greenLife = firstGreen()
   const pasture = greenLife.pasture = firstPasture(start)
   const y = groundHeight(at)
@@ -40,7 +43,40 @@ export function fieldSample(at: Point, hour: number, rain: number) {
     world.weather.hour = weatherAt(world.islandTime).hour
     stepPasture(pasture, world.islandTime, world.weather, players)
     world.pier = pier(world, grazingStep)
-    return census({ ...world, driftwood, forest: life(world, grazingStep), frogs: marsh(world, grazingStep), juniper: hollow(time, world.weather, players) }, players)
+    return { ...world, driftwood, forest: life(world, grazingStep), frogs: marsh(world, grazingStep), juniper: hollow(time, world.weather, players) }
+  }
+}
+
+// Perch heights stay local. The host still sends its two-dimensional census.
+export type FieldFrame = Census & { heights?: ReadonlyMap<string, number> }
+export function fieldSample(at: Point, hour: number, rain: number) {
+  const step = runField(at, secondsAtIslandHour(hour), rain)
+  return () => {
+    const sample = step()
+    const heights = new Map(sample.forest?.animals.map(({ id, y }) => [id, y]))
+    return { ...census(sample, sample.players), heights }
+  }
+}
+
+// A fixed focus keeps the visitor still while the camera orbits. Scrubbing
+// back, moving the visitor or changing the weather restarts only this run.
+export function previewField() {
+  let run: ReturnType<typeof runField> | undefined
+  let frame: ReturnType<ReturnType<typeof runField>> | undefined
+  let key = '', ticks = 0
+  return (at: Point, start: number, rain: number, elapsed: number) => {
+    const recipe = [at.x, at.z, start, rain].join('/')
+    const target = Math.max(1, Math.round(Math.min(elapsed, landscapeDuration) / grazingStep))
+    if (!run || recipe !== key || target < ticks) {
+      key = recipe
+      ticks = 0
+      run = runField(at, start, rain)
+    }
+    while (ticks < target) {
+      frame = run()
+      ticks++
+    }
+    return frame
   }
 }
 

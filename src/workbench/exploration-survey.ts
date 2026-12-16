@@ -2,7 +2,8 @@ import { walks } from '../assets/geometry/curiosity.ts'
 import { namedPlaces } from '../journal/journal.ts'
 import { juniperCenter } from '../juniper-habitat.ts'
 import { waterAt } from '../lantern-water.ts'
-import { landscapeLink } from '../playtest-link.ts'
+import { secondsAtIslandHour } from '../residents/schedule.ts'
+import { landscapeDuration, landscapeLink } from '../playtest-link.ts'
 import { overlapsProp } from '../scenery.ts'
 import { seededRandom } from '../seeded-random.ts'
 import { coastBounds, groundHeight, offshoreLimitMetres, waterDepth, waterLevel, withinSkiffBoundary } from '../terrain.ts'
@@ -26,6 +27,7 @@ const landTilt = 0.12
 const seaTilt = 0.035
 const minimumLook = 0.55
 const shoreEye = 0.23
+const maxSlope = 12
 
 // A survey and the two random buttons share a distribution, never a cursor.
 export function fieldPins() {
@@ -96,22 +98,30 @@ export function bearing(pin: Point, at: Point) {
 export const canDive = (p: Point) => waterDepth(p) >= diveDepth
 export const direction = (index: number) => index * step
 
+// A live crew can have different arrival times and paths. Only a stationary
+// seeded visitor can be replayed from the pin and one bounded duration.
+export function surveyAge(time: number, hour: number) {
+  const age = time - secondsAtIslandHour(hour)
+  return age >= 0 && age <= landscapeDuration ? age : undefined
+}
+
 // Inspect from the pin itself. ArcRotateCamera orbits a point just in front of the eye.
-export function pinLink(base: string, pin: Point, yaw: number, dive: boolean, hour: number, rain: number, time: number, shorebird?: Point) {
+export function pinLink(base: string, pin: Point, yaw: number, dive: boolean, hour: number, rain: number, time: number, aim?: Point & { y?: number }, age?: number) {
   const below = dive && canDive(pin)
   const y = below
     ? waterAt(pin) - Math.min(waterDepth(pin) * half, diveLimit)
     : Math.max(groundHeight(pin), waterAt(pin)) + eyeLevel
-  const tilt = shorebird && !below
-    ? (y - groundHeight(shorebird) - shoreEye) / Math.max(minimumLook, distance(shorebird, pin))
+  const tilt = aim && !below
+    ? (y - (aim.y ?? groundHeight(aim) + shoreEye)) / Math.max(minimumLook, distance(aim, pin))
     : below ? seaTilt : landTilt
-  const down = lookAhead * tilt
+  const down = lookAhead * Math.max(-maxSlope, Math.min(maxSlope, tilt))
   const dx = Math.sin(yaw) * lookAhead, dz = Math.cos(yaw) * lookAhead
   return landscapeLink(base, {
     focus: [pin.x, pin.z],
     hour,
     rain,
     time,
+    surveyAge: age,
     grid: false,
     wireframe: false,
     camera: {

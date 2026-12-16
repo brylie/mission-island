@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { jump } from '../server/crew-motion.ts'
+import { stepPlayerOnTerrain } from '../src/simulation/movement.ts'
 import { strandArt } from '../src/assets/geometry/shell-strand.ts'
 import { firstStep, stepAlongSand } from '../src/assets/strand-steps.ts'
 import { propTop } from '../src/scenery.ts'
@@ -9,7 +11,7 @@ import { interactions } from '../src/interaction-options.ts'
 import { fieldPlace } from '../src/journal/journal.ts'
 import { strandFlock, shorebirds } from '../src/simulation/oystercatchers.ts'
 import { feedingStrip, strandPoint, strandsNear } from '../src/simulation/strand.ts'
-import { coastBounds, groundHeight, waterLevel } from '../src/terrain.ts'
+import { coastBounds, groundHeight, walkingHeight, waterLevel } from '../src/terrain.ts'
 import { motionTime } from '../src/weather.ts'
 import { crewSprintMultiplier, crewWalkSpeed, distance } from '../src/world.ts'
 import { strand } from '../src/worlds/starter/layout/wildlife.ts'
@@ -97,6 +99,34 @@ test('a passing crewmate gives the waders time to turn and the feet stay inside 
       assert.equal(pose.feet, 48 + other.phase)
       assert.ok(strandArt.lead < strand.aimRadius)
     }
+  }
+})
+
+test('jumping by the wrack does not remove a visitor between takeoff and landing', () => {
+  for (const hz of [15, 30, 60]) {
+    const who = player(0, north, { connected: true, grounded: true, y: walkingHeight(north) })
+    const motor = { player: who, verticalSpeed: 0 }
+    const poses = new Map()
+    let airborne = false
+    for (let i = 0; i < hz * 3; i++) {
+      if (i === hz) jump(motor)
+      stepPlayerOnTerrain(motor, [], { x: 0, z: 0 }, false, 1 / hz, () => -Infinity)
+      airborne ||= !who.grounded
+      const time = motionTime({ islandTime: 80, dayMinutes: 60 }) + i / hz
+      for (const bird of shorebirds(who, time, 10, [who])) {
+        const pose = poses.get(bird.id) ?? firstStep()
+        const previous = { ...pose }
+        stepAlongSand(pose, bird, time)
+        poses.set(bird.id, pose)
+        if (!i) continue
+        assert.ok(distance(pose, bird) < strand.aimRadius)
+        assert.ok(distance(previous, pose) * hz < 3.6)
+        const forward = (pose.x - previous.x) * Math.sin(pose.heading) + (pose.z - previous.z) * Math.cos(pose.heading)
+        assert.ok(forward >= 0)
+      }
+    }
+    assert.ok(airborne && who.grounded && poses.size >= 2)
+    assert.deepEqual(shorebirds(who, 80, 10, [{ ...who, y: 60 }]), shorebirds(who, 80, 10, []))
   }
 })
 

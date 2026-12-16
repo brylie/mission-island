@@ -12,7 +12,7 @@ import type { Census } from '../wildlife-frame'
 import { distance, forest, town, type Point } from '../world'
 import { listeningPlaces } from '../worlds/starter/layout/wildlife'
 import { homeMark, observerMap, seaMarks, sourceMarks } from './observer-map'
-import { closestToPin, fieldPins } from './exploration-survey'
+import { closestToPin, fieldPins, surveyAge } from './exploration-survey'
 import { surveyPanel } from './survey-panel'
 import { fieldBook, fieldSample, type RecordLine } from './wildlife-preview'
 
@@ -124,7 +124,8 @@ function render() {
     .map((r) => ({ ...r, ...closestToPin(pin, r.animal) }))
   const current = rows.filter((r) => r.present && Number.isFinite(r.metres))
   const near = current.filter((r) => r.metres <= c.close)
-  const overlay = survey(pin, frame, near, kind.value ? nice(kind.value) : '')
+  const age = frame && !live() && pin === walker ? surveyAge(frame.time, Number(select('hour').value)) : undefined
+  const overlay = survey(pin, frame, near, kind.value ? nice(kind.value) : '', age)
   const record = book.lines.get(selected)
   if (record && following) map.focus(record.animal)
   map.draw(rows, selected, pin, frame?.walkers ?? [], enabled('sites'), enabled('tails'), enabled('walks'), overlay)
@@ -141,7 +142,8 @@ function render() {
     el('home-mark').hidden = !homeMark(marks, a)
     text('follow', following ? 'Stop following' : 'Follow')
   }
-  text('distance-key', rows.length ? 'From pin · nearest fish per shoal' : 'No reports in this selection')
+  const legend = rows.some((r) => r.animal.fish) ? 'From pin · nearest fish per shoal' : 'Distance from field pin'
+  text('distance-key', rows.length ? legend : 'No reports in this selection')
   list(rows.sort((a, b) => distance(a.first, pin) - distance(b.first, pin)))
 }
 

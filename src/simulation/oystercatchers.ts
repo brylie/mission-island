@@ -31,13 +31,16 @@ function stroll(strip: Strand, time: number, index: number, side: number) {
   return { along, step, stride: clamp(Math.abs(to - from) * step / (walking * s.cycle * gait.walkSpeed)), phase, sign: Math.sign(to - from) }
 }
 
-function forage(strip: Strand, index: number, pair: boolean, time: number, visitors: readonly Point[]) {
+function forage(strip: Strand, index: number, pair: boolean, time: number, visitors: readonly Visitor[]) {
   const side = index ? 1 : -1
   const walk = stroll(strip, time, index, pair ? side : 0)
   const base = strandPoint(strip, walk.along)
+  const floor = groundHeight(base)
   let wary = 0, flee = 0
   for (const p of visitors) {
-    const d = distance(p, base)
+    // Keep a walker present through takeoff and landing. A glider
+    // high overhead has no effect, even when directly above the bird.
+    const d = Math.hypot(distance(p, base), (p.y ?? floor) - floor)
     wary = Math.max(wary, smoothstep((s.watch - d) / (s.watch - walker.alertRange)))
     flee = Math.max(flee, smoothstep(1 - d / s.watch))
   }
@@ -66,10 +69,10 @@ function forage(strip: Strand, index: number, pair: boolean, time: number, visit
 
 // No new snapshot or wandering timer. Both clients, the host's sighting
 // check and the map use the same pose at the same clock and visitor positions.
-type Visitor = Point & Partial<Pick<Player, 'connected' | 'grounded' | 'sleeping' | 'seat'>>
+type Visitor = Point & Partial<Pick<Player, 'connected' | 'y' | 'sleeping' | 'seat'>>
 export function shorebirds(at: Point, time: number, hour: number, players: readonly Visitor[]) {
   if (daylight(hour) < s.flightLight) return []
-  const visitors = players.filter((p) => p.connected !== false && p.grounded !== false && !p.sleeping && !p.seat)
+  const visitors = players.filter((p) => p.connected !== false && !p.sleeping && !p.seat)
   const birds = []
   for (const strip of strandsNear(at)) {
     const count = strandFlock(strip)
