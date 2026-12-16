@@ -3,6 +3,7 @@ import { daySeconds, hoursPerDay } from '../src/weather.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { browseRuns, besideRun } from '../src/simulation/browse-runs.ts'
+import { juniperViews } from '../src/assets/recipes/juniper-views.ts'
 import { runVisitor } from '../src/simulation/run-visitor.ts'
 import { createForestLife } from '../src/simulation/forest-life.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
@@ -33,6 +34,13 @@ test('seeded browse runs include quiet beds and walkable, grade-limited escape r
         y = groundHeight(p)
       }
     }
+  }
+})
+
+test('the two quiet walks still look down real tracks after a road change', () => {
+  for (const id of ['alder-verge', 'westfell-slot']) {
+    const { eye, look } = juniperViews[id]
+    assert.ok(runs.some((site) => !site.species && besideRun(eye, site, 3) && besideRun(look, site, 2)), id)
   }
 })
 

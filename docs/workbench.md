@@ -33,6 +33,8 @@ Choose **Wildlife map** in the Workbench header or open [the map](../workbench.h
 
 ### The high road
 
+The [trail behind Westfell](../workbench.html?view=westfell-slot#landscape) and the [bank above the ford](../workbench.html?view=alder-verge#landscape) show two unoccupied runs at walking height. Find each line on the Wildlife map. Try hiding the lines and following the worn ground with the camera.
+
 In **Pick a place**, choose **Headwaters · storm litter** or **Night watch · the north window**. The link below the picker opens the matching Landscape view. The [night view](../workbench.html?view=westfell-stars#landscape) pauses on the first streak. Press Play to catch its companion or scrub backwards to try the same moment. You can compare the [verge](../workbench.html?view=headwaters-verge#landscape) with the actual bend in the [two live checkpoints](mechanics/fire-watch.md#playtests). The Observatory stays read-only.
 
 ### Exploration survey

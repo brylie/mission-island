@@ -84,6 +84,8 @@ export const juniperViews = {
     hour: 10,
     weather: 'clear',
   },
+  'westfell-slot': { label: 'The trail behind the watch', kind: 'landscape', eye: { x: -785.59, z: 463.36, height: 1.55 }, look: { x: -788.64, z: 467.82, height: 0.16 }, fov: 0.95, hour: 15.6, weather: 'clear' },
+  'alder-verge': { label: 'Hoof marks above Alder Ford', kind: 'landscape', eye: { x: -341.64, z: 357.36, height: 1.51 }, look: { x: -337.21, z: 353.96, height: 0.19 }, fov: 0.94, hour: 15.6, weather: 'clear' },
   'headwaters-verge': { label: 'Headwaters · storm litter', kind: 'landscape', eye: { x: -498.4, z: 383.9, height: 1.64 }, look: { x: -503.9, z: 385.77, height: 0.14 }, fov: 0.85, hour: 15, weather: 'clear' },
   'headwaters-grate': { label: 'The old casting', kind: 'landscape', eye: { x: -504.34, z: 384.47, height: 1.51 }, look: { x: -505, z: 386, height: 0.11 }, fov: 0.84, hour: 13, weather: 'clear' },
   'pine-draw-fork': { label: 'The other way up', kind: 'landscape', eye: { x: -332, z: 341, height: 1.65 }, look: { x: -328.4, z: 351.5, height: 1.5 }, fov: 0.94, hour: 10, weather: 'clear' },

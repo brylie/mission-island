@@ -139,12 +139,13 @@ function addBites(frame: ForestFrame, bites?: Bite[]) {
 // Either player can wake a site. Pause it outside earshot, once all its cast are out of view.
 export function createForestLife(study?: ListeningPlace[], memory = birdTraces()) {
   const sites = study ?? listeningSites()
-  const flight = study ? undefined : canopyFlight(sites, memory)
+  let flight = study ? undefined : canopyFlight(sites, memory)
   let routes = study ? [] : browseRuns()
   const residents = () => routes.map((site) => ({ site, step: runVisitor(site) }))
   let runs = residents()
   function refreshRuns() {
     if (!study && routes !== browseRuns()) {
+      flight = canopyFlight(sites, memory)
       routes = browseRuns()
       runs = residents()
     }
@@ -169,12 +170,12 @@ export function createForestLife(study?: ListeningPlace[], memory = birdTraces()
       const guest = crest(dt, world.islandTime, world.weather, observing ? [] : visitors, world.greenLife?.rill)
       if (guest) frame = { animals: [guest], tracks: [] }
     }
+    refreshRuns()
     const birds = flight?.(dt, visitors, world.weather, observing)
     if (birds?.length) {
       frame ??= { animals: [], tracks: [] }
       frame.animals.push(...birds)
     }
-    refreshRuns()
     for (const { site, step } of runs) {
       if (!step || !visitors.some((p) => besideRun(p, site, browseRun.wake))) continue
       const next = step(dt, observing ? [] : visitors, world.weather, world.islandTime)

@@ -14,6 +14,10 @@ import { highwoodSolidTop } from '../src/highwood-solids.ts'
 import { standingPlants } from '../src/highwood-standing.ts'
 import { gradeRoadLayer, previewRoadLayouts, roadCulverts, roadDelta, roadFormation, roadLayoutKey, roadsBaked } from '../src/roads.ts'
 import { islandRocks, islandTrees, northernRegionProps } from '../src/scenery.ts'
+import { canopySurvey } from '../src/simulation/canopy-flight.ts'
+import { browseRuns } from '../src/simulation/browse-runs.ts'
+import { listeningSites } from '../src/woodland-sites.ts'
+import { distance } from '../src/world.ts'
 import { roadSources } from '../src/worlds/starter/generation/bake-sources.ts'
 import { plantFits } from '../src/worlds/starter/highwood-clearings.ts'
 import { highwoodPlanting } from '../src/worlds/starter/highwood-planting.ts'
@@ -123,14 +127,28 @@ test('every baked plant fits the source tree\'s roads, and the forest, solids an
 })
 
 test('previewing a draft road clears its trees, solids and rocks, and the source tree\'s roads bring them back', () => {
-  const trunk = highwoodPlanting().find((plant) => plant.layer === 'canopy' && highwoodSolidTop(plant, 0) > -Infinity)
-  assert.ok(trunk, 'a solid canopy tree to lay a road through')
+  const sites = listeningSites()
+  const patches = canopySurvey(sites), trails = browseRuns()
+  const cut = patches.find(({ centre }) => centre.x < -650 && centre.z < 250 && highwoodSolidTop(centre, 0) > -Infinity)
+  assert.ok(cut, 'a solid canopy tree to lay a road through')
+  const { centre: trunk, key } = cut
+  assert.equal(new Set(patches.map((p) => p.key)).size, patches.length)
   const draft = { id: 'draft-test', name: 'Draft test road', kind: 'fire-road', points: [{ x: trunk.x - 40, z: trunk.z }, { x: trunk.x + 40, z: trunk.z }], bends: [0] }
   const rocks = highwoodGraniteRocks(), trees = islandTrees(), stones = islandRocks(), northern = northernRegionProps()
   try {
     previewRoadLayouts([...starterRoads, draft])
     assert.ok(!standingPlants().includes(trunk), 'the tree on the draft road no longer stands')
     assert.ok(!plantFits(trunk, trunk.layer))
+    const after = canopySurvey(sites), paths = browseRuns()
+    assert.ok(!after.some((p) => p.key === key))
+    // The local canopy changes. Independent stands must keep their
+    // residents and food paths when a designer moves an island road.
+    for (const p of patches.filter((p) => distance(p.centre, trunk) > 400)) {
+      assert.deepEqual(after.find((s) => s.key === p.key), p)
+    }
+    for (const r of trails.filter((p) => distance(p, trunk) > 400)) {
+      assert.deepEqual(paths.find((s) => s.id === r.id), r)
+    }
     assert.equal(highwoodSolidTop(trunk, 0), -Infinity, 'nor is it solid')
     assert.notEqual(highwoodGraniteRocks(), rocks, 'the granite outcrops are placed again')
     assert.notEqual(islandTrees(), trees, 'the old island\'s trees are placed again')

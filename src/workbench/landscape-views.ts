@@ -42,7 +42,7 @@ function walkShot(id: Walk): LandscapeView {
   return { ...orbit, label: 'Walk · ' + name, focus: { x, z, height: rise + height } }
 }
 
-function roadShot(id: 'headwaters-verge' | 'westfell-stars', time: number): LandscapeView {
+function roadShot(id: 'headwaters-verge' | 'westfell-stars' | 'alder-verge' | 'westfell-slot', time = 0): LandscapeView {
   const { label, eye, look, fov, hour } = juniperViews[id]
   const { target, alpha, beta, radius } = orbitFromEye(eye, look, fov)
   return { label, focus: { x: look.x, z: look.z, height: target[1] }, alpha, beta, radius, hour, time }
@@ -50,7 +50,9 @@ function roadShot(id: 'headwaters-verge' | 'westfell-stars', time: number): Land
 
 export const landscapeViews: Readonly<Record<string, LandscapeView>> = {
   'westfell-stars': roadShot('westfell-stars', nightWatch.first + nightWatch.flight * half),
-  'headwaters-verge': roadShot('headwaters-verge', 0),
+  'headwaters-verge': roadShot('headwaters-verge'),
+  'westfell-slot': roadShot('westfell-slot'),
+  'alder-verge': roadShot('alder-verge'),
   'pinewoods-sunrise': landscapeShotPresets['pinewoods-sunrise'],
   'harbor-gulls': landscapeShotPresets['harbor-gulls'],
   'ferry-approach': landscapeShotPresets['ferry-approach'],

@@ -1,3 +1,4 @@
+import { standingPlants } from '../highwood-standing.ts'
 import { nearGradedRoad, roadClearance, onRoadsChange } from '../roads.ts'
 import { highwoodGroundAt, habitatFromGround, dominantHabitat } from '../worlds/starter/highwood-habitat.ts'
 import { seededRandom } from '../seeded-random.ts'
@@ -5,7 +6,7 @@ import { groundHeight } from '../terrain.ts'
 import { listeningSites, type ListeningPlace } from '../woodland-sites.ts'
 import { distance, offset, type Point } from '../world.ts'
 import { onHighwood } from '../worlds/starter/highwood-habitat-source.ts'
-import { browseRun as b, woodland } from '../worlds/starter/layout/wildlife.ts'
+import { browseRun as b, pearClose, woodland } from '../worlds/starter/layout/wildlife.ts'
 import { canopySurvey } from './canopy-flight.ts'
 import { canOccupyGround } from './movement.ts'
 
@@ -73,13 +74,24 @@ function survey(random: () => number) {
   return { trace, refuge, extend }
 }
 
+// Revisit the two trails in the walking guide first. Their old survey
+// seeds still need a standing tree, safe ground and both ways out.
+function* beds(sites: ListeningPlace[]) {
+  for (const [id, bed] of [['pear-close', pearClose.bed], ['alder-bank', b.fordBed]] as const) {
+    const centre = standingPlants().find((p) => p.layer === 'canopy' && distance(p, bed) < b.sample)
+    if (centre) yield { centre, id, seed: bed.seed }
+  }
+  for (const { centre, roll, key } of canopySurvey(sites)) {
+    yield { centre, id: 'wild-run-' + key, seed: Math.floor(roll * woodland.ground.seed) }
+  }
+}
+
 export function browseRuns() {
   if (cached) return cached
   const sites = listeningSites()
   const runs: Run[] = []
-  for (const [i, { centre, roll }] of canopySurvey(sites).entries()) {
+  for (const { centre, id, seed } of beds(sites)) {
     if (!onHighwood(centre) || sites.some((p) => distance(p, centre) < b.spacing) || runs.some((p) => distance(p, centre) < b.spacing)) continue
-    const seed = Math.floor(roll * woodland.ground.seed) + i
     const random = seededRandom(seed)
     const { trace, refuge } = survey(random)
     const run = trace(centre)
@@ -106,7 +118,7 @@ export function browseRuns() {
     // as a way out and start the bed one bend farther into the wood.
     if (!before.length && stop > b.minimum) before.push(...run.splice(0, 1))
     if (!before.length || !after.length) continue
-    runs.push({ ...run[0], run, before, after, id: 'wild-run-' + i, seed, deer: species === 'roe-deer', species })
+    runs.push({ ...run[0], run, before, after, id, seed, deer: species === 'roe-deer', species })
   }
   for (const site of runs) continueRun(site, runs)
   cached = runs

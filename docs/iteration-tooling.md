@@ -52,6 +52,7 @@ Presets are declarative data in [`src/assets/recipes/capture-presets.ts`](../src
 | Preset | View |
 | --- | --- |
 | `west-walk-turn`, `ford-to-mill` | Walk the sailcloth path from the end of the track and check what the hedge hides at eye level. |
+| `westfell-slot`, `alder-verge` | Follow the impressions into the trees or back to the gravel. |
 | `headwaters-verge`, `headwaters-grate` | Storm debris at walking height and the drain under the leaves. |
 | `pine-draw-fork`, `highwater-return` | Read the signs from the second entrance and on the way home. |
 | `westfell-stars`, `westfell-dial` | Use `--seed 10` for the first streak through the north window. Compare the deck by day. |

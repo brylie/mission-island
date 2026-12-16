@@ -3,7 +3,7 @@ import { coastalCanopy } from '../green-planting.ts'
 import { standingPlants } from '../highwood-standing.ts'
 import type { Weather } from '../protocol.ts'
 import { onRoadsChange } from '../roads.ts'
-import { seededRandom } from '../seeded-random.ts'
+import { hash } from '../math/noise.ts'
 import { treeSeat, type BirdTree, type ListeningPlace } from '../woodland-sites.ts'
 import { buildings, distance, type Point } from '../world.ts'
 import type { Planting } from '../worlds/starter/highwood-planting.ts'
@@ -28,34 +28,35 @@ function crossesRoof(houses: typeof buildings, plants: Planting[], tree: Plantin
     && h.z + h.d * half + minSpacing > Math.min(...zs) && h.z - h.d * half - minSpacing < Math.max(...zs))
 }
 
-const key = (x: number, z: number) => x + ':' + z
+const binKey = (x: number, z: number) => x + ':' + z
 
 // Survey the canopy that actually grew, including the first island and
 // the margins beyond the listening patches. Buckets only index neighbours.
 export function canopyRuns(sites: ListeningPlace[]) {
-  const random = seededRandom(seed)
   const bins = new Map<string, Planting[]>()
   const trees = [...coastalCanopy(), ...standingPlants()].filter((p) => p.layer === 'canopy' && p.age !== 'young')
   const candidates = trees.map((p) => {
     const x = Math.floor(p.x / radius), z = Math.floor(p.z / radius)
-    const bin = bins.get(key(x, z)) ?? []
+    const bin = bins.get(binKey(x, z)) ?? []
     bin.push(p)
-    bins.set(key(x, z), bin)
-    return { p, x, z, rank: random(), roll: random() }
+    bins.set(binKey(x, z), bin)
+    // Clearing a strip of road must not reroll birds across the island.
+    const u = Math.round(p.x), v = Math.round(p.z)
+    return { p, x, z, key: u + '-' + v, rank: hash(u, v, seed), roll: hash(u, v, seed + 1) }
   })
-  const runs: { centre: Point, plants: Planting[], roll: number }[] = []
-  for (const { p, x, z, roll } of candidates.sort((a, b) => a.rank - b.rank)) {
+  const runs: { centre: Point, plants: Planting[], roll: number, key: string }[] = []
+  for (const { p, x, z, roll, key } of candidates.sort((a, b) => a.rank - b.rank)) {
     if (sites.some((s) => distance(p, s) < spacing) || runs.some((r) => distance(p, r.centre) < spacing)) continue
     const nearby = buildings.filter((h) => Math.abs(h.x - p.x) < h.w * half + radius + minSpacing && Math.abs(h.z - p.z) < h.d * half + radius + minSpacing)
     const plants: Planting[] = [p]
     for (let i = x - 1; i <= x + 1; i++) for (let j = z - 1; j <= z + 1; j++) {
-      for (const tree of bins.get(key(i, j)) ?? []) {
+      for (const tree of bins.get(binKey(i, j)) ?? []) {
         if (distance(p, tree) > radius || plants.some((a) => distance(a, tree) < minSpacing)) continue
         if (crossesRoof(nearby, plants, tree)) continue
         plants.push(tree)
       }
     }
-    if (plants.length >= minimum) runs.push({ centre: p, plants, roll })
+    if (plants.length >= minimum) runs.push({ centre: p, plants, roll, key })
   }
   return runs
 }
@@ -68,11 +69,11 @@ onRoadsChange(() => {
 export const canopySurvey = (sites: ListeningPlace[]) => survey ??= canopyRuns(sites)
 
 export function canopyFlight(sites: ListeningPlace[], memory = birdTraces()) {
-  const runs = canopySurvey(sites).map(({ centre, plants, roll }, index) => {
+  const runs = canopySurvey(sites).map(({ centre, plants, roll, key: patch }) => {
     let bird: ReturnType<typeof treeBird> | undefined
     let time = 0, cursor = 0
     const seats: BirdTree[] = []
-    const id = 'canopy-' + index
+    const id = 'canopy-' + patch
     function prepare() {
       const seat = treeSeat(plants[cursor++], centre)
       if (seat) seats.push(seat)

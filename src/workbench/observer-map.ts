@@ -58,7 +58,7 @@ export function sourceMarks() {
     { ...juniperCenter, key: 'Juniper Hollow', name: 'Hollow centre', generated: false },
     ...meadow.flock.map((p, i) => ({ ...p, key: 'ewe' + i, name: p.name + ' · start', generated: false })),
     ...starterGullPerches.map((p, i) => ({ ...p, key: 'pier' + i, name: 'Gull post', generated: false })),
-    ...canopyRuns(sites).map(({ centre }, i) => ({ ...centre, key: 'canopy-' + i, name: 'Canopy candidate', generated: true })),
+    ...canopyRuns(sites).map(({ centre, key }) => ({ ...centre, key: 'canopy-' + key, name: 'Canopy candidate', generated: true })),
     ...browseRuns().map((p) => ({ x: p.x, z: p.z, key: p.id, name: 'Browse run · shelter', generated: true })),
     ...sites.map((p) => ({ ...p, key: p.id, name: 'Woodland patch', generated: p.id.startsWith('wild-') })),
     ...[driftwoodShallows, ...offshoreSites].map((p, i) => ({ ...p, key: i ? 'shelf' + (i - 1) : 'driftwood', name: 'School origin', generated: surveyedSchools.some((s) => s === p) })),
