@@ -2,6 +2,8 @@ import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { defaultAppearance, type CrewAppearance } from '../crew-appearance'
+import { blendJaw } from './crew-neck'
+import { cheekWash } from './crew-blush'
 import { faceMarks } from './face-details'
 import { createFaceFeatures } from './face-features'
 import { sculptFace, softenNose } from './face-surface'
@@ -22,10 +24,21 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
   const { base, skull: { sides } } = crewFace
   const initial = sculptFace(defaultAppearance)
   const face = closedRings(meshes, head, 'Jaw, cheeks and brow', base, initial.positions, sides, true)
+  let cheeks: ReturnType<typeof cheekWash>
+  let freckles: ReturnType<typeof cheekWash> | undefined
+  let tone: string = base
+  function blush(amount: number) {
+    const pixels = cheeks.paint(amount, tone)
+    if (pixels) face.updateVerticesData(VertexBuffer.ColorKind, pixels)
+    const marks = freckles?.paint(amount, tone)
+    if (marks) details?.updateVerticesData(VertexBuffer.ColorKind, marks)
+  }
   function tint(positions: number[], colors: number[], appearance: CrewAppearance) {
-    const normals = face.getVerticesData(VertexBuffer.NormalKind)!
-    face.setVerticesData(VertexBuffer.NormalKind, softenNose(normals, positions, appearance))
-    face.setVerticesData(VertexBuffer.ColorKind, colors)
+    const normals = softenNose(face.getVerticesData(VertexBuffer.NormalKind)!, positions, appearance)
+    blendJaw(positions, normals, colors)
+    face.setVerticesData(VertexBuffer.NormalKind, normals)
+    cheeks = cheekWash(positions, colors)
+    face.setVerticesData(VertexBuffer.ColorKind, cheeks.pixels, true)
   }
   tint(initial.positions, initial.colors, defaultAppearance)
   const nose = new TransformNode('Nose waterline', meshes.scene)
@@ -37,6 +50,7 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
   let details: Mesh | undefined
   let previous = defaultAppearance
   function fit(appearance: CrewAppearance, skinHex: string) {
+    tone = skinHex
     const reshape = previous.face !== appearance.face || previous.nose !== appearance.nose
     if (reshape) {
       const { positions, colors, anchor } = sculptFace(appearance)
@@ -48,10 +62,12 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
     if (reshape || previous.details !== appearance.details) {
       details?.dispose()
       details = undefined
+      freckles = undefined
       const marks = faceMarks(appearance)
       if (marks) {
         details = meshes.surface('Face details', marks.positions, marks.indices, base, head)
-        details.setVerticesData(VertexBuffer.ColorKind, marks.colors)
+        freckles = cheekWash(marks.positions, marks.colors)
+        details.setVerticesData(VertexBuffer.ColorKind, freckles.pixels, true)
         details.receiveShadows = false
       }
     }
@@ -86,5 +102,5 @@ export function createCrewHead(meshes: MeshFactory, root: TransformNode, skin: M
   // At face scale the island shadow map aliases lashes and the smile onto the cheeks.
   // Keep direct shape lighting and cast the head's silhouette onto the scene.
   for (const part of head.getChildMeshes()) part.receiveShadows = false
-  return { pivot: head, nose, features, fit, hair, cap, brim }
+  return { pivot: head, nose, features, fit, blush, hair, cap, brim }
 }

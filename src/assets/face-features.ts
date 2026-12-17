@@ -6,6 +6,8 @@ import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { hairColors, type CrewAppearance } from '../crew-appearance'
 import type { MeshFactory } from '../island-meshes'
 import { createIslandMaterial } from '../materials'
+import { headPixels, opticalWeight } from './face-scale'
+import { cheekPigment, cheekStrength } from './crew-blush'
 import { eyebrow, eyelid, foldSection, foldWeight, lipSection, surface, type Pose } from './face-contours'
 import { brows, eyes, fitting, fold, mouths } from './geometry/face-features'
 import { crewFace } from './geometry/crew-face'
@@ -120,7 +122,11 @@ export function createFaceFeatures(meshes: MeshFactory, head: TransformNode) {
   let opening = eyes.round, arch = brows.natural, mouth = mouths.soft
   let edge = lash, skin = lash, hair = lash, upper = lash, lower = lash, seam = lash, lid = lash
   const cavity = Color3.Black(), shade = Color3.Black(), shadowTone = Color3.Black()
+  const wash = Color3.Black(), foldSkin = Color3.Black()
   let current: Pose = {
+    warmth: 0,
+    turn: 0,
+    cant: 0,
     left: 1,
     right: 1,
     leftLift: 0,
@@ -137,11 +143,12 @@ export function createFaceFeatures(meshes: MeshFactory, head: TransformNode) {
     pucker: 0,
   }
 
+  let weight = 0
   function drawEye(side: number, pose: Pose) {
-    const span = iris.extent * opening.radius
+    const span = iris.extent * opening.radius * (1 + fitting.optical.iris * weight)
     for (let i = 0; i <= segments; i++) {
       const u = side * (i / segments / half - 1)
-      const { x, top, bottom, lower, lash: width, irisX, irisY } = eyelid(opening, u, side, pose)
+      const { x, top, bottom, lower, lash: width, relief, irisX, irisY } = eyelid(opening, u, side, pose, weight)
       const middle = (top + bottom) * half
       const dome = eye.dome * (1 - u * u) * (side < 0 ? pose.left : pose.right)
       const s = Math.min(1, Math.max(0, half + (x - irisX) / (span * iris.aspect)))
@@ -151,13 +158,13 @@ export function createFaceFeatures(meshes: MeshFactory, head: TransformNode) {
       point(x, middle, dome, white, s, half + (middle - irisY) / span)
       point(x, top, 0, shadow, s, half + (top - irisY) / span)
       point(x, top, 0, lash)
-      point(x, top + width * half, width * half, lash)
-      point(x, top + width, width * half, lid)
+      point(x, top + width * half, relief, lash)
+      point(x, top + width, relief, lid)
       point(x, top + width + width * half, 0, lid)
     }
     for (let i = 0; i <= segments; i++) {
       const u = side * (i / segments / half - 1)
-      const { x, y, thickness } = eyebrow(arch, u, side, pose)
+      const { x, y, thickness } = eyebrow(arch, u, side, pose, weight)
       point(x, y - thickness, 0, hair, plain, plain, -half)
       point(x, y, brow.relief * (1 - u * u), hair)
       point(x, y + thickness, 0, edge, plain, plain, half)
@@ -165,16 +172,25 @@ export function createFaceFeatures(meshes: MeshFactory, head: TransformNode) {
   }
 
   function drawFolds(pose: Pose) {
+    const fade = 1 - fitting.optical.fold * weight
     for (const stroke of fold.strokes) {
-      const weight = foldWeight(stroke, pose)
-      const pigment = stroke.area === 'nose' ? weight * fold.nose.contrast : weight
+      const strength = foldWeight(stroke, pose) * fade
+      const pigment = stroke.area === 'nose' ? strength * fold.nose.contrast : strength
       for (let i = 0; i <= fold.segments; i++) {
         const u = i / fold.segments / half - 1
-        const { x, y, dx, dy } = foldSection(stroke, u, weight, opening, nose)
+        const { x, y, dx, dy } = foldSection(stroke, u, strength, opening, nose)
         Color3.LerpToRef(skin, shade, pigment * (1 - u * u), shadowTone)
-        point(x - dx, y - dy, fold.depth * weight, skin)
+        foldSkin.copyFrom(skin)
+        if (pose.warmth && strength) {
+          const amount = pose.warmth * cheekStrength(x, y)
+          wash.scaleToRef(amount, foldSkin)
+          foldSkin.addInPlace(white)
+          shadowTone.multiplyInPlace(foldSkin)
+          foldSkin.multiplyInPlace(skin)
+        }
+        point(x - dx, y - dy, fold.depth * strength, foldSkin)
         point(x, y, 0, shadowTone)
-        point(x + dx, y + dy, 0, skin)
+        point(x + dx, y + dy, 0, foldSkin)
       }
     }
   }
@@ -185,7 +201,7 @@ export function createFaceFeatures(meshes: MeshFactory, head: TransformNode) {
     drawEye(1, pose)
     for (let i = 0; i <= segments; i++) {
       const u = i / segments / half - 1
-      const { x, top, bottom, upper: peak, lower: base } = lipSection(mouth, u, pose)
+      const { x, top, bottom, upper: peak, lower: base } = lipSection(mouth, u, pose, weight)
       const relief = lip.relief * (1 - u * u)
       point(x, base, 0, skin, plain, plain, -half)
       point(x, (base + bottom) * half, relief, lower, plain, plain, half)
@@ -207,6 +223,7 @@ export function createFaceFeatures(meshes: MeshFactory, head: TransformNode) {
     arch = brows[appearance.brows ?? 'natural']
     mouth = mouths[appearance.mouth ?? 'soft']
     hair = Color3.FromHexString(hairColors[appearance.hairColor ?? 'chestnut']).scale(brow.shade)
+    Color3.FromArrayToRef(cheekPigment(skinHex), 0, wash)
     skin = Color3.FromHexString(skinHex)
     skin.multiplyToRef(new Color3(...fold.shade), shade)
     edge = Color3.Lerp(hair, skin, brow.feather)
@@ -225,7 +242,10 @@ export function createFaceFeatures(meshes: MeshFactory, head: TransformNode) {
     pending = true
   }
   mesh.onBeforeRenderObservable.add(() => {
-    if (pending) draw(current)
+    const next = opticalWeight(headPixels(head))
+    if (!pending && next === weight) return
+    weight = next
+    draw(current)
     pending = false
   })
   return { fit, animate }

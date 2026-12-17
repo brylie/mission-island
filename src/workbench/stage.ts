@@ -1,4 +1,4 @@
-import { compositionFit } from './composition-fit'
+import { atPosePreset, compositionFit } from './composition-fit'
 import { createDevTools } from '../dev-tools'
 import { useSceneFog } from '../scene-fog'
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera'
@@ -180,7 +180,8 @@ function trackingView(entry: Entry, values: Values, camera: ArcRotateCamera, set
   }
 }
 
-export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: Entry, values: Values, reportError: (error: string) => void, draft: ReturnType<typeof createLandscapeDraft>, field?: FieldSite, showFigure = false) {
+export function createStage(engine: Engine, canvas: HTMLCanvasElement, subjectEntry: Entry, values: Values, reportError: (error: string) => void, draft: ReturnType<typeof createLandscapeDraft>, field?: FieldSite, showFigure = false) {
+  const entry = { ...subjectEntry, ...subjectEntry.framing?.(values, field) }
   const scene = useSceneFog(new Scene(engine))
   const dev = createDevTools(scene, canvas)
   const biome = entry.id === 'biome'
@@ -349,6 +350,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
         updateLandscapeFocus(values)
         setCamera({ alpha, beta, radius, target: center.asArray() })
       },
+      posePreset: () => atPosePreset(entry, camera, lens.factor()),
       getCamera(): CameraState {
         return { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, fov: camera.fov, target: camera.target.asArray(), framed }
       },

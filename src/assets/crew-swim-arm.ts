@@ -1,14 +1,15 @@
-import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
-import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector'
-import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
-import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
-import type { MeshFactory } from '../island-meshes'
-import { garment } from './crew-shapes'
+import { wristNormals } from './crew-wrist.ts'
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer.js'
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
+import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js'
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
+import type { MeshFactory } from '../island-meshes.ts'
+import { garment } from './crew-shapes.ts'
 
-import { crewArmClothing } from './geometry/crew-clothing'
-import { smoothstep } from '../math/smoothstep'
-import { craft } from './geometry/crew-craft'
-import { swimShoulder } from './geometry/crew-swim-arm'
+import { crewArmClothing } from './geometry/crew-clothing.ts'
+import { smoothstep } from '../math/smoothstep.ts'
+import { craft } from './geometry/crew-craft.ts'
+import { swimShoulder } from './geometry/crew-swim-arm.ts'
 
 type Profile = Parameters<typeof garment>[4]
 
@@ -24,15 +25,19 @@ const tangentDerivativeWeight = 3
 const entryTangentDerivativeWeight = 4
 const exitTangentDerivativeWeight = 2
 
-export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: TransformNode, side: number, color: string, forearm: Profile, fabric?: Profile, hand?: TransformNode) {
+export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: TransformNode, side: number, color: string, forearm: Profile, fabric?: Profile | 'rolled', hand?: TransformNode) {
   // The inner rings stay inside the trunk. Successive rings turn with the arm,
   // keeping the shoulder and upper arm a continuous surface through the stroke.
-  const { rings } = swimShoulder
-  const sides = fabric ? swimShoulder.sides : craft.palm.sides
-  const neck = fabric ? swimShoulder.canvas : swimShoulder.entry
-  const shoulder: Profile = (fabric ?? rings).map(([y, x, z, halfWidth, halfDepth]) => [y, side * x, z, halfWidth, halfDepth])
+  // The exposed forearm ends inside the roll. Both variants keep the
+  // same elbow sections and the same wrist edge as the articulated palm.
+  const rings = fabric === 'rolled' ? [crewArmClothing.underRoll] as const : fabric ?? swimShoulder.rings
+  const cloth = fabric && fabric !== 'rolled'
+  const name = cloth ? 'Set-in shirt sleeve' : fabric ? 'Shirted forearm' : 'Continuous swim shoulder and arm'
+  const sides = cloth ? swimShoulder.sides : craft.palm.sides
+  const neck = cloth ? swimShoulder.canvas : swimShoulder.entry
+  const shoulder: Profile = rings.map(([y, x, z, halfWidth, halfDepth]) => [y, side * x, z, halfWidth, halfDepth])
   const profile: Profile = [...forearm, ...shoulder]
-  const mesh = garment(meshes, root, fabric ? 'Set-in shirt sleeve' : 'Continuous swim shoulder and arm', color, profile, swimShoulder.softness, sides)
+  const mesh = garment(meshes, root, name, color, profile, swimShoulder.softness, sides, !cloth)
   mesh.position.copyFrom(arm.position)
   const rest = mesh.getVerticesData(VertexBuffer.PositionKind)!
   const positions = Array.from(rest), normals = Array.from(mesh.getVerticesData(VertexBuffer.NormalKind)!)
@@ -46,12 +51,14 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
   const [startY, startX, startZ] = profile[profile.length - 1]
   const entry = new Vector3(startX - side * neck.sideShift, startY - neck.drop, startZ)
   const entryTangent = new Vector3(side * neck.tangent[0], neck.tangent[1], neck.tangent[2])
-  const travel = profile.map(([y]) => Math.min(1, (startY - y) / (startY - endY)))
+  const travel = profile.map(([y]) => y >= startY ? 0 : Math.min(1, (startY - y) / (startY - endY)))
   const advance = Vector3.Zero()
   let lastX = NaN, lastYaw = NaN, lastZ = NaN, lastBend = NaN
+  const wrist = cloth ? undefined : wristNormals(side)
   const joint = crewArmClothing.elbow
-  const bendBand = 0.102
-  const bendWeight = profile.map(([y]) => smoothstep((joint.y - y) / bendBand))
+  const bendBand = 0.084
+  const diameter = 2
+  const bendWeight = profile.map(([y]) => smoothstep((joint.y + bendBand - y) / (diameter * bendBand)))
 
   function fitBridge(first: number, ring: number, t: number, pitch: number, yaw: number, roll: number) {
     // A single curve sets the shoulder line. Orient its sections to the curve
@@ -94,11 +101,18 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
     Vector3.TransformNormalFromFloatsToRef(0, swimShoulder.exitTangentY, 0, matrix, exitTangent)
     const width = sides * coordinatesPerVertex
     for (let ring = 0; ring <= forearm.length; ring++) {
+      // Bend the sections through the joint while keeping the forearm
+      // centreline locked to the elbow-to-grip axis. A simple blend of
+      // transformed vertices collapses the elbow when the hand comes up.
+      const [y, , z] = profile[ring]
       const angle = bend * bendWeight[ring]
       const sin = Math.sin(angle), cos = Math.cos(angle)
+      const flex = y < joint.y ? bend : 0
+      const centerY = joint.y + (y - joint.y) * Math.cos(flex) - (z - joint.z) * Math.sin(flex)
+      const centerZ = joint.z + (z - joint.z) * Math.cos(flex) + (y - joint.y) * Math.sin(flex)
       for (let i = ring * width; i < (ring + 1) * width; i += coordinatesPerVertex) {
-        const y = rest[i + 1] - joint.y, z = rest[i + depthCoordinate] - joint.z
-        Vector3.TransformCoordinatesFromFloatsToRef(rest[i], joint.y + y * cos - z * sin, joint.z + z * cos + y * sin, matrix, point)
+        const radius = rest[i + depthCoordinate] - z
+        Vector3.TransformCoordinatesFromFloatsToRef(rest[i], centerY - radius * sin, centerZ + radius * cos, matrix, point)
         point.addInPlace(advance).toArray(positions, i)
       }
     }
@@ -106,6 +120,10 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
       fitBridge(ring * sides * coordinatesPerVertex, ring, travel[ring], x, yaw, z)
     }
     VertexData.ComputeNormals(positions, indices, normals)
+    if (wrist) {
+      Matrix.RotationYawPitchRollToRef(yaw, x, z, matrix)
+      wrist(rest, normals, matrix, bend)
+    }
     mesh.updateVerticesData(VertexBuffer.PositionKind, positions, true)
     mesh.updateVerticesData(VertexBuffer.NormalKind, normals)
   }

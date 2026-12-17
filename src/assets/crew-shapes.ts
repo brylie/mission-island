@@ -1,4 +1,4 @@
-import { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 
@@ -13,7 +13,7 @@ const detailSides = 10
 const detailSpanSteps = 4
 const tangentStep = 0.001
 
-export function closedRings(meshes: MeshFactory, parent: TransformNode, name: string, color: string, vertices: number[], sides: number, vertical: boolean) {
+export function closedRings(meshes: MeshFactory, parent: TransformNode, name: string, color: string, vertices: number[], sides: number, vertical: boolean, openBase = false) {
   const indices: number[] = [], last = vertices.length / positionComponents - sides
   for (let row = 0; row < last; row += sides) {
     for (let i = 0; i < sides; i++) {
@@ -21,14 +21,17 @@ export function closedRings(meshes: MeshFactory, parent: TransformNode, name: st
       indices.push(a, a + sides, b, b, a + sides, b + sides)
     }
   }
-  for (let i = 1; i < sides - 1; i++) indices.push(0, i, i + 1, last, last + i + 1, last + i)
+  for (let i = 1; i < sides - 1; i++) {
+    if (!openBase) indices.push(0, i, i + 1)
+    indices.push(last, last + i + 1, last + i)
+  }
   if (vertical) indices.reverse()
   const mesh = meshes.surface(name, vertices, indices, color, parent)
   meshes.shadows.addShadowCaster(mesh, false)
   return mesh
 }
 
-export function garment(meshes: MeshFactory, parent: TransformNode, name: string, color: string, contour: readonly Contour[], softness = garmentSoftness, sides = garmentSides) {
+export function garment(meshes: MeshFactory, parent: TransformNode, name: string, color: string, contour: readonly Contour[], softness = garmentSoftness, sides = garmentSides, openBase = false) {
   const vertices: number[] = []
   for (const [y, x, z, w, d] of contour) {
     for (let i = 0; i < sides; i++) {
@@ -36,7 +39,7 @@ export function garment(meshes: MeshFactory, parent: TransformNode, name: string
       vertices.push(x + w * Math.sign(u) * Math.abs(u) ** softness, y, z + d * Math.sign(v) * Math.abs(v) ** softness)
     }
   }
-  return closedRings(meshes, parent, name, color, vertices, sides, true)
+  return closedRings(meshes, parent, name, color, vertices, sides, true, openBase)
 }
 
 // Smooth tapered ribbons with thickness for eyelids, a smile or a lock of hair.

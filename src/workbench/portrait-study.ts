@@ -11,7 +11,8 @@ import { portraitStage as stage } from '../assets/recipes/workbench-crew-study'
 import { residentRehearsal } from '../assets/recipes/workbench-place-studies'
 import { appearanceParts, skinTones, defaultAppearance, everydayPortrait } from '../crew-appearance'
 import { starterResident, starterResidents } from '../worlds/starter/residents'
-import { portraitAngles, portraitFeatures, portraitLineup } from './portrait-lineup'
+import { headPixels } from '../assets/face-scale'
+import { distanceScales, portraitAngles, portraitFeatures, portraitLineup } from './portrait-lineup'
 import { control, type Entry } from './subject'
 
 const subjects: Record<string, string> = { crew: 'Amber crew', blue: 'Blue crew', ...Object.fromEntries(starterResidents.map(({ id, identity }) => [id, identity.name])) }
@@ -23,19 +24,24 @@ const turn = { front: 0, quarter: -square * half, profile: -square }
 
 // The observation readout remains available at every angle. These labels
 // only repeat it when there is room beneath all three portraits.
-function captions(scene: Scene, positions: number[]) {
+type Rig = ReturnType<typeof createCrew>
+
+function captions(scene: Scene, rigs: Rig[], distances: boolean) {
   const parent = scene.getEngine().getRenderingCanvas()?.parentElement
-  if (!parent || positions.length === 1) return
+  if (!parent || rigs.length === 1) return
   const strip = document.createElement('div')
   strip.className = 'portrait-captions'
   strip.setAttribute('aria-hidden', 'true')
+  if (distances) strip.classList.add('portrait-distances')
   parent.append(strip)
-  const anchors = positions.map((x) => {
+  const anchors = rigs.map(({ root, head }) => {
     const label = document.createElement('span')
     strip.append(label)
-    return { label, point: new Vector3(x, stage.crop, 0), screen: new Vector3() }
+    const size = document.createElement('small')
+    return { label, size, head, point: new Vector3(root.position.x, stage.crop, 0), screen: new Vector3() }
   })
-  const { maxTilt, forward, margin, spacing, bottom } = stage.captions
+  const { maxTilt, forward } = stage.captions
+  const { margin, spacing, bottom } = distances ? stage.distances : stage.captions
   const viewport = new Viewport(0, 0, 0, 0)
   const identity = Matrix.Identity()
   const direction = new Vector3()
@@ -46,19 +52,44 @@ function captions(scene: Scene, positions: number[]) {
     viewport.width = parent.clientWidth
     viewport.height = parent.clientHeight
     let previous = -Infinity
-    strip.hidden = direction.z > -forward || Math.abs(direction.y) > maxTilt || !anchors.every(({ point, screen, label }) => {
+    strip.hidden = direction.z > -forward || Math.abs(direction.y) > maxTilt || !anchors.every(({ point, screen, label, size, head }) => {
       Vector3.ProjectToRef(point, identity, scene.getTransformMatrix(), viewport, screen)
       if (screen.x < margin || screen.x > viewport.width - margin || screen.x - previous < spacing
         || screen.y < margin || screen.y > viewport.height - bottom || screen.z < 0 || screen.z > 1) return false
       previous = screen.x
+      if (distances) {
+        const pixels = Math.round(headPixels(head.pivot)) + ' px'
+        if (size.textContent !== pixels) size.textContent = pixels
+      }
       label.style.transform = `translate(${Math.round(screen.x)}px, ${Math.round(screen.y)}px) translateX(-50%)`
       return true
     })
   })
   scene.onDisposeObservable.addOnce(() => strip.remove())
   return (portraits: ReturnType<typeof portraitLineup>) => {
-    for (const [i, { label }] of anchors.entries()) label.textContent = portraits[i].label
+    for (const [i, { label, size }] of anchors.entries()) {
+      label.textContent = portraits[i].label
+      if (distances) label.append(size)
+    }
   }
+}
+
+function fitDistances(scene: Scene, rigs: Rig[]) {
+  const engine = scene.getEngine()
+  const original = rigs.map(({ root }) => root.scaling.clone())
+  const fit = () => {
+    const scales = distanceScales(engine.getRenderWidth(), engine.getRenderHeight())
+    for (const [i, { root, head }] of rigs.entries()) {
+      original[i].scaleToRef(scales[i], root.scaling)
+      const eye = crewFace.eye.position.y * head.pivot.scaling.y
+      const lift = stage.height + stage.lift - (rise + crewHeadFit.position[1] + eye) * root.scaling.y
+      // Keep the entire walking figure above the common cut line.
+      root.position.y = i === rigs.length - 1 ? Math.max(stage.crop, lift) : lift
+    }
+  }
+  fit()
+  const observer = engine.onResizeObservable.add(fit)
+  scene.onDisposeObservable.addOnce(() => engine.onResizeObservable.remove(observer))
 }
 
 export const portraitStudy: Entry = {
@@ -66,16 +97,16 @@ export const portraitStudy: Entry = {
   name: 'Crew portraits',
   group: 'Wardrobe',
   source: 'src/assets/face-features.ts',
-  description: 'Pick one feature to compare. The middle portrait shows your choice with the previous and next options beside it. Choose Talking and drag the timeline to study the lips.',
+  description: 'Compare game distances or pick one feature. The middle portrait shows your choice with the previous and next options beside it. Choose Talking and drag the timeline to study the lips.',
   readout: 'Portraits',
   duration: stage.duration,
   angle: square,
   cameraBeta: square,
   cameraRadius: stage.radius,
   cameraFocus: [0, stage.height, 0],
-  composition: { fov: stage.fov, fill: stage.fill, aspect: (values) => values.compare === 'single' ? stage.single : stage.lineup },
+  composition: { fov: stage.fov, fill: stage.fill, aspect: (values) => values.compare === 'single' ? stage.single : values.compare === 'distances' ? stage.distances.aspect : stage.lineup },
   controls: [
-    control('compare', 'Compare', 'expression', { single: 'Single portrait', angles: 'Three angles', expression: 'Expressions', ...comparison }, true),
+    control('compare', 'Compare', 'expression', { single: 'Single portrait', angles: 'Three angles', distances: 'Game distances', expression: 'Expressions', ...comparison }, true),
     control('subject', 'Subject', 'crew', subjects, true),
     control('expression', 'Expression', 'curious', expressionNames),
     control('view', 'View', 'front', portraitAngles),
@@ -89,6 +120,7 @@ export const portraitStudy: Entry = {
   create(meshes, initial, _error, observe) {
     // Crop the lineup below the collar. The single model stays intact for orbiting.
     if (initial.compare !== 'single') meshes.scene.clipPlane = new Plane(0, -1, 0, stage.crop)
+    const distances = initial.compare === 'distances'
     const subject = starterResident(String(initial.subject))
     const base = subject ? residentRehearsal.avatarId : Number(initial.subject === 'blue')
     const source = subject?.appearance.look ?? everydayPortrait(defaultAppearance, base)
@@ -102,10 +134,11 @@ export const portraitStudy: Entry = {
       const eye = crewFace.eye.position.y * rig.head.pivot.scaling.y
       const lift = all.length === 1 ? stage.soloLift : stage.lift
       rig.root.position.y = stage.height + lift - (rise + crewHeadFit.position[1] + eye) * rig.root.scaling.y
-      rig.root.position.x = ((all.length - 1) * half - index) * stage.spacing
+      rig.root.position.x = distances ? stage.distances.positions[index] : ((all.length - 1) * half - index) * stage.spacing
       return rig
     })
-    const writeCaptions = captions(meshes.scene, rigs.map(({ root }) => root.position.x))
+    if (distances) fitDistances(meshes.scene, rigs)
+    const writeCaptions = captions(meshes.scene, rigs, distances)
     writeCaptions?.(portraits)
     return ({ time, camera, seek }, values) => {
       if (seek) {

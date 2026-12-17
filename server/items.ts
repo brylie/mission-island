@@ -1,4 +1,4 @@
-import { crateMount } from '../src/assets/geometry/supply-props.ts'
+import { crateMount, extinguisherMount } from '../src/assets/geometry/supply-props.ts'
 import { yardSolids } from '../src/yard-space.ts'
 import { solidTop } from '../src/gate-repair.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
@@ -18,9 +18,6 @@ const crateWindupLiftM = crateMount.windupLift
 const heldToolboxLateralM = -0.43
 const heldToolboxForwardM = 0.08
 const heldToolboxLiftM = 0.36
-const heldExtinguisherLateralM = -0.49
-const heldExtinguisherForwardM = 0.59
-const heldExtinguisherLiftM = 0.24
 // Small gear is held out in the right hand, at chest height.
 const heldGearLateralM = 0.32
 const heldGearForwardM = 0.42
@@ -107,7 +104,7 @@ export function updateHeldItems(state: Pick<Snapshot, 'items' | 'players'>) {
           ? [0, heldCrateForwardM, heldCrateLiftM + winding * crateWindupLiftM]
           : pose === 'toolbox'
             ? [heldToolboxLateralM, heldToolboxForwardM, heldToolboxLiftM]
-            : pose === 'tool' ? [heldGearLateralM, heldGearForwardM, heldGearLiftM] : [heldExtinguisherLateralM, heldExtinguisherForwardM, heldExtinguisherLiftM]
+            : pose === 'tool' ? [heldGearLateralM, heldGearForwardM, heldGearLiftM] : [extinguisherMount.x, extinguisherMount.z, extinguisherMount.y]
       item.rotation = item.kind === 'ring-buoy' ? uprightAtSide(holder.heading) : null
       Object.assign(item, offset(holder, lateral, forward))
       item.heading = holder.heading

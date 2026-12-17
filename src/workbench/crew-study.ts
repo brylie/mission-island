@@ -1,6 +1,7 @@
+import { crewFraming } from './crew-framing'
 import { expressionNames, readExpression } from '../assets/crew-expression'
 import { poseListener } from '../assets/crew-poses'
-import { crateMount } from '../assets/geometry/supply-props'
+import { crateMount, extinguisherMount } from '../assets/geometry/supply-props'
 import { crewHipHeight } from '../assets/geometry/crew-clothing'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { haulingLine } from '../assets/trace'
@@ -49,6 +50,7 @@ export const crewStudy: Entry = {
   source: 'src/assets/crew.ts',
   duration,
   headroom: crewStudyStage.headroom,
+  framing: crewFraming,
   fieldSite: ({ state }) => state === 'paddle'
     ? { name: 'Harbor', offset: { x: skiffStart.x + skiff.harborOffsetX, z: skiffStart.z, y: waterLevel - skiff.y } }
     : { name: 'Seabrook', offset: { ...seabrook, y: walkingHeight(seabrook) } },
@@ -98,7 +100,7 @@ export const crewStudy: Entry = {
     crate.position.set(crateMount.x, crateMount.y, crateMount.z)
     const tool = createSupply(meshes, 'extinguisher')
     tool.parent = crew.root
-    tool.position.set(...extinguisher.position)
+    tool.position.set(extinguisherMount.x, extinguisherMount.y, extinguisherMount.z)
     return ({ time }, values) => {
       const sprinting = values.state === 'sprint'
       const hauling = values.state === 'line'

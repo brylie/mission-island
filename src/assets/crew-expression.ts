@@ -1,13 +1,15 @@
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { createCrewHead } from './crew-head'
+import { smoothstep } from '../math/smoothstep.ts'
 import { rise } from './geometry/crew-clothing.ts'
-import { crewHeadFit, expressions as e } from './geometry/crew-face.ts'
+import { crewFace, crewHeadFit, expressions as e } from './geometry/crew-face.ts'
 import { fitting } from './geometry/face-features.ts'
 
 export const expressionNames = {
   auto: 'Automatic',
   rest: 'At rest',
   smile: 'Smile',
+  shy: 'Shy',
   curious: 'Curious',
   focus: 'Focused',
   concern: 'Concerned',
@@ -34,6 +36,8 @@ type Beat = {
   strain: number
   sunGlare: number
   talking: boolean
+  shySince?: number
+  canWave: boolean
   expression: FaceExpression
 }
 const half = 0.5
@@ -59,8 +63,31 @@ function headGesture(beat: Beat, yaw: number, nod: number, roll: number) {
   }
 }
 
+const shy = crewFace.shy
+const sides = 2
+
+function pulse(t: number, [start, rise, fall, end]: readonly number[]) {
+  return smoothstep((t - start) / (rise - start)) * smoothstep((end - t) / (end - fall))
+}
+
+// The glance leads, the cheeks warm slowly and the smile lingers as the
+// eyes come back up. Only an explicit preview repeats on the study clock.
+function shyGesture(beat: Beat) {
+  const age = beat.time - (beat.shySince ?? 0)
+  const time = beat.expression === 'shy' ? age % shy.pause : age
+  const side = beat.seed % sides ? -1 : 1
+  const t = side > 0 ? time : time - shy.delay
+  return {
+    glance: pulse(t, shy.glance),
+    dip: pulse(t, shy.dip),
+    grin: pulse(t, shy.grin),
+    warmth: pulse(time, shy.warmth),
+    side,
+  }
+}
+
 // Preview poses are absolute so a scrub gives the same result in either direction.
-export function facePose(beat: Beat, yaw: number, nod: number, voice: number) {
+function basePose(beat: Beat, yaw: number, nod: number, voice: number) {
   const { time, seed, expression: pose } = beat
   const auto = pose === 'auto'
   const interest = auto ? beat.interest : 0
@@ -91,6 +118,9 @@ export function facePose(beat: Beat, yaw: number, nod: number, voice: number) {
   const raised = a.lift * surprise - fitting.glare.shade * glare
   const inner = concern * m.inner - focus * a.pinch - glare * fitting.glare.pinch
   return {
+    warmth: 0,
+    turn: 0,
+    cant: 0,
     jaw,
     smile,
     pucker: jaw * (half + half * Math.cos(time * e.voice.pause)),
@@ -108,6 +138,24 @@ export function facePose(beat: Beat, yaw: number, nod: number, voice: number) {
   }
 }
 
+export function facePose(beat: Beat, yaw: number, nod: number, voice: number) {
+  const pose = basePose(beat, yaw, nod, voice)
+  if (beat.expression !== 'shy' && !(beat.expression === 'auto' && beat.shySince !== undefined)) return pose
+  const { glance, dip, grin, warmth, side } = shyGesture(beat)
+  pose.gazeX += (side * shy.gazeX - pose.gazeX) * glance
+  pose.gazeY += (shy.gazeY - pose.gazeY) * glance
+  pose.left *= 1 - shy.lids * glance
+  pose.right *= 1 - shy.lids * glance
+  pose.inner += shy.brow * dip
+  pose.rightLift += side * shy.lift * dip
+  pose.smile += (shy.smile - pose.smile) * grin
+  pose.pitch += shy.pitch * dip
+  pose.turn = shy.yaw * side * dip
+  pose.cant = shy.cant * side * dip
+  pose.warmth = warmth
+  return pose
+}
+
 export function expression(head: Head, body: TransformNode, id: number) {
   const beat: Beat & { air: number, landing: number } = {
     air: 0,
@@ -120,6 +168,7 @@ export function expression(head: Head, body: TransformNode, id: number) {
     strain: 0,
     sunGlare: 0,
     talking: false,
+    canWave: false,
     expression: 'auto',
   }
   let lookDown = 0, lookSide = 0, headRoll = 0, breathPitch = 0, idleYaw = 0, voice = 0
@@ -144,9 +193,10 @@ export function expression(head: Head, body: TransformNode, id: number) {
     const pose = facePose(beat, lookSide, lookDown, voice)
     const gesture = auto ? headGesture(beat, lookSide, lookDown, headRoll) : undefined
     breathPitch = e.breath.nod * breath + pose.pitch + (gesture?.pitch ?? 0)
-    idleYaw = gesture?.yaw ?? 0
-    idleRoll = gesture?.roll ?? 0
+    idleYaw = pose.turn + (gesture?.yaw ?? 0)
+    idleRoll = pose.cant + (gesture?.roll ?? 0)
     rotate()
+    head.blush(pose.warmth)
     head.features.animate(pose)
   }
   return { beat, look, blink }

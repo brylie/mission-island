@@ -83,7 +83,10 @@ export function createWardrobePreview(canvas: HTMLCanvasElement, id: number) {
       crew.setAppearance(appearance)
     },
     walk(value: boolean) { walking = value },
-    expression(value: FaceExpression) { crew.beat.expression = value },
+    expression(value: FaceExpression) {
+      if (value !== crew.beat.expression) crew.beat.shySince = value === 'shy' ? crew.beat.time : undefined
+      crew.beat.expression = value
+    },
     view(rear: boolean, angle?: PortraitAngle) {
       portrait = Boolean(angle)
       camera.radius = portrait ? portraitRadius() : orbitRadius

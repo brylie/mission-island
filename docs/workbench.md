@@ -427,8 +427,12 @@ Select **Set the school sail on the harbour skiff** and visit the boat at the do
 Open **Characters → Wardrobe → [Crew portraits](../workbench.html#portraits)**. **Subject** offers the two starting crew and six Seabrook residents. Choose **Original** on a feature to use that person’s own fitting.
 
 - **Compare → Expressions** puts your chosen expression in the middle. Start with **Curious**. Cover the mouths and see which gaze and raised brow suggest a question.
+- **Compare → Game distances** shows one face close up, at conversation size and at walking distance. The numbers show the rendered height of the head in pixels. Change **View** or zoom to check which details remain legible.
 - **Compare → Three angles** shows the same face from the front, three-quarter view and profile. Pick **Nose** under **Compare** instead to see the previous, chosen and next noses at one angle. The list wraps at either end. Try **Brows** or **Eyes** the same way.
+- Choose **Shy** and scrub the first two and a half seconds. The eyes glance down first. Pause around one second to compare the blush across skin tones, then move to the end of the gesture to see it fade.
 - Use **Single portrait** to orbit one person. Choose **Talking** and scrub the timeline to watch the lips open and meet. Turn off **Show headwear** to see a hidden hairline. Compare **Scrunch** and **At rest** to see the short creases beside the nose appear and fade.
+
+For a stride check, open **[Crew character](../workbench.html#crew)**, choose **Sprint** and scrub the timeline in **Side** view. **3D** returns to the full figure in both **Studio** and **On island**. It leaves space above a jump and turns toward the side to reveal the hands behind a crate.
 
 For the whole figure, use **[Crew character](../workbench.html#crew) → Animation → In conversation**. Leave **Expression** on **Automatic** for the animated response. Switch to **Idle** and watch the eyes lead a small turn of the head. A named expression isolates that pose, even in a different activity. **Sun squint** previews the shape in any light. Studio lighting alone does not reproduce the [outdoor response](design/crew-character-art.md#reading-a-face). The studies leave your [playable character](player-guide.md#make-a-face) unchanged.
 

@@ -154,7 +154,9 @@ Press **O** for **Options → Open wardrobe** or press **E** by your own cottage
 
 1. Choose **Face**. Use **‹** and **›** beside a feature or pick its name from the list. Tap a swatch to change skin tone or eye color. Under **Face details**, try light freckles, freckles across the bridge of the nose or a beauty mark. The choice marked **default** belongs to your starting character.
 2. Try **Mix features** for a different face shape, ears, nose, mouth, eyes and brows. It keeps your face details, colors, hair, glasses, build and clothes. **Undo mix** brings back the six features from just before the last mix.
-3. Switch between **Front**, **¾** and **Profile**, or drag the mirror to turn. The mirror keeps your angle as you switch between **Face**, **Hair** and **Glasses**. Pick **Wink**, **Scrunch** or **Talking** under **Try an expression**. These expressions are just for the mirror. **Full body** returns to the outfit view, where you can choose **Back** or **Walk**.
+3. Switch between **Front**, **¾** and **Profile**, or drag the mirror to turn. The mirror keeps your angle as you switch between **Face**, **Hair** and **Glasses**. Pick **Wink**, **Scrunch**, **Talking** or **Shy** under **Try an expression**. The mirror previews the expression without saving it. **Full body** returns to the outfit view, where you can choose **Back** or **Walk**.
+
+**Wave together.** Stand a couple of steps apart on foot with your hands free and face each other. Both hold **Right click** to wave and catch a shy blush. Both let go before trying again.
 
 **Try a look** changes the whole outfit and face together. **Undo all** returns to the look you came in with. **Save favourite** keeps one extra draft on this browser for this crew slot. **Apply** changes only your own character. **Cancel** leaves your character as you came in. Try [designing glasses](workbench.md#make-a-wearable-pair-of-glasses) together.
 

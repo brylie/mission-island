@@ -1,3 +1,4 @@
+import { waveExchange } from './wave-exchange'
 import { finsReady } from './diving'
 import { fireSite } from './wildfire'
 import { roofShare } from './audio/countryside-player'
@@ -16,7 +17,7 @@ import { windingPart } from './goldfinch'
 import { footContacts } from './foot-contact'
 import { waterAt } from './lantern-water'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
-import { carryPose } from './rescue-gear'
+import { carryPose, itemScale } from './rescue-gear'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { inSkiff } from './actions'
 import { createFarmTools, poseCrew, poseSkiffCrew, poseSwimming, skiffCrewSeats, swimmingHeight, type createCrew } from './assets/crew'
@@ -123,6 +124,7 @@ function stroke(character: CrewRig, last: number, time: number, step: number, { 
 }
 
 export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boat: TransformNode, ride: (model: RoadModel) => TransformNode, posePilot: PosePilot, footsteps: Footsteps) {
+  const exchanged = waveExchange(crew)
   const contacts = footContacts()
   const grips: (PlayGrip | undefined)[] = []
   const strokes: number[] = crew.map(() => 0)
@@ -135,8 +137,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
 
   function updateOnFoot(state: Snapshot, player: Player, character: CrewRig, wasVisible: boolean, frame: CrewFrame) {
     const { time, factor, delta, truckStep, viewer } = frame
-    const { id } = player
-    const node = character.root
+    const { id } = player, node = character.root
     node.rotation.x = 0
     node.rotation.z = 0
     const pushing = state.farmWork.barrow?.handler === id
@@ -169,7 +170,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const focus = lookingAt(frame, state, id, node, Boolean(load || game))
       grips[id] = playing(state, player, grips[id], game, winding)
       const stoop = pullBranch(state, player, node, [load, game, crank].some(Boolean))
-      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, player.rightHandRaised, { ...ground, ...focus, crank, game: grips[id], stoop })
+      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, player.rightHandRaised, { ...ground, ...focus, crank, game: grips[id], stoop, extinguisherScale: held && itemScale(held) })
     }
   }
 
@@ -221,6 +222,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
   function update(state: Snapshot, frame: CrewFrame) {
     const { time, factor } = frame
     for (const [id, character] of crew.entries()) {
+      character.beat.canWave = false
       const node = character.root
       const player = state.players.find((entry) => entry.id === id)
       const { gear, bobber, line } = skiffGear[id]
@@ -255,6 +257,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       if (rod) aimFishingRod(player, skiffGear[id], gripIndex)
       updateFishingLine(player, skiffGear[id], gripIndex, time)
     }
+    exchanged(state.players, time)
   }
 
   // Only the other swimmer can break this camera's surface. Follow the

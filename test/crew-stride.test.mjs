@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { stridePose, footPlant, soleSpacing, thigh, shin } from '../src/assets/crew-stride.ts'
+import { stridePose, footPlant, soleSpacing, soles, thigh, shin } from '../src/assets/crew-stride.ts'
 import { crewHipHeight, crewLegClothing } from '../src/assets/geometry/crew-clothing.ts'
 import { deckTop } from '../src/ferry-repair.ts'
 import { routeContactHeight } from '../src/route-contact.ts'
@@ -12,17 +12,17 @@ const tau = Math.PI * 2
 const n = 400
 const slope = (grade) => (side, z) => grade * z
 const offset = crewLegClothing.pivot.z
-function shoe(pose, i, toe) {
+function shoe(pose, i, toe, sole = soles.boot) {
   const { hip, knee, ankle } = pose.feet[i]
   const pitch = hip + knee + ankle
   return {
-    z: offset - Math.sin(hip) * thigh - Math.sin(hip + knee) * shin - 0.112 * Math.sin(pitch) + toe * Math.cos(pitch),
-    y: crewHipHeight + pose.bob - Math.cos(hip) * thigh - Math.cos(hip + knee) * shin - 0.112 * Math.cos(pitch) - toe * Math.sin(pitch),
+    z: offset - Math.sin(hip) * thigh - Math.sin(hip + knee) * shin - sole.height * Math.sin(pitch) + toe * Math.cos(pitch),
+    y: crewHipHeight + pose.bob - Math.cos(hip) * thigh - Math.cos(hip + knee) * shin - sole.height * Math.cos(pitch) - toe * Math.sin(pitch),
   }
 }
 
-test('heel and toe follow the incline, and each supporting shoe stays planted through a stance', () => {
-  for (const pace of [0, 1.3, 2.65, 4, 8, 11]) for (const grade of [0, 0.16, -0.21]) {
+test('the heel, whole sole and toe take turns supporting the body without sliding on inclines', () => {
+  for (const pace of [0, 0.3, 1.3, 2.65, 4, 8, 11, 12.4]) for (const grade of [0, 0.16, -0.21]) {
     const stride = crewSwing(pace), span = strideCycleMetres(stride)
     const floor = slope(grade)
     const last = [null, null]
@@ -37,10 +37,14 @@ test('heel and toe follow the incline, and each supporting shoe stays planted th
           last[i] = null
           continue
         }
-        const heel = shoe(pose, i, -0.127)
-        const toe = shoe(pose, i, 0.215)
-        for (const foot of [heel, toe]) assert.ok(Math.abs(foot.y - floor(0, foot.z)) < 0.00001)
-        const at = heel.z + cycle * (pace ? span : 0)
+        const heel = shoe(pose, i, -soles.boot.heel)
+        const toe = shoe(pose, i, soles.boot.toe)
+        const back = heel.y - floor(0, heel.z), front = toe.y - floor(0, toe.z)
+        assert.ok(Math.abs(Math.min(back, front)) < 0.00001)
+        // Recover the same world print from whichever end carries the load.
+        const unit = 1 / Math.hypot(1, grade)
+        const center = front < back ? toe.z - soles.boot.toe * unit : heel.z + soles.boot.heel * unit
+        const at = center + cycle * (pace ? span : 0)
         if (last[i] !== null) assert.ok(Math.abs(at - last[i]) < 0.00001)
         else if (k) {
           assert.equal(countFootfalls((k - 1) / n, cycle), 1)
@@ -65,6 +69,48 @@ test('balance under a load is lower, both boots still touch, and a stopped step 
   }
 })
 
+test('the heel arrives first, releases over the toe and follows the folding shin before landing', () => {
+  const pitch = ({ hip, knee, ankle }) => hip + knee + ankle
+  function trail(pace) {
+    const stride = crewSwing(pace), span = strideCycleMetres(stride)
+    const foot = (phase) => stridePose(phase, stride, span).feet[0]
+    assert.ok(pitch(foot(0)) < 0 && pitch(foot(0.94)) < 0)
+    const push = foot(0.095)
+    assert.ok(push.contact && pitch(push) > 0)
+    for (const phase of [0.35, 0.4, 0.45, 0.5]) {
+      const lifted = foot(phase)
+      assert.ok(!lifted.contact && lifted.knee > 1)
+      assert.ok(pitch(lifted) > 0.8 && Math.abs(lifted.ankle) < 0.1)
+    }
+    return shoe(stridePose(0.4, stride, span), 0, -soles.boot.heel).y
+  }
+  assert.ok(trail(12.4) > trail(8) + 0.07)
+})
+
+test('creeping, loaded and sprinting feet clear the rounded rim, then settle even on a grade', () => {
+  for (const sole of Object.values(soles)) for (const grade of [0, -0.21, 0.16]) {
+    const floor = slope(grade)
+    for (const pace of [0, 0.3, 1.3, 4, 6.5, 8, 12.4]) {
+      const stride = crewSwing(pace), span = strideCycleMetres(stride)
+      let last
+      for (let k = 0; k <= n; k++) {
+        const pose = stridePose(k / n, stride, span, floor, pace === 6.5 ? 0.078 : 0, sole)
+        const foot = pose.feet[0]
+        if (last) {
+          assert.ok(Math.abs(last.knee - foot.knee) < 0.06)
+          assert.ok(Math.abs(last.ankle - foot.ankle) < 0.05)
+        }
+        if (!pace) assert.ok(Math.abs(foot.hip + foot.knee + foot.ankle + Math.atan(grade)) < 1e-6)
+        for (const rim of [sole, sole.rim]) for (const end of [-rim.heel, rim.toe]) {
+          const point = shoe(pose, 0, end, rim)
+          assert.ok(point.y >= floor(0, point.z) - 1e-6)
+        }
+        last = foot
+      }
+    }
+  }
+})
+
 test('a crewmate gets a glance on either side, but cannot pull a neck around behind', () => {
   const root = { position: { x: 8, z: 2 }, rotation: { y: Math.PI / 2 } }
   assert.ok(attentionTo(root, { x: 9, z: 1 }) > 0)
@@ -84,7 +130,7 @@ test('the first print on each side stays with the rendered sole between frames',
       const i = Math.floor(cycle * 2) % 2
       assert.ok(feet.feet[i].contact)
       assert.equal(print.side, i ? soleSpacing : -soleSpacing)
-      assert.ok(Math.abs(shoe(feet, i, 0).z - print.along) < 1e-6)
+      assert.ok(Math.abs(shoe(feet, i, -soles.boot.heel).z + soles.boot.heel - print.along) < 1e-6)
     }
   }
 })

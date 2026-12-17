@@ -100,6 +100,7 @@ test('the fitted depth grid tracks all cheek and bridge shapes through extreme e
 test('automatic gaze leads a gentle turn and fixed poses retain the authored rotation', () => {
   let rotation, gaze
   const head = {
+    blush() {},
     pivot: { position: {}, rotation: { set(...angles) {
       rotation = angles
     } } },

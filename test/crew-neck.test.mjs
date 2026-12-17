@@ -6,7 +6,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { Scene } from '@babylonjs/core/scene.js'
-import { rigCrewNeck } from '../src/assets/crew-neck.ts'
+import { blendJaw, rigCrewNeck } from '../src/assets/crew-neck.ts'
 import { crewExposedSkin, cut } from '../src/assets/geometry/crew-clothing.ts'
 import { crewHeadFit } from '../src/assets/geometry/crew-face.ts'
 import { salon } from '../src/assets/geometry/salon.ts'
@@ -53,4 +53,26 @@ test('shirt and swim necklines stay pinned while the upper nape follows a tilted
   }
   head.dispose()
   assert.equal(scene.skeletons.length, 0)
+})
+
+test('jaw and throat share a light response through the seam but leave the lips and collar unchanged', () => {
+  const [x, y, z] = crewHeadFit.scale
+  const scale = new Vector3(x / cut.width, y / salon.stature.medium, z / cut.depth)
+  const origin = Vector3.FromArray(crewHeadFit.position)
+  const sample = (point, throat) => {
+    const positions = (throat ? point.multiply(scale).add(origin) : point).asArray()
+    const normals = Float32Array.from(throat ? [1, 0, 0] : [0, -1, 0])
+    const colors = throat ? [1, 1, 1, 1] : [0.8, 0.8, 0.8, 1]
+    blendJaw(positions, normals, colors, throat)
+    const normal = Vector3.FromArray(normals)
+    if (throat) normal.multiplyInPlace(scale).normalize()
+    return { normal, colors }
+  }
+  for (const point of [new Vector3(0, 0.012, 0.14), new Vector3(0.16, 0.057, 0), new Vector3(0, 0.11, -0.15)]) {
+    const face = sample(point, false), throat = sample(point, true)
+    assert.ok(Vector3.Distance(face.normal, throat.normal) < 1e-5)
+    assert.ok(face.colors.every((value, i) => Math.abs(value - throat.colors[i]) < 1e-5))
+  }
+  assert.deepEqual(sample(new Vector3(0, 0.12, 0.22), false).colors, [0.8, 0.8, 0.8, 1])
+  assert.deepEqual(sample(new Vector3(0, -0.15, 0.1), true).colors, [1, 1, 1, 1])
 })

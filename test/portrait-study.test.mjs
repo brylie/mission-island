@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { appearanceParts, defaultAppearance, everydayPortrait } from '../src/crew-appearance.ts'
 import { expressionNames } from '../src/assets/crew-expression.ts'
-import { portraitFeatures, portraitLineup } from '../src/workbench/portrait-lineup.ts'
-import { compositionFit } from '../src/workbench/composition-fit.ts'
+import { distanceScales, portraitFeatures, portraitLineup } from '../src/workbench/portrait-lineup.ts'
+import { composedView, compositionFit } from '../src/workbench/composition-fit.ts'
 import { portraitStage } from '../src/assets/recipes/workbench-crew-study.ts'
 
 const look = { uniform: 'default', skin: 'deep', eyes: 'lifted', hairColor: 'copper', iris: 'amber', brows: 'full', glasses: 'square' }
@@ -71,4 +71,37 @@ test('both crew presets keep their own eye, brow and mouth choices at the center
       assert.equal(trio[1].appearance[compare], source[compare] ?? 'regular')
     }
   }
+})
+
+test('game distances preserve identity, pose and angle while scaling from conversation to walking', () => {
+  const trio = portraitLineup(look, { compare: 'distances', expression: 'shy', view: 'profile' })
+  assert.deepEqual(trio.map(({ label }) => label), ['Close', 'Talking', 'Walking'])
+  for (const frame of trio) {
+    assert.equal(frame.expression, 'shy')
+    assert.equal(frame.view, 'profile')
+    assert.deepEqual(frame.appearance, look)
+  }
+  for (const width of [820, 1200, 1640]) {
+    const [close, talking, walking] = distanceScales(width, 720)
+    const pixels = portraitStage.distances.nominalHead * Math.min(720, width / portraitStage.distances.aspect)
+    assert.equal(close, 1)
+    assert.ok(talking * pixels >= 70 && talking * pixels <= 100)
+    assert.ok(walking * pixels >= 32 && walking * pixels <= 43)
+  }
+  assert.ok(distanceScales(320, 570)[1] < 0.5)
+})
+
+test('saved portrait zoom is applied once after the inspector settles, without changing ordinary framing', () => {
+  const calls = []
+  const engine = { resize: () => calls.push('resize') }
+  const stage = { setCamera: (camera) => calls.push(camera.radius) }
+  const saved = { radius: 6.89 }
+  const view = composedView({ composition: {} }, saved)
+  assert.equal(view.initial, undefined)
+  view.afterLayout(engine, stage)
+  const ordinary = composedView({}, saved)
+  assert.equal(ordinary.initial, saved)
+  ordinary.afterLayout(engine, stage)
+  composedView({ composition: {} }).afterLayout(engine, stage)
+  assert.deepEqual(calls, ['resize', saved.radius])
 })

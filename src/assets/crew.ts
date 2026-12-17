@@ -1,3 +1,4 @@
+import { soles } from './crew-stride'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { patternHip, rise } from './geometry/crew-clothing'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
@@ -6,6 +7,7 @@ import { createShopAttachments, wornStock } from './shop-garments'
 import { rigCrewNeck } from './crew-neck'
 import { rigCrewKnee } from './crew-knee'
 import { borrowMask, type SwimMode } from './crew-dive'
+import { dressBareLegs } from './crew-foot'
 import { createCrewClothes } from './crew-clothes'
 import { createCrewHead } from './crew-head'
 import { ballSocketName } from './crew-play'
@@ -73,7 +75,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
   const salonFit = fittingsFor(meshes, head, body)
   const shop = createShopAttachments(meshes, { root: body, head: head.pivot, arms: kit.arms, hands: kit.hands, sleeves: [], legs: kit.legs, knees: knees.map((knee) => knee.skeleton) })
   const { paint } = meshes
-  let masked = false, inWater = false, worn: CrewAppearance | undefined
+  let footing = soles.boot, masked = false, inWater = false, worn: CrewAppearance | undefined
   let showCap = true, hatEquipped = true, transmission = 1
   let lastBase = id, lastDye: string | undefined, portrait = defaultAppearance
 
@@ -98,30 +100,18 @@ export function createCrew(meshes: MeshFactory, id: number) {
       if (mesh.name !== 'Waxed laces') mesh.material = mesh.name === 'Boot outsole' ? sole : paint(shoeColor)
       mesh.setEnabled(!bare && !customShoe && !inWater)
     }
-    for (const mesh of kit.bareFeet) {
-      mesh.material = inWater ? sole : skin
-      mesh.setEnabled((bare || inWater) && !calvesVisible)
-    }
-    for (const mesh of kit.swimCalves) {
-      mesh.material = skin
-      mesh.setEnabled(calvesVisible && !bare && !inWater)
-    }
-    for (const mesh of kit.swimBareFeet) {
-      mesh.material = inWater ? paint(shoeColor) : skin
-      mesh.setEnabled(calvesVisible && (bare || inWater))
-    }
+    dressBareLegs(kit, skin, calvesVisible, bare, inWater)
   }
   function dressBottoms(appearance: CrewAppearance, skin: ReturnType<typeof paint>, swim: boolean, bare: boolean) {
     const { trouserColor, shoeColor, cuff } = legPalette(appearance)
     const bottom = wornStock('trousers', appearance)
-    const footwear = wornStock('shoes', appearance)
-    const short = Boolean(cuff) && !swim
+    const footwear = wornStock('shoes', appearance), short = Boolean(cuff) && !swim
     for (const mesh of kit.trousers) {
       mesh.material = mesh.name === 'Folded trouser hem' ? paint(Color3.FromHexString(trouserColor).scale(hemLight).toHexString()) : paint(trouserColor)
       mesh.setEnabled(!swim && !short && !bottom)
     }
-    kit.fold.material = kit.seat.material = paint(trouserColor)
-    kit.seat.setEnabled(!swim && !bottom)
+    kit.hips.dye(trouserColor, Boolean(bottom))
+    kit.hips.mesh.setEnabled(!swim)
     for (const mesh of kit.shorts) {
       mesh.material = paint(trouserColor)
       mesh.setEnabled(short)
@@ -130,7 +120,8 @@ export function createCrew(meshes: MeshFactory, id: number) {
       if (cuff) mesh.material = paint(cuff)
       mesh.setEnabled(short)
     }
-    dressFeet(inWater ? shirtColor(appearance, lastBase).trim : shoeColor, skin, swim || short || Boolean(bottom && shopBottoms[bottom].short), bare || Boolean(footwear && shopShoes[footwear].open), Boolean(footwear))
+    footing = footwear ? footwear === 'crab-clogs' ? soles.clog : soles.shop : bare ? soles.bare : soles.boot
+    dressFeet(shoeColor, skin, swim || short || Boolean(bottom && shopBottoms[bottom].short), bare || Boolean(footwear && shopShoes[footwear].open), Boolean(footwear))
   }
   function dress(appearance: CrewAppearance, base: number, dye?: string, dyeTrim?: string) {
     const everyday = isEveryday(appearance.uniform)
@@ -143,8 +134,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     for (const mesh of kit.skin) mesh.material = skin
     head.fit(portrait, tone)
     const top = wornStock('shirt', appearance)
-    const shirted = !swim && !top
-    const sleeveless = swim || Boolean(top && shopTops[top].sleeveless)
+    const shirted = !swim && !top, sleeveless = swim || Boolean(top && shopTops[top].sleeveless)
     kit.throat.setEnabled(!sleeveless)
     const canvas = Color3.FromHexString(dye ?? shirt.color)
     kit.torso.setEnabled(shirted)
@@ -187,7 +177,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     portrait = everydayPortrait(appearance, base)
     lastBase = base
     lastDye = dyeKey
-    shop.sync(swimming ? { ...appearance, shoes: 'bare' } : appearance, dye)
+    shop.sync(appearance, dye, swimming)
     dress(appearance, base, dye, dyeTrim)
     const hat = isEveryday(appearance.uniform) ? appearance.hat ?? (wearsSwimsuit(appearance) ? 'none' : undefined) : undefined
     const palette = (hat === 'blue' || hat === 'amber') ? everydayColors[hat] : uniformPalette(appearance.uniform, base)
@@ -213,20 +203,21 @@ export function createCrew(meshes: MeshFactory, id: number) {
     wrap.move(time, pace, wet)
   }
   const wearMask = borrowMask(meshes, head.pivot, kit.legs, knees)
-  function fitSwimwear(listening = false, mode?: SwimMode) {
+  function fitSwimwear(mode?: SwimMode) {
     if (masked !== Boolean(mode)) {
       masked = Boolean(mode)
       fitHat()
     }
     wearMask(mode)
-    kit.fold.setEnabled(listening && !!worn && !wearsSwimsuit(worn))
     if (!worn) return
+    kit.hips.fitPose()
     kit.swimsuit.fitPose()
     shop.fitSleeves()
+    tailor.fitSleeves()
     for (const arm of kit.swimArms) arm.fitPose()
   }
   setAppearance()
-  return { root, socket, pelvis, body, beat, head, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitSwimwear, knees: knees.map((knee) => knee.bend), look }
+  return { root, socket, pelvis, body, beat, head, sole: () => footing, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitSwimwear, knees: knees.map((knee) => knee.bend), look }
 }
 
 function crewCore(meshes: MeshFactory, id: number) {

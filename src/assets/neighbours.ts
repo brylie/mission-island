@@ -1,3 +1,4 @@
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import type { createCrew } from './crew'
@@ -41,6 +42,25 @@ function scarf(m: MeshFactory, root: TransformNode, color: string) {
   for (const piece of [s.knot, s.end, s.short]) sweptDetail(m, root, 'Tied ends', color, piece, front)
 }
 
+// Stain the resting skin itself, so the ink follows every knuckle and
+// wrist turn. Vertex colours multiply the resident's own skin tone.
+function ink(rig: Rig) {
+  const { mesh } = rig.fingers[1]
+  const positions = mesh.getVerticesData(VertexBuffer.PositionKind)!
+  const colours: number[] = []
+  const stride = 3, depth = 2
+  for (let i = 0; i < positions.length; i += stride) {
+    let stain = 0
+    for (const [x, y, z, width, height, span] of n.stain.patches) {
+      const distance = Math.hypot((positions[i] - x) / width, (positions[i + 1] - y) / height, (positions[i + depth] - z) / span)
+      stain = Math.max(stain, 1 - distance * distance)
+    }
+    for (const channel of n.stain.ink) colours.push(1 + (channel - 1) * stain)
+    colours.push(1)
+  }
+  mesh.setVerticesData(VertexBuffer.ColorKind, colours)
+}
+
 // Applied once after dressing. The shared player outfit catalogue and
 // personal dyes remain untouched. Attachments move with their wearers.
 export function personalise(m: MeshFactory, rig: Rig, id: string) {
@@ -56,11 +76,7 @@ export function personalise(m: MeshFactory, rig: Rig, id: string) {
   const details = assembly(m, id, (root) => portrait(m, root, id))
   details.parent = head
   for (const part of details.getChildMeshes()) part.receiveShadows = false
-  if (id === 'kit') {
-    const hand = rig.hands[1]
-    sweptDetail(m, hand, 'Blue ink', n.stain.ink, n.stain.finger, front)
-    m.sphere(...n.stain.spot, n.stain.ink, hand, false)
-  }
+  if (id === 'kit') ink(rig)
   const { straw, indigo, oilskin } = n.scarf
   if (id === 'ines') assembly(m, 'Market apron', (root) => apron(m, root)).parent = rig.body
   if (id === 'mara' || id === 'wren' || id === 'nell') {

@@ -22,21 +22,22 @@ export const trouserCuts = {
   ] satisfies readonly CuffSection[],
   calf: [
     { y: -0.370, z: -0.003, regular: [0.116, 0.125], cloud: [0.142, 0.143] },
-    { y: -0.306, z: 0.002, regular: [0.120, 0.130], cloud: [0.151, 0.150] },
+    { y: -0.348, z: -0.002, regular: [0.117, 0.126], cloud: [0.147, 0.147] },
+    { y: -0.328, z: 0.001, regular: [0.118, 0.127], cloud: [0.150, 0.149] },
+    { y: -0.312, z: 0.003, regular: [0.119, 0.129], cloud: [0.151, 0.150] },
+    { y: -0.298, z: 0.004, regular: [0.120, 0.130], cloud: [0.151, 0.150] },
+    { y: -0.282, z: 0.005, regular: [0.121, 0.131], cloud: [0.150, 0.149] },
+    { y: -0.263, z: 0.006, regular: [0.123, 0.133], cloud: [0.148, 0.147] },
+    { y: -0.244, z: 0.007, regular: [0.125, 0.135], cloud: [0.146, 0.145] },
   ],
-  knee: { y: -0.147, z: 0.009, regularWidth: 0.133, wideWidth: 0.141, depth: 0.146 },
-  thigh: { y: -0.057, z: 0.006, width: 0.139, depth: 0.152 },
-  rise: [
-    { y: 0.055, inset: 0.043, z: -0.003, width: 0.133, depth: 0.141 },
-    { y: 0.093, inset: 0.050, z: -0.012, width: 0.117, depth: 0.119 },
-  ],
+  wide: { y: -0.216, width: 0.141 },
 } as const
 
 export const trouserTrim = {
   bellows: {
     sideX: 0.14,
-    pocket: { outline: pocketOutline, y: -0.165, centerZ: 0.004, width: 0.148, height: 0.131 },
-    flap: { outline: bellowsFlapOutline, y: -0.119, centerZ: 0.005, width: 0.150, height: 0.045, clearance: 0.004 },
+    pocket: { outline: pocketOutline, y: -0.217, centerZ: 0.004, width: 0.148, height: 0.113 },
+    flap: { outline: bellowsFlapOutline, y: -0.170, centerZ: 0.005, width: 0.150, height: 0.038, clearance: 0.004 },
   },
   signalFlag: { outline: signalFlagOutline, y: -0.285, z: 0.136, width: 0.131, height: 0.132 },
   tideEmbroidery: {
@@ -60,12 +61,12 @@ export const trouserTrim = {
       thread: [0.0028, 0.002],
       sides: 6,
     },
-    label: { outline: pocketOutline, sideX: 0.143, y: -0.137, centerZ: 0.005, width: 0.085, height: 0.062 },
+    label: { outline: pocketOutline, sideX: 0.143, y: -0.183, centerZ: 0.005, width: 0.085, height: 0.062 },
   },
   saltCrystals: {
     outline: saltCrystalOutline,
     z: 0.135,
-    stitches: [{ outward: 0.046, y: -0.136, size: 0.044 }, { outward: 0.088, y: -0.102, size: 0.032 }],
+    stitches: [{ outward: 0.046, y: -0.178, size: 0.026 }, { outward: 0.088, y: -0.161, size: 0.023 }],
   },
 } as const
 

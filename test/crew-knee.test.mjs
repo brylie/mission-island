@@ -5,7 +5,8 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js'
 import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { Scene } from '@babylonjs/core/scene.js'
-import { cut, crewHipHeight } from '../src/assets/geometry/crew-clothing.ts'
+import { balance } from '../src/assets/geometry/crew-balance.ts'
+import { cut, crewHipHeight, crewLegClothing } from '../src/assets/geometry/crew-clothing.ts'
 import { bindLegMesh, rigCrewKnee } from '../src/assets/crew-knee.ts'
 
 test('swapping leg garments while seated preserves the knee and rigid shoe fitting', (t) => {
@@ -68,4 +69,31 @@ test('swapping leg garments while seated preserves the knee and rigid shoe fitti
   assert.ok(Math.abs(shin.getRotation().x) < 0.00001)
   hip.dispose()
   assert.equal(scene.skeletons.length, 0)
+})
+
+test('the inside of a seated knee compresses without folding the calf through itself', (t) => {
+  const engine = new NullEngine(), scene = new Scene(engine)
+  t.after(() => {
+    scene.dispose()
+    engine.dispose()
+  })
+  const hip = new TransformNode('Hip', scene)
+  const calf = new Mesh('Back of calf', scene)
+  calf.parent = hip
+  const rows = crewLegClothing.swimCalf.filter(([y]) => y > -0.5)
+  calf.setVerticesData(VertexBuffer.PositionKind, rows.flatMap(([y, x, z, , d]) => [x, y, z - d]))
+  rigCrewKnee(hip)
+  const points = calf.getVerticesData(VertexBuffer.PositionKind)
+  const weights = calf.getVerticesData(VertexBuffer.MatricesWeightsKind)
+  // Project each blended point along the axis halfway between shin and
+  // thigh. The rows must retain their order as the knee bends.
+  const half = balance.bench.bend / 2
+  let previous = -Infinity
+  for (let i = 0; i < rows.length; i++) {
+    const y = points[i * 3 + 1] + cut.knee
+    const z = points[i * 3 + 2], flex = weights[i * 4 + 1]
+    const along = y * Math.cos(half) + (1 - 2 * flex) * z * Math.sin(half)
+    assert.ok(along > previous)
+    previous = along
+  }
 })

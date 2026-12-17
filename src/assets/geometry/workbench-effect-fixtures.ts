@@ -54,8 +54,7 @@ export const fireStage = {
 } as const
 
 export const extinguisherStage = {
-  crew: { x: 0.49, z: -3.82 },
-  tool: { y: 0.24, z: -3.23 },
+  toolZ: -3.23,
   partner: { x: 2.7, z: 0.9, id: 1, headingPi: -0.72 },
 } as const
 
@@ -138,10 +137,7 @@ export const crateGritStage = {
   pad: { y: -0.083, size: [4.5, 0.166, 2.65], color: '#a48a66' },
 } as const
 
-export const ashStage = {
-  crew: { x: 0.47, z: -1.68, id: 1 },
-  tool: { y: 0.24, z: -1.14 },
-} as const
+export const ashStage = { id: 1, toolZ: -1.14 } as const
 
 export const ferrySparksStage = {
   deck: { count: 10, centreIndex: 4, y: -0.042, spacing: 0.32, size: [4.85, 0.08, 0.306], color: '#776353' },

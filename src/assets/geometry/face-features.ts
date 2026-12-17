@@ -24,6 +24,21 @@ export const mouths = {
 export const fitting = {
   segments: 24,
   clearance: 0.0022,
+  // At walking distance the lip seam would cover a fraction of a pixel.
+  // Widen the existing ribbons along the skin, never away from the face.
+  optical: {
+    close: 120,
+    distant: 20,
+    seam: 0.018,
+    lip: 0.22,
+    lash: 0.011,
+    brow: 0.007,
+    raise: 0.004,
+    opening: 0.005,
+    iris: 0.14,
+    width: 0.06,
+    fold: 0.8,
+  },
   eye: { inner: 0.005, rise: 0.001, close: 0.009, lower: 0.003, lash: 0.0075, dome: 0.006, skew: 0.14 },
   brow: { span: 0.064, height: 0.302, lift: 0.003, peak: 0.33, tail: 0.46, relief: 0.004, shade: 0.75, feather: 0.08 },
   lip: {

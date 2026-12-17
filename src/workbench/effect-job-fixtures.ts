@@ -11,7 +11,7 @@ import { createLookoutAsh } from '../lookout-recovery-art'
 import { lookoutSteamCue } from '../starter-effect-cues'
 import { groundHeight } from '../terrain'
 import { crateSize, lookout } from '../world'
-import { contactAge, crewAt, type Fixture } from './effect-fixtures'
+import { contactAge, crewAt, nozzleFixture, type Fixture } from './effect-fixtures'
 
 const halves = 2
 const wateringRose = new Vector3(...wateringRoseOffset)
@@ -102,12 +102,8 @@ export function ashFixture(meshes: MeshFactory): Fixture {
   const { source } = lookoutSteamCue()
   const height = source.y - base.y
   createLookoutAsh(meshes, base)
-  const { crew: actor, tool: toolPlacement } = ashStage
   const { embers, steam } = ashMotion
-  const crew = crewAt(meshes, actor.x, actor.z, actor.id)
-  poseCrew(crew, 0, 0, false, 'extinguisher', 1)
-  const tool = createSupply(meshes, 'extinguisher')
-  tool.position.set(0, toolPlacement.y, toolPlacement.z)
+  nozzleFixture(meshes, ashStage.toolZ, ashStage.id)
   return {
     accents: [{ id: 'fading-embers', sourceAt: (time) => {
       if (time < embers.end) return { x: 0, y: height, z: 0, floor: embers.floor }

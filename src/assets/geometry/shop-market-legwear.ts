@@ -3,8 +3,8 @@ const shieldOutline: number[][] = [[-0.5, 0.5], [0.5, 0.5], [0.47, -0.12], [0, -
 
 export const marketTrimOutlines = { strip: stripOutline, shield: shieldOutline, oval: { samples: 12, radius: 0.5 } }
 
-const linenPleatHeight = 0.182
-const linenPleatY = -0.141
+const linenPleatHeight = 0.074
+const linenPleatY = -0.19
 const linenPleatLean = 0.015
 
 export const marketTrouserTrim = {
@@ -13,10 +13,10 @@ export const marketTrouserTrim = {
     body: { x: 0.046, y: linenPleatY, width: 0.012, height: linenPleatHeight, lean: linenPleatLean },
     highlight: { x: 0.057, y: linenPleatY, width: 0.007, height: linenPleatHeight, lean: linenPleatLean },
   },
-  pressedCrease: { x: [-0.032, 0.018], y: -0.225, width: 0.011, height: 0.347, lean: 0.014 },
-  engineerStripe: { x: [-0.069, -0.024, 0.021, 0.066], y: -0.244, width: 0.009, height: 0.344, lean: 0 },
-  fernPocket: { x: 0.13, y: -0.124, height: 0.103, z: 0.007, width: 0.138 },
-  pencilLoop: { x: 0.057, y: -0.092, height: 0.069, z: 0.13, width: 0.020 },
+  pressedCrease: { x: [-0.032, 0.018], y: -0.276, width: 0.011, height: 0.248, lean: 0.014 },
+  engineerStripe: { x: [-0.069, -0.024, 0.021, 0.066], y: -0.283, width: 0.009, height: 0.264, lean: 0 },
+  fernPocket: { x: 0.13, y: -0.191, height: 0.081, z: 0.007, width: 0.138 },
+  pencilLoop: { x: 0.057, y: -0.180, height: 0.057, z: 0.13, width: 0.020 },
   hemBraid: { y: [-0.379, -0.407], z: 0.135, width: 0.167, height: 0.012, lift: 0.038 },
 } as const
 
