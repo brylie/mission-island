@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { URL } from 'node:url'
 import { portraitStage } from '../src/assets/recipes/workbench-crew-study.ts'
+import { studioCamera } from '../src/assets/recipes/workbench-stage.ts'
 import { atPosePreset, composedView, compositionFit } from '../src/workbench/composition-fit.ts'
 import { crewFraming } from '../src/workbench/crew-framing.ts'
 import { readSubjectLink, subjectLink } from '../src/workbench/subject-link.ts'
@@ -59,6 +60,27 @@ test('portrait links and session cameras preserve relative zoom across repeated 
     layout(260, shared({ ...saved, viewportFit }))
     assert.equal(camera.radius, zoomed)
   }
+})
+
+test('portrait links restore relative zoom up to and including the maximum viewport fit', () => {
+  const entry = { composition: { aspect: () => portraitStage.lineup } }
+  const maximum = portraitStage.lineup / studioCamera.fit.minAspect
+  const source = viewport(entry)
+  const zoomed = portraitStage.radius * 0.8
+  source.camera.radius = zoomed
+  source.layout(100)
+  const saved = shared({ alpha: 0.6, beta: 1.23, target: [0, 1.6, 0], radius: source.camera.radius, viewportFit: source.lens.factor() })
+  assert.equal(saved.viewportFit, maximum)
+  const above = maximum * (1 + Number.EPSILON)
+  const invalid = shared({ ...saved, viewportFit: above })
+  assert.ok(above > maximum)
+  assert.equal(invalid.viewportFit, above)
+
+  const { camera, layout } = viewport(entry)
+  layout(1400, saved)
+  assert.ok(Math.abs(camera.radius - zoomed) < 1e-10)
+  layout(1400, invalid)
+  assert.equal(camera.radius, saved.radius)
 })
 
 test('crew framing keeps the jump preset on island and in studio after a narrow reopen', () => {

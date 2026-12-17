@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cloud } from '../src/assets/brushed.ts'
 
-test('puffs sample coil relief once but give each fitting its own buffers and pigment', (t) => {
+test('puffs sample coil relief once but give each fitting its own buffers and pigment', async (t) => {
+  // Use a distinct module URL so earlier fittings cannot warm this test's shell cache.
+  const { cloud } = await import('../src/assets/brushed.ts?crew-puffs-test')
   const relief = t.mock.method(Math, 'exp')
   const casters = []
   const factory = {
