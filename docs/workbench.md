@@ -432,7 +432,11 @@ Open **Characters → Wardrobe → [Crew portraits](../workbench.html#portraits)
 - Choose **Shy** and scrub the first two and a half seconds. The eyes glance down first. Pause around one second to compare the blush across skin tones, then move to the end of the gesture to see it fade.
 - Use **Single portrait** to orbit one person. Choose **Talking** and scrub the timeline to watch the lips open and meet. Turn off **Show headwear** to see a hidden hairline. Compare **Scrunch** and **At rest** to see the short creases beside the nose appear and fade.
 
-For a stride check, open **[Crew character](../workbench.html#crew)**, choose **Sprint** and scrub the timeline in **Side** view. **3D** returns to the full figure in both **Studio** and **On island**. It leaves space above a jump and turns toward the side to reveal the hands behind a crate.
+In **[Crew character](../workbench.html#crew)**, choose **Side** and scrub **Walk** and **Sprint**. Compare boots and bare feet. Watch the heel land, the toes push off, the knee fold and the foot reach forward for the next step.
+
+In the game, stop on a slope and check both heels and toes against the incline. Near a drop, the [ground check](../src/crew-floor.ts) limits how far a foot reaches down. A toe can hang over the edge.
+
+**3D** returns to the full figure in both **Studio** and **On island**. The camera turns toward the side to reveal the hands behind a crate. At widths of 700 px or less, the **Crew character** readout moves above the stage to leave room for a jump.
 
 For the whole figure, use **[Crew character](../workbench.html#crew) → Animation → In conversation**. Leave **Expression** on **Automatic** for the animated response. Switch to **Idle** and watch the eyes lead a small turn of the head. A named expression isolates that pose, even in a different activity. **Sun squint** previews the shape in any light. Studio lighting alone does not reproduce the [outdoor response](design/crew-character-art.md#reading-a-face). The studies leave your [playable character](player-guide.md#make-a-face) unchanged.
 

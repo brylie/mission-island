@@ -116,5 +116,5 @@ export function poseHangGliderPilot(pilot: ReturnType<typeof createCrew>, blend:
     leg.rotation.x += (pilotHipPitch - leg.rotation.x) * blend
     pilot.knees[i](pilotKneePitch, blend)
   }
-  pilot.fitSwimwear()
+  pilot.fitPose()
 }

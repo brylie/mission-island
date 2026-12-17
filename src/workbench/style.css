@@ -437,6 +437,20 @@ input[type="color"] { width: 34px; height: 25px; padding: 2px; background: #2636
   #asset-reference:not([hidden]) { border-left: 0; border-top: 1px solid var(--line); }
   #reference-picture:not(:empty) { flex: none; height: min(32dvh, 250px); }
 }
+/* Let long wardrobe names wrap above the jump without squeezing the stage. */
+.workspace:has(.asset-header #subject-field) {
+  height: auto;
+  min-height: 65dvh;
+}
+.asset-header #subject-field {
+  position: static;
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 0;
+  background: none;
+}
+.asset-header #subject-observations { text-wrap: balance; }
 .scene-actions { flex-wrap: wrap; justify-content: flex-end; }
 #reference-toggle, #asset-reference button { min-height: 28px; padding: 4px 8px; font-size: 12px; }
 #asset-reference [data-pan], #asset-reference [data-photo] { min-width: 32px; min-height: 32px; }

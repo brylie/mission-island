@@ -45,6 +45,7 @@ export function carrotPullFixture(meshes: MeshFactory): Fixture {
       carrot.position.set(row.x + age * motion.slide, height, row.z)
       carrot.rotation.z = motion.roll * Math.sin(age * motion.rollFrequency)
       crew.arms[0].rotation.x = -Math.max(arm.restingPitch, (height - arm.reachHeight) * arm.reachGain)
+      crew.fitPose()
     },
   }
 }

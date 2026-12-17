@@ -46,5 +46,5 @@ export function poseRoadCrew(crew: Crew, model: RoadModel, driver: boolean, stee
     crew.hands[1].rotation.x = -pose.elbow
     crew.fingers[1].curl(wave.bend, 1)
   }
-  crew.fitSwimwear()
+  crew.fitPose()
 }

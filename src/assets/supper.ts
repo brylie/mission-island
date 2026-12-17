@@ -34,7 +34,7 @@ function play(artist: Player, score: Score, time: number, target: Vector3, weigh
     Quaternion.SlerpToRef(Quaternion.Identity(), rotation, weight, rotation)
   }
   artist.beat.interest = 1 - focus
-  artist.fitSwimwear()
+  artist.fitPose()
   artist.blink(time)
 }
 

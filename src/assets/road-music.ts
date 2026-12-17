@@ -143,7 +143,7 @@ function musician(m: MeshFactory, contact: ShaderMaterial) {
     if (wave) {
       figure.arms[1].rotation.set(k.signal.raise, 0, k.signal.outward + beat * k.signal.motion)
       figure.hands[1].rotation.x = k.signal.elbow - k.signal.motion * Math.cos(time * k.beat)
-      figure.fitSwimwear()
+      figure.fitPose()
     }
     figure.look(k.sway * beat, 0, k.sway * Math.cos(time * k.blink), 1)
     figure.blink(time, frame.weather.rain, 1)

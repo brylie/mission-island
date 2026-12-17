@@ -115,7 +115,7 @@ export function mirrorViews(dialog: HTMLDialogElement, mirror: () => ReturnType<
   function view(rear: boolean, angle?: PortraitAngle) {
     mark(angle ?? (rear ? 'back' : 'front'))
     const close = Boolean(angle)
-    button('close').textContent = close ? 'Front' : 'Face'
+    button('close').textContent = close ? 'Front' : 'Zoom to face'
     button('front').textContent = close ? 'Full body' : 'Front'
     button('quarter').hidden = button('profile').hidden = mood.hidden = !close
     button('back').hidden = walk.hidden = close

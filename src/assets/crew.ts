@@ -186,7 +186,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     salonFit.fit(portrait)
     hatEquipped = portrait.hat !== 'none' && hat !== 'none'
     fitHat()
-    fitSwimwear()
+    fitPose()
   }
   const { beat, look, blink: express } = expression(head, body, id)
   function blink(time: number, rain = 0, exposure = 0) {
@@ -203,7 +203,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     wrap.move(time, pace, wet)
   }
   const wearMask = borrowMask(meshes, head.pivot, kit.legs, knees)
-  function fitSwimwear(mode?: SwimMode) {
+  function fitPose(mode?: SwimMode) {
     if (masked !== Boolean(mode)) {
       masked = Boolean(mode)
       fitHat()
@@ -217,7 +217,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     for (const arm of kit.swimArms) arm.fitPose()
   }
   setAppearance()
-  return { root, socket, pelvis, body, beat, head, sole: () => footing, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitSwimwear, knees: knees.map((knee) => knee.bend), look }
+  return { root, socket, pelvis, body, beat, head, sole: () => footing, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitPose, knees: knees.map((knee) => knee.bend), look }
 }
 
 function crewCore(meshes: MeshFactory, id: number) {

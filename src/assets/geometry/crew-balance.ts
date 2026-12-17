@@ -16,7 +16,7 @@ export const balance = {
   trace: { crouch: 0.079, lean: 0.39, roll: 0.10, elbow: 0.35, arm: 1.23, side: 0.205, other: -0.37, reach: 0.185 },
   tool: { elbow: 0.42, arm: -1.13, inward: -0.03 },
   palm: { arm: -0.317, elbow: 1.08, side: -0.264 },
-  wave: { arm: -1.46, side: 0.81, elbow: 1.65, beat: 6.42, sweep: 0.21, arc: 0.046, lag: 0.58, lift: 0.024, lean: 0.041, twist: 0.096, turn: -0.695, cup: 0.121, fan: 0.76, flutter: 0.081 },
+  wave: { arm: -2.04, side: 0.42, elbow: 1.01, beat: 6.42, sweep: 0.21, arc: 0.12, lag: 0.58, lift: 0.034, lean: 0.041, twist: 0.22, turn: -0.695, cup: 0.121, fan: 0.76, flutter: 0.081 },
   chat: { pause: 2.45, space: 0.39, arm: -0.49, side: 0.16, elbow: 0.71, vary: 0.22, artist: 4, show: 1.18, open: -0.82, turn: 0.38, fan: 0.32, bend: 0.11, lean: 0.03, twist: 0.08, lift: 0.016 },
   water: { rotation: 0.108, curl: 0.51, bend: 0.61, turn: 0.34, shift: 0.16, rest: 0.43, skim: 0.28, stroke: 0.11, hand: 0.29, glance: 0.51, calm: 0.31, trail: 0.24 },
   crank: { elbow: 0.64, arm: -0.71, side: -0.16, spin: 0.36, lean: 0.343 },

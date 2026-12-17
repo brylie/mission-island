@@ -3,6 +3,7 @@ import './style.css'
 import { createAssetInspector } from './asset-inspector'
 import { createReferencePane } from './reference-pane'
 import { createVariationLibrary } from './variations'
+import { showSubjectReadout } from './subject-readout'
 import { readSubjectLink, subjectLink } from './subject-link'
 import { starterFeatures } from '../worlds/starter/sites'
 import { editedFeature, readSiteDrafts, saveSiteDraft } from './site-drafts'
@@ -263,9 +264,7 @@ function loadAsset(camera?: CameraState) {
   element('source-file').textContent = asset.source
   element('asset-inspector').hidden = !asset.controls?.length
   showVariations(asset.id, Boolean(!asset.landscape && asset.id !== 'biome'))
-  element('subject-field').hidden = !asset.readout
-  element('subject-readout').textContent = asset.readout ?? ''
-  element('subject-observations').textContent = ''
+  showSubjectReadout(asset)
   const biome = asset.id === 'biome'
   element('biome-presets').hidden = element('biome-field').hidden = !biome
   element('settings-heading').textContent = biome ? 'Habitat codex' : 'Asset settings'

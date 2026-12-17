@@ -1,20 +1,20 @@
-import { gestureArm, greeting } from './crew-gesture'
-import { cradle, playArm, type PlayGrip } from './crew-play'
-import { breaststroke, flutterKick } from './crew-surface'
-import { surface } from './geometry/crew-surface'
-import { barrowLegPose } from '../barrow-gait'
-import { strideCycleMetres } from '../island-render-pose'
-import { divingKit as lens } from './geometry/crew-dive'
-import type { SwimMode } from './crew-dive'
-import { waterLevel } from '../terrain'
-import type { createCrew } from './crew'
-import { organKit } from './geometry/goldfinch'
-import { balance as b } from './geometry/crew-balance'
-import { Vector3 } from '@babylonjs/core/Maths/math.vector'
-import { holdCrate, holdExtinguisher, holdPoint, reachKnob, releaseShoulder } from './crew-reach'
-import { craft } from './geometry/crew-craft'
-import { crewLegClothing } from './geometry/crew-clothing'
-import { stridePose, type Floor } from './crew-stride'
+import { gestureArm, greeting } from './crew-gesture.ts'
+import { cradle, playArm, type PlayGrip } from './crew-play.ts'
+import { breaststroke, flutterKick } from './crew-surface.ts'
+import { surface } from './geometry/crew-surface.ts'
+import { barrowLegPose } from '../barrow-gait.ts'
+import { strideCycleMetres } from '../island-render-pose.ts'
+import { divingKit as lens } from './geometry/crew-dive.ts'
+import type { SwimMode } from './crew-dive.ts'
+import { waterLevel } from '../terrain.ts'
+import type { createCrew } from './crew.ts'
+import { organKit } from './geometry/goldfinch.ts'
+import { balance as b } from './geometry/crew-balance.ts'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
+import { holdCrate, holdExtinguisher, holdPoint, reachKnob, releaseShoulder } from './crew-reach.ts'
+import { craft } from './geometry/crew-craft.ts'
+import { crewLegClothing } from './geometry/crew-clothing.ts'
+import { stridePose, type Floor } from './crew-stride.ts'
 
 type Crew = ReturnType<typeof createCrew>
 type Load = 'crate' | 'extinguisher' | 'toolbox' | 'tool' | 'barrow' | 'line' | 'gear'
@@ -217,7 +217,7 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
     const aim = gestureArm(crew, i, motion, reflect(crew, task, i * thought), focus.game ? 0 : grip, blend)
     aimHand(crew, i, focus, aim, blend)
   }
-  crew.fitSwimwear()
+  crew.fitPose()
 }
 
 export function poseListener(crew: Crew, blend: number, company: number, speaking = false) {
@@ -253,7 +253,7 @@ export function poseListener(crew: Crew, blend: number, company: number, speakin
     hand.x += (-lap.elbow - gesture - hand.x) * blend
     crew.fingers[i].curl(seat.curl, blend)
   }
-  crew.fitSwimwear()
+  crew.fitPose()
 }
 
 const swimmerDepth = 1.318
@@ -282,19 +282,20 @@ function glide(crew: Crew, time: number, speed: number, blend: number, mode: Swi
     crew.legs[i].rotation.x = kick.hip
     crew.knees[i](kick.knee, blend, kick.ankle)
   }
-  crew.fitSwimwear(mode)
 }
 
 export function poseSwimming(crew: Crew, time: number, speed: number, blend = 1, mode?: SwimMode, hauling = false) {
   swim(crew, time, speed, blend, mode)
-  if (!hauling) return
-  const arm = crew.arms[0]
-  const { pitch, paddle, elbow, angle, shift } = lens.grip
-  const brace = mode ? pitch : paddle
-  arm.rotation.x += (brace + speed * shift * Math.cos(time) - arm.rotation.x) * blend
-  arm.rotation.z += (angle - arm.rotation.z) * blend
-  crew.hands[0].rotation.x = elbow
-  crew.fingers[0].curl(1, 1)
+  if (hauling) {
+    const arm = crew.arms[0]
+    const { pitch, paddle, elbow, angle, shift } = lens.grip
+    const brace = mode ? pitch : paddle
+    arm.rotation.x += (brace + speed * shift * Math.cos(time) - arm.rotation.x) * blend
+    arm.rotation.z += (angle - arm.rotation.z) * blend
+    crew.hands[0].rotation.x = elbow
+    crew.fingers[0].curl(1, 1)
+  }
+  crew.fitPose(mode)
 }
 
 function swim(crew: Crew, time: number, speed: number, blend: number, mode?: SwimMode) {
@@ -325,7 +326,6 @@ function swim(crew: Crew, time: number, speed: number, blend: number, mode?: Swi
     crew.legs[i].rotation.set(mix(hip, moving.hip), side * moving.turn * speed, side * moving.spread * speed)
     crew.knees[i](mix(knee, moving.bend), 1, moving.ankle * speed)
   }
-  crew.fitSwimwear()
 }
 
 export function swimmingHeight(time: number, level: number = waterLevel, under?: number, floor = -Infinity) {
@@ -365,5 +365,5 @@ export function poseSkiffCrew(crew: Crew, stroke: number, side: number, fishing:
       : outerArm ? outerPaddleArmPitch + stroke * outerPaddleStrokeScale : innerPaddleArmPitch + stroke * innerPaddleStrokeScale
     arm.rotation.x += (pose - arm.rotation.x) * blend
   }
-  crew.fitSwimwear()
+  crew.fitPose()
 }

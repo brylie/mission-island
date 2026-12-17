@@ -10,6 +10,8 @@ import { Scene } from '@babylonjs/core/scene.js'
 import { gestureArm, greeting } from '../src/assets/crew-gesture.ts'
 import { wristNormals } from '../src/assets/crew-wrist.ts'
 import { handSurface } from '../src/assets/crew-hand.ts'
+import { poseSwimming } from '../src/assets/crew-poses.ts'
+import { divingKit } from '../src/assets/geometry/crew-dive.ts'
 import { createSwimArm } from '../src/assets/crew-swim-arm.ts'
 import { crewArmClothing } from '../src/assets/geometry/crew-clothing.ts'
 import { craft } from '../src/assets/geometry/crew-craft.ts'
@@ -41,7 +43,7 @@ test('a free wave moves the elbow, fans the palm and turns the chest, but yields
   }
 })
 
-test('bending and lifting keeps both exposed wrists on the palm and each shoulder rooted', (t) => {
+function armScene(t) {
   const engine = new NullEngine(), scene = new Scene(engine)
   t.after(() => {
     scene.dispose()
@@ -60,14 +62,24 @@ test('bending and lifting keeps both exposed wrists on the palm and each shoulde
     },
   }
   const body = new TransformNode('Body', scene)
-  const { pivot, elbow, forearm, sleeve } = crewArmClothing
-  for (const side of [-1, 1]) {
+  function limb(side) {
+    const { pivot, elbow } = crewArmClothing
     const arm = new TransformNode('Shoulder', scene)
     arm.parent = body
     arm.position.set(side * pivot.x, pivot.y, pivot.z)
     const hand = new TransformNode('Elbow', scene)
     hand.parent = arm
     hand.setPivotPoint(new Vector3(side * elbow.x, elbow.y, elbow.z))
+    return { arm, hand }
+  }
+  return { scene, meshes, body, limb }
+}
+
+test('bending and lifting keeps both exposed wrists on the palm and each shoulder rooted', (t) => {
+  const { meshes, body, limb } = armScene(t)
+  const { pivot, forearm, sleeve } = crewArmClothing
+  for (const side of [-1, 1]) {
+    const { arm, hand } = limb(side)
     const { vertices, pose } = handSurface(side)
     pose(0, 0.75, 0, -0.7, 0.1)
     const palmNormals = []
@@ -104,6 +116,46 @@ test('bending and lifting keeps both exposed wrists on the palm and each shoulde
         }
       }
       arm.position.y = pivot.y
+    }
+  }
+})
+
+test('surface and diving strokes fit the wrist once after any hauling override', (t) => {
+  const { scene, meshes, body, limb } = armScene(t)
+  const { arm, hand } = limb(-1)
+  const other = limb(1)
+  const rows = crewArmClothing.forearm.map(([y, x, z, w, d]) => [y, -x, z, w, d])
+  const skin = createSwimArm(meshes, body, arm, -1, '#ffffff', rows, undefined, hand)
+  const { vertices } = handSurface(-1)
+  const edge = (craft.palm.sides / 2 + craft.palm.edge) % craft.palm.sides
+  const palm = Vector3.FromArray(vertices, edge * 3)
+  const fits = []
+  const rig = {
+    beat: {},
+    body,
+    look() {},
+    root: new TransformNode('Root', scene),
+    pelvis: new TransformNode('Pelvis', scene),
+    legs: [-1, 1].map(() => new TransformNode('Hip', scene)),
+    knees: [() => {}, () => {}],
+    fingers: [{ curl() {} }, { curl() {} }],
+    arms: [arm, other.arm],
+    hands: [hand, other.hand],
+    fitPose(mode) {
+      fits.push([mode, arm.rotation.x, arm.rotation.z, hand.rotation.x])
+      skin.fitPose()
+    },
+  }
+  for (const mode of [undefined, 'snorkel', 'fins']) {
+    for (const hauling of [true, false]) {
+      for (const blend of [0.37, 1]) {
+        poseSwimming(rig, 0.63, 0.86, blend, mode, hauling)
+        if (hauling) assert.equal(hand.rotation.x, divingKit.grip.elbow)
+        assert.deepEqual(fits.splice(0), [[mode, arm.rotation.x, arm.rotation.z, hand.rotation.x]])
+        const wrist = Vector3.FromArray(skin.mesh.getVerticesData(VertexBuffer.PositionKind))
+        const point = Vector3.TransformCoordinates(wrist, skin.mesh.computeWorldMatrix(true))
+        assert.ok(Vector3.Distance(point, Vector3.TransformCoordinates(palm, hand.computeWorldMatrix(true))) < 1e-6)
+      }
     }
   }
 })
