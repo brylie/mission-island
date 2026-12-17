@@ -10,6 +10,7 @@ import {
   wearsSwimsuit,
 } from './crew-appearance'
 import type { CrewAppearance, Uniform } from './crew-appearance'
+import { faceControls, mirrorViews, groupFor } from './wardrobe-face'
 import { palettes } from './wardrobe-palette'
 import { daySeconds } from './weather'
 import { clothingCatalog, onRail, fitting, clothingIds, ownsClothing, shopItemFor, type ClothingId } from './clothing-catalog'
@@ -20,7 +21,7 @@ import { createWardrobePreview } from './wardrobe-preview'
 import { farmingQualified } from './farm-orders'
 import { pieceSlots } from './wardrobe-stock'
 
-import { fittings, openFrames } from './frames'
+import { openFrames } from './frames'
 
 const looks: Record<string, CrewAppearance> = {
   Sunbeam: { stature: 'low', uniform: 'amber', skin: 'cocoa', face: 'round', hair: 'puff', hairColor: 'black', mouth: 'wide', hat: 'none', glasses: 'wing', enamel: 'rose', iris: 'amber', trousers: 'sand-shorts', shoes: 'brown' },
@@ -49,18 +50,21 @@ function bindMirror(dialog: HTMLDialogElement, form: HTMLFormElement, mirror: ()
   let saved = defaultAppearance
   let storageKey = ''
   const wrap = fittingWrap(dialog, refreshDraft)
+  const view = mirrorViews(dialog, mirror)
+  const face = faceControls(dialog, current, refreshDraft)
   function section(id: string) {
     for (const tab of tabs) {
       const on = tab.dataset.section === id
       tab.setAttribute('aria-pressed', String(on))
       control(dialog, '#' + tab.dataset.section).hidden = !on
     }
-    const close = id !== 'everyday-pieces' && id !== 'wrap-parts'
-    control(dialog, '#uniform-line').hidden = close
-    mirror()?.view(id === 'wrap-parts', close)
+    const close = ['personal-parts', 'hair-parts', 'lens-parts'].includes(id)
+    control(dialog, '#uniform-line').hidden = id !== 'everyday-pieces'
+    view(id === 'wrap-parts', close)
   }
   for (const tab of tabs)tab.onclick = () => section(tab.dataset.section!)
   function tryOn(a: CrewAppearance) {
+    face.reset()
     wrap.set(a.wrap)
     for (const field of form.querySelectorAll<HTMLSelectElement>('select[name]')) {
       field.value = a[field.name as keyof CrewAppearance] ?? 'default'
@@ -103,8 +107,8 @@ function bindMirror(dialog: HTMLDialogElement, form: HTMLFormElement, mirror: ()
     walk.textContent = on ? 'Stand' : 'Walk'
     mirror()?.walk(on)
   }
-  control(dialog, '[data-view=close]').onclick = () => mirror()?.view(false, true)
   function open(player: Player) {
+    face.open(player.appearanceBase ?? player.id)
     saved = player.appearance ?? defaultAppearance
     storageKey = 'juniper:favourite:' + player.id
     try {
@@ -125,8 +129,7 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
   const uniform = control<HTMLSelectElement>(dialog, '[name=uniform]')
   const skin = control<HTMLSelectElement>(dialog, '[name=skin]')
   const canvas = control<HTMLCanvasElement>(dialog, 'canvas')
-  const front = control<HTMLButtonElement>(dialog, '[data-view=front]')
-  const back = control<HTMLButtonElement>(dialog, '[data-view=back]')
+  const mirrorControls = dialog.querySelectorAll<HTMLButtonElement | HTMLSelectElement>('.wardrobe-stage button,#mirror-expression')
   const applyButton = control<HTMLButtonElement>(dialog, '[type=submit]')
   const availability = control(dialog, '#outfit-requirement')
   const everyday = control<HTMLFieldSetElement>(dialog, '#everyday-pieces')
@@ -139,7 +142,6 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
   uniform.append(...optionList(Object.fromEntries(Object.entries(uniforms).map(([id, outfit]) => [id, outfit.name]))))
   skin.append(...optionList(Object.fromEntries(Object.entries(skinTones).map(([id, tone]) => [id, tone.name]))))
 
-  const fitting = bindMirror(dialog, form, () => preview, () => draft, refreshDraft)
   for (const key of appearancePartKeys) {
     const { label, choices } = appearanceParts[key]
     const row = document.createElement('label')
@@ -149,10 +151,10 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
     select.name = key
     select.append(...optionList({ default: 'Crew default', ...choices }))
     row.append(caption, select)
-    const group = Object.hasOwn(fittings, key) ? '#lens-parts' : ['hair', 'hairColor', 'whiskers'].includes(key) ? '#hair-parts' : pieceSlots.some((slot) => slot === key) ? '#everyday-pieces' : '#personal-parts'
-    control(dialog, group).append(row)
+    control(dialog, groupFor(key)).append(row)
   }
   control(dialog, '#lens-parts').append(control(dialog, '#wear-design'))
+  const fitting = bindMirror(dialog, form, () => preview, () => draft, refreshDraft)
   const paintChoices = palettes(form)
   const pieceSelects = pieceSlots.map((slot) => ({ slot, field: control<HTMLSelectElement>(dialog, `[name=${slot}]`) }))
   const trousers = control<HTMLSelectElement>(dialog, '[name=trousers]')
@@ -187,7 +189,7 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
 
   function refreshDraft() {
     // Disabled everyday selects still hold the pieces to restore after wearing a work outfit.
-    draft = readAppearance(Object.fromEntries(Array.from(form.querySelectorAll<HTMLSelectElement | HTMLInputElement>('select,#wrap-code'), (select) => [select.name, select.value])))
+    draft = readAppearance(Object.fromEntries(Array.from(form.querySelectorAll<HTMLSelectElement | HTMLInputElement>('select[name],#wrap-code'), (select) => [select.name, select.value])))
     fitting.pin.textContent = '★ Save favourite'
     everyday.disabled = !isEveryday(draft.uniform)
     trousers.disabled = wearsSwimsuit(draft)
@@ -209,7 +211,7 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
     update(state, player)
     fitting.open(player)
     previewStatus.hidden = true
-    front.disabled = back.disabled = false
+    for (const item of mirrorControls) item.disabled = false
     dialog.showModal()
     try {
       preview = createWardrobePreview(canvas, player.appearanceBase ?? player.id)
@@ -217,11 +219,13 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
     }
     catch {
       previewStatus.hidden = false
-      front.disabled = back.disabled = true
+      for (const item of mirrorControls) item.disabled = true
     }
   }
 
-  form.addEventListener('change', refreshDraft)
+  form.addEventListener('change', (event) => {
+    if (event.target instanceof HTMLSelectElement && event.target.name) refreshDraft()
+  })
   form.addEventListener('submit', (event) => {
     event.preventDefault()
     if (applyButton.disabled) return
@@ -229,8 +233,6 @@ export function createWardrobe(dialog: HTMLDialogElement, apply: (appearance: Cr
     dialog.close()
   })
   control(dialog, '[data-close]').addEventListener('click', () => dialog.close())
-  front.addEventListener('click', () => preview?.view(false))
-  back.addEventListener('click', () => preview?.view(true))
   dialog.addEventListener('close', () => {
     preview?.dispose()
     preview = undefined

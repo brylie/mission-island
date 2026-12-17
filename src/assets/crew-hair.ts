@@ -8,7 +8,7 @@ import { brushed } from './brushed'
 import { createIslandMaterial } from '../materials'
 
 const chestnut = '#50382f'
-const scalpShade = 0.815
+const scalpShade = 0.89
 
 export function createCrewHair(meshes: MeshFactory, head: TransformNode) {
   const root = new TransformNode('Hair fitting', meshes.scene)
@@ -36,7 +36,7 @@ export function createCrewHair(meshes: MeshFactory, head: TransformNode) {
     }
     const pigment = Color3.FromHexString(hex)
     silk.diffuseColor.copyFrom(pigment)
-    gathered.setEnabled(!clipped)
+    gathered.setEnabled(!clipped && style !== 'coils' && style !== 'puff')
     gathered.material = meshes.paint(pigment.scale(scalpShade).toHexString())
     bun.setEnabled(style === 'bun')
     bun.material = silk

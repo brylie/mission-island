@@ -10,7 +10,7 @@ import { garment, sweptDetail, type SweepPoint } from './crew-shapes'
 import { tailor as t } from './geometry/tailor'
 
 type Cut = 'oilskin' | 'fieldcoat' | 'apron' | 'signal'
-type Rig = { hands: TransformNode[], legs: TransformNode[], torso: Mesh, cloth: Mesh[], trim: Mesh[] }
+type Rig = { hands: TransformNode[], legs: TransformNode[], torso: Mesh, inset: Mesh, cloth: Mesh[], trim: Mesh[] }
 const front = [0, 0, 1] as const
 const half = 0.5
 const halfTurn = 2
@@ -144,7 +144,8 @@ export function createTailor(m: MeshFactory, body: TransformNode, kit: Rig) {
     const root = join(m, body)
     roots.push(root)
     kit.torso.setEnabled(false)
-    for (const part of kit.cloth) if (part.name === 'Stitched pocket' || part.name === 'Button seam' || part.name.includes('collar') || part.name === 'Collar underside')part.setEnabled(false)
+    kit.inset.setEnabled(false)
+    for (const part of kit.cloth) if (part.name === 'Stitched pocket' || part.name === 'Button seam' || part.name.includes('collar'))part.setEnabled(false)
     for (const part of kit.trim) if (part.name !== 'Rolled cuff')part.setEnabled(false)
     const shell = garment(m, root, 'Bias cut outer shell', base, t.shell, t.soft, t.sides)
     shellDye ??= createIslandMaterial(m.scene, 'Cut cloth', base)

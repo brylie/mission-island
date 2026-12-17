@@ -13,7 +13,7 @@ const detailSides = 10
 const detailSpanSteps = 4
 const tangentStep = 0.001
 
-function closedRings(meshes: MeshFactory, parent: TransformNode, name: string, color: string, vertices: number[], sides: number, vertical: boolean) {
+export function closedRings(meshes: MeshFactory, parent: TransformNode, name: string, color: string, vertices: number[], sides: number, vertical: boolean) {
   const indices: number[] = [], last = vertices.length / positionComponents - sides
   for (let row = 0; row < last; row += sides) {
     for (let i = 0; i < sides; i++) {

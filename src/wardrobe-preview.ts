@@ -5,6 +5,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Scene } from '@babylonjs/core/scene'
 import { createCrew, poseCrew } from './assets/crew'
 import { wardrobeStand } from './assets/geometry/wardrobe-preview'
+import type { FaceExpression } from './assets/crew-expression'
 import type { CrewAppearance } from './crew-appearance'
 import { createIslandLighting, createMeshFactory } from './island-meshes'
 
@@ -15,8 +16,13 @@ const mirrorFill = 0.81
 const orbitRadius = 3.15
 const orbitTargetY = 0.94
 const minimumOrbitRadius = 0.66
-const faceTarget = 1.574
-const faceRadius = 0.93
+const portraitHeight = 0.275
+const faceCenter = new Vector3(0, portraitHeight, 0)
+const faceRadius = 0.73
+const portraitAspect = 0.81
+const frontAngle = Math.PI / halfWidthDivisor
+const angles = { close: frontAngle, quarter: frontAngle / halfWidthDivisor, profile: 0 }
+export type PortraitAngle = keyof typeof angles
 const nearPlane = 0.024
 const walkSpeed = 1.4
 const walkStride = 0.58
@@ -48,31 +54,43 @@ export function createWardrobePreview(canvas: HTMLCanvasElement, id: number) {
   camera.panningSensibility = 0
   camera.wheelDeltaPercentage = orbitZoomSensitivity
   camera.attachControl(canvas, false)
-  const resize = new ResizeObserver(() => engine.resize())
+  const focus = new Vector3()
+  let portrait = false
+  function portraitRadius() {
+    return faceRadius * Math.max(1, portraitAspect * engine.getRenderHeight() / Math.max(1, engine.getRenderWidth()))
+  }
+  const resize = new ResizeObserver(() => {
+    engine.resize()
+    if (portrait) camera.radius = portraitRadius()
+  })
   resize.observe(canvas)
   let walking = false
-  let eyeLine = faceTarget
-  const lift = 0.109
   const started = performance.now()
   engine.runRenderLoop(() => {
     const time = (performance.now() - started) / millisecondsPerSecond
     crew.blink(time)
-    poseCrew(crew, time * walkSpeed, walking ? walkStride : 0, false, undefined, 0, smoothing)
+    if (portrait) {
+      // Hold the listener's attention so the idle hand stays away from the face.
+      poseCrew(crew, 0, 0, false, undefined, 0, 1, 0, false, false, { interest: 1 })
+      Vector3.TransformCoordinatesToRef(faceCenter, crew.head.pivot.computeWorldMatrix(true), focus)
+      camera.target.copyFrom(focus)
+    }
+    else poseCrew(crew, time * walkSpeed, walking ? walkStride : 0, false, undefined, 0, smoothing)
     scene.render()
   })
   return {
     show(appearance: CrewAppearance) {
-      eyeLine = faceTarget + (appearance.stature === 'low' ? -lift : appearance.stature === 'tall' ? lift : 0)
-      if (camera.target.y !== orbitTargetY) camera.target.y = eyeLine
       crew.setAppearance(appearance)
     },
     walk(value: boolean) { walking = value },
-    view(rear: boolean, close = false) {
-      camera.radius = close ? faceRadius : orbitRadius
-      camera.target.y = close ? eyeLine : orbitTargetY
-      camera.inertialAlphaOffset = camera.inertialBetaOffset = 0
-      camera.alpha = rear ? -Math.PI / halfWidthDivisor : Math.PI / halfWidthDivisor
-      camera.beta = orbitTilt
+    expression(value: FaceExpression) { crew.beat.expression = value },
+    view(rear: boolean, angle?: PortraitAngle) {
+      portrait = Boolean(angle)
+      camera.radius = portrait ? portraitRadius() : orbitRadius
+      camera.target.set(0, orbitTargetY, 0)
+      camera.inertialRadiusOffset = camera.inertialAlphaOffset = camera.inertialBetaOffset = 0
+      camera.alpha = angle ? angles[angle] : rear ? -frontAngle : frontAngle
+      camera.beta = portrait ? frontAngle : orbitTilt
     },
     dispose() {
       resize.disconnect()

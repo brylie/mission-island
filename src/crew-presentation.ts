@@ -64,6 +64,11 @@ function lookingAt(frame: CrewFrame, state: Snapshot, id: number, node: Transfor
   return { gaze, interest: speaker ? 1 : Math.min(1, Math.abs(gaze) * attentionGain) }
 }
 
+function blinkPlayer(character: CrewRig, player: Player, time: number, rain: number, road: boolean) {
+  const outside = road && player.vehicle !== 'tractor' ? 0 : 1 - roofShare(player)
+  character.blink(time, rain * outside, player.under === undefined && !player.sleeping ? outside : 0)
+}
+
 function walkingOnLand(player: Player, pushing: boolean) {
   return player.grounded && !player.truckSurface && !player.onBed && !pushing
 }
@@ -231,7 +236,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const { rod, gripIndex } = showGear(character, player, road, boating, seatIndex)
       const wasVisible = node.isEnabled()
       character.setAppearance(player.appearance, { base: player.appearanceBase, swimming: player.swimming })
-      character.blink(time, road && player.vehicle !== 'tractor' ? 0 : state.weather.rain * (1 - roofShare(player)))
+      blinkPlayer(character, player, time, state.weather.rain, road)
       if (posePilot(state, player, character, factor)) continue
       if (road) {
         onRoad(state, player, character)

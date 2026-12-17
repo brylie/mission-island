@@ -20,3 +20,20 @@ export const crewTurnaroundReview = {
   camera: { beta: 1.51, radius: 2.85, target: [0, 0.93, 0] },
   time: 0.4,
 } as const
+
+// Narrow portrait lens keeps the outside faces close to the same projection
+// as the middle one. The aspect ratios reserve space for hair and headwear.
+export const portraitStage = {
+  duration: 7,
+  height: 1.59,
+  radius: 4.1,
+  fov: 0.135,
+  single: 0.9,
+  lineup: 2.98,
+  spacing: 0.56,
+  lift: 0.054,
+  crop: 1.374,
+  soloLift: 0.014,
+  fill: 0.08,
+  captions: { maxTilt: 0.18, forward: 0.89, margin: 52, spacing: 106, bottom: 82 },
+} as const

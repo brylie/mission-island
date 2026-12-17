@@ -398,7 +398,7 @@ kbd {
 .options-dialog button:disabled { opacity: 0.52; cursor: default; }
 .options-dialog #open-wardrobe { margin: 5px 0 0; }
 
-.wardrobe-dialog { width: min(735px, calc(100% - 28px)); max-height: calc(100% - 28px); }
+.wardrobe-dialog { width: min(820px, calc(100% - 28px)); max-height: calc(100% - 28px); }
 .wardrobe-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
 .wardrobe-stage { overflow: hidden; border-radius: 8px; background: #293d3c; color: #fff3d0; }
 .wardrobe-stage canvas { display: block; width: 100%; height: clamp(238px, 53vh, 410px); touch-action: none; }
@@ -805,8 +805,8 @@ body.dev-capture .debug-overlay-panel {
 }
 
 /* The fitting room keeps a live mirror next to one short group of choices. */
-.wardrobe-dialog :is(.tailor-tabs,.look-row,.wardrobe-views,#wear-design) { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
-.wardrobe-dialog :is(.tailor-tabs,.look-row,.wardrobe-views,#wear-design) button { margin:0; padding:7px 10px; font-size:14px; }
+.wardrobe-dialog :is(.tailor-tabs,.look-row,.wardrobe-views,[id=wear-design]) { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+.wardrobe-dialog :is(.tailor-tabs,.look-row,.wardrobe-views,[id=wear-design]) button { margin:0; padding:7px 10px; font-size:14px; }
 .wardrobe-dialog .tailor-tabs button[aria-pressed=false],.wardrobe-dialog .look-row button { color:#28463f; background:#ebe1c9; }
 .wardrobe-dialog .tailor-tabs { margin-bottom:10px; }
 .wardrobe-dialog .look-row { margin-top:10px; }
@@ -859,4 +859,84 @@ body.dev-capture .debug-overlay-panel {
   :is(.wardrobe-dialog,#clothing-counter-dialog)[open] {padding:10px;}
   :is(.wardrobe-dialog,#clothing-counter-dialog) h2 {margin-bottom:6px;font-size:19px;}
   .wardrobe-actions button {margin:0;}
+}
+
+/* The portrait mirror stays in reach when comparing a pair of features. */
+.wardrobe-dialog .tailor-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+.wardrobe-dialog .tailor-tabs button { padding:8px 3px; }
+.wardrobe-dialog .face-mix { display:flex; gap:6px; margin:0 0 8px; }
+.wardrobe-dialog .face-mix button { margin:0; flex:1; font-size:13px; }
+.wardrobe-dialog #undo-face { color:var(--ink); background:#ebe1c9; }
+.face-feedback { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.wardrobe-dialog .face-step { display:grid; grid-template-columns:minmax(48px,1fr) 30px minmax(0,1.8fr) 30px; gap:4px; align-items:center; margin:5px 0; }
+.wardrobe-dialog .face-step select { width:100%; max-width:none; min-height:32px; font-size:13px; }
+.wardrobe-dialog .face-step button { margin:0; padding:0; height:32px; color:#215849; background:#e9dfc5; font-size:22px; line-height:1; }
+.wardrobe-dialog #face-shape select[name=details] { min-height:32px; }
+.wardrobe-dialog #mirror-mood { justify-content:center; padding:0 6px 10px; }
+#mirror-expression { font:inherit; border:0; background:#fff4d8; color:var(--ink); padding:6px; border-radius:4px; min-width:0; }
+.wardrobe-dialog .wardrobe-views { padding-top:8px; }
+.wardrobe-dialog .wardrobe-views button { padding:7px; }
+.wardrobe-dialog .wardrobe-stage { z-index:1; }
+.wardrobe-dialog :is(.face-step,.face-mix,.tailor-tabs) button:focus-visible { outline:2px solid #6337a9; outline-offset:1px; }
+@media (max-width:640px) and (min-height:490px) {
+  .wardrobe-dialog .wardrobe-stage { position:sticky; box-shadow:0 0 0 10px var(--cream); }
+  .wardrobe-dialog .fitting-scroll { scroll-padding-top:calc(27vh + 102px); }
+}
+@media (max-width:380px) {
+  .wardrobe-dialog .wardrobe-views button { font-size:12px; padding:7px 5px; }
+  .wardrobe-dialog fieldset { padding:6px; }
+}
+
+.wardrobe-dialog .wardrobe-views button[aria-pressed=true] { color:#17382f; background:#ffd786; }
+@media (min-width:800px) {
+  .wardrobe-dialog .tailor-tabs { grid-template-columns:repeat(6,auto); }
+}
+@media (min-width:641px) and (max-height:780px) {
+  .wardrobe-dialog[open] { padding:12px; }
+  .wardrobe-dialog h2 { font-size:20px; margin-bottom:6px; }
+  .wardrobe-dialog .wardrobe-stage { position:sticky; }
+  .wardrobe-dialog .wardrobe-stage canvas { height:clamp(125px,calc(100dvh - 230px),360px); }
+  .wardrobe-dialog #personal-parts fieldset { padding:4px 10px; }
+  .wardrobe-dialog .face-step { margin:3px 0; }
+  .wardrobe-dialog .face-step label { padding:0; }
+  .wardrobe-dialog .face-step :is(button,select) { min-height:30px; height:30px; }
+  .wardrobe-dialog .dye-row { margin:1px 0 6px; }
+}
+@media (max-width:640px) and (max-height:620px) {
+  .wardrobe-dialog .wardrobe-stage canvas { height:24dvh; }
+  .wardrobe-dialog .wardrobe-views { padding:4px; }
+  .wardrobe-dialog #mirror-mood { padding:0 6px 5px; }
+}
+
+/* Only live conversations share the screen with a speaker. The guide and
+   the ferry tally keep their own layout. Keep Close outside the scroll area. */
+#crew-guide-dialog[data-resident][open] {
+  display:flex;
+  flex-direction:column;
+  max-height:90dvh;
+  margin-right:3vw;
+  margin-bottom:5vh;
+  width:min(37vw,430px);
+}
+#crew-guide-dialog[data-resident] #resident-conversation {
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:6px;
+  margin:-6px;
+  scroll-padding:8px;
+}
+@media (max-width:929px), (max-height:510px) {
+  #crew-guide-dialog[data-resident] { padding:13px; }
+  #crew-guide-dialog[data-resident] h2 { font-size:18px; margin-bottom:9px; }
+  #crew-guide-dialog[data-resident] form button { margin-top:10px; }
+  body:has(#crew-guide-dialog[data-resident][open]) .crew { visibility:hidden; }
+}
+@media (max-width:739px) {
+  #crew-guide-dialog[data-resident][open] {
+    width:calc(100% - 24px);
+    max-height:clamp(170px,45dvh,100dvh - 24px);
+    margin:auto auto 12px;
+  }
+  #crew-guide-dialog[data-resident]::backdrop { background:linear-gradient(transparent 38%,#10292961 95%); }
 }

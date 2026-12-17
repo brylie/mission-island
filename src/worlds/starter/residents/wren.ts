@@ -91,7 +91,7 @@ export const benchLunchFavor = 'wren-bench-lunch'
 export const wren: ResidentDefinition = {
   id: 'wren',
   identity: { name: 'Wren', role: 'Neighbor' },
-  appearance: { look: { uniform: 'default', skin: 'deep', iris: 'amber', shirt: 'coral', hair: 'bun', hairColor: 'black', hat: 'none', trousers: 'sand' } },
+  appearance: { look: { face: 'long', eyes: 'lifted', brows: 'arch', mouth: 'full', nose: 'broad', uniform: 'default', skin: 'deep', iris: 'amber', shirt: 'coral', hair: 'bun', hairColor: 'black', hat: 'none', trousers: 'sand' } },
   schedule: wrenSchedule,
   extraAfter: swellFavor,
   conversation: { lines },

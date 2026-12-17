@@ -127,7 +127,8 @@ function pages(m: MeshFactory) {
 function musician(m: MeshFactory, contact: ShaderMaterial) {
   const figure = createCrew(m, k.guest)
   const feet = groundWalkers(m, contact, [figure])
-  figure.setAppearance({ uniform: 'default', skin: 'medium', eyes: 'round', mouth: 'wide', hair: 'bun', hairColor: 'black', hat: 'picnic-boater', shirt: 'bramble-cardigan', trousers: 'sand', shoes: 'brown' })
+  const look = { uniform: 'default', skin: 'medium', face: 'oval', eyes: 'lifted', mouth: 'wide', nose: 'straight', brows: 'arch', iris: 'amber', hair: 'bun', hairColor: 'black', hat: 'picnic-boater', shirt: 'bramble-cardigan', trousers: 'sand', shoes: 'brown' } as const
+  figure.setAppearance(look)
   personalise(m, figure, 'nell')
   return (at: Point, frame: WildlifeFrame, active: boolean, wave: boolean, viewer: Point) => {
     const visible = active && distance(at, frame.camera) < k.near
@@ -145,7 +146,7 @@ function musician(m: MeshFactory, contact: ShaderMaterial) {
       figure.fitSwimwear()
     }
     figure.look(k.sway * beat, 0, k.sway * Math.cos(time * k.blink), 1)
-    figure.blink(time)
+    figure.blink(time, frame.weather.rain, 1)
     feet(camera)
   }
 }

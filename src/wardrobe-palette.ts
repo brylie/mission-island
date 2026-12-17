@@ -40,7 +40,7 @@ export function palettes(form: HTMLFormElement) {
   }
   return () => {
     for (const { field, button, key } of controls) {
-      button.setAttribute('aria-pressed', String(field.value === key))
+      button.setAttribute('aria-pressed', String((field.value === 'default' ? field.dataset.initial : field.value) === key))
       const option = Array.from(field.options).find((o) => o.value === key)!
       button.title = option.textContent ?? key
       button.setAttribute('aria-label', button.title)

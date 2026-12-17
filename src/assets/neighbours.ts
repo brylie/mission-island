@@ -1,7 +1,6 @@
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import type { createCrew } from './crew'
-import { headSection } from './crew-scalp'
 import { garment, sweptDetail, type SweepPoint } from './crew-shapes'
 import { assembly } from './garden-room'
 import { crewFace } from './geometry/crew-face'
@@ -9,50 +8,19 @@ import { neighbour as n, portraits } from './geometry/neighbours'
 
 const sides = [-1, 1]
 const front = crewFace.features.normal
-const diameter = 2
-const raised = 0.0007
 type Rig = ReturnType<typeof createCrew>
 
 function mirrored(points: readonly SweepPoint[], side: number): SweepPoint[] {
   return points.map(([x, y, z, w, h]) => [x * side, y, z, w, h])
 }
 
-function spectacles(m: MeshFactory, root: TransformNode) {
-  const b = n.wire
-  sweptDetail(m, root, 'Bridge', b.gold, b.bridge, front)
-  for (const sign of sides) {
-    const rim: SweepPoint[] = []
-    for (let i = 0; i <= b.sides; i++) {
-      const t = i * Math.PI * diameter / b.sides
-      const x = Math.cos(t) * b.radius
-      rim.push([sign * (b.x + x), b.y + b.rise * Math.sin(t), b.z - x * b.curve, b.rim, b.rim])
-    }
-    sweptDetail(m, root, 'Tortoiseshell', b.cocoa, rim, front)
-    sweptDetail(m, root, 'Temple', b.cocoa, mirrored(b.temple, sign), front)
-  }
-}
-
-function freckles(m: MeshFactory, root: TransformNode) {
-  const { softness } = crewFace.skull
-  const { dots, depth, shade, sides } = n.freckle
-  for (const [x, y, size] of dots) {
-    const row = headSection(y)
-    const z = row.center + row.depth * (1 - Math.abs(x / row.width) ** (diameter / softness)) ** (softness / diameter)
-    const dot = m.sphere(x, y, z + raised, size, size, depth, shade, root, false, sides)
-    dot.rotation.y = Math.asin(x / row.width)
-  }
-}
-
 function portrait(m: MeshFactory, root: TransformNode, id: string) {
-  if (id === 'tove') spectacles(m, root)
-  if (id === 'mara' || id === 'kit') freckles(m, root)
   if (id === 'kit') {
     const p = n.pencil
     m.cylinder(...p.shaft, p.lacquer, root).rotation.x = p.tilt
     m.cylinder(...p.tip, p.wood, root).rotation.x = p.tilt
   }
   for (const sign of sides) {
-    if (id === 'bram') sweptDetail(m, root, 'Salt and pepper', n.whiskers.ash, mirrored(n.whiskers.profile, sign), front)
     if (id === 'nell' || id === 'ines' || id === 'wren') {
       const p = n.stud
       m.sphere(sign * p.x, p.y, p.z, p.size, p.size, p.size, id === 'wren' ? p.glaze : p.bead, root, false, p.sides)

@@ -1,120 +1,86 @@
-export type FaceLinePoint = readonly [x: number, y: number, halfWidth: number, relief: number]
-
 // The cheek mesh uses the skull sections in crew-scalp. This fitting space also
-// carries the eye pivots, hair, and both everyday and purchased hats.
+// carries the eyes, hair, and both everyday and purchased hats.
 export const crewHeadFit = {
   position: [0, 1.354, 0.027],
   scale: [0.467, 0.524, 0.542],
 } as const
 
-const skinBase = '#dfac83'
-const forward = [0, 0, 1] as const
-const noseSections: [z: number, centerY: number, halfWidth: number, halfHeight: number][] = [
-  [-0.025, 0.039, 0.03, 0.091],
-  [-0.002, 0.028, 0.030, 0.075],
-  [0.012, 0.02, 0.032, 0.061],
-  [0.026, -0.003, 0.042, 0.035],
-  [0.037, -0.01, 0.04, 0.027],
-  [0.049, -0.014, 0.028, 0.022],
-  [0.060, -0.013, 0.019, 0.015],
-  [0.064, -0.012, 0.007, 0.009],
-]
-
 export const crewFace = {
-  base: skinBase,
+  base: '#dfac83',
   // Warm bounce light, strongest when a face turns away from low sun.
   bounce: { dusk: 0.33, studio: 0.64, candle: 0.12, sky: 0.36, value: 0.26, warm: [1, 0.94, 0.91] },
-  skull: { softness: 0.9, sides: 64 },
-  // Anchor, horizontal spread, vertical spread and relief on the front plane.
+  skull: { softness: 0.9, sides: 88, frontQuarter: 32, rearQuarter: 12 },
+  eye: { position: { x: 0.107, y: 0.257, z: 0.215 } },
+  features: { normal: [0, 0, 1] },
+  // Intermediate parallels keep the small planes of the nose and lids in the same skin.
+  parallels: [0.015, 0.025, 0.041, 0.065, 0.103, 0.119, 0.129, 0.148, 0.154, 0.159, 0.164, 0.172, 0.176, 0.180, 0.184, 0.192, 0.196, 0.200, 0.213, 0.231, 0.254, 0.278],
+  faces: {
+    oval: { jaw: -0.003, chin: -0.005, cheek: 0.009 },
+    round: { jaw: 0.012, chin: -0.003, cheek: 0.015 },
+    long: { jaw: -0.007, chin: 0.004, cheek: 0.005 },
+    angular: { jaw: 0.024, chin: 0.010, cheek: 0.010 },
+  },
+  jaw: { height: 0.093, spread: 0.062 },
+  chin: { height: 0.037, spread: 0.033 },
+  // Horizontal and vertical falloff from each paired landmark, then depth.
   planes: [
-    [0.105, 0.258, 0.071, 0.034, -0.006],
-    [0.138, 0.19, 0.081, 0.042, 0.01],
-    [0.088, 0.31, 0.09, 0.028, 0.006],
-    [0, 0.237, 0.036, 0.068, 0.016],
-    [0.053, 0.13, 0.06, 0.043, 0.006],
-    [0.028, 0.094, 0.042, 0.012, 0.006],
-    [0.027, 0.034, 0.068, 0.026, 0.006],
+    [0.105, 0.257, 0.069, 0.034, -0.008],
+    [0.090, 0.308, 0.078, 0.031, 0.008],
+    [0.022, 0.295, 0.041, 0.033, 0.003],
+    [0.042, 0.125, 0.074, 0.046, 0.006],
+    [0.020, 0.053, 0.067, 0.032, 0.008],
   ],
+  cheek: [0.137, 0.200, 0.083, 0.047],
+  noses: {
+    round: { y: 0.192, tip: 0.036, width: 0.036, bridge: 0.020, wing: 0.032 },
+    small: { y: 0.196, tip: 0.027, width: 0.027, bridge: 0.015, wing: 0.026 },
+    broad: { y: 0.188, tip: 0.030, width: 0.041, bridge: 0.017, wing: 0.043 },
+    high: { y: 0.184, tip: 0.039, width: 0.029, bridge: 0.036, wing: 0.030 },
+    straight: { y: 0.188, tip: 0.030, width: 0.027, bridge: 0.030, wing: 0.029 },
+  },
+  bridge: { y: 0.223, width: 0.029, rise: 0.061 },
+  tip: { above: 0.033, below: 0.024 },
+  wing: { drop: 0.010, width: 0.015, radius: 0.014, depth: 0.010 },
+  nostril: { inset: 0.007, drop: 0.017, width: 0.012, radius: 0.005, shade: 0.36 },
+  noseLight: { drop: 0.018, width: 0.060, height: 0.028, soften: 0.88, lateral: 0.34, warmth: 0.18 },
   complexion: {
-    cheek: {
-      center: { x: 0.161, y: 0.198, z: 0.2 },
-      spread: { x: 0.091, y: 0.053, z: 0.109 },
-      greenAttenuation: 0.103,
-      blueAttenuation: 0.112,
-    },
-    baseTone: 0.79,
-    heightBlend: 0.21,
-    toneRiseHeight: 0.16,
-  },
-  nose: { sections: noseSections, position: [0, 0.203, 0.224], sides: 24 },
-  eye: {
-    position: { x: 0.107, y: 0.257, z: 0.215 },
-    heading: 0.335,
-    gazeOffsetX: -0.003,
-    white: { center: [0, 0, 0.002], size: [0.113, 0.065, 0.023], color: '#ecdabc', segments: 20 },
-    iris: { y: 0, z: 0.013, size: [0.057, 0.056, 0.014], color: '#844927', segments: 18 },
-    pupil: { y: 0.003, z: 0.019, size: [0.037, 0.044, 0.010], color: '#271c1a', segments: 16 },
-    glint: { center: [-0.009, 0.012, 0.022], size: [0.014, 0.015, 0.004], color: '#fff6e6', segments: 9 },
-    upperLid: {
-      color: '#543a30',
-      normal: forward,
-      path: [
-        [-0.055, -0.003, 0.004, 0.002, 0.003],
-        [-0.039, 0.018, 0.010, 0.006, 0.004],
-        [0, 0.029, 0.015, 0.007, 0.006],
-        [0.041, 0.019, 0.009, 0.006, 0.005],
-        [0.057, -0.001, 0.004, 0.002, 0.003],
-      ],
-    },
-  },
-  features: {
-    normal: forward,
-    brow: {
-      color: '#49362e',
-      rightSideLift: 0.005,
-      path: [
-        [0.047, 0.319, 0.008, 0.007],
-        [0.079, 0.328, 0.012, 0.008],
-        [0.120, 0.333, 0.012, 0.008],
-        [0.158, 0.325, 0.011, 0.007],
-        [0.188, 0.307, 0.003, 0.003],
-      ] satisfies readonly FaceLinePoint[],
-    },
-    mouth: {
-      color: '#824d3e',
-      softSmile: [
-        [-0.095, 0.113, 0.002, 0.002],
-        [-0.072, 0.108, 0.006, 0.005],
-        [-0.014, 0.104, 0.004, 0.005],
-        [0.046, 0.107, 0.006, 0.005],
-        [0.083, 0.120, 0.005, 0.004],
-        [0.098, 0.126, 0.002, 0.002],
-      ] satisfies readonly FaceLinePoint[],
-      wideSmile: [
-        [-0.122, 0.140, 0.002, 0.002],
-        [-0.088, 0.119, 0.007, 0.004],
-        [-0.032, 0.101, 0.009, 0.005],
-        [0.040, 0.105, 0.009, 0.005],
-        [0.093, 0.124, 0.007, 0.004],
-        [0.121, 0.150, 0.003, 0.002],
-      ] satisfies readonly FaceLinePoint[],
-    },
+    cheek: [0.153, 0.189, 0.092, 0.056],
+    noseWidth: 0.055,
+    noseHeight: 0.037,
+    green: 0.066,
+    blue: 0.078,
+    base: 0.86,
+    rise: 0.165,
   },
 } as const
 
 export const crewEar = {
   contour: [
-    [0.133, 0.250, 0.021, 0.008, 0.011],
-    [0.142, 0.256, 0.020, 0.023, 0.025],
-    [0.158, 0.262, 0.016, 0.031, 0.033],
-    [0.186, 0.266, 0.008, 0.035, 0.039],
-    [0.212, 0.268, -0.001, 0.035, 0.041],
-    [0.232, 0.267, -0.007, 0.029, 0.036],
-    [0.245, 0.263, -0.010, 0.019, 0.025],
-    [0.252, 0.260, -0.011, 0.007, 0.010],
+    [0.132, 0.258, 0.013, 0.006, 0.007],
+    [0.136, 0.261, 0.014, 0.018, 0.016],
+    [0.146, 0.263, 0.014, 0.026, 0.023],
+    [0.157, 0.263, 0.012, 0.028, 0.024],
+    [0.167, 0.264, 0.010, 0.028, 0.024],
+    [0.177, 0.266, 0.009, 0.031, 0.029],
+    [0.187, 0.269, 0.007, 0.034, 0.032],
+    [0.201, 0.272, 0.003, 0.038, 0.036],
+    [0.214, 0.274, 0.000, 0.039, 0.036],
+    [0.225, 0.276, -0.003, 0.038, 0.034],
+    [0.236, 0.276, -0.006, 0.036, 0.032],
+    [0.246, 0.274, -0.008, 0.031, 0.029],
+    [0.254, 0.271, -0.009, 0.022, 0.020],
+    [0.258, 0.269, -0.010, 0.009, 0.010],
   ],
-  softness: 1,
-  sides: 16,
+  center: [0.265, 0.195, 0.008],
+  shapes: {
+    regular: { width: 1, height: 1, sweep: 0 },
+    large: { width: 1.24, height: 1.13, sweep: 0.04 },
+    small: { width: 0.81, height: 0.80, sweep: 0 },
+    swept: { width: 1, height: 1.07, sweep: 0.28 },
+  },
+  hollow: { y: 0.205, height: 0.031, angle: 0.78, spread: 0.73, depth: 0.021, shadow: 0.17 },
+  helix: { radius: 1.14, width: 0.32, relief: 0.005 },
+  sides: 32,
 } as const
 
 export const crewCanvasCap = {
@@ -176,10 +142,52 @@ export const crewCanvasCap = {
 // Short changes of focus, pauses and half-blinks keep a visitor responsive
 // while they listen. Offsets are in the local head fitting.
 export const expressions = {
-  breath: { speed: 1.65, phase: 2.1, travel: 0.005, nod: 0.013, yaw: 0.056, look: 0.81 },
+  breath: { speed: 1.65, phase: 2.1, travel: 0.005, nod: 0.013, look: 0.81 },
   blink: { offset: 4.1, phase: 1.59, interval: 5.8, change: 0.17, half: 0.113, closed: 0.19 },
-  focus: { rest: 0.78, rate: 1.86, wake: 0.092, squint: 0.185, curiosity: 0.098, narrow: 0.748, lift: 0.007, knit: 0.014, fall: 0.101 },
+  focus: { rest: 0.78, rate: 1.86, wake: 0.092, squint: 0.185, curiosity: 0.098, lift: 0.007, knit: 0.014 },
   glance: { rate: 0.99, rateOfTurn: 7.6, shift: 0.0048, limit: 0.01, follow: 0.021, strain: 0.003, tilt: 0.008 },
-  voice: { pause: 2.52, beat: 11.6, smile: 0.14, hold: 0.22, open: 0.11, anchor: 0.11, threshold: 0.13, nod: 0.051, listen: 0.027 },
-  lip: { center: [0, 0.102, 0.234], size: [0.105, 0.021, 0.008], color: '#592b23', segments: 14 },
+  voice: { pause: 2.52, beat: 11.6, nod: 0.051, listen: 0.027 },
+} as const
+
+// Small satellites gather near a few larger marks, leaving open patches.
+// Head-space x/y, horizontal and vertical radii, shear and pigment strength.
+const freckles = [
+  [0.087, 0.190, 0.0028, 0.0022, 0.28, 0.17],
+  [0.111, 0.183, 0.0043, 0.0039, -0.12, 0.29],
+  [0.129, 0.201, 0.0021, 0.0024, -0.23, 0.12],
+  [0.136, 0.188, 0.0025, 0.0020, 0.09, 0.18],
+  [0.155, 0.195, 0.0052, 0.0035, -0.26, 0.25],
+  [0.168, 0.176, 0.0034, 0.0025, 0.21, 0.14],
+  [-0.079, 0.181, 0.0023, 0.0026, 0.11, 0.16],
+  [-0.097, 0.197, 0.0048, 0.0037, 0.22, 0.27],
+  [-0.113, 0.193, 0.0024, 0.0019, -0.29, 0.13],
+  [-0.139, 0.174, 0.0040, 0.0031, 0.14, 0.21],
+  [-0.166, 0.191, 0.0033, 0.0029, -0.17, 0.15],
+] as const
+export const faceDetails = {
+  sides: 10,
+  clearance: 0.0016,
+  edge: 0.16,
+  red: 0.84,
+  patterns: {
+    freckles,
+    dusting: [
+      ...freckles,
+      [-0.178, 0.182, 0.0021, 0.0024, 0.08, 0.14],
+      [-0.147, 0.201, 0.0036, 0.0022, -0.17, 0.22],
+      [-0.106, 0.168, 0.0023, 0.0019, 0.13, 0.12],
+      [-0.063, 0.203, 0.0039, 0.0034, 0.23, 0.24],
+      [-0.051, 0.196, 0.0022, 0.0024, 0.09, 0.15],
+      [-0.031, 0.217, 0.0024, 0.0028, -0.18, 0.18],
+      [-0.009, 0.207, 0.0032, 0.0024, -0.25, 0.16],
+      [0.019, 0.221, 0.0023, 0.0020, 0.12, 0.11],
+      [0.044, 0.201, 0.0041, 0.0034, 0.16, 0.26],
+      [0.065, 0.205, 0.0028, 0.0019, 0.35, 0.14],
+      [0.072, 0.181, 0.0036, 0.0030, -0.11, 0.23],
+      [0.099, 0.205, 0.0020, 0.0023, 0.14, 0.13],
+      [0.121, 0.169, 0.0023, 0.0021, -0.32, 0.16],
+      [0.183, 0.191, 0.0033, 0.0022, 0.24, 0.19],
+    ],
+    beauty: [[-0.134, 0.151, 0.007, 0.0065, 0.06, 0.83]],
+  },
 } as const

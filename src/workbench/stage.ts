@@ -1,3 +1,4 @@
+import { compositionFit } from './composition-fit'
 import { createDevTools } from '../dev-tools'
 import { useSceneFog } from '../scene-fog'
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera'
@@ -234,10 +235,11 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
     const gridOrigin = new Vector3(center.x, gridY, center.z)
     const grid = previewGrid(scene, gridOrigin, groundSize, step)
 
-    const studioCrew = entry.id === 'crew' && !field
+    const studioCrew = ['crew', 'portraits'].includes(entry.id) && !field
     sunlight.position.set(center.x + studioSunlight.x, Math.max(studioSunlight.minimumHeight, size), center.z + (studioCrew ? studioCrewLighting.lightZ : studioSunlight.z))
     sunlight.shadowMaxZ = Math.max(biome ? studioSunlight.biomeShadowRange : studioSunlight.shadowRange, size * studioSunlight.shadowSpanScale)
     let lighting: LightingPreset = 'daylight'
+    const lens = compositionFit(entry, values, camera, engine)
     let framed = radius
     let wireframe = false
     function applyWireframe(mesh: AbstractMesh) {
@@ -257,15 +259,14 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
       camera.alpha = saved.alpha
       camera.beta = saved.beta
       camera.radius = saved.radius
-      camera.fov = saved.fov ?? studioCamera.fov
+      camera.fov = saved.fov ?? lens.fov
       camera.inertialAlphaOffset = camera.inertialBetaOffset = camera.inertialRadiusOffset = 0
       camera.inertialPanningX = camera.inertialPanningY = 0
       framed = saved.framed ?? radius
     }
 
     function frame(alpha: number, beta: number, fov?: number) {
-      const aspect = engine.getAspectRatio(camera)
-      const fit = radius * (figureFrame?.scale ?? 1) * Math.max(1, studioCamera.fit.aspect / Math.max(studioCamera.fit.minAspect, aspect))
+      const fit = radius * (figureFrame?.scale ?? 1) * lens.factor()
       // Widen the zoom-out limit only while the figure needs it.
       camera.upperRadiusLimit = Math.max(subjectZoomLimit, fit)
       setCamera({ alpha, beta, fov, radius: fit, target: (figureFrame?.center ?? center).asArray() })
@@ -329,6 +330,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
       setLighting(preset: LightingPreset) {
         lighting = preset
         applyStageLighting(sceneLighting, preset, studioCrew)
+        if (preset === 'daylight' && entry.composition) sceneLighting.sky.intensity += entry.composition.fill
       },
       setGrid(visible: boolean) { grid.setEnabled(visible) },
       setWireframe(visible: boolean) { wireframe = visible },

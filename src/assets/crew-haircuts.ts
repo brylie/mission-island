@@ -20,7 +20,7 @@ const coilCenters = Array.from({ length: coils.coilCount }, (_, i) => {
   return [radius * Math.cos(angle), y, radius * Math.sin(angle)]
 })
 
-function coilDepth(x: number, y: number, z: number) {
+export function coilDepth(x: number, y: number, z: number) {
   let closest = 0
   for (const [cx, cy, cz] of coilCenters) closest = Math.max(closest, x * cx + y * cy + z * cz)
   return Math.exp(-coils.reliefFalloff * (1 - closest))

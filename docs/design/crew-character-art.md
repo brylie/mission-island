@@ -1,12 +1,24 @@
 # Crew character art direction
 
-**Playable · Last tended 2026-12-15.** Start by the cottages, with the two regular-height islanders in amber and blue. Look for the chestnut sweep on one and copper ponytail on the other. When a player makes a choice, their own hair and hat take precedence. Residents use their own fittings.
+**Playable · Last tended 2026-12-17.** Compare the two [starting portraits](../../src/crew-appearance.ts) in [Crew portraits](../workbench.md#compare-crew-portraits). Amber starts with an oval face, round sea-blue eyes, natural brows, round nose, soft mouth and swept chestnut curls. Blue starts with a round face, almond-shaped moss eyes, arched brows, small nose, bow mouth and copper ponytail. These defaults follow the returning player through a change of seat or uniform. Explicit [wardrobe choices](../player-guide.md#make-a-face) take precedence.
+
+## Reading a face
+
+The [face surface](../../src/assets/face-surface.ts) carries the jaw, chin, cheeks and nose in one continuous shape. Try changing the face between oval, round, long and angular while keeping the same nose. Turn to profile to check where the bridge meets the brow. The [moving features](../../src/assets/face-features.ts) use the fitted surface beneath them. Lip color follows the skin and brow color follows the hair.
+
+Watch the eyes first. On an idle glance the eyes move before the head follows. A listener can tip their head. Effort and deliberate turns leave less room for this extra movement. A glance and one lifted brow can show curiosity while the mouth stays still. A blink closes the lids over the iris. During speech the lips part along a shared seam and stay joined at the corners. The [expression controls](../../src/assets/crew-expression.ts) move those features independently of the saved mouth, eye and brow shapes. **Automatic** responds to the current activity. Named poses hold a comparison steady, with **Talking** driven by the timeline.
+
+Look for a small pinch between the brows in **Focused**, a crease below the eye during a wink and short strokes beside the nose in **Scrunch**. These [tapered folds](../../src/assets/face-contours.ts) shrink away as the face relaxes. The freckles and beauty mark in **Face details** stay in place through a change of expression.
+
+In the game, [sun glare](../../src/assets/crew-daylight.ts) uses head direction, sun direction, brightness and exposure to ease the lids into a squint. Rain or a sun below the horizon clears it. Visible brims and tinted glasses can soften the response. A monocle gives partial shade. This is a visual approximation. It does not trace shadows from individual leaves or buildings to each eye, measure real lens protection or change what a player can do.
 
 ## The current silhouette
 
 At the middle setting the [hip](../../src/assets/geometry/crew-clothing.ts) is 0.786 m above the soles. With a 0.524 vertical head scale and the 0.56 high [skull](../../src/assets/geometry/crew-scalp.ts), the unadorned figure is about six heads high. The leg patterns extend between ankle and hip. Before skinning, we remap each garment’s vertices to the new knee height and keep the boot rigid. We solve the [stride](../../src/assets/crew-stride.ts) against the new knee and ankle lengths. The original host walk speed, collision envelope and interaction radii remain in effect. Sitting uses the same raised hip reference.
 
-Follow the part from the forehead into the nape. Each [swept lock](../../src/assets/brushed.ts) follows cross sections from the same head as the cheeks. It has a ridge, darker edges and a tapered tip. A shorter layer fits the underside of a cap. A weak breeze in the ends calms as the hair gets wet. The brow, cheek and nose bridge get local relief rather than a single ring of highlight across the face. The lips and brows sample the same surface when fitted.
+Follow the part from the forehead into the nape. Each [swept lock](../../src/assets/brushed.ts) follows cross sections from the same head as the cheeks. It has a ridge, darker edges and a tapered tip. A shorter layer fits the underside of a cap. A weak breeze in the ends calms as the hair gets wet. Close coils use a textured crown. Each puff is a closed surface carrying the same curl pattern.
+
+The [neck](../../src/assets/crew-neck.ts) blends from the collarbone to the base of the skull. The lower edge stays with the shoulders while the upper edge follows the head. Shade beneath the jaw fades down the throat. Turn to profile and switch between the everyday shirt and the Lagoon swimsuit to check the same bend above a folded collar and bare shoulders.
 
 At the market, try turning the instrument with a partner. The [arm solver](../../src/assets/crew-reach.ts) converts each world-space grip target to the scaled torso’s local coordinates. The shoulder glides forward at the end of the reach. The sleeve follows the shoulder at one end and the upper back at the other. Without this adjustment a hand could miss the knob by several centimetres. The host, the hand targets and the Workbench use [one crate mount](../../src/assets/geometry/supply-props.ts). The three host offsets stay the same at 0.89 m forward, 1.13 m high and a further 0.41 m of lift when winding up. Sweep **Carry crate** and **Throw crate** with different builds before adjusting either hand. Test the hand targets, shoulders and boots together in motion. Cloth and hair are lightweight animated surfaces and can still intersect in extreme poses.
 
@@ -47,7 +59,7 @@ The **Swept curls** style has a rolled forelock above one brow, staggered tips a
 
 ![The four skin tones under the same daylight, followed by front and rear views of close coils and a low bun with and without a cap.](../images/crew-hair-and-skin-fitting.jpg)
 
-The face uses a slightly raised brow, compact eyes with a warm iris and one small catchlight, a rounded wedge nose, and an off-center smile. Each ear is a small, smooth shape with a fuller upper edge and a tapered lobe that meets the cheek. Keep the inner surface quiet enough to read at follow-camera distance. The soft and wide smiles each follow the cheeks. Lip color follows skin tone, and a closed blink leaves a short lash line. Compare both smiles and eye shapes in the Workbench across the skin palette under **Daylight** and **Golden hour**.
+This early fitting used a wedge nose and two smiles. For the current shapes and movement, see [Reading a face](#reading-a-face).
 
 In this study the shirt hem sat about 0.77 m above the soles. The shoulder, hip and tool-grip pivots stayed in their earlier positions so the same base can carry a crate, paddle and swim. Try a cap, change the hair and skin colors, then switch to swimwear and bare feet. The Lagoon swimsuit has two broad straps across the inner shoulders, a scooped neckline in front and back, and bare outer shoulders. The straps share vertices with the body of the suit, which continues through both legs. Check the shoulder line and the hip silhouette with arms lowered, through the swim stroke, and seated in the skiff. The approved silhouette is the base for new wardrobe fittings.
 
@@ -82,9 +94,12 @@ Try the **Picnic Straw Boater** with **Rail Stripe Jeans**, or the **Bramble Ber
 
 The pictures above record earlier fittings. Compare the current [crew](../../src/assets/crew.ts) and [Seabrook neighbours](../../src/assets/neighbours.ts) on the same orbit. Cover the name. Who would you recognise on the other side of Ferry Green? What did you notice first?
 
-- Kit has a short, broad-cheeked face, a pencil tucked by the cap and an inky hand that comes up in conversation. Mara wears a sea-coloured scarf. They share freckles. The two people who remember a little boat should look like they belong to the same place.
-- Tove has round spectacles with a narrow bridge. Ines has a work apron and pocket. Look for a matching pair of earrings on Ines and Nell. Wren has a deep blue scarf, a gold stud and a longer face. Bram's moustache follows the curve of his upper lip.
+- Kit has round eyes, straight brows, a pencil tucked by the cap and an inky hand that comes up in conversation. Mara has an angular face, narrow eyes and a sea-coloured scarf. Kit has light freckles. Mara’s run across the bridge of the nose. The two people who remember a little boat should look like they belong to the same place.
+- Tove wears round walnut spectacles over almond eyes. Bram has full brows and a curled moustache. Both use the same fittings as the players.
+- Ines has soft eyes, close coils and a bow mouth. Look for matching earrings on Ines and Nell, whose eyes turn up at the corners. Wren has a long face, arched brows, gold studs and a deep blue scarf.
 - A glance has a limit. Someone passing close by can draw a look and lift an eyebrow. Walk behind them and the head eases forward. A villager who stops to listen turns to the speaker. Conversation adds a little motion in the mouth, chin, brow and hand. A shoulder dipping under the weight of the ropes gives the eyes a different expression again. These are local performances. A listener can see the same job from a different angle without needing a network message for every blink.
+
+During a nearby conversation the [camera](../../src/conversation-camera.ts) tries a closer view of both people with room for the dialogue card on the right. It tries the other side if a sight line is blocked and uses the wider framing on a narrow or short screen, on uneven ground or when there is too little space. On a phone, check that the faces sit above the card and the lines scroll while **Close** stays in reach. Closing the conversation returns to the player’s usual camera controls.
 
 ### Testing a silhouette in motion
 
@@ -108,7 +123,9 @@ Use the same base and attachment points for everyday clothes, work uniforms and 
 
 ## The fittings belong to the person
 
-Glasses, ears, facial hair, nose and gathered locks share the moving head fitting. Braid and tail roots stay on the skull while the ends respond to movement. Ear scale stays centred near the attachment. Shoulder and face widths are visual choices. Speed, floor, collision, camera and the host’s interaction distances stay fixed. A dive mask temporarily hides the frames. A uniform can replace the clothes while leaving the person identifiable.
+[Frame fitting](../../src/assets/frame-fit.ts) checks the depth under the whole rim, including the low inside corner of a wide square frame. The bridge rests on the nose. The lenses use a curved translucent surface with a small highlight. They tint the eyes without simulating refraction. Moustache, beard and stubble follow the same face depth as the freckles.
+
+Glasses, ears, facial hair and gathered locks share the moving head fitting. Braid and tail roots stay on the skull while the ends respond to movement. Ear scale stays centred near the attachment. Shoulder and face widths are visual choices. Speed, floor, collision, camera and the host’s interaction distances stay fixed. A dive mask temporarily hides the frames. A uniform can replace the clothes while leaving the person identifiable.
 
 The same rig serves the two crew slots, the residents, the mirror and the Workbench. Keep saved choices intact. A missing choice uses the current default for that crew palette. Check new combinations in profile and from behind with both a cap and bare head, then looking at a partner through the mask and after surfacing.
 

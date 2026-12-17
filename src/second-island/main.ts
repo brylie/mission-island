@@ -27,6 +27,13 @@ import { tour } from './tour'
 import { bindPlaytestCopy, readSaltwindView, saltwindLink } from '../playtest-link'
 import './style.css'
 
+const half = 0.5
+function daylightAt(point: MapPoint & { y: number }) {
+  const roof = brinewickRainRoof
+  const sheltered = point.y < roof.y && Math.abs(point.x - roof.x) < roof.width * half && Math.abs(point.z - roof.z) < roof.depth * half
+  return sheltered ? 0 : 1
+}
+
 function start() {
   const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
   document.title = `${islandName} · Mission Island`
@@ -41,7 +48,7 @@ function start() {
   lighting.sunlight.shadowMaxZ = view.shadowFarPlane
   lighting.sunlight.shadowOrthoScale = view.shadowFrustumPadding
   lighting.shadows.getShadowMap()?.resetRefreshCounter()
-  const meshes = createMeshFactory(scene, lighting.shadows)
+  const meshes = createMeshFactory(scene, lighting.shadows, atmosphere.daylight)
   const crew = createCrew(meshes, 0)
   const solids = new ScenerySolids()
   const updateWater = createLandscape(meshes, solids)
@@ -412,7 +419,7 @@ function start() {
     crew.root.position.set(point.x, point.y + (point.swimming ? view.swimBobHeight * Math.sin(sceneTime * Math.PI * view.swimBobRate) : view.standingLift), point.z)
     crew.root.rotation.x = 0
     crew.root.rotation.y = yaw
-    crew.blink(sceneTime)
+    crew.blink(sceneTime, 0, daylightAt(point))
     poseWalkingCrew(walking, dt)
     honey.update(point, !broad && !playing && !freight.driving)
     freight.update(freight.driving || (!playing && !broad && !honey.carrying() && !frozen))

@@ -17,6 +17,7 @@ import { islandLightingPreset } from './assets/recipes/island-lighting'
 import { createIslandMaterial, createRecipeMaterial, createSurfaceMaterial } from './materials'
 import { surfaceRecipe, type SurfaceRecipe } from './assets/surface-recipes'
 import type { SurfaceName } from './materials'
+import type { Daylight } from './assets/crew-daylight'
 import type { MergedPart } from './playtest-mark'
 
 // The Atmosphere material plugin uses the sun as the first light.
@@ -57,7 +58,7 @@ export function createIslandLighting(scene: Scene) {
   return { sky, sunlight, shadows }
 }
 
-export function createMeshFactory(scene: Scene, shadows: ShadowGenerator) {
+export function createMeshFactory(scene: Scene, shadows: ShadowGenerator, daylight?: Daylight) {
   const paints = new Map<string, ReturnType<typeof createIslandMaterial>>()
   const materials = new Map<string, Material>()
   const recipes = new Map<SurfaceRecipe['id'], ReturnType<typeof createRecipeMaterial>>()
@@ -191,7 +192,7 @@ export function createMeshFactory(scene: Scene, shadows: ShadowGenerator) {
     noShadow.length = 0
   }
 
-  return { scene, shadows, paint, paintSurface, paintRecipe, box, sphere, cylinder, surface, batchModel, finishScenery }
+  return { scene, shadows, daylight, paint, paintSurface, paintRecipe, box, sphere, cylinder, surface, batchModel, finishScenery }
 }
 
 export type MeshFactory = ReturnType<typeof createMeshFactory>

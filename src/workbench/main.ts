@@ -196,7 +196,7 @@ function setOption(control: Control, value: Values[string], save = true) {
   zFightingResult.replaceChildren()
   seek = true
   if (control.rebuild) {
-    rebuild(!onIsland && control.key === 'shape' ? undefined : cameraAtSameSite(oldSite), true)
+    rebuild(!onIsland && (control.key === 'shape' || asset.composition) ? undefined : cameraAtSameSite(oldSite), true)
     showFieldSwitch()
   }
   if (save) remember()
