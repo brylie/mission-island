@@ -30,15 +30,21 @@ export function guidedWalk(points: readonly Point[]) {
     function ahead(leader: Point) {
       const x = leader.x - here.x, z = leader.z - here.z
       if (distance(leader, here) > earshotM) return false
-      if (Math.abs(x * dz - z * dx) <= trailWidthM
-        && (x * dx + z * dz > followGapM || (!following && distance(leader, end) <= arrivalM))) return true
-      if (!turn || left >= arrivalM) return false
-      // Count the leader’s progress past the corner along the next leg.
-      const tx = (turn.end.x - end.x) / turn.metres
-      const tz = (turn.end.z - end.z) / turn.metres
-      const a = leader.x - end.x, b = leader.z - end.z
-      const past = a * tx + b * tz
-      return past > 0 && past <= turn.metres && left + past > followGapM && Math.abs(a * tz - b * tx) <= trailWidthM
+      const forward = x * dx + z * dz
+      const side = Math.abs(x * dz - z * dx)
+      // Prefer the nearer leg where the corridors overlap. A switchback
+      // must not turn a player behind us into a leader.
+      if (turn && forward > 0 && left < earshotM) {
+        const tx = (turn.end.x - end.x) / turn.metres
+        const tz = (turn.end.z - end.z) / turn.metres
+        const a = leader.x - end.x, b = leader.z - end.z
+        const past = a * tx + b * tz
+        const offset = Math.abs(a * tz - b * tx)
+        if (past > 0 && past <= turn.metres && offset < side) {
+          return offset <= trailWidthM && left + past > followGapM && left + past <= earshotM
+        }
+      }
+      return side <= trailWidthM && (forward > followGapM || (!following && distance(leader, end) <= arrivalM))
     }
     return { ...here, heading: Math.atan2(dx, dz), next, ahead }
   }

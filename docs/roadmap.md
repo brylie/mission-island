@@ -1,6 +1,6 @@
 # Mission Island roadmap
 
-**Reference · Playable features and plans · Last tended 2026-12-16**
+**Reference · Playable features and plans · Last tended 2026-12-17**
 
 This is the running record of ideas from the playtests. The [game design](game-design.md) and linked mechanic specifications describe the current rules.
 

@@ -8,7 +8,7 @@ The marked sites, signals and patrol are fictional parts of Juniper Island. This
 
 ## Two little sails
 
-Open **Crew guide → West track · Above Alder Creek**. During your first shift look below the job instructions. After that shift or once the bend is clear, the trail moves to the top. **Pin West track directions** shows the next clue, distance and direction. A little forked flag marks the spot on your map. Your partner can keep their own directions. Choose **Unpin West track** to put yours away.
+Open **Crew guide → West track · Above Alder Creek**. During your first shift look below the job instructions. After that shift or once the bend is clear, the trail moves to the top. **Pin West track directions** shows the next clue, distance and direction. When you see “Pass the fork on the way to Rock Turn”, the distance is to the fork. A little forked flag marks the spot on your map. Your partner can keep their own directions. Choose **Unpin West track** to put yours away.
 
 1. Take Fire Road north, turn west towards Alder Creek and head uphill before the ford. At [the long bend](fire-watch.md#the-bend-above-alder-creek), press **E** by the branch and the grate with free hands. Either order works. Kit tells the crew where to find the sailcloth when you finish the second job for the first time. If your crew has already tended both, go straight to the bundle.
 2. Follow the white loops west along the road and southwest into the trees. Stand with free hands to collect the bundle and tie either strip. Press **E** at Kit’s two orange rolls. You can take the strips without meeting Kit first.

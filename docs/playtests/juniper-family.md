@@ -14,6 +14,8 @@ For a second walk, pin West track directions on both screens. Greet Jo together.
 
 This run used browser tabs on one computer. A family session on separate devices remains open. In `headwaters` the pair cleared the grate before the branch. We tried `west-markers` and `west-call` solo and in pairs, shared a wave and swapped roles at the bends. In live `west-finish` both lamps sat flush and the print showed two walkers. In Workbench we edited the wait and lines, then discarded the draft.
 
+In a separate temporary copy, we set the wait to four dawns, the call to 22:00–23:00 and daylight practice to patrol endings only. We changed Jo’s words and chose **Save to project**. Only `west-track.json` changed. Restarting `west-call` at 22:30 showed the edited line in play.
+
 ## Meet me by the mirror
 
 1. Start **Juniper · First morning at home** at the cottages with one or two people. For two, open the same game in two browser profiles. Press **O → Open wardrobe**. Try **Poet** and **Sunbeam**, then make a change of your own. Turn, walk, save a favourite and **Apply**. Can you tell who is walking away from the back?
