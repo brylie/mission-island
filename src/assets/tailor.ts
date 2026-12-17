@@ -1,3 +1,6 @@
+import type { createCrewClothes } from './crew-clothes'
+import { createSwimArm } from './crew-swim-arm'
+import { crewArmClothing } from './geometry/crew-clothing'
 import { clothMap } from './weave'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
@@ -10,7 +13,7 @@ import { garment, sweptDetail, type SweepPoint } from './crew-shapes'
 import { tailor as t } from './geometry/tailor'
 
 type Cut = 'oilskin' | 'fieldcoat' | 'apron' | 'signal'
-type Rig = { hands: TransformNode[], legs: TransformNode[], torso: Mesh, cloth: Mesh[], trim: Mesh[] }
+type Rig = ReturnType<typeof createCrewClothes>
 const front = [0, 0, 1] as const
 const half = 0.5
 const halfTurn = 2
@@ -106,6 +109,7 @@ function drape(mesh: Mesh, cut: Cut, narrow: boolean) {
 }
 export function createTailor(m: MeshFactory, body: TransformNode, kit: Rig) {
   let roots: TransformNode[] = []
+  const sleeves: (() => void)[] = []
   let ripple: ReturnType<typeof drape> | undefined
   let damp = 0, previous: number | undefined
   let waxed = false
@@ -119,6 +123,7 @@ export function createTailor(m: MeshFactory, body: TransformNode, kit: Rig) {
       root.dispose()
     }
     roots = []
+    sleeves.length = 0
     ripple = undefined
     const cut = cutFor(a)
     const plain = !cut && kit.torso.isEnabled(false)
@@ -144,7 +149,8 @@ export function createTailor(m: MeshFactory, body: TransformNode, kit: Rig) {
     const root = join(m, body)
     roots.push(root)
     kit.torso.setEnabled(false)
-    for (const part of kit.cloth) if (part.name === 'Stitched pocket' || part.name === 'Button seam' || part.name.includes('collar') || part.name === 'Collar underside')part.setEnabled(false)
+    kit.inset.setEnabled(false)
+    for (const part of kit.cloth) if (part.name === 'Stitched pocket' || part.name === 'Button seam' || part.name.includes('collar'))part.setEnabled(false)
     for (const part of kit.trim) if (part.name !== 'Rolled cuff')part.setEnabled(false)
     const shell = garment(m, root, 'Bias cut outer shell', base, t.shell, t.soft, t.sides)
     shellDye ??= createIslandMaterial(m.scene, 'Cut cloth', base)
@@ -156,11 +162,26 @@ export function createTailor(m: MeshFactory, body: TransformNode, kit: Rig) {
     ripple = drape(shell, cut, a.build === 'lean')
     tailorCuts(m, root, cut, base, trim)
     if (cut === 'apron') return
-    for (const [i, arm] of kit.hands.entries()) {
-      const sleeve = join(m, arm)
-      roots.push(sleeve)
-      garment(m, sleeve, 'Gathered sleeve', base, t.sleeve.map(([y, x, z, w, d]) => [y, i ? x : -x, z, w, d])).material = fabric
+    fullSleeves(root, base, cut, shellDye)
+  }
+  function fullSleeves(root: TransformNode, base: string, cut: Cut, cloth: ReturnType<typeof createIslandMaterial>) {
+    // Full coats replace the short sleeve and roll. A rigid extension
+    // under the roll would shear when a hand comes up to the face.
+    for (const mesh of kit.cloth) if (mesh.name === 'Set-in shirt sleeve')mesh.setEnabled(false)
+    for (const mesh of kit.trim) mesh.setEnabled(false)
+    for (const mesh of kit.shirtedSkin) mesh.setEnabled(false)
+    for (const mesh of kit.longSkin) mesh.setEnabled(true)
+    for (const [i, arm] of kit.arms.entries()) {
+      const side = i ? 1 : -1
+      const rows = t.sleeve.map(([y, x, z, w, d]) => [y, side * x, z, w, d] as const)
+      const sleeve = createSwimArm(m, root, arm, side, base, rows, crewArmClothing.sleeve, kit.hands[i])
+      sleeve.mesh.material = cloth
+      clothMap(sleeve.mesh, cut)
+      sleeves.push(sleeve.fitPose)
     }
+  }
+  function fitSleeves() {
+    for (const fit of sleeves) fit()
   }
   function update(time: number, exposure: number, water: boolean) {
     if (!fabric) return
@@ -181,5 +202,5 @@ export function createTailor(m: MeshFactory, body: TransformNode, kit: Rig) {
     ripple?.(time, stride, seat, damp)
     return damp
   }
-  return { dress, update }
+  return { dress, update, fitSleeves }
 }

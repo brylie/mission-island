@@ -1,7 +1,7 @@
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import type { createCrew } from './crew'
-import { headSection } from './crew-scalp'
 import { garment, sweptDetail, type SweepPoint } from './crew-shapes'
 import { assembly } from './garden-room'
 import { crewFace } from './geometry/crew-face'
@@ -9,50 +9,19 @@ import { neighbour as n, portraits } from './geometry/neighbours'
 
 const sides = [-1, 1]
 const front = crewFace.features.normal
-const diameter = 2
-const raised = 0.0007
 type Rig = ReturnType<typeof createCrew>
 
 function mirrored(points: readonly SweepPoint[], side: number): SweepPoint[] {
   return points.map(([x, y, z, w, h]) => [x * side, y, z, w, h])
 }
 
-function spectacles(m: MeshFactory, root: TransformNode) {
-  const b = n.wire
-  sweptDetail(m, root, 'Bridge', b.gold, b.bridge, front)
-  for (const sign of sides) {
-    const rim: SweepPoint[] = []
-    for (let i = 0; i <= b.sides; i++) {
-      const t = i * Math.PI * diameter / b.sides
-      const x = Math.cos(t) * b.radius
-      rim.push([sign * (b.x + x), b.y + b.rise * Math.sin(t), b.z - x * b.curve, b.rim, b.rim])
-    }
-    sweptDetail(m, root, 'Tortoiseshell', b.cocoa, rim, front)
-    sweptDetail(m, root, 'Temple', b.cocoa, mirrored(b.temple, sign), front)
-  }
-}
-
-function freckles(m: MeshFactory, root: TransformNode) {
-  const { softness } = crewFace.skull
-  const { dots, depth, shade, sides } = n.freckle
-  for (const [x, y, size] of dots) {
-    const row = headSection(y)
-    const z = row.center + row.depth * (1 - Math.abs(x / row.width) ** (diameter / softness)) ** (softness / diameter)
-    const dot = m.sphere(x, y, z + raised, size, size, depth, shade, root, false, sides)
-    dot.rotation.y = Math.asin(x / row.width)
-  }
-}
-
 function portrait(m: MeshFactory, root: TransformNode, id: string) {
-  if (id === 'tove') spectacles(m, root)
-  if (id === 'mara' || id === 'kit') freckles(m, root)
   if (id === 'kit') {
     const p = n.pencil
     m.cylinder(...p.shaft, p.lacquer, root).rotation.x = p.tilt
     m.cylinder(...p.tip, p.wood, root).rotation.x = p.tilt
   }
   for (const sign of sides) {
-    if (id === 'bram') sweptDetail(m, root, 'Salt and pepper', n.whiskers.ash, mirrored(n.whiskers.profile, sign), front)
     if (id === 'nell' || id === 'ines' || id === 'wren') {
       const p = n.stud
       m.sphere(sign * p.x, p.y, p.z, p.size, p.size, p.size, id === 'wren' ? p.glaze : p.bead, root, false, p.sides)
@@ -73,6 +42,25 @@ function scarf(m: MeshFactory, root: TransformNode, color: string) {
   for (const piece of [s.knot, s.end, s.short]) sweptDetail(m, root, 'Tied ends', color, piece, front)
 }
 
+// Stain the resting skin itself, so the ink follows every knuckle and
+// wrist turn. Vertex colours multiply the resident's own skin tone.
+function ink(rig: Rig) {
+  const { mesh } = rig.fingers[1]
+  const positions = mesh.getVerticesData(VertexBuffer.PositionKind)!
+  const colours: number[] = []
+  const stride = 3, depth = 2
+  for (let i = 0; i < positions.length; i += stride) {
+    let stain = 0
+    for (const [x, y, z, width, height, span] of n.stain.patches) {
+      const distance = Math.hypot((positions[i] - x) / width, (positions[i + 1] - y) / height, (positions[i + depth] - z) / span)
+      stain = Math.max(stain, 1 - distance * distance)
+    }
+    for (const channel of n.stain.ink) colours.push(1 + (channel - 1) * stain)
+    colours.push(1)
+  }
+  mesh.setVerticesData(VertexBuffer.ColorKind, colours)
+}
+
 // Applied once after dressing. The shared player outfit catalogue and
 // personal dyes remain untouched. Attachments move with their wearers.
 export function personalise(m: MeshFactory, rig: Rig, id: string) {
@@ -88,11 +76,7 @@ export function personalise(m: MeshFactory, rig: Rig, id: string) {
   const details = assembly(m, id, (root) => portrait(m, root, id))
   details.parent = head
   for (const part of details.getChildMeshes()) part.receiveShadows = false
-  if (id === 'kit') {
-    const hand = rig.hands[1]
-    sweptDetail(m, hand, 'Blue ink', n.stain.ink, n.stain.finger, front)
-    m.sphere(...n.stain.spot, n.stain.ink, hand, false)
-  }
+  if (id === 'kit') ink(rig)
   const { straw, indigo, oilskin } = n.scarf
   if (id === 'ines') assembly(m, 'Market apron', (root) => apron(m, root)).parent = rig.body
   if (id === 'mara' || id === 'wren' || id === 'nell') {

@@ -37,6 +37,14 @@ export const divingKit = {
   neck: 0.99,
   glance: 0.085,
   grip: { pitch: -2.35, paddle: -1.32, elbow: -0.41, angle: -0.39, shift: 0.098 },
-  feet: { thrust: 0.153, rest: 0.062, bend: 0.14, ankle: 0.16, shift: 0.025 },
+  feet: {
+    thrust: 0.153,
+    rest: 0.062,
+    bend: 0.14,
+    shift: 0.025,
+    delay: 1.24,
+    snorkel: { point: 0.78, extend: 0.16, drift: 0.026, flex: 0.105 },
+    fins: { point: 0.16, extend: 0, drift: 0.009, flex: 0.04 },
+  },
   arm: { pull: 1.04, reach: 2.56, elbow: 0.47, angle: 0.25, span: 0.36, rest: 0.19 },
 } as const

@@ -122,7 +122,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
 
   const lighting = createIslandLighting(scene)
   const atmosphere = createAtmosphere(scene, lighting.sky, lighting.sunlight, lighting.shadows)
-  const meshes = createMeshFactory(scene, lighting.shadows)
+  const meshes = createMeshFactory(scene, lighting.shadows, atmosphere.daylight)
   const { yard, contact, juniper, forest, updateEnvironment, homeChests, showFarm, showHouseholds, boat, buoys, ferns, plants, garden, residents, ferry } = createIslandWorld(meshes, { liveParticles: true })
   const audio = createIslandAudio(window, plants)
   const showMaterialsWork = createMaterialsWorkView(meshes)

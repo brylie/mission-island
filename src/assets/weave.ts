@@ -30,6 +30,7 @@ function cloth(scene: Scene, cut: string) {
     }
   }
   const map = RawTexture.CreateRGBATexture(pixels, n, n, scene, true, false, Texture.TRILINEAR_SAMPLINGMODE)
+  map.wrapU = map.wrapV = Texture.WRAP_ADDRESSMODE
   map.name = 'Woven ' + cut
   maps.set(cut, map)
   return map

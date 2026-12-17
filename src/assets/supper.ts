@@ -34,14 +34,14 @@ function play(artist: Player, score: Score, time: number, target: Vector3, weigh
     Quaternion.SlerpToRef(Quaternion.Identity(), rotation, weight, rotation)
   }
   artist.beat.interest = 1 - focus
-  artist.fitSwimwear()
+  artist.fitPose()
   artist.blink(time)
 }
 
 function musician(m: MeshFactory) {
   const artist = createCrew(m, p.rig)
   artist.root.name = 'Sol at the mill'
-  artist.setAppearance({ uniform: 'default', skin: 'medium', hair: 'bun', hairColor: 'black', hat: 'none', nose: 'small', mouth: 'wide', eyes: 'narrow', trousers: 'sand', shoes: 'dark' }, { dye: { color: p.shirt, trim: p.braid } })
+  artist.setAppearance({ uniform: 'default', skin: 'medium', hair: 'bun', hairColor: 'black', hat: 'none', face: 'long', nose: 'small', mouth: 'wide', eyes: 'narrow', brows: 'full', ears: 'swept', iris: 'dark', trousers: 'sand', shoes: 'dark' }, { dye: { color: p.shirt, trim: p.braid } })
   const picks = artist.hands.map((wrist, i) => {
     const { crest, fat, tip, sides, horn } = p.picks
     const handle = m.cylinder(0, 0, 0, fat, tip, crest + p.palm, sides, horn, wrist)

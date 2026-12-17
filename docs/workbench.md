@@ -1,6 +1,6 @@
 # Asset Workbench
 
-**Developer guide · Working tool · Last tended 2026-12-16**
+**Developer guide · Working tool · Last tended 2026-12-17**
 
 Choose **Storylines** in the header to [follow a resident’s work, try a visit and edit dialogue](storylines.md). The [story graph](../workbench.html?view=storylines) opens in its own view. You can also query it from the terminal.
 
@@ -13,7 +13,7 @@ Choose a workspace to narrow the library to one job. Search matches words in sub
 | Construction | Edit named Starter Island furnishings in place. Review Starter houses and combine Saltwind roof, tower, canopy, width and paint options at their actual addresses. |
 | Surfaces | Compare the procedural texture gallery, edit substance-specific finishes, and run [interactive shader studies](shader-studies.md) and [twenty additional studies](more-shader-studies.md) in the studio and on Starter Island. |
 | Effects | Audition 52 seeded effects at crew or truck scale. Scrub the burst, adjust the source footprint, or open the Tarnstep and Forest Lookout field setups. Listen to the Starter Island surf, footstep and crate sounds under **Sound**. |
-| Characters | Try a uniform, fabric dye or cap while posing the crew. Rehearse offering, accepting and fulfilling a fish order with a stand-in shopkeeper at Seabrook Market. |
+| Characters | [Compare faces and expressions](#compare-crew-portraits). Try a uniform, fabric dye or cap while posing the crew. Rehearse offering, accepting and fulfilling a fish order with a stand-in shopkeeper at Seabrook Market. |
 | Vehicles | Inspect exteriors and lights. Compare vehicles on a neutral stage and at their parking or landing sites. |
 | Mechanics | Replay a cargo throw, compare fishing strategies, or set the crop stage in the actual field. |
 
@@ -422,9 +422,29 @@ In **Landscape** choose **Driftwood · the wind fish** (`wind-fish`). Move **Win
 
 Select **Set the school sail on the harbour skiff** and visit the boat at the dock. Check the fleck of paint above the hem. In **Crew character** compare **Pull the blue loop** with **Dive with fins**. The study shows the pose. Try the hand on the line, two different camera positions, the working sail and Tove's response in [the running game](mechanics/swimming.md#two-ends-of-a-story).
 
+### Compare crew portraits
+
+Open **Characters → Wardrobe → [Crew portraits](../workbench.html#portraits)**. **Subject** offers the two starting crew and six Seabrook residents. Choose **Original** on a feature to use that person’s own fitting.
+
+- **Compare → Expressions** puts your chosen expression in the middle. Start with **Curious**. Cover the mouths and see which gaze and raised brow suggest a question.
+- **Compare → Game distances** shows one face close up, at conversation size and at walking distance. The numbers show the rendered height of the head in pixels. Change **View** or zoom to check which details remain legible.
+- **Compare → Three angles** shows the same face from the front, three-quarter view and profile. Pick **Nose** under **Compare** instead to see the previous, chosen and next noses at one angle. The list wraps at either end. Try **Brows** or **Eyes** the same way.
+- Choose **Shy** and scrub the first two and a half seconds. The eyes glance down first. Pause around one second to compare the blush across skin tones, then move to the end of the gesture to see it fade.
+- Use **Single portrait** to orbit one person. Choose **Talking** and scrub the timeline to watch the lips open and meet. Turn off **Show headwear** to see a hidden hairline. Compare **Scrunch** and **At rest** to see the short creases beside the nose appear and fade.
+
+In **[Crew character](../workbench.html#crew)**, choose **Side** and scrub **Walk** and **Sprint**. Compare boots and bare feet. Watch the heel land, the toes push off, the knee fold and the foot reach forward for the next step.
+
+In the game, stop on a slope and check both heels and toes against the incline. Near a drop, the [ground check](../src/crew-floor.ts) limits how far a foot reaches down. A toe can hang over the edge.
+
+**3D** returns to the full figure in both **Studio** and **On island**. The camera turns toward the side to reveal the hands behind a crate. At widths of 700 px or less, the **Crew character** readout moves above the stage to leave room for a jump.
+
+For the whole figure, use **[Crew character](../workbench.html#crew) → Animation → In conversation**. Leave **Expression** on **Automatic** for the animated response. Switch to **Idle** and watch the eyes lead a small turn of the head. A named expression isolates that pose, even in a different activity. **Sun squint** previews the shape in any light. Studio lighting alone does not reproduce the [outdoor response](design/crew-character-art.md#reading-a-face). The studies leave your [playable character](player-guide.md#make-a-face) unchanged.
+
+Try **Copy setup link** on a portrait or a standing crew pose, then open it in a narrower window. The camera keeps your angle, pan and zoom relative to the space available. Reopening a saved variation or reloading the page uses the same adjustment. Older links keep their original camera distance.
+
 ### Make a wearable pair of glasses
 
-Open **Crew character** in Workbench (#crew). Pick a frame shape, finish, lens, rim, width and bridge fit. Zoom in, walk or turn the figure and try a different face. **Save glasses** writes a small JSON design to your own device. **Open design** reopens it for editing. In the game choose **Open wardrobe → Glasses → Open design** and then **Apply**. The second player sees the fitted result without installing the file. They can open the same design to wear it too.
+In **Crew character**, choose **Frames**, **Finish**, **Lens**, **Rim**, **Width** and **Fit**. Try the wide Bookshop frames down the nose over a high bridge. Compare clear and tinted lenses with **Expression → Wink**. Zoom in, walk or turn the figure and try a different face. **Save glasses** writes a small JSON design to your own device. **Open design** reopens it for editing. In the game choose **Open wardrobe → Glasses → Open design** and then **Apply**. The second player sees the fitted result without installing the file. They can open the same design to wear it too.
 
 The version 1 `mission-island/frames` recipe contains six named settings in the head attachment space. [The reader](../src/frames.ts) accepts up to 4096 bytes and reconstructs just those names from the shared catalogue. The file carries no external model, script, account, personal appearance, ownership or world state. The original source geometry remains part of this project under its existing terms. No publication or changes to a save happen during editing.
 

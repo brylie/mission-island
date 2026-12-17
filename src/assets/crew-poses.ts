@@ -1,25 +1,27 @@
-import { cradle, playArm, type PlayGrip } from './crew-play'
-import { breaststroke } from './crew-surface'
-import { surface } from './geometry/crew-surface'
-import { barrowLegPose } from '../barrow-gait'
-import { strideCycleMetres } from '../island-render-pose'
-import { divingKit as lens } from './geometry/crew-dive'
-import type { SwimMode } from './crew-dive'
-import { waterLevel } from '../terrain'
-import type { createCrew } from './crew'
-import { organKit } from './geometry/goldfinch'
-import { balance as b } from './geometry/crew-balance'
-import { Vector3 } from '@babylonjs/core/Maths/math.vector'
-import { holdCrate, holdPoint, reachKnob, releaseShoulder } from './crew-reach'
-import { craft } from './geometry/crew-craft'
-import { crewLegClothing } from './geometry/crew-clothing'
-import { stridePose, type Floor } from './crew-stride'
+import { gestureArm, greeting } from './crew-gesture.ts'
+import { cradle, playArm, type PlayGrip } from './crew-play.ts'
+import { breaststroke, flutterKick } from './crew-surface.ts'
+import { surface } from './geometry/crew-surface.ts'
+import { barrowLegPose } from '../barrow-gait.ts'
+import { strideCycleMetres } from '../island-render-pose.ts'
+import { divingKit as lens } from './geometry/crew-dive.ts'
+import type { SwimMode } from './crew-dive.ts'
+import { waterLevel } from '../terrain.ts'
+import type { createCrew } from './crew.ts'
+import { organKit } from './geometry/goldfinch.ts'
+import { balance as b } from './geometry/crew-balance.ts'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
+import { holdCrate, holdExtinguisher, holdPoint, reachKnob, releaseShoulder } from './crew-reach.ts'
+import { craft } from './geometry/crew-craft.ts'
+import { crewLegClothing } from './geometry/crew-clothing.ts'
+import { stridePose, type Floor } from './crew-stride.ts'
 
 type Crew = ReturnType<typeof createCrew>
 type Load = 'crate' | 'extinguisher' | 'toolbox' | 'tool' | 'barrow' | 'line' | 'gear'
 
 interface Attention {
   floor?: Floor
+  extinguisherScale?: number
   bias?: number
   gaze?: number
   talking?: boolean
@@ -63,7 +65,7 @@ function hold(crew: Crew, carry: Load | undefined, i: number, arm: number, side:
   if (carry === 'line') return i ? { arm: arm + b.trace.other, side, elbow } : b.trace
   if (carry === 'toolbox' && !i) return { arm: 0, side: 0, elbow: 0 }
   if (carry === 'gear' && i) return b.palm
-  if ((carry === 'extinguisher' || carry === 'tool') && !i) return { ...b.tool, side: b.tool.inward }
+  if (carry === 'tool' && !i) return { ...b.tool, side: b.tool.inward }
   return { arm, side, elbow }
 }
 
@@ -73,20 +75,6 @@ function duck(target: ReturnType<typeof hold>, stoop: number, hand: number) {
   return { arm: arm + (b.stoop.arm - arm) * amount, side: side + (b.stoop.side - side) * amount, elbow: elbow + (b.stoop.elbow - elbow) * amount }
 }
 
-function converse(crew: Crew, i: number, target: ReturnType<typeof hold>) {
-  const { seed, time } = crew.beat
-  const talk = b.chat
-  const emphasis = seed === talk.artist
-  const phrase = Math.cos(time * talk.pause + seed)
-  const amount = i !== seed % halfTurnsPerTurn ? Math.max(0, phrase + talk.space) / (1 + talk.space) : 0
-  const pitch = emphasis ? talk.open : talk.arm + talk.vary * Math.sin(seed)
-  return {
-    arm: target.arm + amount * pitch,
-    side: target.side + amount * talk.side,
-    elbow: target.elbow + amount * (emphasis ? talk.show : talk.elbow),
-  }
-}
-
 function gesture(crew: Crew, i: number, target: ReturnType<typeof hold>, reach: number, focus: Attention) {
   if (focus.crank?.hand === i) {
     if (focus.crank.direct) return reachKnob(crew.arms[i], i ? 1 : -1, focus.crank.age, target)
@@ -94,8 +82,6 @@ function gesture(crew: Crew, i: number, target: ReturnType<typeof hold>, reach: 
     return { arm: b.crank.arm + b.crank.spin * Math.sin(turn), side: b.crank.side, elbow: b.crank.elbow + b.crank.spin * Math.cos(turn) }
   }
   if (focus.game) return playArm(crew.arms[i], crew.socket, i ? 1 : -1, focus.game) ?? target
-  if (i && reach) return b.lift
-  if (focus.talking && !reach) return converse(crew, i, target)
   return { arm: target.arm + (forwardReachPitch - target.arm) * reach, side: target.side * (1 - reach), elbow: target.elbow * (1 - reach) }
 }
 
@@ -127,7 +113,7 @@ function expressionFor(crew: Crew, carrying: Load | undefined, focus: Attention,
 
 function plant(crew: Crew, cycle: number, stride: number, airborne: boolean, carrying: Load | undefined, focus: Attention, low: number, amount: number, idle: number, blend: number) {
   const { pelvis } = crew
-  const walk = stridePose(cycle, stride, strideCycleMetres(stride), focus.floor, low)
+  const walk = stridePose(cycle, stride, strideCycleMetres(stride), focus.floor, low, crew.sole())
   const ground = !airborne && carrying !== 'barrow'
   const response = ground && amount > 0 ? 1 : blend
   pelvis.position.y += ((ground ? walk.bob + (focus.bias ?? 0) : 0) - pelvis.position.y) * response
@@ -167,9 +153,12 @@ function touchdown(crew: Crew, airborne: boolean, blend: number) {
   return airborne ? 0 : pulse.landing
 }
 
-function aimHand(crew: Crew, i: number, focus: Attention, aim: ReturnType<typeof gesture>, grip: number, blend: number) {
+function usesTrigger(load: Load | undefined, index: number) {
+  return load === 'extinguisher' && index === 0
+}
+
+function aimHand(crew: Crew, i: number, focus: Attention, aim: ReturnType<typeof gesture>, blend: number) {
   const sign = i ? 1 : -1
-  crew.fingers[i].curl(focus.game ? 0 : grip, blend)
   const arm = crew.arms[i].rotation
   const hand = crew.hands[i].rotation
   const speed = (focus.crank?.direct && focus.crank.hand === i) || (focus.game && !focus.game.released) ? 1 : blend
@@ -191,6 +180,7 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
   pose.low += stoop * b.stoop.low
   pose.z += stoop * b.stoop.roll
   const free = atEase(carrying, airborne, throwing, focus)
+  const motion = greeting(crew, pose, free, reach, stoop, rightHandRaised, focus.talking)
   const thought = consider(crew, free, amount, [rightHandRaised, reach, stoop, focus.talking, focus.interest])
   const land = touchdown(crew, airborne, blend)
   pose.x += land * b.landing.lean
@@ -212,16 +202,22 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
       : carrying === 'barrow' ? { ...barrowLegPose(cycle, i, stride), ankle: 0 } : walk.feet[i]
     leg.rotation.x += (foot.hip - leg.rotation.x) * response
     crew.knees[i](foot.knee, response, foot.ankle)
+    if (usesTrigger(carrying, i)) {
+      aimHand(crew, i, focus, holdExtinguisher(crew.arms[i], crew.root, focus.extinguisherScale), 1)
+      crew.fingers[i].curl(1, 1)
+      continue
+    }
     const easy = free ? (1 - amount) * sign : 0
     const swing = b.rest.arm + b.rest.easy * easy - sign * turn * b.travel.step + amount * b.travel.trail
     const elbow = b.rest.elbow + (b.rest.change + idle * b.rest.easy) * easy + b.travel.elbow * amount * (1 + sign * turn) * half
     const side = (free ? b.rest.side * (1 - amount) + b.rest.angle * easy : 0) + b.travel.side * amount + idle * sign * b.idle.glance
     const target = airborne && !carrying ? b.air : hold(crew, carrying, i, swing, side, elbow, winding, throwing && !focus.game)
-    const aim = reflect(crew, gesture(crew, i, duck(target, stoop, i), i ? Number(rightHandRaised) : reach, focus), i * thought)
+    const task = gesture(crew, i, duck(target, stoop, i), i ? 0 : reach, focus)
     const grip = Math.max(i ? thought * b.thinking.curl : stoop, gripAt(carrying, i, focus.crank?.hand === i, reach))
-    aimHand(crew, i, focus, aim, grip, blend)
+    const aim = gestureArm(crew, i, motion, reflect(crew, task, i * thought), focus.game ? 0 : grip, blend)
+    aimHand(crew, i, focus, aim, blend)
   }
-  crew.fitSwimwear()
+  crew.fitPose()
 }
 
 export function poseListener(crew: Crew, blend: number, company: number, speaking = false) {
@@ -257,7 +253,7 @@ export function poseListener(crew: Crew, blend: number, company: number, speakin
     hand.x += (-lap.elbow - gesture - hand.x) * blend
     crew.fingers[i].curl(seat.curl, blend)
   }
-  crew.fitSwimwear(crew.legs[0].rotation.x < -seat.lift)
+  crew.fitPose()
 }
 
 const swimmerDepth = 1.318
@@ -265,7 +261,7 @@ const toeClearance = 0.045
 const swimBobHeight = 0.046
 
 function glide(crew: Crew, time: number, speed: number, blend: number, mode: SwimMode) {
-  const { feet, arm } = lens
+  const { arm } = lens
   const phase = time * Math.PI * halfTurnsPerTurn / surface.seconds
   const roll = speed * b.water.rotation * Math.sin(phase)
   crew.root.rotation.x = lens.turn
@@ -282,23 +278,24 @@ function glide(crew: Crew, time: number, speed: number, blend: number, mode: Swi
     upper.rotation.x += (pitch - upper.rotation.x) * blend
     upper.rotation.z += (spread - upper.rotation.z) * blend
     crew.hands[i].rotation.x = -arm.elbow * Math.sin(gathering * Math.PI)
-    const kick = side * Math.sin(phase * halfTurnsPerTurn)
-    crew.legs[i].rotation.x = -feet.shift + (feet.rest + feet.thrust * speed) * kick
-    crew.knees[i](feet.bend * (1 - kick), blend, feet.ankle)
+    const kick = flutterKick(phase * halfTurnsPerTurn, speed, side, mode)
+    crew.legs[i].rotation.x = kick.hip
+    crew.knees[i](kick.knee, blend, kick.ankle)
   }
-  crew.fitSwimwear(false, mode)
 }
 
 export function poseSwimming(crew: Crew, time: number, speed: number, blend = 1, mode?: SwimMode, hauling = false) {
   swim(crew, time, speed, blend, mode)
-  if (!hauling) return
-  const arm = crew.arms[0]
-  const { pitch, paddle, elbow, angle, shift } = lens.grip
-  const brace = mode ? pitch : paddle
-  arm.rotation.x += (brace + speed * shift * Math.cos(time) - arm.rotation.x) * blend
-  arm.rotation.z += (angle - arm.rotation.z) * blend
-  crew.hands[0].rotation.x = elbow
-  crew.fingers[0].curl(1, 1)
+  if (hauling) {
+    const arm = crew.arms[0]
+    const { pitch, paddle, elbow, angle, shift } = lens.grip
+    const brace = mode ? pitch : paddle
+    arm.rotation.x += (brace + speed * shift * Math.cos(time) - arm.rotation.x) * blend
+    arm.rotation.z += (angle - arm.rotation.z) * blend
+    crew.hands[0].rotation.x = elbow
+    crew.fingers[0].curl(1, 1)
+  }
+  crew.fitPose(mode)
 }
 
 function swim(crew: Crew, time: number, speed: number, blend: number, mode?: SwimMode) {
@@ -329,7 +326,6 @@ function swim(crew: Crew, time: number, speed: number, blend: number, mode?: Swi
     crew.legs[i].rotation.set(mix(hip, moving.hip), side * moving.turn * speed, side * moving.spread * speed)
     crew.knees[i](mix(knee, moving.bend), 1, moving.ankle * speed)
   }
-  crew.fitSwimwear()
 }
 
 export function swimmingHeight(time: number, level: number = waterLevel, under?: number, floor = -Infinity) {
@@ -369,5 +365,5 @@ export function poseSkiffCrew(crew: Crew, stroke: number, side: number, fishing:
       : outerArm ? outerPaddleArmPitch + stroke * outerPaddleStrokeScale : innerPaddleArmPitch + stroke * innerPaddleStrokeScale
     arm.rotation.x += (pose - arm.rotation.x) * blend
   }
-  crew.fitSwimwear()
+  crew.fitPose()
 }

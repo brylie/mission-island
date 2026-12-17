@@ -157,6 +157,7 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
       const speaking = board ? talk.board(board.lines) && board.title : talking ? talk.show(state, player, talking) : undefined
       title.textContent = speaking || 'Crew guide'
       conversation.hidden = !speaking
+      dialog.toggleAttribute('data-resident', Boolean(speaking && !readingTally))
       note.hidden = Boolean(speaking)
       if (!speaking) showLead(!dismissed)
       dialog.showModal()
@@ -164,7 +165,7 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
       // The guide can outgrow a small screen. Reopen at the current lead,
       // never at a previous scroll position beside the Close button.
       if (!speaking) title.focus({ preventScroll: true })
-      dialog.scrollTop = 0
+      conversation.scrollTop = dialog.scrollTop = 0
     },
   }
 }

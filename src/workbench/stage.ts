@@ -1,3 +1,4 @@
+import { atPosePreset, compositionFit } from './composition-fit'
 import { createDevTools } from '../dev-tools'
 import { useSceneFog } from '../scene-fog'
 import { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera'
@@ -31,6 +32,8 @@ export interface CameraState {
   radius: number
   fov?: number
   target: number[]
+  // The automatic viewport adjustment already included in a composed radius.
+  viewportFit?: number
   // The default radius of the subject this view was framed for. Kept views carry it, so growth in small steps still reframes.
   framed?: number
 }
@@ -179,7 +182,8 @@ function trackingView(entry: Entry, values: Values, camera: ArcRotateCamera, set
   }
 }
 
-export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: Entry, values: Values, reportError: (error: string) => void, draft: ReturnType<typeof createLandscapeDraft>, field?: FieldSite, showFigure = false) {
+export function createStage(engine: Engine, canvas: HTMLCanvasElement, subjectEntry: Entry, values: Values, reportError: (error: string) => void, draft: ReturnType<typeof createLandscapeDraft>, field?: FieldSite, showFigure = false) {
+  const entry = { ...subjectEntry, ...subjectEntry.framing?.(values, field) }
   const scene = useSceneFog(new Scene(engine))
   const dev = createDevTools(scene, canvas)
   const biome = entry.id === 'biome'
@@ -234,10 +238,11 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
     const gridOrigin = new Vector3(center.x, gridY, center.z)
     const grid = previewGrid(scene, gridOrigin, groundSize, step)
 
-    const studioCrew = entry.id === 'crew' && !field
+    const studioCrew = ['crew', 'portraits'].includes(entry.id) && !field
     sunlight.position.set(center.x + studioSunlight.x, Math.max(studioSunlight.minimumHeight, size), center.z + (studioCrew ? studioCrewLighting.lightZ : studioSunlight.z))
     sunlight.shadowMaxZ = Math.max(biome ? studioSunlight.biomeShadowRange : studioSunlight.shadowRange, size * studioSunlight.shadowSpanScale)
     let lighting: LightingPreset = 'daylight'
+    const lens = compositionFit(entry, values, camera, engine)
     let framed = radius
     let wireframe = false
     function applyWireframe(mesh: AbstractMesh) {
@@ -256,16 +261,15 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
       camera.setTarget(Vector3.FromArray(saved.target))
       camera.alpha = saved.alpha
       camera.beta = saved.beta
-      camera.radius = saved.radius
-      camera.fov = saved.fov ?? studioCamera.fov
+      lens.restoreRadius(saved)
+      camera.fov = saved.fov ?? lens.fov
       camera.inertialAlphaOffset = camera.inertialBetaOffset = camera.inertialRadiusOffset = 0
       camera.inertialPanningX = camera.inertialPanningY = 0
       framed = saved.framed ?? radius
     }
 
     function frame(alpha: number, beta: number, fov?: number) {
-      const aspect = engine.getAspectRatio(camera)
-      const fit = radius * (figureFrame?.scale ?? 1) * Math.max(1, studioCamera.fit.aspect / Math.max(studioCamera.fit.minAspect, aspect))
+      const fit = radius * (figureFrame?.scale ?? 1) * lens.factor()
       // Widen the zoom-out limit only while the figure needs it.
       camera.upperRadiusLimit = Math.max(subjectZoomLimit, fit)
       setCamera({ alpha, beta, fov, radius: fit, target: (figureFrame?.center ?? center).asArray() })
@@ -329,6 +333,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
       setLighting(preset: LightingPreset) {
         lighting = preset
         applyStageLighting(sceneLighting, preset, studioCrew)
+        if (preset === 'daylight' && entry.composition) sceneLighting.sky.intensity += entry.composition.fill
       },
       setGrid(visible: boolean) { grid.setEnabled(visible) },
       setWireframe(visible: boolean) { wireframe = visible },
@@ -347,8 +352,10 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, entry: En
         updateLandscapeFocus(values)
         setCamera({ alpha, beta, radius, target: center.asArray() })
       },
+      posePreset: () => atPosePreset(entry, camera, lens.factor()),
       getCamera(): CameraState {
-        return { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, fov: camera.fov, target: camera.target.asArray(), framed }
+        const { alpha, beta, radius, fov, target } = camera
+        return { alpha, beta, radius, fov, target: target.asArray(), framed, ...(entry.composition && { viewportFit: lens.factor() }) }
       },
       setCamera,
       // Restores a view of the same subject. With `reframe`, a subject that grew or shrank past the reframe ratio

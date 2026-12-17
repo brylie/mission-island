@@ -1,5 +1,7 @@
+import { crewFraming } from './crew-framing'
+import { expressionNames, readExpression } from '../assets/crew-expression'
 import { poseListener } from '../assets/crew-poses'
-import { crateMount } from '../assets/geometry/supply-props'
+import { crateMount, extinguisherMount } from '../assets/geometry/supply-props'
 import { crewHipHeight } from '../assets/geometry/crew-clothing'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { haulingLine } from '../assets/trace'
@@ -21,7 +23,7 @@ import { crewClothingSlots, relatedCrewOptions, shownCrewChoice } from './crew-o
 const { duration, skiff, seabrook, extinguisher, jump, paddle } = crewStudyStage
 const halves = 2
 const thinkingStart = 3.12
-const studyTime = (time: number, state: unknown) => state === 'thinking' ? time + thinkingStart : time
+const studyTime = (time: number, state: unknown, expression: string) => expression === 'auto' && state === 'thinking' ? time + thinkingStart : time
 const rainStep = 0.05
 
 function describeOutfit(appearance: CrewAppearance) {
@@ -48,6 +50,7 @@ export const crewStudy: Entry = {
   source: 'src/assets/crew.ts',
   duration,
   headroom: crewStudyStage.headroom,
+  framing: crewFraming,
   fieldSite: ({ state }) => state === 'paddle'
     ? { name: 'Harbor', offset: { x: skiffStart.x + skiff.harborOffsetX, z: skiffStart.z, y: waterLevel - skiff.y } }
     : { name: 'Seabrook', offset: { ...seabrook, y: walkingHeight(seabrook) } },
@@ -56,6 +59,7 @@ export const crewStudy: Entry = {
   relatedOptions: relatedCrewOptions,
   controls: [
     control('state', 'Animation', 'walk', { idle: 'Idle', thinking: 'Considering', sitting: 'Sitting', chat: 'In conversation', walk: 'Walk', line: 'Haul Goldfinch', sprint: 'Sprint', jump: 'Jump', paddle: 'Paddle skiff', swim: 'Swim', snorkel: 'Mask', fins: 'Dive with fins', pull: 'Pull the blue loop', tread: 'Tread water', reach: 'Left reach', raise: 'Raise right hand', carry: 'Carry crate', throw: 'Throw crate', spray: 'Use extinguisher' }, true),
+    control('expression', 'Expression', 'auto', expressionNames),
     control('uniform', 'Outfit preset', 'amber', Object.fromEntries(Object.entries(uniforms).map(([id, uniform]) => [id, uniform.name])), true),
     control('skin', 'Skin tone', 'light', Object.fromEntries(Object.entries(skinTones).map(([id, tone]) => [id, tone.name]))),
     ...appearancePartKeys.map((key) => {
@@ -96,7 +100,7 @@ export const crewStudy: Entry = {
     crate.position.set(crateMount.x, crateMount.y, crateMount.z)
     const tool = createSupply(meshes, 'extinguisher')
     tool.parent = crew.root
-    tool.position.set(...extinguisher.position)
+    tool.position.set(extinguisherMount.x, extinguisherMount.y, extinguisherMount.z)
     return ({ time }, values) => {
       const sprinting = values.state === 'sprint'
       const hauling = values.state === 'line'
@@ -119,7 +123,8 @@ export const crewStudy: Entry = {
       crew.setAppearance(appearance, { swimming: wet, dye: values.dyed ? String(values.dye) : undefined })
       crew.setCap(Boolean(values.cap))
       observe(describeOutfit(appearance))
-      crew.blink(studyTime(time, values.state), Number(values.damp))
+      crew.beat.expression = readExpression(values.expression)
+      crew.blink(studyTime(time, values.state, crew.beat.expression), Number(values.damp))
       const power = windup ? chargePower('throw', time) : 0
       crew.root.rotation.x = 0
       if (values.state === 'sitting') poseListener(crew, 1, 1)

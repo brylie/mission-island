@@ -1,3 +1,4 @@
+import { extinguisherMount } from '../assets/geometry/supply-props'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { createCrew, createSkiffGear, paddleBladeOffset, poseCrew, poseSkiffCrew, skiffCrewSeats } from '../assets/crew'
 import { createFlatbed, poseFlatbed } from '../assets/flatbed'
@@ -160,12 +161,17 @@ export function fireFixture(meshes: MeshFactory, y: number, field?: FieldSite): 
   return { sourceAt: () => worldSource({ x: 0, y, z: 0 }, field) }
 }
 
-export function extinguisherFixture(meshes: MeshFactory, busy: boolean): Fixture {
-  const { crew, tool: toolPlacement, partner } = extinguisherStage
-  const operator = crewAt(meshes, crew.x, crew.z)
+export function nozzleFixture(meshes: MeshFactory, z: number, id = 0) {
+  const operator = crewAt(meshes, -extinguisherMount.x, z - extinguisherMount.z, id)
   poseCrew(operator, 0, 0, false, 'extinguisher', 1)
   const tool = createSupply(meshes, 'extinguisher')
-  tool.position.set(0, toolPlacement.y, toolPlacement.z)
+  tool.position.set(0, extinguisherMount.y, z)
+  return tool
+}
+
+export function extinguisherFixture(meshes: MeshFactory, busy: boolean): Fixture {
+  const { toolZ, partner } = extinguisherStage
+  const tool = nozzleFixture(meshes, toolZ)
   if (busy) {
     const observer = crewAt(meshes, partner.x, partner.z, partner.id)
     observer.root.rotation.y = Math.PI * partner.headingPi

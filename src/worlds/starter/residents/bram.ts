@@ -25,7 +25,7 @@ export const stagingBay = starterResidentSites.bram.stagingBay
 export const bram: ResidentDefinition = {
   id: 'bram',
   identity: { name: 'Bram', role: 'Harbor steward' },
-  appearance: { look: { uniform: 'courier', skin: 'light', eyes: 'narrow', hair: 'short', hairColor: 'chestnut', hat: 'none' } },
+  appearance: { look: { face: 'angular', brows: 'full', nose: 'high', ears: 'large', iris: 'sea', mouth: 'soft', whiskers: 'tache', uniform: 'courier', skin: 'light', eyes: 'narrow', hair: 'short', hairColor: 'chestnut', hat: 'none' } },
   schedule: {
     home: { ...officeDoor, heading: 0, name: 'rear door of the depot office' },
     work: { ...tally, heading: -quarterTurnRadians, name: 'the Harbor Depot tally spot' },

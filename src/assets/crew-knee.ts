@@ -17,7 +17,9 @@ const calfSpan = ankle - cut.patternKnee
 const ankleStart = -0.53
 const ankleSpan = 0.044
 const blendHalfSpan = 0.078
-const blendSpan = 0.156
+const backDepth = 0.082
+const backEase = 0.041
+const halves = 2
 const verticesStride = 3
 const bendTolerance = 0.00001
 const legBoneInfluences = 2
@@ -67,7 +69,10 @@ export function bindLegMesh(mesh: Mesh, skeleton: Skeleton) {
       weights.push(1 - roll, roll, 0, 0)
       continue
     }
-    const flex = smoothstep((height + blendHalfSpan - positions[i]) / blendSpan)
+    // The compressed side needs a longer transition. With the same narrow
+    // band front and back the calf folds through itself on a deep bend.
+    const span = blendHalfSpan + backEase * smoothstep(-positions[i + 1] / backDepth)
+    const flex = smoothstep((height + span - positions[i]) / (halves * span))
     indices.push(0, 1, 0, 0)
     weights.push(1 - flex, flex, 0, 0)
   }

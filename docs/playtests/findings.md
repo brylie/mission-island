@@ -1,6 +1,6 @@
 # Starter Island playtest findings
 
-**Playtest log · Active on Juniper Island · Last tended 2026-12-16**
+**Playtest log · Active on Juniper Island · Last tended 2026-12-17**
 
 Keep observations from actual sessions here. The [first-payday guide](starter-island-first-payout.md) sets up the opening, the [second-shift brief](../design/second-shift.md) tests what brings players back, and the [economy sheet](../design/starter-economy.md) holds timings and bank arithmetic.
 
@@ -19,6 +19,13 @@ For each session, copy the block below. Give each distinct observation a short t
 - Decision — keep, change, investigate, or observe again. Record why and link the milestone issue if opened.
 - Retest — setup, observable pass condition, owner if assigned, and result/build when repeated.
 ```
+
+### 2026-12-17 · Crew movement review · Losing sight of the player at the schoolyard
+
+- **Starting point.** Two connected players at the `schoolyard` checkpoint. Crew 1 kept the initial heading and held **S** to back toward the extinguisher post by the brick building.
+- **Observation.** Near x = 21.32, z = 20.45, Crew 1’s regular follow view showed the court, Crew 2 and **Pick up extinguisher**. Crew 1’s own figure was out of view, including during a jump. Only Crew 1’s screen was checked on this first run. Walking away restored the view.
+- **Two-player repeat.** At x = 21.05, z = 20.38, the birch between the two extinguishers filled Crew 1’s view. Part of their face appeared at the bottom of the screen. Crew 2’s view stayed on the court. Walking forward toward the court to z = 28.65 brought Crew 1’s full figure back into view.
+- **Investigate.** The follow camera may retract too far near the obstacle. Repeat the approach and jump with one player and with two. Check that the local figure stays visible throughout.
 
 ### 2026-12-16 · Storylines review · One conversation opens the clearing
 

@@ -56,10 +56,13 @@ export function createSupply(meshes: MeshFactory, kind: ItemKind) {
     box(0, label.y, label.z, ...label.size, label.color, node)
   }
   else {
-    const { tank, band, tankSides, head, nozzle } = extinguisherModel
+    const { tank, band, tankSides, head, nozzle, handle } = extinguisherModel
     cylinder(0, tank.y, 0, tank.diameter, tank.diameter, tank.height, tankSides, tank.color, node)
     cylinder(0, band.y, 0, band.diameter, band.diameter, band.height, tankSides, band.color, node)
     box(0, nozzle.height, 0, ...head.size, head.color, node)
+    const { x, y, z, width, height, bracket } = handle
+    box(x, y, z, width, height, width, head.color, node)
+    for (const sign of sides) box(x, y + sign * half * (height - width), z + half * bracket, width, width, bracket, head.color, node)
     box(0, nozzle.height, nozzle.center, nozzle.width, nozzle.thickness, nozzle.length, head.color, node)
   }
   return node

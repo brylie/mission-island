@@ -58,7 +58,7 @@ export function createResidentFigures(meshes: MeshFactory, registry: readonly Re
           root.setEnabled(true)
           const speaker = state.players.find((p) => p.id === viewer)
           poseListener(figure.rig, factor, beside(seat, speaker, visitor === root), visitor === root)
-          figure.rig.blink(time, rain)
+          figure.rig.blink(time, rain, 1)
           continue
         }
         const talking = visitor === root
@@ -97,7 +97,7 @@ export function createResidentFigures(meshes: MeshFactory, registry: readonly Re
         if (stride) figure.cycle += metres / strideCycleMetres(stride)
         const interest = Number(near < attention || talking)
         poseCrew(figure.rig, figure.cycle, stride, false, undefined, 0, factor, 0, false, false, { ...shoesAt(root), talking, interest })
-        figure.rig.blink(time, rain)
+        figure.rig.blink(time, rain, 1)
       }
     },
   }

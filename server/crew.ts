@@ -1,7 +1,7 @@
 import { inSkiff } from '../src/actions.ts'
 import { heldItem } from '../src/interactions/cargo.ts'
 import type { ChargeKind } from '../src/charged-actions.ts'
-import { cleanCrewName } from '../src/crew-appearance.ts'
+import { cleanCrewName, readAppearance } from '../src/crew-appearance.ts'
 import type { Input, Player, ServerMessage, Snapshot } from '../src/protocol.ts'
 import { groundHeight, withinSkiffBoundary } from '../src/terrain.ts'
 import { spawns } from '../src/world.ts'
@@ -108,6 +108,7 @@ export function createCrewRoster(
 
   for (const { token, player, reserved } of savedCrew) {
     const restored = restingPlayer(structuredClone(player))
+    if (restored.appearance !== undefined) restored.appearance = readAppearance(restored.appearance)
     // Inside the boundary the normal movement step handles changed depth,
     // including resuming as a swimmer.
     if (!restored.seat && !restored.onBed && !restored.truckSurface && !withinSkiffBoundary(restored)) {

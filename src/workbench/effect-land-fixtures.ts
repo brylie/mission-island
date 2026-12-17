@@ -84,20 +84,27 @@ export function hoeFixture(meshes: MeshFactory): Fixture {
   const blade = new Vector3(...crewHoe.soilContact)
   const { contact, swing, minimumSourceY } = hoeMotion
   const [, period] = contact
-  function pose(time: number) {
+  const arm = crew.arms[0]
+  poseCrew(crew, 0, 0, false, 'tool')
+  hoe.rotation.z = swing.toolRoll
+  function pitch(time: number) {
     const beat = (time - swing.start) * Math.PI * halves / period
-    poseCrew(crew, 0, 0, false, 'tool')
-    crew.arms[0].rotation.x = swing.restingPitch - (1 - Math.cos(beat)) * swing.reach
-    hoe.rotation.z = swing.toolRoll
+    return swing.restingPitch - (1 - Math.cos(beat)) * swing.reach
   }
   return {
     sourceAt(time) {
       if (contactAge(time, ...contact) === undefined) return
-      pose(time)
+      // Particle births sample the blade many times between visible poses.
+      const current = arm.rotation.x
+      arm.rotation.x = pitch(time)
       const { x, y, z } = Vector3.TransformCoordinates(blade, hoe.computeWorldMatrix(true))
+      arm.rotation.x = current
       return { x, y: Math.max(minimumSourceY, y), z, floor: farmFurrowTop }
     },
-    pose,
+    pose(time) {
+      arm.rotation.x = pitch(time)
+      crew.fitPose()
+    },
   }
 }
 

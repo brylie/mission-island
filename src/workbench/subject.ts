@@ -41,6 +41,8 @@ export interface Entry {
   angle?: number
   cameraBeta?: number
   cameraRadius?: number
+  framing?: (values: Values, field?: FieldSite) => Pick<Entry, 'angle' | 'cameraBeta' | 'cameraRadius' | 'cameraFocus' | 'composition'> | undefined
+  composition?: { fov: number, fill: number, aspect: (values: Values) => number, clearance?: { width: number, height: number, limit: number } }
   tracking?: { key: string, view: (values: Values) => { alpha: number, beta: number, radius: number } }
   cameraFocus?: readonly [number, number, number]
   headroom?: number

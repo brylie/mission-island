@@ -33,7 +33,7 @@ export const taleOfFlight = storyFavor('tove-windfish', 'The fish that flew', fl
 export const tove: ResidentDefinition = {
   id: 'tove',
   identity: { name: 'Tove', role: 'Village librarian' },
-  appearance: { look: { uniform: 'default', skin: 'warm', shirt: 'bramble-cardigan', shoes: 'brown', hair: 'bun', hairColor: 'chestnut', hat: 'none', trousers: 'sand' } },
+  appearance: { look: { face: 'oval', nose: 'high', eyes: 'almond', brows: 'straight', mouth: 'quiet', glasses: 'round', enamel: 'cocoa', gauge: 'classic', lens: 'clear', iris: 'sea', uniform: 'default', skin: 'warm', shirt: 'bramble-cardigan', shoes: 'brown', hair: 'bun', hairColor: 'chestnut', hat: 'none', trousers: 'sand' } },
   schedule: {
     home: { ...porch, heading: Math.PI, name: 'teal tea room' },
     work: { ...hatch, heading: Math.PI, name: 'Seabrook Hall' },

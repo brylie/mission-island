@@ -34,12 +34,16 @@ export function readLandscapeShot(value: unknown) {
   return readShot(value, studioCamera.zoom.range)
 }
 
+function readViewportFit(viewportFit: unknown) {
+  return between(viewportFit, 1, Number.MAX_SAFE_INTEGER) ? { viewportFit } : {}
+}
+
 function readShot(value: unknown, maxRadius: number, minRadius: number = studioCamera.zoom.minRadius): LandscapeShot | undefined {
   if (!record(value) || value.version !== 1 || typeof value.name !== 'string' || !record(value.camera)
     || !record(value.options) || !between(value.time, 0, Number.MAX_SAFE_INTEGER)
     || typeof value.grid !== 'boolean' || typeof value.wireframe !== 'boolean') return
   const name = value.name.trim()
-  const { alpha, beta, radius, target, fov } = value.camera
+  const { alpha, beta, radius, target, fov, viewportFit } = value.camera
   if (!name || name.length > maxNameLength || !between(alpha, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER)
     || !between(beta, studioCamera.orbit.minBeta, Math.PI - studioCamera.orbit.nadirInset) || !between(radius, minRadius, maxRadius)
     || (fov !== undefined && !between(fov, minFov, maxFov))
@@ -54,7 +58,7 @@ function readShot(value: unknown, maxRadius: number, minRadius: number = studioC
   return {
     version: 1,
     name,
-    camera: { alpha, beta, radius, target, ...(fov !== undefined && { fov }) },
+    camera: { alpha, beta, radius, target, ...(fov !== undefined && { fov }), ...readViewportFit(viewportFit) },
     time: value.time,
     options,
     grid: value.grid,

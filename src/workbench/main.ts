@@ -1,7 +1,9 @@
+import { composedView } from './composition-fit'
 import './style.css'
 import { createAssetInspector } from './asset-inspector'
 import { createReferencePane } from './reference-pane'
 import { createVariationLibrary } from './variations'
+import { showSubjectReadout } from './subject-readout'
 import { readSubjectLink, subjectLink } from './subject-link'
 import { starterFeatures } from '../worlds/starter/sites'
 import { editedFeature, readSiteDrafts, saveSiteDraft } from './site-drafts'
@@ -60,10 +62,8 @@ const timecode = element<HTMLOutputElement>('timecode')
 const rateSelect = element<HTMLSelectElement>('rate')
 const lightSelect = element<HTMLSelectElement>('lighting')
 const scenicView = element<HTMLSelectElement>('landscape-view')
-const grid = element<HTMLInputElement>('grid')
-const wireframe = element<HTMLInputElement>('wireframe')
-const turntable = element<HTMLInputElement>('turntable')
-const scaleFigure = element<HTMLInputElement>('scale-figure')
+const grid = element<HTMLInputElement>('grid'), wireframe = element<HTMLInputElement>('wireframe')
+const turntable = element<HTMLInputElement>('turntable'), scaleFigure = element<HTMLInputElement>('scale-figure')
 const status = element('stage-error')
 const checkZFighting = element<HTMLButtonElement>('check-z-fighting')
 const zFightingResult = element('z-fighting-result')
@@ -185,7 +185,7 @@ function fieldSite() {
 function cameraAtSameSite(previous?: FieldSite) {
   const next = fieldSite()
   if (previous?.offset.x === next?.offset.x && previous?.offset.y === next?.offset.y && previous?.offset.z === next?.offset.z) {
-    return stage?.getCamera()
+    return stage?.posePreset() ? undefined : stage?.getCamera()
   }
 }
 
@@ -196,7 +196,7 @@ function setOption(control: Control, value: Values[string], save = true) {
   zFightingResult.replaceChildren()
   seek = true
   if (control.rebuild) {
-    rebuild(!onIsland && control.key === 'shape' ? undefined : cameraAtSameSite(oldSite), true)
+    rebuild(!onIsland && (control.key === 'shape' || asset.composition) ? undefined : cameraAtSameSite(oldSite), true)
     showFieldSwitch()
   }
   if (save) remember()
@@ -264,9 +264,7 @@ function loadAsset(camera?: CameraState) {
   element('source-file').textContent = asset.source
   element('asset-inspector').hidden = !asset.controls?.length
   showVariations(asset.id, Boolean(!asset.landscape && asset.id !== 'biome'))
-  element('subject-field').hidden = !asset.readout
-  element('subject-readout').textContent = asset.readout ?? ''
-  element('subject-observations').textContent = ''
+  showSubjectReadout(asset)
   const biome = asset.id === 'biome'
   element('biome-presets').hidden = element('biome-field').hidden = !biome
   element('settings-heading').textContent = biome ? 'Habitat codex' : 'Asset settings'
@@ -282,8 +280,10 @@ function loadAsset(camera?: CameraState) {
   time = Math.min(time, asset.duration ?? 0)
   library.show(entries, asset)
   renderPlayback()
-  rebuild(camera)
+  const view = composedView(asset, camera)
+  rebuild(view.initial)
   inspector.render()
+  view.afterLayout(engine, stage)
 }
 
 function seekTo(value: number) {

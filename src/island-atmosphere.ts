@@ -158,6 +158,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
   dome.material = material
   const rain = fallingRain(scene, rainRoof)
   const sun = Vector3.Zero()
+  const daylight = { sun, intensity: 0, rain: 0 }
   const horizon = new Color3()
   const zenith = new Color3()
   const dusk = Color3.FromHexString(tint.dusk)
@@ -178,6 +179,7 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
   }
 
   return {
+    daylight,
     supportsSunShafts: Boolean(updateSunShafts) || waterLight.supported,
     update(time: number, weather: Weather, camera: Vector3, close: boolean, { shaftIntensity = 1, fogScale = 1, nightIndex, wind, clock }: { wind?: number, clock?: number, nightIndex?: number, shaftIntensity?: number, fogScale?: number } = {}) {
       const theta = solarAngle(weather.hour)
@@ -229,6 +231,8 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
       sunlight.diffuse.copyFrom(groundSunColor)
       groundSunIntensity = Math.max(0, sun.y) ** solar.groundFalloff * (1 - weather.rain * solar.groundRainLoss) * golden.sunScale
       sunlight.intensity = groundSunIntensity
+      daylight.intensity = groundSunIntensity
+      daylight.rain = weather.rain
       sunlight.direction.copyFrom(sun).scaleInPlace(-1)
       if (!physical) sunlight.direction.y = -Math.max(solar.minimumGroundElevation, sun.y)
       placeShadow(camera, close, sunlight, sun, rainRoof)

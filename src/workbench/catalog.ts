@@ -20,6 +20,7 @@ import { biomeEntry } from './biome-preview'
 import { habitatSandboxEntry } from './habitat-sandbox'
 import { brinewickMarketStudy } from './brinewick-market-study'
 import { residentRoutinesStudy } from './resident-routines-study'
+import { portraitStudy } from './portrait-study'
 import { crewStudy } from './crew-study'
 import { dyeLineupStudy } from './dye-lineup-study'
 import { effectStudies } from './effect-studies'
@@ -85,6 +86,7 @@ export const entries: Entry[] = [
   lookoutRecoveryStudy,
   fireWatchStudy,
   crewStudy,
+  portraitStudy,
   dyeLineupStudy,
   ...starterSceneryStudies,
   treeSpeciesEntry,

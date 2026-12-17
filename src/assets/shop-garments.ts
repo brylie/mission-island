@@ -56,7 +56,7 @@ function createShopGarment(meshes: MeshFactory, rig: GarmentRig, id: StockId, dy
     const { color, detail } = shopBottoms[id]
     const { rows, sides, opening } = waistbandGeometry
     const profile = rows.map(([y, x, z, w, d, trim]): Section => [y, x, z, w, d, trim ? detail : undefined])
-    tailored(meshes, belt, 'Waistband and seat', color, profile, sides, opening)
+    tailored(meshes, belt, 'Waistband', color, profile, sides, opening)
     roots.push(belt)
   }
   return roots
@@ -72,9 +72,10 @@ export function wornStock<Slot extends PieceSlot>(slot: Slot, appearance: CrewAp
 
 export function createShopAttachments(meshes: MeshFactory, rig: GarmentRig) {
   const worn = new Map<PieceSlot, { id: StockId, roots: TransformNode[], dye?: string }>()
-  function sync(appearance: CrewAppearance, dye?: string) {
+  function sync(appearance: CrewAppearance, dye?: string, swimming = false) {
     for (const slot of pieceSlots) {
-      const id = wornStock(slot, appearance)
+      // Hide stock shoes even if a work uniform supplies them.
+      const id = swimming && slot === 'shoes' ? undefined : wornStock(slot, appearance)
       const before = worn.get(slot)
       const fabricDye = id && (slot === 'shirt' || slot === 'hat') ? dye : undefined
       if (id === before?.id && fabricDye === before?.dye) continue

@@ -1,18 +1,19 @@
 import { playArm, cradle } from '../src/assets/crew-play.ts'
 import { playPieces } from '../src/assets/geometry/recreation.ts'
 import { surface } from '../src/assets/geometry/crew-surface.ts'
-import { breaststroke } from '../src/assets/crew-surface.ts'
+import { breaststroke, flutterKick } from '../src/assets/crew-surface.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js'
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { Scene } from '@babylonjs/core/scene.js'
-import { holdCrate, holdPoint, knobAt, steeringGrip } from '../src/assets/crew-reach.ts'
-import { crateMount, crateGrip, crateSize } from '../src/assets/geometry/supply-props.ts'
+import { holdCrate, holdExtinguisher, holdPoint, knobAt, steeringGrip } from '../src/assets/crew-reach.ts'
+import { crateMount, crateGrip, crateSize, extinguisherModel, extinguisherMount } from '../src/assets/geometry/supply-props.ts'
 import { salon } from '../src/assets/geometry/salon.ts'
 import { crewArmClothing, patternHip, cut, rise } from '../src/assets/geometry/crew-clothing.ts'
-import { crewToolGrip } from '../src/assets/geometry/crew-equipment.ts'
+import { pickupExtinguisherScale } from '../src/assets/geometry/response-pickup.ts'
+import { crewToolGrip, triggerGrip } from '../src/assets/geometry/crew-equipment.ts'
 import { balance } from '../src/assets/geometry/crew-balance.ts'
 import { cabTrim } from '../src/assets/geometry/road-cab.ts'
 import { goldfinch as g, organKit } from '../src/assets/geometry/goldfinch.ts'
@@ -146,6 +147,26 @@ test('the two palms follow the back edge of the shared crate across personal fit
   }
 })
 
+test('a flutter kick trails the hip with pointed toes or a nearly straight fin blade', () => {
+  for (const speed of [0, 0.5, 1]) {
+    const right = flutterKick(0, speed, 1, 'snorkel')
+    const left = flutterKick(0, speed, -1, 'snorkel')
+    assert.equal(right.hip, left.hip)
+    assert.ok(right.ankle < left.ankle)
+    for (let k = 0; k < 32; k++) {
+      const phase = k * Math.PI / 16
+      const toe = flutterKick(phase, speed, 1, 'snorkel')
+      const fin = flutterKick(phase, speed, 1, 'fins')
+      const other = flutterKick(phase + Math.PI, speed, -1, 'snorkel')
+      assert.equal(toe.hip, fin.hip)
+      assert.equal(toe.knee, fin.knee)
+      assert.ok(Math.abs(other.ankle - toe.ankle) < 1e-8)
+      assert.ok(toe.ankle > 0.74 && toe.ankle < 1.1)
+      assert.ok(fin.ankle > 0.1 && fin.ankle < 0.22)
+    }
+  }
+})
+
 test('surface kick draws both heels up, opens late, closes together and holds a glide', () => {
   const wait = breaststroke(0)
   const pull = breaststroke(0.43 * surface.seconds)
@@ -196,6 +217,47 @@ test('the palm reaches the same moving ball as the visible socket across heights
             const gap = Vector3.Distance(palm, socket.getAbsolutePosition()) - playPieces[id].r
             assert.ok(Math.abs(gap) < 0.003, JSON.stringify({ build, stature, id, power, gap }))
           }
+        }
+      }
+    }
+  }
+})
+
+test('the left fist stays on the station and pickup extinguishers through changes of build and stride', (t) => {
+  const engine = new NullEngine(), scene = new Scene(engine)
+  t.after(() => {
+    scene.dispose()
+    engine.dispose()
+  })
+  const root = new TransformNode('Crew', scene)
+  root.rotation.y = 0.63
+  root.position.set(1, 0.43, -3)
+  const spine = new TransformNode('Spine', scene)
+  spine.parent = root
+  spine.setPivotPoint(new Vector3(0, patternHip, 0))
+  const arm = new TransformNode('Shoulder', scene)
+  arm.parent = spine
+  const hand = new TransformNode('Hand', scene)
+  hand.parent = arm
+  const e = crewArmClothing.elbow
+  hand.setPivotPoint(new Vector3(-e.x, e.y, e.z))
+  const grip = new Vector3(-triggerGrip.offsetX, triggerGrip.y, triggerGrip.z)
+  const { handle } = extinguisherModel
+  const { x, y, z } = extinguisherMount
+  for (const scale of [1, pickupExtinguisherScale]) {
+    const target = new Vector3(x + scale * handle.x, y + scale * handle.y, z + scale * handle.z)
+    const handleCenter = Vector3.TransformCoordinates(target, root.computeWorldMatrix(true))
+    for (const build of Object.keys(salon.build)) {
+      for (const height of Object.values(salon.stature)) {
+        spine.scaling.set(cut.width * salon.build[build], height, cut.depth * salon.chest[build])
+        for (const stride of [-1, 0, 1]) {
+          spine.rotation.set(0.1 * Math.abs(stride), 0.08 * stride, 0.04 * stride)
+          spine.position.set(0.016 * stride, rise - 0.01 * Math.abs(stride), 0)
+          const pose = holdExtinguisher(arm, root, scale)
+          arm.rotation.set(pose.arm, 0, -pose.side)
+          hand.rotation.x = -pose.elbow
+          const fist = Vector3.TransformCoordinates(grip, hand.computeWorldMatrix(true))
+          assert.ok(Vector3.Distance(fist, handleCenter) < 1e-5, [build, height, stride, scale, Vector3.Distance(fist, handleCenter)])
         }
       }
     }

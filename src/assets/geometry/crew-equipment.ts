@@ -1,3 +1,4 @@
+export const triggerGrip = { offsetX: 0.058, y: -0.519, z: 0.015 } as const
 export const crewToolGrip = { offsetX: 0.12, y: -0.53, z: 0.017 } as const
 
 export const crewSkiffSeats = [[-0.44, -0.39, 0.25], [0.44, -0.39, 0.25]] as const

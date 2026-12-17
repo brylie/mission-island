@@ -1,3 +1,5 @@
+import type { SwimMode } from './crew-dive.ts'
+import { divingKit } from './geometry/crew-dive.ts'
 import { smoothstep } from '../math/smoothstep.ts'
 import { surface as s } from './geometry/crew-surface.ts'
 
@@ -26,5 +28,19 @@ export function breaststroke(time: number) {
     arm: -s.reach + s.pull * fold,
     side: s.edge + s.sweep * pull - s.gatherIn * fold,
     elbow: s.soft + s.cup * fold,
+  }
+}
+
+// The foot trails the alternating kick. A blade already extends along
+// the shin, so it only needs a small response to the change of direction.
+export function flutterKick(phase: number, speed: number, side: number, mode: SwimMode) {
+  const feet = divingKit.feet
+  const toe = feet[mode]
+  const kick = side * Math.sin(phase)
+  const trail = side * Math.sin(phase - feet.delay)
+  return {
+    hip: -feet.shift + (feet.rest + feet.thrust * speed) * kick,
+    knee: feet.bend * (1 - kick),
+    ankle: toe.point + toe.extend * speed + (toe.drift + toe.flex * speed) * trail,
   }
 }

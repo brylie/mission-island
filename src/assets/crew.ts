@@ -1,21 +1,25 @@
+import { soles } from './crew-stride'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { patternHip, rise } from './geometry/crew-clothing'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { isStockPiece, shopBottoms, shopShoes, shopTops } from '../wardrobe-stock'
 import { createShopAttachments, wornStock } from './shop-garments'
+import { rigCrewNeck } from './crew-neck'
 import { rigCrewKnee } from './crew-knee'
 import { borrowMask, type SwimMode } from './crew-dive'
+import { dressBareLegs } from './crew-foot'
 import { createCrewClothes } from './crew-clothes'
 import { createCrewHead } from './crew-head'
 import { ballSocketName } from './crew-play'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
-import { appearancePartKeys, defaultAppearance, everydayColors, hairColors, isEveryday, shirtColor, skinTones, uniformPalette, uniforms, wearsSwimsuit } from '../crew-appearance'
+import { appearancePartKeys, defaultAppearance, everydayColors, everydayPortrait, hairColors, isEveryday, shirtColor, skinTones, uniformPalette, uniforms, wearsSwimsuit } from '../crew-appearance'
 import type { CrewAppearance } from '../crew-appearance'
 import { portraitPaint } from './portrait-paint'
 import { createTailor } from './tailor'
 import { personalWrap } from './wind-wrap'
 import { fittingsFor } from './salon'
+import { sunGlare, sunProtection } from './crew-daylight'
 import { expression } from './crew-expression'
 
 export { createFarmTools, createSkiffGear, paddleBladeOffset, skiffCrewSeats, wateringRoseOffset } from './crew-equipment'
@@ -33,15 +37,10 @@ const everydayTrousers = { 'default': '#405464', 'slate': slateTrouserDye, 'sand
 
 export const playerColors = [uniforms.amber.color, uniforms.blue.color]
 
+const forward = Vector3.Forward()
 const outsoleShade = 0.67
-const noseGreenScale = 0.885
-const noseBlueScale = 0.89
-const lipRedScale = 0.62
-const lipGreenScale = 0.57
-const lipBlueScale = 0.56
 const hemLight = 1.16
 const collarShade = 0.795
-const browShade = 0.78
 
 function legPalette(appearance: CrewAppearance) {
   const job = appearance.uniform === 'courier' || appearance.uniform === 'rescue' || appearance.uniform === 'angler' ? workwear[appearance.uniform] : undefined
@@ -62,10 +61,6 @@ function readDye(fabric?: CrewDye) {
   return { color, trim, key: color && `${color}/${trim ?? ''}` }
 }
 
-function crewBrowColor(hairColor: CrewAppearance['hairColor']) {
-  return Color3.FromHexString(hairColors[hairColor ?? 'chestnut']).scale(browShade).toHexString()
-}
-
 // The crew member's root node name, which a playtest mark uses to skip the player's own body.
 export const crewNodeName = (id: number) => `Crew ${id + 1}`
 
@@ -75,17 +70,20 @@ export function createCrew(meshes: MeshFactory, id: number) {
   const tailor = createTailor(meshes, body, kit)
   const knees = kit.legs.map(rigCrewKnee)
   const head = createCrewHead(meshes, body, kit.skin)
+  rigCrewNeck(head.pivot, [kit.throat, kit.shoulders])
   const wrap = personalWrap(meshes, body)
   const salonFit = fittingsFor(meshes, head, body)
   const shop = createShopAttachments(meshes, { root: body, head: head.pivot, arms: kit.arms, hands: kit.hands, sleeves: [], legs: kit.legs, knees: knees.map((knee) => knee.skeleton) })
   const { paint } = meshes
-  let masked = false, inWater = false
-  let showCap = true, hatEquipped = true, worn: CrewAppearance | undefined
+  let footing = soles.boot, masked = false, inWater = false, worn: CrewAppearance | undefined
+  let showCap = true, hatEquipped = true, transmission = 1
   let lastBase = id, lastDye: string | undefined, portrait = defaultAppearance
 
+  const facing = new Vector3()
   function fitHat() {
     salonFit.hide(masked)
     const visible = showCap && hatEquipped && !masked
+    transmission = sunProtection(portrait, visible)
     const stockHat = shop.setHatVisible(visible)
     head.cap.setEnabled(visible && !stockHat)
     head.brim.setEnabled(visible && !stockHat)
@@ -102,30 +100,18 @@ export function createCrew(meshes: MeshFactory, id: number) {
       if (mesh.name !== 'Waxed laces') mesh.material = mesh.name === 'Boot outsole' ? sole : paint(shoeColor)
       mesh.setEnabled(!bare && !customShoe && !inWater)
     }
-    for (const mesh of kit.bareFeet) {
-      mesh.material = inWater ? sole : skin
-      mesh.setEnabled((bare || inWater) && !calvesVisible)
-    }
-    for (const mesh of kit.swimCalves) {
-      mesh.material = skin
-      mesh.setEnabled(calvesVisible && !bare && !inWater)
-    }
-    for (const mesh of kit.swimBareFeet) {
-      mesh.material = inWater ? paint(shoeColor) : skin
-      mesh.setEnabled(calvesVisible && (bare || inWater))
-    }
+    dressBareLegs(kit, skin, calvesVisible, bare, inWater)
   }
   function dressBottoms(appearance: CrewAppearance, skin: ReturnType<typeof paint>, swim: boolean, bare: boolean) {
     const { trouserColor, shoeColor, cuff } = legPalette(appearance)
     const bottom = wornStock('trousers', appearance)
-    const footwear = wornStock('shoes', appearance)
-    const short = Boolean(cuff) && !swim
+    const footwear = wornStock('shoes', appearance), short = Boolean(cuff) && !swim
     for (const mesh of kit.trousers) {
       mesh.material = mesh.name === 'Folded trouser hem' ? paint(Color3.FromHexString(trouserColor).scale(hemLight).toHexString()) : paint(trouserColor)
       mesh.setEnabled(!swim && !short && !bottom)
     }
-    kit.fold.material = kit.seat.material = paint(trouserColor)
-    kit.seat.setEnabled(!swim && !bottom)
+    kit.hips.dye(trouserColor, Boolean(bottom))
+    kit.hips.mesh.setEnabled(!swim)
     for (const mesh of kit.shorts) {
       mesh.material = paint(trouserColor)
       mesh.setEnabled(short)
@@ -134,7 +120,8 @@ export function createCrew(meshes: MeshFactory, id: number) {
       if (cuff) mesh.material = paint(cuff)
       mesh.setEnabled(short)
     }
-    dressFeet(inWater ? shirtColor(appearance, lastBase).trim : shoeColor, skin, swim || short || Boolean(bottom && shopBottoms[bottom].short), bare || Boolean(footwear && shopShoes[footwear].open), Boolean(footwear))
+    footing = footwear ? footwear === 'crab-clogs' ? soles.clog : soles.shop : bare ? soles.bare : soles.boot
+    dressFeet(shoeColor, skin, swim || short || Boolean(bottom && shopBottoms[bottom].short), bare || Boolean(footwear && shopShoes[footwear].open), Boolean(footwear))
   }
   function dress(appearance: CrewAppearance, base: number, dye?: string, dyeTrim?: string) {
     const everyday = isEveryday(appearance.uniform)
@@ -144,16 +131,11 @@ export function createCrew(meshes: MeshFactory, id: number) {
     const cloth = paint(dye ?? shirt.color), trim = paint(dyeTrim ?? shirt.trim)
     const tone = skinTones[appearance.skin === 'default' ? (base === 0 ? 'light' : 'medium') : appearance.skin].color
     const skin = portraitPaint(meshes, tone)
-    const complexion = Color3.FromHexString(tone)
-    const warm = portraitPaint(meshes, new Color3(complexion.r, complexion.g * noseGreenScale, complexion.b * noseBlueScale).toHexString())
-    const lips = portraitPaint(meshes, new Color3(complexion.r * lipRedScale, complexion.g * lipGreenScale, complexion.b * lipBlueScale).toHexString())
-    head.smile.material = lips
-    head.grin.material = lips
     for (const mesh of kit.skin) mesh.material = skin
-    head.nose.material = warm
+    head.fit(portrait, tone)
     const top = wornStock('shirt', appearance)
-    const shirted = !swim && !top
-    const sleeveless = swim || Boolean(top && shopTops[top].sleeveless)
+    const shirted = !swim && !top, sleeveless = swim || Boolean(top && shopTops[top].sleeveless)
+    kit.throat.setEnabled(!sleeveless)
     const canvas = Color3.FromHexString(dye ?? shirt.color)
     kit.torso.setEnabled(shirted)
     kit.torso.material = cloth
@@ -195,7 +177,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     portrait = everydayPortrait(appearance, base)
     lastBase = base
     lastDye = dyeKey
-    shop.sync(swimming ? { ...appearance, shoes: 'bare' } : appearance, dye)
+    shop.sync(appearance, dye, swimming)
     dress(appearance, base, dye, dyeTrim)
     const hat = isEveryday(appearance.uniform) ? appearance.hat ?? (wearsSwimsuit(appearance) ? 'none' : undefined) : undefined
     const palette = (hat === 'blue' || hat === 'amber') ? everydayColors[hat] : uniformPalette(appearance.uniform, base)
@@ -204,14 +186,15 @@ export function createCrew(meshes: MeshFactory, id: number) {
     salonFit.fit(portrait)
     hatEquipped = portrait.hat !== 'none' && hat !== 'none'
     fitHat()
-    const brow = paint(crewBrowColor(portrait.hairColor))
-    for (const mesh of head.brows) mesh.material = brow
-    head.smile.setEnabled(appearance.mouth !== 'wide')
-    head.grin.setEnabled(appearance.mouth === 'wide')
-    fitSwimwear()
+    fitPose()
   }
-  const { beat, look, blink: express } = expression(head, body, id, () => worn)
-  function blink(time: number, rain = 0) {
+  const { beat, look, blink: express } = expression(head, body, id)
+  function blink(time: number, rain = 0, exposure = 0) {
+    if (meshes.daylight && beat.expression === 'auto') {
+      head.pivot.getDirectionToRef(forward, facing)
+      facing.normalize()
+      beat.sunGlare = sunGlare(meshes.daylight, facing, masked ? 0 : exposure * transmission, beat.sunGlare, time - beat.time)
+    }
     express(time)
     const wet = tailor.update(time, rain, inWater) ?? rain
     const pace = Math.min(1, Math.abs(kit.legs[0].rotation.x - kit.legs[1].rotation.x))
@@ -220,29 +203,21 @@ export function createCrew(meshes: MeshFactory, id: number) {
     wrap.move(time, pace, wet)
   }
   const wearMask = borrowMask(meshes, head.pivot, kit.legs, knees)
-  function fitSwimwear(listening = false, mode?: SwimMode) {
+  function fitPose(mode?: SwimMode) {
     if (masked !== Boolean(mode)) {
       masked = Boolean(mode)
       fitHat()
     }
     wearMask(mode)
-    kit.fold.setEnabled(listening && !!worn && !wearsSwimsuit(worn))
     if (!worn) return
+    kit.hips.fitPose()
     kit.swimsuit.fitPose()
     shop.fitSleeves()
+    tailor.fitSleeves()
     for (const arm of kit.swimArms) arm.fitPose()
   }
   setAppearance()
-  return { root, socket, pelvis, body, beat, head, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitSwimwear, knees: knees.map((knee) => knee.bend), look }
-}
-
-// The default look follows a returning profile's original palette, even after
-// a seat swap. Explicit choices and the residents' authored looks win.
-function everydayPortrait(look: CrewAppearance, base: number): CrewAppearance {
-  if (base > 1 || look.uniform !== 'default') return look
-  return base === 1
-    ? { hair: 'tail', hairColor: 'copper', iris: 'moss', hat: 'none', ...look }
-    : { hair: 'short', iris: 'sea', hat: 'none', ...look }
+  return { root, socket, pelvis, body, beat, head, sole: () => footing, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitPose, knees: knees.map((knee) => knee.bend), look }
 }
 
 function crewCore(meshes: MeshFactory, id: number) {

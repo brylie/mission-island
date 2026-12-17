@@ -20,7 +20,7 @@ const { porch, squareCorner, stall } = starterResidentSites.ines
 export const ines: ResidentDefinition = {
   id: 'ines',
   identity: { name: 'Ines', role: 'Shopkeeper' },
-  appearance: { look: { uniform: 'default', skin: 'medium', shirt: 'amber', shoes: 'dark', hair: 'coils', hairColor: 'black', hat: 'none', trousers: 'slate' } },
+  appearance: { look: { face: 'round', eyes: 'soft', brows: 'full', nose: 'broad', mouth: 'bow', iris: 'dark', uniform: 'default', skin: 'medium', shirt: 'amber', shoes: 'dark', hair: 'coils', hairColor: 'black', hat: 'none', trousers: 'slate' } },
   schedule: {
     home: { ...porch, heading: Math.PI, name: 'coral house across Seabrook square' },
     work: { ...stall, heading: quarterTurnRadians, name: 'Seabrook Market' },

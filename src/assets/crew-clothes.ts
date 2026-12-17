@@ -5,10 +5,15 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { MeshFactory } from '../island-meshes'
-import { garment, sweptDetail } from './crew-shapes'
+import { closedRings, garment, sweptDetail } from './crew-shapes'
+import { swimShoulder } from './geometry/crew-swim-arm'
+import { wristNormals } from './crew-wrist'
 import { createSwimArm } from './crew-swim-arm'
 import { createSwimsuit } from './crew-swimsuit'
-import { cut, rise, crewArmClothing, crewExposedSkin, crewLegClothing, crewShirt } from './geometry/crew-clothing'
+import { crewHips, thighJoin } from './geometry/crew-hips'
+import { bareLeg } from './crew-foot'
+import { createTrousers, thighRim } from './crew-hips'
+import { crewArmClothing, crewExposedSkin, crewLegClothing, crewShirt } from './geometry/crew-clothing'
 import { crewSwimsuit } from './geometry/crew-swimwear'
 
 type Contour = Parameters<typeof garment>[4]
@@ -36,6 +41,22 @@ function tintBack(mesh: Mesh, rings: Contour) {
   mesh.setVerticesData(VertexBuffer.ColorKind, colours)
 }
 
+// The inner edge follows the linen, while the outer edge wraps around
+// the shoulder. A closed section also shows the hem from below.
+function turnedCollar(meshes: MeshFactory, root: TransformNode, side: number, color: string) {
+  const { rows, sides } = crewShirt.collar
+  const diameter = 2
+  const vertices: number[] = []
+  for (const [y, x, z, outerX, outerZ, depth] of rows) {
+    for (let i = 0; i < sides; i++) {
+      const angle = side * diameter * Math.PI * i / sides
+      const t = (1 + Math.cos(angle)) / diameter
+      vertices.push(side * (x + (outerX - x) * t), y, z + (outerZ - z) * t + depth * Math.sin(angle))
+    }
+  }
+  return closedRings(meshes, root, 'Folded canvas collar', color, vertices, sides, true)
+}
+
 export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelvis: TransformNode) {
   const blank = '#f1d6a2'
   const skin: Mesh[] = [], cloth: Mesh[] = [], trim: Mesh[] = [], trousers: Mesh[] = [], shoes: Mesh[] = []
@@ -46,7 +67,7 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
   const swimArms: ReturnType<typeof createSwimArm>[] = []
   const form = (parent: TransformNode, name: string, rows: Contour, softness: number = clothSoftness) =>
     garment(meshes, parent, name, blank, rows, softness)
-  const { pivot: hipPivot, trouserLeg, trouserHem, deckShorts, shortCuff, boot, bootOutsole, bareFoot, swimCalf, swimBareFoot } = crewLegClothing
+  const { pivot: hipPivot, trouserLeg, trouserHem, deckShorts, shortCuff, boot, bootOutsole, swimCalf } = crewLegClothing
   const fingers: ReturnType<typeof fingerPose>[] = []
   const { pivot: armPivot, sleeve, cuff } = crewArmClothing
 
@@ -55,19 +76,19 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
     leg.parent = pelvis
     leg.position.set(side * hipPivot.x, hipPivot.y, hipPivot.z)
     legs.push(leg)
-    const [waistHeight, ...waistSection] = trouserLeg.waist
-    const trouserRows: Contour = [...trouserLeg.contour, [waistHeight + side * trouserLeg.waistRiseOffset, ...waistSection]]
-    trousers.push(form(leg, 'Twill trouser leg', mirrorContour(trouserRows, side)))
+    const legwear = (name: string, rows: Contour) =>
+      thighRim(garment(meshes, leg, name, blank, mirrorContour([...rows, thighJoin], side), crewHips.softness, crewHips.sides))
+    trousers.push(legwear('Twill trouser leg', trouserLeg))
     trousers.push(form(leg, 'Folded trouser hem', mirrorContour(trouserHem, side)))
-    shorts.push(form(leg, 'Deck shorts', mirrorContour(deckShorts, side)))
+    shorts.push(legwear('Deck shorts', deckShorts))
     shortCuffs.push(form(leg, 'Rolled shorts cuff', mirrorContour(shortCuff, side)))
     const shoe = form(leg, 'Oiled leather boot', mirrorContour(boot, side))
     waxedBoot(shoe)
     shoes.push(shoe, bootLacing(meshes, leg, side))
     shoes.push(form(leg, 'Boot outsole', mirrorContour(bootOutsole.contour, side), bootOutsole.softness))
-    bareFeet.push(form(leg, 'Bare foot', mirrorContour(bareFoot, side)))
+    bareFeet.push(bareLeg(meshes, leg, side, false, blank))
     swimCalves.push(form(leg, 'Calf above swimming shoes', mirrorContour(swimCalf, side)))
-    swimBareFeet.push(form(leg, 'Bare calf and foot', mirrorContour(swimBareFoot, side)))
+    swimBareFeet.push(bareLeg(meshes, leg, side, true, blank))
 
     const arm = new TransformNode('Shoulder', meshes.scene)
     arm.parent = root
@@ -83,12 +104,16 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
     cloth.push(jacket.mesh)
     trim.push(form(arm, 'Rolled cuff', mirrorContour(cuff, side)))
     const forearm = mirrorContour(crewArmClothing.forearm, side)
-    const forearmMesh = garment(meshes, hand, 'Shirted forearm and palm', blank, forearm, clothSoftness, craft.palm.sides)
-    shirtedSkin.push(forearmMesh)
+    const exposed = createSwimArm(meshes, root, arm, side, blank, forearm, 'rolled', hand)
+    swimArms.push(exposed)
+    shirtedSkin.push(exposed.mesh)
     // Stop just inside the cuff. A second elbow under a knit sleeve
     // would otherwise break through the cloth on a tight bend.
     const wrist = forearm.filter(([y]) => y <= crewArmClothing.underCuff)
-    const palm = garment(meshes, hand, 'Wrist and palm', blank, wrist, clothSoftness, craft.palm.sides)
+    const palm = garment(meshes, hand, 'Wrist', blank, wrist, swimShoulder.softness, craft.palm.sides, true)
+    const normals = Array.from(palm.getVerticesData(VertexBuffer.NormalKind)!)
+    wristNormals(side)(palm.getVerticesData(VertexBuffer.PositionKind)!, normals)
+    palm.setVerticesData(VertexBuffer.NormalKind, normals)
     longSkin.push(palm)
     const swimArm = createSwimArm(meshes, root, arm, side, blank, forearm, undefined, hand)
     swimArms.push(swimArm)
@@ -98,37 +123,24 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
     fingers.push(digits)
   }
 
-  const { torso: torsoContour, neckband, collar: collarGeometry, linenInset, pocket: pocketGeometry, buttons } = crewShirt
-  const fold = form(pelvis, 'Soft fold over both hips', crewLegClothing.fold)
-  fold.setEnabled(false)
-  const seat = form(pelvis, 'Trouser seat', crewLegClothing.seat)
+  const { torso: torsoContour, neckband, linenInset, pocket: pocketGeometry, buttons } = crewShirt
+  const hips = createTrousers(meshes, root, legs, blank)
   const torso = form(root, 'Canvas shirt body', torsoContour)
   tintBack(torso, torsoContour)
-  for (const join of [fold, seat]) {
-    join.scaling.set(cut.leg, 1, cut.calf)
-    join.position.y = rise
-  }
   const swimsuit = createSwimsuit(meshes, root, legs, blank)
-  // The exposed skin across the collarbone fills the neckline and joins the deltoids.
-  const { neck, swimCollarbone } = crewExposedSkin
-  bareLimbs.push(form(root, 'Swim shoulder and collarbone line', swimCollarbone.contour, swimCollarbone.softness))
-  for (const part of bareLimbs) part.receiveShadows = false
-  skin.push(form(root, 'Neck', neck))
+  // The swimsuit exposes the full collarbone. Each variant is continuous
+  // from the garment opening through the throat, with no overlapping patch.
+  const { neck, collar, swimCollarbone, softness, sides } = crewExposedSkin
+  const throat = garment(meshes, root, 'Neck', blank, [...collar, ...neck], softness, sides)
+  const shoulders = garment(meshes, root, 'Neck and collarbone', blank, [...swimCollarbone, ...neck], softness, sides)
+  skin.push(throat)
+  bareLimbs.push(shoulders)
+  for (const part of [...bareLimbs, ...shirtedSkin, ...longSkin, ...skin]) part.receiveShadows = false
   cloth.push(form(root, 'Neckband', neckband))
-  // The two broad collar points follow the shoulder slope. Visible faces have their own folded edge.
-  for (const side of [-1, 1]) {
-    const coords = collarGeometry.corners.flatMap(([x, y, z]) => [side * x, y, z])
-    const indices = [...collarGeometry.triangles]
-    const collar = meshes.surface('Turned collar', coords, side > 0 ? indices : indices.reverse(), blank, root)
-    collar.name = 'Folded canvas collar'
-    cloth.push(collar)
-    // Show the underside when the camera looks up under a collar point.
-    const underside = collarGeometry.corners.flatMap(([x, y, z]) => [side * x, y, z - collarGeometry.undersideInset])
-    cloth.push(meshes.surface('Collar underside', underside, indices.slice().reverse(), blank, root))
-  }
+  for (const side of [-1, 1]) cloth.push(turnedCollar(meshes, root, side, blank))
   const { placket } = crewShirt
   cloth.push(sweptDetail(meshes, root, 'Button seam', blank, placket.path, placket.normal, placket.sides))
-  const inset = meshes.surface('Linen undershirt', [...linenInset.positions], [...linenInset.triangles], linenInset.color, root)
+  const inset = garment(meshes, root, 'Linen undershirt', linenInset.color, linenInset.rows)
   const pocket = form(root, 'Stitched pocket', pocketGeometry.contour)
   pocket.position.z = pocketGeometry.z
   pocket.rotation.y = pocketGeometry.heading
@@ -139,5 +151,5 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
   const { chestSeam } = crewSwimsuit
   const swimSeam = sweptDetail(meshes, root, 'Swimsuit chest seam', blank, chestSeam.path, chestSeam.normal)
   meshes.shadows.removeShadowCaster(swimSeam, false)
-  return { hands, fingers, fold, seat, shorts, shortCuffs, arms, legs, skin, cloth, trim, torso, inset, trousers, shoes, bareFeet, bareLimbs, swimsuit, swimSeam, shirtedSkin, longSkin, swimArms, swimCalves, swimBareFeet }
+  return { throat, shoulders, hands, fingers, hips, shorts, shortCuffs, arms, legs, skin, cloth, trim, torso, inset, trousers, shoes, bareFeet, bareLimbs, swimsuit, swimSeam, shirtedSkin, longSkin, swimArms, swimCalves, swimBareFeet }
 }

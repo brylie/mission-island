@@ -2,6 +2,8 @@ import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import { shopBottoms, shopShoes, type StockId } from '../wardrobe-stock'
 import { sweptDetail, type SweepPoint } from './crew-shapes'
+import { thighRim } from './crew-hips'
+import { thighJoin } from './geometry/crew-hips'
 import { legInset, shoeCuts, shoeTrim, trouserCuts, trouserTrim } from './geometry/shop-legwear'
 import { marketLegDetails, marketShoeDetails } from './shop-market-legwear'
 import { applique, panelSurface, tailored, type Section } from './shop-tailoring'
@@ -12,27 +14,27 @@ const forward: [number, number, number] = [0, 0, 1]
 const upward: [number, number, number] = [0, 1, 0]
 const ankleOverrides: Partial<Record<StockId<'trousers'>, number>> = trouserCuts.ankleOverrides
 
-function trouserProfile(id: StockId<'trousers'>, x: number, s: number, hem: number, trim: string): Section[] {
+function trouserProfile(id: StockId<'trousers'>, x: number, hem: number, trim: string): Section[] {
   const { short } = shopBottoms[id]
   const cloud = id === 'cloud-pants', wide = id === 'tide-cuffs'
-  const { ankleWidth, cuff, calf, knee, thigh, rise } = trouserCuts
+  const { ankleWidth, cuff, calf } = trouserCuts
   const ankle = ankleOverrides[id] ?? (wide ? ankleWidth.wide : short ? ankleWidth.short : ankleWidth.regular)
   const rows = cuff.map<Section>(([aboveHem, z, extraHalfWidth, depth, finish]) =>
     [hem + aboveHem, x, z, ankle + extraHalfWidth, depth, finish ? trim : undefined])
   if (!short) {
     for (const { y, z, regular, cloud: gathered } of calf) rows.push([y, x, z, ...(cloud ? gathered : regular)])
   }
-  rows.push([knee.y, x, knee.z, wide ? knee.wideWidth : knee.regularWidth, knee.depth])
-  rows.push([thigh.y, x, thigh.z, thigh.width, thigh.depth])
-  for (const { y, inset, z, width, depth } of rise) rows.push([y, -s * inset, z, width, depth])
+  const [y, , z, width, depth] = thighJoin
+  if (wide) rows.push([trouserCuts.wide.y, x, z, trouserCuts.wide.width, depth])
+  rows.push([y, x, z, width, depth])
   return rows
 }
 
 export function buildBottomLeg(m: MeshFactory, id: StockId<'trousers'>, root: TransformNode, s: number) {
-  const { color, trim, detail, short, name } = shopBottoms[id], x = -s * legInset
+  const { color, trim, detail, short, name } = shopBottoms[id], x = s * thighJoin[1]
   const { hemHeight } = trouserCuts
   const hem = short ? (id === 'salt-shorts' ? hemHeight.saltShorts : hemHeight.short) : hemHeight.long
-  const fabric = tailored(m, root, name, color, trouserProfile(id, x, s, hem, trim))
+  const fabric = thighRim(tailored(m, root, name, color, trouserProfile(id, x, hem, trim)))
   const outside = panelSurface(fabric, 0, s), front = panelSurface(fabric, frontAxis, 1)
   if (marketLegDetails(m, root, id, x, s, front, outside, detail, trim)) return
   if (id === 'crab-cargo') {

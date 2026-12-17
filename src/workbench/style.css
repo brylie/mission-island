@@ -114,6 +114,21 @@ h1, h2, p { margin: 0; }
 #asset-description { color: var(--muted); font-size: 12px; margin-top: 6px; line-height: 1.45; }
 .viewport { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #1b292a; }
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.portrait-captions { position: absolute; inset: 0; pointer-events: none; }
+.portrait-captions span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: clamp(8px, 1.5vh, 18px) 2px 6px;
+  color: #c8d6cf;
+  font-size: clamp(11px, 1.05vw, 15px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.portrait-captions:not(.portrait-distances) span:nth-child(2) { color: var(--accent); font-weight: 750; border-bottom: 2px solid currentColor; }
+.portrait-distances span { text-align: center; padding-top: 5px; }
+.portrait-distances small { display: block; color: var(--accent); font-size: 0.9em; font-variant-numeric: tabular-nums; }
+#landscape-comparison:not([hidden]) ~ .portrait-captions { display: none; }
 #stage:active { cursor: grabbing; }
 #stage:focus-visible { outline-offset: -4px; }
 #landscape-comparison { --reference-split: 50%; position: absolute; inset: 0; pointer-events: none; }
@@ -422,6 +437,20 @@ input[type="color"] { width: 34px; height: 25px; padding: 2px; background: #2636
   #asset-reference:not([hidden]) { border-left: 0; border-top: 1px solid var(--line); }
   #reference-picture:not(:empty) { flex: none; height: min(32dvh, 250px); }
 }
+/* Let long wardrobe names wrap above the jump without squeezing the stage. */
+.workspace:has(.asset-header #subject-field) {
+  height: auto;
+  min-height: 65dvh;
+}
+.asset-header #subject-field {
+  position: static;
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 0;
+  background: none;
+}
+.asset-header #subject-observations { text-wrap: balance; }
 .scene-actions { flex-wrap: wrap; justify-content: flex-end; }
 #reference-toggle, #asset-reference button { min-height: 28px; padding: 4px 8px; font-size: 12px; }
 #asset-reference [data-pan], #asset-reference [data-photo] { min-width: 32px; min-height: 32px; }
