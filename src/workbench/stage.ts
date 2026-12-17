@@ -32,6 +32,8 @@ export interface CameraState {
   radius: number
   fov?: number
   target: number[]
+  // The automatic viewport adjustment already included in a composed radius.
+  viewportFit?: number
   // The default radius of the subject this view was framed for. Kept views carry it, so growth in small steps still reframes.
   framed?: number
 }
@@ -259,7 +261,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, subjectEn
       camera.setTarget(Vector3.FromArray(saved.target))
       camera.alpha = saved.alpha
       camera.beta = saved.beta
-      camera.radius = saved.radius
+      lens.restoreRadius(saved)
       camera.fov = saved.fov ?? lens.fov
       camera.inertialAlphaOffset = camera.inertialBetaOffset = camera.inertialRadiusOffset = 0
       camera.inertialPanningX = camera.inertialPanningY = 0
@@ -352,7 +354,8 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, subjectEn
       },
       posePreset: () => atPosePreset(entry, camera, lens.factor()),
       getCamera(): CameraState {
-        return { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, fov: camera.fov, target: camera.target.asArray(), framed }
+        const { alpha, beta, radius, fov, target } = camera
+        return { alpha, beta, radius, fov, target: target.asArray(), framed, ...(entry.composition && { viewportFit: lens.factor() }) }
       },
       setCamera,
       // Restores a view of the same subject. With `reframe`, a subject that grew or shrank past the reframe ratio

@@ -440,6 +440,8 @@ In the game, stop on a slope and check both heels and toes against the incline. 
 
 For the whole figure, use **[Crew character](../workbench.html#crew) → Animation → In conversation**. Leave **Expression** on **Automatic** for the animated response. Switch to **Idle** and watch the eyes lead a small turn of the head. A named expression isolates that pose, even in a different activity. **Sun squint** previews the shape in any light. Studio lighting alone does not reproduce the [outdoor response](design/crew-character-art.md#reading-a-face). The studies leave your [playable character](player-guide.md#make-a-face) unchanged.
 
+Try **Copy setup link** on a portrait or a standing crew pose, then open it in a narrower window. The camera keeps your angle, pan and zoom relative to the space available. Reopening a saved variation or reloading the page uses the same adjustment. Older links keep their original camera distance.
+
 ### Make a wearable pair of glasses
 
 In **Crew character**, choose **Frames**, **Finish**, **Lens**, **Rim**, **Width** and **Fit**. Try the wide Bookshop frames down the nose over a high bridge. Compare clear and tinted lenses with **Expression → Wink**. Zoom in, walk or turn the figure and try a different face. **Save glasses** writes a small JSON design to your own device. **Open design** reopens it for editing. In the game choose **Open wardrobe → Glasses → Open design** and then **Apply**. The second player sees the fitted result without installing the file. They can open the same design to wear it too.

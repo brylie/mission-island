@@ -1,10 +1,10 @@
-import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer.js'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import type { CrewAppearance } from '../crew-appearance'
-import { locks as h } from './geometry/crew-hair'
-import { coilDepth, fittedHaircut } from './crew-haircuts'
-import { headSection } from './crew-scalp'
+import { locks as h } from './geometry/crew-hair.ts'
+import { coilDepth, fittedHaircut } from './crew-haircuts.ts'
+import { headSection } from './crew-scalp.ts'
 
 const twice = 2
 const tau = twice * Math.PI
@@ -16,7 +16,7 @@ const flat = (x: number) => min(1, max(0, x))
 
 // Use a single indexed mesh per cut. Areas between ridges are darker
 // so the direction of the comb still reads in diffuse evening light.
-function bundle(m: MeshFactory, parent: TransformNode, shade: string) {
+function bundle() {
   const pos: number[] = [], indices: number[] = [], tones: number[] = []
   function knot(x: number, y: number, z: number, tone: number, row: number, col: number, columns: number) {
     const i = pos.length / components
@@ -26,14 +26,15 @@ function bundle(m: MeshFactory, parent: TransformNode, shade: string) {
     const a = i - columns - 1
     indices.push(a - 1, a, i - 1, a, i, i - 1)
   }
-  function finish() {
-    const mesh = m.surface('Combed locks', pos, indices, shade, parent)
-    mesh.setVerticesData(VertexBuffer.ColorKind, tones)
-    mesh.receiveShadows = false
-    m.shadows.addShadowCaster(mesh, false)
-    return mesh
-  }
-  return { knot, finish }
+  return { knot, pos, indices, tones }
+}
+
+function finish(m: MeshFactory, parent: TransformNode, shade: string, pos: number[], indices: number[], tones: number[]) {
+  const mesh = m.surface('Combed locks', pos, indices, shade, parent)
+  mesh.setVerticesData(VertexBuffer.ColorKind, tones)
+  mesh.receiveShadows = false
+  m.shadows.addShadowCaster(mesh, false)
+  return mesh
 }
 
 function crownShape(cap: boolean, swept: boolean, angle: number) {
@@ -48,7 +49,7 @@ function crownShape(cap: boolean, swept: boolean, angle: number) {
 // lengths, so a cap still has a visible broken fringe below its band.
 export function brushed(m: MeshFactory, parent: TransformNode, shade: string, style: CrewAppearance['hair'], cap: boolean) {
   if (!cap && (style === 'coils' || style === 'puff')) return fittedHaircut(m, parent, 'coils', shade)
-  const { knot, finish } = bundle(m, parent, shade)
+  const { knot, pos, indices, tones } = bundle()
   const bob = style === 'waves', swept = style === 'short' || bob
   const { count, rows, columns, curl } = h.sweep
   const start = cap ? h.cap : h.top
@@ -92,13 +93,13 @@ export function brushed(m: MeshFactory, parent: TransformNode, shade: string, st
       }
     }
   }
-  return finish()
+  return finish(m, parent, shade, pos, indices, tones)
 }
 
 // A closed shell keeps each puff full even when its edge is backlit.
 // The same rounded coils continue across the crown and each moving tie.
-export function cloud(m: MeshFactory, parent: TransformNode, color: string) {
-  const { knot, finish } = bundle(m, parent, color)
+function puffShell() {
+  const { knot, pos, indices, tones } = bundle()
   const { rows, sides, size, lift } = h.clump
   for (let row = 0; row <= rows; row++) {
     const latitude = Math.PI * row / rows
@@ -111,5 +112,12 @@ export function cloud(m: MeshFactory, parent: TransformNode, color: string) {
       knot(x * radius, y * radius, z * radius, h.base + h.glow * relief, row, col, sides)
     }
   }
-  return finish()
+  return { pos: Object.freeze(pos), indices: Object.freeze(indices), tones: Object.freeze(tones) }
+}
+
+// Only the local shape is shared. Each tie owns its mesh and vertex buffers.
+let shell: ReturnType<typeof puffShell> | undefined
+export function cloud(m: MeshFactory, parent: TransformNode, color: string) {
+  const { pos, indices, tones } = shell ??= puffShell()
+  return finish(m, parent, color, pos.slice(), indices.slice(), tones.slice())
 }

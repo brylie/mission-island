@@ -22,6 +22,8 @@ export const mouths = {
 }
 
 export const fitting = {
+  // Head-local limits from a dropped jaw to raised brows, including optical widening.
+  bounds: { min: [-0.18, 0.055, 0.18], max: [0.18, 0.39, 0.30] },
   segments: 24,
   clearance: 0.0022,
   // At walking distance the lip seam would cover a fraction of a pixel.

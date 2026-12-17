@@ -15,21 +15,31 @@ export function compositionFit(entry: Entry, values: Values, camera: ArcRotateCa
     const inset = room ? Math.min(room.limit, Math.max(room.width / engine.getRenderWidth(), room.height / engine.getRenderHeight())) : 1
     return Math.max(1, fit, inset)
   }
+  function applyFit(radius: number, ratio: number) {
+    camera.radius = radius * ratio
+    camera.upperRadiusLimit = Math.max(camera.upperRadiusLimit ?? 0, camera.radius)
+  }
+  function restoreRadius({ radius, viewportFit }: CameraState) {
+    // Older links and explicit camera commands use absolute distances.
+    const maximum = Math.max(1, aspect / studioCamera.fit.minAspect, room?.limit ?? 1)
+    if (entry.composition && typeof viewportFit === 'number' && viewportFit >= 1 && viewportFit <= maximum) {
+      applyFit(radius, factor() / viewportFit)
+    }
+    else camera.radius = radius
+  }
   if (entry.composition) {
     let previous = factor()
     const observer = engine.onResizeObservable.add(() => {
       const current = factor()
-      camera.radius *= current / previous
-      camera.upperRadiusLimit = Math.max(camera.upperRadiusLimit ?? 0, camera.radius)
+      applyFit(camera.radius, current / previous)
       previous = current
     })
     camera.onDisposeObservable.add(() => engine.onResizeObservable.remove(observer))
   }
-  return { factor, fov: entry.composition?.fov ?? studioCamera.fov }
+  return { factor, restoreRadius, fov: entry.composition?.fov ?? studioCamera.fov }
 }
 
-// A saved composition already includes its viewport zoom. Let the inspector
-// and geometry readout settle before applying that exact camera once.
+// Measure the destination fit after the inspector and geometry readout settle.
 export function composedView(entry: Entry, camera?: CameraState) {
   const composed = entry.composition || entry.framing
   return {

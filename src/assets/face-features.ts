@@ -1,5 +1,6 @@
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
@@ -105,6 +106,10 @@ function ribbons(mesh: Mesh) {
     else {
       for (const [kind, data] of buffers) mesh.setVerticesData(kind, data, true)
       mesh.setIndices(indices)
+      // Culling precedes the visible-only upload. The single global submesh
+      // shares these bounds across expressions, camera distances and refits.
+      const { min, max } = fitting.bounds
+      mesh.buildBoundingInfo(new Vector3(...min), new Vector3(...max), mesh.getWorldMatrix())
     }
     cursor = 0
   }
@@ -234,8 +239,7 @@ export function createFaceFeatures(meshes: MeshFactory, head: TransformNode) {
     mesh.material = eyePaint(meshes, salon.iris[appearance.iris ?? 'brown'])
     draw(current)
   }
-  // The mesh has its initial bounds from fit. Hidden residents still track
-  // time, but only a visible draw needs to deform the ribbons and upload them.
+  // Hidden residents still track time, but only a visible draw needs to deform the ribbons.
   let pending = false
   function animate(pose: Pose) {
     current = pose

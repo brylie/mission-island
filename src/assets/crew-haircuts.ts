@@ -1,8 +1,8 @@
-import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer.js'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
-import { headSection } from './crew-scalp'
-import { fittedHairGeometry, lowBunGeometry } from './geometry/crew-haircuts'
+import { headSection } from './crew-scalp.ts'
+import { fittedHairGeometry, lowBunGeometry } from './geometry/crew-haircuts.ts'
 
 const half = 0.5
 const piPerTurn = 2
