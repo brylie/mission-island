@@ -7,7 +7,7 @@ import { gardenSounds } from '../src/audio/garden.ts'
 import { westPrint } from '../src/storylines/west-print.ts'
 import { westTrack } from '../src/storylines/west-track.ts'
 import { followWest, westGuide } from '../src/west-guide.ts'
-import { midTrail, westShelter, westSignalPose, westVisitor, westBends, westPine, westKit } from '../src/west-walk.ts'
+import { midTrail, westLength, westShelter, westSignalPose, westVisitor, westBends, westPine, westKit } from '../src/west-walk.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
 import { roadClearance } from '../src/roads.ts'
 import { daySeconds } from '../src/weather.ts'
@@ -41,6 +41,25 @@ test('the pin points back to the lantern if the walker falls behind', () => {
   assert.match(card.instruction, /lantern/)
   Object.assign(player, westPine)
   assert.ok(distance(followWest(state, player).target, westPine) > 0)
+})
+
+test('after Rock Turn a returning walker follows the trail to Jo while their partner leads on', () => {
+  const strips = [1, 0]
+  const outing = { guiding: true, along: westLength(strips) - 5, practice: false }
+  const state = walk({ clearedAt: 0, kit: true, strips, markedAt: 0, outing })
+  const partner = { ...westShelter, id: 1, connected: true, grounded: true, heading: 0 }
+  const player = { ...partner, ...westKit, id: 2 }
+  state.players.push(partner, player)
+  assert.equal(followWest(state, partner).target, westShelter)
+  for (const pin of [westPine, westBends[0].spots[1], midTrail, westBends[1].spots[0]]) {
+    const { target, card } = followWest(state, player)
+    assert.equal(target, pin)
+    assert.match(card.instruction, /Jo’s lantern/)
+    Object.assign(player, pin)
+  }
+  const { target, card } = followWest(state, player)
+  assert.equal(distance(target, westVisitor(state)), 0)
+  assert.match(card.instruction, /Return to the lantern/)
 })
 
 test('both listeners hear the cloth once, at the selected post, without replay on join', () => {

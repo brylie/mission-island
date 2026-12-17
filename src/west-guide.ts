@@ -5,7 +5,7 @@ import { westPrint } from './storylines/west-print.ts'
 import { westLineLabels, westTrack, type WestTrackStep } from './storylines/west-track.ts'
 import type { InteractionChoice } from './interaction-options.ts'
 import type { Player, Snapshot } from './protocol.ts'
-import { midTrail, westPine, westKit, westHandsFree, westChoices, westBends, westStep, westTarget, westVisitor, westWait, westReachM, earshotM } from './west-walk.ts'
+import { besideWalker, midTrail, westPine, westKit, westHandsFree, westChoices, westBends, westStep, westTarget, westVisitor, westWait, westReachM, earshotM } from './west-walk.ts'
 import { distance, type Point } from './world.ts'
 
 const nearPostM = 3
@@ -54,8 +54,8 @@ function walkHint(state: Snapshot, player: Player, jo: Visitor, turn?: string) {
   if (wait === 'west-release') return 'Stay here until your partner waves. Press E to walk on instead.'
   if (jo.waiting && state.westCompanion === player.id) return 'Stay by Jo’s lantern until your partner waves.'
   if (turn) return `Press E by the sail at ${turn}. Stay there.`
+  if (!besideWalker(player, jo)) return 'Return to the lantern on foot.'
   const walk = `Walk ahead within ${earshotM} m of Jo.`
-  if (!jo.accompanied) return 'Return to the lantern on foot. ' + walk
   if (wait === 'west-hold') return walk + ' Or press E to wait with Jo while your partner scouts ahead.'
   if (jo.bend !== undefined && state.players.some((p) => p.connected && p.id !== player.id)) {
     return walk + ' Or stay beside Jo while your partner presses E at the next sail.'
@@ -85,14 +85,14 @@ function guidance(state: Snapshot, player: Player) {
 }
 
 // A pin on a bend can be an approach to a different sail or the lantern.
-function via(at: Point, { step, jo, turn: scout }: ReturnType<typeof guidance>) {
+function via(player: Player, at: Point, { step, jo, turn: scout }: ReturnType<typeof guidance>) {
   const turn = westBends.find((bend) => bend.spots.some((spot) => spot === at))
   const pin = at === westPine ? 'the split pine' : at === midTrail ? 'the fork' : turn?.name
   if (!pin) return
   let destination = scout
   if (step === 'first' || step === 'second') destination = westLineLabels[step]
   if (step === 'meet') destination = 'Jo’s lantern'
-  if (jo && !jo.accompanied && at !== jo.scout) destination = 'Jo’s lantern'
+  if (jo && !scout && !besideWalker(player, jo) && at !== jo.scout) destination = 'Jo’s lantern'
   if (destination && pin !== destination) return `Pass ${pin} on the way to ${destination}.`
 }
 
@@ -101,7 +101,7 @@ export function followWest(state: Snapshot, player: Player) {
   const { step, line, reason, title, tip, atLoop, blocked } = guide
   const goal = westTarget(state, player)
   const at = step === 'lead' && goal ? towardBundle(player, goal) : goal
-  const waypoint = at && via(at, guide)
+  const waypoint = at && via(player, at, guide)
   let hint = step === 'call' && !blocked ? 'Open Crew guide to answer' : tip || line
   if (state.greenLife?.west?.print && (step === 'thanks' || step === 'patrol' || step === 'practice')) {
     hint = 'See Jo’s print in Crew guide. ' + hint
@@ -143,10 +143,10 @@ export function westGuide(dialog: HTMLDialogElement, act: (choice: InteractionCh
     text.textContent = line
     // Keep the caption with the print even during later practice invitations.
     text.hidden = step === 'thanks' && Boolean(west?.print)
-    tip.textContent = waiting ? title + '. ' + hint : hint
-    if (choices.some(({ action }) => action === 'west-handover')) tip.textContent += ' Patrol can finish the walk for your crew.'
-    if (!choices.length && state.greenLife?.west?.outing && !blocked) tip.textContent += ' Stand with free hands for more options.'
-    tip.hidden = !tip.textContent
+    let message = waiting ? title + '. ' + hint : hint
+    if (choices.some(({ action }) => action === 'west-handover')) message += ' Patrol can finish the walk for your crew.'
+    if (!choices.length && state.greenLife?.west?.outing && !blocked) message += ' Stand with free hands for more options.'
+    if (tip.textContent !== message) tip.textContent = message
     // A pause changes the hint while a player may have a reply focused.
     if (replies === priorChoices) return
     priorChoices = replies

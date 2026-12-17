@@ -173,7 +173,8 @@ export function westTarget(state: Snapshot, player?: Player): Point | undefined 
       if (state.westSignal?.player === player.id) return jo.scout
       if (jo.relay === undefined && distance(player, jo) > earshotM) return approach(west, jo.scout, player)
     }
-    return jo.accompanied ? jo.next : approach(west, jo, player)
+    const beside = player ? besideWalker(player, jo) : jo.accompanied
+    return beside ? jo.next : approach(west, jo, player)
   }
   return approach(west, jo ?? (west.outcome ? westShelter : westPine), player)
 }
