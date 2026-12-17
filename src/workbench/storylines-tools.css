@@ -15,3 +15,4 @@
   color: var(--salmon);
 }
 #story-replay output[data-pass=true] { color: var(--mint); }
+#story-replay .story-print { display: block; width: 100%; margin-top: 6px; }

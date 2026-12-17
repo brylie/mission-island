@@ -1,3 +1,4 @@
+import { createWestWalk } from './west-walk.ts'
 import { walkHandlers } from './walks.ts'
 import { lanternStage } from '../src/sky-fold.ts'
 import { createGoldfinch } from './goldfinch.ts'
@@ -78,8 +79,10 @@ export function createGameInteractions(
   const play = createRecreation(state)
   const stage = lanternStage()
   const loft = createLoft(state, notifyCrew, checkpoint)
+  const west = createWestWalk(state, notifyCrew, checkpoint)
   const interactions = createInteractions(state, mergeDisjoint(
     walkHandlers(state, checkpoint),
+    west.interactions,
     windfish.interactions,
     music.interactions,
     mail.interactions,
@@ -103,6 +106,7 @@ export function createGameInteractions(
   ), physics, checkpoint, metrics)
   return {
     interactions,
+    west,
     loft,
     mail,
     music,

@@ -1,3 +1,4 @@
+import { westActions, westInteractions } from './interactions/west.ts'
 import { walkActions, walkInteractions, walkQuestions } from './interactions/walks.ts'
 import { fishActions, fishOption } from './windfish.ts'
 import { musicActions, songOptions } from './goldfinch.ts'
@@ -30,6 +31,7 @@ const actionPolicies = mergeDisjoint(
   sportsActions,
   rigActions,
   greenActions,
+  westActions,
   postalActions,
   musicActions,
   posting,
@@ -123,6 +125,7 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     ...residents.talk,
     ...(joining ? [] : rig),
     ...greenInteractions(state, player),
+    ...westInteractions(state, player),
     ...(held ? [] : mailOptions(state, player)),
     ...postInteractions(state, player),
     ...residents.accept,
@@ -140,7 +143,7 @@ export function defaultInteraction(state: Snapshot, player: Player) {
   const options = interactions(state, player)
   // A host-side explicit choice can still be the best visible prompt
   // (speaking or offering a hand). Catalogue transactions never are.
-  const first = options.find(({ action }) => action !== 'record' && action !== 'choose-finish' && action !== 'buy-piece')
+  const first = options.find(({ action, key }) => key && action !== 'record')
   // Adjacent doors and a fire stand share a pavement. A deliberate aim always wins.
   // For a bare press keep services and cargo handling in charge, then use the nearest
   // person, letter pocket or extinguisher. Preserve hand-in before talk on a tie.

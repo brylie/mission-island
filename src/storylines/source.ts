@@ -1,3 +1,4 @@
+import { readWestTrack, westFile } from './west-track.ts'
 import { boardFile, readBoard } from './board.ts'
 import { readTour, tourFiles } from './tours.ts'
 import { readGoldfinch, sceneFile } from './scenes.ts'
@@ -27,7 +28,7 @@ const talk = {
   'kit-talk.json': kitTalk,
   'island-talk.json': islandTalk,
 }
-const files = { ...offers, ...talk, ...tourFiles, ...boardFile, ...sceneFile }
+const files = { ...offers, ...talk, ...tourFiles, ...boardFile, ...sceneFile, ...westFile }
 export const storyFilenames = Object.freeze(Object.keys(files))
 
 // Fixed filenames only. Related moments can belong to a different resident,
@@ -49,7 +50,7 @@ export function assemble(files: Record<string, unknown>): StoryDraft {
     version: 1,
     tours: { rescue: readTour('rescue', files['rescue-tour.json']), farming: readTour('farming', files['farming-tour.json']) },
     board: readBoard(files['board.json']),
-    scenes: { goldfinch: readGoldfinch(files['goldfinch.json']) },
+    scenes: { 'goldfinch': readGoldfinch(files['goldfinch.json']), 'west-track': readWestTrack(files['west-track.json']) },
     offers: Object.keys(offers).flatMap((name) => readRows<StoryOffer>(name, files[name], 'offers')),
     remarks: Object.keys(talk).flatMap((name) => readRows<StoryRemark>(name, files[name], 'remarks')),
   }

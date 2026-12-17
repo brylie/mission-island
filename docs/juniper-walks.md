@@ -1,8 +1,18 @@
 # Juniper walks for two
 
-**Type: how-to · Playable · Last tended 2026-12-16**
+**Type: how-to · Playable · Last tended 2026-12-17**
 
 Choose together.
+
+### Two little sails
+
+One of you stands at the turn and one walks back. When does the last sliver of white disappear?
+
+<details><summary>Where to start</summary>
+
+Open **Crew guide** and look for [West track · Above Alder Creek](mechanics/west-track.md). Take Kit’s bundle to Pine Elbow.
+
+</details>
 
 ### Little lanterns on a log
 

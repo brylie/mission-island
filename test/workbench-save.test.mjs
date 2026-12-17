@@ -263,3 +263,13 @@ test('if Vite cannot restart, keep the saved changes and resume watching', async
   assert.deepEqual(events.slice(0, 3), [['pause', 1], ['restart'], ['resume', 1]])
   assert.match(events[3][1], /Restart the dev server/)
 })
+
+test('saving the West track editor changes just the episode file and reloads its timing', async (t) => {
+  const { draft, files, save } = storyProject(t)
+  const before = files()
+  Object.assign(draft.scenes['west-track'], { dawns: 4, call: 'Can you see the pine?' })
+  assert.equal((await save()).status, 204)
+  const after = files()
+  assert.deepEqual(Object.keys(after).filter((file) => before[file] !== after[file]), ['west-track.json'])
+  assert.deepEqual(joinStoryFiles(after).scenes, draft.scenes)
+})

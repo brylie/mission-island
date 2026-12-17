@@ -58,6 +58,11 @@ function loadPose(state: Snapshot, player: Player, pushing: boolean, held?: Retu
   if (player.equipped) return 'tool'
 }
 
+// Only pose the scout’s hand. Wave exchanges still read both players’ inputs.
+function waving(state: Snapshot, player: Player) {
+  return player.rightHandRaised || state.westSignal?.player === player.id
+}
+
 function lookingAt(frame: CrewFrame, state: Snapshot, id: number, node: TransformNode, busy: boolean) {
   const partner = state.players.find((p) => p.connected && p.id !== id && !p.seat)
   const speaker = id === frame.viewer ? frame.speaker : undefined
@@ -170,7 +175,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const focus = lookingAt(frame, state, id, node, Boolean(load || game))
       grips[id] = playing(state, player, grips[id], game, winding)
       const stoop = pullBranch(state, player, node, [load, game, crank].some(Boolean))
-      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, player.rightHandRaised, { ...ground, ...focus, crank, game: grips[id], stoop, extinguisherScale: held && itemScale(held) })
+      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, waving(state, player), { ...ground, ...focus, crank, game: grips[id], stoop, extinguisherScale: held && itemScale(held) })
     }
   }
 

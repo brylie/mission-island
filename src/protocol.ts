@@ -120,6 +120,8 @@ export interface Snapshot {
   handcart?: import('./goldfinch').Handcart
   mailboat?: import('./penny-post').Mailboat
   rig?: import('./boat-loft').Rig
+  westCompanion?: number
+  westSignal?: { bend: number, player: number }
   greenLife?: import('./green-life').GreenLife
   music?: Record<number, number>
   bellAt?: number

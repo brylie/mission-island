@@ -3,6 +3,7 @@ import { readdirSync, statSync } from 'node:fs'
 import test from 'node:test'
 import { storyDraft, storyFilenames } from '../src/storylines/authoring.ts'
 import { storyGraph } from '../src/storylines/graph.ts'
+import { westSteps } from '../src/storylines/west-track.ts'
 import { goldfinchRules } from '../src/storylines/scenes.ts'
 
 test('each editable story has a registered source, including every tour stop and scene control', () => {
@@ -23,6 +24,9 @@ test('each editable story has a registered source, including every tour stop and
   const scene = goldfinchRules({ ...draft.scenes.goldfinch, encounter: 'ines' })
   for (const id of scene.links().flatMap(({ from, to }) => [from, to])) {
     if (id.startsWith('goldfinch:')) expected.set(id, 'goldfinch.json')
+  }
+  for (const step of westSteps) {
+    if (step !== 'busy') expected.set('west-track:' + step, 'west-track.json')
   }
   assert.deepEqual(new Set(expected.values()), new Set(storyFilenames))
   const ids = new Set(nodes.map(({ id }) => id))

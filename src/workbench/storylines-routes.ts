@@ -1,3 +1,4 @@
+import { westAction } from './storylines-west'
 import type { StoryDraft, StoryGraph, StoryNode, StoryOrder, StoryTours } from '../storylines/model'
 import { button, element, label } from './storylines-dom'
 import { field, openForm } from './storylines-editor'
@@ -106,6 +107,7 @@ function tourForm(draft: StoryDraft, graph: StoryGraph, career: keyof StoryTours
 
 export function projectAction(draft: StoryDraft, graph: StoryGraph, node: StoryNode, apply: Apply) {
   if (!node.editable) return
+  if (node.source.endsWith('/west-track.json')) return westAction(draft, node.id, apply)
   const order = draft.board.find((item) => 'order:' + item.id === node.id)
   if (order) return {
     button: button('Edit order', () => orderForm(draft, order, apply), 'gold'),

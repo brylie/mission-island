@@ -4,6 +4,7 @@ import { hoursPerDay } from '../weather.ts'
 import { nativeResidents } from '../worlds/starter/residents/native.ts'
 import { gateReasons, sampleStop } from './gates.ts'
 import type { StoryDiagnostic, StoryDraft, StoryOffer, StoryRemark } from './model.ts'
+import { westSteps } from './west-track.ts'
 import { upgradeScene } from './scenes.ts'
 import { assemble, source, storyFilenames } from './source.ts'
 import { validateRules } from './validation.ts'
@@ -57,6 +58,13 @@ export function parseStoryDraft(json: string): { draft?: StoryDraft, diagnostics
     const value: unknown = JSON.parse(json)
     if (value && typeof value === 'object' && 'scenes' in value && value.scenes && typeof value.scenes === 'object' && 'goldfinch' in value.scenes) {
       value.scenes.goldfinch = upgradeScene(value.scenes.goldfinch)
+      // Older interchange files predate the trail. Keep the project's current scene.
+      const installed = source.scenes['west-track']
+      if (!('west-track' in value.scenes)) Object.assign(value.scenes, { 'west-track': structuredClone(installed) })
+      else {
+        const trail = value.scenes['west-track']
+        if (trail && typeof trail === 'object' && !('signal' in trail)) Object.assign(trail, { signal: installed.signal })
+      }
     }
     const diagnostics = validateStoryDraft(value)
     return diagnostics.length ? { diagnostics } : { diagnostics, draft: value as StoryDraft }
@@ -107,6 +115,12 @@ function talkRow({ id, text, weight, rain, hours, stop, tier, standing, related 
 function fileContent(draft: StoryDraft, name: string) {
   const { version } = draft
   if (name === 'board.json') return { version, board: draft.board.map(({ id, title, coins }) => ({ id, title, coins })) }
+  if (name === 'west-track.json') {
+    const scene = draft.scenes['west-track']
+    const { dawns, from, until, walks } = scene
+    const lines = Object.fromEntries(westSteps.map((key) => [key, scene[key]]))
+    return { version, scene: 'west-track', dawns, from, until, walks, lines }
+  }
   if (name === 'goldfinch.json') {
     const { lead, request, thanks, encounter, concert } = draft.scenes.goldfinch
     return { version, scene: 'goldfinch', encounter, concert, lines: { lead, request, thanks } }

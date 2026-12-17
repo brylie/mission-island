@@ -1,6 +1,7 @@
 import type { StoryEdge, StoryGraph, StoryNode } from './model.ts'
 
 export interface StoryQuery {
+  scene?: string
   id?: string
   resident?: string
   career?: string
@@ -14,6 +15,7 @@ export interface StoryQuery {
 
 function matches(node: StoryNode, query: StoryQuery) {
   const { id, resident, career, kind, place, text } = query
+  if (query.scene && !node.source.endsWith('/' + query.scene + '.json')) return false
   if (id && node.id !== id) return false
   if (resident && node.resident !== resident) return false
   if (career && !node.careers.includes(career)) return false

@@ -10,6 +10,7 @@ const help = `Read Mission Island storylines as JSON. Nothing is written.
   npm run -s storylines -- --resident wren --outline
   npm run -s storylines -- --source --resident wren --kind remark
   npm run -s storylines -- --id ines-goldfinch --related
+  npm run -s storylines -- --scene west-track --outline
   npm run -s storylines -- --source --scene goldfinch
   npm run -s storylines -- --source --kind order
   npm run -s storylines -- --source --career rescue
@@ -34,7 +35,7 @@ No filters returns the whole graph.
                Add --kind remark for wren-talk.json or use island for shared lines.
                --kind order emits board.json. --career rescue or farming
                emits that tour's file. Keep its final stop in place.
-               --scene goldfinch emits goldfinch.json including scene choices.
+               --scene goldfinch or west-track selects a scene. Add --source for its Git file.
 --draft FILE   Preview full JSON or one Git file over installed data.
                Use - to read stdin.
                Combine --draft and --source to normalize a validated draft.
@@ -77,7 +78,7 @@ async function readDraft(api, file) {
   let name
   if (parsed?.resident !== undefined) name = residentFile(api, parsed.resident, Object.hasOwn(parsed, 'remarks'))
   else if (parsed?.career !== undefined) name = tourFile(parsed.career)
-  else if (parsed?.scene === 'goldfinch') name = 'goldfinch.json'
+  else if (parsed?.scene === 'goldfinch' || parsed?.scene === 'west-track') name = parsed.scene + '.json'
   else if (parsed?.board && !parsed.offers) name = 'board.json'
   else return api.parseStoryDraft(input)
   const files = api.splitStoryFiles(current)
@@ -100,13 +101,13 @@ function sourceJSON(api, draft, query) {
   const keys = Object.keys(query)
   if (!keys.length) return api.serializeStoryDraft(draft)
   const files = api.splitStoryFiles(draft)
-  if (keys.length === 1 && query.scene === 'goldfinch') return files['goldfinch.json']
+  if (keys.length === 1 && query.scene) return files[query.scene + '.json']
   if (keys.length === 1 && query.career) return files[tourFile(query.career)]
   if (keys.length === 1 && query.kind === 'order') return files['board.json']
   if (query.resident && keys.every((key) => key === 'resident' || (key === 'kind' && query.kind === 'remark'))) {
     return files[residentFile(api, query.resident, query.kind === 'remark')]
   }
-  throw new Error('Filter --source with --resident [--kind remark], --kind order, --scene goldfinch or --career rescue|farming.')
+  throw new Error('Filter --source with --resident [--kind remark], --kind order, --scene goldfinch|west-track or --career rescue|farming.')
 }
 
 function outlineGraph(graph) {
@@ -123,7 +124,7 @@ async function run() {
   for (const [name, value] of Object.entries(values)) {
     if (typeof value === 'string' && !value.trim()) throw new Error('Empty value for --' + name)
   }
-  if (filters.scene && !source) throw new Error('Use --scene goldfinch with --source.')
+  if (filters.scene && !['goldfinch', 'west-track'].includes(filters.scene)) throw new Error('Use --scene goldfinch or west-track.')
   const query = parseQuery(filters)
   if ([check, source, outline].filter(Boolean).length > 1) throw new Error('Choose one of --check, --source or --outline.')
   if (check && Object.keys(filters).length) throw new Error('Use --check without filters.')

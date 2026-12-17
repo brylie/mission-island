@@ -30,7 +30,7 @@ import { createRenderer } from './scene'
 import { bindLanInvite } from './lan-invite'
 import { bindPlaytestCopy } from './playtest-link'
 import { createIslandConnection } from './island-connection'
-import { starterNoticeFeedback } from './starter-notice-feedback'
+import { starterNoticeFeedback, islandNotice } from './starter-notice-feedback'
 import { clockTime, isNight } from './weather'
 import { createClothingCounter, createWardrobe } from './wardrobe-ui'
 import { showCrewRoster } from './crew-roster-ui'
@@ -43,8 +43,6 @@ const tokenHexDigitsPerByte = 2
 const residentNewsDurationMs = 4200
 const percentScale = 100
 const hudRainThreshold = 0.3
-const dawnNoticeMinHourJump = 2
-const dawnNoticeDurationMs = 2400
 const secondaryMouseButton = 2
 const inputHeartbeatMs = 60
 
@@ -208,18 +206,16 @@ function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player 
 
 function update(state: Snapshot) {
   const earlier = snapshot?.players.find((player) => player.id === id)
-  const previousHour = snapshot?.weather.hour
+  actionFeedback = islandNotice(state, snapshot) ?? actionFeedback
   if (snapshot?.aviation.flight?.pilotId === id && state.aviation.flight?.pilotId !== id) keys.clear()
   snapshot = state
   checkpointControls.update(state.playtest)
   const hours = Math.floor(state.weather.hour)
   clock.textContent = `${clockTime(state.weather.hour)} · ${state.weather.rain > hudRainThreshold ? 'Rain' : isNight(hours) ? 'Night' : 'Daylight'}`
-  if (previousHour !== undefined && isNight(previousHour) && !isNight(hours) && Math.abs(previousHour - hours) > dawnNoticeMinHourJump) {
-    actionFeedback = { key: '', label: 'Morning on the island', until: performance.now() + dawnNoticeDurationMs }
-  }
-  listening = updateMission(state, id, follow)
+  const hud = updateMission(state, id, follow)
+  listening = hud.listening
   renderer?.update(state, id, follow, listening)
-  drawIslandMap(map, id, state, listening)
+  drawIslandMap(map, id, state, listening, hud.target)
   const connected = state.players.filter((player) => player.connected)
   showCrewRoster(crewRows, crewCount, connected, id, state.weather.hour)
 

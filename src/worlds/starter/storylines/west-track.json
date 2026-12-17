@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "scene": "west-track",
+  "dawns": 2,
+  "from": 18,
+  "until": 22,
+  "walks": "either",
+  "lines": {
+    "road": "A branch across the bend and leaves in the grate. Can you clear both?",
+    "lead": "I left two orange rolls of sailcloth west of the grate. Follow the white loops and mark the way to the shelter.",
+    "first": "Tie a strip at the first bend. Step back to see how it catches the light.",
+    "second": "Now for the next bend. Where would you look for a second little sail?",
+    "wait": "Two little sails on the west track. I’ll let the walkers know.",
+    "busy": "Finish the starter shift or put out the fire first. The track can wait.",
+    "call": "Jo here, by the split pine. I stopped to photograph the last light. I can see a sail but I can’t see the road. Could someone walk with me?",
+    "meet": "I’ll stay by the split pine.",
+    "guide": "There you are! Could you walk ahead a little? I’ll follow you to the shelter.",
+    "signal": "I see you by the sail! Hold still a moment. That’s a photo I want to keep.",
+    "patrol": "The patrol walked me in. We could see that second sail all the way round the bend.",
+    "practice": "Fancy a walk in daylight? I’d love a photo of those little sails.",
+    "thanks": "Thanks for walking with me. Best picture of the day? Your silhouette in the shelter doorway."
+  }
+}

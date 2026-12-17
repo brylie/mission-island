@@ -4,7 +4,7 @@ import { symbol } from './storylines-symbols'
 import { button, byId, element, label } from './storylines-dom'
 
 interface Actions {
-  projectAction?: { button: HTMLButtonElement, note: string }
+  projectAction?: { button: HTMLButtonElement, note: string, preview?: HTMLElement }
   remark?: StoryRemark
   select: (id: string) => void
   focus: () => void
@@ -21,6 +21,15 @@ function venue(node: StoryNode, remark?: StoryRemark) {
   const [work, home] = places
   if (remark.stop[0] === 'walking') return 'On the walk'
   return remark.stop[0] === 'work' ? work : home
+}
+
+function appendPreview(panel: HTMLElement, offer?: StoryOffer, preview?: HTMLElement) {
+  if (preview) panel.append(preview)
+  if (offer) {
+    const replay = element('section')
+    replay.id = 'story-replay'
+    panel.append(replay)
+  }
 }
 
 export function inspect(graph: StoryGraph, node: StoryNode, offer: StoryOffer | undefined, actions: Actions) {
@@ -84,11 +93,7 @@ export function inspect(graph: StoryGraph, node: StoryNode, offer: StoryOffer | 
   section('Requirements', node.conditions)
   section(node.kind === 'remark' ? 'Selection' : 'Finish', [node.completion])
   section('Rewards', node.rewards)
-  if (offer) {
-    const replay = element('section')
-    replay.id = 'story-replay'
-    panel.append(replay)
-  }
+  appendPreview(panel, offer, actions.projectAction?.preview)
   const associations = graph.edges.filter((edge) => edge.to === node.id || edge.from === node.id)
   const paths = associations.filter((edge) => !['offers', 'priority', 'related'].includes(edge.kind))
   function links(title: string, edges: StoryEdge[]) {

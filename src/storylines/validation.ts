@@ -1,5 +1,6 @@
 import { isStoryPay } from './pay.ts'
 import { validBoard } from './board.ts'
+import { westTrackError } from './west-track.ts'
 import { validGoldfinch } from './scenes.ts'
 import { tourError } from './tours.ts'
 import { validateRemarks } from './remark-validation.ts'
@@ -149,8 +150,12 @@ export function validateRules(value: unknown, published: StoryDraft = source): S
 
 function validateActivities(value: Record<string, unknown>, errors: StoryDiagnostic[]) {
   if (!validBoard(value.board)) errors.push({ severity: 'error', path: 'board', message: 'Keep board IDs and order. Use titles up to 64 characters and 0 to 100 whole coins.' })
-  if (!object(value.scenes, ['goldfinch']) || !validGoldfinch(value.scenes.goldfinch)) {
+  if (!object(value.scenes, ['goldfinch', 'west-track']) || !validGoldfinch(value.scenes.goldfinch)) {
     errors.push({ severity: 'error', path: 'scenes.goldfinch', message: 'Keep all three Goldfinch lines. Use up to 160 characters per line without quotes.' })
+  }
+  if (object(value.scenes, ['goldfinch', 'west-track'])) {
+    const message = westTrackError(value.scenes['west-track'])
+    if (message) errors.push({ severity: 'error', path: 'scenes.west-track', message })
   }
   if (!object(value.tours, ['rescue', 'farming'])) errors.push({ severity: 'error', path: 'tours', message: 'Keep the rescue and farming tours.' })
   else {
