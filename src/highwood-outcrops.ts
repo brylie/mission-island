@@ -1,5 +1,6 @@
 import { westFooting } from './west-track.ts'
 import { distanceToRoute } from './routes.ts'
+import { overlapsFoldClearing } from './sky-fold.ts'
 import { clearing } from './lantern-water.ts'
 import { graniteOutcropShape as shape } from './assets/geometry/granite-outcrops.ts'
 import { highwoodGroundFinish, starterShoreFinish } from './assets/geometry/starter-landscape.ts'
@@ -138,6 +139,7 @@ function woodGrid() {
 }
 
 function clearOf(point: Point, reach: number, wood: Map<string, Point[]>, placed: GraniteRock[], pad: Point) {
+  if (overlapsFoldClearing(point, reach)) return false
   if (clearing(point, reach) || distanceToRoute(point, westFooting) <= placement.routeClearanceM + reach) return false
   const crown = highwoodPlaces.cairnCrown
   if (Math.hypot(point.x - crown.x, point.z - crown.z) < placement.keepClear.crownM + reach) return false

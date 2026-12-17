@@ -97,6 +97,9 @@ const dawnNoticeDurationMs = 2400
 const offerMs = 9400
 
 export function islandNotice(state: Snapshot, previous?: Snapshot) {
+  if (previous && state.greenLife?.west?.print && !previous.greenLife?.west?.print) {
+    return { key: 'Crew guide', label: 'Jo’s print · Westfell', until: performance.now() + offerMs }
+  }
   const hours = Math.floor(state.weather.hour)
   const previousHour = previous?.weather.hour
   if (previousHour !== undefined && isNight(previousHour) && !isNight(hours) && Math.abs(previousHour - hours) > dawnNoticeMinHourJump) {

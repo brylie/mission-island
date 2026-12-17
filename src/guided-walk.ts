@@ -24,12 +24,21 @@ export function guidedWalk(points: readonly Point[]) {
     const dz = (end.z - start.z) / metres
     const left = until - along
     const here = { x: end.x - left * dx, z: end.z - left * dz }
-    const following = legs[i + 1]?.end
+    const turn = legs[i + 1]
+    const following = turn?.end
     const next = following && left < arrivalM ? following : end
     function ahead(leader: Point) {
       const x = leader.x - here.x, z = leader.z - here.z
-      return distance(leader, here) <= earshotM && Math.abs(x * dz - z * dx) <= trailWidthM
-        && (x * dx + z * dz > followGapM || (!following && distance(leader, end) <= arrivalM))
+      if (distance(leader, here) > earshotM) return false
+      if (Math.abs(x * dz - z * dx) <= trailWidthM
+        && (x * dx + z * dz > followGapM || (!following && distance(leader, end) <= arrivalM))) return true
+      if (!turn || left >= arrivalM) return false
+      // Count the leader’s progress past the corner along the next leg.
+      const tx = (turn.end.x - end.x) / turn.metres
+      const tz = (turn.end.z - end.z) / turn.metres
+      const a = leader.x - end.x, b = leader.z - end.z
+      const past = a * tx + b * tz
+      return past > 0 && past <= turn.metres && left + past > followGapM && Math.abs(a * tz - b * tx) <= trailWidthM
     }
     return { ...here, heading: Math.atan2(dx, dz), next, ahead }
   }

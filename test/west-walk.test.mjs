@@ -29,6 +29,15 @@ function go(h, client, point) {
   assert.fail('Could not walk to ' + JSON.stringify(point))
 }
 
+test('the call checkpoint lands inside a late one-hour window after the authored dawns', (t) => {
+  const original = { ...westTrack }
+  t.after(() => Object.assign(westTrack, original))
+  Object.assign(westTrack, { from: 22, until: 23, dawns: 2 })
+  const { state } = trial(t, 'west-call').join(tokens[0])
+  assert.equal(westStep(state).step, 'call')
+  assert.ok(Math.abs(state.weather.hour - 22.5) < 0.01)
+})
+
 test('Kit supplies two shared strips. Relocate one, switch hands and tie the last on foot', (t) => {
   const h = trial(t, 'west-markers', 2)
   const a = h.join(tokens[0]), b = h.join(tokens[1])
@@ -110,7 +119,7 @@ test('patrol leaves a daylight invitation, with stale practice requests ignored'
   h.advance()
   assert.equal(walk(a).outcome, 'patrol')
   const saved = h.game.snapshotForSave()
-  saved.islandTime = 3 * daySeconds + 40
+  saved.islandTime = (Math.floor(saved.islandTime / daySeconds) + 1) * daySeconds + 40
   saved.world.events.nextFireAt = null
   const next = setup(t, { saved })
   const b = next.join(tokens[0])

@@ -39,7 +39,7 @@ Start from the harbor, follow **Fire Road** to **West Track**, then turn at **We
 
 The [two actions](../../src/green-life.ts) share the island’s existing storm cycle. Each saves the last storm it tended. A later cloudburst renews the debris, even after skipped nights. The branch and leaves move off the wheel track to the same bank. The drain belongs to the [road solver](../../src/assets/culvert-plan.ts). Moving the litter changes the scene. The simulation keeps using the same drainage and leaves the road passable throughout. Neither action takes over a job or earns money.
 
-Once the crew has tended both pieces, look for [Kit’s bundle on the west track](west-track.md). Earlier storms count, even if a different player cleared each piece. Fresh debris never resets the walk. While the crew is helping Jo, the island holds off on starting new wildfires until Jo reaches shelter or the patrol takes over. Daylight practice leaves the fire schedule running.
+Once the crew has tended both pieces, look for [Kit’s bundle on the west track](west-track.md). Earlier storms count, even if a different player cleared each piece. Fresh debris never resets the walk. While the crew is helping Jo, the island holds off on starting new wildfires until Jo reaches shelter or the patrol takes over. The scheduled ignition time stays on the clock. When the walk ends, the [usual weather checks](../../server/wildfire.ts) resume even if that time has passed. Daylight practice leaves the fire schedule running.
 
 ## Binoculars and crew marks
 

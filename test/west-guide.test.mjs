@@ -7,7 +7,7 @@ import { gardenSounds } from '../src/audio/garden.ts'
 import { westPrint } from '../src/storylines/west-print.ts'
 import { westTrack } from '../src/storylines/west-track.ts'
 import { followWest, westGuide } from '../src/west-guide.ts'
-import { westBends, westPine, westKit } from '../src/west-walk.ts'
+import { midTrail, westShelter, westSignalPose, westVisitor, westBends, westPine, westKit } from '../src/west-walk.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
 import { roadClearance } from '../src/roads.ts'
 import { daySeconds } from '../src/weather.ts'
@@ -66,6 +66,18 @@ test('the split limb belongs to a standing pine beside the meeting point', () =>
   assert.ok(distance(westPine, tree) > 3)
 })
 
+test('only the stationary scout turns down the approach while signalling', () => {
+  for (const [bend, approach] of [westPine, midTrail].entries()) {
+    const signal = { player: 1, bend }
+    const scout = Object.freeze({ ...westBends[bend].spots[0], id: 1, heading: 0, rightHandRaised: true })
+    const pose = westSignalPose(signal, scout, scout)
+    assert.equal(pose.heading, Math.atan2(approach.x - scout.x, approach.z - scout.z))
+    assert.equal(westSignalPose(signal, scout, approach), scout)
+    assert.equal(westSignalPose({ ...signal, player: 2 }, scout, scout), scout)
+    assert.equal(westSignalPose(undefined, scout, scout), scout)
+  }
+})
+
 test('the scout sees the selected sail while a companion can catch up to Jo', () => {
   const state = walk({ clearedAt: 0, kit: true, strips: [1, 0], markedAt: 0, outing: { guiding: true, along: 0, practice: false } })
   const sail = westBends[0].spots[1]
@@ -103,10 +115,11 @@ test('an open Guide updates paused advice without replacing unchanged controls',
 test('either loop at the current turn gets an immediate tie prompt', () => {
   for (const [bend, { spots }] of westBends.entries()) {
     const state = walk({ clearedAt: 0, kit: true, strips: [bend ? 1 : null, null] })
-    for (const player of spots) {
+    for (const spot of spots) {
+      const player = { ...spot, id: 1, grounded: true, connected: true }
       const { card, target } = followWest(state, player)
       assert.equal(card.instruction, 'Tie here with E')
-      assert.equal(target, player)
+      assert.equal(target, spot)
       assert.doesNotMatch(card.detail, /Jo|patrol/)
     }
   }
@@ -166,6 +179,7 @@ test('the first shift comes before the trail and a patrol ending can gain a prin
   assert.ok(print.hidden)
   west.print = 2
   update(state, player)
+  assert.match(followWest(state, player).card.instruction, /Jo’s print in Crew guide/)
   assert.equal(print.hidden, false)
   assert.equal(print.open, false)
   assert.equal(figcaption.textContent, westTrack.thanks)
@@ -174,6 +188,7 @@ test('the first shift comes before the trail and a patrol ending can gain a prin
   state.weather.hour = 9
   update(state, player)
   assert.equal(line.textContent, westTrack.practice)
+  assert.match(followWest(state, player).card.instruction, /Jo’s print in Crew guide/)
   assert.ok(print.open)
   assert.equal(figcaption.textContent, westTrack.thanks)
   state.weather.hour = 19
@@ -199,4 +214,53 @@ test('the keepsake draws each crew size and both independent pennant choices', (
     }
   }
   assert.equal(editions.size, 8)
+})
+
+test('near actions ask for free hands while carrying the extinguisher', () => {
+  const west = { clearedAt: 0, strips: [null, null] }
+  const state = walk(west)
+  const player = { id: 1, connected: true, grounded: true, ...westKit }
+  state.items.push({ kind: 'extinguisher', holder: player.id })
+  assert.match(followWest(state, player).card.instruction, /Stand with free hands/)
+  west.kit = true
+  Object.assign(player, westBends[0].spots[0])
+  assert.equal(followWest(state, player).card.instruction, 'Stand with free hands.')
+  Object.assign(west, { markedAt: 0, strips: [0, 0], outing: { guiding: false, along: 0, practice: false } })
+  Object.assign(player, westPine)
+  assert.match(followWest(state, player).card.instruction, /Stand with free hands/)
+  state.items.length = 0
+  assert.match(followWest(state, player).card.instruction, /Press E/)
+})
+
+test('intermediate distances lead to the next landmark before tying, scouting or returning to Jo', () => {
+  const west = { clearedAt: 0, kit: true, strips: [null, null] }
+  const state = walk(west)
+  const player = { ...westKit, connected: true, grounded: true, heading: 0, id: 1 }
+  state.players.push(player)
+  function check(target, hint) {
+    const pin = followWest(state, player)
+    assert.equal(pin.target, target)
+    assert.match(pin.card.instruction, hint)
+    assert.doesNotMatch(pin.card.instruction, /Press E|Tie here/)
+  }
+  check(westPine, /split pine.*Pine Elbow/)
+  west.strips[0] = 1
+  Object.assign(player, westBends[0].spots[1])
+  check(midTrail, /fork.*Rock Turn/)
+  west.strips[1] = 0
+  west.markedAt = 0
+  west.outing = { guiding: false, along: 0, practice: false }
+  Object.assign(player, westShelter)
+  check(westBends[1].spots[0], /Rock Turn.*lantern/)
+  Object.assign(player, midTrail)
+  check(westBends[0].spots[1], /Pine Elbow.*lantern/)
+  west.outing.guiding = true
+  west.outing.along = westVisitor(state).stopAt
+  const partner = { ...player, ...westBends[0].spots[1], id: 2 }
+  state.players.push(partner)
+  state.westCompanion = partner.id
+  Object.assign(player, westBends[0].spots[1])
+  check(midTrail, /fork.*Rock Turn/)
+  Object.assign(player, midTrail)
+  assert.match(followWest(state, player).card.instruction, /Press E.*Rock Turn/)
 })

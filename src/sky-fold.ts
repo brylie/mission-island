@@ -14,10 +14,14 @@ const { tray } = westJoint
 const screen = atFold({ x: fold.screen.x, z: 0, w: foldArt.rim, d: fold.screen.w, h: fold.screen.y + fold.screen.h * half })
 export const foldSolids = [screen, atFold({ ...tray, h: tray.slat + tray.h }), atFold(fold.rear), atFold(fold.root), ...paired(fold.spur), ...paired(fold.toe), ...paired(fold.cheek), ...blankets, ...paired(fold.post)]
 
-export function underFold(p: Point) {
+export function overlapsFoldClearing(p: Point, reach: number) {
   const x = p.x - fold.x
   const pad = fold.clearing
-  return x >= pad.back && x <= pad.end && Math.abs(p.z - fold.z) <= pad.side
+  return x >= pad.back - reach && x <= pad.end + reach && Math.abs(p.z - fold.z) <= pad.side + reach
+}
+
+export function underFold(p: Point) {
+  return overlapsFoldClearing(p, 0)
 }
 
 // The brow is a ceiling, not a second walkable terrain layer. Lower the

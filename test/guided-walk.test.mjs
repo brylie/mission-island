@@ -14,6 +14,14 @@ test('a different path passes the pin ahead of the turn but keeps the walker on 
   assert.equal(route.at(3).next, corner)
   assert.equal(route.at(18).next, end)
   assert.equal(route.at(18).z, 0)
+  assert.ok(route.at(19).ahead({ x: 20, z: -3 }))
+  assert.equal(route.at(19).ahead({ x: 20, z: -12 }), false)
+  assert.equal(route.at(19).ahead({ x: 13, z: -3 }), false)
+  assert.equal(route.at(19).ahead({ x: 20, z: 3 }), false)
+  for (let along = 0; along < route.length; along += 0.25) {
+    const leader = route.at(along + 4) ?? end
+    assert.ok(route.at(along).ahead(leader), 'stalled at ' + along)
+  }
   assert.equal(route.at(20).ahead({ x: 20, z: -5 }), true)
   assert.equal(route.at(20).ahead({ x: 20, z: 5 }), false)
   assert.equal(route.at(20).ahead({ x: 28, z: -5 }), false)

@@ -27,7 +27,7 @@ For the route and controls see [West track after dark](mechanics/west-track.md).
 
 Select **Lead Jo to the shelter**, expand **Related** and open **Signal Jo from a sail**. **Try an episode** starts at **Signaling from a sail** on this node. Edit the photographer’s reply, apply it and compare **Walking together**. The signal works at either chosen strip during the main walk or practice. **Wait with Jo** is an optional way to keep Jo by the companion while the scout gets ahead. The game handles the pause and release. Only the reply to the wave has its own line. A related link keeps this exchange discoverable without making a partner necessary to reach the shelter.
 
-Open **Jo’s photograph** to see a sample of the same illustrated print the crew keeps. The sample shows two walkers, the first strip after Pine Elbow and the second before Rock Turn. Edit **Jo’s photograph** to change the thank-you and print caption together. Patrol alone gives no print. Finishing a later practice walk earns it without replacing the patrol ending.
+Open **Jo’s photograph** to see a sample of the same illustrated print the crew keeps. The sample starts with two walkers, the first strip after Pine Elbow and the second before Rock Turn. Expand **Vary the print** to try one or two walkers and either placement at each bend. These choices only affect the preview. Edit **Jo’s photograph** to change the thank-you and print caption together. Patrol alone gives no print. Finishing a later practice walk earns it without replacing the patrol ending.
 
 **Daylight walks after** controls who can practice from 06:00 until 18:00. Choose **Either** for repeat walks after either ending or **Patrol** to reserve practice for crews who let patrol finish. Compare **Crew brought Jo in** and **Patrol brought Jo in** at noon. You can end practice early. Your original ending stays in the save.
 
@@ -47,6 +47,8 @@ Start with one decision and a few sample visits. For example, a resident could i
 2. Write one function that selects a step, line and blocking reason from the scene and crew facts. Reuse [availability](../src/storylines/episode.ts) for the invitation. Give [episodePreview](../src/workbench/storylines-episode.ts) named samples and that same function, as in the [West track editor](../src/workbench/storylines-west.ts). Connect the editor in [projectAction](../src/workbench/storylines-routes.ts).
 3. Add the [graph](../src/storylines/graph.ts) nodes and links from the same facts, places and choices. Test that both the graph and the preview respect an edited ending. Reserve **Related** for optional connections. Check the exported route with `--outline` and inspect optional links with `--related`.
 4. The host still owns actions, conflict checks, saved progress and consequences. Supply the actual repair, resident and destination in game code. For a walking episode, [guidedWalk](../src/guided-walk.ts) can turn a list of points and a saved distance into a position and next turn. Choosing the points, signaling and deciding when the walk ends belong to the episode. Try both a solo and a shared [live checkpoint](../CONTRIBUTING.md#run-a-live-playtest-scenario).
+
+[Test the authored path](../test/guided-walk.test.mjs) with a leader walking continuously around corners. Then [follow the changing pins](../test/west-pins.test.mjs) in both directions for every strip combination, checking player clearance at each step. West track can order approach pins by decreasing `x` uphill. On a trail that doubles back, use progress along the route instead.
 
 ## Try a visit
 

@@ -13,7 +13,7 @@ import { distance, type Point } from './world.ts'
 export const westKit = westFooting[9]
 export const westShelter = westFooting[14]
 export const westPine = westFooting[10]
-const midTrail = westFooting[12]
+export const midTrail = westFooting[12]
 export { westBends, earshotM }
 export const westReachM = 2.5
 
@@ -125,6 +125,15 @@ export function westVisitor(state: Snapshot) {
   return { ...here, moving, bend, scout, relay, accompanied, waiting, stopAt: path.turns[turn]?.until }
 }
 
+// Face the approach even when Jo passes right beside the scout. Resume
+// the player's heading as soon as the rendered feet have ground to cover.
+const settledM = 0.01
+export function westSignalPose(signal: Snapshot['westSignal'], player: Player, feet: Point) {
+  if (signal?.player !== player.id || distance(player, feet) > settledM) return player
+  const approach = signal.bend === 0 ? westPine : midTrail
+  return { x: player.x, z: player.z, heading: Math.atan2(approach.x - player.x, approach.z - player.z) }
+}
+
 export function westWait(state: Snapshot, player: Player, jo = westVisitor(state)) {
   if (!jo || jo.bend === undefined || jo.moving || jo.relay !== undefined || distance(player, jo) > westReachM) return
   const release = state.westCompanion !== undefined
@@ -132,15 +141,23 @@ export function westWait(state: Snapshot, player: Player, jo = westVisitor(state
   if (westHandsFree(state, player)) return release ? 'west-release' : 'west-hold'
 }
 
-// A straight bearing between the sails points through a stand of trees.
-function approach(bend: number, strip: Point, player?: Player) {
-  return bend === 1 && player && player.x > midTrail.x && distance(player, midTrail) > westReachM ? midTrail : strip
+// Every leg climbs west. Hold each intermediate pin close enough to
+// round the trees, then drop it as soon as the player passes its x.
+const pinReachM = 0.5
+function approach(west: WestWalk, goal: Point, player?: Player) {
+  if (!player) return goal
+  const [first, second] = westBends.map(({ spots }, i) => spots[west.strips[i] ?? 0])
+  const pins = [westPine, first, midTrail, second]
+  const uphill = player.x > goal.x
+  if (!uphill) pins.reverse()
+  return pins.find((pin) => (uphill ? player.x > pin.x && pin.x > goal.x : player.x < pin.x && pin.x < goal.x)
+    && distance(player, pin) > pinReachM) ?? goal
 }
 
-function markingTarget(bend: number, player?: Player) {
+function markingTarget(west: WestWalk, bend: number, player?: Player) {
   const { spots } = westBends[bend]
   const near = player && spots.find((spot) => distance(spot, player) <= westReachM)
-  return near ?? approach(bend, spots[0], player)
+  return near ?? approach(west, spots[0], player)
 }
 
 export function westTarget(state: Snapshot, player?: Player): Point | undefined {
@@ -148,15 +165,15 @@ export function westTarget(state: Snapshot, player?: Player): Point | undefined 
   if (!west) return state.greenLife?.verge?.branch === undefined ? headwaters.branch : headwaters.grate
   if (!west.kit) return westKit
   const missing = west.strips.indexOf(null)
-  if (missing >= 0) return markingTarget(missing, player)
+  if (missing >= 0) return markingTarget(west, missing, player)
   const jo = westVisitor(state)
   if (jo && west.outing?.guiding) {
     if (player && jo.scout && jo.bend !== undefined) {
-      if (jo.waiting) return state.westCompanion === player.id ? jo : approach(jo.bend, jo.scout, player)
+      if (jo.waiting) return state.westCompanion === player.id ? jo : approach(west, jo.scout, player)
       if (state.westSignal?.player === player.id) return jo.scout
-      if (jo.relay === undefined && distance(player, jo) > earshotM) return approach(jo.bend, jo.scout, player)
+      if (jo.relay === undefined && distance(player, jo) > earshotM) return approach(west, jo.scout, player)
     }
-    return jo.accompanied ? jo.next : jo
+    return jo.accompanied ? jo.next : approach(west, jo, player)
   }
-  return jo ?? (west.outcome ? westShelter : westPine)
+  return approach(west, jo ?? (west.outcome ? westShelter : westPine), player)
 }

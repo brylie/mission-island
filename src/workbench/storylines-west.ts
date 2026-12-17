@@ -1,12 +1,13 @@
+import { pairedPrint } from '../west-walk'
 import { westPrint } from '../storylines/west-print'
 import { windowHours } from '../storylines/episode'
 import type { StoryDraft } from '../storylines/model'
-import { westLineLabels, westSteps, westTrackStep, type WestTrackFacts, type WestTrackScene } from '../storylines/west-track'
+import { daylightWalk, type WestTrackStep, westLineLabels, westSteps, westTrackStep, type WestTrackFacts, type WestTrackScene } from '../storylines/west-track'
 import { episodePreview } from './storylines-episode'
 import { button, element } from './storylines-dom'
 import { field, openForm } from './storylines-editor'
 
-const progress: Record<string, Partial<WestTrackFacts>> = {
+const progress = {
   'Uncleared bend': { roadClear: false, invited: false, markers: 0 },
   'Road cleared': { invited: false, markers: 0 },
   'Bundle collected': { markers: 0 },
@@ -18,14 +19,56 @@ const progress: Record<string, Partial<WestTrackFacts>> = {
   'Patrol brought Jo in': { phase: 'patrol' },
   'Crew brought Jo in': { phase: 'done' },
   'Starting practice': { phase: 'practice' },
+} satisfies Record<string, Partial<WestTrackFacts>>
+
+const initial: Record<Exclude<WestTrackStep, 'busy'>, keyof typeof progress> = {
+  road: 'Uncleared bend',
+  lead: 'Road cleared',
+  first: 'Bundle collected',
+  second: 'First strip tied',
+  wait: 'Both strips tied',
+  call: 'Both strips tied',
+  meet: 'Helping Jo',
+  guide: 'Walking together',
+  signal: 'Signaling from a sail',
+  patrol: 'Patrol brought Jo in',
+  thanks: 'Crew brought Jo in',
+  practice: 'Patrol brought Jo in',
 }
 
-function preview(scene: WestTrackScene, id: string) {
+function joSpeaks(step: WestTrackStep) {
+  return ['call', 'meet', 'guide', 'signal', 'patrol', 'practice', 'thanks'].includes(step)
+}
+
+function printSample() {
+  const sample = element('section', '', 'story-sample')
+  const image = element('img', '', 'story-print')
+  const controls = element('details')
+  const walkers = field('Walkers', 'two', ['one', 'two'])
+  const placements = ['before', 'after']
+  const pine = field('Pine Elbow', 'after', placements)
+  const rock = field('Rock Turn', 'before', placements)
+  controls.append(element('summary', 'Vary the print · Preview only'), walkers.part, pine.part, rock.part)
+  sample.append(element('small', 'Sample print · Westfell'), image, controls)
+  function draw() {
+    const print = walkers.input.value === 'two' ? pairedPrint : 1
+    const strips = [pine, rock].map(({ input }) => placements.indexOf(input.value))
+    Object.assign(image, westPrint({ print, strips }))
+  }
+  controls.oninput = draw
+  draw()
+  return sample
+}
+
+function preview(scene: WestTrackScene, selected: keyof typeof initial) {
   const both = 2
-  const samplePrint = id === 'west-track:thanks'
-  const panel = episodePreview(scene, {
+  const defaults = {
+    dawns: selected === 'wait' ? 0 : scene.dawns,
+    from: selected === 'practice' ? daylightWalk.from : scene.from,
+  }
+  const panel = episodePreview(defaults, {
     stages: Object.keys(progress),
-    initial: samplePrint ? 'Crew brought Jo in' : id === 'west-track:signal' ? 'Signaling from a sail' : 'Both strips tied',
+    initial: initial[selected],
     elapsed: 'Dawns since marking',
     conflict: 'Starter shift or active fire',
     sample(stage, visit) {
@@ -35,18 +78,16 @@ function preview(scene: WestTrackScene, id: string) {
         markers: both,
         phase: 'idle',
         ...visit,
-        ...progress[stage],
+        ...progress[stage as keyof typeof progress],
       }, scene)
-      return { title: westLineLabels[step], reason, line }
+      const title = step === 'busy' ? '' : westLineLabels[step]
+      return { title, reason, line }
     },
   })
-  if (samplePrint) {
-    const image = element('img')
-    Object.assign(image, westPrint({ print: both, strips: [1, 0] }))
-    image.className = 'story-print'
-    panel.prepend(element('small', 'Sample print · Two walkers at Westfell'), image)
-  }
-  return panel
+  if (selected !== 'thanks') return panel
+  const preview = element('div')
+  preview.append(printSample(), panel)
+  return preview
 }
 
 function edit(draft: StoryDraft, apply: (draft: StoryDraft) => void) {
@@ -67,7 +108,7 @@ function edit(draft: StoryDraft, apply: (draft: StoryDraft) => void) {
     element('p', 'Up to 160 characters per line. Leave off quotes.'),
   )
   const lines = westSteps.map((step) => {
-    const { part, input } = field(westLineLabels[step], scene[step], undefined, true)
+    const { part, input } = field((joSpeaks(step) ? 'Jo · ' : '') + westLineLabels[step], scene[step], undefined, true)
     form.append(part)
     return { step, input }
   })
@@ -80,9 +121,11 @@ function edit(draft: StoryDraft, apply: (draft: StoryDraft) => void) {
 
 export function westAction(draft: StoryDraft, id: string, apply: (draft: StoryDraft) => void) {
   const scene = draft.scenes['west-track']
+  const selected = id.slice('west-track:'.length) as keyof typeof initial
+  const speaker = joSpeaks(selected) ? 'Visitor · Jo\n' : ''
   return {
     button: button('Edit scene', () => edit(draft, apply), 'gold'),
-    note: 'West track after dark · ' + windowHours(scene) + '\nDaylight walks after ' + (scene.walks === 'either' ? 'either outcome' : 'patrol only'),
-    preview: preview(scene, id),
+    note: speaker + 'West track after dark · ' + windowHours(scene) + '\nDaylight walks after ' + (scene.walks === 'either' ? 'either outcome' : 'patrol only'),
+    preview: preview(scene, selected),
   }
 }

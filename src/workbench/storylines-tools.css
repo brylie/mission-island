@@ -5,7 +5,8 @@
   margin: 6px 0;
   font-size: 13px;
 }
-#story-replay input { width: auto; accent-color: var(--mint); }
+#story-replay input[type=number] { width: 100%; min-width: 0; }
+#story-replay input[type=checkbox] { width: auto; accent-color: var(--mint); }
 #story-replay output {
   display: block;
   margin-top: 9px;
@@ -15,4 +16,8 @@
   color: var(--salmon);
 }
 #story-replay output[data-pass=true] { color: var(--mint); }
-#story-replay .story-print { display: block; width: 100%; margin-top: 6px; }
+.story-sample { margin-top: 18px; }
+.story-sample .story-print { display: block; width: 100%; max-width: 290px; margin: 6px 0; }
+.story-sample summary { cursor: pointer; color: var(--mint); font-size: 13px; padding: 4px 0; }
+.story-sample .story-field { grid-template-columns: 1fr 1fr; align-items: center; margin: 6px 0; }
+.story-sample select { padding: 6px; }

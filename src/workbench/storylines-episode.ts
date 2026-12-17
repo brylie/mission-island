@@ -11,7 +11,7 @@ interface Preview {
   sample: (stage: string, visit: Visit) => { title: string, reason: string, line: string }
 }
 
-export function episodePreview(scene: EpisodeWindow, options: Preview) {
+export function episodePreview(scene: Pick<EpisodeWindow, 'from' | 'dawns'>, options: Preview) {
   const panel = element('section')
   panel.id = 'story-replay'
   const stage = field('Crew progress', options.initial, options.stages)

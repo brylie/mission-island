@@ -10,6 +10,10 @@ Try **West track · Jo calls at dusk**. Decide together whether to go. If you wa
 
 For a second walk, pin West track directions on both screens. Greet Jo together. While both of you are still by the lantern, have one person try **Wait with Jo**. Send the other to the next sail. Can you tell where to wave and who needs to move? Have the person beside Jo stop walking. When Jo pauses, compare the two hints. Swap jobs at the turn and try again with the sound off. At the shelter open **Crew guide → Jo’s print · Westfell** on both screens. Can you tell where the crew tied each strip? Does the same picture stay after another walk?
 
+### Browser check · 17 December 2026
+
+This run used browser tabs on one computer. A family session on separate devices remains open. In `headwaters` the pair cleared the grate before the branch. We tried `west-markers` and `west-call` solo and in pairs, shared a wave and swapped roles at the bends. In live `west-finish` both lamps sat flush and the print showed two walkers. In Workbench we edited the wait and lines, then discarded the draft.
+
 ## Meet me by the mirror
 
 1. Start **Juniper · First morning at home** at the cottages with one or two people. For two, open the same game in two browser profiles. Press **O → Open wardrobe**. Try **Poet** and **Sunbeam**, then make a change of your own. Turn, walk, save a favourite and **Apply**. Can you tell who is walking away from the back?
