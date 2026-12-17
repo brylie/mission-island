@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "resident": "wren",
+  "remarks": [
+    {
+      "id": "wren-salt",
+      "text": "There’s always something to mend on an island. Salt gets into everything.",
+      "stop": [
+        "work"
+      ]
+    },
+    {
+      "id": "wren-hinges",
+      "text": "Hinges, latches, the odd kettle. Bring me anything that squeaks.",
+      "stop": [
+        "work"
+      ]
+    },
+    {
+      "id": "wren-timber",
+      "text": "Wet weather swells the timber. Every gate on the island sticks after a week of it.",
+      "rain": true,
+      "related": [
+        "wren-swell"
+      ]
+    },
+    {
+      "id": "wren-watch",
+      "text": "I’ll be watching how this next job goes, {listener}.",
+      "weight": 2,
+      "standing": [
+        "wronged",
+        "wary"
+      ],
+      "related": [
+        "outcome:wren-amends"
+      ]
+    },
+    {
+      "id": "wren-word",
+      "text": "I take people at their word. I’d like to keep doing that.",
+      "weight": 2,
+      "standing": [
+        "wronged"
+      ],
+      "related": [
+        "outcome:wren-breach"
+      ]
+    },
+    {
+      "id": "wren-garden",
+      "text": "The garden’s going to seed. I’ll get to it.",
+      "stop": [
+        "home"
+      ]
+    }
+  ]
+}

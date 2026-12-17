@@ -11,6 +11,7 @@ import { isFreightTicket } from '../src/ore-contracts.ts'
 import { aerialSurveys, type AviationProgress } from '../src/aviation.ts'
 import { farmOrders, type FarmProgress } from '../src/farm-orders.ts'
 import { farmPlots } from '../src/farm.ts'
+import { isStoryPay } from '../src/storylines/pay.ts'
 import { isJobId, jobs } from '../src/jobs.ts'
 import type { Journal } from '../src/journal/journal.ts'
 import type { JobBoardState } from '../src/jobs.ts'
@@ -122,6 +123,7 @@ function isJobBoard(value: unknown, mission: unknown) {
   if (!isRecord(value) || !isNumber(value.completed) || !Number.isSafeInteger(value.completed) || value.completed < 0) return false
   const { active } = value
   return active === null || (mission === 'complete' && isRecord(active) && isJobId(active.id)
+    && (active.agreedCoins === undefined || isStoryPay(active.agreedCoins))
     && isNumber(active.progress) && Number.isInteger(active.progress) && active.progress >= 0 && active.progress < jobs[active.id].quantity)
 }
 

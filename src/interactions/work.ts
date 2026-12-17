@@ -1,3 +1,4 @@
+import { starterFinished } from '../storylines/starter.ts'
 import { farmPlots, market, marketTradeReach, nearbyPlot, saleValue, seedPrice } from '../farm.ts'
 import { atJobBoard, jobBoard, orderContribution } from '../jobs.ts'
 import type { Player, Snapshot } from '../protocol.ts'
@@ -24,7 +25,7 @@ export type PlotAction = keyof typeof plotActions
 
 export function orderInteractions(state: Snapshot, player: Player): InteractionOption<OrderAction>[] {
   const options: InteractionOption<OrderAction>[] = []
-  if (state.mission === 'complete' && !state.jobs.active && atJobBoard(player)) {
+  if (starterFinished(state) && !state.jobs.active && atJobBoard(player)) {
     options.push({ action: 'job-board', key: 'E', label: 'Open the harbor job board', name: 'Harbor job board', at: aimedAt(jobBoard, jobBoardTargetHeight), radius: jobBoardTargetRadius })
   }
   if (player.grounded && !player.onBed && distance(player, market) < marketTradeReach) {

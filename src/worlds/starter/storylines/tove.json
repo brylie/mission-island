@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "resident": "tove",
+  "offers": [
+    {
+      "id": "tove-silver",
+      "title": "The silver page",
+      "coins": 3,
+      "offer": "“Bring me a journal note on the silver fish off Driftwood and you can borrow our mask.”",
+      "reminder": "From Driftwood’s middle umbrella, aim at the silver fish and press E. V raises binoculars.",
+      "detail": "“Bring me a journal note on the silver fish off Driftwood and you can borrow our mask.”",
+      "next": "From Driftwood’s middle umbrella, aim at the silver fish and press E. V raises binoculars.",
+      "gates": {
+        "all": [],
+        "any": [],
+        "trust": 0,
+        "stop": "any",
+        "from": 0,
+        "until": 24
+      }
+    },
+    {
+      "id": "tove-return",
+      "title": "A forest underwater",
+      "coins": 6,
+      "offer": "“I promised the school a picture. Can you record what grows beneath the shoal?”",
+      "reminder": "Swim out from the middle umbrella. V for the mask, E near the waving kelp.",
+      "detail": "“I promised the school a picture. Can you record what grows beneath the shoal?”",
+      "next": "Swim out from the middle umbrella. V for the mask, E near the waving kelp.",
+      "gates": {
+        "all": [],
+        "any": [],
+        "trust": 0,
+        "stop": "any",
+        "from": 0,
+        "until": 24
+      }
+    },
+    {
+      "id": "tove-chorus",
+      "title": "The missing sound",
+      "coins": 6,
+      "offer": "“Grandfather wrote ‘the valley sings when I stand still’. Can you record what he heard?”",
+      "reminder": "Take Highwood’s fire road to the west track. Look downstream from the ford for brown spires. Press E up close.",
+      "detail": "“Grandfather wrote ‘the valley sings when I stand still’. Can you record what he heard?”",
+      "next": "Take Highwood’s fire road to the west track. Look downstream from the ford for brown spires. Press E up close.",
+      "gates": {
+        "all": [],
+        "any": [],
+        "trust": 0,
+        "stop": "any",
+        "from": 0,
+        "until": 24
+      }
+    }
+  ]
+}

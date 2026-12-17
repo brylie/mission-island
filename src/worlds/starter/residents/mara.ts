@@ -1,3 +1,4 @@
+import { authoredOffer } from '../../../storylines/source.ts'
 import { firstPassage } from '../../../residents/penny-favors.ts'
 import { quarterTurnRadians } from '../../../math/angles.ts'
 import type { ResidentDefinition } from '../../../residents/definition.ts'
@@ -10,7 +11,6 @@ import { starterHouseholdHours, starterResidentSites } from '../layout/sites.ts'
 
 const fishingStartsAtHour = 6
 const fishingEndsAtHour = 18
-const carrotsFavorRewardCoins = 5
 const requestedCarrotCount = 2
 
 const { porch, dock: { lateralInset, landingZ, fishingZ } } = starterResidentSites.mara
@@ -48,14 +48,7 @@ export const mara: ResidentDefinition = {
     fieldNotes: (state) => maraFieldLines(state.journal),
   },
   favors: [{
-    id: 'mara-supper',
-    title: 'Carrots for Mara’s supper',
-    coins: carrotsFavorRewardCoins,
-    trust: 1,
+    ...authoredOffer('mara-supper'),
     kind: { goods: 'carrots', quantity: requestedCarrotCount },
-    offer: '“I’ve had fish every night this week. If your crew grows a couple of carrots at Island Farm, I’d make a proper stew.”',
-    reminder: '“Two carrots from Island Farm, whenever you have them. No rush. The fish will keep.”',
-    detail: 'Mara would like two carrots for a stew.',
-    next: 'Grow carrots at Island Farm, then give two to Mara at the small fishing dock or her porch by the depot trail.',
   }, firstPassage],
 }

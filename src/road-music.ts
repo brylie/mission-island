@@ -1,6 +1,7 @@
 import { goldfinch as g } from './assets/geometry/goldfinch.ts'
-import { cartPose, inMarket, type RoadSong } from './goldfinch.ts'
+import { cartPose, inesLead, inMarket, songStarted, type RoadSong } from './goldfinch.ts'
 import type { Exchange } from './letter-exchange.ts'
+import { goldfinchLines } from './storylines/scenes.ts'
 import type { Snapshot } from './protocol.ts'
 import type { FavorGuide } from './residents/definition.ts'
 import { distance } from './world.ts'
@@ -17,33 +18,34 @@ function memory(story: RoadSong) {
 export function marketExchange(state: Snapshot): Exchange[] {
   const story = state.greenLife?.song
   if (story?.free !== undefined) return [
-    { line: '“Nell told me everything. ' + memory(story) + ' I got my sister back. And all forty of her perfectly awful tunes.”', question: 'Which one is your favorite?' },
+    { line: '“My sister’s all right! ' + memory(story) + ' Now Nell can play all forty of her perfectly awful tunes.”', question: 'Which one is your favorite?' },
     { line: '“A silly little one called Two Left Boots. I pretend I can’t dance. Otherwise she’ll make me join in.”', question: 'Can we play it?' },
-    { line: inMarket(story, state.islandTime)
-      ? '“See Goldfinch by the produce boxes? One handle sings low, one sings high. Try them together.”'
-      : '“Come back after dawn. She’ll leave Goldfinch beside the produce boxes. You can play one handle each.”' },
+    { line: inMarket(story, state.islandTime) || goldfinchLines.concert === 'on-report'
+      ? '“Goldfinch is by the produce boxes at the market. One handle sings low, one sings high. Try them together.”'
+      : '“After dawn, look for Goldfinch by the produce boxes at the market. You can play one handle each.”' },
   ]
   if (story?.found) return [
-    { line: '“You found Nell! To get back, take Fire Road to the first stream. Look for her yellow scarf.”', question: 'How do we get it out?' },
-    { line: '“Take a rope each and head for the boards. Just one will work. If a wheel sticks, lean the other way.”' },
+    { line: '“You found my sister Nell! To get back, take Fire Road to the first stream. Look for her yellow scarf.”', question: 'How do we get it out?' },
+    { line: '“Goldfinch rolls on firm planks. Pull either rope toward them. If a wheel sticks, lean the other way.”' },
   ]
   return [
-    { line: '“Hear how quiet it is? My sister Nell should be here by now, playing for the market. I can’t even hear her wrong notes.”', question: 'Where did she go?' },
-    { line: '“Up the Fire Road with Goldfinch. That’s her little organ on wheels. She ties her yellow scarf where the first stream runs under the road.”', question: 'How can we find her?' },
+    { line: '“' + inesLead + '”', question: 'What should we look for?' },
+    { line: '“Her organ’s called Goldfinch. It rides on wheels. She ties her yellow scarf where the first stream runs under the road.”', question: 'How can we find her?' },
     { line: '“Take the red pickup west past Fire Supplies. Turn up the Highwood road. Listen on the left at the first stream. She always answers a whistle.”' },
   ]
 }
 
-const pulling = 'Take a rope and walk toward the planks. Steer around the roots. E lets go.'
+const pulling = 'Pull either rope to the firm planks. W moves forward, A and D steer around roots. E lets go.'
 const scarf = 'Fire Road · First stream. Follow the scraps of music southwest from the yellow scarf.'
 
 export function songGuide(state: Snapshot): FavorGuide | undefined {
   const story = state.greenLife?.song
-  if (!story || (story.told === undefined && !story.answered && !story.found)) return
+  if (!songStarted(story)) return
   const title = 'Two Left Boots'
+  const organ = 'Nell’s organ, Goldfinch, is stuck in the mud on the way to market.'
   if (story.free !== undefined) {
     const next = story.home === undefined
-      ? 'Tell Ines at Seabrook Market. Look for the yellow shop south of the clock hall.'
+      ? 'Tell Nell’s sister Ines the organ is free. Try Seabrook Market or her coral house across the square.'
       : inMarket(story, state.islandTime)
         ? 'Play together at the market. Try E at each handle. Red sings low, blue sings high.'
         : 'Visit the market again after dawn. Nell is leaving the organ for you to play.'
@@ -51,12 +53,12 @@ export function songGuide(state: Snapshot): FavorGuide | undefined {
   }
   if (story.found) return {
     title,
-    detail: story.line ? 'Nell doubled the ropes. The cart will be lighter now.' : 'One rope works. Pull on both together for more speed, or toss Nell a throw bag.',
+    detail: organ + (story.line ? ' Nell doubled the ropes for an easier pull.' : ' Pull together or toss Nell a throw bag to help.'),
     next: scarf,
   }
   return {
     title,
-    detail: 'Find Ines’s sister on Fire Road. The red pickup at Fire Supplies has a whistle and a throw bag on the back.',
+    detail: 'Find Nell, the market musician. Her sister Ines runs the produce stall. The red pickup carries a whistle and throw bag.',
     next: 'From the market go west past Fire Supplies, then right for Highwood. Listen on the left at the first stream.',
   }
 }
@@ -76,5 +78,5 @@ export function followMusic(state: Snapshot, id: number) {
   else if (!song.found && song.free === undefined && local.z > g.hairpin && distance(local, g.verge) >= g.hairpin) {
     instruction = local.z > g.verge.z ? 'Back toward Seabrook. Look for a yellow scarf before the watch tower.' : 'Stay on Fire Road past the watch tower. Look left for a yellow scarf.'
   }
-  return { label: 'FROM THE MARKET', title: guide.title, detail: guide.detail, instruction }
+  return { label: 'NELL AND GOLDFINCH', title: guide.title, detail: guide.detail, instruction }
 }

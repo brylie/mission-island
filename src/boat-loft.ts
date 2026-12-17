@@ -58,8 +58,14 @@ export const rigActions = {
 } as const satisfies InteractionPolicies
 export type RigAction = keyof typeof rigActions
 
+export const buttonVisit = {
+  after: 'loft:crossing',
+  label: 'Next dawn',
+  ready: (lantern: Lantern, clock: number) => lantern.rung === marks.length && lantern.first !== undefined && clock >= nextDawn(lantern.first),
+}
+
 export function onCabin(lantern: Lantern, clock: number) {
-  return lantern.passenger === 'aboard' || (!lantern.passenger && lantern.rung === marks.length && lantern.first !== undefined && clock >= nextDawn(lantern.first))
+  return lantern.passenger === 'aboard' || (!lantern.passenger && buttonVisit.ready(lantern, clock))
 }
 
 export function lights(lantern: Lantern) {

@@ -1,19 +1,16 @@
+import { authoredOffer } from '../../../storylines/source.ts'
 import { gateFavor, gateMendedStage, gateRepairGuide, wrenLendsToolbox, wrenLines } from '../../../gate-repair.ts'
 import { swellFavor, swellGuide } from '../../../gate-swell.ts'
 import { gatheringAdvice, materialsGuide, materialsOpen } from '../../../materials-work.ts'
 import type { ConversationContext, FavorDefinition, ResidentDefinition } from '../../../residents/definition.ts'
-import type { Snapshot } from '../../../protocol.ts'
+import { trustedThreshold } from '../../../residents/trust.ts'
 import { repairSite } from '../materials.ts'
 import { wrenSchedule } from './wren-route.ts'
 import { wrenRemarks } from './remarks.ts'
 
 const pathEdgingRewardCoins = 5
 const gateRepairRewardCoins = 5
-const benchLunchRewardCoins = 3
-const swollenGateRewardCoins = 5
-const fishFavorRewardCoins = 5
 const requestedFishCount = 2
-const carrotFavorRewardCoins = 5
 const requestedCarrotCount = 2
 
 // A broken promise and a swollen gate come before anything else Wren has to say.
@@ -72,7 +69,11 @@ export const repairSupplyFavor: FavorDefinition = {
   coins: pathEdgingRewardCoins,
   trust: 1,
   kind: { custom: true },
-  available: (state) => materialsOpen(state) && state.materialsWork.checkout === 'qualified',
+  conditions: [{
+    after: gateFavor,
+    label: 'Mend the gate. Return timber then stone samples to qualify.',
+    test: (state) => materialsOpen(state) && state.materialsWork.checkout === 'qualified',
+  }],
   offer: '',
   reminder: '',
   detail: '',
@@ -82,8 +83,6 @@ export const repairSupplyFavor: FavorDefinition = {
 }
 
 // The pie and the soup are the favors that rebuild trust after the swollen gate, so they wait for it.
-const afterSwell = (state: Snapshot) => Boolean(state.residents.wren?.kept.includes(swellFavor))
-const beforeSwell = (state: Snapshot) => Boolean(state.residents.wren?.kept.includes(repairSupplyFavor.id)) && !afterSwell(state)
 export const benchLunchFavor = 'wren-bench-lunch'
 
 // Wren mends things at the bench by the ferry freight yard and lives in the lilac-roofed cottage.
@@ -94,6 +93,7 @@ export const wren: ResidentDefinition = {
   identity: { name: 'Wren', role: 'Neighbor' },
   appearance: { look: { uniform: 'default', skin: 'deep', iris: 'amber', shirt: 'coral', hair: 'bun', hairColor: 'black', hat: 'none', trousers: 'sand' } },
   schedule: wrenSchedule,
+  extraAfter: swellFavor,
   conversation: { lines },
   remarks: wrenRemarks,
   favors: [{
@@ -102,7 +102,7 @@ export const wren: ResidentDefinition = {
     coins: gateRepairRewardCoins,
     trust: 1,
     kind: { custom: true },
-    available: (state) => state.gateRepair.stage === 'sagging',
+    conditions: [{ label: 'The garden gate is sagging.', test: (state) => state.gateRepair.stage === 'sagging' }],
     offer: '',
     reminder: '',
     detail: '',
@@ -112,28 +112,26 @@ export const wren: ResidentDefinition = {
     listed: (state) => !state.gateRepair.swelling && !state.residents.wren?.kept.includes(swellFavor),
   // The edging needs the crew's materials checkout, so a crew that has worked for it hears about it first.
   }, repairSupplyFavor, {
-    id: benchLunchFavor,
-    title: 'A carrot for Wren’s bench lunch',
-    coins: benchLunchRewardCoins,
-    trust: 1,
+    ...authoredOffer(benchLunchFavor),
     kind: { goods: 'carrots', quantity: 1 },
-    available: beforeSwell,
-    offer: '“I packed bread and cheese for the bench today. Could you spare a carrot from Island Farm to go with it?”',
-    reminder: '“Just one carrot for my lunch, if you have one to spare.”',
-    detail: 'Wren would like a carrot to go with bread and cheese at the bench.',
-    next: 'Grow a carrot at Island Farm, then give it to Wren at the mending bench or outside the lilac-roofed cottage.',
+    requires: [repairSupplyFavor.id],
+    conditions: [{
+      label: 'Before completing the swollen gate.',
+      test: (state) => !state.residents.wren?.kept.includes(swellFavor),
+    }],
   }, {
-    id: swellFavor,
-    title: 'Wren’s swollen gate',
-    coins: swollenGateRewardCoins,
-    trust: 1,
+    ...authoredOffer(swellFavor),
     kind: { check: true },
-    available: (state) => gateMendedStage(state) === 'settled' && wrenLendsToolbox(state),
-    offer: '“All that rain has swollen the gate. It catches halfway again. Would you plane the edge down for me? Swing it first to see where it binds.”',
-    reminder: '“Swing the gate to see where it catches, plane the edge with the toolbox, then tell me honestly how it goes.”',
-    detail: '',
-    next: '',
-    guide: swellGuide,
+    minimumTrust: trustedThreshold,
+    conditions: [{
+      after: gateFavor,
+      label: 'A dawn has passed after repair and Wren will lend the toolbox.',
+      test: (state) => gateMendedStage(state) === 'settled' && wrenLendsToolbox(state),
+    }],
+    guide(state, player) {
+      const guide = swellGuide(state, player)
+      return { title: this.title, detail: this.detail || guide.detail, next: this.next || guide.next }
+    },
     report: {
       question: '“So, does it swing clear now?”',
       sound: 'Tell Wren it swings clear',
@@ -141,26 +139,12 @@ export const wren: ResidentDefinition = {
       found: { sound: 'Your crew’s last swing went clear.', fault: 'Your crew’s last swing caught on the swollen edge.' },
     },
   }, {
-    id: 'wren-pie',
-    title: 'Fish for Wren’s pie',
-    coins: fishFavorRewardCoins,
-    trust: 1,
+    ...authoredOffer('wren-pie'),
     kind: { goods: 'fish', quantity: requestedFishCount },
-    available: afterSwell,
-    offer: '“I’m baking a fish pie for the neighbors on Saturday. Could you spare two fish?”',
-    reminder: '“Two fish for the pie, whenever you have a catch.”',
-    detail: 'Wren is baking a fish pie for the neighbors and needs two fish.',
-    next: 'Catch two fish, then give them to Wren at the mending bench or the lilac-roofed cottage.',
+    requires: [swellFavor],
   }, {
-    id: 'wren-soup',
-    title: 'Carrots for Wren’s soup',
-    coins: carrotFavorRewardCoins,
-    trust: 1,
+    ...authoredOffer('wren-soup'),
     kind: { goods: 'carrots', quantity: requestedCarrotCount },
-    available: afterSwell,
-    offer: '“The garden won’t give me carrots until spring. Two from Island Farm would make a soup for the week.”',
-    reminder: '“Two carrots for the soup, when the farm has some ready.”',
-    detail: 'Wren would like two carrots for a week of soup.',
-    next: 'Grow carrots at Island Farm, then give two to Wren at the mending bench or the lilac-roofed cottage.',
+    requires: [swellFavor],
   }],
 }

@@ -1,5 +1,5 @@
 import { firstGreen } from '../src/green-life.ts'
-import { nextRound, postDay, postGuide, postPay, type PostAction, type Postbook } from '../src/island-post.ts'
+import { nextRound, printRound, postDay, postGuide, postPay, type PostAction, type Postbook } from '../src/island-post.ts'
 import type { Snapshot } from '../src/protocol.ts'
 import { rounds } from '../src/worlds/starter/residents/rounds.ts'
 import type { CrewBroadcast } from './crew.ts'
@@ -28,7 +28,7 @@ export function createPost(state: Snapshot, notify: CrewBroadcast, sponsor: (slo
       else {
         book.count++
         book.last = active.id
-        if (active.id === 'shipyard') book.stamped = true
+        if (active.id === printRound.id) book.stamped = true
         book.completedDay = postDay(state)
         delete book.active
         const contribution = sponsor(player.id, postPay)

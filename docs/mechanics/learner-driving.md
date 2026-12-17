@@ -1,6 +1,6 @@
 # Learner driving: practice tours
 
-**Playable. Last tended 2026-12-15.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
+**Playable. Last tended 2026-12-16.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
 
 ## From the passenger seat
 
@@ -24,23 +24,27 @@ Pull up within 4 m of the ring's centre and brake to a full stop with **Space**.
 
 ## Two Left Boots
 
-One way to meet Ines is to sell the crew’s catch. Another is to notice who is missing from her market. **Something else…** keeps the fish and farm conversations available during the search. Follow the music from the conversation or the crew guide. Each player can put the reminder away independently. This choice hides the practice ring, lesson directions and tour introduction on that screen. The host still counts a practice stop if the driver happens to make one.
+**On the default route, talk to Ines first.** Find her at Seabrook Market or outside the coral house across the square. Either crewmate can hear why her sister Nell is late with the organ. That conversation opens the search for both players. On the **By exploring** route you can find Nell directly. An earlier save still opens the search if Nell already answered, you found her, a driver earned the pickup credit or the crew freed the cart.
 
-Take the Highwood road from Fire Supplies. The first stream passes under the road near the west watch. Try looking for a yellow scarf, then up the bank for scraps of music. Listen for a few false starts from a small wheeled organ. Any of these clues can lead a crew to Nell. Whistle nearby and listen for a three-note answer. Both players get a caption giving the direction of the reply from the caller. Players within earshot can also hear it. A radio can bring back Ines’s clue from farther away. The path is always open to a walker who simply comes across it.
+**Something else…** keeps the fish and farm conversations available during the search. Follow the music from the conversation or the crew guide. Each player can put the reminder away independently. This choice hides the practice ring, lesson directions and tour introduction on that screen. The host still counts a practice stop if the driver happens to make one.
+
+Take the Highwood road from Fire Supplies. The first stream passes under the road near the west watch. Try looking for a yellow scarf, then up the bank for scraps of music. Listen for a few false starts from a small wheeled organ. Any of these clues can lead a crew to Nell. Whistle nearby and listen for a three-note answer. Both players get a caption giving the direction of the reply from the caller. Players within earshot can also hear it. A radio can bring back Ines’s clue from farther away. You can walk the whole way.
 
 ### A hand each
 
-Nell is fine. Goldfinch’s cart has sunk into the track. Press **E** to ask Nell or take either trace. Walk toward the boards. The view looks along the track unless you turn it. One crewmate can keep pulling while the other moves sideways to guide a wheel around a root. Try taking turns, dropping a line or swapping sides. A rope goes slack as you move back. Let go with **E** and the chocks hold after a short roll. Both hands help even with uneven timing.
+Nell is fine. Goldfinch’s cart has sunk into the track. Press **E** to ask Nell or take either trace. Pull toward the firm planks so the wheels can roll and Nell can take the organ on to market. The view looks along the track unless you turn it. One crewmate can keep pulling while the other moves sideways to guide a wheel around a root. Try taking turns, dropping a line or swapping sides. A rope goes slack as you move back. Let go with **E** and the chocks hold after a short roll. Both hands help even with uneven timing.
 
-The crew remembers who steered the axle clear, even if someone else did all the forward pulling. When you first take a rope it stays slack until you move. A single player can work either rope and change direction at each root. A straight pull still climbs over, more slowly. A throw bag landed beside the cart lets Nell double the lines. The bag stays where it lands and can be retrieved. No order of operations, purchase, whistle or second player is required. There is no failure clock. These are invented game rules for a toy cart.
+The crew remembers who steered the axle clear, even if someone else did all the forward pulling. When you first take a rope it stays slack until you move. A single player can work either rope and change direction at each root. A straight pull still climbs over, more slowly. A throw bag landed beside the cart lets Nell double the lines. The bag stays where it lands and can be retrieved. Once the search is open, the crew can start by speaking to Nell, taking a rope or landing a throw bag by the wheel. The rescue can be done solo with no purchase or whistle. There is no failure clock. These are invented game rules for a toy cart.
 
 ### Another market morning
 
 At the instrument, walk up to the little red or blue end of the wooden footboard. Stand at an end and press **E**. The nearer hand turns that coloured key. Step away and the mechanism finishes its tune. You can play from a little farther away too. A short cord lets you start a part from outside arm’s reach. Walk to the other end to swap parts.
 
-A driver who brings the red pickup to a stop within 8.6 m of the scarf’s road position while the search is known earns 10 emergency driving XP once. The field credit belongs to the individual, independently of the tour summary. It neither claims a stop nor resets a finished run. This and the cart can both be done before or after restoring the ferry.
+While the search is open and the cart is still stuck, stop the red pickup within 8.6 m of the scarf’s road position. The driver earns 10 emergency driving XP once per crew. **By exploring** lets you earn it before speaking to Ines. The field credit belongs to the individual, independently of the tour summary. It neither claims a stop nor resets a finished run. This and the cart can both be done before or after restoring the ferry.
 
-After freeing the cart, talk to Ines. She remembers the help and offers seven coins and one point of shared trust, once. From the following dawn the instrument stands by the market boxes. The two sides play different parts of an original tune. Try coming in late with the high part. On each note one of the toy finches pops up. With both parts playing, the caption says “Low and high together”. Nell keeps market hours there but leaves the instrument out. The crew can play it after dark, too.
+After freeing the cart, talk to Ines. She remembers the help and offers seven coins and one point of shared trust, once. By default the instrument stands by the market boxes from the following dawn. The two sides play different parts of an original tune. Try coming in late with the high part. On each note one of the toy finches pops up. With both parts playing, the caption says “Low and high together”. Nell keeps market hours there but leaves the instrument out. The crew can play it after dark, too.
+
+In [Storylines](../storylines.md#follow-a-story), authors can let crews find Nell by exploring or move the concert to the moment the crew reports back. Both versions require freeing the cart and telling Ines before playing at the market.
 
 ## The rescue tour
 
@@ -101,6 +105,8 @@ The tour repeats only when the crew chooses. While it is finished:
 Any crewmate can start it, not only the last driver. Everyone sees `Ana started the pickup practice tour again`, and stop 1 comes up for the crew. A tour that has started can't be started again part way: the option shows only once it has finished.
 
 ## Ownership and restarts
+
+Authors can use **Edit route** in [Storylines](../storylines.md) to reorder the pickup and tractor stops. Keep each stop exactly once and the final stop fixed. Leave a stop between Fire Watch and Fire Supplies because their rings overlap. The route files list permanent stop IDs. The island still supplies the locations and lessons. The tour described above follows the published order.
 
 The host owns each vehicle's tour. The snapshot's `practice` holds the index of the next stop, shared by the crew, and `practiceTours` holds the tour's key and, for the tour in progress, what each driver has earned on it and who qualified. An index equal to the number of stops means the tour is finished. The save keeps both, and the game saves after each stop and after a restart. A tour finished before a host restart is still finished after it, and a part-run tour resumes at the same stop with its drivers' totals.
 

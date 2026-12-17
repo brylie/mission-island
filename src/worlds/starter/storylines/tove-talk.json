@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "resident": "tove",
+  "remarks": [
+    {
+      "id": "tove-footprint",
+      "text": "Someone left a wet footprint on page nine. Was that you, {listener}?"
+    },
+    {
+      "id": "tove-awning",
+      "text": "I can hear water running off the market awning from here.",
+      "rain": true
+    },
+    {
+      "id": "tove-notes",
+      "text": "I keep a dry copy of your notes upstairs.",
+      "tier": [
+        "familiar",
+        "trusted"
+      ],
+      "related": [
+        "tove-silver"
+      ]
+    }
+  ]
+}

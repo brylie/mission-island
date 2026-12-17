@@ -538,3 +538,8 @@ body.dev-capture #viewport > :not(#stage) {
 .stitch-row button {flex:auto;}
 #loom #loom-save {color:#273634;background:#f8ca77;font-weight:bold;}
 #loom-note {margin:0;color:#ffdc97;font-size:12px;}
+
+@media (max-width: 700px) {
+  .masthead { flex-wrap: wrap; height: auto; gap: 6px; padding-block: 10px; }
+  .masthead .identity { width: 100%; }
+}

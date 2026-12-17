@@ -1,3 +1,5 @@
+import { allowedVisit, offerGates } from '../storylines/gates.ts'
+import { starterFinished } from '../storylines/starter.ts'
 import { activeJob } from '../jobs.ts'
 import type { Player, Snapshot } from '../protocol.ts'
 import { distance, type Point } from '../world.ts'
@@ -23,7 +25,12 @@ export function activeFavor(resident: ResidentDefinition, state: Records) {
 export function openOffer(resident: ResidentDefinition, state: Snapshot) {
   const record = recordFor(state, resident)
   if (record.active !== null) return undefined
-  return resident.favors.find((favor) => !record.kept.includes(favor.id) && (favor.available?.(state) ?? true))
+  return resident.favors.find((favor) => {
+    if (favor.eventOnly || record.kept.includes(favor.id)) return false
+    if (favor.conditions?.some((condition) => !condition.test(state))) return false
+    const gates = offerGates(favor)
+    return !gates || allowedVisit(gates, resident, state)
+  })
 }
 
 export function isCustom(favor: FavorDefinition) {
@@ -70,7 +77,7 @@ export function favorGuides(registry: Registry, state: Snapshot, player: Player)
 
 // Cargo favors wait while a crew delivery order has the crates.
 function cargoFavors(registry: Registry, state: Snapshot) {
-  if (state.mission !== 'complete' || state.ferryRepair?.haul || activeJob(state)?.kind === 'delivery') return []
+  if (!starterFinished(state) || state.ferryRepair?.haul || activeJob(state)?.kind === 'delivery') return []
   return registry.flatMap((resident) => {
     const favor = activeFavor(resident, state)
     return favor && 'cargo' in favor.kind ? [{ resident, favor, kind: favor.kind }] : []

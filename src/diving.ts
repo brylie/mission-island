@@ -10,12 +10,15 @@ const maxDive = 3.22
 const glideSpeed = 1.68
 const raised = 0
 
+export const maskFavor = 'tove-silver'
+export const finsFavor = 'tove-return'
+
 export function hasMask(state: Pick<Snapshot, 'residents'>) {
-  return state.residents?.tove?.kept.includes('tove-silver') ?? false
+  return state.residents?.tove?.kept.includes(maskFavor) ?? false
 }
 
 export function finsReady(state: Pick<Snapshot, 'residents'>) {
-  return state.residents.tove?.kept.includes('tove-return') ?? false
+  return state.residents.tove?.kept.includes(finsFavor) ?? false
 }
 
 // Only the shared host grants the two swimming modes. A lost input

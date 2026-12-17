@@ -1,3 +1,6 @@
+import { kitRemarks } from './remarks.ts'
+import { afterStarter } from '../../../storylines/gates.ts'
+import { authoredOffer } from '../../../storylines/source.ts'
 import { dawnsBetween } from '../../../weather.ts'
 import { afterNight } from '../../../sky-fold.ts'
 import { firstPrint } from '../../../residents/penny-favors.ts'
@@ -8,7 +11,6 @@ import { greenHomes } from '../layout/places.ts'
 const departure = 8
 const returns = 17
 const pace = 54
-const cash = 6
 const radius = 1.85
 const { house, row, crossing, corner, workshop, drop, hours } = joinerRoute
 const boatwright = greenHomes.find((home) => home.frontage === 'boatwright')!
@@ -28,11 +30,7 @@ export const kit: ResidentDefinition = {
     pace,
     route: () => [house, row, crossing, corner, workshop].map((point) => ({ point })),
   },
-  remarks: [
-    { text: 'I can hear a piano all the way from the depot on a still night.' },
-    { text: 'That old bell was hanging on the ferry when I was little.' },
-    { text: 'Seen the high water at the ford? Wait it out with me.', rain: true },
-  ],
+  remarks: kitRemarks,
   conversation: {
     fieldNotes({ greenLife }) {
       const flow = greenLife?.rill
@@ -56,15 +54,8 @@ export const kit: ResidentDefinition = {
     },
   },
   favors: [{
-    id: 'kit-sail',
-    title: 'A sail for Ferry Green',
-    coins: cash,
-    trust: 1,
+    ...authoredOffer('kit-sail'),
     kind: { cargo: 'crate', drop, radius, place: 'the brass square beside the workshop' },
-    available: (state) => state.mission === 'complete' && !state.ferryRepair.haul,
-    offer: '“Could you bring one crate up from the depot? There’s an old sail in there that’ll keep the rain off our work.”',
-    reminder: '“Put the crate down on the brass square east of my stall on Ferry Green.”',
-    detail: 'Kit needs sailcloth from the depot to shelter the workshop.',
-    next: 'Finish any timber haul or delivery. Take a depot crate along Harbor Road, turn north and set it down on the brass square by the workshop.',
+    conditions: [afterStarter, { label: 'No timber haul in progress.', test: (state) => !state.ferryRepair.haul }],
   }, firstPrint],
 }

@@ -1,4 +1,4 @@
-import { careerUnlockXp, freshPracticeTour, learnerVehicleIds, learnerVehicles, practiceStop, practiceStopRadiusM, practiceStopSpeedMps, practiceStopXp, practiceTourFinished, practiceTourUnstarted, type LearnerVehicleId } from '../src/learner-vehicles.ts'
+import { practiceLesson, freshPracticeTour, learnerVehicleIds, learnerVehicles, practiceStop, practiceStopRadiusM, practiceStopSpeedMps, practiceTourFinished, practiceTourUnstarted, type LearnerVehicleId } from '../src/learner-vehicles.ts'
 import type { PracticeTourAction } from '../src/interactions/practice-tour.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
 import { distance } from '../src/world.ts'
@@ -15,15 +15,16 @@ export function createDrivingPractice(state: Snapshot, notifyAll: (notice: CrewN
     const vehicle = state.vehicles[id]
     const stop = practiceStop(id, state.practice[id])
     if (!stop || Math.abs(vehicle.speed) > practiceStopSpeedMps || distance(vehicle, stop) > practiceStopRadiusM) return
-    const { career, stops } = learnerVehicles[id]
+    const { stops } = learnerVehicles[id]
+    const { credit: { track: career, amount }, qualification: { threshold } } = practiceLesson(id)
     const before = driver.drivingXp?.[career] ?? 0
-    const xp = before + practiceStopXp
-    const qualified = before < careerUnlockXp && xp >= careerUnlockXp
+    const xp = before + amount
+    const qualified = before < threshold && xp >= threshold
     driver.drivingXp = { ...driver.drivingXp, [career]: xp }
     const tour = state.practiceTours[id]
     const earning = tour.earned.find((entry) => entry.playerId === driver.id)
-    if (earning) earning.xp += practiceStopXp
-    else tour.earned.push({ playerId: driver.id, xp: practiceStopXp })
+    if (earning) earning.xp += amount
+    else tour.earned.push({ playerId: driver.id, xp: amount })
     if (qualified) tour.qualified.push(driver.id)
     state.practice[id] += 1
     const finished = practiceTourFinished(id, state.practice[id])

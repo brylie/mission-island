@@ -7,7 +7,29 @@ import { nextDawn } from './weather.ts'
 import { distance, type Point } from './world.ts'
 
 const banks = 2
-export type Craft = 'sail' | 'wood'
+export const pennyRepairs = [
+  {
+    kind: 'wood',
+    action: 'carve-keel',
+    site: p.cradle,
+    place: 'Cradle',
+    title: 'Carve a keel',
+    condition: 'Carry one timber.',
+    label: 'Use one timber · mend the wooden keel',
+    ready: (player: Player) => carriedMaterial(player, 'timber') > 0,
+  },
+  {
+    kind: 'sail',
+    action: 'sew-sail',
+    site: p.loom,
+    place: 'Loom',
+    title: 'Sew a storm sail',
+    condition: 'Kit has lent cloth.',
+    label: 'Use Kit’s sailcloth · stitch a storm sail',
+    ready: (_: Player, story: PennyPost) => story.loan !== undefined,
+  },
+] as const
+export type Craft = typeof pennyRepairs[number]['kind']
 export interface Passage {
   launcher?: string
   receiver?: string
@@ -120,8 +142,9 @@ export function mailOptions(state: Snapshot, player: Player): InteractionOption<
   if (player.swimming || !player.grounded) return []
   if (story?.found === undefined) return distance(player, p.broken) <= p.reach ? at('lift-mailboat', p.broken, 'Lift the little blue hull from the grate') : []
   if (!story.repair) {
-    if (distance(player, p.cradle) <= p.reach && carriedMaterial(player, 'timber')) return at('carve-keel', p.cradle, 'Use one timber · mend the wooden keel')
-    if (distance(player, p.loom) <= p.reach && story.loan !== undefined) return at('sew-sail', p.loom, 'Use Kit’s sailcloth · stitch a storm sail')
+    for (const repair of pennyRepairs) {
+      if (distance(player, repair.site) <= p.reach && repair.ready(player, story)) return at(repair.action, repair.site, repair.label)
+    }
   }
   else if (nearSlip(player) && !mailboat) {
     const [option] = at('send-mailboat', p.start, 'Send Penny down the pool · aim from either bank')

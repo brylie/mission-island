@@ -1,3 +1,5 @@
+import type { CreditCrate } from '../src/ore-contracts.ts'
+import { starterShift } from '../src/storylines/starter.ts'
 import { heldItem } from '../src/interactions/cargo.ts'
 import { atClothingCounter } from '../src/interactions/home.ts'
 import type { OrderAction } from '../src/interactions/work.ts'
@@ -17,7 +19,7 @@ export function createOrders(
   state: Snapshot,
   physics: Pick<ReturnType<typeof createCargoPhysics>, 'remove' | 'relocate'>,
   notifyCrew: (message: CrewNotice) => void,
-  creditCrate: (id: number) => void,
+  creditCrate: CreditCrate,
   checkpoint?: () => void,
   metrics?: Pick<GameplayPlaytestMetrics, 'choice' | 'emit'>,
 ) {
@@ -35,7 +37,7 @@ export function createOrders(
       return
     }
     const job = jobs[id]
-    state.jobs.active = { id, progress: 0 }
+    state.jobs.active = { id, progress: 0, agreedCoins: job.coins }
     if (job.kind === 'delivery') {
       for (const [i, point] of crateStarts.entries()) {
         const crate = state.items[i]
@@ -57,18 +59,19 @@ export function createOrders(
     if (!complete) return
     state.jobs.active = null
     state.jobs.completed++
-    payCrew({ type: 'order-pay', id: order.id, coins: job.coins })
+    payCrew({ type: 'order-pay', id: order.id, coins: order.agreedCoins ?? job.coins })
   }
 
   function deliverCrate(item: Item, slot: number) {
     if (item.delivered) return
-    creditCrate(item.id)
+    const delivery = state.jobs.active ? jobs[state.jobs.active.id] : starterShift.delivery
+    if ('driverXp' in delivery) creditCrate(item.id, delivery.driverXp)
     item.delivered = true
     if (state.jobs.active) {
       advanceOrder(1, slot)
     }
     else if (state.items.filter((entry) => entry.kind === 'crate').every((crate) => crate.delivered)) {
-      state.mission = 'fire'
+      state.mission = starterShift.delivery.next
       delete state.lookoutFireClearedAt
       payCrew({ type: 'job-pay', job: 'delivery', coins: starterPay.delivery.coins })
     }
@@ -91,7 +94,7 @@ export function createOrders(
   }
 
   function completeFire() {
-    state.mission = 'complete'
+    state.mission = starterShift.fire.next
     state.lookoutFireClearedAt = state.islandTime
     payCrew({ type: 'job-pay', job: 'fire', coins: starterPay.fire.coins })
     for (const tool of state.items.filter(({ kind }) => kind === 'extinguisher')) tool.spraying = false

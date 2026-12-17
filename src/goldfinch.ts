@@ -1,8 +1,13 @@
 import { goldfinch as g, organKit } from './assets/geometry/goldfinch.ts'
 import { aimedAt, type InteractionOption, type InteractionPolicies } from './interactions/definition.ts'
 import type { Player, Snapshot } from './protocol.ts'
-import { motionTime, nextDawn } from './weather.ts'
+import { goldfinchLines, goldfinchStory, searchKnown } from './storylines/scenes.ts'
+import { motionTime } from './weather.ts'
 import { distance, offset, type Point } from './world.ts'
+
+export const inesLead = goldfinchLines.lead
+export const nellRequest = 'Nell · ' + goldfinchLines.request
+export const nellThanks = 'Nell · ' + goldfinchLines.thanks
 
 export interface Singer { id: number, name: string }
 export interface RoadSong {
@@ -19,6 +24,14 @@ export interface RoadSong {
   free?: number
   home?: number
 }
+export function songStarted(song: RoadSong | undefined): song is RoadSong {
+  return !!song && searchKnown(song)
+}
+
+export function canFindNell(song: RoadSong | undefined, now: number): song is RoadSong {
+  return !!song && goldfinchStory.ready('goldfinch:find', song, now)
+}
+
 export interface Handcart {
   grips: (number | null)[]
   speed: number
@@ -109,13 +122,13 @@ export function rollCart(song: RoadSong, cart: Handcart, walkers: readonly (Poin
 }
 
 export function inMarket(song: RoadSong | undefined, now: number) {
-  return song?.home !== undefined && now >= nextDawn(song.home)
+  return !!song && goldfinchStory.ready('goldfinch:duet', song, now)
 }
 
 export function playingAt(state: Snapshot) {
   const song = state.greenLife?.song
-  if (inMarket(song, state.islandTime)) return g.market
-  return cartPose(song ?? emptySong())
+  if (!canFindNell(song, state.islandTime)) return
+  return inMarket(song, state.islandTime) ? g.market : cartPose(song)
 }
 
 export function echoAge(state: Snapshot) {
@@ -144,7 +157,7 @@ function standing(player: Player) {
 export function songOptions(state: Snapshot, player: Player): InteractionOption<MusicAction>[] {
   const song = state.greenLife?.song
   const cart = state.handcart
-  if (!cart || !song || !standing(player)) return []
+  if (!cart || !canFindNell(song, state.islandTime) || !standing(player)) return []
   const at = cartPose(song)
   function action(kind: MusicAction, label: string, point: Point, subject = 0): InteractionOption<MusicAction> {
     return { action: kind, subject, label, name: 'Goldfinch', key: 'E', at: aimedAt(point, g.towHeight), radius: g.pad }
@@ -232,7 +245,7 @@ export interface MusicFrame {
 
 export function songFrame(state?: Snapshot): MusicFrame | undefined {
   const song = state?.greenLife?.song, cart = state?.handcart
-  if (!state || !song || !cart) return
+  if (!state || !canFindNell(song, state.islandTime) || !cart) return
   const pulls = cart.winding?.map((id) => {
     const actor = state.players.find((p) => p.id === id)
     return actor && windingPart(state, actor)?.direct === false ? actor.id : undefined

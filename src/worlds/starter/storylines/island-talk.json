@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "resident": "island",
+  "remarks": [
+    {
+      "id": "island-wet",
+      "text": "{hello}, {listener}. Wet enough for you?",
+      "rain": true
+    },
+    {
+      "id": "island-farm",
+      "text": "At least {sky} is good for Island Farm.",
+      "rain": true
+    },
+    {
+      "id": "island-puddles",
+      "text": "Mind the puddles by the market. The drains back up in a shower.",
+      "rain": true
+    },
+    {
+      "id": "island-sky",
+      "text": "{hello}! Can’t complain about {sky}.",
+      "rain": false,
+      "hours": [
+        7,
+        18
+      ]
+    },
+    {
+      "id": "island-light",
+      "text": "Lovely light {today}. The water’s like glass.",
+      "rain": false,
+      "hours": [
+        6,
+        10
+      ]
+    },
+    {
+      "id": "island-days",
+      "text": "The days go quickly on this island, don’t they?",
+      "hours": [
+        16,
+        20
+      ]
+    },
+    {
+      "id": "island-lamps",
+      "text": "You’re out late, {listener}. The lamps are on along the road.",
+      "hours": [
+        19,
+        5
+      ]
+    },
+    {
+      "id": "island-stars",
+      "text": "Look up. Can you spot the first star?",
+      "rain": false,
+      "hours": [
+        18,
+        4
+      ],
+      "related": [
+        "event:night-watch"
+      ]
+    },
+    {
+      "id": "island-hurry",
+      "text": "{hello}. I’m on my way, can’t stop long.",
+      "stop": [
+        "walking"
+      ]
+    },
+    {
+      "id": "island-walk",
+      "text": "Walk with me a bit, if you’re going my way.",
+      "stop": [
+        "walking"
+      ],
+      "tier": [
+        "familiar",
+        "trusted"
+      ]
+    },
+    {
+      "id": "island-smoke",
+      "text": "Is that smoke over the lookout? I hope someone’s on it.",
+      "weight": 3,
+      "related": [
+        "starter:fire"
+      ]
+    },
+    {
+      "id": "island-flatbed",
+      "text": "If you’re heading east, there’s room for two in the flatbed.",
+      "weight": 2,
+      "related": [
+        "starter:delivery"
+      ]
+    },
+    {
+      "id": "island-ash",
+      "text": "The lookout still smells of ash, but the green is coming back.",
+      "related": [
+        "starter:fire"
+      ]
+    },
+    {
+      "id": "island-crew",
+      "text": "People say the harbor crew gets things done."
+    },
+    {
+      "id": "island-petition",
+      "text": "One more signature on the landing petition. I can almost hear the ferry.",
+      "weight": 2,
+      "related": [
+        "ferry:charter"
+      ]
+    },
+    {
+      "id": "island-busy",
+      "text": "Busy day for the flatbed, I see."
+    },
+    {
+      "id": "island-ridge",
+      "text": "Was that you gliding off Windstone Ridge? Braver than me."
+    },
+    {
+      "id": "island-survey",
+      "text": "Someone said you can see the whole island from up on the ridge, wings and all."
+    },
+    {
+      "id": "island-carrots",
+      "text": "The carrots at Island Farm look ready to pull."
+    },
+    {
+      "id": "island-stew",
+      "text": "Mara says you brought her carrots. That was kind.",
+      "related": [
+        "mara-supper"
+      ]
+    },
+    {
+      "id": "island-display",
+      "text": "Ines’s fish display was the talk of the square.",
+      "related": [
+        "ines-display"
+      ]
+    },
+    {
+      "id": "island-load",
+      "text": "Bram can’t stop going on about that staged load. High praise, from Bram.",
+      "related": [
+        "bram-staging"
+      ]
+    },
+    {
+      "id": "island-praise",
+      "text": "Wren’s gate swings like new. Everyone noticed.",
+      "related": [
+        "wren-gate"
+      ]
+    },
+    {
+      "id": "island-upset",
+      "text": "Wren seemed upset earlier. Something about that gate.",
+      "weight": 3,
+      "related": [
+        "outcome:wren-breach"
+      ]
+    },
+    {
+      "id": "island-welcome",
+      "text": "You’re always welcome here, {listener}.",
+      "tier": [
+        "trusted"
+      ],
+      "standing": [
+        "steady"
+      ]
+    },
+    {
+      "id": "island-strangers",
+      "text": "I keep meaning to ask where you two are from.",
+      "tier": [
+        "stranger"
+      ]
+    }
+  ]
+}

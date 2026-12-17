@@ -1,0 +1,17 @@
+#story-replay .visit-kept {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 6px 0;
+  font-size: 13px;
+}
+#story-replay input { width: auto; accent-color: var(--mint); }
+#story-replay output {
+  display: block;
+  margin-top: 9px;
+  border-left: 2px solid currentColor;
+  padding-left: 9px;
+  line-height: 1.5;
+  color: var(--salmon);
+}
+#story-replay output[data-pass=true] { color: var(--mint); }

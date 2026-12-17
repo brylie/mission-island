@@ -25,8 +25,14 @@ export function createJobBoard(dialog: HTMLDialogElement, request: (id: JobId) =
     detail.textContent = jobDescription(job)
     const button = document.createElement('button')
     button.type = 'button'
-    button.textContent = `Take order · ${job.coins} coins for the crew`
-    button.setAttribute('aria-label', `Take ${job.title}, ${job.coins} coins for the crew`)
+    function showPay(isActive = false, coins = job.coins) {
+      const amount = `${coins} ${coins === 1 ? 'coin' : 'coins'} for the crew`
+      const label = `${isActive ? 'Agreed pay' : 'Take order'} · ${amount}`
+      if (button.textContent === label) return
+      button.textContent = label
+      button.setAttribute('aria-label', isActive ? `Agreed pay for ${job.title}, ${amount}` : `Take ${job.title}, ${amount}`)
+    }
+    showPay()
     button.addEventListener('click', () => {
       if (pending) return
       pending = id
@@ -35,7 +41,7 @@ export function createJobBoard(dialog: HTMLDialogElement, request: (id: JobId) =
     })
     row.append(heading, detail, button)
     list.append(row)
-    return { id, row, button }
+    return { id, row, button, showPay }
   })
 
   dialog.addEventListener('close', () => {
@@ -66,8 +72,10 @@ export function createJobBoard(dialog: HTMLDialogElement, request: (id: JobId) =
         : charterText(state) + (ferryProjectOpen(state) ? ' The tally board by the barrier is open.' : '')
       if (note.textContent !== message) note.textContent = message
       if (progress.textContent !== milestone) progress.textContent = milestone
-      for (const { id, row, button } of entries) {
-        row.classList.toggle('active-job', active?.id === id)
+      for (const { id, row, button, showPay } of entries) {
+        const isActive = active?.id === id
+        showPay(isActive, isActive ? active.agreedCoins : undefined)
+        row.classList.toggle('active-job', isActive)
         button.disabled = !canAccept || Boolean(active || pending) || !online
       }
     },

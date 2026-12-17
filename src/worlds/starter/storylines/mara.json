@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "resident": "mara",
+  "offers": [
+    {
+      "id": "mara-supper",
+      "title": "Carrots for Mara’s supper",
+      "coins": 5,
+      "offer": "“Fish again! Could you bring a couple of carrots from Island Farm for my stew?”",
+      "reminder": "“Two carrots for the stew, please.”",
+      "detail": "Mara would like two carrots for a stew.",
+      "next": "Grow carrots at Island Farm, then give two to Mara at the small fishing dock or her porch by the depot trail.",
+      "gates": {
+        "all": [],
+        "any": [],
+        "trust": 0,
+        "stop": "any",
+        "from": 0,
+        "until": 24
+      }
+    }
+  ]
+}

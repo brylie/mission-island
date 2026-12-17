@@ -1,3 +1,4 @@
+import { firstPrint } from './residents/penny-favors.ts'
 import { brassModel, brassPockets } from './assets/geometry/seabrook-post.ts'
 import { ferryServiceRestored } from './ferry-repair.ts'
 import { heldItem } from './interactions/cargo.ts'
@@ -11,9 +12,17 @@ const radius = 0.51
 const reach = 2.5
 export const handoffLimit = 2
 const first = 'weather'
-const reunion = 'reunion'
+export const printRound = {
+  id: 'shipyard',
+  after: firstPrint.id,
+  ready: ({ greenLife }: Snapshot) => greenLife?.penny?.print !== undefined && !greenLife.post?.stamped,
+} as const
 const ordinary = [first, 'tea', 'garden', 'sail'] as const
-const restored = [reunion, 'garden', 'tea', first, 'sail'] as const
+const restored = ['reunion', 'garden', 'tea', first, 'sail'] as const
+
+export function needsFerry(id: string) {
+  return restored.some((key) => key === id) && !ordinary.some((key) => key === id)
+}
 export const postPay = 6
 
 export interface Postbook {
@@ -46,7 +55,7 @@ export function nextRound(state: Snapshot) {
   const post = state.greenLife?.post
   if (post?.active) return post.active.id
   if (post?.completedDay === postDay(state)) return
-  if (state.greenLife?.penny?.print !== undefined && !post?.stamped) return 'shipyard'
+  if (printRound.ready(state)) return printRound.id
   const routes = ferryServiceRestored(state) ? restored : ordinary
   const index = (post?.count ?? 0) % routes.length
   return routes[index] === post?.last ? routes[(index + 1) % routes.length] : routes[index]
@@ -72,15 +81,15 @@ export function postInteractions(state: Snapshot, player: Player): InteractionOp
   const id = nextRound(state)
   if (!id) return []
   const index = state.greenLife.post?.active?.collected.length ?? 0
-  const reply = id === 'shipyard' ? 'Stamp the reply with Penny' : 'File the reply'
+  const reply = id === printRound.id ? 'Stamp the reply with Penny' : 'File the reply'
   const label = active ? (index >= handoffLimit ? reply : 'Exchange letters') : `Take the post · ${rounds[id].title}`
   const subject = (state.greenLife.post?.count ?? 0) * (handoffLimit + 1) + index
   return [{ action: active ? 'carry-letter' : 'start-round', key: 'E', subject, favor: id, label, name: 'Village post', at: aimedAt(pocket, brassModel.y), radius }]
 }
 
 function validStamp({ stamped, count, active, last }: Postbook, printed: boolean) {
-  if (!Number.isSafeInteger(count) || count < 0 || (last === 'shipyard' && !stamped)) return false
-  if (active?.id === 'shipyard') return printed && !stamped
+  if (!Number.isSafeInteger(count) || count < 0 || (last === printRound.id && !stamped)) return false
+  if (active?.id === printRound.id) return printed && !stamped
   return stamped === undefined || (printed && stamped === true && count > 0)
 }
 

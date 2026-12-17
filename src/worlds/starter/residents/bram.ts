@@ -1,3 +1,5 @@
+import { afterStarter } from '../../../storylines/gates.ts'
+import { authoredOffer } from '../../../storylines/source.ts'
 import { quarterTurnRadians } from '../../../math/angles.ts'
 import type { ResidentDefinition } from '../../../residents/definition.ts'
 import { bramRemarks } from './remarks.ts'
@@ -11,7 +13,6 @@ import { starterHouseholdHours, starterResidentSites } from '../layout/sites.ts'
 const tallyShiftStartHour = 6.5
 const tallyShiftEndHour = 16.5
 const depotWalkMetresPerHour = 30
-const stagingRewardCoins = 5
 const stagingBayReachM = 1.4
 
 const { officeDoor, depotLaneCorner, tallyOffset } = starterResidentSites.bram
@@ -70,15 +71,8 @@ export const bram: ResidentDefinition = {
     },
   },
   favors: [{
-    id: 'bram-staging',
-    title: 'Stage a load for Bram',
-    coins: stagingRewardCoins,
-    trust: 1,
+    ...authoredOffer('bram-staging'),
     kind: { cargo: 'crate', drop: stagingBay, radius: stagingBayReachM, place: 'the marked staging bay beside the depot' },
-    available: (state) => state.mission === 'complete',
-    offer: '“Tomorrow’s outgoing load needs staging. Could your crew set a crate in the marked bay beside the depot, off the road?”',
-    reminder: '“One crate in the marked bay beside the depot. Keep the road clear while you work.”',
-    detail: 'Bram needs one crate staged in the marked bay beside the depot.',
-    next: 'Carry a crate from the freight yard and set it down in the yellow staging bay beside Harbor Depot. Keep Harbor Depot road clear.',
+    conditions: [afterStarter],
   }],
 }

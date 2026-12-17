@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "board": [
+    {
+      "id": "farm-supplies",
+      "title": "Farm supplies",
+      "coins": 6
+    },
+    {
+      "id": "beach-gear",
+      "title": "Beach gear",
+      "coins": 10
+    },
+    {
+      "id": "market-fish",
+      "title": "Fresh fish order",
+      "coins": 6
+    },
+    {
+      "id": "market-carrots",
+      "title": "Carrot order",
+      "coins": 8
+    }
+  ]
+}

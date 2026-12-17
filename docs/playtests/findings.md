@@ -20,6 +20,21 @@ For each session, copy the block below. Give each distinct observation a short t
 - Retest — setup, observable pass condition, owner if assigned, and result/build when repeated.
 ```
 
+### 2026-12-16 · Storylines review · One conversation opens the clearing
+
+- **Starting point.** Automated review of `9f40c0f` with two Chromium sessions at 1280 × 800 on a fresh **Goldfinch** checkpoint. No family participants.
+- **Both screens.** Crew 1 chose **Go to → First culvert · Fire Road**, walked forward for 2.4 seconds and stopped facing an empty clearing. Crew 2 pressed **E** to talk to Ines at Seabrook Market. Nell, the cart, planks and loose music appeared for Crew 1.
+- **Alternate opening.** In a disposable project, choose **By exploring** and **On report** in [Edit scene](../storylines.md#follow-a-story). Applying the draft left files unchanged. Saving changed only `goldfinch.json`. On a fresh run, Crew 1 saw Nell while Crew 2 stayed at the talk prompt.
+- **Node probe.** Browser play stopped at the clearing. With `told = 0` and `free = 60`, neither version showed the cart at market at island time 80. Adding `home = 80` opened only **On report**. Both opened by the following dawn.
+- **Concert retest.** The rescue tune could carry into the market. In the passing [two-player host test](../../test/goldfinch-rules.test.mjs), one player freed the cart and the other reported to Ines one second later. With **On report**, the host cleared the tune and crank timers immediately. Both handle prompts were available. Listening in the browser remains open.
+- **Phone retest.** At 390 × 844, all three dialogue fields showed their full text, including the route cue. Cancel and Apply remained visible.
+
+### 2026-12-16 · Storylines review · What survives an edit
+
+- **Browser check.** Rename an order and swap the first tractor stops. A grouped save previously restarted the server twice and briefly failed to load a module. After revision, only the board and tour files changed, with one restart. Fresh game imports and the CLI agreed.
+- **Agreed pay.** Repricing accepted work could change the payout. Host tests cover acceptance and settlement for [orders](../../test/game-orders.test.mjs) and [ordinary favors](../../test/game-residents.test.mjs). In a separate Chromium check using supplied snapshots, the fish order and its accessible label both showed agreed prices of 19 and 0, and the installed price of 6 for an older record or a reopened board after completion.
+- **Study order.** Moving the marsh study ahead of the shoal exposed advice tied to a fixed order. The [study checks](../../test/storyline-resident-gates.test.mjs) put the marsh first and last. Tove should discuss the latest study while both players keep any loans already earned.
+
 ### 2026-12-16 · Two ways up from Alder Creek
 
 - **Starting point.** Automated walk, no family participants. Two browser clients joined the summer checkpoint with no save, near dawn at Alder Ford. The guide stayed closed. Each screen led a short leg. A separate two-client host replay followed the known route from east of the ford to the Westfell shelf, switching leaders in the woods.

@@ -1,5 +1,6 @@
+import type { CreditCrate } from '../src/ore-contracts.ts'
 import { createBayBells } from './bay-bells.ts'
-import { donationAmount, emptyLedger, fitting, ferryProjectOpen, ferryStages, stageNeeds } from '../src/ferry-repair.ts'
+import { timberDriverXp, donationAmount, emptyLedger, fitting, ferryProjectOpen, ferryStages, stageNeeds } from '../src/ferry-repair.ts'
 import type { FerryAction } from '../src/ferry-repair.ts'
 import type { Item, Snapshot } from '../src/protocol.ts'
 import type { createCargoPhysics } from '../src/simulation/cargo.ts'
@@ -14,7 +15,7 @@ export function createFerryRepair(
   state: Snapshot,
   physics: Pick<ReturnType<typeof createCargoPhysics>, 'remove' | 'relocate'>,
   notifyCrew: (message: CrewNotice) => void,
-  creditCrate: (id: number) => void,
+  creditCrate: CreditCrate,
   checkpoint?: () => void,
 ) {
   const repair = () => state.ferryRepair
@@ -81,7 +82,7 @@ export function createFerryRepair(
   function deliverCrate(item: Item, playerId: number) {
     const current = repair()
     if (item.delivered || current.haul <= 0) return
-    creditCrate(item.id)
+    creditCrate(item.id, timberDriverXp)
     item.delivered = true
     current.haul--
     current.ledger[current.stage].crates[playerId]++

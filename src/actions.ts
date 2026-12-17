@@ -1,6 +1,6 @@
 import { finsReady } from './diving.ts'
 import { fishOption } from './windfish.ts'
-import { musicCaption } from './goldfinch.ts'
+import { musicCaption, songStarted } from './goldfinch.ts'
 import { hasMask } from './journal/sightings.ts'
 import type { Item, Player, Snapshot } from './protocol'
 import { extinguisherCharge } from './wildfire.ts'
@@ -116,7 +116,8 @@ function ridingHint(state: Snapshot, player: Player, freeDrive: boolean): [strin
 // Nell's lead, offer the whistle from the driver's side and the bag from
 // the passenger's. A deliberate aim can still take any other tool.
 function searchGear(state: Snapshot, player: Player, first?: Interaction) {
-  if (state.greenLife?.song?.found || first?.action !== 'pick-up' || !state.items.find((i) => i.id === first.subject)?.stowed) return first
+  const song = state.greenLife?.song
+  if (!songStarted(song) || song.found || first?.action !== 'pick-up' || !state.items.find((i) => i.id === first.subject)?.stowed) return first
   const t = state.vehicles.pickup
   const side = Math.cos(t.heading) * (player.x - t.x) - Math.sin(t.heading) * (player.z - t.z)
   const kind = side > 0 ? 'throw-bag' : 'whistle'

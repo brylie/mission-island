@@ -1,3 +1,4 @@
+import { authoredOffer } from '../../../storylines/source.ts'
 import { storyFavor } from '../../../residents/penny-favors.ts'
 import { quarterTurnRadians } from '../../../math/angles.ts'
 import { farmOrderStatus, farmOffer } from '../../../farm-orders.ts'
@@ -11,7 +12,6 @@ export const firstConcert = storyFavor('ines-goldfinch', 'Music for market day',
 const marketOpensHour = 7.5
 const marketClosesHour = 18
 const marketWalkMetresPerHour = 40
-const fishDeliveryRewardCoins = 5
 const requestedFishCount = 2
 
 const { porch, squareCorner, stall } = starterResidentSites.ines
@@ -44,14 +44,7 @@ export const ines: ResidentDefinition = {
     },
   },
   favors: [{
-    id: 'ines-display',
-    title: 'Fresh fish for the market display',
-    coins: fishDeliveryRewardCoins,
-    trust: 1,
+    ...authoredOffer('ines-display'),
     kind: { goods: 'fish', quantity: requestedFishCount },
-    offer: '“My morning display looks bare without fresh fish. Could your crew bring me two from the harbor?”',
-    reminder: '“Two fresh fish for the display, when you have a catch. Mara can show you the best spot on the dock.”',
-    detail: 'Ines needs two fresh fish for the morning display.',
-    next: 'Catch two fish, then give them to Ines at the Seabrook Market stall or her coral house across the square.',
   }, firstConcert],
 }

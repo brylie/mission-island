@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import fs, { rmSync, mkdtempSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
+import { joinStoryFiles, newStoryOffer, splitStoryFiles, storyDraft, storyFilenames, storyResidents } from '../src/storylines/authoring.ts'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fromThisComputer, fromThisSite, workbenchSave, writeFileAtomically } from '../server/workbench-save.ts'
 import { readRoadLayouts, roadsSource } from '../src/road-layout-source.ts'
 import { gradedRoadKinds } from '../src/assets/geometry/road-kinds.ts'
-import { roadSavePath, workbenchSaveHeader } from '../src/workbench-save-contract.ts'
+import { roadSavePath, storySavePath, workbenchSaveHeader } from '../src/workbench-save-contract.ts'
 
 const road = { id: 'fire-road', name: 'Highwood fire road', kind: 'fire-road', points: [{ x: 12, z: 20 }, { x: -40.123, z: 150 }], bends: [3.456] }
 
@@ -53,13 +55,23 @@ test('the checked-in road layout matches what a save would write', () => {
   assert.ok(source.startsWith(header), 'roads.ts starts with the generated header')
 })
 
-function middleware(root) {
+function middleware(root, route = roadSavePath, events = [], failRestart = false) {
   let handler
   const use = (path, fn) => {
-    assert.equal(path, roadSavePath)
-    handler = fn
+    if (path === route) handler = fn
   }
-  workbenchSave(root).configureServer({ middlewares: { use } })
+  workbenchSave(root).configureServer({
+    middlewares: { use },
+    watcher: {
+      unwatch: (paths) => events.push(['pause', paths.length]),
+      add: (paths) => events.push(['resume', paths.length]),
+    },
+    restart: async () => {
+      events.push(['restart'])
+      if (failRestart) throw new Error('test failure')
+    },
+    config: { logger: { error: (message) => events.push(['log', message]) } },
+  })
   return handler
 }
 
@@ -72,10 +84,13 @@ function call(handler, { method = 'POST', address = '127.0.0.1', header = 'save'
     }
     const headers = { host, ...(origin && { origin }), ...(site && { 'sec-fetch-site': site }), ...(header && { [workbenchSaveHeader]: header }) }
     const request = { method, headers, socket: { remoteAddress: address }, setEncoding() {}, on, destroy() {} }
-    const response = { statusCode: 0, setHeader() {}, end: (message) => resolve({ status: response.statusCode, message }) }
+    const replies = []
+    const response = { statusCode: 0, setHeader() {}, end: (message) => replies.push({ status: response.statusCode, message }) }
     handler(request, response)
     listeners.data?.(body)
     listeners.end?.()
+    assert.equal(replies.length, 1)
+    resolve(replies[0])
   })
 }
 
@@ -118,4 +133,133 @@ test('roads.ts is written whole or not at all', () => {
   assert.throws(() => writeFileAtomically(join(dir, 'missing-folder', 'roads.ts'), 'lost'))
   assert.equal(readFileSync(file, 'utf8'), 'new')
   assert.deepEqual(readdirSync(dir), ['roads.ts'])
+})
+
+function storyProject(t, failRestart = false) {
+  const root = mkdtempSync(join(tmpdir(), 'story-save-'))
+  t.after(() => rmSync(root, { force: true, recursive: true }))
+  const dir = join(root, 'src/worlds/starter/storylines')
+  mkdirSync(dir, { recursive: true })
+  const baseline = storyDraft()
+  const draft = storyDraft()
+  const events = []
+  const handler = middleware(root, storySavePath, events, failRestart)
+  const write = (name, value) => writeFileSync(join(dir, name), value)
+  const files = () => Object.fromEntries(readdirSync(dir).map((name) => [name, readFileSync(join(dir, name), 'utf8')]))
+  const save = (options = {}) => call(handler, { body: JSON.stringify({ draft, baseline }), ...options })
+  for (const [name, value] of Object.entries(splitStoryFiles(baseline))) write(name, value)
+  return { dir, draft, files, save, write, events }
+}
+
+test('project saves reload a revised favor and new errand, touching only their owners', async (t) => {
+  const { draft, files, save, write, events } = storyProject(t)
+  write('kit.json', files()['kit.json'] + '\n')
+  write('notes.md', 'Manual notes')
+  const before = files()
+  draft.offers.find((entry) => entry.id === 'mara-supper').title = 'Dinner is served'
+  draft.offers.push(newStoryOffer('bram', 'bram-visit'))
+  assert.equal((await save()).status, 204)
+  assert.deepEqual(events, [['pause', 2], ['restart']])
+  const after = files()
+  for (const name of Object.keys(before)) {
+    if (!['bram.json', 'mara.json'].includes(name)) assert.equal(after[name], before[name])
+  }
+  delete after['notes.md']
+  const project = joinStoryFiles(after)
+  assert.deepEqual(Object.keys(after).sort(), [...storyFilenames].sort())
+  const favors = storyResidents(project).flatMap((resident) => resident.favors)
+  assert.equal(favors.find((row) => row.id === 'mara-supper').title, 'Dinner is served')
+  assert.deepEqual(favors.find((row) => row.id === 'bram-visit').kind, { goods: 'fish', quantity: 1 })
+  assert.equal((await save()).status, 409)
+  const changed = joinStoryFiles(after)
+  changed.offers.find((row) => row.id === 'bram-visit').quantity = 2
+  assert.equal((await save({ body: JSON.stringify({ baseline: project, draft: changed }) })).status, 400)
+  assert.deepEqual(files(), { ...after, 'notes.md': 'Manual notes' })
+})
+
+test('story saves require local Workbench access, valid data and the current project', async (t) => {
+  const { draft, files, save, write, events } = storyProject(t)
+  const before = files()
+  assert.equal((await save()).status, 204)
+  for (const options of [{ method: 'GET' }, { header: '' }, { address: '192.168.0.7' }, { origin: 'https://other.example' }]) {
+    assert.equal((await save(options)).status, 403)
+  }
+  assert.equal((await save({ body: 'é'.repeat(1100000) })).status, 413)
+  assert.equal((await save({ body: '{}' })).status, 400)
+  draft.offers[0].coins = -1
+  assert.equal((await save()).status, 400)
+  assert.deepEqual(files(), before)
+  draft.offers[0].coins = 42
+  const external = storyDraft()
+  external.offers.at(-1).title = 'A manual revision'
+  write('kit.json', splitStoryFiles(external)['kit.json'])
+  const edited = files()
+  assert.equal((await save()).status, 409)
+  assert.deepEqual(files(), edited)
+  assert.deepEqual(events, [], 'unchanged, rejected and stale saves leave watchers alone')
+})
+
+test('if the second rename fails the first resident is restored', async (t) => {
+  const { draft, files, save, events } = storyProject(t)
+  const before = files()
+  draft.offers[0].title = 'Opening'
+  draft.offers.at(-1).title = 'Closing'
+  const rename = fs.renameSync
+  let count = 0
+  const mocked = t.mock.method(fs, 'renameSync', (...args) => {
+    if (++count === 2) throw new Error('Second rename failed')
+    rename(...args)
+  })
+  syncBuiltinESMExports()
+  try {
+    assert.equal((await save()).status, 500)
+    assert.equal(count, 3)
+    assert.deepEqual(events, [['pause', 2], ['resume', 2]])
+    assert.deepEqual(files(), before)
+  }
+  finally {
+    mocked.mock.restore()
+    syncBuiltinESMExports()
+  }
+})
+
+test('failed staging cleanup preserves the save result and restart', async (t) => {
+  const { dir, draft, save, events } = storyProject(t)
+  const stage = join(fs.realpathSync(dir), '.workbench-save')
+  const remove = fs.rmSync
+  const mocked = t.mock.method(fs, 'rmSync', (path, options) => {
+    if (path === stage) throw new Error('Cleanup failed')
+    remove(path, options)
+  })
+  syncBuiltinESMExports()
+  try {
+    assert.equal((await save()).status, 204, 'unchanged')
+    assert.deepEqual(events.map(([action]) => action), ['log'])
+    remove(stage, { recursive: true })
+    events.length = 0
+
+    draft.offers.push(newStoryOffer('bram', 'bram-visit'))
+    assert.equal((await save()).status, 204)
+    assert.equal(readFileSync(join(dir, 'bram.json'), 'utf8'), splitStoryFiles(draft)['bram.json'])
+    assert.deepEqual(events.map(([action]) => action), ['pause', 'log', 'restart'])
+    assert.match(events[1][1], /[.]workbench-save.*Cleanup failed/)
+    remove(stage, { recursive: true })
+    events.length = 0
+
+    assert.equal((await save()).status, 409, 'stale baseline')
+    assert.deepEqual(events.map(([action]) => action), ['log'])
+  }
+  finally {
+    mocked.mock.restore()
+    syncBuiltinESMExports()
+  }
+})
+
+test('if Vite cannot restart, keep the saved changes and resume watching', async (t) => {
+  const { draft, files, save, events } = storyProject(t, true)
+  draft.offers[0].title = 'New opening'
+  assert.equal((await save()).status, 204)
+  assert.equal(joinStoryFiles(files()).offers[0].title, 'New opening')
+  assert.deepEqual(events.slice(0, 3), [['pause', 1], ['restart'], ['resume', 1]])
+  assert.match(events[3][1], /Restart the dev server/)
 })

@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "resident": "mara",
+  "remarks": [
+    {
+      "id": "mara-mackerel",
+      "text": "The mackerel are running close in {today}.",
+      "rain": false,
+      "stop": [
+        "work"
+      ]
+    },
+    {
+      "id": "mara-bite",
+      "text": "Fish bite better in the rain. Don’t ask me why.",
+      "rain": true,
+      "stop": [
+        "work"
+      ]
+    },
+    {
+      "id": "mara-gulls",
+      "text": "Watch the gulls. They find the shoals before I do.",
+      "stop": [
+        "work"
+      ]
+    },
+    {
+      "id": "mara-knees",
+      "text": "My knees tell me when the weather’s turning.",
+      "stop": [
+        "home",
+        "walking"
+      ]
+    },
+    {
+      "id": "mara-hook",
+      "text": "I keep a spare hook in every coat. You learn.",
+      "tier": [
+        "familiar",
+        "trusted"
+      ]
+    },
+    {
+      "id": "mara-tea",
+      "text": "Off home for a pot of tea, {listener}.",
+      "hours": [
+        17,
+        20
+      ],
+      "stop": [
+        "walking"
+      ],
+      "related": [
+        "mara-supper"
+      ]
+    }
+  ]
+}

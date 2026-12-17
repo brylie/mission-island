@@ -1,3 +1,4 @@
+import type { OfferGates } from '../storylines/model.ts'
 import type { CrewAppearance } from '../crew-appearance.ts'
 import type { Goods } from '../farm.ts'
 import type { Player, Snapshot } from '../protocol.ts'
@@ -66,14 +67,29 @@ export type FavorKind =
 
 export interface FavorGuide { title: string, detail: string, next: string }
 
+// The world owns a physical check. Its label and predecessor travel with
+// the same predicate into the story graph. A legacy save may already have
+// the world change, so the predecessor does not add another ledger check.
+export interface FavorCondition {
+  label: string
+  after?: string
+  milestone?: string
+  test(state: Snapshot): boolean
+}
+
 export interface FavorDefinition {
   id: string
   title: string
   coins: number
   trust: number
   kind: FavorKind
-  // The resident asks only while this holds. Defaults to always.
-  available?(state: Snapshot): boolean
+  loan?: string
+  gates?: OfferGates
+  requires?: string[]
+  minimumTrust?: number
+  conditions?: readonly FavorCondition[]
+  // A receipt awarded by a world event never competes for the offer slot.
+  eventOnly?: boolean
   // What the resident says when asking, and while waiting.
   offer: string
   reminder: string
@@ -119,6 +135,8 @@ export interface ResidentDefinition {
   conversation: ConversationTrait
   // Offered one at a time, in order.
   favors: readonly FavorDefinition[]
+  // Reserve later errands for recovery after a promise can be broken.
+  extraAfter?: string
   // The resident's own small talk, mixed with the island's shared remarks.
   remarks?: readonly Remark[]
   // Talking distance in metres.

@@ -1,3 +1,5 @@
+import { crateCredit } from './ore-contracts.ts'
+import { starterFinished } from './storylines/starter.ts'
 import { bellGuide, signalPads, song, validTune, type HomeTune } from './bay-bells.ts'
 import { charterCount, charterText } from './ferry-charter.ts'
 import { carriedMaterial, type RepairMaterial } from './materials-work.ts'
@@ -15,9 +17,9 @@ import { ferryBarrier, rampDeck, tallyBoard, tallyControlOffsetX, timberPickups,
 const coinsPerStage = 12
 export const cratesPerStage = 2
 export const ferryStages = [
-  { id: 'brace', title: 'Brace the landing', coins: coinsPerStage, crates: cratesPerStage },
-  { id: 'deck', title: 'Lay the new deck', coins: coinsPerStage, crates: cratesPerStage },
-  { id: 'open', title: 'Open the ramp', coins: coinsPerStage, crates: cratesPerStage },
+  { id: 'brace', title: 'Brace the landing', acceptsStone: true, coins: coinsPerStage, crates: cratesPerStage },
+  { id: 'deck', title: 'Lay the new deck', acceptsStone: false, coins: coinsPerStage, crates: cratesPerStage },
+  { id: 'open', title: 'Open the ramp', acceptsStone: true, coins: coinsPerStage, crates: cratesPerStage },
 ] as const
 const donationStep = 5
 const tallyRadius = 2.6
@@ -82,7 +84,7 @@ export function deckTop({ x, z }: Point) {
 
 // Each order or signature contributes to the same four-place charter.
 export function ferryProjectOpen(state: CharterState) {
-  return state.mission === 'complete' && charterCount(state) >= secondIslandGoal
+  return starterFinished(state) && charterCount(state) >= secondIslandGoal
 }
 
 export function stageNeeds({ ferryRepair }: Pick<Snapshot, 'ferryRepair'>) {
@@ -97,6 +99,8 @@ export function donationAmount(state: ProjectState & Pick<Snapshot, 'crewCoins'>
   const needs = ferryProjectOpen(state) ? stageNeeds(state) : undefined
   return needs ? Math.max(0, Math.min(donationStep, needs.coinsLeft, state.crewCoins)) : 0
 }
+
+export const timberDriverXp = crateCredit
 
 // Timber rides in the depot crates, so an order waits until no delivery uses them and none is in anyone's hands.
 export function canOrderTimber(state: ProjectState & Pick<Snapshot, 'items'>) {
@@ -141,7 +145,7 @@ export function fitting(state: ProjectState & Pick<Snapshot, 'items'>, player: P
     || state.items.some((item) => item.holder === player.id) || !ferryProjectOpen(state)) return
   const needs = stageNeeds(state)
   if (!needs || !needs.cratesLeft) return
-  const stone = needs.id !== 'deck' && carriedMaterial(player, 'stone') > 0
+  const stone = needs.acceptsStone && carriedMaterial(player, 'stone') > 0
   if (!stone && !carriedMaterial(player, 'timber')) return
   const use = stone
     ? (needs.id === 'brace' ? 'a stone footing' : 'a stone counterweight')
@@ -203,7 +207,7 @@ function contributors(state: Pick<Snapshot, 'players'>, ledger: FerryLedger) {
 
 export function ferryNextStep(state: ProjectState & Pick<Snapshot, 'items' | 'crewCoins'>) {
   if (!ferryProjectOpen(state)) {
-    return state.mission === 'complete'
+    return starterFinished(state)
       ? `Finish ${plural(secondIslandGoal - charterCount(state), 'more harbor order')} or help a new neighbour for each missing signature`
       : 'Finish the starter shift. Your neighbours’ signatures will be waiting.'
   }
@@ -292,7 +296,7 @@ export function isFerryRepair(value: unknown, islandTime: number): value is Ferr
     const coins = sum(entry.coins), crates = sum(entry.crates), needs = ferryStages[i]
     if ((entry.post ?? 0) > coins) return false
     const fitted = entry.fitted ?? []
-    if (needs.id === 'deck' && fitted.some((part) => part.material === 'stone')) return false
+    if (!needs.acceptsStone && fitted.some((part) => part.material === 'stone')) return false
     if (entry.crates.some((n, slot) => n < fitted.filter((part) => part.slot === slot).length)) return false
     const finished = coins === needs.coins && crates === needs.crates
     return i < stage ? finished : !finished && coins <= needs.coins && crates + haul <= needs.crates
