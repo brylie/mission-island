@@ -21,7 +21,11 @@ export function talkList(graph: StoryGraph, lines: StoryNode[], resident: string
   picker.add(new Option('All speakers', ''))
   for (const owner of speakers(graph)) picker.add(new Option(speaker(owner), owner))
   picker.value = resident ?? ''
-  picker.onchange = () => filter(picker.value)
+  picker.onchange = () => {
+    const hadFocus = document.activeElement === picker
+    filter(picker.value)
+    if (hadFocus) controls.querySelector('select')?.focus({ preventScroll: true })
+  }
   controls.replaceChildren(picker, button('+ New line', add, 'gold'))
   const list = byId('talk-lines')
   const focused = list.contains(document.activeElement)

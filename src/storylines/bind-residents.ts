@@ -3,11 +3,13 @@ import { nativeResidents } from '../worlds/starter/residents/native.ts'
 import type { StoryDraft, StoryOffer } from './model.ts'
 import { offerFields, source } from './source.ts'
 
+const goodsFavorTrust = 1
+
 function goodsFavor(row: StoryOffer, after?: string): FavorDefinition {
   return {
     ...offerFields(row),
     id: row.id,
-    trust: 1,
+    trust: goodsFavorTrust,
     requires: after ? [after] : [],
     kind: { goods: row.goods!, quantity: row.quantity! },
   }

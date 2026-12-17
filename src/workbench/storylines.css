@@ -70,6 +70,7 @@ input:not([type=checkbox],[type=range]), textarea, select {
 .canvas {
   min-height: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   background: radial-gradient(ellipse at 42% 42%, #1b3333, #112021 85%);
 }

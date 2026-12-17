@@ -153,12 +153,20 @@ function saveStories(root: string, body: string, response: ServerResponse, serve
     publish(directory, stage, before, after, changed)
   }
   catch (error) {
-    if (paths.length) server.watcher.add(paths)
     keepBackups = error instanceof RecoveryRequired
+    if (paths.length) server.watcher.add(paths)
     throw error
   }
   finally {
-    if (!keepBackups) rmSync(stage, { recursive: true, force: true })
+    if (!keepBackups) {
+      try {
+        rmSync(stage, { recursive: true, force: true })
+      }
+      catch (error) {
+        // Cleanup cannot undo a publish or change a reply already sent.
+        server.config.logger.error('Story saves blocked until you check and move ' + stage + '. ' + String(error))
+      }
+    }
   }
   reply(response, httpOk)
   void server.restart().catch((error: unknown) => {

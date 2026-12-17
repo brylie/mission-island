@@ -53,7 +53,11 @@ function index() {
   if (query.text) {
     const results = queryStory(graph, query).nodes
     groups.append(element('h3', results.length + ' matching stories'))
-    for (const node of results) groups.append(button(node.title, () => select(node.id)))
+    for (const node of results) {
+      const item = button(node.title, () => select(node.id))
+      item.setAttribute('aria-current', String(node.id === selection))
+      groups.append(item)
+    }
   }
   else {
     group('Residents', graph.nodes.flatMap((node) => node.resident && node.kind !== 'remark' ? [node.resident] : []), 'resident')

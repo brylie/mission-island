@@ -84,10 +84,13 @@ function call(handler, { method = 'POST', address = '127.0.0.1', header = 'save'
     }
     const headers = { host, ...(origin && { origin }), ...(site && { 'sec-fetch-site': site }), ...(header && { [workbenchSaveHeader]: header }) }
     const request = { method, headers, socket: { remoteAddress: address }, setEncoding() {}, on, destroy() {} }
-    const response = { statusCode: 0, setHeader() {}, end: (message) => resolve({ status: response.statusCode, message }) }
+    const replies = []
+    const response = { statusCode: 0, setHeader() {}, end: (message) => replies.push({ status: response.statusCode, message }) }
     handler(request, response)
     listeners.data?.(body)
     listeners.end?.()
+    assert.equal(replies.length, 1)
+    resolve(replies[0])
   })
 }
 
@@ -145,7 +148,7 @@ function storyProject(t, failRestart = false) {
   const files = () => Object.fromEntries(readdirSync(dir).map((name) => [name, readFileSync(join(dir, name), 'utf8')]))
   const save = (options = {}) => call(handler, { body: JSON.stringify({ draft, baseline }), ...options })
   for (const [name, value] of Object.entries(splitStoryFiles(baseline))) write(name, value)
-  return { draft, files, save, write, events }
+  return { dir, draft, files, save, write, events }
 }
 
 test('project saves reload a revised favor and new errand, touching only their owners', async (t) => {
@@ -213,6 +216,38 @@ test('if the second rename fails the first resident is restored', async (t) => {
     assert.equal(count, 3)
     assert.deepEqual(events, [['pause', 2], ['resume', 2]])
     assert.deepEqual(files(), before)
+  }
+  finally {
+    mocked.mock.restore()
+    syncBuiltinESMExports()
+  }
+})
+
+test('failed staging cleanup preserves the save result and restart', async (t) => {
+  const { dir, draft, save, events } = storyProject(t)
+  const stage = join(fs.realpathSync(dir), '.workbench-save')
+  const remove = fs.rmSync
+  const mocked = t.mock.method(fs, 'rmSync', (path, options) => {
+    if (path === stage) throw new Error('Cleanup failed')
+    remove(path, options)
+  })
+  syncBuiltinESMExports()
+  try {
+    assert.equal((await save()).status, 204, 'unchanged')
+    assert.deepEqual(events.map(([action]) => action), ['log'])
+    remove(stage, { recursive: true })
+    events.length = 0
+
+    draft.offers.push(newStoryOffer('bram', 'bram-visit'))
+    assert.equal((await save()).status, 204)
+    assert.equal(readFileSync(join(dir, 'bram.json'), 'utf8'), splitStoryFiles(draft)['bram.json'])
+    assert.deepEqual(events.map(([action]) => action), ['pause', 'log', 'restart'])
+    assert.match(events[1][1], /[.]workbench-save.*Cleanup failed/)
+    remove(stage, { recursive: true })
+    events.length = 0
+
+    assert.equal((await save()).status, 409, 'stale baseline')
+    assert.deepEqual(events.map(([action]) => action), ['log'])
   }
   finally {
     mocked.mock.restore()

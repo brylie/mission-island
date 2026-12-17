@@ -6,6 +6,11 @@ import { queryStory } from '../src/storylines/query.ts'
 import { storyLayout } from '../src/workbench/storylines-layout.ts'
 import { packStoryDraft, restoreStoryDraft } from '../src/workbench/storylines-storage.ts'
 
+test('empty searches still give the diagram positive dimensions', () => {
+  const { width, height } = storyLayout({ nodes: [], edges: [] })
+  assert.ok(width > 0 && height > 0)
+})
+
 test('the studio draws Wren’s real path, showing choices and recovery separately from priority', () => {
   const view = queryStory(storyGraph(), { resident: 'wren' })
   view.nodes = view.nodes.filter((node) => node.kind !== 'resident')

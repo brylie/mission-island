@@ -1,6 +1,6 @@
 # Storylines
 
-**Authoring guide · Working tool · Last tended 2026-12-16**
+**Authoring guide · Working tool · Last tended 2026-12-17**
 
 Run `npm run dev` and open [Storylines on this computer](http://localhost:5173/workbench.html?view=storylines). The same view opens from the [Asset Workbench](workbench.md) header. Explore a resident’s work, trace a qualification or edit a line of dialogue. The graph describes possible paths. The game host decides what a particular crew can do now.
 
@@ -52,7 +52,7 @@ Changing pay affects new agreements. The host saves `agreedCoins` for accepted [
 - **Apply to draft** validates the edit and keeps it in this browser when storage is available. If another tab changed the draft or storage fails, export before closing. **Discard** returns to the project.
 - **Export JSON** downloads one complete draft. **Import JSON** validates a complete draft up to 1 MiB and replaces local edits on confirmation. Older dialogue-only Goldfinch files and draft imports default to Ines first and the following dawn. When the project changes underneath a stored draft, use **Recover JSON** to download the earlier version before clearing it.
 - **Save to project** writes changed files on the local Vite development server. Use the same origin on localhost or a loopback address. The [save handler](../server/workbench-save.ts) requires a same-origin Workbench request from this computer. It checks fixed filenames, regular files and the project baseline. LAN guests and deployed builds can use export. Saving can restart the server. Warn the crew, reload, rejoin if necessary and review the Git diff.
-- On a conflict or custom formatting warning, export your draft, compare it with the current files and merge intentionally. If a save was interrupted, check the diff before retrying. A remaining `.workbench-save` directory blocks new saves. Stop the server, preserve that directory, compare its `.original` backups and staged files with the installed JSON, then restore a consistent set. Move the recovery directory outside the story folder and validate before resuming.
+- On a conflict or custom formatting warning, export your draft, compare it with the current files and merge intentionally. If a save was interrupted or the server logs a cleanup error, check the diff before retrying. Cleanup can fail even after the edits were saved. A remaining `.workbench-save` directory blocks new saves. Stop the server, preserve that directory, compare its `.original` backups and staged files with the installed JSON, then restore a consistent set. Move the recovery directory outside the story folder and validate before resuming.
 
 ## Query or check a change
 

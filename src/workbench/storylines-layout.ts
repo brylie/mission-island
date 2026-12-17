@@ -106,7 +106,7 @@ export function storyLayout(graph: StoryGraph) {
     rows.splice(0, leadingSteps, lead.flat())
   }
   const width = Math.max(1, ...rows.map((row) => row.length)) * stride - horizontalGap + margin + margin
-  const height = rows.length * step - verticalGap + margin + margin
+  const height = Math.max(1, rows.length) * step - verticalGap + margin + margin
   const cards: Card[] = []
   const positions = new Map<string, Card>()
   rows.forEach((row, index) => {
