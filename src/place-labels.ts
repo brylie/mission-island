@@ -1,7 +1,10 @@
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { Viewport } from '@babylonjs/core/Maths/math.viewport'
 import type { Scene } from '@babylonjs/core/scene'
-import { playerColors } from './assets/crew'
+import { restPlace } from './rest'
+import { inSkiff, sharingRide } from './actions'
+import type { roadFleet } from './road-fleet'
+import { playerColors, type createCrew } from './assets/crew'
 import * as rendering from './island-render-settings'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { behindBuilding } from './spotting'
@@ -123,9 +126,26 @@ function placeTag(scene: Scene, element: HTMLElement, viewport: Viewport, x: num
   element.style.visibility = point.z >= 0 && point.z <= 1 ? 'visible' : 'hidden'
 }
 
-export function personLabel(actor: Player) {
+function personLabel(actor: Player) {
   if (!actor.swimming) return rendering.standingLabelHeight
   return actor.under === undefined ? rendering.floatingLabelHeight : rendering.maskLabelHeight
+}
+
+const sleepingTagRise = 0.36
+
+export function crewTagPosition(actor: Player, rig: ReturnType<typeof createCrew>, { learnerFleet, truck }: ReturnType<typeof roadFleet>, state: Snapshot | undefined, close: boolean): [number, number, number] {
+  if (actor.sleeping && state && restPlace(state, actor)) {
+    const head = rig.head.pivot.getAbsolutePosition()
+    return [head.x, head.y + sleepingTagRise, head.z]
+  }
+  const boating = inSkiff(actor.seat)
+  const position = boating || !actor.seat ? rig.root.position : (actor.vehicle ? learnerFleet.node(actor.vehicle) : truck).position
+  const seatedHeight = actor.vehicle ? learnerFleet.labelHeight(actor.vehicle) : rendering.truckLabelHeight
+  const spread = !close && state?.players.some((player) => player.id !== actor.id && sharingRide(player, actor))
+    ? (actor.id - rendering.skiffSeatMidpoint) * rendering.skiffLabelSpread
+    : 0
+  const tagHeight = boating ? rendering.skiffLabelHeight : actor.seat ? seatedHeight : personLabel(actor)
+  return [position.x + spread, position.y + tagHeight, position.z]
 }
 
 function createTags(markers: HTMLElement) {

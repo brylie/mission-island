@@ -1,6 +1,6 @@
 # A long day on Juniper
 
-**Player guide and engineering note · Playable · Last tended 2026-12-16**
+**Player guide and engineering note · Playable · Last tended 2026-12-18**
 
 A summer afternoon should leave time to argue about which road to try, turn around for a bird or spend half an hour at home. No real-time appointment is required. Everyone in the crew sees the same clock, including someone who joins during an outing.
 
@@ -12,9 +12,9 @@ Behind Amber cottage the shared loft has two berths. Approach your own from the 
 
 In the [old Westfell shelter](ferry-green.md#a-night-beyond-west-track) or [Mountain Camp](../juniper-walks.md#a-walk-someone-remembers) to its northwest, use either blanket. At Mountain Camp, aim at the book by the door to read before turning in. A camper can wait for a friend still on the way. All connected players must agree again before sleeping through the night. If everyone is in one of the two shelters you can go on to dawn at 17:27, even if you are in different shelters. Otherwise the ordinary night window still opens at 18:00. A vote to see the evening can never turn into a vote to skip it.
 
-Your character lies back on the loft mattress or a camp blanket while waiting. The cottage door shows a small bed as your eyes close. Once everyone agrees, the view darkens, then opens with a sleepy blink in the new light. A key, click or scroll returns you to play immediately. Reduced motion uses a short fade.
+Your character lies back on the loft mattress or a camp blanket while waiting. The cottage door shows a small bed as your eyes close. Once everyone agrees, the view darkens, then opens with a sleepy blink in the new light. A key, click or scroll skips the blink. Try **E** during the blink after an afternoon rest. You should wake in the evening with no second vote pending. Press **E** again at a sleep spot once night rest is available to start a new vote. Movement works on the first press. Reduced motion uses a short fade.
 
-The blankets fit different heights. A sleeper settles with their head on the pillow and bends their knees to keep their heels on the bed. The Westfell bolster sits forward of the print. The loft and mill are too far apart to see at once, so their lamps share a single warm light for the room and crew.
+The view looks across your camp blanket from inside the shelter while you wait. If both of you approach the same blanket, the first sleeper keeps it and the second takes the free one. The blankets fit different heights. A sleeper settles with their head on the pillow and bends their knees to keep their heels on the bed. The Westfell bolster sits forward of the print. The loft and mill are too far apart to see at once, so their lamps share a single warm light for the room and crew.
 
 The host sends a single `rested` notice when it changes the clock. The renderer holds the previous view just long enough to show the last person settling down, including on solo outings. The host keeps simulating. Neither the pose nor the transition moves the saved player or replays on reconnect.
 

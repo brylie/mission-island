@@ -70,6 +70,8 @@ export function createTruckEngine(engine: AudioEngine, seed = 1) {
         voice?.setRate(target.rate, glide)
         voice?.setLevel(levels[layer], starting ? drive.startSeconds : drive.levelSeconds)
       }
+      // Share the moving chassis panner with finite signals from this cab.
+      return lane
     },
     effort: () => effort,
     dispose() {

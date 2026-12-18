@@ -1,5 +1,6 @@
+import { bindRestInput } from './rest-input'
 import { bindRecoveryOptions } from './recovery-options-ui'
-import { signalKey } from './road-controls'
+import { signalFeedback, signalKey } from './road-controls'
 import { createPrimaryInput } from './primary-input'
 import { chargeHint } from './recreation'
 import { bindToolSlots } from './tool-slots'
@@ -57,6 +58,7 @@ function element<T extends HTMLElement>(id: string) {
   return node as T
 }
 
+bindRestInput(window, () => renderer?.skipRest() ?? false)
 const canvas = element<HTMLCanvasElement>('island')
 const bootStatus = element('boot-status')
 const bootMessage = element('boot-message')
@@ -213,7 +215,7 @@ function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player 
 
 function update(state: Snapshot) {
   const earlier = snapshot?.players.find((player) => player.id === id)
-  actionFeedback = islandNotice(state, snapshot) ?? actionFeedback
+  actionFeedback = signalFeedback(state, snapshot, id) ?? islandNotice(state, snapshot) ?? actionFeedback
   if (snapshot?.aviation.flight?.pilotId === id && state.aviation.flight?.pilotId !== id) keys.clear()
   snapshot = state
   checkpointControls.update(state.playtest)

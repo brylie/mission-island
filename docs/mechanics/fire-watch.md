@@ -1,6 +1,6 @@
 # Fire watch: stations, the tower and wildfires
 
-**Playable · Last tended 2026-12-17.** After the starter shift, wildfires break out now and then somewhere on Juniper Island. The crew finds each one from the Fire Watch tower or on foot, takes extinguishers from the red fire stations and puts it out before it spreads. The loop practices the parts of a search and rescue callout: spot it, fix its position, bring the right equipment and work together. The [creative direction](../design/creative-direction.md#what-we-take-from-our-references) names its references, Firewatch and Stormworks: Build and Rescue.
+**Playable · Last tended 2026-12-18.** After the starter shift, wildfires break out now and then somewhere on Juniper Island. The crew finds each one from the Fire Watch tower or on foot, takes extinguishers from the red fire stations and puts it out before it spreads. The loop practices the parts of a search and rescue callout: spot it, fix its position, bring the right equipment and work together. The [creative direction](../design/creative-direction.md#what-we-take-from-our-references) names its references, Firewatch and Stormworks: Build and Rescue.
 
 ## Fire stations
 
@@ -112,7 +112,7 @@ MISSION_ISLAND_CHECKPOINT=headwaters MISSION_ISLAND_CREW_SIZE=2 npm run playtest
 MISSION_ISLAND_CHECKPOINT=night-watch MISSION_ISLAND_CREW_SIZE=2 npm run playtest
 ```
 
-- **Headwaters** starts each walker at a different piece of debris. For the [winch alternative](learner-driving.md#winch-the-fallen-alder), leave the branch in place and walk west to the pickup. Take the wheel and tap **Shift+E**. Press E at once, then try in either order. The tracks and the grate should clear for both. In a saved game, return before and after the next cloudburst.
+- **Headwaters** starts each walker at a different piece of debris. For the [winch alternative](learner-driving.md#winch-the-fallen-alder), leave the branch in place and walk west to the pickup. Take the wheel and tap **Shift+E**. Press **E** at once to step out. Check that the pull stops and the branch stays put. Take the wheel again, tap **Shift+E** again and stay parked for three seconds. Have your partner clear the grate during the pull. Check that both players see the tracks and grate clear. In a saved game, return before and after the next cloudburst.
 - **Night watch** starts both players on Westfell’s deck facing north. Call from the dial, watch the named window, then try the next pair. Start a test fire to check that the finder switches back to smoke bearings.
 
 Start `MISSION_ISLAND_CHECKPOINT=returning-light MISSION_ISLAND_CREW_SIZE=2 npm run playtest` for a dry late afternoon. Try opposite sides in Pinewoods, check the newer burn on Windstone meadow slope and return after sleeping. The [brush](../../test/brush-shelter.test.mjs) and [ground](../../test/fire-ground.test.mjs) tests cover competing choices, later fires and loading the island again.

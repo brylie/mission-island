@@ -1,3 +1,4 @@
+import { restPlace } from './rest'
 import { createRestView } from './rest-view'
 import { ambience } from './ambient-clock'
 import { swingLids } from './assets/cottage-threshold'
@@ -34,7 +35,7 @@ import { createMarkView } from './playtest-mark-view'
 import type { OverlayContext } from './debug-overlays/registry'
 import { createIslandAudio } from './audio/island-audio'
 import type { SoundSettings } from './audio/mix'
-import { createIslandLabels, personLabel } from './place-labels'
+import { createIslandLabels, crewTagPosition } from './place-labels'
 import type { LookSettings } from './look-options-ui'
 import { createRidgeAviationView, ridgeCameraMode } from './ridge-aviation-view'
 import { createDeliveryWayfindingView } from './delivery-wayfinding-view'
@@ -204,14 +205,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       tag.hidden = !visible
       if (!visible) continue
       tag.textContent = actor.name || `Crew ${id + 1}`
-      const boating = inSkiff(actor.seat)
-      const position = boating || !actor.seat ? crew[id].root.position : (actor.vehicle ? learnerFleet.node(actor.vehicle) : truck).position
-      const seatedHeight = actor.vehicle ? learnerFleet.labelHeight(actor.vehicle) : rendering.truckLabelHeight
-      const spread = !close && last?.players.some((player) => player.id !== actor.id && sharingRide(player, actor))
-        ? (id - rendering.skiffSeatMidpoint) * rendering.skiffLabelSpread
-        : 0
-      const tagHeight = boating ? rendering.skiffLabelHeight : actor.seat ? seatedHeight : personLabel(actor)
-      locate(tag, viewport, position.x + spread, position.y + tagHeight, position.z)
+      locate(tag, viewport, ...crewTagPosition(actor, crew[id], fleet, last, close))
     }
   }
 
@@ -278,7 +272,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const ride = local?.vehicle ? learnerFleet.node(local.vehicle) : truck
     const subject = follow && local ? (inSkiff(local.seat) ? boat : local.seat ? ride : crew[local.id].root) : undefined
     const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight())
-    const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local), tendingLine(last, viewer), portrait, truck, listeningAtMill(local))
+    const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local), tendingLine(last, viewer), portrait, truck, listeningAtMill(local), local?.sleeping && last ? restPlace(last, local) : undefined)
     const field = review?.view(time)
     const optical = binocularView.frame({ local, subject, review: field }, binoculars)
     const sight = brass.view(time, !field && !optical ? local : undefined)
@@ -346,6 +340,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     releaseMouse: islandCamera.releaseMouse,
     setLook: (settings: LookSettings) => islandCamera.setLook(settings),
     setSound: (settings: SoundSettings) => audio.setSound(settings),
+    skipRest: rest.clear,
     clearRates: rates.clear,
     hearNotice(message: ServerMessage) {
       if (message.type === 'state') rates.received()

@@ -1,3 +1,4 @@
+import { bedside } from './rest-view'
 import { fold } from './assets/geometry/sky-fold'
 import { truckLift } from './truck-camera'
 import { conversationFrame } from './conversation-camera'
@@ -221,7 +222,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
   }
 
   return {
-    update(subject: TransformNode | undefined, aboardVehicle: boolean, aspect: number, delta: number, ridge?: RidgeView, onLine: boolean | Pose = false, speaker?: TransformNode, truck?: TransformNode, listening = false) {
+    update(subject: TransformNode | undefined, aboardVehicle: boolean, aspect: number, delta: number, ridge?: RidgeView, onLine: boolean | Pose = false, speaker?: TransformNode, truck?: TransformNode, listening = false, bed?: Parameters<typeof bedside>[2]) {
       if (!subject) {
         if (tracking) {
           tracking = false
@@ -296,6 +297,7 @@ export function createIslandCamera(scene: Scene, canvas: HTMLCanvasElement) {
       }
       conversationFrame(follow, speaker, anchor, aspect, seated)
       loft.update(delta, seated || snap)
+      if (bed) bedside(follow, target, bed, aspect)
       if (!tracking) {
         tracking = true
         mouse.syncMouseLook()

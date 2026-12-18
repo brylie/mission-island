@@ -1,6 +1,6 @@
 # Iteration tooling
 
-**Status:** reference. Last tended 2026-12-05.
+**Status:** reference. Last tended 2026-12-18.
 
 Four tools let a designer or an agent see, measure and reproduce landscape, ecology, model and simulation work without driving a browser by hand:
 

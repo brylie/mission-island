@@ -1,18 +1,31 @@
 import type { ServerMessage, Snapshot } from './protocol'
-import { restFrame, restPlace } from './rest'
+import type { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import type { FreeCamera } from '@babylonjs/core/Cameras/freeCamera'
+import { walkingHeight } from './terrain'
+import { blanketView, restFrame, restPlace, settlingCrew } from './rest'
 import './rest.css'
+
+export function bedside(follow: FreeCamera, target: Vector3, bed: ReturnType<typeof restPlace>, aspect: number) {
+  const view = blanketView(bed, aspect)
+  if (!bed || !view) return
+  const floor = walkingHeight(bed)
+  follow.position.set(view.x, floor + view.y, view.z)
+  target.set(view.x, floor + view.targetY, bed.z)
+  follow.fov = view.fov
+  follow.setTarget(target)
+}
 
 export function createRestView() {
   let start = 0
   let before: Snapshot | undefined
   let layer: HTMLDivElement | undefined
-  let input: AbortController | undefined
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
 
   function clear() {
-    input?.abort()
-    layer?.remove()
-    layer = before = input = undefined
+    if (!layer) return false
+    layer.remove()
+    layer = before = undefined
+    return true
   }
 
   function notice(message: ServerMessage, state: Snapshot | undefined, viewer: number) {
@@ -22,20 +35,13 @@ export function createRestView() {
     if (!local) return
     clear()
     // Solo and last-to-vote players may never receive a sleeping snapshot.
-    before = { ...state, players: state.players.map((p) => p.connected ? { ...p, sleeping: true } : p) }
+    before = settlingCrew(state)
     start = performance.now()
     layer = document.createElement('div')
     layer.className = 'sleep-lids'
     layer.setAttribute('aria-hidden', 'true')
     if (!restPlace(state, local)) layer.append(document.createElement('i'))
     document.body.append(layer)
-    input = new AbortController()
-    window.addEventListener('keydown', (event) => {
-      if (!event.repeat) clear()
-    }, { capture: true, signal: input.signal })
-    for (const event of ['pointerdown', 'wheel', 'blur']) {
-      window.addEventListener(event, clear, { capture: true, signal: input.signal })
-    }
   }
 
   function frame(current?: Snapshot) {

@@ -3,7 +3,7 @@ import { smoothstep } from '../math/smoothstep.ts'
 import { fullTurnRadians } from '../math/angles.ts'
 import type { Player } from '../protocol.ts'
 import { finish, recipeRate, samples } from './dsp.ts'
-import type { AudioEngine, Point3 } from './engine.ts'
+import type { AudioEngine, Lane, Point3 } from './engine.ts'
 
 export type RoadTone = keyof typeof roadTones
 
@@ -27,19 +27,19 @@ export function renderSignal(tone: RoadTone) {
 // Each pass is finite. Repeat only when a fresh host snapshot crosses a beat.
 export function signalPlayer(engine: AudioEngine) {
   let lastHorn: number | undefined, lastBeat: number | undefined
-  function sound(tone: RoadTone, position: Point3) {
+  function sound(tone: RoadTone, position: Point3, lane?: Lane) {
     engine.play({
       key: 'road:' + tone,
       rate: recipeRate,
       gain: roadTones[tone].gain,
       job: { family: 'signal', traits: { tone }, seed: 0 },
-    }, { position })
+    }, lane ? { lane } : { position })
   }
-  return (driver: Player | undefined, position: Point3) => {
+  return (driver: Player | undefined, position: Point3, lane?: Lane) => {
     const { horn, beacon } = driver ?? {}
     const beat = beacon?.siren ? Math.floor(beacon.elapsed / sirenIntervalSeconds) : undefined
-    if (horn && horn.at !== lastHorn) sound(horn.chirp ? 'chirp' : 'horn', position)
-    if (beat !== undefined && beat !== lastBeat) sound('siren', position)
+    if (horn && horn.at !== lastHorn) sound(horn.chirp ? 'chirp' : 'horn', position, lane)
+    if (beat !== undefined && beat !== lastBeat) sound('siren', position, lane)
     lastHorn = horn?.at
     lastBeat = beat
   }

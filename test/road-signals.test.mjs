@@ -3,7 +3,7 @@ import test from 'node:test'
 import { learnerVehicles } from '../src/learner-vehicles.ts'
 import { renderJob } from '../src/audio/recipes.ts'
 import { signalPlayer } from '../src/audio/road-signals.ts'
-import { signalKey } from '../src/road-controls.ts'
+import { signalFeedback, signalKey } from '../src/road-controls.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
 
 test('the pickup driver shares signals with the passenger and clears them on exit or disconnect', (t) => {
@@ -82,15 +82,43 @@ test('each horn tap and siren beat emits one bounded spatial effect even when sn
 })
 
 test('signal keys skip repeats and consumed events', () => {
-  const canvas = {}, sent = []
+  const controls = {}, body = {}, sent = []
+  const canvas = { ownerDocument: { body, getElementById: (id) => id === 'controls-toggle' ? controls : null } }
   const state = { players: [{ id: 1, seat: 'driver', vehicle: 'pickup' }] }
   function tap(code, flags = {}) {
     signalKey({ code, target: canvas, preventDefault() {}, ...flags }, canvas, state, 1, (message) => sent.push(message.signal))
   }
-  tap('KeyQ')
-  tap('KeyZ')
-  tap('KeyX')
+  for (const target of [canvas, body, controls, { tagName: 'INPUT' }]) {
+    for (const code of ['KeyQ', 'KeyZ', 'KeyX']) tap(code, { target })
+  }
   tap('KeyX', { defaultPrevented: true })
   tap('KeyX', { repeat: true })
-  assert.deepEqual(sent, ['horn', 'lights', 'siren'])
+  assert.deepEqual(sent, Array(3).fill(['horn', 'lights', 'siren']).flat())
+})
+
+test('both seats see confirmed signal changes once, independent of beacon time and horn expiry', () => {
+  const snapshot = (siren, horn, elapsed = 0) => ({
+    players: [
+      { id: 1, connected: true, seat: 'driver', vehicle: 'pickup', beacon: siren === undefined ? undefined : { siren, elapsed }, horn },
+      { id: 2, connected: true, seat: 'passenger', vehicle: 'pickup' },
+      { id: 3, connected: true, seat: 'driver' },
+      { id: 4, connected: true, seat: null },
+    ],
+  })
+  let previous = snapshot()
+  function check(next, expected) {
+    for (const id of [1, 2]) assert.equal(signalFeedback(next, previous, id)?.label, expected)
+    for (const id of [3, 4]) assert.equal(signalFeedback(next, previous, id), undefined)
+    previous = next
+  }
+  check(snapshot(undefined, { at: 1, chirp: false }), 'Horn')
+  check(snapshot())
+  check(snapshot(false), 'Lights on · Siren off')
+  check(snapshot(true), 'Lights on · Siren on')
+  const chirp = { at: 2, chirp: true }
+  check(snapshot(true, chirp), 'Chirp · Lights on · Siren on')
+  check(snapshot(true, chirp, 0.1))
+  check(snapshot(true, undefined, 2))
+  check(snapshot(false), 'Lights on · Siren off')
+  check(snapshot(), 'Lights off · Siren off')
 })

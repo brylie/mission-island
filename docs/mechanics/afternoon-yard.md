@@ -1,6 +1,6 @@
 # The afternoon yard
 
-**Mechanic · Playable · 15 December 2026**
+**Mechanic · Playable · 18 December 2026**
 
 A throw belongs to the two people who made it work. Try inventing a rule together. Can you get the ball through the net after one bounce pass, or land a shoe on the right side of the peg? Your partner might find another way.
 

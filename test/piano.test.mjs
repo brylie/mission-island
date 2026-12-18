@@ -4,7 +4,7 @@ import { player, setup, tokens } from './support/game-harness.mjs'
 import { pianoKeys, pianoMelodies } from '../src/assets/audio/ferry-tune.ts'
 import { firstGreen } from '../src/green-life.ts'
 import { rooms } from '../src/garden-sites.ts'
-import { startMelody } from '../src/piano.ts'
+import { pianoPlaying, startMelody } from '../src/piano.ts'
 import { createFerryMusic, hearPianoKey } from '../src/audio/ferry-tune.ts'
 import { renderJob } from '../src/audio/recipes.ts'
 
@@ -25,8 +25,10 @@ test('Only installed pianos in reach play notes, with room for two independent c
   a.request('interact', { choice: { action: 'play-piano', subject: 0 } })
   assert.ok(a.messages.some(({ type }) => type === 'open-piano'))
   assert.ok(!b.messages.some(({ type }) => type === 'open-piano'))
+  const before = h.checkpoint.mock.callCount()
   for (const note of [-1, 0.5, 15, 99, 0, 0, 4, 7, 12, 14]) keyPress(a, note)
   keyPress(b, 14)
+  assert.equal(h.checkpoint.mock.callCount(), before)
   assert.deepEqual(heard(a), [0, 4, 7, 12, 14])
   assert.deepEqual(heard(b), heard(a))
   h.advance(8)
@@ -36,11 +38,38 @@ test('Only installed pianos in reach play notes, with room for two independent c
   assert.equal(h.game.snapshotForSave().world.music, undefined)
 })
 
+test('Next tune respects piano reach and timing without reopening the keyboard', (t) => {
+  const { x, z } = rooms[0].piano
+  const h = setup(t, {
+    players: [player(0, { x, z: z + 1.12 })],
+    arrange(save) {
+      const life = save.world.greenLife = firstGreen()
+      for (const room of life.rooms) room.owned.push('piano')
+    },
+  })
+  const a = h.join(tokens[0])
+  const next = (subject) => a.request('interact', { choice: { action: 'next-tune', subject } })
+  a.request('interact', { choice: { action: 'play-piano', subject: 0 } })
+  next(1)
+  next(0)
+  h.advance()
+  assert.equal(a.state.music[1], undefined)
+  assert.equal(a.state.music[0].melody, 0)
+  h.advanceUntil(() => !pianoPlaying(a.state, 0))
+  next(0)
+  h.advance()
+  assert.equal(a.state.music[0].melody, 1)
+  assert.equal(a.messages.filter(({ type }) => type === 'open-piano').length, 1)
+})
+
 test('Bare cupboard stays silent', (t) => {
   const { x, z } = rooms[0].piano
   const h = setup(t, { players: [player(0, { x, z: z + 1.12 })] })
   const a = h.join(tokens[0])
   keyPress(a, 0)
+  a.request('interact', { choice: { action: 'next-tune', subject: 0 } })
+  h.advance()
+  assert.equal(a.state.music?.[0], undefined)
   assert.deepEqual(heard(a), [])
 })
 

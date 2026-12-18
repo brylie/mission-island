@@ -172,6 +172,11 @@ function receiveInput(member: CrewMember, message: Extract<CrewCommand, { type: 
   }
 }
 
+// A sleeping player's interaction wakes them. Otherwise individual keys are live audio only.
+function livePianoNote(member: CrewMember, message: Extract<CrewCommand, { type: 'interact' }>) {
+  return message.choice?.action === 'piano-key' && !member.player.sleeping
+}
+
 function prepareAction(state: Snapshot, member: CrewMember, message: CrewCommand) {
   if (message.type !== 'input' && message.type !== 'interact' && message.type !== 'appearance' && message.type !== 'crew-name')
     member.player.sitting = undefined
@@ -296,11 +301,12 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
         member.notify?.({ type: 'clothing-purchase', item: message.item, result })
         break
       }
-      case 'interact':
+      case 'interact': {
+        const liveNote = livePianoNote(member, message)
         interactions.interact(member, message.choice)
         // Save order progress, completion, and crew payouts together.
-        checkpoint?.()
-        break
+        return liveNote ? undefined : checkpoint?.()
+      }
       case 'seat':
         if (!member.player.sleeping) changeSeat(state, member, fleet)
         break

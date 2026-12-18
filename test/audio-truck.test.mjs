@@ -109,11 +109,16 @@ test('each driver starts their own engine at the right position, never a distant
   await render()
   assert.equal(context.started.filter((entry) => entry.loop).length, 2)
   assert.deepEqual(panners.map((p) => p.positionX.value), [37])
+  state.players[0].beacon = { siren: true, elapsed: 0 }
+  await render()
+  assert.equal(context.started.filter((entry) => !entry.loop).length, 1)
+  context.currentTime += 0.5
   positions.pickup.x = 39
   state.players[1] = { connected: true, seat: 'driver', vehicle: 'tractor' }
   await render()
   assert.equal(context.started.filter((entry) => entry.loop).length, 4)
   assert.deepEqual(panners.map((p) => p.positionX.value), [39, -18])
+  assert.equal(context.started.filter((entry) => !entry.loop).length, 1, 'the siren follows the chassis without restarting')
   state.players[0].connected = false
   assert.equal(engineInputs(state, 1, 'pickup').running, false)
   for (let frame = 0; frame < 200; frame++) fleet.frame(state, positions, 1 / 60)

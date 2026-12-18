@@ -101,14 +101,15 @@ export function groundLayer(m: MeshFactory) {
   // Keep the material caches apart through tile replacement and tier changes.
   const grass = layerMaterial(m, 'Bent grass')
   const buds = layerMaterial(m, 'Buds and litter', g.accentReach)
-  const active = new Map<string, { dispose(): void, show(at: Point, range: number, grass?: string): void } | undefined>()
+  type Tile = { dispose(): void, show(at: Point, range: number, grass?: string): void }
+  const active = new Map<string, { low: boolean, tile: Tile | undefined }>()
   const read = scarCache()
   let routes = browseRuns()
   let patches: Patch[] = []
   let pending: ReturnType<typeof carpet> | undefined
   let queue: { key: string, x: number, z: number, d: number }[] = []
-  let previous = '', planted: number = g.seed, full = false
-  function refresh(at: Point, radius: number) {
+  let previous = '', planted: number = g.seed
+  function refresh(at: Point, radius: number, low: boolean) {
     pending = undefined
     queue = []
     const centreX = Math.floor(at.x / g.span), centreZ = Math.floor(at.z / g.span)
@@ -117,13 +118,13 @@ export function groundLayer(m: MeshFactory) {
       for (let z = centreZ - radius; z <= centreZ + radius; z++) {
         const key = x + '/' + z
         keep.add(key)
-        if (!active.has(key)) queue.push({ key, x, z, d: distance(at, { x: (x + half) * g.span, z: (z + half) * g.span }) })
+        if (active.get(key)?.low !== low) queue.push({ key, x, z, d: distance(at, { x: (x + half) * g.span, z: (z + half) * g.span }) })
       }
     }
     queue.sort((a, b) => a.d - b.d)
-    for (const [key, mesh] of active) {
+    for (const [key, { tile }] of active) {
       if (keep.has(key)) continue
-      mesh?.dispose()
+      tile?.dispose()
       active.delete(key)
     }
   }
@@ -137,7 +138,10 @@ export function groundLayer(m: MeshFactory) {
       pending ??= carpet(m, grass.shader, buds.shader, x, z, planted, patches, low)
       const part = pending.next()
       if (part.done) {
-        active.set(key, part.value)
+        // A quality change keeps the previous tile live through every
+        // strip. Swap once, even when the new scatter is empty.
+        active.get(key)?.tile?.dispose()
+        active.set(key, { low, tile: part.value })
         pending = undefined
         queue.shift()
         built++
@@ -150,12 +154,12 @@ export function groundLayer(m: MeshFactory) {
     const range = high ? g.range : g.low
     const radius = quality === 'off' || camera.y - groundHeight(camera) > g.altitude ? -1 : grassRadius(range)
     const focus = grassFocus(camera, m.scene.activeCamera?.getDirection(Vector3.Forward()))
-    const current = radius < 0 ? 'off' : [Math.floor(focus.x / g.span), Math.floor(focus.z / g.span), radius].join('/')
+    const current = radius < 0 ? 'off' : [Math.floor(focus.x / g.span), Math.floor(focus.z / g.span), radius, quality].join('/')
     const next = read(recovery?.events, recovery?.seconds)
     if (patches !== next) {
       // Only repaint tiles touched by the old or the new burn.
       const dirty = changedPatches(patches, next)
-      for (const [key, tile] of active) {
+      for (const [key, { tile }] of active) {
         const [x, z] = key.split('/').map(Number)
         if (!scarsIn(dirty, x * g.span, z * g.span, g.span, g.pioneer.clearing).length) continue
         tile?.dispose()
@@ -164,18 +168,17 @@ export function groundLayer(m: MeshFactory) {
       patches = next
       previous = ''
     }
-    if (floorSeed !== planted || routes !== browseRuns() || full !== high) {
-      full = high
+    if (floorSeed !== planted || routes !== browseRuns()) {
       routes = browseRuns()
-      refresh(camera, -1)
+      refresh(camera, -1, !high)
       previous = ''
       planted = floorSeed
     }
-    if (current !== previous) refresh(focus, radius)
+    if (current !== previous) refresh(focus, radius, !high)
     previous = current
     if (radius < 0) return
     if (queue.length) grow(!high)
-    for (const tile of active.values()) tile?.show(focus, range, pasture?.grass)
+    for (const { tile } of active.values()) tile?.show(focus, range, pasture?.grass)
     grass.clip(camera, patchesEaten)
     grass.pose(time, high, weather, light, camera, focus, threats, steps, deer)
     buds.pose(time, high, weather, light, camera, focus, threats, steps, deer)

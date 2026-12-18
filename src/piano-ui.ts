@@ -48,7 +48,7 @@ export function createPiano(dialog: HTMLDialogElement, send: (message: ClientMes
   })
   leave.addEventListener('click', () => dialog.close())
   next.addEventListener('click', () => {
-    if (next.ariaDisabled !== 'true') send({ type: 'interact', choice: { action: 'play-piano', subject: room } })
+    if (next.ariaDisabled !== 'true') send({ type: 'interact', choice: { action: 'next-tune', subject: room } })
   })
 
   return {

@@ -22,7 +22,7 @@ Press **E** at an installed piano to hear a tune and open the keyboard. Amber an
 
 Tap the keys or use **A S D F G H J K L** for the white keys from middle C to high D. **W E T Y U O** play the black keys. Try **A D G** together for a C major chord. Choose **Leave** or press **Esc** when you're done.
 
-The host chooses each melody and timestamps it per piano. Both clients use the same [recipe](../../src/assets/audio/ferry-tune.ts) with slightly detuned piano partials. The bell retains its own brass arrangement. The host checks that players can reach the installed piano and allows up to four strikes per player in a fifth of a second. Individual notes travel as live notices, audible within 18 metres of the piano. Music stays out of saves.
+The host chooses each melody and timestamps it per piano. Both clients use the same [recipe](../../src/assets/audio/ferry-tune.ts) with slightly detuned piano partials. The bell retains its own brass arrangement. The host checks that players can reach the installed piano and allows up to four strikes per player in 200 ms. Each player must wait at least 80 ms to repeat the same note. Individual notes travel as live notices, audible within 18 metres of the piano. The host checks reach again for **Next tune** and changes the melody without reopening a closed keyboard. Music stays out of saves. Playing individual notes triggers no save checkpoint.
 
 A silver fish on the shelf remembers the first outing with Tove. A brass ferry remembers completing the bell's story. Both are shared memories. Pressing E at a cottage's street door still offers the guide by day and sleep by night.
 

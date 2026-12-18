@@ -39,6 +39,7 @@ export const greenActions = {
   'buy-piece': 'explicit',
   'choose-finish': 'explicit',
   'play-piano': 'default',
+  'next-tune': 'explicit',
   'piano-key': 'explicit',
   'call-flock': 'default',
   'turn-rill': 'default',
@@ -178,6 +179,7 @@ export function greenInteractions(state: Snapshot, player: Player): InteractionO
   rooms.forEach(({ piano }, index) => {
     if (!life.rooms[index].owned.includes('piano') || distance(player, piano) > pianoReach) return
     option('play-piano', 'Piano', 'Play a tune and try the keys', aimedAt(piano, displayHeight), index)
+    options.push({ action: 'next-tune', key: '', name: 'Piano', label: 'Next tune', subject: index })
     pianoKeys.forEach(([, label], note) => {
       options.push({ action: 'piano-key', key: '', name: 'Piano', label, subject: pianoSubject(index, note) })
     })

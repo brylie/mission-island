@@ -8,8 +8,6 @@ import { fitSleeper, restPlace } from './rest'
 import { groundHeight, walkingHeight } from './terrain'
 
 const settleSeconds = 0.61
-const mattressClearance = 0.145
-const pillowLift = 0.12
 const shoulderDrop = 0.207
 const elbow = 0.14
 const gather = 0.26
@@ -33,14 +31,14 @@ export function restPose() {
     elapsed = Math.min(settleSeconds, elapsed + delta)
     const phase = motion.matches ? 1 : elapsed / settleSeconds
     const recline = smoothstep(phase)
-    const fit = fitSleeper(bed, rig.body.scaling.y)
+    const fit = fitSleeper(bed, rig.body.scaling.y, rig.body.scaling.z, rig.sole().heel)
     const knees = Math.sin(Math.PI * phase) * (1 - fit.lift)
     const floor = bed.heading === Math.PI ? groundHeight(loft) : walkingHeight(bed)
     moveTo(rig.root, fit, floor, phase === 1 ? 1 : blend)
     poseCrew(rig, 0, 0, false)
     rig.beat.canWave = false
-    rig.pelvis.position.y = (bed.top + mattressClearance - crewHipHeight) * recline
-    rig.body.rotation.x = (pillowLift - rightAngle) * recline
+    rig.pelvis.position.y = (fit.hip - crewHipHeight) * recline
+    rig.body.rotation.x = (fit.tilt - rightAngle) * recline
     rig.look(chin * recline, (player.id ? -headTurn : headTurn) * recline, 0, 1)
     for (const [i, leg] of rig.legs.entries()) {
       leg.rotation.x = -(rightAngle + fit.lift) * recline - knees

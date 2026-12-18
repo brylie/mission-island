@@ -18,6 +18,14 @@ This run used browser tabs on one computer. A family session on separate devices
 
 In a separate temporary copy, we set the wait to four dawns, the call to 22:00–23:00 and daylight practice to patrol endings only. We changed Jo’s words and chose **Save to project**. Only `west-track.json` changed. Restarting `west-call` at 22:30 showed the edited line in play.
 
+## Does the ride stay smooth on Low?
+
+Use Safari or another WebKit browser. Note each computer model, OS and browser version, window size, host, connection and game revision. Choose **Options → Graphics → Detail → Low** on both devices. Compare the same stretch of road solo, walking together, far apart and riding in one truck. Swap drivers. Where do you first feel a hitch?
+
+At each stop record both readings under **Graphics** on each screen. Frames per second (fps) count pictures drawn here. World updates received per second count messages from the host. A busy browser can delay both. In development or on a playtest server, press **M** to [mark the view](../iteration-tooling.md#playtest-marks). In a preview build take a device screenshot instead.
+
+**Local ridge check · 18 December 2026.** On one Mac in WebKit at 1040 × 686 on Low (x −95, z 210, yaw 2.87), sharing geometry reduced draw calls from 1,654 to 1,431. Both samples drew 2,135,220 triangles at about 26 fps. We measured no speedup in this view.
+
 ## Meet me by the mirror
 
 1. Start **Juniper · First morning at home** at the cottages with one or two people. For two, open the same game in two browser profiles. Press **O → Open wardrobe**. Try **Poet** and **Sunbeam**, then make a change of your own. Turn, walk, save a favourite and **Apply**. Can you tell who is walking away from the back?
@@ -307,6 +315,8 @@ On a second two-browser walk we turned the barrel four ways. The Copper flower s
 
 ## A swim before lunch
 
-Try the [outing for Tove](../mechanics/field-journal.md#the-silver-page) or choose **Through the kelp** on a fresh playtest host. Walk out from the middle umbrella until you are swimming. **V** puts on the mask. **WASD** swims, the mouse or arrows look around and **Space** switches between gliding near the top and dipping down with the fins. **V** brings you back.
+**Discover the fins.** Follow the [outing for Tove](../mechanics/field-journal.md#the-silver-page) to borrow the mask. Swim out from the middle umbrella and press **V**. Can you record the kelp from the surface with **E**? Agree to help Tove with **A forest underwater** and show her the note to borrow fins for both players.
+
+**Try the dive.** The **Through the kelp** checkpoint starts with the mask and fins already on loan. Swim out and press **V**. Swim with **WASD** and look with the mouse or arrows. Hold **Shift** to dive or **Space** to rise. Release both to hover. Press **V** again to return to the surface and lift the mask.
 
 Let one person choose a gap between the leaves. Can the other describe the same place looking up from below? Try exchanging views. Compare the sound of entering the water with hearing your friend swim by. Check the same place after the morning weather changes.

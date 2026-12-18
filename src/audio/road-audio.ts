@@ -20,13 +20,13 @@ export function roadAudio(engine: AudioEngine) {
     return {
       frame(state: Snapshot, positions: MotorPositions, dt: number, tracks?: Tracks) {
         const driver = state.players.find((p) => p.connected && p.seat === 'driver' && (p.vehicle ?? 'flatbed') === model)
-        signals(driver, positions[model])
         const truck = model === 'flatbed' ? state.truck : state.vehicles[model]
         const speed = Math.abs(truck.speed)
         const acceleration = last === undefined || dt <= 0 ? 0 : (speed - last) / dt
         last = speed
         roll(tracks?.[model] ?? 'road', model, speed, positions[model], dt)
-        motor.frame(engineInputs(state, acceleration, model), positions[model], dt)
+        const lane = motor.frame(engineInputs(state, acceleration, model), positions[model], dt)
+        signals(driver, positions[model], lane)
       },
       dispose: () => motor.dispose(),
     }

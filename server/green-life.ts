@@ -168,6 +168,7 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
       member.notify?.({ type: 'open-piano', room })
       startMelody(state, room)
     },
+    'next-tune': (_, room) => startMelody(state, room),
     'piano-key'({ player }, subject) {
       const { room, note } = pianoStrike(subject)
       const now = motionTime(state)
