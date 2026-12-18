@@ -86,8 +86,8 @@ function bedding(m: MeshFactory, part: TransformNode, index: number, sign: numbe
   spread('Folded quilt', trim, duvet)
   for (const seamX of c.welts) spread('Binding', colour, seam, seamX)
   const bolster = coastalProfile(m, part, 'Bolster', f.linen, pillow, f.parts, puff)
-  bolster.position.set(x - c.toe, 0, z)
-  for (const end of sidesOfFold) m.sphere(x - c.toe, edge, z + end * waist, c.frame, curl, f.nail, f.seam, part)
+  bolster.position.set(x - c.bolster, 0, z)
+  for (const end of sidesOfFold) m.sphere(x - c.bolster, edge, z + end * waist, c.frame, curl, f.nail, f.seam, part)
 }
 
 function lamp(m: MeshFactory, part: TransformNode, i: number, side: number) {

@@ -1,5 +1,9 @@
 import { loftLook } from './assets/geometry/boat-loft.ts'
-import { fold } from './assets/geometry/sky-fold.ts'
+import { campArt } from './assets/geometry/bivouac.ts'
+import { crewLegClothing, cut, patternHip } from './assets/geometry/crew-clothing.ts'
+import { crewHeadFit } from './assets/geometry/crew-face.ts'
+import { shin, thigh } from './assets/crew-stride.ts'
+import { fold, foldArt } from './assets/geometry/sky-fold.ts'
 import { berths, besideBerth } from './boat-loft.ts'
 import { campBeds, inCamp } from './curiosity-sites.ts'
 import { smoothstep } from './math/smoothstep.ts'
@@ -14,7 +18,7 @@ export function restPlace(state: Pick<Snapshot, 'players'>, player: Player) {
   const berth = berths[player.id]
   if (berth && besideBerth(player, berth)) {
     const { quiltY, quilt } = loftLook.beds
-    return { ...berth, heading: Math.PI, top: quiltY + quilt[1] * half }
+    return { ...berth, pillow: loftLook.beds.pillowZ, heading: Math.PI, top: quiltY + quilt[1] * half }
   }
   const west = foldFloor(player) !== undefined
   if (!west && !inCamp(player)) return
@@ -23,7 +27,25 @@ export function restPlace(state: Pick<Snapshot, 'players'>, player: Player) {
   const other = state.players.find((p) => p.id !== player.id && p.connected && p.sleeping)
   const share = other && (west ? foldFloor(other) !== undefined : inCamp(other)) && side(other) === side(player)
   const roll = pair[share ? player.id : side(player)]
-  return { ...roll, heading: across, top: west ? fold.cushion.top : roll.h }
+  return { ...roll, pillow: west ? foldArt.cot.bolster : campArt.head, heading: across, top: west ? fold.cushion.top : roll.h }
+}
+
+const nape = crewHeadFit.position[1] - patternHip
+const headCentre = 0.127
+const relaxedReach = 0.665
+const endMargin = 0.024
+const twice = 2
+
+// Rest the middle of the head on the pillow. The spine scales with stature but
+// the legs do not. Tuck both knees just enough to keep the heels on a short cot.
+export function fitSleeper(bed: NonNullable<ReturnType<typeof restPlace>>, stature: number) {
+  const offset = nape * stature + headCentre - bed.pillow
+  const forward = Math.sin(bed.heading), north = Math.cos(bed.heading)
+  const length = bed.heading === Math.PI ? bed.d : bed.w
+  const reach = Math.min(relaxedReach, length * half - offset - crewLegClothing.pivot.z - cut.ankle - endMargin)
+  const lift = Math.acos((reach * reach + thigh * thigh - shin * shin) / (twice * reach * thigh))
+  const ankle = Math.acos((reach * reach + shin * shin - thigh * thigh) / (twice * reach * shin))
+  return { x: bed.x + forward * offset, z: bed.z + north * offset, heading: bed.heading, lift, knee: lift + ankle, ankle: -ankle }
 }
 
 const shutAt = 980

@@ -1,5 +1,3 @@
-import { Mesh } from '@babylonjs/core/Meshes/mesh'
-import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import { createFoxglove } from '../assets/foxglove'
 import { createOystercatcher } from '../assets/oystercatcher'
@@ -9,28 +7,7 @@ import { seededRandom } from '../seeded-random'
 import type { BiomeRecipe } from '../biome-recipe'
 import type { Point } from '../world'
 
-const minimumMergeParts = 2
 const halves = 2
-
-// Batch only pieces with a common pivot and material. The spike can still sway independently.
-function batchFlowers(meshes: MeshFactory, root: TransformNode) {
-  for (const pivot of [root, ...root.getChildTransformNodes(true)]) {
-    const parts = pivot.getChildMeshes(true).filter((m): m is Mesh => m instanceof Mesh)
-    for (const material of new Set(parts.map((m) => m.material))) {
-      const group = parts.filter((m) => m.material === material)
-      if (group.length < minimumMergeParts) continue
-      const merged = Mesh.MergeMeshes(group, false)
-      if (!merged) continue
-      for (const part of group) {
-        meshes.shadows.removeShadowCaster(part, false)
-        part.dispose()
-      }
-      merged.parent = pivot
-      merged.name = 'Batched foxglove ' + pivot.name
-      meshes.shadows.addShadowCaster(merged, false)
-    }
-  }
-}
 
 export function createCoastalPatch(meshes: MeshFactory, recipe: BiomeRecipe) {
   const patch = coastalFlowerPatch
@@ -38,7 +15,6 @@ export function createCoastalPatch(meshes: MeshFactory, recipe: BiomeRecipe) {
   const flowers = seededRandom(recipe.seed + patch.seedOffset)
   const plants = Array.from({ length: recipe.foxgloves }, (_, i) => {
     const plant = createFoxglove(meshes, recipe.seed * patch.seedStride + i)
-    batchFlowers(meshes, plant.root)
     const theta = flowers() * Math.PI * halves, r = Math.sqrt(flowers()) * patch.radius
     plant.root.position.set((i % halves ? -patch.sideOffset : patch.sideOffset) + Math.cos(theta) * r, 0, Math.sin(theta) * r + patch.z + i % halves * patch.rowSpacing)
     return plant

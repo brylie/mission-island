@@ -1,4 +1,5 @@
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { siblingInstance } from './sibling-instance'
 import { updraftMotes } from './recipes/ridge-airflow'
 import type { MeshFactory } from '../island-meshes'
 import { groundHeight } from '../terrain'
@@ -11,8 +12,9 @@ function createLiftColumn({ scene, sphere, paint }: MeshFactory, site: LiftSite)
   const root = new TransformNode(`${site.name} lift`, scene)
   root.position.set(site.x, groundHeight(site), site.z)
   const material = paint(colors[site.kind], true)
+  const first = sphere(0, 0, 0, ...shape.dimensions, material, root, false, shape.segments)
   const motes = Array.from({ length: count }, (_, index) => {
-    const mesh = sphere(0, 0, 0, ...shape.dimensions, material, root, false, shape.segments)
+    const mesh = index === 0 ? first : siblingInstance(first)
     const orbit = site.radius * (path.minimum + (index % path.bands) * path.bandSpacing)
     return { mesh, orbit, angle: index * path.turn, phase: ((index * phaseStride) % count) / count, rate: timing.minimum + index % timing.bands * timing.bandSpacing, share: ((index * shareStride) % count) / count }
   })

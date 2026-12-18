@@ -13,6 +13,7 @@ import { nightLighting } from '../weather'
 import { distance, type Point } from '../world'
 import { assembly } from './garden-room'
 import { lanternWater } from './geometry/lantern-site'
+import { loftLook } from './geometry/boat-loft'
 import { mill as f } from './geometry/old-mill'
 import { soundboard } from './soundboard'
 import { supper } from './supper'
@@ -259,7 +260,11 @@ function doorway(m: MeshFactory) {
   }
 }
 
-export function oldMill(m: MeshFactory) {
+const berthGlow = 0.68
+const loftFadeStart = 12
+const loftFadeDepth = 8
+
+export function oldMill(m: MeshFactory, loft: TransformNode) {
   const room = assembly(m, 'Old corn mill', (root) => {
     frame(m, root)
     gambrel(m, root)
@@ -269,8 +274,12 @@ export function oldMill(m: MeshFactory) {
   const panes = glazing(m, room)
   room.position.set(hall.x, hall.y, hall.z)
   const glow = doorway(m)
-  const lampLight = new PointLight('Supper light', new Vector3(hall.x, hall.y + s.above, hall.z), m.scene)
-  lampLight.includedOnlyMeshes = room.getChildMeshes()
+  // These rooms are further apart than their entire viewing ranges. Share the
+  // crew's warm light slot and keep its mesh list stable on the walk between them.
+  const supperAt = new Vector3(hall.x, hall.y + s.above, hall.z)
+  const bunksAt = loft.position.add(new Vector3(0, loftLook.beds.cageY, loftLook.beds.lampZ))
+  const lampLight = new PointLight('Supper light', supperAt.clone(), m.scene)
+  lampLight.includedOnlyMeshes = room.getChildMeshes().concat(loft.getChildMeshes())
   lampLight.diffuse = Color3.FromHexString(f.heart)
   lampLight.range = hall.w
   const wicks = lantern(m)
@@ -285,7 +294,9 @@ export function oldMill(m: MeshFactory) {
     const level = close ? nightLighting(hour) : 0
     room.setEnabled(close)
     session(time, hour, close)
-    lampLight.intensity = s.gain * level
+    const nearLoft = close ? 0 : Math.max(0, 1 - Math.max(0, distance(camera, loft.position) - loftFadeStart) / loftFadeDepth)
+    lampLight.position.copyFrom(nearLoft ? bunksAt : supperAt)
+    lampLight.intensity = nearLoft ? berthGlow * nearLoft * nightLighting(hour) : s.gain * level
     panes(level)
     lampLight.diffuse.scaleToRef(level * f.candle.gain, wicks.emissiveColor)
     glow(level, players)

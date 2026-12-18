@@ -66,7 +66,7 @@ export const foldArt = {
     curl: 0.126,
     waist: 0.19,
   },
-  cot: { frame: 0.086, foot: 0.08, top: 0.185, width: 0.74, welts: [0.13, 0.18, 0.57], toe: 0.73 },
+  cot: { frame: 0.086, foot: 0.08, top: 0.185, width: 0.74, welts: [0.13, 0.18, 0.57], toe: 0.73, bolster: 0.51 },
   sail: { jamb: 0.083, end: 0.165, peg: 0.21, latch: 0.39, tab: 0.085, eyes: [-1.65, -0.81, 0.13, 0.91, 1.66], floor: -0.23, lintel: 2.69 },
   lampStand: { lens: 0.21, hood: 0.29, foot: 0.16, upright: 0.072, tube: 0.155, window: 0.123, mount: 0.096, glass: 0.22, cup: 0.078, lid: 0.054 },
   lightCue: { range: 6.8, reach: 19, start: 0.07, night: 1.51, spark: 0.058, y: 1.72, x: -0.32 },

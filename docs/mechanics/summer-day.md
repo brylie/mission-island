@@ -14,6 +14,8 @@ In the [old Westfell shelter](ferry-green.md#a-night-beyond-west-track) or [Moun
 
 Your character lies back on the loft mattress or a camp blanket while waiting. The cottage door shows a small bed as your eyes close. Once everyone agrees, the view darkens, then opens with a sleepy blink in the new light. A key, click or scroll returns you to play immediately. Reduced motion uses a short fade.
 
+The blankets fit different heights. A sleeper settles with their head on the pillow and bends their knees to keep their heels on the bed. The Westfell bolster sits forward of the print. The loft and mill are too far apart to see at once, so their lamps share a single warm light for the room and crew.
+
 The host sends a single `rested` notice when it changes the clock. The renderer holds the previous view just long enough to show the last person settling down, including on solo outings. The host keeps simulating. Neither the pose nor the transition moves the saved player or replays on reconnect.
 
 ## When the doors glow
