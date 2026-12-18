@@ -131,6 +131,30 @@ test('a single E or primary press dismisses the blink without acting twice', () 
   assert.ok(!sleeping)
 })
 
+test('waking with a dialog or editor focused keeps the first character and click', () => {
+  for (const selector of ['dialog[open]', 'input', 'textarea', 'select', 'contenteditable']) {
+    const host = new globalThis.EventTarget()
+    host.isContentEditable = selector === 'contenteditable'
+    host.closest = (selectors) => selectors.split(', ').includes(selector) ? host : null
+    let sleeping = false
+    bindRestInput(host, () => {
+      const active = sleeping
+      sleeping = false
+      return active
+    })
+    for (const [type, code] of [['keydown', 'KeyE'], ['keydown', 'Space'], ['pointerdown'], ['mousedown']]) {
+      sleeping = true
+      let delivered = false
+      host.addEventListener(type, () => {
+        delivered = true
+      }, { once: true })
+      const event = Object.assign(new globalThis.Event(type, { cancelable: true }), { code })
+      assert.ok(host.dispatchEvent(event))
+      assert.ok(delivered && !sleeping)
+    }
+  }
+})
+
 test('the reclining torso and head follow the quilt and pillow across heights and builds', () => {
   for (const beds of [blankets, campBeds]) {
     const player = { ...beds[0], id: 0, sleeping: true, connected: true }

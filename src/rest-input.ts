@@ -4,6 +4,10 @@ const actions = new Set(['KeyE', 'KeyG', 'KeyB', 'KeyF', 'KeyV', 'KeyR', 'KeyC',
 // action opens the eyes. Walking and browser shortcuts still work on that press.
 export function bindRestInput(host: Window, skip: () => boolean) {
   function consume(event: Event) {
+    // The wake-up can arrive while a partner is typing in Options. Dismiss
+    // the blink but let the field or dialog handle the same key or click.
+    const target = event.target as HTMLElement | null
+    if (target?.isContentEditable || target?.closest?.('dialog[open], input, textarea, select')) return
     event.preventDefault()
     event.stopImmediatePropagation()
   }
