@@ -16,14 +16,18 @@ export function upgradeScene(value: unknown) {
   return value
 }
 
+export function validSpeech(line: unknown): line is string {
+  return typeof line === 'string' && line.length <= maxSpeech && line.trim().length > 0
+    && !/[\p{Cc}\p{Zl}\p{Zp}"“”{}]/u.test(line) && !/^['‘]|['’]$/u.test(line.trim())
+}
+
 export function validGoldfinch(value: unknown): value is GoldfinchLines {
   if (!value || typeof value !== 'object' || Object.keys(value).length !== fields.length) return false
   if (!('encounter' in value) || (value.encounter !== 'ines' && value.encounter !== 'explore')) return false
   if (!('concert' in value) || (value.concert !== 'next-dawn' && value.concert !== 'on-report')) return false
   return speech.every((key) => {
     const line = (value as Record<string, unknown>)[key]
-    return typeof line === 'string' && line.length <= maxSpeech && line.trim().length > 0
-      && !/[\p{Cc}\p{Zl}\p{Zp}"“”{}]/u.test(line) && !/^['‘]|['’]$/u.test(line.trim())
+    return validSpeech(line)
   })
 }
 

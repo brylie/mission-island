@@ -19,6 +19,7 @@ export const starterMapLook = {
     // reads on every land colour, grass and high ground alike.
     dirt: { width: 3, color: '#dcbf8a', edge: { width: 5.5, color: '#3b2f1c' } },
   },
+  sail: { size: 8, fill: '#fff7dd', edge: '#193d45', width: 2 },
   fire: { color: '#f7a17d', radius: 6 },
   // A located wildfire: a pale ring around the fire dot, so it does not rely on colour alone.
   wildfire: { color: '#f7a17d', radius: 5, ring: '#fff3d0', ringRadius: 8, ringWidth: 2 },

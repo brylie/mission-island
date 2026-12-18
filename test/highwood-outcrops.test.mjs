@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { graniteOutcropShape } from '../src/assets/geometry/granite-outcrops.ts'
+import { fold } from '../src/assets/geometry/sky-fold.ts'
+import { overlapsFoldClearing, underFold } from '../src/sky-fold.ts'
 import { rockBlockFacets } from '../src/granite-blocks.ts'
 import { highwoodGraniteRocks, slabCorners } from '../src/highwood-outcrops.ts'
 import { highwoodSolidTop } from '../src/highwood-solids.ts'
@@ -46,6 +48,15 @@ test('granite rocks keep clear of routes, sight lines and Cairn\'s crown', () =>
     assert.ok(!inSightline(rock, rock.reach), `${where(rock)} stands in a sight line`)
     assert.ok(Math.hypot(rock.x - crown.x, rock.z - crown.z) >= placement.keepClear.crownM + rock.reach, `${where(rock)} crowds the crown`)
     assert.ok(Math.hypot(rock.x - pad.x, rock.z - pad.z) >= placement.keepClear.padM + rock.reach, `${where(rock)} crowds the summit pad`)
+  }
+})
+
+test('outcrops and clitter keep their full reach outside the Westfell shelter', () => {
+  const edge = { x: fold.x, z: fold.z + fold.clearing.side + 0.5 }
+  assert.equal(underFold(edge), false)
+  assert.equal(overlapsFoldClearing(edge, 1), true)
+  for (const rock of highwoodGraniteRocks()) {
+    assert.ok(!overlapsFoldClearing(rock, rock.reach), `${where(rock)} reaches into the shelter`)
   }
 })
 

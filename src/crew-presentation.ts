@@ -1,3 +1,4 @@
+import { westSignalPose } from './west-walk'
 import { waveExchange } from './wave-exchange'
 import { finsReady } from './diving'
 import { fireSite } from './wildfire'
@@ -56,6 +57,11 @@ function loadPose(state: Snapshot, player: Player, pushing: boolean, held?: Retu
   if (pushing) return 'barrow'
   if (state.handcart?.grips.includes(player.id)) return 'line'
   if (player.equipped) return 'tool'
+}
+
+// Wave exchanges still read both players’ inputs independently of the signal pose.
+function waving(state: Snapshot, player: Player) {
+  return player.rightHandRaised || state.westSignal?.player === player.id
 }
 
 function lookingAt(frame: CrewFrame, state: Snapshot, id: number, node: TransformNode, busy: boolean) {
@@ -142,7 +148,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     node.rotation.z = 0
     const pushing = state.farmWork.barrow?.handler === id
     const { x, z } = node.position
-    moveTo(node, player, player.swimming ? swimmingHeight(time + id, waterAt(player) + (player.under === undefined ? (1 - character.body.scaling.y) * salon.wetLift : 0), player.under, walkingHeight(player)) : player.y + rendering.crewGroundClearance, factor)
+    moveTo(node, westSignalPose(state.westSignal, player, node.position), player.swimming ? swimmingHeight(time + id, waterAt(player) + (player.under === undefined ? (1 - character.body.scaling.y) * salon.wetLift : 0), player.under, walkingHeight(player)) : player.y + rendering.crewGroundClearance, factor)
     if (player.grounded && !player.onBed && !player.swimming) {
       const floor = pushing ? routeContactHeight(node.position) : walkingHeight(node.position)
       node.position.y = Math.max(node.position.y, floor + rendering.crewGroundClearance)
@@ -170,7 +176,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const focus = lookingAt(frame, state, id, node, Boolean(load || game))
       grips[id] = playing(state, player, grips[id], game, winding)
       const stoop = pullBranch(state, player, node, [load, game, crank].some(Boolean))
-      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, player.rightHandRaised, { ...ground, ...focus, crank, game: grips[id], stoop, extinguisherScale: held && itemScale(held) })
+      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, waving(state, player), { ...ground, ...focus, crank, game: grips[id], stoop, extinguisherScale: held && itemScale(held) })
     }
   }
 

@@ -193,6 +193,7 @@ export function createWildfire(
     if (events.nextFireAt === null && !events.fire) scheduleNextFire(events, state.islandTime)
     const fire = events.fire
     if (!fire) {
+      if (state.greenLife?.west?.outing?.practice === false) return
       // Only a fire within a day of its scheduled time can be pulled forward, so dryness is checked rarely.
       if (events.nextFireAt === null || state.islandTime < events.nextFireAt - mostEarlyDays * daySeconds
         || state.islandTime < events.nextFireAt - dryLeadSeconds(state.islandTime)) return

@@ -1,3 +1,5 @@
+import { westBends } from '../west-walk.ts'
+import { signals } from '../assets/geometry/west-signals.ts'
 import { headwaters as bend } from '../assets/geometry/headwaters.ts'
 import { succession } from '../green-life.ts'
 import { groundHeight } from '../terrain.ts'
@@ -45,6 +47,16 @@ function hearBrush(engine: AudioEngine, listener: Point3, state: Snapshot, last:
   }
 }
 
+function hearKnots(engine: AudioEngine, listener: Point3, state: Snapshot, last: Snapshot) {
+  const prior = last.greenLife?.west
+  if (!prior) return
+  for (const [i, strip] of (state.greenLife?.west?.strips ?? []).entries()) {
+    if (strip === null || prior.strips[i] === strip) continue
+    const spot = westBends[i].spots[strip]
+    tap(engine, listener, { ...spot, y: groundHeight(spot) + signals.ring.y }, 'linen', i)
+  }
+}
+
 // Hear the two pieces separately, even if they move in the same frame.
 // The loose branch lands where the roll ends. Never queue a timer over a
 // pause or a return to the island.
@@ -82,6 +94,7 @@ export function gardenSounds(engine: AudioEngine) {
       return
     }
     landing = hearBend(engine, listener, state, last, landing)
+    hearKnots(engine, listener, state, last)
     hearGuest(engine, listener, state, last)
     hearBrush(engine, listener, state, last)
     for (const p of state.players) {

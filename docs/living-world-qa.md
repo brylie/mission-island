@@ -1,6 +1,6 @@
 # Living world survey
 
-**QA notes · Dock, market and shore walk observations updated 15 December 2026.** Other rows describe the original survey.
+**QA notes · Dock, market and shore walk observations updated 15 December 2026.** The Westfell rock shelter check was added on 17 December 2026. Other rows describe the original survey.
 
 This pass covers [starter destinations](https://github.com/brylie/mission-island/issues/25), [Saltwind destinations](https://github.com/brylie/mission-island/issues/26), [biomes](https://github.com/brylie/mission-island/issues/27), [flora](https://github.com/brylie/mission-island/issues/28), [wildlife](https://github.com/brylie/mission-island/issues/29), [discovery walks](https://github.com/brylie/mission-island/issues/30), and [local phenomena](https://github.com/brylie/mission-island/issues/31).
 
@@ -30,6 +30,7 @@ For a LAN review, open the preview using the laptop’s LAN address before copyi
 | Juniper Hollow | Follow the worn track between the crew cottages inland. Pass the low trail cairn and follow the clearing edge to the clover. | Three hares forage and use cover. Watch from the clover lookout to record grazing. During heavy rain, look under pines and beside fallen trunks to record sheltering. The fox breaks pursuit if a player approaches. Both species can cross low fallen wood or pass around its end. |
 | Fernfall | Approach from below the stream bank. | Follow the creek uphill to the stepped cascade. A graduated staff stands beside the spring. Foam follows the flow over ledges and spray rises from the lower pool. |
 | Mirror Pool | Circle to the east bank for dry footing. | A fallen willow lies along the east bank at (44.5, 106). Rushes and dawn mist distinguish the basin. |
+| Westfell rock shelter | Face west from (−776.2, 398.59) after dark. | Check that the amber bed and its lamp are visible on the left. Generated granite outcrops and loose boulders must stay outside the shelter clearing, including the far corners of their slabs. |
 | Windstone Ridge | Approach along the crown where the ground levels. | The scope and discovery pin share the walkable survey point at (36.5, 134). |
 | Shellglass Tide Pool | Take the roughly 14 m spur east from Driftwood Beach. | The existing Shellglass discovery leads to a wadeable rock basin centred at (46, −33). A patched tide staff, an old high-water notch, limpets and wrack reward a closer look. Come back after dark for plankton. |
 | Splitstone Narrows | Follow the strand inland of the pool to (53.5, −20.8). | Walk between the two fins and look back at the thin pale bed that crosses both faces. There is space in the cleft for a standing player. |

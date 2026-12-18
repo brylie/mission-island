@@ -1,6 +1,6 @@
 # Mission Island roadmap
 
-**Reference · Playable features and plans · Last tended 2026-12-16**
+**Reference · Playable features and plans · Last tended 2026-12-17**
 
 This is the running record of ideas from the playtests. The [game design](game-design.md) and linked mechanic specifications describe the current rules.
 
@@ -29,6 +29,7 @@ Look for an invitation, a mystery, something to try, a memory and a reason to re
 | Area | What to try |
 | --- | --- |
 | Co-op | Two browsers share a LAN host. Refresh to pick up development changes. Named saves retain the island and personal progress. |
+| [West track after dark](mechanics/west-track.md) | Mark two forest bends and lead Jo to shelter alone or signal from a sail with a partner. Try changing the wait in [Storylines](storylines.md#west-track-after-dark). |
 | Ferry terminal | Harbor Depot road runs straight past a side freight yard onto the ferry ramp. After the first shift, four signatures from orders, friends or community work open a three-stage repair. Donate crew coins, fit local parts or haul timber from Seabrook to brace the landing, lay the deck and open the ramp. The flatbed can then drive onto it. [Ferry terminal](mechanics/ferry-terminal.md) |
 | Early jobs | The starter shift leads into repeat jobs at the harbor board. Haul seed crates to Island Farm or gear to Driftwood Beach, and fill fish and carrot orders at Seabrook Market. Each order adds one of four marks on the ferry charter. Neighbours, the post office, Windstone gliders and Button can also help. |
 | Neighbor favor | Wren's garden gate east of the Blue cottage drags in a groove. Borrow the toolbox from Wren's mending bench by the ferry freight yard, inspect the hinge, fetch a pin from the same bench, fit it and swing the gate. The crew is paid once and Wren takes the shortcut through the gate from the next morning. [Neighbor repairs](mechanics/neighbor-repairs.md) |

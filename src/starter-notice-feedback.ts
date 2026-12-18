@@ -1,3 +1,5 @@
+import { westStep } from './west-walk'
+import { isNight } from './weather'
 import { walks } from './assets/geometry/curiosity'
 import { farmFeedback } from './farm-order-ui'
 import { learnerFeedback } from './learner-feedback'
@@ -87,5 +89,25 @@ function describeNotice(incoming: ServerMessage, localId: number, snapshot: Snap
     case 'starter-seed':
       return { key: '+1 seed', label: 'Plant it at Island Farm', until: performance.now() + seedPurchaseDurationMs }
     default: return neighborly
+  }
+}
+
+const dawnNoticeMinHourJump = 2
+const dawnNoticeDurationMs = 2400
+const offerMs = 9400
+
+export function islandNotice(state: Snapshot, previous?: Snapshot) {
+  if (previous && state.greenLife?.west?.print && !previous.greenLife?.west?.print) {
+    return { key: 'Crew guide', label: 'Jo’s print · Westfell', until: performance.now() + offerMs }
+  }
+  const hours = Math.floor(state.weather.hour)
+  const previousHour = previous?.weather.hour
+  if (previousHour !== undefined && isNight(previousHour) && !isNight(hours) && Math.abs(previousHour - hours) > dawnNoticeMinHourJump) {
+    return { key: '', label: 'Morning on the island', until: performance.now() + dawnNoticeDurationMs }
+  }
+  if (state.greenLife?.west?.markedAt === undefined) return
+  const { step, line } = westStep(state)
+  if (step === 'call' && (!previous || westStep(previous).step !== 'call')) {
+    return { key: 'Crew guide', label: line, until: performance.now() + offerMs }
   }
 }

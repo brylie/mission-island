@@ -1,3 +1,5 @@
+import { westTrack } from '../src/storylines/west-track.ts'
+import { clearedWest, validWest } from './west-walk.ts'
 import { validWindfish } from './windfish.ts'
 import { validStage } from '../src/sky-fold.ts'
 import { validGarden } from '../src/yard.ts'
@@ -93,7 +95,7 @@ export function validGreenLife(life: unknown, now: number) {
   if (!record(life) || !validOutdoors(life, now) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms)
     || !repairsFit(life.repairs)) return false
   const { gathered, verse, answered } = life
-  return validStorm(gathered, now) && validVerge(life.verge, now)
+  return validWest(life.west, now) && validStorm(gathered, now) && validVerge(life.verge, now)
     && (verse === undefined || (typeof verse === 'number' && verse >= 0 && verse <= now))
     && (answered === undefined || (life.repairs.length === repairQuantity && typeof verse === 'number' && typeof answered === 'number' && answered >= verse && answered <= now))
 }
@@ -106,8 +108,12 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
   function clearVerge(piece: 'branch' | 'grate', epoch: number) {
     const verge = life.verge ??= {}
     verge[piece] = epoch
-    if (verge.grate === epoch && verge.branch === epoch) message('Headwaters · The bend is clear. Who walked through the wet cement?')
-    else message(piece === 'branch' ? 'The branch is off the track. Leaves are caught on the grate.' : 'The grate is clear. A branch still lies in the wheel tracks.')
+    const invited = !life.west && verge.grate !== undefined && verge.branch !== undefined
+    if (invited) life.west = clearedWest(state.islandTime)
+    const report = verge.grate === epoch && verge.branch === epoch
+      ? 'Headwaters · The bend is clear. Who walked through the wet cement?'
+      : piece === 'branch' ? 'The branch is off the track. Leaves are caught on the grate.' : 'The grate is clear. A branch still lies in the wheel tracks.'
+    message(invited ? report + ' Kit · ' + westTrack.lead : report)
     checkpoint?.()
   }
   return {

@@ -12,7 +12,7 @@ import { footpaths, roads, walkways } from './routes'
 import { northernRegions, starterDiscoveries } from './scenery'
 import { boundaryBuoys, buoyBoundaryPoint, coastBounds, coastSegments, coastalSurface, groundHeight, offshoreLimitMetres, waterLevel } from './terrain'
 import { gradedRoads } from './roads'
-import { crewHomes, ferryTerminal, harbor, lookout } from './world'
+import { type Point, crewHomes, ferryTerminal, harbor, lookout } from './world'
 import { fireWatches } from './fire-watch'
 import { radians } from './watch-bearings'
 import { fireCentre } from './wildfire'
@@ -134,6 +134,25 @@ function drawLearners(ink: CanvasRenderingContext2D, state: Snapshot, local: Pla
   ink.fill()
 }
 
+function drawSail(ink: CanvasRenderingContext2D, target: Point | undefined, mx: (x: number) => number, mz: (z: number) => number) {
+  if (target) {
+    const { size, fill, edge, width } = look.sail
+    const x = mx(target.x), y = mz(target.z)
+    ink.beginPath()
+    ink.moveTo(x, y)
+    ink.lineTo(x, y - size - size)
+    ink.lineTo(x + size, y - size - size)
+    ink.lineTo(x + size * half, y - size - size * half)
+    ink.lineTo(x + size, y - size)
+    ink.lineTo(x, y - size)
+    ink.lineWidth = width
+    ink.strokeStyle = edge
+    ink.fillStyle = fill
+    ink.stroke()
+    ink.fill()
+  }
+}
+
 function drawMarks(ink: CanvasRenderingContext2D, state: Snapshot, mx: (x: number) => number, mz: (z: number) => number) {
   const { size, outline, lineWidth, centre, centreRadius } = look.crewMark
   ink.lineWidth = lineWidth
@@ -156,7 +175,7 @@ function drawMarks(ink: CanvasRenderingContext2D, state: Snapshot, mx: (x: numbe
   }
 }
 
-export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapshot, freeDrive = false) {
+export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapshot, freeDrive = false, target?: Point) {
   const ink = map.getContext('2d')
   if (!ink) return
   const { width, height } = map
@@ -248,5 +267,6 @@ export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapsh
     dot(player.x, player.z, look.player.border, look.player.radius)
     dot(player.x, player.z, shirtColor(player.appearance ?? defaultAppearance, player.appearanceBase ?? player.id).color, look.player.fillRadius)
   }
+  drawSail(ink, target, mx, mz)
   drawMarks(ink, state, mx, mz)
 }

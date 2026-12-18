@@ -460,7 +460,14 @@ body:has(#crew-guide-dialog[open] #resident-conversation:not([hidden])) :is(#pro
 #resident-remark { margin-bottom: 6px; }
 #resident-context + #ferry-slips + #resident-remark { margin-top: 12px; }
 #resident-conversation { overflow-wrap: anywhere; }
-.crew-guide-dialog #guide-favors:empty + section { border: 0; margin-top: 0; padding-top: 0; }
+#west-guide { margin-bottom: 10px; }
+#west-print { margin: 6px 0; }
+#west-print summary { padding: 5px 0; cursor: pointer; color: #295445; font-size: 14px; font-weight: 650; }
+#west-print figure { margin: 4px 2px 10px; background: #fff1cd; color: #283d41; box-shadow: 0 2px 5px #45271936; }
+#west-print img { width: 100%; display: block; }
+#west-print figcaption { padding: 2px 12px 10px; font: italic 15px/1.35 Georgia, serif; }
+#follow-west { margin-top: 8px; background: #e8d9b4; color: #28473d; }
+#follow-west[aria-pressed=true] { background: #28473d; color: #fff3d0; }
 #resident-field-notes:not(:empty) { margin-top: 12px; padding-top: 11px; border-top: 1px solid #dbcfaf; }
 
 .job-board-dialog { width: min(560px, calc(100% - 28px)); max-height: calc(100% - 30px); }

@@ -1,3 +1,5 @@
+import type { WestTrackScene } from './west-track.ts'
+
 // Plain values only. Workbench and the CLI consume the same graph.
 export interface StoryPlace { name: string, x?: number, z?: number }
 export interface StoryNode {
@@ -88,7 +90,7 @@ export interface GoldfinchLines {
   concert: 'next-dawn' | 'on-report'
 }
 export interface StoryDraft {
-  scenes: { goldfinch: GoldfinchLines }
+  scenes: { 'goldfinch': GoldfinchLines, 'west-track': WestTrackScene }
   version: 1
   offers: StoryOffer[]
   remarks: StoryRemark[]

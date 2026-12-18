@@ -1,6 +1,6 @@
 # Glossary
 
-**Reference · Field guide and development terms · Last tended 2026-12-16**
+**Reference · Field guide and development terms · Last tended 2026-12-17**
 
 Terms used in the field guide, design docs and code. Each says what the word means in the real world. Where the game uses it differently or more narrowly, the entry says so.
 
@@ -98,6 +98,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Viviparous** | Bearing live young that grew inside the mother's body, instead of laying eggs. See [common lizard](highwood-animals.md#common-lizard). |
 | **Watershed, drainage basin** | All the land that drains to one stream mouth or outlet. In British English *watershed* can also mean the divide itself (unsourced). See [watersheds](processes/watersheds.md#what-a-watershed-is). |
 | **Whorl** | Several branches or leaves growing from one point around a stem, as in a young Scots pine's tiers of branches. |
+| **West track strips** | In Juniper’s [West track story](../mechanics/west-track.md), the crew ties two strips of sailcloth at fixed loops. They stay in the shared save after temporary binocular marks disappear. |
 | **Wind flagging** | A tree shape where branches grow mainly on the downwind side because wind damages shoots on the windward side. |
 | **Windthrow** | Trees blown over by wind, roots and all. |
 | **Windward** | The side facing into the wind. |

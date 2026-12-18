@@ -1,6 +1,6 @@
 # Review a change in play
 
-**Status:** reference. Last tended 2026-11-26.
+**Status:** reference. Last tended 2026-12-17.
 
 Use this workflow across project reviews. Pick a question a player would care about and the smallest harness that can answer it. Move from an isolated trial into the game when the claim depends on the island, the host, or another player.
 
@@ -23,6 +23,10 @@ Use this workflow across project reviews. Pick a question a player would care ab
 2. Work in an isolated checkout when other people or agents are editing the same areas. Give each host a free port and check the printed URL. Use the in-memory playtest host for checkpoints. To verify actual save and restart behavior, use a uniquely named disposable save and one host per save. Use separate browser profiles or contexts for different players. Give each reviewer, human or agent, a browser tab of their own. During the Highwood review another session drove the shared browser pane mid-review and moved the view under a reviewer, so a reviewer should open their own tab and check it is still theirs before trusting a screenshot.
 3. Capture a baseline and change one relevant factor. Hold the others steady, such as camera, hour and weather for shadows, seed and input route for schooling, or start state and roles for a repair. Then move to the vantage point the baseline missed. Try player eye level or a crewmate’s view, an opposite approach, a nearby obstacle, or a restart. Use a still for placement, a clip or replay for motion, and a host assertion for state.
 4. Before handing off, reopen the link or restart the scenario from a fresh context when practical. Include the revision, tool and site or scenario ID, relevant settings, player actions, expected and observed results, and what remains unverified. For a draft, include the exported recipe or layout if the link relies on browser-local state. A teammate should be able to reproduce the starting point without borrowing your save or redoing onboarding. Record findings in the relevant issue, PR, or [playtest log](findings.md).
+
+Start a timed checkpoint inside the authored window. The [West track checkpoints](../../server/scenarios/west.ts) use the midpoint of Jo’s invitation hours so rounding the island clock can’t put the call just before opening.
+
+For a guided walk, [check the walker’s route](../../test/guided-walk.test.mjs) and keep the leader moving through each corner. Then [walk the player’s directions](../../test/west-pins.test.mjs). Recompute the pin after every step and check the same ground clearance as a player. Try both directions for every strip combination. A pin that switches early can send a player through a trunk even when the walker has a clear path.
 
 ## Improve the harness when it slows the work
 

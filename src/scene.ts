@@ -19,6 +19,7 @@ import { market } from './farm'
 import { createExtinguisherSpray } from './extinguisher-spray'
 import { createLookoutIncident } from './lookout-recovery-art'
 import { createWildfireView } from './wildfire-view'
+import { createWestView } from './west-track-view'
 import { createStreamView } from './stream-view'
 import { moveTo, waterActors } from './island-render-pose'
 import { musicCaption } from './goldfinch'
@@ -150,6 +151,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const flashlights = createFlashlightBeams(scene, items, itemStarts.map(({ kind }) => kind))
   const showLookout = createLookoutIncident(meshes)
   const showWildfire = createWildfireView(meshes, scene)
+  const west = createWestView(meshes, contact, markers)
   const showStreams = createStreamView(scene)
   const placesFx = createStarterPlaces(meshes)
   const playersAtMill = crew.flatMap(({ root }) => root.getChildMeshes())
@@ -325,10 +327,12 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const { subject, camera, field, sight } = pointOfView(local, delta)
     canvas.toggleAttribute('data-brass', Boolean(sight))
     const close = Boolean(field || subject)
+    west.update(last, camera.position, factor, delta, time)
     drawEnvironment(delta, factor, { camera, close, field, livePlayer: !field && subject ? local : undefined })
     renderView(scene, review, dev, { islandTime: last?.islandTime ?? ambientTime, state: last }, time, sight && local ? crew[local.id].root : binocularView.self(subject))
     const viewport = camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight())
     labels.update(last, local, close, camera.position, (element, x, y, z) => locate(element, viewport, x, y, z))
+    west.caption((node, at, y) => locate(node, viewport, at.x, y, at.z))
     updateCrewTags(close, viewport)
     binocularView.show(last, local, (element, x, y, z) => locate(element, viewport, x, y, z))
     if (tip) locate(tip.element, viewport, tip.at.x, tip.at.y + rendering.targetLabelRise, tip.at.z)

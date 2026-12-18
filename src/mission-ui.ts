@@ -1,3 +1,4 @@
+import { followWest } from './west-guide'
 import { fold as camp } from './assets/geometry/sky-fold'
 import { readStorage, writeStorage } from './browser-storage'
 import { distance } from './world'
@@ -55,8 +56,22 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
   const help = element('letter-help')
   const post = element('follow-post')
   const tune = element('follow-song')
+  const track = element('follow-west')
+  let west = false
+  function trail(active: boolean) {
+    west = active
+    track.setAttribute('aria-pressed', String(active))
+    track.textContent = active ? 'Unpin West track' : 'Pin West track directions'
+    if (active) {
+      follow(false)
+      sing(false)
+      showPost(false)
+    }
+  }
+  track.addEventListener('click', () => trail(!west))
   let music = false
   function sing(active: boolean) {
+    if (active && west) trail(false)
     music = active
     tune.setAttribute('aria-pressed', String(music))
     tune.textContent = music ? 'Put away the music' : 'Follow the music'
@@ -74,6 +89,7 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     post.textContent = carry ? 'Put away the village post' : 'Follow the village post'
   }
   function follow(active: boolean) {
+    if (active && west) trail(false)
     following = active
     if (active) sing(false)
     if (active && !post.hidden) showPost(false)
@@ -82,6 +98,7 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
   }
   post.addEventListener('click', () => {
     if (!carryPost) {
+      trail(false)
       sing(false)
       follow(false)
     }
@@ -108,7 +125,7 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     const book = state.greenLife?.post
     if (post.hidden === Boolean(book?.active)) {
       post.hidden = !book?.active
-      showPost(!music)
+      showPost(!music && !west)
       if (!post.hidden) follow(false)
     }
     const job = missionCard(state, id, carryPost)
@@ -124,7 +141,9 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     document.body.toggleAttribute('data-ferry-welcome', followingCamera && welcoming(state, player))
     document.body.toggleAttribute('data-camping', Boolean(followingCamera && player && distance(player, camp) < camp.close))
     updateFarmHud(farmHud, state.farmWork)
-    const { job, letter } = pinned(state, id)
+    const { job, letter: other } = pinned(state, id)
+    const route = west && player ? followWest(state, player) : undefined
+    const letter = route?.card ?? other
     writeJob(job, letter)
     const card = letter ? { ...job, ...letter } : job
     if (card.label !== previousLabel) {
@@ -149,6 +168,6 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     boardButton.hidden = state.mission !== 'complete'
     spray.hidden = !state.items.some((item) => item.kind === 'extinguisher' && item.holder === id)
     if (missionStep.textContent !== card.instruction) missionStep.textContent = card.instruction
-    return music && Boolean(letter)
+    return { listening: music && Boolean(letter), target: route?.target }
   }
 }

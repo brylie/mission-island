@@ -1,3 +1,4 @@
+import { westGuide } from './west-guide'
 import { rounds } from './worlds/starter/residents/rounds'
 import { songGuide } from './road-music'
 import { pennyGuide } from './penny-story'
@@ -18,10 +19,19 @@ function favorTitle(receipt: Snapshot['lastFavorPay']) {
   return receipt && starterResident(receipt.resident)?.favors.find((favor) => favor.id === receipt.favor)?.title
 }
 
+function showHours(neighbors: HTMLElement) {
+  neighbors.replaceChildren(...starterResidents.map(({ identity, schedule }) => {
+    const entry = document.createElement('li')
+    entry.textContent = `${identity.name} · ${residentVisitingHours(schedule)}`
+    return entry
+  }))
+}
+
 export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismissed: boolean) => void, act: Parameters<typeof createResidentConversation>[1]) {
   const title = dialog.querySelector<HTMLElement>('#guide-title')!
   const note = dialog.querySelector<HTMLElement>('#guide-note')!
   const conversation = dialog.querySelector<HTMLElement>('#resident-conversation')!
+  const updateWest = westGuide(dialog, act)
   const talk = createResidentConversation(dialog, act)
   const favors = dialog.querySelector<HTMLElement>('#guide-favors')!
   const neighbors = dialog.querySelector<HTMLElement>('#guide-neighbors')!
@@ -61,11 +71,7 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
   }
 
   let shownFavors = ''
-  neighbors.replaceChildren(...starterResidents.map(({ identity, schedule }) => {
-    const entry = document.createElement('li')
-    entry.textContent = `${identity.name} · ${residentVisitingHours(schedule)}`
-    return entry
-  }))
+  showHours(neighbors)
 
   function showLead(visible: boolean) {
     lead.hidden = !visible
@@ -143,6 +149,7 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
     ] as const) {
       if (element.textContent !== value) element.textContent = value
     }
+    updateWest(state, player)
     showFavors(state, player)
   }
 

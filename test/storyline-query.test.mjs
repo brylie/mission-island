@@ -272,3 +272,18 @@ test('CLI waits for a streamed scene draft, including a split UTF-8 character', 
   assert.equal(status, 0, error)
   assert.deepEqual(JSON.parse(output), file)
 })
+
+test('West track scene filters read and preview Git JSON with Kit’s related sailcloth', () => {
+  const result = cli(['--source', '--scene', 'west-track'])
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout, readFileSync('src/worlds/starter/storylines/west-track.json', 'utf8'))
+  const file = JSON.parse(result.stdout)
+  file.lines.call = 'I can see the sails.'
+  file.lines.signal = 'Hold still for a photo!'
+  const edited = cli(['--draft', '-', '--scene', 'west-track', '--related'], JSON.stringify(file))
+  assert.equal(edited.status, 0, edited.stderr)
+  const graph = JSON.parse(edited.stdout)
+  assert.equal(graph.nodes.find(({ id }) => id === 'west-track:call').starts, file.lines.call)
+  assert.equal(graph.nodes.find(({ id }) => id === 'west-track:signal').starts, file.lines.signal)
+  assert.ok(ids(graph).includes('kit-sail'))
+})

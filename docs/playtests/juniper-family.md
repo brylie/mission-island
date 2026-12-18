@@ -1,6 +1,20 @@
 # Juniper Island · family review
 
-**Playtest guide · Ready for family review · Last tended 2026-12-16**
+**Playtest guide · Ready for family review · Last tended 2026-12-17**
+
+## Can you see my sail?
+
+On a disposable [playtest host](../../CONTRIBUTING.md#run-a-live-playtest-scenario), try **West track · Kit’s bundle**. One person walks back to the approach. The other tries each loop at Pine Elbow. Which strip can you see first? Swap places before committing to the second turn.
+
+Try **West track · Jo calls at dusk**. Decide together whether to go. If you walk, can the other player take over without a word? If you choose patrol, what tells you how it ended? Try **West track · Last steps to shelter** for a short solo turn. [Route clues and optional spoilers](../mechanics/west-track.md).
+
+For a second walk, pin West track directions on both screens. Greet Jo together. While both of you are still by the lantern, have one person try **Wait with Jo**. Send the other to the next sail. Can you tell where to wave and who needs to move? Have the person beside Jo stop walking. When Jo pauses, compare the two hints. Swap jobs at the turn and try again with the sound off. At the shelter open **Crew guide → Jo’s print · Westfell** on both screens. Can you tell where the crew tied each strip? Does the same picture stay after another walk?
+
+### Browser check · 17 December 2026
+
+This run used browser tabs on one computer. A family session on separate devices remains open. In `headwaters` the pair cleared the grate before the branch. We tried `west-markers` and `west-call` solo and in pairs, shared a wave and swapped roles at the bends. In live `west-finish` both lamps sat flush and the print showed two walkers. In Workbench we edited the wait and lines, then discarded the draft.
+
+In a separate temporary copy, we set the wait to four dawns, the call to 22:00–23:00 and daylight practice to patrol endings only. We changed Jo’s words and chose **Save to project**. Only `west-track.json` changed. Restarting `west-call` at 22:30 showed the edited line in play.
 
 ## Meet me by the mirror
 

@@ -56,6 +56,7 @@ export interface Room {
 }
 
 export interface GreenLife {
+  west?: import('./west-walk.ts').WestWalk
   windfish?: import('./windfish.ts').Windfish
   fold?: import('./sky-fold.ts').ShadowPlay
   garden?: Garden
