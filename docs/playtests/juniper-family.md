@@ -1,14 +1,16 @@
 # Juniper Island · family review
 
-**Playtest guide · Ready for family review · Last tended 2026-12-17**
+**Playtest guide · Ready for family review · Last tended 2026-12-18**
 
 ## Can you see my sail?
 
 On a disposable [playtest host](../../CONTRIBUTING.md#run-a-live-playtest-scenario), try **West track · Kit’s bundle**. One person walks back to the approach. The other tries each loop at Pine Elbow. Which strip can you see first? Swap places before committing to the second turn.
 
-Try **West track · Jo calls at dusk**. Decide together whether to go. If you walk, can the other player take over without a word? If you choose patrol, what tells you how it ended? Try **West track · Last steps to shelter** for a short solo turn. [Route clues and optional spoilers](../mechanics/west-track.md).
+Try **West track · Jo calls at dusk**. Decide together whether to go. Walk a few steps ahead, then let the gap widen. How does Jo’s pace change? Can the other player take over without a word? If you choose patrol, what tells you how it ended? Try **West track · Last steps to shelter** for a short solo turn. [Route clues and optional spoilers](../mechanics/west-track.md).
 
-For a second walk, pin West track directions on both screens. Greet Jo together. While both of you are still by the lantern, have one person try **Wait with Jo**. Send the other to the next sail. Can you tell where to wave and who needs to move? Have the person beside Jo stop walking. When Jo pauses, compare the two hints. Swap jobs at the turn and try again with the sound off. At the shelter open **Crew guide → Jo’s print · Westfell** on both screens. Can you tell where the crew tied each strip? Does the same picture stay after another walk?
+For a second walk, pin West track directions on both screens. Greet Jo together. While both of you are still by the lantern, have one person try **Wait with Jo**. Send the other to the next sail. Can you tell where to wave and who needs to move? Have the person beside Jo stop walking. When Jo pauses, compare the two hints. Swap jobs at the turn and try again with the sound off.
+
+Try **West track · Last steps to shelter** together with **Crew guide** closed on both screens. Wait at the doorway. How do you know Jo’s safe and the walk is over? Have one player walk away while the other stays with Jo. Take turns trying **E** at the shelter for **See Jo’s print**. Once you both leave, compare **Crew guide → Jo’s print · Westfell** on both screens. Can you tell where the crew tied each strip? Does the same picture stay after another walk?
 
 ### Browser check · 17 December 2026
 
@@ -85,7 +87,7 @@ MISSION_ISLAND_CHECKPOINT=schoolyard MISSION_ISLAND_CREW_SIZE=2 MISSION_ISLAND_S
 
 Open [the yard](http://127.0.0.1:5330/) in a separate browser profile for each person on the same machine. To play alone, keep only one profile connected and use **O → Live playtest → Crew → Solo → Start checkpoint**. Starting or restarting replaces the test session for both players.
 
-1. With **E** take the basketball. Try **G** or the left button. Face your friend and tap. Give them a chance to send it back. Face the hoop and release near the middle mark. Try a deliberate miss off the board. Can your partner catch the rebound?
+1. With **E** take the basketball. Throw with **E**, **G** or the left button. Face your friend and tap. Give them a chance to send it back. Face the hoop and release near the middle mark. Try a deliberate miss off the board. Can your partner catch the rebound? Try a dunk one step from the rim. Stay there facing the hoop, with your friend about three metres behind. Jump when they tap to pass. Do both of you see the alley-oop and the same points?
 2. Either chase the ball or wait for it to stop and press **E** away from it to return the set. Invent a rule. The other player gets to change it. For [another pitch](../mechanics/afternoon-yard.md), use **O → Playtest events → Go to** on each screen. Try **Ferry Green bocce**, **Mill horseshoes** or **Driftwood volleyball**. At the west end of the lane, can both of you see the throwing hand and follow the pallino with the default camera? Have one person hold Blue while Coral rolls. Both should see the result.
 3. Pick **Lantern Water · Rose Moon** in **Live playtest** and start together. Make a gesture in the game to hear the pond. Wait for one player to hear something the other hasn't noticed. Turn to follow it, go for a swim, or find the room with the lights on. Try **New moon** at the same landing.
 4. After the outing, can each person tell a story about something the other noticed or did that changed what happened?

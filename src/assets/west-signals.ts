@@ -101,27 +101,26 @@ function pennant(m: MeshFactory, parent: TransformNode) {
   }
 }
 
-export function marker(m: MeshFactory, at: Point, type: 'tie' | 'bundle' | 'spare' | 'approach') {
+export function marker(m: MeshFactory, at: Point, type: 'tie' | 'bundle' | 'approach') {
   const post = assembly(m, 'Westfell spar', (root) => {
     spar(m, root)
     if (type === 'approach') hoop(m, root)
+    if (type === 'bundle') bundle(m, root)
   })
   post.position.set(at.x, groundHeight(at), at.z)
   post.rotation.y = s.bearing
-  const flag = type === 'approach' ? undefined : pennant(m, post)
-  const loose = assembly(m, 'Waiting for a knot', (root) => {
-    if (type === 'tie') hoop(m, root)
-    if (type === 'bundle') bundle(m, root)
-  })
+  if (type !== 'tie') return (visible: boolean) => post.setEnabled(visible)
+  const flag = pennant(m, post)
+  const loose = assembly(m, 'Waiting for a knot', (root) => hoop(m, root))
   loose.parent = post
   let tied: boolean | undefined, opened = 0
   return (visible: boolean, flying: boolean, time: number, night = 0, relay = false) => {
     post.setEnabled(visible)
-    if (!visible || !flag) return
+    if (!visible) return
     loose.setEnabled(!flying)
     if (flying && tied === false) opened = time
     tied = flying
-    flag(flying || type === 'bundle', time, opened, night, relay)
+    flag(flying, time, opened, night, relay)
   }
 }
 

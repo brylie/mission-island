@@ -4,8 +4,9 @@ import { guidedWalk } from '../src/guided-walk.ts'
 import { validWest } from '../server/west-walk.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
 import { walkingHeight } from '../src/terrain.ts'
-import { westBends, westPine, westVisitor, westLength, westTarget } from '../src/west-walk.ts'
-import { distance } from '../src/world.ts'
+import { westBends, westPine, westVisitor, westLength, westReachM, westTarget } from '../src/west-walk.ts'
+import { tickSeconds } from '../src/simulation/host-clock.ts'
+import { crewWalkSpeed, distance } from '../src/world.ts'
 
 test('a different path passes the pin ahead of the turn but keeps the walker on the path', () => {
   const corner = { x: 20, z: 0 }, end = { x: 20, z: -16 }
@@ -73,4 +74,37 @@ test('only walkers can advance Jo or point the pin ahead', () => {
     assert.equal(westVisitor(state).moving, false)
     assert.equal(distance(westTarget(state), westPine), 0)
   }
+})
+
+test('Jo leaves walking room, closes a longer gap and settles within reach on a pause', () => {
+  const outing = { along: 0, guiding: true }
+  const west = { strips: [1, 0], outing }
+  const guide = { ...westPine, connected: true, grounded: true }
+  const state = { greenLife: { west }, players: [guide] }
+  const start = westVisitor(state)
+  const place = (m) => Object.assign(guide, {
+    x: start.x + Math.sin(start.heading) * m,
+    z: start.z + Math.cos(start.heading) * m,
+  })
+  place(13)
+  assert.equal(westVisitor(state).moving, false)
+  place(10)
+  assert.ok(westVisitor(state).pace > crewWalkSpeed)
+  let steps = 0
+  for (let tick = 1; tick <= 60; tick++) {
+    place(tick * crewWalkSpeed * tickSeconds)
+    const jo = westVisitor(state)
+    if (!jo.moving) assert.equal(steps, 0, 'no stop-start while the guide walks')
+    else {
+      steps++
+      outing.along += jo.pace * tickSeconds
+    }
+  }
+  assert.ok(steps > 45)
+  assert.ok(distance(guide, westVisitor(state)) > 3)
+  for (let tick = 0; tick < 30; tick++) outing.along += westVisitor(state).pace * tickSeconds
+  const rest = westVisitor(state)
+  assert.equal(rest.moving, false)
+  assert.ok(distance(guide, rest) <= westReachM)
+  assert.ok(distance(guide, rest) > 1.7)
 })

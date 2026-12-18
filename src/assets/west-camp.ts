@@ -14,9 +14,9 @@ import { distance } from '../world'
 import type { WildlifeFrame } from '../wildlife'
 import type { Snapshot } from '../protocol'
 import { createTrail } from './routes'
-import { westSails, westFooting } from '../west-track'
+import { westFooting } from '../west-track'
 import { westWalk } from './geometry/west-track'
-import { waySails } from './way-sails'
+import { trailPosts } from './west-posts'
 import { shelterStone } from './west-ledge'
 import { smallRepairs, wornDeck } from './west-details'
 import { westJoint as w } from './geometry/west-ledge'
@@ -157,9 +157,9 @@ export function westCamp(m: MeshFactory) {
   let markers: TransformNode | undefined
   const blank = emptyStage()
   return (frame: WildlifeFrame, state?: Snapshot) => {
-    const nearTrail = westSails.some((p) => Math.abs(frame.camera.x - p.x) < westWalk.range && distance(frame.camera, p) < westWalk.range)
+    const nearTrail = westFooting.some((p) => Math.abs(frame.camera.x - p.x) < westWalk.range && distance(frame.camera, p) < westWalk.range)
     if (nearTrail && !markers) {
-      markers = assembly(m, 'Sails on the west walk', (part) => waySails(m, part))
+      markers = assembly(m, 'West walk', (part) => trailPosts(m, part))
       for (const [from, to] of westWalk.runs) {
         const thread = westFooting.slice(from, to + 1)
         const trail = createTrail(m, 'Scuffed earth', thread, westWalk.tread, 'desire', groundHeight)

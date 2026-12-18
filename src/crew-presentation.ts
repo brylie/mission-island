@@ -32,8 +32,7 @@ import * as rendering from './island-render-settings'
 import type { Player, Snapshot } from './protocol'
 import type { createRidgeAviationView } from './ridge-aviation-view'
 import { routeContactHeight } from './route-contact'
-import { blankets, foldFloor } from './sky-fold'
-import { fold } from './assets/geometry/sky-fold'
+import { restPose } from './rest-pose'
 import { walkingHeight } from './terrain'
 import type { Point } from './world'
 
@@ -47,6 +46,7 @@ interface CrewFrame {
   time: number
   delta: number
   factor: number
+  landFactor: number
   viewer: number
   truckStep: Point
   speaker?: Point
@@ -72,6 +72,7 @@ function lookingAt(frame: CrewFrame, state: Snapshot, id: number, node: Transfor
 }
 
 function blinkPlayer(character: CrewRig, player: Player, time: number, rain: number, road: boolean) {
+  character.beat.lids = player.sleeping ? 0 : 1
   const outside = road && player.vehicle !== 'tractor' ? 0 : 1 - roofShare(player)
   character.blink(time, rain * outside, player.under === undefined && !player.sleeping ? outside : 0)
 }
@@ -90,22 +91,6 @@ function pullBranch(state: Snapshot, player: Player, node: TransformNode, busy: 
   return pull.amount
 }
 
-function bedroll(state: Snapshot, player: Player): Cushion | undefined {
-  if (!player.sleeping || foldFloor(player) === undefined) return
-  const side = player.z < fold.z ? 0 : 1
-  const other = state.players.find((p) => p.connected && p !== player && p.sleeping && foldFloor(p) !== undefined)
-  const share = other && (other.z < fold.z) === (player.z < fold.z)
-  const blanket = blankets[side]
-  const shift = share ? (player.id ? 1 : -1) * fold.cushion.center : 0
-  return {
-    id: side,
-    x: blanket.x + shift,
-    z: blanket.z + (side ? -1 : 1) * fold.cushion.center,
-    heading: side ? Math.PI - fold.cushion.facing : fold.cushion.facing,
-    top: walkingHeight(blanket) + fold.cushion.top,
-  }
-}
-
 function sit(state: Snapshot, player: Player, rig: CrewRig, place: Cushion, blend: number) {
   const other = state.players.find((p) => p.connected && p !== player)
   const partner = other && (cushionFor(state, other.sitting) ?? other)
@@ -117,7 +102,7 @@ function sit(state: Snapshot, player: Player, rig: CrewRig, place: Cushion, blen
 }
 
 function playing(state: Snapshot, player: Player, last: PlayGrip | undefined, game: ReturnType<typeof carriedPiece>, power: number): PlayGrip | undefined {
-  if (game) return { id: game.id, power }
+  if (game) return { id: game.id, power: game.shot ? 1 : power }
   if (player.throwing && last && state.play?.pieces[last.id]?.thrownBy === player.id) return { ...last, released: true }
 }
 
@@ -129,6 +114,18 @@ function stroke(character: CrewRig, last: number, time: number, step: number, { 
   return pace
 }
 
+function moveWalker(state: Snapshot, player: Player, character: CrewRig, { time, factor, landFactor }: CrewFrame, pushing: boolean) {
+  const { id } = player, node = character.root
+  node.rotation.x = 0
+  node.rotation.z = 0
+  const onLand = player.onBed || player.truckSurface || (walkingOnLand(player, pushing) && !player.swimming && !state.handcart?.grips.includes(id))
+  moveTo(node, westSignalPose(state.westSignal, player, node.position), player.swimming ? swimmingHeight(time + id, waterAt(player) + (player.under === undefined ? (1 - character.body.scaling.y) * salon.wetLift : 0), player.under, walkingHeight(player)) : player.y + rendering.crewGroundClearance, onLand ? landFactor : factor)
+  if (player.grounded && !player.onBed && !player.swimming) {
+    const floor = pushing ? routeContactHeight(node.position) : walkingHeight(node.position)
+    node.position.y = Math.max(node.position.y, floor + rendering.crewGroundClearance)
+  }
+}
+
 export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boat: TransformNode, ride: (model: RoadModel) => TransformNode, posePilot: PosePilot, footsteps: Footsteps) {
   const exchanged = waveExchange(crew)
   const contacts = footContacts()
@@ -136,23 +133,18 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
   const strokes: number[] = crew.map(() => 0)
   const strides = crew.map(walkingStride)
   const riding = crew.map(() => false)
+  const recline = crew.map(restPose)
   const seated = crew.map(() => false)
   const cycles = crew.map(() => 0)
   const farmTools = crew.map((character) => createFarmTools(meshes, character))
   const skiffGear = createFishingGear(meshes.scene, meshes, crew)
 
   function updateOnFoot(state: Snapshot, player: Player, character: CrewRig, wasVisible: boolean, frame: CrewFrame) {
-    const { time, factor, delta, truckStep, viewer } = frame
+    const { time, delta, truckStep, viewer } = frame
     const { id } = player, node = character.root
-    node.rotation.x = 0
-    node.rotation.z = 0
     const pushing = state.farmWork.barrow?.handler === id
     const { x, z } = node.position
-    moveTo(node, westSignalPose(state.westSignal, player, node.position), player.swimming ? swimmingHeight(time + id, waterAt(player) + (player.under === undefined ? (1 - character.body.scaling.y) * salon.wetLift : 0), player.under, walkingHeight(player)) : player.y + rendering.crewGroundClearance, factor)
-    if (player.grounded && !player.onBed && !player.swimming) {
-      const floor = pushing ? routeContactHeight(node.position) : walkingHeight(node.position)
-      node.position.y = Math.max(node.position.y, floor + rendering.crewGroundClearance)
-    }
+    moveWalker(state, player, character, frame, pushing)
     // Riding the truck bed moves the crew without walking.
     const step = wasVisible ? groundTravel({ x, z }, node.position, carrierShift(player, truckStep)) : 0
     const held = state.items.find((item) => item.holder === id)
@@ -182,10 +174,14 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
 
   function onLand(state: Snapshot, player: Player, character: CrewRig, visible: boolean, frame: CrewFrame) {
     const { id } = player
-    const place = bedroll(state, player) ?? cushionFor(state, player.sitting)
-    if (place) sit(state, player, character, place, visible ? frame.factor : 1)
-    else updateOnFoot(state, player, character, visible && !seated[id], frame)
-    seated[id] = !!place
+    const place = cushionFor(state, player.sitting)
+    const blend = visible ? frame.factor : 1
+    const resting = recline[id](state, player, character, frame.delta, blend)
+    if (!resting) {
+      if (place) sit(state, player, character, place, blend)
+      else updateOnFoot(state, player, character, visible && !seated[id], frame)
+    }
+    seated[id] = resting || !!place
   }
 
   function onRoad(state: Snapshot, player: Player, character: CrewRig) {
@@ -211,7 +207,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     }
     const enclosed = road && player.vehicle !== 'tractor'
     for (const leg of character.legs) leg.setEnabled(!enclosed)
-    const equipped = player.swimming || road ? undefined : player.equipped
+    const equipped = player.sleeping || player.swimming || road ? undefined : player.equipped
     const rod = equipped === 'fishing-rod' && !player.rowing
     const gripIndex = boating ? seatIndex : rod ? 0 : -1
     gear.forEach((tool, index) => {

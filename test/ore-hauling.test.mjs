@@ -7,7 +7,7 @@ import { offset, truckStart, town } from '../src/world.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
 
 test('a driver with 90 XP earns certification when a crewmate delivers the next crate they drove', (t) => {
-  const start = offset(truckStart, 2.2, -1.5)
+  const start = offset(truckStart, -2.2, -1.5)
   const h = setup(t, { players: [player(0, start, { deliveryXp: 90 }), player(1, town)], arrange(save) {
     save.world.items[0].holder = 0
   } })
@@ -118,12 +118,13 @@ test('host clock bounds input batches and an old batch cannot advance the truck 
 })
 
 test('unloaded driving and hand deliveries leave the ore truck locked', (t) => {
-  const h = setup(t, { players: [player(0, offset(truckStart, 2.1, 0.8)), player(1, town)], arrange(save) {
+  const h = setup(t, { players: [player(0, offset(truckStart, -2.1, 0.8)), player(1, town)], arrange(save) {
     save.world.items[0].holder = 1
   } })
   const driver = h.join(tokens[0]), helper = h.join(tokens[1])
   driver.request('seat')
   h.hold(driver, 95, { z: 1 })
+  assert.equal(driver.player.seat, 'driver')
   helper.request('interact')
   h.advance()
   assert.equal(helper.state.items[0].delivered, true)

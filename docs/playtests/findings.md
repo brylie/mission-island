@@ -1,6 +1,6 @@
 # Starter Island playtest findings
 
-**Playtest log · Active on Juniper Island · Last tended 2026-12-17**
+**Playtest log · Active on Juniper Island · Last tended 2026-12-18**
 
 Keep observations from actual sessions here. The [first-payday guide](starter-island-first-payout.md) sets up the opening, the [second-shift brief](../design/second-shift.md) tests what brings players back, and the [economy sheet](../design/starter-economy.md) holds timings and bank arithmetic.
 
@@ -19,6 +19,17 @@ For each session, copy the block below. Give each distinct observation a short t
 - Decision — keep, change, investigate, or observe again. Record why and link the milestone issue if opened.
 - Retest — setup, observable pass condition, owner if assigned, and result/build when repeated.
 ```
+
+### 2026-12-18 · West track · How do we finish?
+
+Two players on a home LAN tried `33f047e` with **Crew guide** closed. One machine ran Safari. Preview lacked **M** for [playtest marks](../iteration-tooling.md#playtest-marks). Use a dev or playtest server for the repeat.
+
+- **Jo at the shelter.** Jo looked tethered to the leader, sometimes glided and disappeared on arrival. Neither player knew how to finish. In a follow-up with two test sockets on the 106 m route after changes, Jo stayed within 3.51 m while the crew walked together. Both got **E · See Jo’s print**. Repeat on both screens with the guide closed. Watch Jo’s feet, leave one player at the doorway and ask each how they know the walk is over.
+- **Land and wind.** On Safari a player could see through land. Woodland wind alternated rapidly. Repeat the walk on Safari and compare the same view and sound on the other machine.
+- **Jitter with two players.** Both felt jitter even far apart or in the truck. The host briefly ran graphics checks too. A separate local host check measured about 29 Hz solo, together and far apart. That leaves the cause open. Repeat all three cases and the drive without other checks running.
+- **How do we dive?** After borrowing Tove’s mask, the crew couldn’t see how to descend. Later they discovered the **Space** toggle and asked for **Shift** down and **Space** up. Retest whether they can find the kelp from the surface, earn fins and then dive, hover and rise without coaching.
+- **Basketball.** Basketball was fun, though neither player had scored yet. **G** felt too far from **WASD**. The [court](../mechanics/afternoon-yard.md) now uses **E** for pickup and the next throw, with left click and **G** still available. Try a set shot, moving layup, jump shot, dunk, alley-oop or three. Check whether both players can make a first basket and tell why it scored.
+- **Details to revisit.** Check the missing stair and rail, flickering sign faces, short wave in the grass and straight grid on a curved path. Inspect the ankle gap and puffy swimsuit up close. Capture marks on the repeat.
 
 ### 2026-12-17 · Crew movement review · Losing sight of the player at the schoolyard
 

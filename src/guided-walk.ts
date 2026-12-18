@@ -1,7 +1,7 @@
 import { distance, type Point } from './world.ts'
 
 export const earshotM = 12
-const followGapM = 1.4
+const followGapM = 2
 const arrivalM = 3
 const trailWidthM = 6
 
@@ -27,9 +27,9 @@ export function guidedWalk(points: readonly Point[]) {
     const turn = legs[i + 1]
     const following = turn?.end
     const next = following && left < arrivalM ? following : end
-    function ahead(leader: Point) {
+    function lead(leader: Point) {
       const x = leader.x - here.x, z = leader.z - here.z
-      if (distance(leader, here) > earshotM) return false
+      if (distance(leader, here) > earshotM) return 0
       const forward = x * dx + z * dz
       const side = Math.abs(x * dz - z * dx)
       // Prefer the nearer leg where the corridors overlap. A switchback
@@ -41,12 +41,20 @@ export function guidedWalk(points: readonly Point[]) {
         const past = a * tx + b * tz
         const offset = Math.abs(a * tz - b * tx)
         if (past > 0 && past <= turn.metres && offset < side) {
-          return offset <= trailWidthM && left + past > followGapM && left + past <= earshotM
+          return offset <= trailWidthM && left + past <= earshotM ? left + past : 0
         }
       }
-      return side <= trailWidthM && (forward > followGapM || (!following && distance(leader, end) <= arrivalM))
+      if (side > trailWidthM) return 0
+      // Walk all the way in when the leader waits at the destination.
+      if (!following && distance(leader, end) <= arrivalM) return earshotM
+      return Math.max(0, forward)
     }
-    return { ...here, heading: Math.atan2(dx, dz), next, ahead }
+    function gap(leader: Point) {
+      const metres = lead(leader)
+      return metres > followGapM ? metres : 0
+    }
+    const ahead = (leader: Point) => gap(leader) > 0
+    return { ...here, heading: Math.atan2(dx, dz), next, ahead, gap }
   }
   return { length, legs, at }
 }

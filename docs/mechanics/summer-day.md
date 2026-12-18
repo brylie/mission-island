@@ -12,6 +12,10 @@ Behind Amber cottage the shared loft has two berths. Approach your own from the 
 
 In the [old Westfell shelter](ferry-green.md#a-night-beyond-west-track) or [Mountain Camp](../juniper-walks.md#a-walk-someone-remembers) to its northwest, use either blanket. At Mountain Camp, aim at the book by the door to read before turning in. A camper can wait for a friend still on the way. All connected players must agree again before sleeping through the night. If everyone is in one of the two shelters you can go on to dawn at 17:27, even if you are in different shelters. Otherwise the ordinary night window still opens at 18:00. A vote to see the evening can never turn into a vote to skip it.
 
+Your character lies back on the loft mattress or a camp blanket while waiting. The cottage door shows a small bed as your eyes close. Once everyone agrees, the view darkens, then opens with a sleepy blink in the new light. A key, click or scroll returns you to play immediately. Reduced motion uses a short fade.
+
+The host sends a single `rested` notice when it changes the clock. The renderer holds the previous view just long enough to show the last person settling down, including on solo outings. The host keeps simulating. Neither the pose nor the transition moves the saved player or replays on reconnect.
+
 ## When the doors glow
 
 Walk up from the swimming dock at Lantern Water towards the big red mill. From about **17:42 to 21:40** Sol plays short pieces on seven strings at the counting desk. Look for two little picks and listen for a wooden tap beneath the high notes. Try walking out into the yard in the quiet between phrases. Can you hear the next one start? One of you can keep an eye on the pool while the other looks for a clue in the cloth behind Sol.

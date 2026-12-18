@@ -5,13 +5,17 @@ type Contour = readonly [height: number, x: number, z: number, halfWidth: number
 const lowerLegX = -0.032
 // The stride solver uses both contact rings. Keep the highest toe and
 // furthest heel on the second one, with the instep rising behind it.
-const foot = [
+const forefoot = [
   [-0.677, lowerLegX, 0.045, 0.085, 0.13],
   [-0.654, lowerLegX, 0.053, 0.10, 0.143],
   [-0.645, lowerLegX, 0.051, 0.099, 0.141],
   [-0.637, lowerLegX, 0.044, 0.095, 0.133],
   [-0.631, lowerLegX, 0.033, 0.092, 0.120],
   [-0.621, lowerLegX, 0.020, 0.087, 0.105],
+] as const satisfies readonly Contour[]
+
+// Continue below the shoe lining so the ankle stays seated during toe-off.
+const ankle = [
   [-0.607, lowerLegX, 0.007, 0.080, 0.087],
   [-0.593, lowerLegX, 0, 0.074, 0.074],
   [-0.579, lowerLegX, -0.003, 0.071, 0.066],
@@ -43,9 +47,13 @@ export const barefoot = {
   softness: 0.86,
 } as const
 
-const calf = [
+const lowerCalf = [
   [-0.507, lowerLegX, -0.005, 0.070, 0.067],
   [-0.466, lowerLegX, -0.008, 0.079, 0.081],
+] as const satisfies readonly Contour[]
+const cuff = [...lowerCalf, [-0.427, lowerLegX, -0.004, 0.083, 0.082]] as const
+const calf = [
+  ...lowerCalf,
   [-0.426, lowerLegX, -0.015, 0.090, 0.096],
   [-0.409, lowerLegX, -0.016, 0.094, 0.100],
   [-0.393, lowerLegX, -0.015, 0.096, 0.102],
@@ -115,9 +123,10 @@ export const crewLegClothing = {
     ],
     softness: 0.71,
   },
-  bareFoot: [...foot, [-0.427, lowerLegX, -0.004, 0.083, 0.082]],
-  swimCalf: [[-0.571, lowerLegX, 0, 0.071, 0.072], ...calf],
-  swimBareFoot: [...foot, ...calf],
+  bareFoot: [...forefoot, ...ankle, ...cuff],
+  shodAnkle: [...ankle, ...cuff],
+  swimCalf: [...ankle, ...calf],
+  swimBareFoot: [...forefoot, ...ankle, ...calf],
 } as const
 
 // Shared open section on the hand side of the sleeve.
@@ -142,10 +151,10 @@ export const crewArmClothing = {
   ],
   cuff: [
     [-0.221, 0.041, -0.018, 0.082, 0.09],
-    [-0.217, 0.041, -0.018, 0.094, 0.104],
-    [-0.208, 0.040, -0.019, 0.098, 0.108],
-    [-0.176, 0.033, -0.022, 0.100, 0.11],
-    [-0.166, 0.029, -0.024, 0.098, 0.109],
+    [-0.217, 0.041, -0.018, 0.090, 0.100],
+    [-0.208, 0.040, -0.019, 0.094, 0.104],
+    [-0.176, 0.033, -0.022, 0.096, 0.108],
+    [-0.166, 0.029, -0.024, 0.095, 0.107],
     [-0.163, 0.028, -0.024, 0.089, 0.099],
   ],
   underCuff: -0.39,
@@ -165,11 +174,11 @@ export const crewArmClothing = {
 
 export const crewShirt = {
   torso: [
-    [0.75, 0, 0.005, 0.29, 0.193],
-    [0.777, 0, 0.006, 0.297, 0.209],
-    [0.813, 0, 0.005, 0.301, 0.21],
-    [0.889, 0, -0.001, 0.281, 0.195],
-    [0.929, 0, -0.011, 0.261, 0.183],
+    [0.75, 0, 0.001, 0.290, 0.193],
+    [0.777, 0, 0.001, 0.292, 0.197],
+    [0.813, 0, 0, 0.286, 0.196],
+    [0.889, 0, -0.006, 0.268, 0.187],
+    [0.929, 0, -0.009, 0.263, 0.183],
     [1.061, 0, -0.012, 0.275, 0.19],
     [1.077, 0, -0.012, 0.276, 0.189],
     [1.084, 0, -0.012, 0.276, 0.189],
@@ -215,12 +224,12 @@ export const crewShirt = {
     heading: -0.035,
   },
   placket: {
-    path: [[0.033, 0.788, 0.214, 0.003, 0.002], [0.033, 0.878, 0.196, 0.004, 0.003], [0.033, 0.94, 0.172, 0.004, 0.003], [0.033, 1.056, 0.177, 0.004, 0.003], [0.033, 1.149, 0.169, 0.004, 0.003], [0.033, 1.199, 0.156, 0.002, 0.002]],
+    path: [[0.033, 0.788, 0.197, 0.003, 0.002], [0.033, 0.878, 0.183, 0.004, 0.003], [0.033, 0.94, 0.174, 0.004, 0.003], [0.033, 1.056, 0.177, 0.004, 0.003], [0.033, 1.149, 0.169, 0.004, 0.003], [0.033, 1.199, 0.156, 0.002, 0.002]],
     normal: [0, 0, 1],
     sides: 6,
   },
   buttons: {
-    placements: [[0.824, 0.211], [0.932, 0.179], [1.044, 0.181], [1.157, 0.170]],
+    placements: [[0.824, 0.198], [0.932, 0.179], [1.044, 0.181], [1.157, 0.170]],
     x: 0.004,
     diameter: 0.04,
     depth: 0.018,

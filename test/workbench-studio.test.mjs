@@ -79,6 +79,7 @@ test('editing a clothing slot in the Workbench switches from a full uniform to e
 test('everyday wardrobe choices resolve hidden trousers and caps together with the edited slot', () => {
   assert.deepEqual(relatedCrewOptions('trousers', { uniform: 'blue', shirt: 'lagoon', trousers: 'sand' }), { shirt: 'default' })
   assert.deepEqual(relatedCrewOptions('hat', { uniform: 'amber', hat: 'none', cap: true }), { cap: false })
+  assert.deepEqual(relatedCrewOptions('hat', { uniform: 'amber', hat: 'default', cap: false }), { cap: true })
   assert.deepEqual(relatedCrewOptions('cap', { uniform: 'amber', hat: 'none', cap: true }), { hat: 'default' })
   assert.deepEqual(relatedCrewOptions('cap', { uniform: 'blue', shirt: 'lagoon', hat: 'default', cap: true }), { hat: 'blue' })
 })

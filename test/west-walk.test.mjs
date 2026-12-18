@@ -5,7 +5,7 @@ import { validGreenLife } from '../server/green-life.ts'
 import { validWest } from '../server/west-walk.ts'
 import { defaultInteraction } from '../src/interaction-options.ts'
 import { daySeconds } from '../src/weather.ts'
-import { westBends, westPine, westShelter, westStep, westChoices, westVisitor, westTarget } from '../src/west-walk.ts'
+import { bendMarker, westBends, westPine, westShelter, westStep, westChoices, westVisitor, westTarget } from '../src/west-walk.ts'
 import { westFooting } from '../src/west-track.ts'
 import { distance } from '../src/world.ts'
 import { setup, tokens } from './support/game-harness.mjs'
@@ -15,6 +15,9 @@ const option = (client) => defaultInteraction(client.state, client.player)
 const reply = (client, action) => westChoices(client.state, client.player).find((item) => item.action === action)
 const use = (client, choice) => client.request('interact', { choice })
 const walk = (client) => client.state.greenLife.west
+const marks = (client) => westBends.map(({ spots }, i) => spots.map((_, k) => bendMarker(walk(client), i, k)))
+const bare = [[undefined, undefined], [undefined, undefined]]
+const tied = [[undefined, 'sail'], ['sail', undefined]]
 
 function go(h, client, point) {
   for (let i = 0; i < 300; i++) {
@@ -107,6 +110,7 @@ test('the accepted call survives a save, a change of leader and a disconnect, al
   go(next, partner, westBends[1].spots[0])
   go(next, partner, westShelter)
   next.advance(20)
+  assert.deepEqual(marks(partner), bare)
   assert.equal(walk(partner).outcome, 'crew')
   assert.equal(westVisitor(partner.state), undefined)
   assert.deepEqual(partner.state.jobs.active, saved.world.jobs.active)
@@ -123,22 +127,25 @@ test('patrol leaves a daylight invitation, with stale practice requests ignored'
   saved.world.events.nextFireAt = null
   const next = setup(t, { saved })
   const b = next.join(tokens[0])
+  assert.deepEqual(marks(b), bare)
   const practice = reply(b, 'west-practice')
   assert.ok(practice)
   use(b, practice)
   next.advance()
+  assert.deepEqual(marks(b), tied)
   assert.equal(walk(b).outing.practice, true)
   use(b, reply(b, 'west-stop'))
   next.advance()
   use(b, practice)
   next.advance()
   assert.equal(walk(b).outing, undefined)
+  assert.deepEqual(marks(b), bare)
   assert.equal(walk(b).outcome, 'patrol')
   assert.equal(walk(b).arrivedRevision, undefined)
   assert.equal(walk(b).print, undefined)
 })
 
-test('a solo walker can finish without stopping and a later storm keeps the shelter strip', (t) => {
+test('a solo walker can finish without stopping and a later storm keeps the print without rehanging the sails', (t) => {
   const h = trial(t, 'west-finish')
   const a = h.join(tokens[0])
   h.hold(a, 34, { x: -1 })
@@ -155,7 +162,10 @@ test('a solo walker can finish without stopping and a later storm keeps the shel
   assert.equal(validWest({ ...west, outcome: undefined }, saved.islandTime), false)
   saved.islandTime += 8 * daySeconds
   const next = setup(t, { saved })
-  assert.equal(walk(next.join(tokens[0])).outcome, 'crew')
+  const returning = next.join(tokens[0])
+  assert.equal(walk(returning).outcome, 'crew')
+  assert.deepEqual(marks(returning), bare)
+  assert.equal(walk(returning).print, 1)
 })
 
 test('old saves keep credit for both road tasks and Jo can be handed over mid-walk', (t) => {
@@ -292,6 +302,7 @@ test('the second signal walks Jo around the trees and expires exactly at the tur
   assert.equal(wave.action, 'west-signal')
   use(b, wave)
   h.advance(3)
+  assert.deepEqual(marks(a), tied)
   assert.equal(westVisitor(a.state).relay, 1)
   go(h, a, westFooting[12])
   go(h, a, { x: second.x + 5, z: second.z - 5 })

@@ -46,7 +46,18 @@ body:has(#yard-dialog[open]) .masthead { display: none; }
 #yard-dialog button[data-yard=cancel] { background: transparent; color: #244440; }
 #workshop-dialog[open] { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
 #workshop-dialog > :is(h2, p) { margin: 0; }
-#workshop-dialog > button { flex-shrink: 0; align-self: flex-end; }
+#workshop-dialog .workshop-bar, .workshop-room > div { display: flex; gap: 6px; flex-wrap: wrap; }
+#workshop-dialog :is(.workshop-bar, .workshop-room) button { margin: 0; padding: 9px 11px; }
+#workshop-dialog .workshop-bar button:last-child { background: #e8dfc7; color: var(--ink); margin-left: auto; }
+.workshop-room { overflow-y: auto; font-size: 14px; }
+.workshop-room canvas { cursor: grab; touch-action: none; display: block; width: min(100%, 70vh); margin: 0 auto 10px; border-radius: 6px; }
+.workshop-room > div { justify-content: center; padding: 6px; }
+.workshop-room p { margin: 5px 0 8px; }
+.workshop-room, #workshop-dialog > :is(h2, p) { text-align: center; }
+@media (max-width: 480px), (max-height: 480px) {
+  #workshop-dialog[open] { padding: 9px; }
+  #workshop-dialog .workshop-room button { padding: 7px; }
+}
 .workshop-shelf { min-height: 0; overflow-y: auto; padding: 3px; scroll-padding: 5px; }
 .workshop-shelf > h3 { margin-top: 4px; }
 @media (max-height: 400px) {

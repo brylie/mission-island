@@ -57,7 +57,7 @@ export function fitMarketHat(m: MeshFactory, root: TransformNode, id: StockId<'h
     const { billRows, billSlope } = marketHatDetails.rainBrim
     const pos = hat.getVerticesData(VertexBuffer.PositionKind)!
     const billComponents = billRows * marketCrownSides * positionComponents
-    for (let i = 0; i < billComponents; i += positionComponents) pos[i + 1] += pos[i + depthComponent] * billSlope
+    for (let i = 0; i < billComponents; i += positionComponents) pos[i + 1] += Math.max(0, pos[i + depthComponent]) * billSlope
     hat.setVerticesData(VertexBuffer.PositionKind, pos)
     hat.createNormals(false)
   }

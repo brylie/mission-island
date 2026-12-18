@@ -1,6 +1,6 @@
 import { signals } from '../assets/geometry/west-signals.ts'
 import type { Player, Snapshot } from '../protocol.ts'
-import { besideWalker, westBends, westChoices, westHandsFree, westKit, westPine, westReachM as reachM, westVisitor, westWait } from '../west-walk.ts'
+import { bendMarker, bundleWaiting, besideWalker, westBends, westChoices, westHandsFree, westKit, westPine, westReachM as reachM, westVisitor, westWait } from '../west-walk.ts'
 import { distance } from '../world.ts'
 import { aimedAt, type InteractionOption, type InteractionPolicies } from './definition.ts'
 
@@ -25,7 +25,7 @@ const eyeM = 1.3
 export function westInteractions(state: Snapshot, player: Player): InteractionOption<WestAction>[] {
   const west = state.greenLife?.west
   if (!west || !westHandsFree(state, player)) return []
-  if (!west.kit) return distance(player, westKit) > reachM
+  if (bundleWaiting(west)) return distance(player, westKit) > reachM
     ? []
     : [{
         action: 'west-kit',
@@ -67,11 +67,11 @@ export function westInteractions(state: Snapshot, player: Player): InteractionOp
     radius,
   })
   for (const reply of westChoices(state, player)) options.push({ ...reply, name: 'West track', key: '' })
-  for (let bend = 0; bend <= west.strips.indexOf(null); bend++) {
+  for (let bend = 0; bend < westBends.length; bend++) {
     const move = west.strips[bend] !== null
     const { spots, name } = westBends[bend]
     spots.forEach((point, index) => {
-      if (index !== west.strips[bend] && distance(player, point) <= reachM) options.push({
+      if (bendMarker(west, bend, index) === 'loop' && distance(player, point) <= reachM) options.push({
         action: move ? 'west-move' : 'west-tie',
         name,
         key: 'E',

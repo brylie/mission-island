@@ -65,5 +65,10 @@ export function fittingsFor(m: MeshFactory, head: Head, body: TransformNode) {
       lock.rotation.z = sway * Math.cos(time * s.rhythm + i)
     }
   }
-  return { fit, air, hide: (masked: boolean) => frames?.setEnabled(!masked) }
+  function headwear(masked: boolean, style: CrewAppearance['hair'], gatherPuffs: boolean) {
+    frames?.setEnabled(!masked)
+    if (style !== 'puff') return
+    for (const lock of moving) lock.position.y = gatherPuffs ? s.puffUnderHat : s.roots.puff[1]
+  }
+  return { fit, air, headwear }
 }

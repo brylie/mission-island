@@ -1,5 +1,4 @@
-import { careerUnlockXp, drivingCareers, learnerVehicles, practiceStopXp, type LearnerNotice, type PracticeTourSummary } from './learner-vehicles'
-import type { PracticeStop } from './rescue-tour'
+import { drivingCareers, learnerVehicles, practiceStopXp, type LearnerNotice, type PracticeTourSummary } from './learner-vehicles'
 import type { Snapshot } from './protocol'
 
 // On-screen feedback for practice runs and rescue gear, kept beside the
@@ -8,8 +7,6 @@ const practiceRunDurationMs = 3600
 const rescueFeedbackDurationMs = 4200
 const qualificationDurationMs = 6000
 const tourSummaryDurationMs = 9000
-// Long enough to read a stop's lesson once the vehicle has stopped.
-const lessonDurationMs = 9000
 
 function crewName(snapshot: Snapshot | undefined, id: number) {
   return snapshot?.players.find((player) => player.id === id)?.name || `Crew ${id + 1}`
@@ -55,25 +52,21 @@ function tourSummary(incoming: Extract<LearnerNotice, { type: 'practice-run' }>,
   return { key: `${learnerVehicles[incoming.vehicle].tour.name} complete`, label, until: performance.now() + tourSummaryDurationMs }
 }
 
-// A stop's lesson shows as the vehicle stops in its ring, to driver and passenger alike.
+// Keep lessons in Details so the next leg can start immediately.
 // The last stop's notice is the tour's summary instead.
 function practiceFeedback(incoming: Extract<LearnerNotice, { type: 'practice-run' }>, localId: number, snapshot: Snapshot | undefined) {
   const { name } = drivingCareers[incoming.career]
   if (incoming.finished) return tourSummary(incoming, incoming.finished, localId, snapshot)
-  const stops: readonly PracticeStop[] = learnerVehicles[incoming.vehicle].stops
-  const lesson = stops.find((stop) => stop.name === incoming.stop)?.lesson
-  const place = lesson ? `${incoming.stop}: ${lesson}` : incoming.stop
-  const until = performance.now() + (lesson ? lessonDurationMs : incoming.qualified ? qualificationDurationMs : practiceRunDurationMs)
-  if (incoming.playerId !== localId) return { key: '', label: `${crewName(snapshot, incoming.playerId)} stopped at ${place} · +${practiceStopXp} ${name}`, until }
-  if (incoming.qualified) return { key: `+${practiceStopXp} XP`, label: `${name} qualified · ready for Saltwind driving jobs · ${place}`, until }
-  return { key: `+${practiceStopXp} XP`, label: lesson ? place : `${place} · ${name} ${incoming.xp}/${careerUnlockXp}`, until }
+  const who = incoming.playerId === localId ? '' : crewName(snapshot, incoming.playerId) + ' '
+  const label = incoming.qualified ? `${name} qualified` : incoming.stop
+  return { key: `${who}+${practiceStopXp} XP`, label, until: performance.now() + (incoming.qualified ? qualificationDurationMs : practiceRunDurationMs) }
 }
 
 // The tour's opening line for whoever boards before its first stop, and who started a
 // finished tour again.
 function tourFeedback(incoming: Extract<LearnerNotice, { type: 'practice-tour' }>, localId: number, snapshot: Snapshot | undefined) {
   const { noun, tour } = learnerVehicles[incoming.vehicle]
-  if (incoming.event === 'intro') return { key: tour.name, label: `${incoming.stops} stops, ${tour.route}`, until: performance.now() + lessonDurationMs }
+  if (incoming.event === 'intro') return { key: tour.name, label: `${incoming.stops} stops`, until: performance.now() + practiceRunDurationMs }
   const who = incoming.playerId === localId ? 'You' : crewName(snapshot, incoming.playerId)
   return { key: '', label: `${who} started the ${noun} practice tour again`, until: performance.now() + practiceRunDurationMs }
 }

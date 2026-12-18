@@ -1,10 +1,10 @@
 import type { Material } from '@babylonjs/core/Materials/material'
-import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
-import { groundHeight } from '../terrain'
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
+import { groundHeight } from '../terrain.ts'
 import type { MeshFactory } from '../island-meshes'
-import { fireWatch, fireWatchFloor, fireWatchPoint } from '../fire-watch'
-import { compassPlates as plate } from './geometry/compass-plates'
-import { fireWatchGeometry } from './geometry/fire-watch'
+import { fireWatch, fireWatchFloor, fireWatchPoint } from '../fire-watch.ts'
+import { compassPlates as plate } from './geometry/compass-plates.ts'
+import { fireWatchGeometry } from './geometry/fire-watch.ts'
 
 const half = 0.5
 const double = 2
@@ -22,11 +22,11 @@ function floorAt(x: number, z: number) {
 }
 
 // A box stretched between two points, used for braces, stringers and sloped rails.
-function strut(box: Box, root: TransformNode, from: readonly [number, number, number], to: readonly [number, number, number], size: number, color: string | Material) {
+function strut(box: Box, root: TransformNode, from: readonly [number, number, number], to: readonly [number, number, number], size: number, color: string | Material, depth = size) {
   const [x1, y1, z1] = from, [x2, y2, z2] = to
   const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1
   const length = Math.hypot(dx, dy, dz)
-  const mesh = box((x1 + x2) * half, (y1 + y2) * half, (z1 + z2) * half, size, size, length, color, root)
+  const mesh = box((x1 + x2) * half, (y1 + y2) * half, (z1 + z2) * half, size, depth, length, color, root)
   mesh.rotation.y = Math.atan2(dx, dz)
   mesh.rotation.x = -Math.atan2(dy, Math.hypot(dx, dz))
   return mesh
@@ -64,24 +64,24 @@ function buildFrame(box: Box, root: TransformNode) {
 }
 
 function buildStairs(box: Box, root: TransformNode, footAt: (x: number, z: number) => number) {
-  const { flights, landings, treadRise, tread, stringer, stairPosts, colors } = fireWatchGeometry
+  const { flights, landings, treadRise, deck, stringer, stairPosts, colors } = fireWatchGeometry
   for (const { area: [minX, maxX, minZ, maxZ], rise: [low, high] } of flights) {
     const steps = Math.round(Math.abs(high - low) / treadRise)
     const run = (maxZ - minZ) / steps
+    const rise = Math.abs(high - low) / steps
     const width = maxX - minX - stringer.width * double
     const centreX = (minX + maxX) * half
     for (let step = 0; step < steps; step++) {
       const z = minZ + run * (step + half)
       const y = low + (high - low) * (z - minZ) / (maxZ - minZ)
-      box(centreX, y - tread.thickness * half, z, width, tread.thickness, run + tread.nosing, colors.tread, root)
+      box(centreX, y - rise * half, z, width, rise, run, colors.tread, root)
     }
     for (const side of [minX + stringer.width * half, maxX - stringer.width * half]) {
-      strut(box, root, [side, low - stringer.depth * half, minZ], [side, high - stringer.depth * half, maxZ], stringer.width, colors.timber)
+      strut(box, root, [side, low - stringer.depth * half, minZ], [side, high - stringer.depth * half, maxZ], stringer.width, colors.timber, stringer.depth)
     }
   }
   for (const { area: [minX, maxX, minZ, maxZ], top } of landings) {
-    if (top === fireWatchGeometry.deck.top) continue
-    box((minX + maxX) * half, top - tread.thickness, (minZ + maxZ) * half, maxX - minX, tread.thickness * double, maxZ - minZ, colors.tread, root)
+    box((minX + maxX) * half, top - deck.thickness * half, (minZ + maxZ) * half, maxX - minX, deck.thickness, maxZ - minZ, colors.tread, root)
     for (const x of [minX, maxX]) {
       for (const z of [minZ, maxZ]) {
         const foot = footAt(x, z)
@@ -109,28 +109,48 @@ function buildSkirt(box: Box, root: TransformNode) {
   }
 }
 
-// The higher floor on either side of a rail running along (dirX, dirZ).
-function railHeight(x: number, z: number, dirX: number, dirZ: number) {
-  const offset = fireWatchGeometry.rail.thickness
-  return Math.max(floorAt(x - dirZ * offset, z + dirX * offset), floorAt(x + dirZ * offset, z - dirX * offset))
-}
-
+// Each side of a switchback needs its own handrail, even where one collision
+// wall guards two flights at different heights. Keep the posts on their own stringer.
 function buildRails(box: Box, root: TransformNode) {
-  const { rail, rails, colors } = fireWatchGeometry
-  for (const [x1, z1, x2, z2] of rails) {
+  const { rail, rails, colors, flights, landings, deck, stringer } = fireWatchGeometry
+  const placed = new Set<string>()
+  function run(x1: number, z1: number, x2: number, z2: number, start: number, end = start) {
     const length = Math.hypot(x2 - x1, z2 - z1)
     const count = Math.max(1, Math.round(length / rail.postSpacing))
-    const dirX = (x2 - x1) / length, dirZ = (z2 - z1) / length
     const posts = Array.from({ length: count + 1 }, (_, index) => {
-      const x = x1 + (x2 - x1) * index / count, z = z1 + (z2 - z1) * index / count
-      return [x, railHeight(x, z, dirX, dirZ) + rail.height, z] as const
+      const t = index / count
+      const x = x1 + (x2 - x1) * t, z = z1 + (z2 - z1) * t
+      const floor = start + (end - start) * t
+      const key = [x, floor, z].join()
+      if (!placed.has(key)) {
+        box(x, floor + rail.height * half, z, rail.post, rail.height, rail.post, colors.rail, root)
+        placed.add(key)
+      }
+      return [x, floor + rail.height, z] as const
     })
-    for (const [x, top, z] of posts) box(x, top - rail.height * half, z, rail.post, rail.height, rail.post, colors.rail, root)
     for (const [index, post] of posts.entries()) {
       const next = posts[index + 1]
       if (!next) continue
       strut(box, root, post, next, rail.thickness, colors.rail)
       strut(box, root, [post[0], post[1] - rail.height * half, post[2]], [next[0], next[1] - rail.height * half, next[2]], rail.thickness * half, colors.rail)
+    }
+  }
+  const inset = stringer.width * half
+  for (const { area: [left, right, south, north], rise: [start, end] } of flights) {
+    for (const x of [left + inset, right - inset]) run(x, south, x, north, start, end)
+  }
+  // Clip each guard to the flat floor it borders. The openings onto the flights stay clear.
+  for (const { area: [left, right, south, north], top } of [...landings, deck]) {
+    for (const [x1, z1, x2, z2] of rails) {
+      if (x1 === x2 && (x1 === left || x1 === right)) {
+        const from = Math.max(z1, south), to = Math.min(z2, north)
+        const x = x1 === left ? left + inset : right - inset
+        if (from < to) run(x, from, x, to, top)
+      }
+      if (z1 === z2 && (z1 === south || z1 === north)) {
+        const from = Math.max(x1, left), to = Math.min(x2, right)
+        if (from < to) run(from + inset, z1, to - inset, z1, top)
+      }
     }
   }
 }

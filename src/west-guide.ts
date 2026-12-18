@@ -1,3 +1,4 @@
+import { printAtShelter } from './west-arrival.ts'
 import { signals } from './assets/geometry/west-signals.ts'
 import { bearingWord } from './soaring-guide.ts'
 import { bearingDegrees, compassName } from './spotting.ts'
@@ -21,13 +22,12 @@ const hands = 'Stand with free hands.'
 const advice: Partial<Record<WestTrackStep, string>> = {
   road: 'Take Fire Road north. Turn west for Alder Creek, then uphill before the ford. E at the branch and grate.',
   lead: 'From the grate follow the white loops west along the road, then south-west through the trees. E at the two orange rolls.',
-  first: 'Walk west past the old triangles. Try either white loop at Pine Elbow with E.',
+  first: 'Walk west past the split pine. Try either white loop at Pine Elbow with E.',
   second: 'Move the first strip if you like. Then go north-west to Rock Turn. E at either loop.',
   call: 'Answer on foot with free hands. Patrol takes Jo to shelter for your crew.',
   meet: 'Follow the trail to the split pine. Press E beside Jo’s lantern.',
   practice: 'Stand with free hands to invite Jo for another walk.',
-  thanks: 'Look for the spare strip at the shelter.',
-  patrol: 'Look for the spare strip at the shelter.',
+  patrol: 'Jo is safe. You can walk together in daylight.',
 }
 
 function direction(player: Player, at: Point, waypoint: boolean) {
@@ -96,18 +96,34 @@ function via(player: Player, at: Point, { step, jo, turn: scout }: ReturnType<ty
   if (destination && pin !== destination) return `Pass ${pin} on the way to ${destination}.`
 }
 
+function completion(state: Snapshot, step: WestTrackStep, blocked: boolean, reason: string) {
+  if (!state.greenLife?.west?.print || !['thanks', 'patrol', 'practice'].includes(step)) return
+  const done = 'Walk complete! You’re free to explore.'
+  if (step === 'practice') return done + (blocked ? ' Stand with free hands for another walk.' : ' Another walk is optional.')
+  return reason ? done + ' You can walk again in daylight.' : done
+}
+
 export function followWest(state: Snapshot, player: Player) {
   const guide = guidance(state, player)
   const { step, line, reason, title, tip, atLoop, blocked } = guide
   const goal = westTarget(state, player)
   const at = step === 'lead' && goal ? towardBundle(player, goal) : goal
   const waypoint = at && via(player, at, guide)
-  let hint = step === 'call' && !blocked ? 'Open Crew guide to answer' : tip || line
-  if (state.greenLife?.west?.print && (step === 'thanks' || step === 'patrol' || step === 'practice')) {
-    hint = 'See Jo’s print in Crew guide. ' + hint
+  const hint = step === 'call' && !blocked ? 'Open Crew guide to answer' : tip || line
+  if (completion(state, step, blocked, reason)) {
+    const instruction = 'See Jo’s print in Crew guide or keep exploring.'
+    return { target: undefined, card: { label: 'WEST TRACK', title: 'Walk complete', detail: line, instruction } }
   }
   const instruction = at && !reason && !atLoop ? direction(player, at, Boolean(waypoint)) + ' · ' + (waypoint || hint) : hint
   return { target: reason ? undefined : at, card: { label: 'WEST TRACK', title, detail: line, instruction } }
+}
+
+function guideMessage(state: Snapshot, guide: ReturnType<typeof guidance>, choices: ReturnType<typeof westChoices>) {
+  const { step, title, waiting, blocked, reason, tip } = guide
+  let message = completion(state, step, blocked, reason) ?? (waiting ? title + '. ' + tip : tip)
+  if (choices.some(({ action }) => action === 'west-handover')) message += ' Patrol can finish the walk for your crew.'
+  if (!choices.length && state.greenLife?.west?.outing && !blocked) message += ' Stand with free hands for more options.'
+  return message
 }
 
 export function westGuide(dialog: HTMLDialogElement, act: (choice: InteractionChoice) => void) {
@@ -122,11 +138,12 @@ export function westGuide(dialog: HTMLDialogElement, act: (choice: InteractionCh
   let priorPrint = ''
   let prior = ''
   let priorChoices = ''
-  return (state: Snapshot, player: Player) => {
+  return (state: Snapshot, player: Player, opening = false) => {
     const west = state.greenLife?.west
     // Keep an undiscovered trail below the starter instructions on the first shift.
     if ((west || state.mission === 'complete') && note.firstElementChild !== section) note.prepend(section)
-    const { step, line, title, waiting, blocked, tip: hint } = guidance(state, player)
+    const guide = guidance(state, player)
+    const { step, line, title, tip: hint } = guide
     const edition = west?.print ? [west.print, ...west.strips].join() : ''
     if (edition !== priorPrint) {
       priorPrint = edition
@@ -135,6 +152,7 @@ export function westGuide(dialog: HTMLDialogElement, act: (choice: InteractionCh
       print.open = false
       if (art) Object.assign(print.querySelector('img')!, art)
     }
+    if (opening && printAtShelter(state, player)) print.open = true
     const choices = westChoices(state, player)
     const replies = JSON.stringify(choices)
     const key = JSON.stringify([step, line, title, hint, replies, edition])
@@ -143,9 +161,7 @@ export function westGuide(dialog: HTMLDialogElement, act: (choice: InteractionCh
     text.textContent = line
     // Keep the caption with the print even during later practice invitations.
     text.hidden = step === 'thanks' && Boolean(west?.print)
-    let message = waiting ? title + '. ' + hint : hint
-    if (choices.some(({ action }) => action === 'west-handover')) message += ' Patrol can finish the walk for your crew.'
-    if (!choices.length && state.greenLife?.west?.outing && !blocked) message += ' Stand with free hands for more options.'
+    const message = guideMessage(state, guide, choices)
     if (tip.textContent !== message) tip.textContent = message
     // A pause changes the hint while a player may have a reply focused.
     if (replies === priorChoices) return

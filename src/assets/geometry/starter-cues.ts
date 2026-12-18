@@ -11,3 +11,5 @@ export const starterObjectiveDiameters = { pickup: 8, market: 4.5, jobBoard: 5.6
 
 // Cones ring a learner-driving practice stop, outside its 4 m circle.
 export const practiceCones = { count: 6, radius: 4.35, base: 0.32, top: 0.04, height: 0.5, segments: 10, color: '#e0773a' } as const
+
+export const practiceDots = { count: 20, spacingM: 3, lift: 0.26, width: 0.62, height: 0.23, color: '#ffcb43', mapGap: 6, mapWidth: 3, mapOutline: 5 } as const

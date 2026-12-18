@@ -79,6 +79,7 @@ test('the shore observer can answer the librarian for the crew, once, and both c
   second.h.advance()
   assert.equal(second.a.state.crewCoins, bank + 9)
   assert.deepEqual(second.b.state.residents.tove.kept, ['tove-silver', 'tove-return'])
+  assert.match(conversationLines(tove, second.a.state).join(' '), /hold Shift to dive or Space to rise/)
   assert.equal(second.b.state.journal.entries['sight:school/regrouping'], undefined)
 })
 

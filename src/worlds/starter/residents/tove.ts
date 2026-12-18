@@ -48,15 +48,15 @@ export const tove: ResidentDefinition = {
     lines({ kept }) {
       const latest = kept.findLast((id) => id === chorus || id === maskFavor || id === finsFavor)
       if (latest === chorus) return ['“Your frog page is the most borrowed book in Seabrook.”', '“Go back in rain. Does the valley sound different?”']
-      if (latest === finsFavor) return ['“The children drew a forest under the sea. They put your little silver fish between the fronds.”', '“Try these fins. In your mask, Space takes you down through the kelp and back up.”']
-      if (latest === maskFavor) return ['“So that silver patch was a whole school! I’ve put your sketch in the library.”', '“Borrow our snorkel mask. Press V when swimming off the middle umbrella.”']
+      if (latest === finsFavor) return ['“The children drew a forest under the sea. They put your little silver fish between the fronds.”', '“You both get fins! In your mask, hold Shift to dive or Space to rise. Let go to hover.”']
+      if (latest === maskFavor) return ['“So that silver patch was a whole school! I’ve put your sketch in the library.”', '“Borrow our snorkel mask. Swim out from Driftwood’s middle umbrella and press V. Can you see the kelp from the surface?”']
       return ['“I’m Tove. We lend books here. Some pages are still blank.”', '“Take the path opposite the hall past the farm to the beach. The middle umbrella is my favourite lookout.”']
     },
   },
   favors: [
     { ...fieldStudy(maskFavor, 'sight:school'), loan: 'Shared snorkel mask · glide at the surface' },
     // A time gate can defer the first study. The mask still comes before the dive.
-    { ...fieldStudy(finsFavor, 'sight:kelp'), requires: [maskFavor], loan: 'Shared fins · dive with the mask' },
+    { ...fieldStudy(finsFavor, 'sight:kelp'), requires: [maskFavor], loan: 'Shared fins · in your mask, hold Shift to dive or Space to rise' },
     fieldStudy(chorus, 'sight:reed', {
       'sight:frog': 'Pause by the reeds and look low for movement. Try V and E from the bank. Turn back uphill to find the track.',
     }),

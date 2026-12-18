@@ -23,6 +23,7 @@ export class FakeContext {
   listener = Object.fromEntries(['positionX', 'positionY', 'positionZ', 'forwardX', 'forwardY', 'forwardZ'].map((key) => [key, new Param()]))
   started = []
   createGain() { return new Gain() }
+  createStereoPanner() { return Object.assign(new Node(), { pan: new Param() }) }
   createPanner() { return new Panner() }
   createBuffer(_channels, length, rate) { return { duration: length / rate, copyToChannel() {} } }
   createBufferSource() {

@@ -11,7 +11,7 @@ import { pastureCell } from '../simulation/turf.ts'
 import { pastureTile } from './pasture-tile'
 import { changedPatches, scarsIn, underAsh, type Patch, scarCache } from '../fire-ground'
 import { plantRows } from './floor-community'
-import { grassFocus, grassSpray, instance } from './grass-spray'
+import { grassFocus, grassRadius, grassSpray, instance, visibleBlades } from './grass-spray'
 import { Vector2, Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial'
@@ -34,8 +34,10 @@ const footprints = ['sole0', 'sole1', 'sole2', 'sole3', 'sole4', 'sole5']
 function compression(at?: Contact) {
   return at ? new Vector4(at.x, at.z, pressure(at), at.age) : new Vector4(nowhere, nowhere, 0, 0)
 }
-const tuft = grassSpray()
-function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMaterial, column: number, row: number, seed: number, patches: readonly Patch[]) {
+const fullFan = grassSpray()
+const lightFan = grassSpray(true)
+function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMaterial, column: number, row: number, seed: number, patches: readonly Patch[], low: boolean) {
+  const tuft = low ? lightFan : fullFan
   const transforms: number[] = [], tints: number[] = []
   const affected = scarsIn(patches, column * g.span, row * g.span, g.span, g.pioneer.clearing)
   const flowers = herbs()
@@ -55,7 +57,7 @@ function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMateri
     if (scale < half) hidden.add(plant, random)
     else flowers.add(plant, random, affected)
     if (scale > 0) instance(transforms, tints, scale === 1 ? plant : { ...plant, height: plant.height * scale, width: plant.width * scale })
-  }, seed)
+  }, seed, low)
   if (!transforms.length) return
   const mesh = m.surface('Moss and bent grass', tuft.pos, tuft.indices, shader, undefined, tuft.uv, new Array<number>(tuft.pos.length).fill(0))
   mesh.setVerticesData(VertexBuffer.ColorKind, tuft.rgb)
@@ -68,16 +70,23 @@ function* carpet(m: MeshFactory, shader: ShaderMaterial, companion: ShaderMateri
   function show(at: Point, range: number, grass?: string) {
     const dx = Math.max(0, Math.abs(at.x - x) - g.span * half)
     const dz = Math.max(0, Math.abs(at.z - z) - g.span * half)
-    const on = Math.hypot(dx, dz) <= range + g.rootMargin
+    const nearest = Math.hypot(dx, dz) - g.rootMargin
+    const blades = visibleBlades(nearest, range)
+    const on = blades > 0
+    if (on) mesh.subMeshes[0].indexCount = tuft.indicesPerBlade * Math.min(blades, tuft.count)
     if (mesh.isEnabled() !== on) mesh.setEnabled(on)
     if (on && grass) growth?.(grass)
+    return nearest < range * g.accentReach
   }
   if (!flowers.pos.length) return { show, dispose: () => mesh.dispose() }
   const accents = m.surface('Buds and leaf litter', flowers.pos, flowers.indices, companion, undefined, flowers.uv, new Array<number>(flowers.pos.length).fill(0))
   accents.setVerticesData(VertexBuffer.ColorKind, flowers.rgb)
   accents.freezeWorldMatrix()
   return {
-    show,
+    show(at: Point, range: number, grass?: string) {
+      const nearby = show(at, range, grass)
+      if (accents.isEnabled() !== nearby) accents.setEnabled(nearby)
+    },
     dispose() {
       mesh.dispose()
       accents.dispose()
@@ -91,14 +100,14 @@ export function groundLayer(m: MeshFactory) {
   // The instanced spray and loose accents use different vertex programs.
   // Keep the material caches apart through tile replacement and tier changes.
   const grass = layerMaterial(m, 'Bent grass')
-  const buds = layerMaterial(m, 'Buds and litter')
+  const buds = layerMaterial(m, 'Buds and litter', g.accentReach)
   const active = new Map<string, { dispose(): void, show(at: Point, range: number, grass?: string): void } | undefined>()
   const read = scarCache()
   let routes = browseRuns()
   let patches: Patch[] = []
   let pending: ReturnType<typeof carpet> | undefined
   let queue: { key: string, x: number, z: number, d: number }[] = []
-  let previous = '', planted: number = g.seed
+  let previous = '', planted: number = g.seed, full = false
   function refresh(at: Point, radius: number) {
     pending = undefined
     queue = []
@@ -120,12 +129,12 @@ export function groundLayer(m: MeshFactory) {
   }
   // A dense tile can exceed a slow frame on its own. Suspend between
   // strips, keep the same RNG and only submit complete tiles.
-  function grow() {
+  function grow(low: boolean) {
     const until = performance.now() + g.frameMs
     let built = 0
     do {
       const { key, x, z } = queue[0]
-      pending ??= carpet(m, grass.shader, buds.shader, x, z, planted, patches)
+      pending ??= carpet(m, grass.shader, buds.shader, x, z, planted, patches, low)
       const part = pending.next()
       if (part.done) {
         active.set(key, part.value)
@@ -138,7 +147,8 @@ export function groundLayer(m: MeshFactory) {
   return ({ time, camera, threats, steps, weather, pasture, recovery, floorSeed = g.seed, floorQuality }: WildlifeFrame, light: number, detail: ShaderQuality, deer?: Point, patchesEaten?: Bite[]) => {
     const quality = floorQuality ?? detail
     const high = quality === 'full'
-    const radius = quality === 'off' || camera.y - groundHeight(camera) > g.altitude ? -1 : high ? g.radius : 1
+    const range = high ? g.range : g.low
+    const radius = quality === 'off' || camera.y - groundHeight(camera) > g.altitude ? -1 : grassRadius(range)
     const focus = grassFocus(camera, m.scene.activeCamera?.getDirection(Vector3.Forward()))
     const current = radius < 0 ? 'off' : [Math.floor(focus.x / g.span), Math.floor(focus.z / g.span), radius].join('/')
     const next = read(recovery?.events, recovery?.seconds)
@@ -154,7 +164,8 @@ export function groundLayer(m: MeshFactory) {
       patches = next
       previous = ''
     }
-    if (floorSeed !== planted || routes !== browseRuns()) {
+    if (floorSeed !== planted || routes !== browseRuns() || full !== high) {
+      full = high
       routes = browseRuns()
       refresh(camera, -1)
       previous = ''
@@ -163,15 +174,15 @@ export function groundLayer(m: MeshFactory) {
     if (current !== previous) refresh(focus, radius)
     previous = current
     if (radius < 0) return
-    if (queue.length) grow()
-    for (const tile of active.values()) tile?.show(focus, high ? g.range : g.low, pasture?.grass)
+    if (queue.length) grow(!high)
+    for (const tile of active.values()) tile?.show(focus, range, pasture?.grass)
     grass.clip(camera, patchesEaten)
     grass.pose(time, high, weather, light, camera, focus, threats, steps, deer)
     buds.pose(time, high, weather, light, camera, focus, threats, steps, deer)
   }
 }
 
-function layerMaterial(m: MeshFactory, name: string) {
+function layerMaterial(m: MeshFactory, name: string, reach = 1) {
   const shader = new ShaderMaterial(name, m.scene, groundLayerShader, {
     attributes: ['position', 'color', 'uv'],
     samplers: ['leafShadow'],
@@ -196,7 +207,7 @@ function layerMaterial(m: MeshFactory, name: string) {
     shader.setFloat('lowSun', sky?.gain ?? 0)
     shader.setVector3('moonTint', moon ? new Vector3(...moon.tint).scale(moon.light) : Vector3.Zero())
     shader.setVector3('door', new Vector3(millDoor.x, millDoor.z, nightLighting(weather.hour)))
-    shader.setFloat('rain', weather.rain).setFloat('clock', time).setFloat('light', sky?.light ?? light).setFloat('rangeM', high ? g.range : g.low)
+    shader.setFloat('rain', weather.rain).setFloat('clock', time).setFloat('light', sky?.light ?? light).setFloat('rangeM', reach * (high ? g.range : g.low))
   }
   function pose(time: number, high: boolean, weather: WildlifeFrame['weather'], light: number, camera: WildlifeFrame['camera'], focus: Point, threats: WildlifeFrame['threats'], steps: WildlifeFrame['steps'], deer?: Point) {
     illuminate(time, high, weather, light)

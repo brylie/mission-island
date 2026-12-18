@@ -63,6 +63,7 @@ function hearKnots(engine: AudioEngine, listener: Point3, state: Snapshot, last:
 function hearBend(engine: AudioEngine, listener: Point3, state: Snapshot, last: Snapshot, landing?: number) {
   const now = state.greenLife?.verge
   const before = last.greenLife?.verge
+  if (state.winch && !last.winch && engine.state() === 'running') tap(engine, listener, { ...bend.branch, y: groundHeight(bend.branch) }, 'brush', state.winch.epoch)
   if (!now || (landing === undefined && before?.branch === now.branch && before?.grate === now.grate)) return
   if (engine.state() !== 'running') return
   const { epoch } = succession(state.islandTime)
@@ -71,11 +72,11 @@ function hearBend(engine: AudioEngine, listener: Point3, state: Snapshot, last: 
   }
   if (now.branch !== epoch) return
   const time = motionTime(state)
-  if (before?.branch !== epoch) {
+  if (before?.branch !== epoch && !last.winch) {
     tap(engine, listener, { ...bend.branch, y: groundHeight(bend.branch) }, 'brush', epoch)
     return time + bend.motion.turn
   }
-  if (landing === undefined || time < landing) return landing
+  if (before?.branch === epoch && (landing === undefined || time < landing)) return landing
   tap(engine, listener, { ...bend.pile, y: groundHeight(bend.pile) }, 'bough', epoch)
 }
 

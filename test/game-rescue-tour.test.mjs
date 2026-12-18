@@ -188,7 +188,7 @@ test('boarding before the first stop introduces the tour', (t) => {
   const crewmate = join(tokens[0])
   const [key, prompt] = actionHint(crewmate.state, crewmate.player)
   assert.equal(key, 'E')
-  assert.match(prompt, /from the pickup · F Board pickup/)
+  assert.equal(prompt, 'Drive pickup')
   crewmate.request('seat')
   advance()
   assert.equal(crewmate.player.vehicle, 'pickup')

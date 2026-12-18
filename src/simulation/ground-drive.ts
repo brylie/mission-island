@@ -125,5 +125,5 @@ export function createGroundDrive(
     return after
   }
 
-  return { park, applyInput, finishStep }
+  return { body, park, applyInput, finishStep }
 }

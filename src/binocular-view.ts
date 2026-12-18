@@ -23,7 +23,6 @@ export interface BinocularLook {
   // Compass heading of the view in radians, clockwise from north (+z).
   mask?: boolean
   submerged?: number
-  diving?: boolean
   yaw: number
   // Radians above the horizon.
   pitch: number
@@ -115,6 +114,7 @@ export function createBinocularView(meshes: MeshFactory, markers: HTMLElement) {
   camera.maxZ = farPlaneM
   const beacons = new Map<number, TransformNode>()
   const tags = new Map<number, HTMLElement>()
+  let marked = false
   let viewing = false
   let mask = false
 
@@ -131,10 +131,22 @@ export function createBinocularView(meshes: MeshFactory, markers: HTMLElement) {
   }
 
   return {
+    // M opens the notes immediately. Keep this camera (including fog and hidden swimmer)
+    // for the next render, when the mark reads the WebGL buffer.
+    mark() {
+      if (!viewing || meshes.scene.activeCamera !== camera) return
+      marked = true
+      return { eye: camera.position, target: camera.getTarget(), fov: camera.fov }
+    },
     // The camera to draw through while the binoculars are up, from the crewmate's eyes along their view.
     // The binocular state is read every frame, even when another view wins, so the binoculars can lower themselves.
     frame({ local, subject, review }: { local?: Player, subject?: TransformNode, review?: unknown }, binoculars?: (drawn?: Vector3) => BinocularLook | undefined) {
       const view = binoculars?.(subject?.position)
+      if (marked) {
+        marked = false
+        meshes.scene.activeCamera = camera
+        return camera
+      }
       viewing = Boolean(local && !local.seat && subject && view && !review)
       mask = viewing && Boolean(view?.mask)
       if (!viewing || !subject || !view) return undefined

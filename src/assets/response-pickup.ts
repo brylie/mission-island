@@ -1,3 +1,5 @@
+import { pickupWinch } from './pickup-winch'
+import { createIslandMaterial } from '../materials'
 import { skin } from './coachwork'
 import { buildRoadCab, wing, countryTread } from './road-cab'
 import { roadCabs } from './geometry/road-cab'
@@ -46,10 +48,33 @@ function buildCabDetails({ box, panel }: VehicleBodywork) {
     box(mirror.mount, fleetPaint.frame, side)
     box(mirror.housing, fleetPaint.frame, side)
     box(mirror.glass, fleetPaint.brightTrim, side)
-    box({ center: [lightBar.lens.x, lightBar.lens.center[1], lightBar.lens.center[2]], size: lightBar.lens.size }, side < 0 ? beaconColors.left : beaconColors.right, side)
   }
   box(lightBar.base, fleetPaint.frame)
   box(lightBar.clear, fleetPaint.headlamp)
+}
+
+const beaconSeconds = 1.65
+const beaconLevel = 0.68
+const beaconDepth = 0.48
+
+function lightBar(meshes: MeshFactory, body: VehicleBodywork) {
+  const { lens } = responsePickupBody.lightBar
+  const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+  const lenses = sides.map((side) => {
+    // Separate materials keep the glow off the rest of the bodywork.
+    const paint = createIslandMaterial(meshes.scene, 'Rescue lens', side < 0 ? beaconColors.left : beaconColors.right)
+    const mesh = body.box({ center: [lens.x, lens.center[1], lens.center[2]], size: lens.size }, paint, side)
+    return { mesh, paint, side }
+  })
+  return {
+    lenses,
+    set: (seconds?: number) => {
+      const pulse = seconds === undefined || motion?.matches ? 0 : beaconDepth * Math.cos((Math.PI + Math.PI) * seconds / beaconSeconds)
+      for (const { paint, side } of lenses) {
+        paint.diffuseColor.scaleToRef(seconds === undefined ? 0 : beaconLevel - side * pulse, paint.emissiveColor)
+      }
+    },
+  }
 }
 
 function buildFrontAndRear({ box }: VehicleBodywork) {
@@ -89,8 +114,10 @@ export function createResponsePickup(meshes: MeshFactory, { merge = true } = {})
   buildBody(body)
   skin(meshes, root, 'pickup', responsePickupBody.finish)
   buildCabDetails(body)
+  const bar = lightBar(meshes, body)
   buildRoadCab(meshes, root, body, roadCabs.pickup, responsePickupBody.finish)
   buildFrontAndRear(body)
+  const setWinch = pickupWinch(meshes, root, body)
   buildBed(body, meshes)
   const lamps = vehicleLamps(meshes, root, responsePickupLights.head, responsePickupLights.tail)
   const { wheelRadius: radius, halfTrack, axles, tireDepth } = responsePickupSpec
@@ -102,11 +129,14 @@ export function createResponsePickup(meshes: MeshFactory, { merge = true } = {})
     return wheel
   }))
   if (merge) {
+    for (const { mesh } of bar.lenses) lamps.meshes.add(mesh)
     batchRigidParts(meshes, root, lamps.meshes)
     for (const { spin } of wheels) batchRigidParts(meshes, spin)
   }
   return {
     root,
+    setWinch,
+    setBeacon: bar.set,
     setLights: lamps.set,
     pose: (rotation: number, steering: number, suspension?: readonly number[], blend = 1) =>
       poseVehicleWheels(wheels, rotation, steering, radius, suspension, blend),

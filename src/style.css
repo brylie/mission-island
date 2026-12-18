@@ -284,7 +284,11 @@ body[data-ferry-welcome]:not(:has(dialog[open])) :is(.mission, .crew):not(:hover
   font: 750 11px/1.2 system-ui, sans-serif;
   cursor: pointer;
 }
-.controls-toggle::after { content: ' ▴'; }
+.mark-button { right: 112px; }
+@media (min-width: 741px) {
+  .playfield:has(.mark-button) .prompt { max-width: calc(100% - 400px); }
+}
+.controls-toggle[aria-expanded]::after { content: ' ▴'; }
 .controls-toggle[aria-expanded="true"]::after { content: ' ▾'; }
 .controls .mouse-look-paused, #island[data-mouse-look="paused"] ~ .controls .mouse-look-active { display: none; }
 #island[data-mouse-look="paused"] ~ .controls .mouse-look-paused { display: flex; }
@@ -380,7 +384,7 @@ kbd {
 .mark-dialog .join-name-actions { justify-content: flex-end; }
 .mark-dialog .join-name-actions button { margin: 0; }
 .mark-dialog .mark-discard { background: #e8d9b4; color: var(--ink); }
-.mark-toast { position: fixed; z-index: 30; bottom: 64px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); margin: 0; padding: 8px 14px; overflow: hidden; color: #fff8e6; background: #1b3635; border: 1px solid #f9e7c257; border-radius: 7px; font-size: 13px; font-weight: 750; white-space: nowrap; text-overflow: ellipsis; }
+.mark-toast { position: fixed; z-index: 30; bottom: 64px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); margin: 0; padding: 8px 14px; overflow: hidden; color: #fff8e6; background: #1b3635; border: 1px solid #f9e7c257; border-radius: 7px; font-size: 13px; font-weight: 750; width: max-content; overflow-wrap: anywhere; }
 .lan-invite > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .lan-invite #lan-address, .lan-invite select { flex: 1 1 150px; min-width: 0; height: auto; padding: 5px; font: inherit; font-size: 12px; }
 .options-dialog .lan-invite button { margin: 0; }
@@ -775,7 +779,7 @@ body.dev-capture .debug-overlay-panel {
 .snorkel .binoculars-field { box-shadow: 0 0 0 25vw #103737; }
 .snorkel .binoculars-help, .snorkel .binoculars-reticle { display: none; }
 
-#workshop-dialog { width: min(568px, calc(100% - 28px)); max-height: calc(100% - 28px); }
+#workshop-dialog { box-sizing: border-box; width: min(754px, calc(100% - 28px)); max-height: calc(100% - 28px); }
 @media (min-width: 930px) {
   #crew-guide-dialog:has(#resident-conversation:not([hidden])) {
     width: min(37vw, 430px);

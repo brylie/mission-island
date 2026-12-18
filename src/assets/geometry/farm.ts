@@ -16,13 +16,5 @@ export const farmOrderSignGeometry = {
   timber: '#6a5039',
   post: { centreY: 0.48, size: [0.075, 0.96, 0.075] },
   board: { centreY: 0.93, size: [1.05, 0.32, 0.1] },
-  face: {
-    halfWidth: 0.495,
-    halfDepth: 0.052,
-    lowerY: 0.805,
-    upperY: 1.055,
-    indices: [0, 1, 2, 0, 2, 3],
-    uvs: [0, 0, 1, 0, 1, 1, 0, 1],
-  },
-  label: { width: 512, height: 128, baseline: 83, inset: 23, edging: 8, pin: 4, rim: '#cfb274', wash: 0.26, font: 'bold 61px sans-serif', ink: '#fcebd0', background: '#325b50' },
+  label: { borderX: 16, borderY: 18, width: 512, height: 128, baseline: 83, inset: 23, edging: 8, pin: 4, rim: '#cfb274', wash: 0.26, font: 'bold 61px sans-serif', ink: '#fcebd0', background: '#325b50' },
 } as const

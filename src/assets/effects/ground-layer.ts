@@ -37,6 +37,12 @@ export const groundLayerShader = {
     void main() {
       #ifdef INSTANCES
         vec3 root = world3.xyz;
+        float dist = length(fieldCentre - root.xz);
+        float reach = rangeM * color.a * instanceColor.a;
+        if (dist >= reach) {
+          gl_Position = vec4(2.,2.,2.,1.);
+          return;
+        }
         vec3 p = root + world0.xyz*position.x + world1.xyz*position.y + world2.xyz*position.z;
         float tall = world1.y * position.y;
         if (nipA.z > 0.) {
@@ -56,15 +62,10 @@ export const groundLayerShader = {
         float side = 0.;
         vec3 root = p - vec3(0.,tall,0.);
         float motion = step(0.,uv.y);
+        float dist = length(fieldCentre - root.xz);
+        float reach = rangeM;
       #endif
-      float dist = length(fieldCentre - root.xz);
-      #ifdef INSTANCES
-        if (dist >= rangeM) {
-          gl_Position = vec4(2.,2.,2.,1.);
-          return;
-        }
-      #endif
-      float show = (1.-smoothstep(rangeM*.68,rangeM,dist))*smoothstep(.28,.92,length(observer - root));
+      float show = (1.-smoothstep(reach*.62,reach,dist))*smoothstep(.28,.92,length(observer - root));
       vec3 trace = vec3(0.);
       float contact = min(length(root.xz-hoof), min(length(root.xz-guestA),length(root.xz-guestB)));
       if (motion > 0. && (contact < 2.8 || sole0.z + sole3.z > 0.)) {
@@ -76,10 +77,13 @@ export const groundLayerShader = {
       vec2 wind = vec2(.11+.12*sin(phase)+.055*cos(p.z*6.4+clock),.08*sin(.63*phase));
       float gust = .72+.34*sin(root.x*.41+root.z*.2-clock*.76)+rain*.32;
       p.xz += (trace.xy*.86+wind*gust) * tall * petiole * motion;
-      p.y -= tall * (1.-show*mix(1.,upright,motion));
-      p.y -= .133*(1.-show)*(1.-motion);
       #ifdef INSTANCES
-        p.xz = mix(root.xz,p.xz,show);
+        // Shrink the bank slope offset along with the spread and blade height.
+        p.y -= tall * (1.-upright);
+        p = mix(root,p,show);
+      #else
+        p.y -= tall * (1.-show*mix(1.,upright,motion));
+        p.y -= .133*(1.-show)*(1.-motion);
       #endif
       float scattered = .98 + .056*sin(phase+root.x*3.)*motion;
       vec3 lightColor = mix(vec3(.092,.132,.179)+moonTint*.53,vec3(.937,.945,.828),light);
@@ -90,6 +94,11 @@ export const groundLayerShader = {
       vec3 damp = mix(vec3(1.),vec3(.76,.826,.824), rain);
       vec3 shaft = mix(vec3(.556,.628,.543),vec3(1.108,1.135,1.166),sqrt(petiole));
       pigment = base * shaft * lightColor * damp * (.96 + .13*side) * scattered;
+      #ifdef INSTANCES
+        // As a fan closes, the root and soil take over its highlight.
+        // Use each blade's own staggered reach, never a shared distance ring.
+        pigment *= .61 + .39*show;
+      #endif
       #ifdef MAP_SHADE
         shadowPoint = (lightSpace*vec4(p,1.)).xyz*.5+.5;
       #endif

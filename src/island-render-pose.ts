@@ -1,3 +1,5 @@
+import { tickSeconds } from './simulation/host-clock.ts'
+import { worldPoseResponse } from './island-render-settings.ts'
 import { poolDeck, waterAt } from './lantern-water.ts'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { barrowWalk } from './barrow-gait.ts'
@@ -33,6 +35,31 @@ export function walkGait(step: number, elapsed: number, pushing: boolean) {
   const pace = elapsed > 0 ? step / elapsed : 0
   const stride = pushing ? Math.min(1, pace / barrowFullStridePace) : crewSwing(pace)
   return { cycles: step / (pushing ? barrowWalk.cycleMetres : strideCycleMetres(stride)), stride }
+}
+
+// A fresh snapshot adds simulation time to the distance still to travel.
+// Spend that time at render cadence, so two frames sharing a snapshot
+// take equal steps at constant speed. Bound the backlog after a stall or
+// night skip, and stop at the host position if packets stop arriving.
+const poseSeconds = 1 / worldPoseResponse
+const averageAgeShare = 0.5
+const halfTick = tickSeconds * averageAgeShare
+const clockRecovery = 0.06
+export function landMotionBlend() {
+  let previous: number | undefined
+  let remaining = poseSeconds
+  return (hostSeconds: number, delta: number) => {
+    const advance = hostSeconds - (previous ?? hostSeconds)
+    previous = hostSeconds
+    // High refresh rates spend several frames on the same packet. Allow
+    // half a tick for its average age, less the frame already being drawn.
+    const limit = poseSeconds + Math.max(0, halfTick - delta)
+    const reserve = Math.max(0, limit - tickSeconds)
+    remaining = Math.min(limit, Math.max(reserve, remaining + advance - delta))
+    // A slightly slower host would otherwise drain the reserve permanently.
+    if (advance > 0) remaining += (limit - remaining) * clockRecovery
+    return delta > 0 ? delta / (remaining + delta) : 0
+  }
 }
 
 // The host samples movement more sparsely than a fast renderer. Average

@@ -5,10 +5,10 @@ import { sitePropGeometry } from '../src/assets/geometry/site-props.ts'
 import { meadowPatch, grazePatch } from '../src/assets/hollow-meadow.ts'
 import { blades, juniperFern, sampleUnderstoryBlade } from '../src/assets/understory.ts'
 import { seededRandom } from '../src/seeded-random.ts'
-import { grassFocus, grassSpray, instance } from '../src/assets/grass-spray.ts'
+import { grassFocus, grassRadius, grassSpray, instance, visibleBlades } from '../src/assets/grass-spray.ts'
 import { herbs } from '../src/assets/ground-herbs.ts'
 import { groundLayer as g } from '../src/assets/geometry/ground-layer.ts'
-import { canGrow, plantRows, groundCommunity } from '../src/assets/floor-community.ts'
+import { canGrow, plantRows, groundCommunity, turfCover } from '../src/assets/floor-community.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
 import { groundHeight } from '../src/terrain.ts'
 import { roadKinds } from '../src/assets/geometry/road-kinds.ts'
@@ -147,6 +147,38 @@ test('ground sampling stays local and identical through a tile unload or differe
   }
 })
 
+test('Low keeps the long tips with fewer roots and one bend per blade', () => {
+  const fan = grassSpray(true)
+  surface({ positions: fan.pos, indices: fan.indices, colors: fan.rgb })
+  assert.equal(fan.count, 5)
+  assert.equal(fan.indices.length / 3, 15)
+  assert.equal(fan.pos.length / 3, 25)
+  assert.ok(g.lightFan.across ** 2 <= 576)
+  for (let i = 0; i < fan.indices.length; i++) {
+    assert.equal(fan.rgb[fan.indices[i] * 4 + 3], g.bladeReach[Math.floor(i / fan.indicesPerBlade)])
+  }
+  const scatter = () => {
+    const roots = []
+    sampleFloor(-3, 3, (p) => roots.push([p.x, p.z]), g.seed, true)
+    return roots
+  }
+  const roots = scatter()
+  assert.ok(roots.length > 0 && roots.length <= g.lightFan.across ** 2)
+  assert.deepEqual(scatter(), roots)
+})
+
+test('the distant turf wash crosses the pasture and open slope but leaves paved and flooded vertices bare', () => {
+  const cover = (p) => turfCover(p, groundHeight(p), roadFormation(p))
+  for (const p of [{ x: 12, z: -4 }, { x: -22, z: 25 }, { x: -95, z: 210 }]) {
+    assert.equal(cover(p), 1)
+    assert.equal(turfCover(p, waterAt(p), Infinity), 0)
+    assert.equal(turfCover(p, groundHeight(p), 0), 0)
+    assert.equal(turfCover(p, groundHeight(p), g.gutter), 0)
+    assert.equal(turfCover(p, groundHeight(p), g.gutter + 0.001), 1)
+  }
+  for (const p of [...Object.values(grounds), ...farmPlots, ...buildings, millStep(2)]) assert.equal(cover(p), 0)
+})
+
 test('same shore changes from scrub to wet-margin greens and thins on steep rock', () => {
   const p = { x: -432, z: 244 }
   const water = groundCommunity(p, 4, 0.1, 0.25)
@@ -178,4 +210,29 @@ test('turning the trailing camera keeps the grass ahead and the walker in the lo
     assert.ok(ahead > 0 && ahead < g.low / 2)
     assert.deepEqual(grassFocus(eye, { x: 0, z: 0 }), eye)
   }
+})
+
+test('the first incoming tile is beyond every blade fade even on a tile boundary', () => {
+  const { indices, rgb } = grassSpray()
+  const stride = indices.length / g.bladeReach.length
+  for (const range of [g.low, g.range]) {
+    const incoming = grassRadius(range) * g.span - g.rootMargin
+    assert.ok(incoming >= range)
+    assert.equal(visibleBlades(incoming, range), 0)
+    assert.equal(visibleBlades(0, range), g.bladeReach.length)
+    assert.ok(visibleBlades(0.9 * range, range) < g.bladeReach.length / 2)
+    for (let d = 0; d < range; d += 0.25) {
+      // The draw may omit only complete blades already hidden by the shader.
+      const end = visibleBlades(d, range) * stride
+      for (const [i, v] of indices.entries()) assert.equal(rgb[v * 4 + 3] * range > d, i < end)
+    }
+  }
+})
+
+test('root angle staggers the fade while keeping the longest blades well ahead on Low', () => {
+  const tint = []
+  const root = { x: 0, y: 1, z: 0, dx: 0.6, dz: 0.1, width: 0.3, height: 0.4, hue: [1, 1, 1] }
+  for (const angle of [-Math.PI / 2, Math.PI / 2]) instance([], tint, { ...root, angle })
+  assert.equal(tint[3], 1)
+  assert.ok(tint[7] < tint[3] && tint[7] * g.low >= 12)
 })

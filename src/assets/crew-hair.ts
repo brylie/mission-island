@@ -20,10 +20,9 @@ export function createCrewHair(meshes: MeshFactory, head: TransformNode) {
   silk.specularPower = h.shine
   root.onDisposeObservable.addOnce(() => silk.dispose())
   let locks: ReturnType<typeof brushed> | undefined, previous = ''
-  function fit(hex: string, style: NonNullable<CrewAppearance['hair']>, cap: boolean, openCrown = false) {
+  function fit(hex: string, style: NonNullable<CrewAppearance['hair']>, clipped: boolean) {
     root.setEnabled(style !== 'bare')
     if (style === 'bare') return
-    const clipped = cap && !openCrown
     const key = style + clipped
     if (key !== previous) {
       if (locks) {

@@ -112,7 +112,7 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
     }))
   }
 
-  function update(state: Snapshot, player: Player) {
+  function update(state: Snapshot, player: Player, opening = false) {
     if (!dialog.open) return
     // A conversation follows shared progress, so a finding from a crewmate's swing appears while it is open.
     if (readingTally) return refreshTally(state, player)
@@ -149,7 +149,7 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
     ] as const) {
       if (element.textContent !== value) element.textContent = value
     }
-    updateWest(state, player)
+    updateWest(state, player, opening)
     showFavors(state, player)
   }
 
@@ -168,7 +168,7 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
       note.hidden = Boolean(speaking)
       if (!speaking) showLead(!dismissed)
       dialog.showModal()
-      update(state, player)
+      update(state, player, true)
       // The guide can outgrow a small screen. Reopen at the current lead,
       // never at a previous scroll position beside the Close button.
       if (!speaking) title.focus({ preventScroll: true })

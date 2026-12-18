@@ -21,6 +21,6 @@ export function relatedCrewOptions(key: string, values: Values): Values | undefi
   const changes: Values = {}
   if (!isEveryday(appearance.uniform)) changes.uniform = 'amber'
   if (key === 'trousers' && appearance.shirt === 'lagoon') changes.shirt = 'default'
-  if (key === 'hat' && appearance.hat) changes.cap = appearance.hat !== 'none'
+  if (key === 'hat') changes.cap = appearance.hat !== 'none'
   return changes
 }

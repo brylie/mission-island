@@ -34,7 +34,7 @@ Record the build (`git rev-parse --short HEAD`), port, save slot, and which play
 
 1. The host can enter a game name or choose **Skip for now**. Open **O → Invite a crewmate → Copy LAN link**. The other player opens that link, including its port, on their computer.
 2. At the cottages, open **Crew guide** on the mission panel or press **E** at your own door during daylight to read the welcome note. Cross the main road to the Harbor Depot freight yard south of the cottages. The starter delivery is already active.
-3. One player can stage a crate while the other positions the flatbed. Walk up to a crate and press **E** to pick it up. Carry it to the rear of the truck and press **E** at **Load crate**. The first player to board the stopped truck with **F** takes the wheel. The other can board as passenger.
+3. One player can stage a crate while the other positions the flatbed. Walk up to a crate and press **E** to pick it up. Carry it to the rear of the truck and press **E** at **Load crate**. At the stopped truck, press **E** on the left to take the wheel or on the right to ride as a passenger. **F** boards even when a nearby item has the prompt.
 4. Follow the road east to Seabrook and stop near the teal delivery circle. Press **F** to get out. At the truck, press **E** at **Unload crate**, carry it into the circle, then press **E** at **Deliver crate**. One crate is enough for this test.
 
 </details>

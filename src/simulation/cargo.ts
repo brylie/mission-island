@@ -6,7 +6,7 @@ import { millWorks } from '../assets/geometry/lantern-water.ts'
 import { hallBoards, millDeck, poolDeck, waterAt } from '../lantern-water.ts'
 import { yardSolids } from '../yard-space.ts'
 import { starterSolids } from '../worlds/starter/colliders.ts'
-import { Body, Box, Heightfield, Sphere, Vec3, World } from 'cannon-es'
+import { AABB, Body, Box, Heightfield, Sphere, Vec3, World } from 'cannon-es'
 import { islandRockGeometry, islandTreeGeometry, northernRockGeometry, northernTreeGeometry } from '../assets/geometry/starter-scenery.ts'
 import type { Input, Item, Snapshot } from '../protocol.ts'
 import { barrierSolids, deckSolids, deckTop, ferryServiceRestored } from '../ferry-repair.ts'
@@ -350,5 +350,24 @@ export function createCargoPhysics() {
     return after
   }
 
-  return { release, relocate, launch, load, remove, restore, step, drainImpacts: () => impacts.drain(world.time), placeBarrow: barrowBody(world), placeGateLeaf: gateLeafBody(world), placeFerry: ferry.place, placeGarden: gardenBodies(world), parkTruck: truck.park, parkLearner: (id: LearnerVehicleId, pose: Pose) => (parkedLearners[id] = learners[id].park(pose)) }
+  // Check the whole chassis against the same obstacles the wheels and cargo meet.
+  // Terrain is checked separately across the footprint, including the belly.
+  function recoverySpace(id: LearnerVehicleId | 'flatbed', load: Item[]) {
+    const { body } = id === 'flatbed' ? truck : learners[id]
+    const carried = new Set(load.map((item) => crates[item.id]))
+    const bounds = new AABB()
+    const halfWidth = 1.65, halfLength = 3.4, below = 0.65, above = 3.4
+    function clear({ x, z, heading }: Pose) {
+      const y = groundHeight({ x, z })
+      const c = Math.abs(Math.cos(heading)), s = Math.abs(Math.sin(heading))
+      const dx = halfWidth * c + halfLength * s, dz = halfLength * c + halfWidth * s
+      bounds.lowerBound.set(x - dx, y - below, z - dz)
+      bounds.upperBound.set(x + dx, y + above, z + dz)
+      return world.broadphase.aabbQuery(world, bounds, []).every((other) =>
+        other === body || carried.has(other) || other.shapes[0] instanceof Heightfield)
+    }
+    return { clear, speed: body.velocity.length(), time: world.time }
+  }
+
+  return { recoverySpace, release, relocate, launch, load, remove, restore, step, drainImpacts: () => impacts.drain(world.time), placeBarrow: barrowBody(world), placeGateLeaf: gateLeafBody(world), placeFerry: ferry.place, placeGarden: gardenBodies(world), parkTruck: truck.park, parkLearner: (id: LearnerVehicleId, pose: Pose) => (parkedLearners[id] = learners[id].park(pose)) }
 }

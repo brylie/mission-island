@@ -1,3 +1,4 @@
+import { hoop, inThrowBox } from './playgrounds.ts'
 import { lineInHand } from './boat-loft.ts'
 import { grounds, playPieces, summerKit } from './assets/geometry/recreation.ts'
 import { heldItem } from './interactions/cargo.ts'
@@ -24,9 +25,11 @@ export interface Piece extends Point {
   thrownBy?: number
   scored?: boolean
   bank?: boolean
+  shot?: 'Pass' | 'Set shot' | 'Jump shot' | 'Layup' | 'Dunk' | 'Alley-oop'
+  three?: boolean
   sound?: { serial: number, kind: Hit, level: number }
 }
-export type Playground = { pieces: Piece[], baskets: number, ringers: number }
+export type Playground = { pieces: Piece[], baskets: number, points: number, ringers: number }
 export const carriedPiece = (state: Pick<Snapshot, 'play'>, player: Player) => state.play?.pieces.find((ball) => ball.owner === player.id)
 export const radius = (i: number) => playPieces[i].site === 'shoes' ? peg.flat : playPieces[i].r
 
@@ -37,7 +40,7 @@ export function freshPiece(id: number): Piece {
 }
 
 export function newPlayground(): Playground {
-  return { pieces: playPieces.map((_, i) => freshPiece(i)), baskets: 0, ringers: 0 }
+  return { pieces: playPieces.map((_, i) => freshPiece(i)), baskets: 0, points: 0, ringers: 0 }
 }
 
 // Coarse possession point on the host. Toss chooses the actual launch point.
@@ -57,12 +60,29 @@ export function canCarry(state: Snapshot, player: Player) {
     && !heldItem(state, player) && !player.onBed && !player.truckSurface && state.farmWork.barrow?.handler !== player.id
 }
 
-const title = (site: Ground) => {
+const dunkReach = 1.55
+const layupReach = 2.85
+const facingRim = 0.48
+const underRim = 0.58
+export const beyondArc = (p: Point) => distance(p, hoop) > summerKit.art.radius + summerKit.stripe.width * half
+
+export function atRim(p: Point, heading: number) {
+  const gap = distance(p, hoop)
+  return gap <= dunkReach && p.z <= hoop.z + summerKit.rim.setback
+    && (gap < underRim || (hoop.x - p.x) * Math.sin(heading) + (hoop.z - p.z) * Math.cos(heading) > gap * facingRim)
+}
+
+export const inLane = (p: Point) => distance(p, hoop) <= layupReach
+
+const title = (site: Ground, player: Player) => {
   switch (site) {
-    case 'hoops': return 'Tap to pass · release at half the bar to shoot · E sets down'
-    case 'shoes': return 'Release at half the bar by the line · E sets down'
-    case 'bowls': return 'Hold to roll farther · E sets down'
-    case 'beach': return 'Hold to lob over the net · E sets down'
+    case 'hoops':
+      if (atRim(player, player.heading)) return 'Tap to pass · Space then E to dunk · Shift+E sets down'
+      if (inLane(player)) return 'Tap to pass · move and release halfway for a layup · Shift+E sets down'
+      return 'Tap to pass · release halfway to shoot' + (beyondArc(player) ? ' for three' : '') + ' · Shift+E sets down'
+    case 'shoes': return 'Hold and release halfway by the line · Shift+E sets down'
+    case 'bowls': return inThrowBox(player) ? 'In square · Hold to roll farther · Shift+E sets down' : 'Stand in the chalk square behind the line · Shift+E sets down'
+    case 'beach': return 'Hold to lob over the net · Shift+E sets down'
   }
 }
 
@@ -71,13 +91,19 @@ export function insideYard(p: Point, key: Ground, margin = 0) {
   return Math.abs(p.x - court.x) <= court.w * half + margin && Math.abs(p.z - court.z) <= court.d * half + margin
 }
 
+export function readyForPass(state: Snapshot, player: Player) {
+  return player.grounded && !player.equipped && atRim(player, player.heading) && canCarry(state, player)
+    && state.play?.pieces.some((ball) => playPieces[ball.id].site === 'hoops'
+      && ball.owner !== player.id && (ball.owner !== undefined || ball.shot === 'Pass'))
+}
+
 export function sportsOptions(state: Snapshot, player: Player): InteractionOption<GameAction>[] {
   const play = state.play
   if (!play || !canCarry(state, player)) return []
   const held = carriedPiece(state, player)
   if (held) {
     const { name, site } = playPieces[held.id]
-    return [{ action: 'drop-piece', key: 'Left click or G', name, label: title(site), subject: held.id }]
+    return [{ action: 'drop-piece', key: 'E', name, label: title(site, player), subject: held.id }]
   }
   const options: InteractionOption<GameAction>[] = []
   for (const piece of play.pieces) {
@@ -104,9 +130,13 @@ export function chargeHint(state: Snapshot, player: Player) {
   if (!piece) return 'Throw power'
   const power = player.charge?.power ?? 0
   switch (playPieces[piece.id].site) {
-    case 'bowls': return 'Roll'
+    case 'bowls': return inThrowBox(player) ? 'Roll' : 'Back to the square'
     case 'beach': return 'Lob'
     case 'shoes': return 'Toss'
-    case 'hoops': return power < d.pass ? 'Pass' : power < d.bank ? 'Shot' : 'Bank shot'
+    case 'hoops':
+      if (!player.grounded && atRim(player, player.heading)) return 'Dunk'
+      if (power < d.pass) return 'Pass'
+      if (power >= d.bank) return 'Bank shot'
+      return !player.grounded ? 'Jump shot' : beyondArc(player) ? 'Three' : 'Shot'
   }
 }

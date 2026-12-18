@@ -34,7 +34,7 @@ function readInput(raw: unknown): Input {
     raiseRightHand: raiseRightHand === true,
     flightTurn: axis(flightTurn),
     flightPitch: axis(flightPitch),
-    ...(mask === 'dive' || mask === 'glide' ? { mask } : {}),
+    ...(mask === 'dive' || mask === 'glide' || mask === 'hold' ? { mask } : {}),
   }
 }
 
@@ -69,17 +69,21 @@ function readLayout(raw: unknown): CrewCommand | undefined {
   if (decision) return { type: 'arrange', decision }
 }
 
+function readPrimary({ phase, aim }: Record<string, unknown>): CrewCommand | undefined {
+  if (phase === 'start' || phase === 'release' || phase === 'cancel') return { type: 'primary', phase, aim: readHeading(aim) }
+}
+
+function readVehicleCommand({ type, vehicle, signal }: Record<string, unknown>): CrewCommand | undefined {
+  if (type === 'recover-vehicle' && (vehicle === 'flatbed' || vehicle === 'pickup' || vehicle === 'tractor')) return { type, vehicle }
+  if (type === 'road-signal' && (signal === 'horn' || signal === 'lights' || signal === 'siren')) return { type, signal }
+}
+
 export function readCrewCommand(message: Record<string, unknown>): CrewCommand | undefined {
   switch (message.type) {
     case 'input':
       return { type: 'input', input: readInput(message.input) }
-    case 'primary': {
-      const { phase } = message
-      if (phase === 'start' || phase === 'release' || phase === 'cancel') {
-        return { type: 'primary', phase, aim: readHeading(message.aim) }
-      }
-      return
-    }
+    case 'primary':
+      return readPrimary(message)
     case 'sailbloom': {
       return planting(message.move)
     }
@@ -101,6 +105,8 @@ export function readCrewCommand(message: Record<string, unknown>): CrewCommand |
       return
     case 'interact':
       return readPress(message.choice)
+    case 'recover-vehicle': case 'road-signal':
+      return readVehicleCommand(message)
     case 'mark':
       return readMark(message)
     case 'buy-angler':

@@ -1,4 +1,3 @@
-import { crewWalkSpeed } from '../src/world.ts'
 import type { WestAction } from '../src/interactions/west.ts'
 import type { Snapshot } from '../src/protocol.ts'
 import { westTrack } from '../src/storylines/west-track.ts'
@@ -111,7 +110,7 @@ export function createWestWalk(state: Snapshot, notify: CrewBroadcast, checkpoin
     if (state.westCompanion !== undefined && !jo?.waiting) delete state.westCompanion
     if (state.westSignal && jo?.relay === undefined) delete state.westSignal
     if (!west?.outing || !jo?.moving) return
-    west.outing.along += crewWalkSpeed * seconds
+    west.outing.along += jo.pace * seconds
     if (jo.relay !== undefined && west.outing.along >= jo.stopAt) {
       west.outing.along = jo.stopAt
       delete state.westSignal

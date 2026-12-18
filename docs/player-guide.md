@@ -1,6 +1,6 @@
 # Playing on Juniper Island
 
-**Player guide · Playable on Juniper · Last tended 2026-12-17**
+**Player guide · Playable on Juniper · Last tended 2026-12-18**
 
 Join the same host using the [LAN instructions](../README.md#play-on-your-local-network). On your first visit, enter a game name or choose **Skip for now** to play as Crew 1 or Crew 2. The host saves your name and shows it above your character. Change it later in the crew panel or **Options → Crew appearance**.
 
@@ -11,10 +11,10 @@ Join the same host using the [LAN instructions](../README.md#play-on-your-local-
 | Key | Action |
 | --- | --- |
 | **W A S D** or **arrow keys** | Walk relative to the camera. In the truck or skiff, W/S move forward or reverse and A/D steer. |
-| **E** | Use the action shown in the prompt. Pick up or deliver cargo, work a farm plot, contribute to a market order, open the job board, or work on a neighbor's repair. |
-| **F** | Board or leave a stopped truck, learner vehicle or skiff. The first player takes the wheel. Both skiff seats can paddle. |
-| **Shift** | Hold to sprint on foot or drive slowly and steer gently. |
-| **Space** | Jump on foot or hold to brake while driving. |
+| **E** | Use the action shown in the prompt. Enter or exit a stopped road vehicle. Pick up or deliver cargo, work a farm plot, contribute to a market order, open the job board, or work on a neighbor's repair. |
+| **F** | Board or leave a stopped truck, learner vehicle or skiff. Approach on the left to drive or the right to ride. Both skiff seats can paddle. |
+| **Shift** | Hold to sprint on foot, drive slowly or dive with the mask and fins. |
+| **Space** | Jump on foot. Hold to brake while driving or rise with the mask and fins. |
 | **Left click** or **G** | Reach or use an equipped tool. Hold and release to throw a crate, play ball or cast the fishing line. |
 | **Right click** | Hold to raise your right hand when free on foot or wave from a road vehicle. Try the passenger window. |
 | **B** | Buy one carrot seed at Seabrook Market. |
@@ -24,14 +24,19 @@ Join the same host using the [LAN instructions](../README.md#play-on-your-local-
 | **Mouse** | Look around your character or vehicle. The first gameplay keypress captures the mouse. Aim the reticle at something you can use to choose it: it turns gold and a tooltip names the thing and the key. With nothing under the reticle, **E** uses whatever is nearest. |
 | **Esc** | Release the mouse. Press a gameplay key to capture it again. |
 | **J** | Open the crew's field journal. Press **J** again or **Esc** to close it. |
-| **V** | Raise or lower your binoculars while on foot. They come up on whatever the reticle points at. While they are up, the mouse or **W A S D** look around (hold **Shift** to sweep faster), the readout under the reticle gives the distance and compass bearing, **left click** or **Enter** marks the spot for the crew, **X** clears your mark, and **V** or **Esc** lowers them. |
+| **V** while swimming | Put on Tove’s mask. Swim with **WASD** and look with the mouse or arrows. Press **V** again to rise gently and lift the mask at the surface. **Esc** exits at once. |
+| **V** on foot | Raise or lower your binoculars while on foot. They come up on whatever the reticle points at. While they are up, the mouse or **W A S D** look around (hold **Shift** to sweep faster), the readout under the reticle gives the distance and compass bearing, **left click** or **Enter** marks the spot for the crew, **X** clears your mark, and **V** or **Esc** lowers them. |
 | **O** | Open Options for your name, appearance, mouse look (invert either axis, look speed), graphics detail, sound (ambience and effects levels, mute), and **Respawn at home**. |
 
 Keys are bound by their position on the keyboard, not by their label, so on an AZERTY keyboard **W A S D** are **Z Q S D**.
 
+**Stuck on a rock?** Brake with **Space** and stay in the driver’s seat. Press **O** and choose **Stuck? Recover vehicle nearby**. The pickup, tractor or flatbed gets back on firm ground with its seated crew and cargo. Anyone standing on the truck needs to step off first. [How recovery works](mechanics/learner-driving.md#recover-a-stuck-vehicle).
+
 Bring crates to the tail of the truck to set them on the bed. Amber orbs appear along the recommended route once a crate is loaded. Jump over the low rear lip and ride along on the bed as the truck moves. The side rails and rear lip help keep crates aboard through turns. At Seabrook, step out, collect each crate from the bed, and press **E** with the crate inside the glowing teal delivery circle. The beach has a shallow wading shelf. You slow down as the water gets deeper.
 
-**Options → Graphics → Detail** is **Automatic** at first: the game starts at High and, if frames stay slow for a few seconds, switches to Low for the rest of the session, says so on screen and under the setting. Choosing High keeps full detail; choosing Automatic again starts back at High and checks the frame rate afresh. **Low (older computers)** draws at a lower resolution, turns off shadows and shows detailed trees and undergrowth only close by. The finest grass fades within about 9 metres on Low and 16 metres on High. Both show stems bending underfoot. **High** keeps the full look. Your choice is remembered in this browser.
+**Options → Graphics → Detail** is **Automatic** at first: the game starts at High and, if frames stay slow for a few seconds, switches to Low for the rest of the session, says so on screen and under the setting. Choosing High keeps full detail; choosing Automatic again starts back at High and checks the frame rate afresh. **Low (older computers)** draws at a lower resolution, turns off shadows and shows detailed trees and undergrowth only close by. Individual blades fade at different distances, reaching about 15 metres on Low and 22 metres on High from a point just ahead of the walker. Both show stems bending underfoot. **High** keeps the full look. Your choice is remembered in this browser.
+
+Under **Graphics**, compare frames drawn per second (fps) with world updates your device received per second. If your fps falls while updates stay steady, try Low. If updates fall on one computer, compare with your crewmate. A busy browser can delay both drawing and handling messages, so these numbers alone cannot tell you whether Wi-Fi is at fault.
 
 Sound starts after your first click or key press. Surf grows as you near the shore, and your boots sound different on gravel paths, pavement, grass, leaf litter, sand, dock boards and in shallow water, duller and squelchier once rain soaks the ground. The flatbed idles while someone is in the driver's seat and strains as it pulls away or climbs. Wind is strongest on the ridge and the shore and hushes among trees, where the crowns rustle as the leaves blow. Ferns, rushes and marram rustle as you push through them, gulls call around the harbor and over the lift sites, and songbirds sing in the woods by day. Both crewmates hear a crate land, from where each of them stands, and a harder drop sounds heavier than a gentle set-down. Every cue also has visible feedback, so muting changes nothing you need to finish a job. **Options → Sound** sets ambience and effects levels or mutes this browser.
 
@@ -43,7 +48,7 @@ The truck has four-wheel suspension and follows the terrain under each wheel. **
 
 ## Learning to drive
 
-Two learner vehicles teach the first driving for careers on Saltwind. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Walk up and press **F** to take the wheel; a crewmate can ride in the pickup's passenger seat. The tractor seats only its operator.
+Two learner vehicles teach the first driving for careers on Saltwind. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Press **E** at the left door to drive, or at the right door to ride along. If the prompt offers gear, **F** still boards. The tractor seats only its operator.
 
 **A quieter trip.** Talk to Ines at the market first. Her request opens the search for both players. Look for a yellow scarf at the first stream on Fire Road. If your partner finds Nell first, **Crew guide → Follow the music** still points you there. Follow the music on foot or borrow the pickup. While following this lead, try **E** by the driver’s side of the bed for a whistle. The other side has a throw bag. Aim directly for a specific item. Use **G** or left click to sound the whistle. Listen for a reply or look for the loose pages. See [Two Left Boots](mechanics/learner-driving.md#two-left-boots) for the rest of the story.
 
@@ -98,7 +103,9 @@ Wren lives in the lilac-roofed cottage just east of the Blue cottage. The garden
 
 ## Getting to know the neighbors
 
-**Try a short outing together.** Find Tove by the clock at Seabrook Hall in the daytime. Talk with **E**. Walk past the farm to the middle umbrella at Driftwood Beach. Watch the water, aim and press **E** to put what you see in the crew notebook. Either of you can bring the notes back to Tove. On the next trip, try **V** while swimming. Can a friend on shore catch the moment the fish turn back together? Try it alone by wading in and backing away.
+**Try a short outing together.** Find Tove by the clock at Seabrook Hall in the daytime. Talk with **E**. Walk past the farm to the middle umbrella at Driftwood Beach. Aim at the silver fish and press **E** to record them. Either of you can show Tove the note to borrow a mask. Can a friend on shore catch the moment the fish turn back together? Try it alone by wading in and backing away.
+
+**How do I dive?** Ask Tove for **A forest underwater**. Your snorkel mask keeps you at the surface until you borrow fins. Swim out from the middle umbrella, press **V** for the mask and use **WASD** to swim. Press **E** near the kelp. Show Tove the kelp note to get [fins for both players](mechanics/swimming.md). With the mask on, hold **Shift** to dive or **Space** to rise. Release both to hover.
 
 **Be the village post.** Try **E** by the brass letter pocket to the right of Tove's door. Read the next address on the card or in the crew guide. A partner can be waiting at the next house. Either of you can file the reply back at the hall. If you've already picked up a letter, take all the time you like. Fresh rounds come with the morning.
 
@@ -138,13 +145,13 @@ The blue survey orbs point directly to the willow, then switch to the landing ci
 
 ## Starting tools and island life
 
-For an afternoon with a friend, look for a hoop up the path behind the school. Press **E** by the basketball. Face a friend and tap **G** to pass or face the hoop and release near the middle of the bar to shoot. There are also [horseshoes, bocce and a net at Driftwood](mechanics/afternoon-yard.md). Bring your own house rules.
+For an afternoon with a friend, look for a hoop up the path behind the school. Press **E** by the basketball. Tap **E** again to pass or face the hoop, hold **E** and release near the middle of the bar to shoot. For a dunk, face the hoop one step away, jump with **Space** and tap **E** on the way up. **Shift+E** sets the ball down. There are also [horseshoes, bocce and a net at Driftwood](mechanics/afternoon-yard.md). Bring your own house rules.
 
 Press **E** at the chest outside your starting cottage to take your tools and one free carrot seed. While holding a crate, aim toward the truck bed and hold **left click**, then release to throw. A tap makes a short throw.
 
 Equip the fishing rod and aim into the water from the shore, the harbor dock, or a stopped skiff. Hold **left click**, then release near the top of the rising and falling cast meter to cast farther and improve your odds. When a fish bites, hold **left click** to reel and release when it pulls. Watch line tension and land the fish before it escapes.
 
-Walk into the shallows beside the dock and press **F** by the skiff. Both seats can paddle and steer. Stop in shallow water to step out. Once Tove lends the crew fins, **F** also lets you swim from a stopped skiff in deep water. Take your mask off and press **F** alongside to climb back in. Ask her about [the fish that flew](mechanics/swimming.md#two-ends-of-a-story). With the school sail on board one person can hold **Shift** while the other paddles.
+Walk into the shallows beside the dock and press **E** by the skiff. Both seats can paddle and steer. Stop paddling in shallow water and press **E** to step out. **F** also works when another action has the prompt. Once Tove lends the crew fins, **E** also lets you swim from a stopped skiff in deep water. Take your mask off and press **E** alongside to climb back in. Ask her about [the fish that flew](mechanics/swimming.md#two-ends-of-a-story). With the school sail on board one person can hold **Shift** while the other paddles.
 
 At Island Farm, till with the hoe, plant with **E**, then water by hand or wait for rain. Watered carrots grow in daylight. Sell fish and harvested carrots at Seabrook Market’s striped awning with **E**. Buy another seed for one coin with **B**.
 

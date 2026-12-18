@@ -5,8 +5,9 @@ import { renderRidge } from './ridge-song.ts'
 import { renderSail, type FoldVoice } from './westfell.ts'
 import { renderSpring, type SpringVoice } from './spring.ts'
 import { renderPasture } from './pasture.ts'
+import { renderSignal, type RoadTone } from './road-signals.ts'
 import { renderCrank } from './road-song.ts'
-import { renderFerryTune } from './ferry-tune.ts'
+import { renderFerryTune, renderPianoKey } from './ferry-tune.ts'
 import { crateImpactRecipe } from '../assets/audio/crate-impact.ts'
 import { surfRecipe } from '../assets/audio/surf.ts'
 import { addMode, addThump, band, finish, lowpass, mixInto, recipeRate, samples, shape, strike, whiteNoise } from './dsp.ts'
@@ -28,6 +29,7 @@ type SurfTraits = { strength: number }
 
 // A recipe job is plain data, so a worker can render it off the UI thread.
 export type RecipeJob =
+  | { family: 'signal', traits: { tone: RoadTone }, seed: number }
   | { family: 'crate', traits: CrateTraits, seed: number }
   | { family: 'step', traits: FootstepTraits, seed: number }
   | { family: 'surf', traits: SurfTraits, seed: number }
@@ -42,12 +44,14 @@ export type RecipeJob =
   | { family: 'spring', traits: { kind: SpringVoice }, seed: number }
   | { family: 'pasture', traits: { i: number }, seed: number }
   | { family: 'organ', traits: { key: number }, seed: number }
-  | { family: 'tune', traits: { index: number }, seed: number }
+  | { family: 'piano', traits: { note: number }, seed: number }
+  | { family: 'tune', traits: { index: number, melody?: number }, seed: number }
   | { family: 'bird', traits: BirdTraits, seed: number }
 
 export type Rendered = { key: string, job: RecipeJob, gain: number, rate: number }
 
 export function renderJob(job: RecipeJob): Float32Array {
+  if (job.family === 'signal') return renderSignal(job.traits.tone)
   if (job.family === 'crate') return renderCrate(job.traits, job.seed)
   if (job.family === 'step') return renderFootstep(job.traits, job.seed)
   if (job.family === 'motor') return renderMotor(job.traits, job.seed)
@@ -61,7 +65,8 @@ export function renderJob(job: RecipeJob): Float32Array {
   if (job.family === 'spring') return renderSpring(job.traits.kind, job.seed)
   if (job.family === 'pasture') return renderPasture(job.traits.i, job.seed)
   if (job.family === 'organ') return renderCrank(job.traits.key)
-  if (job.family === 'tune') return renderFerryTune(job.traits.index)
+  if (job.family === 'piano') return renderPianoKey(job.traits.note)
+  if (job.family === 'tune') return renderFerryTune(job.traits.index, job.traits.melody)
   if (job.family === 'bird') return renderBird(job.traits, job.seed)
   return renderSwell(job.traits, job.seed)
 }

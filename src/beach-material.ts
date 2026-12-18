@@ -170,11 +170,13 @@ vec3 graniteGround(vec2 p, float bedrock, float cover, float detail, vec3 crysta
   return mix(grusAlbedo, bedrockAlbedo, bedrock) * tone;
 }`
 
-export function beachVertex({ x, z }: Point, surface: ReturnType<typeof coastalSurface>) {
+export function beachVertex({ x, z }: Point, surface: ReturnType<typeof coastalSurface>, turf: number) {
   const bed = Math.max(0, 1 - Math.hypot((x - tidePool.x) / shellglass.toneRadiusX, (z - tidePool.z) / shellglass.toneRadiusZ) ** shellglass.falloffPower)
   const { seam } = shellglass
   const seams = seam.base + seam.amplitude * Math.sin(x * seam.xFrequency + z * seam.zFrequency)
-  return [surface.sand, surface.rock, surface.wet, bed * seams]
+  // Shellglass uses positive values. Dry turf occupies the other half
+  // of the same channel, so the two cannot brighten each other's tint.
+  return [surface.sand, surface.rock, surface.wet, bed > 0 ? bed * seams : -turf]
 }
 
 class BeachMaterial extends MaterialPluginBase {
@@ -204,7 +206,7 @@ class BeachMaterial extends MaterialPluginBase {
   override getSamplers(samplers: string[]) { samplers.push('shoreGrains', 'shoreStone', 'shoreGranite', 'groundDuff') }
 
   override getUniforms() {
-    return { fragment: 'uniform vec3 surfClock, surfSun;', externalUniforms: ['surfClock', 'surfSun'] }
+    return { externalUniforms: ['surfClock', 'surfSun'] }
   }
 
   override hardBindForSubMesh(_buffer: UniformBuffer, _scene: Scene, _engine: AbstractEngine, part: SubMesh) {
@@ -227,7 +229,10 @@ class BeachMaterial extends MaterialPluginBase {
       }
     }
     return {
+      // Babylon skips getUniforms().fragment when the material uses a uniform buffer.
+      // These per-draw uniforms live outside that buffer in both shader variants.
       CUSTOM_FRAGMENT_DEFINITIONS: `${varyings}
+        uniform vec3 surfClock, surfSun;
         uniform sampler2D shoreGrains;
         uniform sampler2D shoreStone;
         uniform sampler2D shoreGranite;
@@ -278,6 +283,31 @@ class BeachMaterial extends MaterialPluginBase {
           surfaceAlbedo *= mix(vec3(1.), ${vec3Of(moss.tint)}, layers.z * ${f(moss.strength)});
           surfaceAlbedo *= mix(vec3(1.), ${vec3Of(bracken.tint)}, layers.w * ${f(bracken.strength)});
         }
+        // The soil mip alone loses the bright tips between the stalks.
+        // Lay their average colour over it, leaving gaps in the needle beds.
+        // Filter the two scales independently before the view gets edge-on.
+        vec2 turfUV = mat2(.88,-.475,.475,.88) * vPositionW.xz + groundMid.yz*.27 + groundBroad.yz*.41;
+        vec2 turfStep = fwidth(turfUV);
+        float turf = smoothstep(.18,.93,-shoreCover.w) * smoothstep(.72,.94,faceNormal.y)
+          * (1.-max(shoreCover.x,shoreCover.z)) * smoothstep(.01,.10,vPositionW.y-surfClock.z);
+        if (turf > 0.) {
+          vec2 tips = vec2(2.9,6.7);
+          vec2 clump = vec2(1.17,.77);
+          float strands = 1.-smoothstep(.26,1.19,length(turfStep*tips));
+          float tussocks = 1.-smoothstep(.32,1.28,length(turfStep*clump));
+          vec3 stroke = strands > 0. ? groundNoise(turfUV*tips) : vec3(.5,0.,0.);
+          vec3 bunch = tussocks > 0. ? groundNoise(turfUV*clump+4.3) : vec3(.5,0.,0.);
+          // A short lit edge on the lee side breaks up the long soft stripes.
+          float rim = dot(surfSun.xz,vec2(.475,.88)) * max(0.,surfSun.y);
+          float fleck = (stroke.x-.5)*.65 + stroke.z*(.33+.31*rim);
+          float tuft = (bunch.x-.5)*.72 + bunch.y*.26;
+          float cover = clamp(.38 + (groundFine-.5)*.32 + (groundMid.x-.5)*.27
+            + strands*fleck + tussocks*tuft, .03,.92);
+          float hay = smoothstep(.33,.79,.42*groundMid.x + .26*groundBroad.x + .32*groundFine);
+          vec3 straw = mix(vec3(.192,.342,.063),vec3(.482,.393,.117),hay);
+          float openings = 1.-.72*groundLayers.x;
+          surfaceAlbedo = mix(surfaceAlbedo,straw,turf*cover*openings);
+        }
         // Bare rock breaks into the turf in patches rather than following the slope blend.
         // The noise moves the middle of the blend only: no rock stays none, full rock stays full.
         float rockEdge = 4. * shoreCover.y * (1. - shoreCover.y);
@@ -287,7 +317,7 @@ class BeachMaterial extends MaterialPluginBase {
         float coastAmount = sandShare + rockShare;
         if (coastAmount > 0.) {
           vec3 wetTint = 1. + shoreCover.z * vec3(-${wetSandTint.redLoss}, -${wetSandTint.greenLoss}, ${wetSandTint.blueGain});
-          vec3 basinTint = 1. - shoreCover.w * vec3(${shellglass.redLoss}, ${shellglass.greenLoss}, ${shellglass.blueLoss});
+          vec3 basinTint = 1. - max(0., shoreCover.w) * vec3(${shellglass.redLoss}, ${shellglass.greenLoss}, ${shellglass.blueLoss});
           vec2 grainsAt = (groundAt + groundMid.yz*.087) * ${sand.repeatsPerMetre};
           vec3 grains = toLinearSpace(mix(texture2D(shoreGrains, grainsAt).rgb,
             texture2D(shoreGrains, mat2(.912,-.73,.73,.912)*grainsAt).rgb, .28+.46*groundBroad.x));

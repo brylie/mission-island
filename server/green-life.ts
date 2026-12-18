@@ -1,3 +1,6 @@
+import { winchReady } from '../src/rescue-winch.ts'
+import { startMelody, pianoStrike } from '../src/piano.ts'
+import { motionTime } from '../src/weather.ts'
 import { westTrack } from '../src/storylines/west-track.ts'
 import { clearedWest, validWest } from './west-walk.ts'
 import { validWindfish } from './windfish.ts'
@@ -24,6 +27,11 @@ import { emptyMaterialPockets, repairQuantity } from '../src/materials-work.ts'
 import type { Snapshot } from '../src/protocol.ts'
 import type { CrewBroadcast } from './crew.ts'
 import type { InteractionHandlers } from './interactions.ts'
+
+const pullSeconds = 3
+const chordSize = 4
+const chordWindow = 0.2
+const repeatDelay = 0.08
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -102,7 +110,8 @@ export function validGreenLife(life: unknown, now: number) {
 
 // Every choice, including the stock index, was checked against the live options
 // by the dispatcher. A second packet sees the new balance, bough or brace count.
-export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoint?: () => void): InteractionHandlers<GreenAction> {
+export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoint?: () => void) {
+  const strikes = new Map<number, { note: number, at: number }[]>()
   const life = state.greenLife ??= firstGreen()
   const message = (text: string) => notify({ type: 'green-news', text })
   function clearVerge(piece: 'branch' | 'grate', epoch: number) {
@@ -116,7 +125,22 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
     message(invited ? report + ' Kit · ' + westTrack.lead : report)
     checkpoint?.()
   }
-  return {
+  function tick(seconds: number) {
+    const pull = state.winch
+    if (!pull) return
+    const driver = state.players.find((p) => p.id === pull.driver)
+    if (!driver || !winchReady(state, driver) || pull.epoch !== succession(state.islandTime).epoch) {
+      delete state.winch
+      if (life.verge?.branch !== pull.epoch) message('Winch stopped · park facing the branch to retry')
+      return
+    }
+    pull.progress += seconds / pullSeconds
+    if (pull.progress < 1) return
+    delete state.winch
+    clearVerge('branch', pull.epoch)
+  }
+  const interactions: InteractionHandlers<GreenAction> = {
+    'winch-branch': ({ player }, epoch) => { state.winch = { driver: player.id, epoch, progress: 0 } },
     'stand-up': ({ player }) => { player.sitting = undefined },
     'sit-down'(member, subject) {
       if (member.input.x || member.input.z) return
@@ -133,15 +157,25 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
     'choose-finish'({ player }, index) {
       const room = life.rooms[player.id]
       const item = houseStock[index]
-      const { price } = canFit(room, item, state.crewCoins)
+      const { price, allowed } = canFit(room, item, state.crewCoins, state.islandTime)
+      if (!allowed) return
       state.crewCoins -= price
       if (price > 0) room.owned.push(item.id)
       if (item.category === 'wall' || item.category === 'floor') room[item.category] = item.id
       checkpoint?.()
     },
-    'play-piano'(_, index) {
-      const music = state.music ??= {}
-      music[index] = state.islandTime
+    'play-piano'(member, room) {
+      member.notify?.({ type: 'open-piano', room })
+      startMelody(state, room)
+    },
+    'piano-key'({ player }, subject) {
+      const { room, note } = pianoStrike(subject)
+      const now = motionTime(state)
+      const recent = (strikes.get(player.id) ?? []).filter(({ at }) => now - at < chordWindow)
+      if (recent.length >= chordSize || recent.some((key) => key.note === note && now - key.at < repeatDelay)) return
+      recent.push({ note, at: now })
+      strikes.set(player.id, recent)
+      notify({ type: 'piano-key', room, note })
     },
     'call-flock'(_, subject) {
       if (!life.pasture) return
@@ -211,4 +245,5 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
       }
     },
   }
+  return { interactions, tick }
 }

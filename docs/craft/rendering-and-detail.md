@@ -1,6 +1,6 @@
 # Rendering, distance and level of detail
 
-**Type: explanation (craft). Status: in use.** **Last tended 2026-12-15.**
+**Type: explanation (craft). Status: in use.** **Last tended 2026-12-18.**
 
 How to draw thousands of trees, rocks and plants without the game slowing down, and why detail should follow distance. The examples come from the Highwood species work. The ideas apply to any scenery that repeats: shrubs, rocks, fences or crowds. For how the trees themselves are grown, see [Procedural flora](procedural-flora.md).
 
@@ -14,6 +14,16 @@ A 13-metre pine 10 metres away fills the screen; 100 metres away it is a small m
 | **Far** | 60–160 | Trunk, tapered supports and two-triangle sprays per limb group |
 
 Shrubs (100–800 near, 24–120 far) and deadwood (150–800 near, 24–120 far) have smaller budgets because there are many more of them. The numbers live in `templateBudgets` in `src/assets/geometry/tree-species.ts`, and a test checks every species against them for every age, exposure and twelve seeds.
+
+## Sky and distance haze
+
+[Island atmosphere](../../src/island-atmosphere.ts) draws Babylon’s sky and overlays the island’s clouds. Scene fog supplies the haze over distant hills. The sky has its own lookup table. Babylon 9.37.1 also draws 32 layers per camera for aerial perspective by default, even with its compositor disabled. Both graphics tiers skip that unused table. If the island starts using the aerial perspective compositor, enable its table at construction or budget for ray marching each pixel. Check the horizon, distant hills and clouds in the Workbench’s Harbor sunset view.
+
+## Sunlight at low angles
+
+On High, [sun shafts](../../src/island-sun-shafts.ts) sample the sun’s shadow map at 24 points along each viewing ray to estimate how much light reaches the air. Low stops refreshing that map, so it also skips this full-screen pass. Clouds and sunset colours remain. [Underwater beams](../../src/water-columns.ts) use the camera’s depth and the moving surface and can still appear on Low.
+
+At a clear sunset, [switch from High to Low and back](../../test/island-sun-shafts.test.mjs) with the sun behind trees. The beams should disappear on Low and follow the current shadows when High returns. Check the same transition when Automatic lowers detail during a walk.
 
 ## Hiding the switch
 
@@ -66,6 +76,8 @@ A texture repeats. Paint a hillside with one granite tile 2 m wide and the eye f
 - **Look under a sleeve.** In [the mill](../../src/assets/supper.ts), the elbow can swivel around the line from shoulder to pick. Use the same yaw for the cloth, its cached pose and the wrist. Discard the previous swivel before reaching again. A correct grip in a still hid two animation bugs here. A fixed yaw for the sleeve detached the rolled cuff and accumulating turns lifted the hand towards the ear. Compare successive frames across a whole phrase and the first note after a rest.
 - **What lies below.** At Lantern Water the [pond shader](../../src/assets/effects/mill-water.ts) uses the refracted view direction and estimated depth to take a second reading of the shallow bed. This bends the gravel colour near your feet, leaving the edge of the water where it belongs. Low omits this reading and one of the ripple fields. The basin map cannot show a moving person reflected in the water. Actors and their foot rings are separate.
 
+**Laying stone round a bend.** Follow the [Beach trail](../../src/assets/routes.ts) inland from Driftwood. Measure distance along the centreline once and give both edges of each cross-section the same reading. The [flagstone joints](../../src/assets/effects/quay-flags.ts) fan out on the longer outside edge without restarting at each turn. Three stones fit between the two borders. Alternate rows start and finish with half stones. The grain and rain still use island coordinates, so only the masonry turns.
+
 ## Beyond the garden
 
 Stand behind the cottages in late afternoon. The dark under a birch and the gold in an open gap should continue past the last individual blades. Take the pickup past the same gap. From the air, look for the open swathes separating groups of young trees. See the [walk through the old fields](../design/juniper-stewardship.md#the-old-fields).
@@ -98,6 +110,7 @@ Highwood's terrain is drawn in 64 m tiles of 1 m cells laid on the height bake's
 
 ## What failed
 
+- **Seeing through the ground.** In WebKit on Mac, the island still held the walker up while the water showed through underfoot. Babylon 9.37.1 skips the `getUniforms().vertex` and `.fragment` declarations when it builds a material with a uniform buffer. That left the terrain, wet paving and tree shaders referring to undeclared variables. Declare each per-draw value once in `CUSTOM_VERTEX_DEFINITIONS` or `CUSTOM_FRAGMENT_DEFINITIONS` and list its name in `externalUniforms` so Babylon can set it. Both shader variants then see the declaration. The [landscape shader test](../../test/landscape-uniforms.test.mjs) checks the three materials.
 - **Picking with your own filter.** A predicate passed to `scene.multiPickWithRay` replaces Babylon's default test of `isPickable`, `isVisible` and `isEnabled` (`@babylonjs/core` `Culling/ray.core.js`), so the predicate has to check visibility itself. Most scenery leaves `isPickable` off, because the game keeps that flag for gameplay picks. A debug ray, such as a [playtest mark](../iteration-tooling.md#playtest-marks), therefore keeps its own short list of see-through meshes instead.
 - **Silent thin-instance picking.** `mesh.thinInstanceEnablePicking` exists only once `@babylonjs/core/Meshes/thinInstanceMesh` is imported for its side effect. Without the import, setting it does nothing and rays pass through every thin-instanced tree to the far tile behind.
 - **Blank screenshots.** The engine runs with `preserveDrawingBuffer` off, so `canvas.toDataURL()` between frames returns a cleared image. Read the canvas in `scene.onAfterRenderObservable`, or call `scene.render()` and read it in the same task, as [`playtest-mark-view.ts`](../../src/playtest-mark-view.ts) does.
@@ -115,6 +128,8 @@ Budgets are a starting point; frame time is the truth. The [Art Director skill](
 ## Recognising a door at three distances
 
 Start outside the neighbourhood. At Seabrook, the shape of the [open belfry](../../src/assets/school-house.ts) identifies the school from above the roofs. Across the road a painted sunrise over the doorway and a line of chalk squares pick it out even if you cannot read the sign. At the doorstep the paper kite and the marks on the post reward a closer look. The [clinic](../../src/assets/clinic.ts) has a low curved canopy, four cups and its own evening light. The streetlamp hid a drawing on the side wall when seen from the road. It now hangs on the front of the counter. Check the opposing steps and each chalk square for standing clearance as well as paving height. A painted outline can be visible even when the wall keeps your boots off it.
+
+On Juniper’s [road signs](../../src/assets/wayfinding.ts) and [farm boards](../../src/assets/farm.ts), paint the green panel, lettering and border directly onto the two broad faces of one box. Separate panels only two or three millimetres above the wood can share its depth value as the camera moves, making the letters flicker. The [texture coordinates](../../src/assets/board-uvs.ts) reverse the horizontal direction on the return face so both sides read left to right. Walk past the West Track fork and turn around to check that the return side points to Seabrook.
 
 A stationary player sees a different drawing when a partner hands over a letter. Derive the picture from the shared [postbook](../mechanics/ferry-green.md#the-reply-in-the-brass-pocket) and change only the pixels on the existing board. The supporting frame can still be batched. In the [recess](../../src/assets/wall-recess.ts), reserve both jamb widths before dividing the wall into two panels. Leaving even half a jamb coplanar with the plaster makes its colour flicker at an angle. The Workbench assembles the same walls locally facing the camera. Its field anchor rotates the assembled wall, window lights and chalkboard together.
 

@@ -11,7 +11,7 @@ import { canopyGain, nearestCanopies, windExposure, type CanopyTree } from './wi
 // A Workbench audition can fix the gust, the exposure and the crowns instead of reading them from the island.
 type WindScene = { shelter?: number, gust?: number, exposure?: number, canopies?: CanopyTree[] }
 
-type CanopySlot = { lane: Lane | null, voices: Partial<Record<WindLayer, LoopVoice | null>>, tree: CanopyTree | null, pending: CanopyTree | null, fading: number }
+type CanopySlot = { lane: Lane | null, voices: Partial<Record<WindLayer, LoopVoice | null>>, tree: CanopyTree | null }
 
 const sameTree = (a: CanopyTree | null, b: CanopyTree | null) => a?.x === b?.x && a?.z === b?.z
 
@@ -20,7 +20,7 @@ const sameTree = (a: CanopyTree | null, b: CanopyTree | null) => a?.x === b?.x &
 export function createWindPlayer(engine: AudioEngine, seed = 1) {
   let bed: Lane | null = null
   const open: Partial<Record<WindLayer, LoopVoice | null>> = {}
-  const slots: CanopySlot[] = Array.from({ length: windMix.canopy.voices }, () => ({ lane: null, voices: {}, tree: null, pending: null, fading: 0 }))
+  const slots: CanopySlot[] = Array.from({ length: windMix.canopy.voices }, () => ({ lane: null, voices: {}, tree: null }))
   let retargetIn = 0
 
   function ensure(store: Partial<Record<WindLayer, LoopVoice | null>>, layer: WindLayer, lane: Lane, offsetSeconds: number) {
@@ -35,25 +35,15 @@ export function createWindPlayer(engine: AudioEngine, seed = 1) {
     // Keep a crown in the slot that already plays it; give the others to crowns not yet heard.
     const unheard = trees.filter((tree) => !slots.some((slot) => sameTree(slot.tree, tree)))
     for (const slot of slots) {
-      if (trees.some((tree) => sameTree(tree, slot.tree))) continue
-      const next = unheard.shift() ?? null
-      if (sameTree(next, slot.pending)) continue
-      slot.pending = next
-      slot.fading = slot.tree ? windMix.canopy.retargetSeconds : 0
+      slot.tree = trees.find((tree) => sameTree(tree, slot.tree)) ?? unheard.shift() ?? null
     }
   }
 
-  function canopyFrame(slot: CanopySlot, index: number, listener: Point, gust: (offset: number) => number, delta: number) {
+  function canopyFrame(slot: CanopySlot, index: number, listener: Point, gust: (offset: number) => number) {
     const { canopy, levelSeconds } = windMix
-    slot.lane ??= engine.lane('ambience', true)
+    slot.lane ??= engine.lane('ambience', canopy.spread)
     const { lane } = slot
     if (!lane) return
-    if (slot.fading > 0) {
-      slot.fading -= delta
-      lane.setGain(0, canopy.retargetSeconds)
-      return
-    }
-    if (slot.pending !== slot.tree) slot.tree = slot.pending
     const { tree } = slot
     if (!tree) {
       lane.setGain(0, levelSeconds)
@@ -84,7 +74,7 @@ export function createWindPlayer(engine: AudioEngine, seed = 1) {
         retargetIn = windMix.canopy.retargetSeconds
         retarget(listener, scene)
       }
-      slots.forEach((slot, index) => void canopyFrame(slot, index, listener, (offset) => gustFrom(offset) * dry, delta))
+      slots.forEach((slot, index) => void canopyFrame(slot, index, listener, (offset) => gustFrom(offset) * dry))
     },
     exposure: windExposure,
     dispose() {

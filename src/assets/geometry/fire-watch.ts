@@ -47,10 +47,8 @@ export const fireWatchGeometry = {
   entrance: { x: eastFlightX, z: stairSouthZ - 0.6 },
   stairOuter: [-deckHalf, deckHalf, stairSouthZ, stairNorthZ] as FireWatchArea,
   treadRise: 0.2,
-  tread: { thickness: 0.06, nosing: 0.03 },
   stringer: { width: 0.09, depth: 0.28 },
-  // Rails stand above the higher floor they guard. Collision uses a taller rail than the model so a
-  // jump cannot clear it.
+  // One collision wall reaches above the higher floor. Each flight has its own visible handrail.
   rail: { height: 1.05, collisionHeight: 1.9, collisionThickness: 0.16, thickness: 0.07, post: 0.09, postSpacing: 1.2 },
   // [x1, z1, x2, z2] runs between floors at different heights.
   rails: [

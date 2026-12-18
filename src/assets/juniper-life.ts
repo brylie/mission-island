@@ -76,7 +76,7 @@ function showLetters(show: ReturnType<typeof poolPost>, { camera, time }: Wildli
 
 export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/core/Materials/shaderMaterial').ShaderMaterial) {
   const { blowdown, archive, bell } = gathering
-  const posts = vergePosts(m)
+  vergePosts(m)
   const farm = vergeBells(m, contact)
   const bells = bayBells(m)
   const play = playFields(m, contact)
@@ -103,7 +103,6 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
     camp(frame, state)
     spring(frame, light, state)
     farm(frame, state)
-    posts(camera)
     bells(camera, light, welcome ?? state)
     play(camera, state?.play ?? preview)
     roost(frame, state)
@@ -123,7 +122,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
       show(life, distance(camera, rooms[i]) < close, silver)
     })
     green(distance(camera, bell) < valleyReach, life, sail, state?.bellAt === undefined ? -1 : (clock - state.bellAt) / calendarRate(state.dayMinutes), Boolean(state && life.verse !== undefined && life.repairs.length === repairQuantity && ferryServiceRestored(state)))
-    bend(camera, time, clock, life.verge)
+    bend(camera, time, clock, state)
     trunk.update(distance(camera, blowdown) < valleyReach, clock, life.gathered)
     stone.setEnabled(distance(camera, archive) < valleyReach)
   }

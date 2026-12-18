@@ -1,6 +1,10 @@
+import { bindRecoveryOptions } from './recovery-options-ui'
+import { signalKey } from './road-controls'
+import { createPrimaryInput } from './primary-input'
 import { chargeHint } from './recreation'
 import { bindToolSlots } from './tool-slots'
 import { gardenDrawer } from './yard-ui'
+import { createPiano } from './piano-ui'
 import { createGreenShop } from './green-shop'
 import { bindCheckpointControls } from './live-checkpoint-ui'
 import { careerXpLabels } from './learner-vehicles'
@@ -35,6 +39,7 @@ import { clockTime, isNight } from './weather'
 import { createClothingCounter, createWardrobe } from './wardrobe-ui'
 import { showCrewRoster } from './crew-roster-ui'
 import { bindBinoculars } from './binoculars-ui'
+import { bindPreviewNotice } from './mark-shortcut'
 import { createPlaytestMarks } from './playtest-mark-ui'
 
 const clientTokenBytes = 16
@@ -74,7 +79,6 @@ const guide = createCrewGuide(guideDialog, (dismissed) => {
   leadDismissed = dismissed
   writeStorage('localStorage', leadKey(), dismissed ? 'yes' : null)
 }, (choice) => send({ type: 'interact', choice }))
-const respawn = element<HTMLButtonElement>('respawn')
 bindControlsToggle(element<HTMLButtonElement>('controls-toggle'), element('game-controls'))
 const spray = element('spray-control')
 let listening = false
@@ -99,6 +103,7 @@ const soundSettings = bindSoundOptions((settings) => renderer?.setSound(settings
 const reticle = createReticleFocus(playfield, document.querySelector('.reticle'))
 const greenDialog = element<HTMLDialogElement>('workshop-dialog')
 const drawer = gardenDrawer(element('yard-dialog'), () => renderer?.planner, send)
+const piano = createPiano(element('piano-dialog'), send)
 const greenShop = createGreenShop(greenDialog, send)
 const openWardrobe = element<HTMLButtonElement>('open-wardrobe')
 const wardrobeDialog = element<HTMLDialogElement>('wardrobe-dialog')
@@ -114,7 +119,7 @@ const showAction = actionPrompt(element('prompt'), element('prompt-key'), elemen
 const ridgeHud = createRidgeHud(element('ridge-hud'))
 const map = element<HTMLCanvasElement>('map')
 // Playtest marks (M) exist only on the dev and playtest servers, which save them; a production build drops them.
-const marks = import.meta.env.DEV || import.meta.env.MODE === 'playtest'
+const marks = import.meta.env.DEV
   ? createPlaytestMarks({ token: () => token, pause: () => pauseControls(), ready: (): boolean => !modalOpen() && !blocksGameKeys(), crew: () => live && snapshot ? { state: snapshot, id, focus: reticle.focus() } : undefined, view: () => renderer })
   : undefined
 
@@ -125,7 +130,7 @@ let message = ''
 let snapshot: Snapshot | undefined
 let follow = readStorage('sessionStorage', 'mission-island-follow') !== 'false'
 const keys = new Set<string>()
-let primary: 'mouse' | 'keyboard' | undefined
+const primary = createPrimaryInput(() => live, sendInput, send, aimHeading)
 let rightButtonHeld = false
 let wasPointerLocked = false
 const crewKey = import.meta.env.MODE === 'playtest' ? 'mission-playtest-crew' : 'mission-island-crew'
@@ -138,6 +143,7 @@ const leadKey = () => `mission-island-fisher-lead-${token}`
 let leadDismissed = readStorage('localStorage', leadKey()) === 'yes'
 const connection = createIslandConnection(() => token, receive, disconnected)
 const skipNameKey = () => `mission-island-skip-name-${token}`
+const updateRecovery = bindRecoveryOptions(optionsDialog, send)
 const checkpointControls = bindCheckpointControls(optionsDialog, () => token)
 let offerJoinName = false
 let editingName: { id: number, token: string, name: string } | undefined
@@ -173,6 +179,7 @@ function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player 
   const news = journal.update(state, player, earlier)
   if (news) actionFeedback = { key: '', label: news, until: performance.now() + residentNewsDurationMs }
   greenShop.update(state, player)
+  piano.update(state, player)
   drawer.update(state, player)
   wardrobe.update(state, player)
   if (counterDialog.open) counter.update(state, player, atClothingCounter(player) && !heldItem(state, player))
@@ -199,7 +206,7 @@ function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player 
     chargeMeter.dataset.kind = player.charge.kind
     const label = player.charge.kind === 'throw' ? chargeHint(state, player) : 'Cast power'
     if (chargeLabel.textContent !== label) chargeLabel.textContent = label
-    chargeMeter.toggleAttribute('data-guide', ['Pass', 'Toss', 'Shot', 'Bank shot'].includes(label))
+    chargeMeter.toggleAttribute('data-guide', ['Pass', 'Toss', 'Shot', 'Bank shot', 'Dunk', 'Three', 'Jump shot'].includes(label))
     chargePower.value = player.charge.power
   }
 }
@@ -210,12 +217,13 @@ function update(state: Snapshot) {
   if (snapshot?.aviation.flight?.pilotId === id && state.aviation.flight?.pilotId !== id) keys.clear()
   snapshot = state
   checkpointControls.update(state.playtest)
+  if (!marks && state.playtest) bindPreviewNotice(() => Boolean(live && snapshot?.playtest && !modalOpen() && !blocksGameKeys()))
   const hours = Math.floor(state.weather.hour)
   clock.textContent = `${clockTime(state.weather.hour)} · ${state.weather.rain > hudRainThreshold ? 'Rain' : isNight(hours) ? 'Night' : 'Daylight'}`
   const hud = updateMission(state, id, follow)
   listening = hud.listening
-  renderer?.update(state, id, follow, listening)
-  drawIslandMap(map, id, state, listening, hud.target)
+  renderer?.update(state, id, follow, hud.hideTour)
+  drawIslandMap(map, id, state, hud.hideTour, hud.target)
   const connected = state.players.filter((player) => player.connected)
   showCrewRoster(crewRows, crewCount, connected, id, state.weather.hour)
 
@@ -232,6 +240,7 @@ function update(state: Snapshot) {
       }
     }
   }
+  updateRecovery(player)
   guideButton.disabled = !player
   openWardrobe.disabled = !player
   updateBoard(state, player)
@@ -242,8 +251,8 @@ function update(state: Snapshot) {
   const focus = reticle.update(state, sight ? undefined : player, renderer?.aimRay())
   renderer?.pinTip(reticle.tip, focus?.at)
   const ridgeHint = player && ridgeActionHint(state, player)
-  const binding = ridgeHint ?? (player?.charge ? ['', primary === 'keyboard' ? 'Release G' : 'Release left click'] : player ? actionHint(state, player, focus, listening) : ['', ''])
-  showAction(sight ? ['E', 'Step back from the sight'] : binding, checkpointControls.waitingPrompt(state.playtest), actionFeedback)
+  const binding = ridgeHint ?? (player?.charge ? ['', primary.releaseHint()] : player ? actionHint(state, player, focus, listening) : ['', ''])
+  showAction(sight ? ['E', 'Step back from the sight'] : binding, checkpointControls.waitingPrompt(state.playtest), actionFeedback, hud.driving)
 }
 
 function receive(incoming: ServerMessage) {
@@ -256,7 +265,6 @@ function receive(incoming: ServerMessage) {
       offerJoinName = readStorage('localStorage', skipNameKey()) !== 'yes'
       id = incoming.id
       live = true
-      respawn.disabled = false
       if (renderer) bootMessage.textContent = 'Restoring your crew and map…'
       status.textContent = 'LAN connected'
       light.dataset.online = 'true'
@@ -284,10 +292,11 @@ function receive(incoming: ServerMessage) {
     case 'yard-result':
       drawer.result(incoming)
       break
-    case 'plan-yard': case 'green-shop':
+    case 'open-piano': case 'plan-yard': case 'green-shop':
       if (live && snapshot && !modalOpen()) {
         pauseControls()
-        if (incoming.type === 'plan-yard') drawer.open(snapshot)
+        if (incoming.type === 'open-piano') piano.open(incoming.room)
+        else if (incoming.type === 'plan-yard') drawer.open(snapshot)
         else greenShop.open(snapshot, id)
       }
       break
@@ -319,16 +328,17 @@ function receive(incoming: ServerMessage) {
 }
 
 function disconnected() {
+  renderer?.clearRates()
   live = false
   offerJoinName = false
-  for (const panel of [joinNameDialog, greenDialog, drawer.dialog, wardrobeDialog, counterDialog]) if (panel.open) panel.close()
-  respawn.disabled = true
+  for (const panel of [joinNameDialog, piano.dialog, greenDialog, drawer.dialog, wardrobeDialog, counterDialog]) if (panel.open) panel.close()
+  updateRecovery()
   writeStorage('sessionStorage', reloadKey, 'yes')
   actionFeedback = undefined
   chargeMeter.hidden = true
   openWardrobe.disabled = true
   keys.clear()
-  primary = undefined
+  primary.cancel()
   rightButtonHeld = false
   light.dataset.online = 'false'
   status.textContent = 'Reconnecting'
@@ -414,7 +424,7 @@ function openJobBoard() {
 
 function modalOpen() {
   return optionsDialog.open || boardDialog.open || guideDialog.open || joinNameDialog.open
-    || drawer.dialog.open || greenDialog.open || wardrobeDialog.open || counterDialog.open || journal.dialog.open || Boolean(marks?.dialog.open)
+    || piano.dialog.open || drawer.dialog.open || greenDialog.open || wardrobeDialog.open || counterDialog.open || journal.dialog.open || Boolean(marks?.dialog.open)
 }
 
 function openClothing(fromWardrobe: boolean) {
@@ -478,23 +488,19 @@ window.addEventListener('keydown', (event) => {
     renderer?.releaseMouse()
     cancelMouseActions()
   }
+  if (live) signalKey(event, canvas, snapshot, id, send)
   if (!keyBindings.has(event.code)) return
   if (buttonKey(event)) return
   event.preventDefault()
-  keys.add(event.code)
   if (event.repeat) return
+  keys.add(event.code)
   sendInput()
   if (event.code === 'KeyC') toggleCamera()
   else if (follow && live && event.key !== 'Shift') renderer?.captureMouse()
-  if (event.code === 'KeyG') startPrimary('keyboard')
+  if (event.code === 'KeyG') primary.start('KeyG')
   if (event.code === 'KeyB' && live) send({ type: 'buy-seed' })
-  if (live && event.code === 'KeyE') {
-    const player = snapshot?.players.find((entry) => entry.id === id)
-    const request = snapshot && player ? interactRequest(snapshot, player, reticle.focus(), listening) : { type: 'interact' as const }
-    if (request === 'open-job-board') openJobBoard()
-    else send(request)
-  }
-  if (event.code === 'KeyF') trySeat()
+  if (live && event.code === 'KeyE') useContextAction(event.shiftKey)
+  if (live && event.code === 'KeyF') send({ type: 'seat' })
   if (live && event.code === 'Space' && !snapshot?.players.find((player) => player.id === id)?.seat) send({ type: 'jump' })
   if (event.code.startsWith('Digit')) {
     const slot = starterTools[Number(event.code.slice(-1)) - 1]
@@ -502,15 +508,9 @@ window.addEventListener('keydown', (event) => {
   }
 })
 window.addEventListener('keyup', (event) => {
-  if (event.code === 'KeyG' && primary === 'keyboard') finishPrimary('release')
+  primary.release(event.code)
   if (keys.delete(event.code)) sendInput()
 })
-function finishPrimary(phase: 'release' | 'cancel') {
-  if (!primary) return
-  primary = undefined
-  if (live) send({ type: 'primary', phase, aim: aimHeading() })
-}
-
 function setRightButton(held: boolean) {
   if (rightButtonHeld === held) return
   rightButtonHeld = held
@@ -518,7 +518,7 @@ function setRightButton(held: boolean) {
 }
 
 function cancelMouseActions() {
-  finishPrimary('cancel')
+  primary.cancel()
   setRightButton(false)
 }
 
@@ -533,19 +533,19 @@ function beginMouseAction(event: MouseEvent) {
     setRightButton(true)
     return
   }
-  if (event.button === 0) startPrimary('mouse')
+  if (event.button === 0) primary.start('mouse')
 }
-function trySeat() {
-  if (live) send({ type: 'seat' })
+function useContextAction(setDown: boolean) {
+  const player = snapshot?.players.find((entry) => entry.id === id)
+  const request = snapshot && player ? interactRequest(snapshot, player, reticle.focus(), listening, setDown) : { type: 'interact' as const }
+  if (request === 'open-job-board') openJobBoard()
+  else if (request === 'open-west-print') openGuide()
+  else if (request === 'throw-piece') primary.start('KeyE')
+  else send(request)
 }
-function startPrimary(input: 'mouse' | 'keyboard') {
-  if (!live || primary) return
-  primary = input
-  sendInput()
-  send({ type: 'primary', phase: 'start' })
-}
+
 function endMouseAction(event: MouseEvent) {
-  if (event.button === 0 && primary === 'mouse') finishPrimary('release')
+  if (event.button === 0) primary.release('mouse')
   if (event.button === secondaryMouseButton) setRightButton(false)
 }
 window.addEventListener('pointerdown', beginMouseAction, true)
@@ -598,11 +598,6 @@ openWardrobe.addEventListener('click', () => {
 })
 boardButton.addEventListener('click', openJobBoard)
 guideButton.addEventListener('click', () => openGuide())
-respawn.addEventListener('click', () => {
-  if (!live) return
-  send({ type: 'respawn' })
-  optionsDialog.close()
-})
 if (renderer) connection.connect()
 setInterval(sendInput, inputHeartbeatMs)
 

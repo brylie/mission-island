@@ -150,13 +150,15 @@
       <div class="notice" id="notice" hidden role="status"></div>
       <button id="controls-toggle" class="controls-toggle" type="button" aria-expanded="false" aria-controls="game-controls">Controls</button>
       <footer id="game-controls" class="controls" aria-label="Game controls" hidden>
-        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Walk / drive</span></div>
-        <div><kbd>E</kbd><span>Interact</span></div>
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Walk / drive / swim</span></div>
+        <div><kbd>E</kbd><span>Interact / ride / throw ball</span></div>
         <div><kbd>F</kbd><span>Enter / exit</span></div>
         <div><kbd>J</kbd><span>Field journal</span></div>
-        <div><kbd>V</kbd><span>Binoculars</span></div>
-        <div><kbd>Shift</kbd><span>Sprint / slow drive</span></div>
-        <div><kbd>Space</kbd><span>Jump / brake</span></div>
+        <div><kbd>V</kbd><span>Binoculars / swim mask</span></div>
+        <div><kbd>Shift</kbd><span>Sprint / slow drive / dive with fins</span></div>
+        <div><kbd>Q</kbd><span>Horn / chirp with rescue lights</span></div>
+        <div><kbd>Z</kbd><span>Rescue lights</span><kbd>X</kbd><span>Siren</span></div>
+        <div><kbd>Space</kbd><span>Jump / brake / rise with fins</span></div>
         <div><kbd>Left click</kbd><span>Reach / throw / use tool</span></div>
         <div><kbd>Right click</kbd><span>Raise right hand</span></div>
         <div id="orbit-control">
@@ -310,6 +312,7 @@
     <dialog id="options-dialog" class="options-dialog" aria-labelledby="options-title">
       <form method="dialog">
         <h2 id="options-title">Options</h2>
+        <button id="recover-vehicle" type="button" hidden>Stuck? Recover vehicle nearby</button>
         <div class="options-groups">
           <fieldset>
             <legend>Mouse look</legend>
@@ -326,6 +329,7 @@
                 <option value="low">Low (older computers)</option>
               </select>
             </label>
+            <p id="client-rates" class="graphics-status"></p>
             <p id="graphics-status" class="graphics-status" role="status"></p>
           </fieldset>
           <fieldset>
@@ -409,6 +413,15 @@
         <button data-yard="store">Put away</button>
         <button data-yard="cancel">Cancel</button>
       </section>
+    </dialog>
+    <dialog id="piano-dialog" class="options-dialog" aria-labelledby="piano-name" aria-describedby="piano-help">
+      <header>
+        <h2 id="piano-name">Upright piano</h2>
+        <button type="button" data-exit autofocus>Leave · Esc</button>
+      </header>
+      <p id="piano-help">Tap the keys or type the letters to play along.</p>
+      <div class="piano-keys"></div>
+      <button type="button" data-next>Next tune</button>
     </dialog>
     <dialog id="workshop-dialog" class="options-dialog" aria-labelledby="workshop-name"></dialog>
 

@@ -50,7 +50,7 @@ export const kit: ResidentDefinition = {
       if (state.greenLife?.lantern?.passenger === 'landed') return ['“Oh, you found Button! My father sewed that blue collar from the old ferry bunting.”', '“I wondered why she kept coming home with amber threads on her paws.”']
       if (state.greenLife?.answered !== undefined) return ['“I knew the tune the moment you played it.”', '“My mother used to hum that same tune while she mended her nets.”']
       if (kept.includes('kit-sail')) return ['“There’s your sailcloth over the workshop! I saved the old brass rings.”', '“I used to sit under the bell. Look beyond the ford for a bough, or try Meadow Slope Path after testing Wren’s gate.”']
-      return ['“I make small things between boats. Try a piano in the garden room behind your cottage.”', '“From the end of West Track, follow the little sails northwest. Mum left her mark up there.”']
+      return ['“I make small things between boats. Try a piano in the garden room behind your cottage.”', '“From the end of West Track, follow the painted posts northwest. Mum left her mark up there.”']
     },
   },
   favors: [{

@@ -101,9 +101,14 @@ function civicPaving(p: Point) {
   return mown(p) || onRose(p) || schoolPaving(p) || clinicRamp(p) > 0
 }
 
-export function canGrow(p: Point) {
+function onRoadMargin(p: Point, formation?: number) {
+  if (formation !== undefined) return formation <= g.gutter
+  return nearGradedRoad(p) && roadClearance(p) < g.clearance
+}
+
+export function canGrow(p: Point, formation?: number) {
   if (walkClearing(p) || civicPaving(p) || belowSpring(p)) return false
-  if (nearGradedRoad(p) && roadClearance(p) < g.clearance) return false
+  if (onRoadMargin(p, formation)) return false
   if (p.z < ferryTerminal.z && p.z > rampDeck.far && Math.abs(p.x - ferryTerminal.x) < ferryTerminal.width * half + g.gap) return false
   if (Math.abs(p.x - millDoor.x) < mill.deck.w * half + g.gap && Math.abs(p.z - millDoor.z) < mill.deck.d + g.gap) return false
   if (!millVerge(p) || millFloor(p) || onCircle(p, g.gutter) || workSurface(p) || onTrack(p)) return false
@@ -111,9 +116,16 @@ export function canGrow(p: Point) {
   if (p.z > g.rural || p.x < -g.rural) return !underFold(p)
   const edges = routeCells.get(cell(p.x) * g.offset + cell(p.z))
   return !edges?.some(({ edge, margin }) => distanceToRoute(p, edge) <= margin)
-    && roadFormation(p) > g.gutter
+    && (formation ?? roadFormation(p)) > g.gutter
     && !inFerryYard(p, g.gap) && !onBeachTowel(p)
     && !keepOff.some((b) => Math.abs(b.x - p.x) < b.w * half + g.gap && Math.abs(b.z - p.z) < b.d * half + g.gap)
+}
+
+// The terrain already has a signed formation distance at each vertex.
+// Reuse it for the turf mask without asking the road grader for clearance.
+export function turfCover(p: Point, height: number, formation: number) {
+  if (height <= waterAt(p) || !canGrow(p, formation)) return 0
+  return westWear(p, half) * millVerge(p)
 }
 
 function seaGrass({ x, z }: Point) {
@@ -161,16 +173,17 @@ type Community = ReturnType<typeof groundCommunity>
 
 export interface Plant extends Community { height: number, width: number, angle: number, hue: Rgb, dx: number, dz: number }
 
-export function* plantRows(column: number, row: number, visit: (p: Plant, random: () => number) => void, scatterSeed: number = g.seed) {
+export function* plantRows(column: number, row: number, visit: (p: Plant, random: () => number) => void, scatterSeed: number = g.seed, low = false) {
+  const across = low ? g.lightFan.across : g.across
   const x0 = column * g.span, z0 = row * g.span
   const steps = g.span / s.probe
   const heights = Array.from({ length: steps + 1 }, (_, i) => Array.from({ length: steps + 1 }, (_, j) => groundHeight({ x: x0 + i * s.probe, z: z0 + j * s.probe })))
   const seed = column * g.offset + row + scatterSeed
   const scatter = seededRandom(seed), random = seededRandom(seed + g.details), herbs = seededRandom(seed + g.stems)
-  for (let i = 0; i < g.across; i++) {
+  for (let i = 0; i < across; i++) {
     if (i && i % g.batchRows === 0) yield
-    for (let j = 0; j < g.across; j++) {
-      const x = x0 + (i + scatter()) * g.span / g.across, z = z0 + (j + scatter()) * g.span / g.across
+    for (let j = 0; j < across; j++) {
+      const x = x0 + (i + scatter()) * g.span / across, z = z0 + (j + scatter()) * g.span / across
       const at = { x, z }, chance = scatter()
       if (!canGrow(at)) continue
       const y = groundHeight(at), dry = y - waterAt(at)

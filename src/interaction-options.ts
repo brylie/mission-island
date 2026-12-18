@@ -1,3 +1,4 @@
+import { winchOption } from './rescue-winch.ts'
 import { westActions, westInteractions } from './interactions/west.ts'
 import { walkActions, walkInteractions, walkQuestions } from './interactions/walks.ts'
 import { fishActions, fishOption } from './windfish.ts'
@@ -80,8 +81,8 @@ function swimOptions(state: Snapshot, player: Player): Interaction[] {
 export function interactions(state: Snapshot, player: Player): Interaction[] {
   if (player.sleeping) return []
   if (player.seat) {
-    const eye = fishOption(state, player)
-    return eye ? [eye] : []
+    const option = winchOption(state, player) ?? fishOption(state, player)
+    return option ? [option] : []
   }
   if (player.sitting !== undefined) return greenInteractions(state, player)
   if (player.swimming) return swimOptions(state, player)

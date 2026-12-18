@@ -11,7 +11,7 @@ import { tokens, GameClient, player, setup } from './support/game-harness.mjs'
 
 test('short throws use physical cargo and the truck keeps it when the crew boards', (t) => {
   const h = setup(t, {
-    players: [player(0, offset(truckStart, 0, -4.8)), player(1, offset(truckStart, 2.1, 0.9))],
+    players: [player(0, offset(truckStart, 0, -4.8)), player(1, offset(truckStart, -2.1, 0.9))],
     arrange: (save) => { save.world.items[0].holder = 0 },
   })
   const a = h.join(tokens[0])
@@ -74,7 +74,7 @@ test('the driver and passenger share hilly suspension and only the driver operat
   const stopped = passenger.state.truck
   assert.equal(stopped.braking, true)
   assert.equal(stopped.speed, 0)
-  assert.deepEqual(actionHint(driver.state, driver.player), ['F', 'Exit truck'])
+  assert.deepEqual(actionHint(driver.state, driver.player), ['E', 'Exit truck'])
   assert.ok(stopped.z - climbing.z < 1.8)
   h.hold(driver, 60)
   assert.equal(passenger.state.truck.z, stopped.z)

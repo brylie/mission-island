@@ -115,6 +115,9 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
     ? new Atmosphere('Island atmospheric scattering', scene, [sunlight], {
         skyRenderingGroup: -1,
         aerialPerspectiveRenderingGroup: -1,
+        // The sky compositor uses its own LUT. Disabling the aerial
+        // compositor alone still draws its 32 unused layers per camera.
+        isAerialPerspectiveLutEnabled: false,
         globeAtmosphereRenderingGroup: -1,
         minimumMultiScatteringIntensity: scatteringMinimum,
       })

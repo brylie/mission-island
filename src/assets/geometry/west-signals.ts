@@ -7,7 +7,6 @@ export const signals = {
   tagRange: 25,
   approach: [{ x: -509, z: 378.7 }, { x: -558, z: 382.5 }, { x: -606, z: 379.6 }, { x: -630, z: 363.5 }],
   bearing: -1.14,
-  spareOffset: 1.65,
   wood: '#754431',
   brass: '#df9449',
   dark: '#243843',
@@ -38,8 +37,7 @@ export const signals = {
   flutter: 0.064,
   foldShade: 0.88,
   foldLight: 0.94,
-  settle: 1.9,
-  fade: 1.25,
+  departureM: 12,
   pool: { radius: 2.45, cells: 12, pitch: 0.5, lift: 0.026, tint: '#ffab53', strength: 0.32 },
   lamp: {
     grip: [0.045, -0.525, 0.011],

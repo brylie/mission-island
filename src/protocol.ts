@@ -42,7 +42,7 @@ export interface Input {
   raiseRightHand?: boolean
   flightTurn?: number
   flightPitch?: number
-  mask?: 'glide' | 'dive'
+  mask?: 'glide' | 'dive' | 'hold'
 }
 
 export interface Player extends Pose {
@@ -68,6 +68,8 @@ export interface Player extends Pose {
   swimming: boolean
   // A mask at the surface has depth zero. Absent without the lens.
   under?: number
+  beacon?: { siren: boolean, elapsed: number }
+  horn?: { at: number, chirp: boolean }
   seat: 'driver' | 'passenger' | 'port' | 'starboard' | null
   // Set while seated in a learner vehicle; a truck seat without it is the flatbed.
   vehicle?: LearnerVehicleId
@@ -122,8 +124,9 @@ export interface Snapshot {
   rig?: import('./boat-loft').Rig
   westCompanion?: number
   westSignal?: { bend: number, player: number }
+  winch?: { driver: number, epoch: number, progress: number }
   greenLife?: import('./green-life').GreenLife
-  music?: Record<number, number>
+  music?: Record<number, { at: number, melody: number }>
   bellAt?: number
   playtest?: LiveTrial
   pier?: import('./simulation/pier-gulls').PierVisit[]
@@ -182,6 +185,7 @@ export type CrewMarkNotice =
 
 export type ServerMessage =
   | Snapshot
+  | { type: 'rested' }
   | { type: 'walk-found', id: Walk }
   | { type: 'welcome', id: number, scenarios?: readonly ScenarioSummary[] }
   | { type: 'fishing-result', result: FishingResult, fish?: FishId }
@@ -194,6 +198,8 @@ export type ServerMessage =
   | { type: 'plan-yard' }
   | { type: 'yard-result', text: string, saved: boolean }
   | { type: 'green-shop' }
+  | { type: 'open-piano', room: number }
+  | { type: 'piano-key', room: number, note: number }
   | { type: 'green-news', text: string, post?: number }
   | { type: 'resident-chat', resident: string }
   | { type: 'tide-staff', time: number }
@@ -216,6 +222,7 @@ export type ServerMessage =
   | WildfireNotice
   | CrewMarkNotice
   | LearnerNotice
+  | { type: 'recover-vehicle', text: string }
   // A transient sound cue from host physics. Never saved; clients drop repeated or late IDs.
   | { type: 'crate-impact', id: string, item: number, x: number, y: number, z: number, strength: number, surface: 'ground' | 'bed' }
   | { type: 'full' | 'duplicate' }
@@ -246,6 +253,8 @@ export type ClientMessage =
   | { type: 'buy-angler' | 'buy-seed' }
   | { type: 'buy-clothing', item: ClothingId }
   | { type: 'interact', choice?: InteractionChoice }
+  | { type: 'road-signal', signal: 'horn' | 'lights' | 'siren' }
   | { type: 'seat' | 'jump' | 'respawn' }
+  | { type: 'recover-vehicle', vehicle: 'flatbed' | LearnerVehicleId }
   | { type: 'mark', x: number, z: number }
   | { type: 'clear-mark' }

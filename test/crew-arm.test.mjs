@@ -16,6 +16,16 @@ import { createSwimArm } from '../src/assets/crew-swim-arm.ts'
 import { crewArmClothing } from '../src/assets/geometry/crew-clothing.ts'
 import { craft } from '../src/assets/geometry/crew-craft.ts'
 import { shopTopFit } from '../src/assets/geometry/shop-top-fit.ts'
+import { tailor } from '../src/assets/geometry/tailor.ts'
+
+test('knit and work cuffs cover the wrist but leave the heel of the hand free', () => {
+  const [wristY, x, z, width, depth] = crewArmClothing.forearm[0]
+  for (const sleeve of [shopTopFit.sleeve, tailor.sleeve]) {
+    const [y, cx, cz, w, d] = sleeve[0]
+    assert.ok(craft.palm.rings[0][0] < y && y < wristY)
+    assert.ok(Math.abs(cx - x) + width < w && Math.abs(cz - z) + depth < d)
+  }
+})
 
 test('a free wave moves the elbow, fans the palm and turns the chest, but yields to a task', () => {
   const grip = []

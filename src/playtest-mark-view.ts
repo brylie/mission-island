@@ -6,6 +6,8 @@ import { Matrix } from '@babylonjs/core/Maths/math.vector'
 import { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { Scene } from '@babylonjs/core/scene'
+import type { ClientDetail } from './client-rates'
+import { lensOrbit } from './playtest-mark-record'
 import { crewNodeName } from './assets/crew'
 import { partAt, roundPoint, type MarkTarget, type MergedPart } from './playtest-mark'
 
@@ -45,7 +47,7 @@ interface Orbit { target: number[], alpha: number, beta: number, radius: number,
 // The dev view's fixed camera and sky (`devcam=`, `devsky=`), when the page has them.
 interface DevView { camera?: ArcRotateCamera, weather?: { hour: number, rain: number } }
 
-export function createMarkView(scene: Scene, dev?: DevView) {
+export function createMarkView(scene: Scene, client: () => ClientDetail, dev?: DevView) {
   const engine = scene.getEngine()
   const view = {
     // The first visible surface under the reticle, past the player's own crew member.
@@ -90,11 +92,11 @@ export function createMarkView(scene: Scene, dev?: DevView) {
     },
     // What a mark records from the scene. A fixed dev camera draws the view, so the mark
     // describes it, and its sky, rather than the follow camera and the host's weather.
-    read(viewer: number, follow: Orbit | undefined, clock: number) {
+    read(viewer: number, follow: Orbit | undefined, clock: number, lens?: Parameters<typeof lensOrbit>[0]) {
       const fixed = dev?.camera
-      const camera = fixed ? { target: fixed.target.asArray(), alpha: fixed.alpha, beta: fixed.beta, radius: fixed.radius, fov: fixed.fov } : follow
+      const camera = fixed ? { target: fixed.target.asArray(), alpha: fixed.alpha, beta: fixed.beta, radius: fixed.radius, fov: fixed.fov } : lens ? lensOrbit(lens) : follow
       // `fixed` tells the page the player's reticle is not on this view.
-      return { target: view.aim(viewer), camera, clock, weather: dev?.weather, fixed: Boolean(fixed), screenshot: view.screenshot() }
+      return { client: client(), target: view.aim(viewer), camera, clock, weather: dev?.weather, fixed: Boolean(fixed || lens), screenshot: view.screenshot() }
     },
     // A JPEG of the 3D view without the HUD, taken right after the next frame renders.
     screenshot() {

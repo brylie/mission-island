@@ -101,7 +101,7 @@ export const harborBoatStudy: Entry = {
   },
 }
 
-type LearnerModel = ReturnType<typeof createResponsePickup>
+type LearnerModel = ReturnType<typeof createCompactTractor> & Partial<ReturnType<typeof createResponsePickup>>
 
 // The production gear models, placed in their bed slots on a parked pickup.
 function stowGear(meshes: Parameters<Entry['create']>[0], root: TransformNode) {
@@ -134,7 +134,7 @@ function learnerStudy(id: string, vehicle: LearnerVehicleId, source: string, des
       { type: 'checkbox', key: 'lights', label: 'Running lights', value: false },
       { type: 'checkbox', key: 'brake', label: 'Brake lights', value: false },
       cabControl(vehicle),
-      ...(vehicle === 'pickup' ? [{ type: 'checkbox' as const, key: 'gear', label: 'Show rescue gear', value: true }] : []),
+      ...(vehicle === 'pickup' ? [{ type: 'checkbox' as const, key: 'beacon', label: 'Rescue lights', value: false }, { type: 'checkbox' as const, key: 'gear', label: 'Show rescue gear', value: true }] : []),
     ],
     create(meshes) {
       const model = create(meshes)
@@ -142,6 +142,7 @@ function learnerStudy(id: string, vehicle: LearnerVehicleId, source: string, des
       const gear = vehicle === 'pickup' ? stowGear(meshes, model.root) : []
       return ({ time }, values) => {
         for (const node of gear) node.setEnabled(Boolean(values.gear))
+        model.setBeacon?.(values.beacon ? time : undefined)
         const vehicle = model
         const turn = Number(values.steering) * Math.PI / degreesPerHalfTurn
         vehicle.pose(values.state === 'parked' ? 0 : time * Math.PI * flatbedReview.wheelHalfTurnsPerSecond, values.state === 'turning' ? turn : 0)
@@ -152,6 +153,6 @@ function learnerStudy(id: string, vehicle: LearnerVehicleId, source: string, des
   }
 }
 
-export const responsePickupStudy = learnerStudy('response-pickup', 'pickup', 'src/assets/response-pickup.ts', 'Inspect the Seabrook Fire and Rescue pickup: crew cab, light bar, response locker and the rescue gear in its bed.', (meshes) => createResponsePickup(meshes, { merge: false }))
+export const responsePickupStudy = learnerStudy('response-pickup', 'pickup', 'src/assets/response-pickup.ts', 'Inspect the Seabrook Fire and Rescue pickup: front winch, crew cab, light bar, response locker and the rescue gear in its bed.', (meshes) => createResponsePickup(meshes, { merge: false }))
 
 export const compactTractorStudy = learnerStudy('compact-tractor', 'tractor', 'src/assets/compact-tractor.ts', 'Inspect the Island Farm tractor: lugged rear tires, small steering wheels, roll bar and seat.', (meshes) => createCompactTractor(meshes, { merge: false }))

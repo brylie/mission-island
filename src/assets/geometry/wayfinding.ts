@@ -17,7 +17,6 @@ export const forks = [
 ] as const
 
 export const fingerpost = {
-  reach: 71,
   post: [0.126, 2.63, 0.135],
   height: 1.15,
   cap: [0.18, 0.073, 0.172],
@@ -32,13 +31,8 @@ export const fingerpost = {
   board: [2.78, 0.621, 0.17],
   boardY: 1.945,
   print: {
-    left: -1.351,
-    right: 1.351,
-    foot: 1.667,
-    head: 2.223,
-    depth: 0.088,
-    indices: [0, 1, 2, 0, 2, 3],
-    uv: [0, 0, 1, 0, 1, 1, 0, 1],
+    borderX: 7,
+    borderY: 7,
     width: 512,
     height: 128,
     base: 84,

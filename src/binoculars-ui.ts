@@ -1,5 +1,6 @@
+import { maskControls, maskReadout } from './mask-controls'
 import { heldItem } from './interactions/cargo'
-import { maskAvailable, finsReady, swimmingStroke } from './diving'
+import { maskAvailable, swimmingStroke } from './diving'
 import { fold } from './assets/geometry/sky-fold'
 import { lensSubject } from './reticle-target'
 import { interactions, type Interaction } from './interaction-options'
@@ -159,18 +160,13 @@ function panView(view: BinocularLook, player: Snapshot['players'][number], setti
   }
 }
 
-function maskReadout(diving?: boolean, state?: Snapshot) {
-  const control = state && finsReady(state) ? diving ? ' · Space up' : ' · Space dive' : ''
-  return 'WASD swim · Arrows look' + control + ' · V surface'
-}
-
 function notePrompt(option: Interaction, summary: string) {
   if (option.action === 'slip-fish-line') return option.label + ' with E · ' + summary
   if (option.action === 'take-fish-line') return 'E ' + option.label + ' · ' + summary
   return `E Record · ${option.name} · ${summary}`
 }
 
-function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTMLElement, crewmate: () => { state: Snapshot, player: Snapshot['players'][number] } | undefined, setTarget: (target?: { x: number, z: number }) => void) {
+function bindRange(depth: ReturnType<typeof maskControls>, overlay: HTMLElement, readout: HTMLOutputElement, status: HTMLElement, crewmate: () => { state: Snapshot, player: Snapshot['players'][number] } | undefined, setTarget: (target?: { x: number, z: number }) => void) {
   // Keep the moment of recognition briefly as a shoal passes. Only an
   // option still offered by the host can be recorded. Never latch a mark.
   let school: { lens: BinocularLook, subject?: number, expires: number } | undefined
@@ -198,7 +194,7 @@ function bindRange(overlay: HTMLElement, readout: HTMLOutputElement, status: HTM
     // The compass reads the bearing of the ranged point, or of the line of sight when nothing is in range.
     const degrees = bearingDegrees(feet, point ?? { x: feet.x + ahead.x, z: feet.z + ahead.z })
     // Written only when it changes; the readout is not a live region, so a screen reader reads it on request.
-    const summary = current.mask ? maskReadout(current.diving, person?.state) : rangeReadout(point?.metres, degrees)
+    const summary = current.mask && person ? maskReadout(person.state, depth.surfacing, page?.action === 'record') : rangeReadout(point?.metres, degrees)
     const away = returnBearing(!current.mask, person)
     const text = page ? notePrompt(page, summary) : known ? `${known.name} · ${summary}` : summary + away
     if (readout.textContent !== text) readout.textContent = text
@@ -215,12 +211,12 @@ function lensWearer(current: ReturnType<Options['crew']>, view: BinocularLook | 
   if (mask || canUseBinoculars(current.state, player)) return { state: current.state, player }
 }
 
-function releaseKeys(strokes: Set<string>, panning: Set<string>, stroke: () => void, shift: (value: boolean) => void, reset: () => void) {
+function releaseKeys(depth: ReturnType<typeof maskControls>, strokes: Set<string>, panning: Set<string>, stroke: () => void, shift: (value: boolean) => void, reset: () => void) {
   // A key released outside the page sends no keyup, so leaving the page stops any pan.
   window.addEventListener('blur', reset)
   window.addEventListener('keyup', (event) => {
     shift(event.shiftKey)
-    if (strokes.delete(event.code)) {
+    if (depth.release(event.code) || strokes.delete(event.code)) {
       event.stopImmediatePropagation()
       stroke()
     }
@@ -241,6 +237,7 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, stroke
   let view: BinocularLook | undefined
   let target: { x: number, z: number } | undefined
   let sweeping = false
+  const depth = maskControls()
   const strokes = new Set<string>()
 
   function crewmate() {
@@ -267,6 +264,7 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, stroke
 
   function lower() {
     if (view?.mask) send({ type: 'input', input: { x: 0, z: 0, spray: false, careful: false, sprint: false } })
+    depth.reset()
     strokes.clear()
     view = undefined
     target = undefined
@@ -275,7 +273,7 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, stroke
     delete document.body.dataset.binoculars
   }
 
-  const range = bindRange(overlay, readout, status, crewmate, (point) => {
+  const range = bindRange(depth, overlay, readout, status, crewmate, (point) => {
     target = point
   })
 
@@ -307,14 +305,14 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, stroke
     feet = drawn && { x: drawn.x, y: drawn.y, z: drawn.z }
     if (!view) return undefined
     const current = crewmate()
-    if (!current) {
+    if (!current || (depth.surfacing && !current.player.under)) {
       lower()
       return undefined
     }
     const now = performance.now()
     const seconds = Math.min(longestFrameSeconds, (now - lastFrame) / millisecondsPerSecond)
     lastFrame = now
-    panView(view, current.player, look(), seconds, sweeping, panning)
+    panView(view, current.player, look(), seconds, sweeping && !view.mask, panning)
     if (now > statusUntil && status.textContent) status.textContent = ''
     if (now - lastReading >= readoutIntervalMs) {
       lastReading = now
@@ -324,13 +322,9 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, stroke
   }
 
   function activate(view: BinocularLook, code: string) {
-    if (view.mask && code === 'Space') {
-      const current = crewmate()
-      if (current && finsReady(current.state)) {
-        view.diving = !view.diving
-        stroke()
-      }
-    }
+    const wearer = view.mask && crewmate()
+    if (wearer && depth.press(code, wearer.state, say)) stroke()
+    else if (code === 'KeyV' && wearer && depth.surface(wearer.player.under)) stroke()
     else if (code === 'KeyV' || code === 'Escape') lower()
     else if (code === 'Enter' || code === 'NumpadEnter') mark()
     else if (code === 'KeyE') {
@@ -344,6 +338,7 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, stroke
 
   window.addEventListener('keydown', (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return
+    if (depth.blockRepeat(event.code, event.repeat)) return swallow(event)
     if (!view) {
       if (event.code === 'KeyV' && !event.repeat && crewmate()) {
         swallow(event)
@@ -351,9 +346,9 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, stroke
       }
       return
     }
-    // Options still opens; the binoculars come down first.
-    if (event.code === 'KeyO') {
-      lower()
+    // Let the dialog take the very next keystroke. A mark keeps the last rendered lens for its JPEG.
+    if (event.code === 'KeyO' || (event.code === 'KeyM' && !event.repeat)) {
+      if (event.code === 'KeyO' || import.meta.env.DEV) lower()
       return
     }
     swallow(event)
@@ -366,7 +361,7 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, stroke
     if (event.repeat) return
     activate(view, event.code)
   }, true)
-  releaseKeys(strokes, panning, stroke, (value) => {
+  releaseKeys(depth, strokes, panning, stroke, (value) => {
     sweeping = value
   }, () => {
     if (view?.mask) lower()
@@ -378,7 +373,10 @@ export function bindBinoculars({ playfield, send, look, ready, crew, aim, stroke
 
   return {
     view: frame,
-    swim: () => view?.mask ? swimmingStroke(strokes, view.yaw, Boolean(view.diving)) : undefined,
+    swim() {
+      const current = view?.mask && crewmate()
+      return current && view ? swimmingStroke(strokes, view.yaw, depth.command(current.state)) : undefined
+    },
     // Shows a game notice in the binoculars while they are up, and hands it on for the prompt.
     echo<T extends { label: string }>(feedback: T) {
       if (view && feedback.label) say(feedback.label)

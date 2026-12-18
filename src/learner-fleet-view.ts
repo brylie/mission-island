@@ -1,4 +1,5 @@
-import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { practiceRouteView } from './practice-route'
 import { createCompactTractor } from './assets/compact-tractor'
 import { createResponsePickup } from './assets/response-pickup'
 import type { MeshFactory } from './island-meshes'
@@ -8,14 +9,14 @@ import { learnerVehicleIds, learnerVehicles, practiceStop, practiceStopRadiusM, 
 import { createObjectiveMarker } from './objective-marker'
 import type { Player, Snapshot } from './protocol'
 import { groundHeight } from './terrain'
-import { objectiveMarkerLook, practiceCones } from './assets/geometry/starter-cues'
+import { objectiveMarkerLook, practiceCones, practiceDots } from './assets/geometry/starter-cues'
 import { starterMapLook } from './assets/geometry/starter-map'
 
 const diameterPerRadius = 2
 const half = 0.5
 const fullTurn = Math.PI + Math.PI
 
-type LearnerModel = ReturnType<typeof createResponsePickup>
+type LearnerModel = ReturnType<typeof createCompactTractor> & Partial<ReturnType<typeof createResponsePickup>>
 const builders: Record<LearnerVehicleId, (meshes: MeshFactory) => LearnerModel> = {
   pickup: createResponsePickup,
   tractor: createCompactTractor,
@@ -29,6 +30,11 @@ export function createLearnerFleetView(meshes: MeshFactory) {
     model.root.setEnabled(false)
     return { id, model, wheelRotation: 0 }
   })
+  const trail = new TransformNode('practice-route', meshes.scene)
+  const { width, height: dotHeight, lift, spacingM } = practiceDots
+  const paint = meshes.paint(practiceDots.color, true)
+  const dots = Array.from({ length: practiceDots.count }, () => meshes.sphere(0, 0, 0, width, dotHeight, width, paint, trail, false))
+  let previousRoad: readonly unknown[] | undefined
   const marker = createObjectiveMarker(meshes, { x: 0, z: 0 }, practiceStopRadiusM * diameterPerRadius, starterMapLook.practiceStop.color)
   // Traffic cones around the ring set it apart from the job and delivery pads.
   const { count, radius, base, top, height, segments, color } = practiceCones
@@ -45,6 +51,7 @@ export function createLearnerFleetView(meshes: MeshFactory) {
     labelHeight: (id: LearnerVehicleId) => learnerVehicles[id].labelHeight,
     update(state: Snapshot, local: Player | undefined, factor: number, delta: number) {
       for (const entry of fleet) {
+        entry.model.setBeacon?.(state.players.find((p) => p.connected && p.vehicle === entry.id && p.seat === 'driver')?.beacon?.elapsed)
         const pose = state.vehicles[entry.id]
         const { root } = entry.model
         const snap = !root.isEnabled() || Math.hypot(root.position.x - pose.x, root.position.z - pose.z) > truckSnapDistance
@@ -54,13 +61,28 @@ export function createLearnerFleetView(meshes: MeshFactory) {
         root.rotation.x += (pose.pitch - root.rotation.x) * blend
         root.rotation.z += (pose.roll - root.rotation.z) * blend
         if (!snap) entry.wheelRotation += pose.speed * delta / learnerVehicles[entry.id].spec.wheelRadius
+        entry.model.setWinch?.(state.winch?.progress)
         entry.model.pose(entry.wheelRotation, pose.steering, pose.suspension, blend)
       }
       // Driver and passenger both see where the run ends.
       const riding = local?.seat ? local.vehicle : undefined
       const stop = riding && practiceStop(riding, state.practice[riding])
       marker.setEnabled(Boolean(stop))
-      if (stop) {
+      trail.setEnabled(Boolean(stop))
+      if (riding && stop) {
+        const { road } = practiceRouteView(state.vehicles[riding], stop)
+        if (previousRoad !== road) {
+          previousRoad = road
+          // Anchor spacing to the destination so dots stay still as we pass.
+          let used = 0, next = Math.floor((road[0].metres - spacingM) / spacingM) * spacingM
+          for (const point of road) {
+            if (next <= practiceStopRadiusM || used === dots.length) break
+            if (point.metres > next) continue
+            dots[used++].position.set(point.x, groundHeight(point) + lift, point.z)
+            next -= spacingM
+          }
+          for (const [i, dot] of dots.entries()) dot.setEnabled(i < used)
+        }
         marker.position.set(stop.x, groundHeight(stop) + objectiveMarkerLook.groundOffset, stop.z)
       }
     },

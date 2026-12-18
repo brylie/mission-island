@@ -1,3 +1,4 @@
+import { reachedShelter } from './west-arrival'
 import { westStep } from './west-walk'
 import { isNight } from './weather'
 import { walks } from './assets/geometry/curiosity'
@@ -26,6 +27,7 @@ const tideFeedbackDurationMs = 3900
 const retryObservationDurationMs = 1900
 const materialsFeedbackDurationMs = 4800
 const seedPurchaseDurationMs = 3200
+const recoveryDurationMs = 4200
 const floodFeedbackDurationMs = 4200
 
 const feedbackText: Record<FishingResult, [string, string]> = {
@@ -38,6 +40,7 @@ const feedbackText: Record<FishingResult, [string, string]> = {
 }
 
 export function starterNoticeFeedback(incoming: ServerMessage, localId: number, snapshot: Snapshot | undefined, freeDrive = false) {
+  if (incoming.type === 'recover-vehicle') return { key: 'Recovery', label: incoming.text, until: performance.now() + recoveryDurationMs }
   if (freeDrive && incoming.type === 'practice-tour' && incoming.event === 'intro') return
   return describeNotice(incoming, localId, snapshot)
 }
@@ -97,8 +100,9 @@ const dawnNoticeDurationMs = 2400
 const offerMs = 9400
 
 export function islandNotice(state: Snapshot, previous?: Snapshot) {
-  if (previous && state.greenLife?.west?.print && !previous.greenLife?.west?.print) {
-    return { key: 'Crew guide', label: 'Jo’s print · Westfell', until: performance.now() + offerMs }
+  const west = state.greenLife?.west
+  if (west?.print && !previous?.greenLife?.west?.print && reachedShelter(west, previous?.greenLife?.west)) {
+    return { key: 'Walk complete', label: 'Jo’s safe! See Jo’s print in Crew guide or keep exploring.', until: performance.now() + offerMs }
   }
   const hours = Math.floor(state.weather.hour)
   const previousHour = previous?.weather.hour

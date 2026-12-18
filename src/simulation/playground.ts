@@ -1,6 +1,6 @@
 import { grounds, playPieces, summerKit } from '../assets/geometry/recreation.ts'
 import { hoop, post, stake } from '../playgrounds.ts'
-import { radius, type Hit, type Piece, type Playground } from '../recreation.ts'
+import { beyondArc, inLane, radius, type Hit, type Piece, type Playground } from '../recreation.ts'
 import { walkingHeight } from '../terrain.ts'
 import type { Player } from '../protocol.ts'
 import { distance, offset, type Point } from '../world.ts'
@@ -15,7 +15,7 @@ const maxReach = 12
 const pitchVariation = 0.72
 const followThrough = 0.69
 const lobSpeed = 4.65
-const rollBoost = 4.36
+const rollBoost = 4.68
 const drag = 0.85
 const softSand = 0.49
 const lowToss = 0.63
@@ -49,7 +49,57 @@ function shoot(ball: Piece, heading: number, power: number, target: Point & { y:
   ballistics(ball, angle, run, rise, Math.max(0, rise) + arc + difference * pitchVariation)
 }
 
-export function toss(ball: Piece, player: Pick<Player, 'x' | 'z' | 'y' | 'id'>, heading: number, power: number) {
+const aimWindow = 0.22
+const assistedError = 0.012
+const layupArc = 0.64
+const jumpArc = 1.13
+const descent = 0.32
+const shortfall = 0.6
+const twoPoints = 2
+const threePoints = 3
+const dunkSpeed = 4.2
+const reach = 0.85
+const closeRelease = 0.94
+export const dunkHeight = hoop.y + rim.radius
+
+// A jumping player gathers first. Drive down from the extended hand, leaving
+// enough sideways velocity to reach the centre but no correction after release.
+export function slam(ball: Piece, player: Player) {
+  const aim = Math.atan2(hoop.x - player.x, hoop.z - player.z)
+  const gap = distance(player, hoop)
+  player.heading = aim
+  Object.assign(ball, offset(player, 0, Math.min(gap, reach)))
+  ball.y = dunkHeight
+  const time = (Math.sqrt(dunkSpeed * dunkSpeed + across * d.gravity * rim.radius) - dunkSpeed) / d.gravity
+  ball.vy = -dunkSpeed
+  ball.vx = (hoop.x - ball.x) / time
+  ball.vz = (hoop.z - ball.z) / time
+  ball.asleep = false
+  ball.thrownBy = player.id
+  delete ball.owner
+}
+
+type Thrower = Pick<Player, 'x' | 'z' | 'y' | 'id'> & Partial<Pick<Player, 'grounded'>>
+
+function basketball(ball: Piece, player: Thrower, heading: number, power: number, moving: boolean) {
+  const aim = Math.atan2(hoop.x - player.x, hoop.z - player.z)
+  const error = Math.atan2(Math.sin(heading - aim), Math.cos(heading - aim))
+  const assist = Math.max(0, Math.abs(error) - aimWindow)
+  const angle = aim + error * assistedError + Math.sign(error) * assist
+  const layup = moving && inLane(player) && Math.abs(error) <= aimWindow + d.angle
+  ball.shot = player.grounded === false ? 'Jump shot' : layup ? 'Layup' : 'Set shot'
+  ball.three = beyondArc(player)
+  // Keep the release on the approach side so the ball clears the underside.
+  const forward = Math.abs(error) <= aimWindow ? Math.min(d.release, distance(player, hoop) - closeRelease) : d.release
+  Object.assign(ball, offset({ ...player, heading: angle }, 0, forward))
+  const arc = ball.shot === 'Jump shot' ? jumpArc : layup ? layupArc : d.arc
+  // Longer shots need more height to clear the front lip on descent.
+  const effort = power < d.line ? d.line + (power - d.line) * shortfall : power
+  const top = power >= d.bank ? arc : Math.max(arc, descent * distance(ball, hoop))
+  shoot(ball, angle, effort, hoop, top)
+}
+
+export function toss(ball: Piece, player: Thrower, heading: number, power: number, moving = false) {
   const { site } = playPieces[ball.id]
   Object.assign(ball, offset({ ...player, heading }, 0, d.release))
   ball.y = player.y + d.shoulder
@@ -59,7 +109,8 @@ export function toss(ball: Piece, player: Pick<Player, 'x' | 'z' | 'y' | 'id'>, 
   delete ball.owner
   delete ball.scored
   delete ball.bank
-  if (site === 'hoops' && power >= d.pass) shoot(ball, heading, power, hoop, d.arc)
+  delete ball.three
+  if (site === 'hoops' && power >= d.pass) basketball(ball, player, heading, power, moving)
   else if (site === 'shoes') shoot(ball, heading, power, { ...stake, y: walkingHeight(stake) + peg.flat }, d.arc)
   else if (site === 'bowls') {
     ball.y = walkingHeight(ball) + radius(ball.id) + d.up
@@ -68,6 +119,7 @@ export function toss(ball: Piece, player: Pick<Player, 'x' | 'z' | 'y' | 'id'>, 
     ball.vz = Math.cos(heading) * (d.push + power * rollBoost)
   }
   else {
+    if (site === 'hoops') ball.shot = 'Pass'
     const beach = site === 'beach'
     const run = (beach ? d.loft : d.air) + power * (beach ? lobSpeed : d.length)
     ballistics(ball, heading, run, 0, beach ? lowToss + power * d.arc : d.push + power * throwSlope)
@@ -113,6 +165,7 @@ function basket(game: Playground, ball: Piece, r: number, previous: number) {
   if (ball.scored || ball.thrownBy === undefined || ball.vy >= 0 || previous <= hoop.y || ball.y > hoop.y || range > rim.radius - r) return
   ball.scored = true
   game.baskets++
+  game.points += ball.three ? threePoints : twoPoints
   ball.vx *= d.push
   ball.vz *= d.push
   ball.vy *= followThrough
@@ -156,6 +209,8 @@ export function rest(ball: Piece, y: number) {
 function pairs(game: Playground, ball: Piece) {
   for (const other of game.pieces) {
     if (other.id === ball.id || other.owner !== undefined || playPieces[other.id].site !== 'bowls') continue
+    // A coloured bowl only joins play once rolled, even if set down on the lane.
+    if (other.thrownBy === undefined && playPieces[other.id].tint !== 'light') continue
     const gap = distance(ball, other)
     const overlap = radius(ball.id) + radius(other.id) - gap
     if (overlap <= 0 || !gap || Math.abs(ball.y - other.y) > radius(ball.id)) continue
@@ -189,6 +244,7 @@ function floorContact(ball: Piece, floor: number, dt: number) {
   const { site, bounce: loss } = playPieces[ball.id]
   const speed = Math.hypot(ball.vx, ball.vz)
   ball.y = floor
+  if (ball.shot === 'Pass') delete ball.shot
   if (ball.vy < -d.settle) {
     courtNoise(ball, site === 'beach' ? 'sand' : site === 'hoops' ? 'court' : 'knock', Math.min(1, -ball.vy / lobSpeed))
     ball.vy *= -loss

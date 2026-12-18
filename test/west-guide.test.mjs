@@ -203,7 +203,14 @@ test('the first shift comes before the trail and a patrol ending can gain a prin
   assert.equal(print.open, false)
   assert.equal(figcaption.textContent, westTrack.thanks)
   assert.match(img.alt, /Two silhouettes/)
-  print.open = true
+  Object.assign(player, westShelter, { connected: true, grounded: true })
+  update(state, player, true)
+  assert.ok(print.open)
+  print.open = false
+  update(state, player)
+  assert.equal(print.open, false, 'a refresh respects a collapsed print')
+  update(state, player, true)
+  player.grounded = false
   state.weather.hour = 9
   update(state, player)
   assert.equal(line.textContent, westTrack.practice)
