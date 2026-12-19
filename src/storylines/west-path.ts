@@ -45,7 +45,7 @@ export function addWestPath({ nodes, edges }: StoryGraph, scene: WestTrackScene)
   add('meet', 'task', [pine], 'Meet Jo on foot.', [], 'No countdown')
   add('guide', 'task', [pine, shelter], 'Walk ahead and wait for Jo at the shelter.', [], 'No countdown')
   add('signal', 'activity', turns.flat(), 'Press E by the next tied strip and stay there until Jo arrives.', ['A partner stays beside Jo. Before scouting, they can press E at the lantern to wait with Jo.'], 'Optional at each turn, including practice')
-  add('thanks', 'outcome', [shelter], 'Jo arrives with the crew. The print keeps the first group at the doorway and both strip choices.')
+  add('thanks', 'outcome', [shelter], 'Walk complete. Press E at the shelter to see Jo’s print or keep exploring. The print keeps the first group at the doorway and both strip choices.')
   add('patrol', 'outcome', [shelter], 'Jo arrives with the patrol. Walk together in daylight for a print.')
   add('practice', 'activity', [pine, shelter], 'Reach shelter together for a print, even after patrol. Ending practice early keeps the original outcome.', [either ? 'After either outcome.' : 'After patrol only.', quiet], windowHours(daylightWalk))
 

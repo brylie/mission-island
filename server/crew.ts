@@ -27,6 +27,8 @@ export interface CrewMember {
   notify: ((message: CrewNotice) => void) | null
   input: Input
   lastInput: number
+  nextHorn?: number
+  nextSwitch?: number
   reachUntil: number
   throwUntil: number
   // When a crewmate turned back by a flooded stream may be told why again.
@@ -44,6 +46,8 @@ export function stopPrimary(member: CrewMember) {
 // Stands a crewmate at a spot as if they had just arrived on foot: out of any
 // seat, off the truck bed and the water, awake, hands empty of actions, still.
 export function standCrewmate(member: CrewMember, spot: { x: number, y: number, z: number, heading: number }) {
+  delete member.player.beacon
+  delete member.player.horn
   Object.assign(member.player, { ...spot, seat: null, sitting: undefined, vehicle: undefined, grounded: true, onBed: false, truckSurface: undefined, swimming: false, under: undefined, sleeping: false, casting: null, reaching: false, rightHandRaised: false, throwing: false, rowing: false })
   stopPrimary(member)
   member.input = stopped
@@ -63,6 +67,8 @@ function restingPlayer(player: Player) {
     name: cleanCrewName(player.name),
     discoveries: player.discoveries ?? [],
     connected: false,
+    beacon: undefined,
+    horn: undefined,
     casting: null,
     charge: null,
     reaching: false,
@@ -211,6 +217,8 @@ export function disconnect(member: CrewMember, now: number) {
   stopPrimary(member)
   member.player.casting = null
   member.reachUntil = 0
+  delete member.player.beacon
+  delete member.player.horn
   member.player.connected = false
   member.player.sitting = undefined
   member.player.sleeping = false

@@ -1,6 +1,7 @@
+import { inThrowBox } from '../src/playgrounds.ts'
 import { grounds, playPieces, summerKit } from '../src/assets/geometry/recreation.ts'
-import { atHand, canCarry, carriedPiece, freshPiece, insideYard, newPlayground, radius, type GameAction, type Ground, type Piece, type Playground } from '../src/recreation.ts'
-import { courtNoise, rest, stepPlay, toss } from '../src/simulation/playground.ts'
+import { atHand, atRim, canCarry, carriedPiece, freshPiece, insideYard, newPlayground, radius, type GameAction, type Ground, type Piece, type Playground } from '../src/recreation.ts'
+import { courtNoise, dunkHeight, rest, slam, stepPlay, toss } from '../src/simulation/playground.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
 import { walkingHeight } from '../src/terrain.ts'
 import { distance, offset } from '../src/world.ts'
@@ -17,10 +18,21 @@ const secondsToTick = 0.15
 const measurement = 100
 const tie = 0.005
 
+const overhead = 1.97
+const catchBelow = 0.24
+
+function alley(player: Player, ball: Piece) {
+  return ball.shot === 'Pass' && ball.thrownBy !== player.id && !player.grounded && atRim(player, player.heading)
+    && distance(ball, player) < selfCatch && ball.y > player.y - catchBelow && ball.vy <= 0
+}
+
 function carry(member: CrewMember, ball: Piece) {
   stopPrimary(member)
   stowTool(member)
   const { player } = member
+  if (alley(player, ball)) ball.shot = 'Alley-oop'
+  else delete ball.shot
+  delete ball.three
   if (!ball.asleep) courtNoise(ball, 'catch', d.flat)
   rest(ball, player.y + d.rest)
   ball.owner = player.id
@@ -33,6 +45,7 @@ function carry(member: CrewMember, ball: Piece) {
 function drop(ball: Piece, player: Player) {
   const pos = offset(player, 0, d.hold)
   delete ball.owner
+  delete ball.shot
   Object.assign(ball, pos)
   rest(ball, walkingHeight(pos) + radius(ball.id))
 }
@@ -40,7 +53,7 @@ function drop(ball: Piece, player: Player) {
 function passer(state: Snapshot, ball: Piece, crew: readonly CrewMember[]) {
   if (ball.asleep || ball.vy > 0 || ball.thrownBy === undefined || !['hoops', 'beach'].includes(playPieces[ball.id].site) || ball.scored) return
   const partner = crew.find(({ player }) => player.id !== ball.thrownBy && insideYard(player, playPieces[ball.id].site) && distance(ball, player) < selfCatch
-    && ball.y > player.y + d.hold && ball.y < player.y + d.hang && canCarry(state, player)
+    && (ball.y > player.y + d.hold || alley(player, ball)) && ball.y < player.y + d.hang && canCarry(state, player)
     && !carriedPiece(state, player) && !player.equipped)
   if (partner && !partner.primary) carry(partner, ball)
 }
@@ -87,9 +100,18 @@ function activeSites(state: Snapshot, game: Playground) {
   }
 }
 
+function gather(ball: Piece, member: CrewMember, heading: number) {
+  const { player } = member
+  if (playPieces[ball.id].site !== 'hoops' || player.grounded || !atRim(player, heading)) return false
+  ball.shot = 'Dunk'
+  return true
+}
+
 export function startGameThrow(state: Snapshot, member: CrewMember, now: number) {
   const ball = carriedPiece(state, member.player)
   if (!ball || !canCarry(state, member.player)) return false
+  if (playPieces[ball.id].site === 'bowls' && !inThrowBox(member.player)) return true
+  if (ball.shot || gather(ball, member, member.input.aim ?? member.player.heading)) return true
   member.primary = { kind: 'throw', since: now, piece: ball.id }
   member.player.charge = { kind: 'throw', power: 0 }
   return true
@@ -99,10 +121,28 @@ export function releaseGameThrow(state: Snapshot, member: CrewMember, id: number
   const { player } = member
   const piece = carriedPiece(state, player)
   if (piece?.id !== id || !canCarry(state, player)) return
+  if (playPieces[id].site === 'bowls' && !inThrowBox(player)) return
   player.heading = heading
-  toss(piece, player, heading, power)
+  if (gather(piece, member, heading)) return
+  toss(piece, player, heading, power, !!(member.input.x || member.input.z))
   player.throwing = true
   member.throwUntil = now + gesture
+}
+
+function finishDunk(ball: Piece, member: CrewMember, now: number) {
+  const { player } = member
+  if (player.y + overhead >= dunkHeight && !player.grounded && atRim(player, player.heading)) {
+    slam(ball, player)
+    player.throwing = true
+    member.throwUntil = now + gesture
+  }
+  else if (member.verticalSpeed <= 0) delete ball.shot
+}
+
+function announceBasket(game: Playground, crew: readonly CrewMember[]) {
+  const ball = game.pieces.find((p) => p.scored && playPieces[p.id].site === 'hoops')
+  const finish = ball?.bank ? 'Off the board' : ball?.shot ?? 'Basket'
+  report(crew, 'hoops', finish + '! +' + (ball?.three ? '3' : '2') + ' · ' + game.points + ' together')
 }
 
 // Free play has no inventory or saved reward. A reconnect sees the live
@@ -130,7 +170,7 @@ export function createRecreation(state: Snapshot) {
   let rolling = false
   return {
     interactions,
-    tick(delta: number, crew: readonly CrewMember[]) {
+    tick(delta: number, crew: readonly CrewMember[], now: number) {
       wait -= delta
       if (wait <= 0) {
         const awake = state.players.some((p) => p.connected && keys.some((key) => insideYard(p, key, d.close)))
@@ -150,10 +190,7 @@ export function createRecreation(state: Snapshot) {
       const { baskets, ringers } = game
       rolling ||= game.pieces.some((p) => !p.asleep && playPieces[p.id].site === 'bowls')
       stepPlay(game, delta)
-      if (game.baskets > baskets) {
-        const bank = game.pieces.some((p) => p.bank && p.scored && playPieces[p.id].site === 'hoops')
-        report(crew, 'hoops', (bank ? 'Off the board!' : 'Basket!') + ' · ' + game.baskets + ' together')
-      }
+      if (game.baskets > baskets) announceBasket(game, crew)
       if (game.ringers > ringers) report(crew, 'shoes', 'Ringer! · ' + game.ringers + ' together')
       if (rolling && !game.pieces.some((p) => !p.asleep && playPieces[p.id].site === 'bowls')) {
         const text = measure(game)
@@ -170,6 +207,7 @@ export function createRecreation(state: Snapshot) {
             continue
           }
           Object.assign(ball, atHand(player, ball.id))
+          if (ball.shot && member) finishDunk(ball, member, now)
           tidy(ball, delta)
         }
         else {

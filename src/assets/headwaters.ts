@@ -1,6 +1,8 @@
+import { pulledBranch } from './pickup-winch'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
-import { succession, type GreenLife } from '../green-life'
+import type { Snapshot } from '../protocol'
+import { succession } from '../green-life'
 import type { MeshFactory } from '../island-meshes'
 import { smoothstep } from '../math/smoothstep'
 import { seededRandom } from '../seeded-random'
@@ -113,13 +115,13 @@ function makeBend(m: MeshFactory) {
   const mat = assembly(m, 'Leaves in the grate', (root) => leaves({ m, root }, [0, s.bedLift, 0], s.litter, seededRandom(s.seed)))
   const branch = lift(alder, bend.branch, bend.pile, bend.motion.turn)
   const grate = lift(mat, bend.grate, bend.bed, bend.motion.sift, rim + s.rail.h - s.bedLift)
-  return { roots: [iron, alder, mat], branch, grate }
+  return { roots: [iron, alder, mat], alder, branch, grate }
 }
 
 export function headwatersBend(m: MeshFactory) {
   let model: ReturnType<typeof makeBend> | undefined
-  let visible = false
-  return (camera: Point, time: number, seconds: number, verge?: GreenLife['verge']) => {
+  let visible = false, pulling = false
+  return (camera: Point, time: number, seconds: number, state?: Snapshot) => {
     if (distance(camera, bend.grate) > bend.range) {
       if (visible && model) for (const root of model.roots) root.setEnabled(false)
       visible = false
@@ -127,8 +129,16 @@ export function headwatersBend(m: MeshFactory) {
     }
     model ??= makeBend(m)
     if (!visible) for (const root of model.roots) root.setEnabled(true)
+    const verge = state?.greenLife?.verge
+    const progress = state?.winch?.progress
     const { epoch } = succession(seconds)
-    model.branch(verge?.branch === epoch, time, !visible)
+    model.branch(verge?.branch === epoch, time, !visible || pulling)
+    pulling = progress !== undefined
+    if (progress !== undefined) {
+      const { x, y, z, yaw } = pulledBranch(progress)
+      model.alder.position.set(x, y, z)
+      model.alder.rotation.y = yaw
+    }
     model.grate(verge?.grate === epoch, time, !visible)
     visible = true
   }

@@ -8,6 +8,7 @@ export const headwaters = {
   pile: { x: -506.98, z: 386.94, yaw: -1.42 },
   bed: { x: -506.95, z: 386.65, yaw: 0.24 },
   start: { x: -501.5, z: 384.56 },
+  pickup: { x: -513, z: 385, heading: 1.48 },
   partner: { x: -506.05, z: 384.73 },
   range: 48,
   motion: { turn: 1.32, sift: 0.78, rise: 0.34 },

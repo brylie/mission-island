@@ -1,7 +1,7 @@
 import { deepBed } from './outer-sand'
 import { grounds } from './assets/geometry/recreation'
 import { inFlowerMargin } from './assets/meadow-cups'
-import { canGrow } from './assets/floor-community'
+import { canGrow, turfCover } from './assets/floor-community'
 import { meadowWash } from './verge-cover'
 import type { Material } from '@babylonjs/core/Materials/material'
 import { fernfallSheet, highwoodGroundFinish, starterMeadowFinish, starterOcean, terrainTile } from './assets/geometry/starter-landscape'
@@ -100,11 +100,12 @@ function buildGround(meshes: MeshFactory, angles: readonly number[], rings: read
       const { x, z } = point
       const height = islandHeight(point)
       positions.push(x, height, z)
-      field.push(roadFormation(point))
+      const formation = roadFormation(point)
+      field.push(formation)
       owned.push(authoredShare(point, originalCoastRadius(point)) < fullyAuthored)
       uvs.push(x, z)
       appendMeadowColor(colors, cover, point, wear)
-      beach.push(...beachVertex(point, coastalSurface(point, height)))
+      beach.push(...beachVertex(point, coastalSurface(point, height), turfCover(point, height, formation)))
     }
   }
   // Ground the Highwood generator owns is drawn by its own tiles. Every vertex's
@@ -201,7 +202,8 @@ function buildGeneratedGround(meshes: MeshFactory, material: Material, wear: num
           keep.push(share < fullyAuthored)
           wet ||= height > deepSeaFloor
           positions.push(point.x, height - (share > 0 ? seamDip : 0), point.z)
-          field.push(roadFormation(point))
+          const formation = roadFormation(point)
+          field.push(formation)
           // The slope and normal of the ground itself, the same on both sides of a tile's edge.
           const dx = (heightAt(i + 1, j) - heightAt(i - 1, j)) / (cell + cell)
           const dz = (heightAt(i, j + 1) - heightAt(i, j - 1)) / (cell + cell)
@@ -210,7 +212,7 @@ function buildGeneratedGround(meshes: MeshFactory, material: Material, wear: num
           normals.push(-dx / length, 1 / length, -dz / length)
           uvs.push(point.x, point.z)
           appendMeadowColor(colors, cover, point, wear)
-          beach.push(...beachVertex(point, coastalSurface(point, height)))
+          beach.push(...beachVertex(point, coastalSurface(point, height), turfCover(point, height, formation)))
         }
       }
       tintByForm(positions, slopes, colors, beach, steps)

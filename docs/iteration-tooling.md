@@ -1,6 +1,6 @@
 # Iteration tooling
 
-**Status:** reference. Last tended 2026-12-05.
+**Status:** reference. Last tended 2026-12-18.
 
 Four tools let a designer or an agent see, measure and reproduce landscape, ecology, model and simulation work without driving a browser by hand:
 
@@ -51,7 +51,7 @@ Presets are declarative data in [`src/assets/recipes/capture-presets.ts`](../src
 
 | Preset | View |
 | --- | --- |
-| `west-walk-turn`, `ford-to-mill` | Walk the sailcloth path from the end of the track and check what the hedge hides at eye level. |
+| `west-walk-turn`, `ford-to-mill` | Follow the painted posts from the end of the track and check what the hedge hides at eye level. |
 | `westfell-slot`, `alder-verge` | Follow the impressions into the trees or back to the gravel. |
 | `headwaters-verge`, `headwaters-grate` | Storm debris at walking height and the drain under the leaves. |
 | `pine-draw-fork`, `highwater-return` | Read the signs from the second entrance and on the way home. |
@@ -92,16 +92,16 @@ Each side is captured if it is not already a folder. Both revisions render the p
 
 Playtest marks are a developer tool, not the binoculars' [crew marks](mechanics/fire-watch.md#binoculars-and-crew-marks).
 
-Describing a problem in words ("the rock past the second bend on the fire road floats a bit") is slow, and the agent then has to guess which rock. A mark replaces the description with evidence. Play on a dev or playtest server (`npm run dev`, `npm run playtest`, or any `vite --mode playtest` host), put the reticle on the thing and press **M**. A small dialog shows the whole saved frame, uncropped, so your notes describe what is saved, and what the mark is on. It asks two optional questions:
+Describing a problem in words ("the rock past the second bend on the fire road floats a bit") is slow, and the agent then has to guess which rock. A mark replaces the description with evidence. Play on a dev or playtest server (`npm run dev`, `npm run playtest`, or any `vite --mode playtest` host), put the reticle on the thing and press **M** or click **Mark** beside **Controls**. Wait for “Screenshot ready” to check the frame. A small dialog shows the whole saved frame, uncropped, so your notes describe what is saved, and what the mark is on. It asks two optional questions:
 
 - **What is wrong here?** For example, "the rock floats above the ground".
 - **What did you expect, or want to be different?** For example, "it should sit in the soil, half buried".
 
-**Enter** saves the mark, **Shift+Enter** starts a new line, and **Esc** discards it. Both notes may be left empty, so M then Enter marks a spot in two keystrokes. A notice above the status line confirms the save and names the subject, and the dev server's log names the folder. The Controls list shows the M row only on these servers. A production build has no mark key, and `vite preview` has no endpoint to save to.
+**Enter** saves the mark, **Shift+Enter** starts a new line, and **Esc** discards it. Both notes may be left empty, so M then Enter marks a spot in two keystrokes. A notice above the status line confirms the save and names the subject, and the dev server's log names the folder. A production build has no mark uploads. On a live checkpoint served by `vite preview`, **Controls** and **M** explain that marking is unavailable. Take a screenshot with your device instead.
 
 A few limits:
 - M is a physical key (`KeyM`), like WASD, so on an AZERTY keyboard it is the key labelled ",".
-- While the binoculars are raised they take every key, so lower them before marking.
+- Press **M** with binoculars or a swim mask on to mark the centre of that view. The screenshot keeps the lens view. The notes open in ordinary view, so a swimmer returns to the surface. Press **V** again after closing the notes to put the mask or binoculars back on.
 - The reticle names an interaction only under mouse look, so `interaction` is empty for a mark taken with the mouse released.
 - M is the map key in the Saltwind preview, which has no marks.
 
@@ -125,6 +125,7 @@ The dev server writes one folder per mark, named by time and subject, for exampl
 | `interaction` | The reticle's interaction when it is on one, with its name, action and key. |
 | `nearby` | Up to eight authored layout entries within 15 m of the picked point, nearest first, each with its `source` file, its export `path` (such as `crewHomes[1].chest`), its `name` when it has one, and its distance. |
 | `player`, `camera`, `island` | The player's position, the orbit camera, and the island hour, rain and ambient clock. |
+| `island.graphicsTier`, `island.renderFps`, `island.worldUpdatesPerSecond` | Active detail (high or low) and the most recent complete sample from Options → Graphics. The browser counts rendered frames and received world snapshots over the same interval of about a second. Rates start fresh after reconnecting or returning to the tab and are omitted until ready. Only a saved mark sends these local readings. |
 | `checkpoint`, `mode`, `page`, `commit`, `savedAt` | The live checkpoint, the Vite mode, the page origin, the commit the server is on, and when the mark was saved. The server sets `commit` and `savedAt`. |
 | `links.workbench` | The Landscape Workbench at the same camera, hour, rain and clock. |
 | `links.game` | The live game with a fixed dev camera (`?dev=1&devcam=…&devsky=…`) on the same view. |

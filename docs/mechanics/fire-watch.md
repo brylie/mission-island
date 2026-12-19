@@ -1,6 +1,6 @@
 # Fire watch: stations, the tower and wildfires
 
-**Playable · Last tended 2026-12-17.** After the starter shift, wildfires break out now and then somewhere on Juniper Island. The crew finds each one from the Fire Watch tower or on foot, takes extinguishers from the red fire stations and puts it out before it spreads. The loop practices the parts of a search and rescue callout: spot it, fix its position, bring the right equipment and work together. The [creative direction](../design/creative-direction.md#what-we-take-from-our-references) names its references, Firewatch and Stormworks: Build and Rescue.
+**Playable · Last tended 2026-12-18.** After the starter shift, wildfires break out now and then somewhere on Juniper Island. The crew finds each one from the Fire Watch tower or on foot, takes extinguishers from the red fire stations and puts it out before it spreads. The loop practices the parts of a search and rescue callout: spot it, fix its position, bring the right equipment and work together. The [creative direction](../design/creative-direction.md#what-we-take-from-our-references) names its references, Firewatch and Stormworks: Build and Rescue.
 
 ## Fire stations
 
@@ -21,7 +21,7 @@ Anyone can pick up an extinguisher at any time. A full one holds 16 seconds of s
 
 Follow the [Juniper map](../design/juniper-island.md) to four cabins. Cairn stands on the summit (−100, 227), West Spur overlooks the fire road (−116.5, 99.5) and Windstone stands uphill from the flight school (41, 143.8). For Westfell (−781, 461), take the [Headwaters circuit](../backcountry.md#fire-road) from West track or Pine Draw. The long bend among the pines takes you close to the stairs.
 
-Enter from the south beside the east rail. Three flights of 24 treads take you 14.4 m up. The tread height and pitch stay the same as in the older, lower lookouts. A few nearby pines still break the skyline. The view moves to eye height on the stairs. Look down at the next step or raise your eyes almost vertically to follow a soaring bird.
+Enter from the south beside the east rail. Three flights of 24 treads take you 14.4 m up. Each flight has closed risers and a handrail on both sides. At a switchback, the two inner rails follow different slopes. The last landing runs level with the cabin floor. A few nearby pines still break the skyline. The view moves to eye height on the stairs. Look down at the next step or raise your eyes almost vertically to follow a soaring bird.
 
 **Press E at the brass fire finder.** Call the bearing to your partner. A line appears on the map, starting at your tower. Have someone else try from a different ridge, or go there yourself. A second reading across the first locates the smoke. If the lines run nearly parallel, try another ridge or use binoculars. The same cabin can only update its own line. The crew keeps these bearings through a save until this fire ends. On the first load of a save from before the lookout moves, the game keeps only a valid bearing from Cairn because that finder stayed in place. It sets the crew and cargo beside the changed structures.
 
@@ -112,7 +112,7 @@ MISSION_ISLAND_CHECKPOINT=headwaters MISSION_ISLAND_CREW_SIZE=2 npm run playtest
 MISSION_ISLAND_CHECKPOINT=night-watch MISSION_ISLAND_CREW_SIZE=2 npm run playtest
 ```
 
-- **Headwaters** starts each walker at a different piece of debris. Press E at once, then try in either order. The tracks and the grate should clear for both. In a saved game, return before and after the next cloudburst.
+- **Headwaters** starts each walker at a different piece of debris. For the [winch alternative](learner-driving.md#winch-the-fallen-alder), leave the branch in place and walk west to the pickup. Take the wheel and tap **Shift+E**. Press **E** at once to step out. Check that the pull stops and the branch stays put. Take the wheel again, tap **Shift+E** again and stay parked for three seconds. Have your partner clear the grate during the pull. Check that both players see the tracks and grate clear. In a saved game, return before and after the next cloudburst.
 - **Night watch** starts both players on Westfell’s deck facing north. Call from the dial, watch the named window, then try the next pair. Start a test fire to check that the finder switches back to smoke bearings.
 
 Start `MISSION_ISLAND_CHECKPOINT=returning-light MISSION_ISLAND_CREW_SIZE=2 npm run playtest` for a dry late afternoon. Try opposite sides in Pinewoods, check the newer burn on Windstone meadow slope and return after sleeping. The [brush](../../test/brush-shelter.test.mjs) and [ground](../../test/fire-ground.test.mjs) tests cover competing choices, later fires and loading the island again.

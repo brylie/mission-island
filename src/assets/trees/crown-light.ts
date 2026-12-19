@@ -51,8 +51,6 @@ class CrownLight extends MaterialPluginBase {
 
   override getUniforms() {
     return {
-      vertex: 'uniform vec4 forestBreeze;',
-      fragment: 'uniform vec4 lowSun, rimLight, lunar, shoulderAt;',
       externalUniforms: ['lowSun', 'rimLight', 'lunar', 'forestBreeze', 'shoulderAt'],
     }
   }

@@ -197,6 +197,7 @@ test('Mountain Camp waits for both players at dusk and again at dawn', (t) => {
     press(b, action)
     advance()
     assert.ok(!a.player.sleeping && !b.player.sleeping)
+    assert.equal(a.messages.filter((m) => m.type === 'rested').length, action === 'sleep' ? 2 : 1)
   }
   assert.ok(a.state.islandTime >= daySeconds && a.state.islandTime < daySeconds + 1)
 })

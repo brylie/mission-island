@@ -20,6 +20,7 @@ const curve = (x: number) => Math.sign(x) * Math.abs(x) ** fit.softness
 // The two open tubes share the entire curved inseam. Their outer arcs
 // form one waist ring, continued up to the shirt or swimsuit neckline.
 export function hipPattern(swim: boolean) {
+  const seat = swim ? fit.swimHip : hip
   const rest: number[] = [], indices: number[] = []
   const vertex = (x: number, y: number, z: number) => rest.push(x, y, z) / stride - 1
   const ring = (point: (cos: number, sin: number, i: number) => number) =>
@@ -34,11 +35,11 @@ export function hipPattern(swim: boolean) {
   }
   const crotch = ring((u, v, i) => {
     if (i > 0 && i < half) return -1
-    return vertex(0, hip.y - hip.drop * Math.abs(u) ** hip.curve, hip.z + hip.depth * v)
+    return vertex(0, hip.y - hip.drop * Math.abs(u) ** hip.curve, seat.z + seat.depth * v)
   })
   const thighs = [-1, 1].map((side) => {
     const waist = ring((u, v, i) =>
-      crotch[i] >= 0 ? crotch[i] : vertex(side * hip.width * u, hip.y, hip.z + hip.depth * v))
+      crotch[i] >= 0 ? crotch[i] : vertex(side * seat.width * u, hip.y, seat.z + seat.depth * v))
     const rows = (swim ? fit.suit : fit.twill).map(([y, x, z, width, depth, t]) => {
       // The first rows match the actual knee rig, including its nonuniform
       // pattern scaling. No torso or build scale belongs at the leg opening.

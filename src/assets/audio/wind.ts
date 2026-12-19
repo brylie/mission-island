@@ -15,7 +15,7 @@ export const windMix = {
   // The roar falls nearly silent in a lull; the hiss only rises on the stronger gusts.
   open: { lowLevel: 0.165, lowGustShare: 0.85, highLevel: 0.061, highGustCurve: 1.8 },
   // Two gentle crowns close by: present under the gusts, never a wall of rustle.
-  canopy: { level: 0.079, reachMetres: 14, fullMetres: 3, voices: 2, gustOffsetSeconds: [0, 1.3], loopOffsetSeconds: [0, 3.1], crownHeightShare: 0.7, retargetSeconds: 0.5 },
+  canopy: { level: 0.079, reachMetres: 14, fullMetres: 3, voices: 2, gustOffsetSeconds: [0, 1.3], loopOffsetSeconds: [0, 3.1], crownHeightShare: 0.7, retargetSeconds: 0.5, spread: { radiusMetres: 4, panSeconds: 1.2 } },
   // Exposure: open near the shore and on high ground, sheltered among trees.
   exposure: {
     base: 0.25,

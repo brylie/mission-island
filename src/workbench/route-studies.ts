@@ -1,7 +1,8 @@
 import { roadSurface } from '../assets/geometry/route-profiles'
 import { roadReview } from '../assets/recipes/workbench-building-vehicle-studies'
 import { createRoad, createSidewalk, createTrail } from '../assets/routes'
-import { surfaces } from '../materials'
+import { createWetPaving } from '../wet-paving'
+import { createSurfaceMaterial, surfaces } from '../materials'
 import { footpaths, harborRoad, walkways } from '../routes'
 import { control, range, type Entry } from './subject'
 
@@ -40,7 +41,9 @@ export const routeStudies: Entry[] = [
     ],
     create(meshes, values) {
       const path = footpaths[Number(values.route)]
-      createTrail(meshes, path.name, path.points, path.width * Number(values.width), path.surface)
+      const paving = path.surface === 'pavement' ? createSurfaceMaterial(meshes.scene, 'concrete') : undefined
+      if (paving) createWetPaving(paving)
+      createTrail(meshes, path.name, path.points, path.width * Number(values.width), path.surface, undefined, paving)
     },
   },
   {

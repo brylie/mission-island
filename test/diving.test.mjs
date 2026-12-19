@@ -26,12 +26,38 @@ test('the first silver page earns surface gliding, the second makes room for bot
   const h = shore(t, ['tove-silver'])
   const a = h.join(tokens[0]), b = h.join(tokens[1])
   assert.equal(finsReady(a.state), false)
+  assert.equal(allowedSwim(a.state, { mask: 'hold' }, false).mask, 'glide')
   h.hold(a, 24, { mask: 'dive', x: 1 })
   assert.equal(b.state.players[0].under, 0)
   assert.ok(a.player.x > reef.x && a.player.x < reef.x + 1.6)
   h.input(a, { mask: 'jump' })
   h.advance(2)
   assert.equal(a.player.under, undefined)
+})
+
+test('a moving diver holds depth independently, can pause an ascent and surfaces on lost input', (t) => {
+  const h = shore(t)
+  const a = h.join(tokens[0]), b = h.join(tokens[1])
+  h.hold(a, 24, { mask: 'dive' })
+  const depth = a.player.under
+  assert.ok(depth > 0)
+  const stroke = swimmingStroke(new Set(['KeyW']), Math.PI / 2, 'hold')
+  for (let i = 0; i < 4; i++) {
+    h.input(b, { mask: 'dive' })
+    h.hold(a, 6, stroke)
+  }
+  assert.ok(a.player.x > reef.x)
+  assert.equal(b.state.players[0].under, depth)
+  assert.ok(b.player.under > 0)
+  h.hold(a, 6, { mask: 'glide' })
+  const shallower = a.player.under
+  assert.ok(shallower > 0 && shallower < depth)
+  h.hold(a, 30, { mask: 'hold' })
+  assert.equal(a.player.under, shallower)
+  assert.equal(b.player.under, undefined)
+  a.close()
+  h.advance(2)
+  assert.equal(b.state.players[0].under, undefined)
 })
 
 test('a dive is visible to the second camera, survives a pause and cannot strand a returning player below the surface', (t) => {
@@ -60,13 +86,15 @@ test('a dive is visible to the second camera, survives a pause and cannot strand
 
 test('changing depth over a sloped shelf keeps the lens clear and swimming diagonally preserves pace', () => {
   const keys = new Set(['KeyW', 'KeyD'])
-  const { x, z, mask } = swimmingStroke(keys, Math.PI / 2, true)
+  const { x, z, mask } = swimmingStroke(keys, Math.PI / 2, 'dive')
   assert.ok(x > 0 && z < 0 && Math.abs(1 - Math.hypot(x, z)) < 1e-8)
   const at = { ...reef, under: 3.1, swimming: true }
   for (let i = 0; i < 50; i++) {
     at.x -= 0.08
     at.z += 0.12
+    const held = diveDepth(at, 'hold', 1 / 30)
     at.under = diveDepth(at, mask, 1 / 30)
+    assert.ok(held <= at.under)
     assert.ok(at.under >= 0 && at.under + 1 < waterDepth(at))
   }
   assert.equal(diveDepth({ ...at, swimming: false }, mask, 1 / 30), undefined)

@@ -102,15 +102,15 @@ export const shoeCuts = {
 export const shoeTrim = {
   sandal: {
     straps: [
-      { z: 0.125, y: -0.635, width: 0.109, height: 0.055 },
-      { z: -0.002, y: -0.632, width: 0.096, height: 0.076 },
+      { z: 0.125, y: -0.653, width: 0.096, height: 0.044 },
+      { z: 0.076, y: -0.653, width: 0.104, height: 0.070 },
     ],
     arcSamples: [-1, -0.82, -0.45, 0, 0.45, 0.82, 1],
     skew: 0.014,
     band: [0.020, 0.006],
     normal: [0, 1, 0.28],
     sides: 8,
-    clasp: { outline: petalOutline, outward: 0.048, width: 0.050, y: -0.584, height: 0.008, z: 0.127, depth: 0.049 },
+    clasp: { outline: petalOutline, outward: 0.048, width: 0.050, lift: 0.008, depth: 0.045 },
   },
   vampApplique: {
     wing: petalOutline,

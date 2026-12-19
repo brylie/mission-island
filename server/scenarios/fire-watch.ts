@@ -49,6 +49,7 @@ export const headwatersScenario: Scenario = {
     state.islandTime = dryDay * daySeconds + secondsAtIslandHour(dryAfternoon)
     state.weather = weatherAt(state.islandTime)
     Object.assign(state, { mission: 'complete', fire: 0 })
+    Object.assign(state.vehicles.pickup, headwaters.pickup)
   },
   placePlayer(player) {
     standAt(player, player.id === 0 ? headwaters.start : headwaters.partner)

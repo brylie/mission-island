@@ -62,12 +62,12 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
   const skin: Mesh[] = [], cloth: Mesh[] = [], trim: Mesh[] = [], trousers: Mesh[] = [], shoes: Mesh[] = []
   const shorts: Mesh[] = [], shortCuffs: Mesh[] = []
   const bareFeet: Mesh[] = [], bareLimbs: Mesh[] = [], shirtedSkin: Mesh[] = [], longSkin: Mesh[] = []
-  const swimCalves: Mesh[] = [], swimBareFeet: Mesh[] = []
+  const ankles: Mesh[] = [], swimCalves: Mesh[] = [], swimBareFeet: Mesh[] = []
   const hands: TransformNode[] = [], arms: TransformNode[] = [], legs: TransformNode[] = []
   const swimArms: ReturnType<typeof createSwimArm>[] = []
   const form = (parent: TransformNode, name: string, rows: Contour, softness: number = clothSoftness) =>
     garment(meshes, parent, name, blank, rows, softness)
-  const { pivot: hipPivot, trouserLeg, trouserHem, deckShorts, shortCuff, boot, bootOutsole, swimCalf } = crewLegClothing
+  const { pivot: hipPivot, trouserLeg, trouserHem, deckShorts, shortCuff, boot, bootOutsole, shodAnkle, swimCalf } = crewLegClothing
   const fingers: ReturnType<typeof fingerPose>[] = []
   const { pivot: armPivot, sleeve, cuff } = crewArmClothing
 
@@ -87,7 +87,8 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
     shoes.push(shoe, bootLacing(meshes, leg, side))
     shoes.push(form(leg, 'Boot outsole', mirrorContour(bootOutsole.contour, side), bootOutsole.softness))
     bareFeet.push(bareLeg(meshes, leg, side, false, blank))
-    swimCalves.push(form(leg, 'Calf above swimming shoes', mirrorContour(swimCalf, side)))
+    ankles.push(form(leg, 'Ankle above low shoe', mirrorContour(shodAnkle, side)))
+    swimCalves.push(form(leg, 'Calf above shoe', mirrorContour(swimCalf, side)))
     swimBareFeet.push(bareLeg(meshes, leg, side, true, blank))
 
     const arm = new TransformNode('Shoulder', meshes.scene)
@@ -151,5 +152,5 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
   const { chestSeam } = crewSwimsuit
   const swimSeam = sweptDetail(meshes, root, 'Swimsuit chest seam', blank, chestSeam.path, chestSeam.normal)
   meshes.shadows.removeShadowCaster(swimSeam, false)
-  return { throat, shoulders, hands, fingers, hips, shorts, shortCuffs, arms, legs, skin, cloth, trim, torso, inset, trousers, shoes, bareFeet, bareLimbs, swimsuit, swimSeam, shirtedSkin, longSkin, swimArms, swimCalves, swimBareFeet }
+  return { throat, shoulders, hands, fingers, hips, shorts, shortCuffs, arms, legs, skin, cloth, trim, torso, inset, trousers, shoes, ankles, bareFeet, bareLimbs, swimsuit, swimSeam, shirtedSkin, longSkin, swimArms, swimCalves, swimBareFeet }
 }

@@ -11,6 +11,7 @@ import { distance } from './world'
 import { careerUnlockXp, drivingCareers, finishedTourBeside, learnerVehicles, practiceStop, practiceStopXp, practiceTourRestartHint, type LearnerVehicleId } from './learner-vehicles'
 import { starterResidents } from './worlds/starter/residents'
 import { wildfireCard } from './wildfire-card'
+import { practiceRouteView } from './practice-route'
 
 const deliveryHintReach = 11
 const sampleCheckoutSteps = 2
@@ -50,27 +51,22 @@ function materialsCard(state: Snapshot, player: Player) {
 }
 
 // The mission panel: the current shift, order or neighbor favor, with its progress and next step.
-// While aboard a learner vehicle the card follows the practice tour. It names only the
-// next stop while driving; each stop's lesson shows as a notice once the vehicle stops.
+// Leave only the destination and turn visible. Details keeps the last lesson.
 // On foot beside a vehicle whose tour is finished, it says how to start the tour again.
 function learnerCard(state: Snapshot, local: Player, id: LearnerVehicleId) {
-  const { name, career } = learnerVehicles[id]
-  const { stops } = learnerVehicles[id]
+  const { tour, career, stops } = learnerVehicles[id]
+  const previous = practiceStop(id, state.practice[id] - 1)
   const stop = practiceStop(id, state.practice[id])
   const value = Math.min(local.drivingXp?.[career] ?? 0, careerUnlockXp)
-  const careerName = drivingCareers[career].name
-  const detail = stop
-    ? `Stop ${state.practice[id] + 1} of ${stops.length}: ${stop.name}. Stop inside the ring of cones; the driver earns ${practiceStopXp} ${careerName} XP.`
-    : `${learnerVehicles[id].tour.name} complete: ${stops.length} stops. ${practiceTourRestartHint(id)}.`
   return {
     label: 'LEARNER DRIVING',
-    title: name,
-    detail,
+    title: stop ? stop.name : `${tour.name} complete`,
+    detail: previous?.lesson ? `${previous.name} · ${previous.lesson}` : `Stop in the ring · +${practiceStopXp} XP`,
     progress: `${drivingCareers[career].name} XP`,
     value,
     max: careerUnlockXp,
-    text: `${value} / ${careerUnlockXp} XP`,
-    instruction: `Qualifies for the ${drivingCareers[career].qualifies} once their Saltwind driving jobs open.`,
+    text: `${state.practice[id]} / ${stops.length} stops · ${value} / ${careerUnlockXp} XP`,
+    instruction: stop ? practiceRouteView(state.vehicles[id], stop).cue : local.seat ? 'Park to exit' : practiceTourRestartHint(id),
   }
 }
 

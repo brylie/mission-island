@@ -1,4 +1,4 @@
-import { quayFlags } from './assets/effects/quay-flags'
+import { pavingAttribute, quayFlags } from './assets/effects/quay-flags'
 import { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase'
 import type { Material } from '@babylonjs/core/Materials/material'
 import type { UniformBuffer } from '@babylonjs/core/Materials/uniformBuffer'
@@ -21,7 +21,7 @@ class WetPaving extends MaterialPluginBase {
   override getClassName() { return 'WetPaving' }
 
   override getUniforms() {
-    return { fragment: 'uniform vec2 pavingControls; uniform vec3 pavingSky;', externalUniforms: ['pavingControls', 'pavingSky'] }
+    return { externalUniforms: ['pavingControls', 'pavingSky'] }
   }
 
   override hardBindForSubMesh(_buffer: UniformBuffer, scene: Scene, _engine: AbstractEngine, subMesh: SubMesh) {
@@ -29,10 +29,21 @@ class WetPaving extends MaterialPluginBase {
     subMesh.effect?.setColor3('pavingSky', scene.fogColor)
   }
 
-  override getCustomCode(type: string) {
+  override getAttributes(attributes: string[]) { attributes.push(pavingAttribute) }
+
+  override getCustomCode(type: string): Record<string, string> | null {
+    const courses = 'varying vec3 pavingCourse;'
+    if (type === 'vertex') return {
+      CUSTOM_VERTEX_DEFINITIONS: `attribute vec3 ${pavingAttribute}; ${courses}`,
+      CUSTOM_VERTEX_MAIN_END: `pavingCourse = ${pavingAttribute};`,
+    }
     if (type !== 'fragment') return null
     return {
-      CUSTOM_FRAGMENT_DEFINITIONS: patchNoise,
+      CUSTOM_FRAGMENT_DEFINITIONS: `
+        ${courses}
+        uniform vec2 pavingControls;
+        uniform vec3 pavingSky;
+        ${patchNoise}`,
       CUSTOM_FRAGMENT_BEFORE_LIGHTS: `
         ${quayFlags}
         float wetFilm = 0.;

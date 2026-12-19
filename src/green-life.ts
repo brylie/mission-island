@@ -1,3 +1,5 @@
+import { pianoSubject } from './piano.ts'
+import { pianoKeys } from './assets/audio/ferry-tune.ts'
 import { headwaters } from './assets/geometry/headwaters.ts'
 import { brushChoice } from './simulation/brush-shelter.ts'
 import { yardStock, yard } from './assets/geometry/yard.ts'
@@ -37,12 +39,15 @@ export const greenActions = {
   'buy-piece': 'explicit',
   'choose-finish': 'explicit',
   'play-piano': 'default',
+  'next-tune': 'explicit',
+  'piano-key': 'explicit',
   'call-flock': 'default',
   'turn-rill': 'default',
   'draw-brush': 'default',
   'take-bough': 'default',
   'clear-grate': 'default',
   'roll-bough': 'default',
+  'winch-branch': 'explicit',
   'mend-settle': 'default',
   'read-bell': 'default',
   'read-stone': 'default',
@@ -90,12 +95,23 @@ export function succession(seconds: number, gathered?: number) {
   return { epoch, age, branch, mushrooms: age >= firstGrowth, sapling: age >= youngGrowth, shelter: age >= (branch ? firstGrowth : youngGrowth) }
 }
 
-export function canFit(room: Room, item: typeof houseStock[number], coins: number) {
+const displays = [
+  { wall: 'spruce', floor: 'skipper' },
+  { wall: 'rose', floor: 'chess' },
+] as const
+
+export function workshopDisplay(islandTime: number) {
+  return displays[Math.floor(islandTime / daySeconds) % displays.length]
+}
+
+export function canFit(room: Room, item: typeof houseStock[number], coins: number, islandTime: number) {
   const installed = item.category === 'wall' || item.category === 'floor'
     ? room[item.category] === item.id
     : room.owned.includes(item.id)
   const price = room.owned.includes(item.id) ? 0 : item.cost
-  return { installed, price, allowed: !installed && price <= coins }
+  const stocked = !price || (item.category !== 'wall' && item.category !== 'floor')
+    || workshopDisplay(islandTime)[item.category] === item.id
+  return { installed, price, stocked, allowed: stocked && !installed && price <= coins }
 }
 
 function rillOptions(state: Snapshot, player: Player, current: Rill | undefined, options: InteractionOption<GreenAction>[]) {
@@ -151,19 +167,22 @@ export function greenInteractions(state: Snapshot, player: Player): InteractionO
     }
   })
   if (distance(player, stall) <= reach) {
-    option('green-shop', 'Ferry Green workshop', 'Browse garden room furniture', aimedAt(stall, displayHeight))
+    option('green-shop', 'Ferry Green workshop', 'Step inside Kit’s showroom', aimedAt(stall, displayHeight))
     yardStock.forEach((item, subject) => {
       if (item.price > 0 && !available(life, item) && state.crewCoins >= item.price)
         options.push({ action: 'buy-piece', subject, name: item.id, label: item.name, key: '' })
     })
     houseStock.forEach((item, subject) => {
-      if (canFit(life.rooms[player.id], item, state.crewCoins).allowed) options.push({ action: 'choose-finish', subject, name: item.id, label: item.label, key: '' })
+      if (canFit(life.rooms[player.id], item, state.crewCoins, state.islandTime).allowed) options.push({ action: 'choose-finish', subject, name: item.id, label: item.label, key: '' })
     })
   }
   rooms.forEach(({ piano }, index) => {
-    if (life.rooms[index].owned.includes('piano') && distance(player, piano) <= pianoReach
-      && state.islandTime - (state.music?.[index] ?? -Infinity) >= phraseLength * calendarRate(state.dayMinutes))
-      option('play-piano', 'Piano', 'Play the ferry tune', aimedAt(piano, displayHeight), index)
+    if (!life.rooms[index].owned.includes('piano') || distance(player, piano) > pianoReach) return
+    option('play-piano', 'Piano', 'Play a tune and try the keys', aimedAt(piano, displayHeight), index)
+    options.push({ action: 'next-tune', key: '', name: 'Piano', label: 'Next tune', subject: index })
+    pianoKeys.forEach(([, label], note) => {
+      options.push({ action: 'piano-key', key: '', name: 'Piano', label, subject: pianoSubject(index, note) })
+    })
   })
   if (distance(player, blowdown) <= reach && carriedMaterial(player, 'timber') < repairQuantity) {
     const { branch, epoch } = succession(state.islandTime, life.gathered)

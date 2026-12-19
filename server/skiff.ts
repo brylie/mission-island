@@ -5,17 +5,11 @@ import { windAt } from '../src/island-wind.ts'
 import { gustAt } from '../src/wind.ts'
 import { motionTime } from '../src/weather.ts'
 import type { Input, Player, Skiff, Snapshot } from '../src/protocol'
-import { maxWadeDepth, waterDepth, waterLevel, withinSkiffBoundary } from '../src/terrain.ts'
-import { localPoint, dockEndZ, harborDock, offset, skiffStart } from '../src/world.ts'
-import type { Point, Pose } from '../src/world'
-import { canWalkAt } from '../src/simulation/movement.ts'
+import { waterLevel } from '../src/terrain.ts'
+import { localPoint, offset, skiffStart } from '../src/world.ts'
+import type { Pose } from '../src/world'
+import { clearWater, keelRoom, minimumNavigableDepthM, navigable } from '../src/simulation/skiff-exit.ts'
 
-const half = 0.5
-const halfDockWidthM = harborDock.width * half
-const dockSideClearanceM = 0.275
-const dockEndClearanceM = 0.67
-const dockStartClearanceM = 0.5
-const minimumNavigableDepthM = 0.24
 const hullBowProbeM = 1.85
 const hullSternProbeM = -1.62
 const hullPortProbeM = -0.62
@@ -24,26 +18,12 @@ const maximumReverseSpeedMps = -2.5
 const maximumForwardSpeedMps = 5.4
 const sailGain = 2.45
 const lightAir = 0.6
-const skiffSides = 2
 const acrossWind = 0.35
 const bareHull = 0
 const paddleSpeedMps = 3.45
 const coastDecelerationMps2 = 2.5
 const paddleAccelerationMps2 = 2.3
 const turnRateRadPerSec = 0.95
-const maximumExitSpeedMps = 0.65
-const sideExitLateralM = 2.1
-const sideExitForwardM = 0.36
-const bowExitM = 2.95
-const sternExitM = -2.6
-const exitClearanceRadiusM = 0.43
-const maximumExitDepthM = 0.55
-
-function navigable(point: Point) {
-  const byDock = Math.abs(point.x - harborDock.x) < halfDockWidthM + dockSideClearanceM
-    && point.z > dockEndZ - dockEndClearanceM && point.z < harborDock.firstZ + dockStartClearanceM
-  return !byDock && withinSkiffBoundary(point) && waterDepth(point) >= minimumNavigableDepthM
-}
 
 // Four depth probes can straddle a thin post. Sweep overlapping discs
 // along the hull only within sight of the two new coastal structures.
@@ -99,23 +79,6 @@ export function stepSkiff(skiff: Skiff, paddles: readonly Input[], dt: number, s
   return paddles.every((input) => input.x === 0 && input.z === 0)
 }
 
-const swimmerRoom = 1.16
-function clearWater(point: Point, swimmers: readonly Player[], diver?: Player) {
-  if (Math.hypot(point.x - windfish.site.x, point.z - windfish.site.z) < windfish.mooring.clearance) return false
-  if (swimmers.some((p) => p !== diver && p.connected && p.swimming && (p.under ?? 0) < keelRoom && Math.hypot(p.x - point.x, p.z - point.z) < swimmerRoom)) return false
-  return navigable(point) && waterDepth(point) > maxWadeDepth && canWalkAt(point, exitClearanceRadiusM, -Infinity)
-}
-
-export function skiffExit(skiff: Skiff, seat: Player['seat'], canSwim = false, swimmers: readonly Player[] = []) {
-  if (Math.abs(skiff.speed) > maximumExitSpeedMps) return
-  const side = seat === 'port' ? -1 : 1
-  const locations = [offset(skiff, side * sideExitLateralM, sideExitForwardM), offset(skiff, -side * sideExitLateralM, sideExitForwardM), offset(skiff, 0, bowExitM), offset(skiff, 0, sternExitM)]
-  const land = locations.find((point) => canWalkAt(point, exitClearanceRadiusM, waterLevel - maximumExitDepthM))
-  if (land || !canSwim) return land
-  return locations.slice(0, skiffSides).find((point) => clearWater(point, swimmers))
-}
-
-const keelRoom = 0.94
 const portRoom = 1.49
 const firstStation = -1.32
 const lastStation = 1.54

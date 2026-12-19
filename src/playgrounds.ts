@@ -1,3 +1,4 @@
+import type { Point } from './world.ts'
 import { grounds, summerKit } from './assets/geometry/recreation.ts'
 const { rim, peg, volley, marks, rest, guard } = summerKit
 const half = 0.5
@@ -27,4 +28,9 @@ export const pitches = {
   bowls: { x: grounds.bowls.x - marks.roll, z: grounds.bowls.z, heading: quarterTurn },
   shoes: { x: grounds.shoes.x, z: grounds.shoes.z + peg.line, heading: 0 },
   beach: { x: grounds.beach.x - marks.lob, z: grounds.beach.z, heading: quarterTurn },
+}
+
+export function inThrowBox(player: Point) {
+  const edge = summerKit.bocce.box * half
+  return Math.abs(player.x - pitches.bowls.x) <= edge && Math.abs(player.z - pitches.bowls.z) <= edge
 }

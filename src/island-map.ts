@@ -7,6 +7,8 @@ import { activeJob, deliveryDrop, jobBoard } from './jobs'
 import { materialsWaypoint } from './materials-work'
 import type { Player, Snapshot } from './protocol'
 import { learnerVehicleIds, practiceStop } from './learner-vehicles'
+import { practiceDots } from './assets/geometry/starter-cues'
+import { practiceRouteView } from './practice-route'
 import { drawRidgeMap } from './ridge-ui'
 import { footpaths, roads, walkways } from './routes'
 import { northernRegions, starterDiscoveries } from './scenery'
@@ -121,6 +123,18 @@ function drawLearners(ink: CanvasRenderingContext2D, state: Snapshot, local: Pla
   if (!local?.seat || !local.vehicle || freeDrive) return
   const stop = practiceStop(local.vehicle, state.practice[local.vehicle])
   if (!stop) return
+  const { road } = practiceRouteView(state.vehicles[local.vehicle], stop)
+  ink.save()
+  ink.lineCap = 'round'
+  ink.setLineDash([0, practiceDots.mapGap])
+  ink.beginPath()
+  for (const point of road) ink.lineTo(mx(point.x), mz(point.z))
+  for (const [color, width] of [[ring.outline, practiceDots.mapOutline], [ring.color, practiceDots.mapWidth]] as const) {
+    ink.lineWidth = width
+    ink.strokeStyle = color
+    ink.stroke()
+  }
+  ink.restore()
   ink.lineWidth = ring.lineWidth
   for (const [color, grow] of [[ring.outline, ring.lineWidth], [ring.color, 0]] as const) {
     ink.strokeStyle = color

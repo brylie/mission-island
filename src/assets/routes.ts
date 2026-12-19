@@ -2,6 +2,7 @@ import type { Material } from '@babylonjs/core/Materials/material'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { gravelTrailModel, laneMarkingModel, roadFinish, roadSurface, sidewalkLift, trailLift, wornTrailModel } from './geometry/route-profiles'
 import type { MeshFactory } from '../island-meshes'
+import { pavingAttribute } from './effects/quay-flags'
 import { ribbonGeometry } from '../math/ribbon'
 import { smoothstep } from '../math/smoothstep'
 import { coastalSurface } from '../terrain'
@@ -22,7 +23,9 @@ function ribbon({ surface }: MeshFactory, name: string, strips: ReadonlyArray<re
     if (heightAt) positions[i + 1] += heightAt({ x, z })
     uvs.push(x / tile, z / tile)
   }
-  return surface(name, positions, indices, material, undefined, uvs).freezeWorldMatrix()
+  const mesh = surface(name, positions, indices, material, undefined, uvs)
+  mesh.freezeWorldMatrix()
+  return mesh
 }
 
 // A branch road sits a few millimetres lower so it joins another without flicker, and its centreline can stop
@@ -121,7 +124,18 @@ export function createTrail(meshes: MeshFactory, name: string, points: readonly 
   if (surface === 'desire') return wornPath(meshes, name, points, width, heightAt)
   if (surface === 'gravel' && material) return gravelTrail(meshes, name, points, width, heightAt, material)
   const paved = surface === 'pavement'
-  return ribbon(meshes, name, [points], width, trailLift, material ?? meshes.paintSurface(paved ? 'concrete' : 'gravel'), material ? 1 : paved ? roadFinish.pavingTile : roadFinish.gravelPathTile, heightAt)
+  const trail = ribbon(meshes, name, [points], width, trailLift, material ?? meshes.paintSurface(paved ? 'concrete' : 'gravel'), material ? 1 : paved ? roadFinish.pavingTile : roadFinish.gravelPathTile, heightAt)
+  if (paved) {
+    // Both vertices at a section share a station so each course fans through the bend.
+    const courses: number[] = []
+    let along = 0
+    for (const [i, point] of points.entries()) {
+      if (i) along += Math.hypot(point.x - points[i - 1].x, point.z - points[i - 1].z)
+      courses.push(0, along, width, width, along, width)
+    }
+    trail.setVerticesData(pavingAttribute, courses, false, vertexSize)
+  }
+  return trail
 }
 
 export function createSidewalk(meshes: MeshFactory, path: { name: string, points: readonly Point[], width: number }, material = meshes.paintSurface('concrete')) {

@@ -107,10 +107,12 @@ class MeadowShader extends MaterialPluginBase {
       ${color} = mix(${color}, farAlbedo, far * .74);
       // The stems recede first. Preserve regions of wind-scoured thatch
       // between the grass texture and the broad hill colour.
+      #ifndef JUNIPER_COAST
       vec2 swath = vPositionW.xz * vec2(.74, 1.28);
       float clover = studyNoise(swath + studyNoise(swath.yx*.37));
       float straw = smoothstep(.49, .88, clover*.71 + .29*studyNoise(swath*3.1));
       ${color} *= mix(vec3(.86,.95,.94),vec3(1.37,1.08,.88), straw);
+      #endif
       #ifdef NORMAL
         normalW = normalize(mix(normalW, normalize(vNormalW), far));
       #endif`

@@ -7,8 +7,8 @@ export const houseStock = [
   { id: 'pine', category: 'floor', colour: '#ad7a53', label: 'Golden pine', cost: 0 },
   { id: 'skipper', category: 'floor', colour: '#486479', label: 'Skipper blue decking', cost: 2 },
   { id: 'chess', category: 'floor', colour: '#a4523b', label: 'Chequered quarry tile', cost: 3 },
-  { id: 'seat', category: 'seat', colour: '#d3a241', label: 'Cushioned settle', cost: 3 },
-  { id: 'piano', category: 'music', colour: '#593429', label: 'Upright piano', cost: 6 },
+  { id: 'seat', category: 'seat', colour: '#d3a241', label: 'Cushioned settle', cost: 5 },
+  { id: 'piano', category: 'music', colour: '#593429', label: 'Upright piano', cost: 18 },
 ] as const
 
 export const joinerRoute = {
@@ -155,4 +155,17 @@ export const greenModel = {
     cracks: [-0.23, -0.17, -0.08, 0.08, 0.16, 0.22],
     stone: { rise: 0.47, tone: '#928777', inlay: '#efcca5', depth: 0.56, width: 0.66, tilt: 0.4 },
   },
+} as const
+
+export const showroom = {
+  shell: { thickness: 0.08, width: 4.7, depth: 3.2, height: 3.12, rear: 3.09 },
+  sash: { x: 1.09, y: 1.97, z: 0.08, w: 1.32, h: 0.98, bar: 0.045, trim: 0.12 },
+  door: { w: 1.14, h: 2.26, knob: 0.42 },
+  shelves: [
+    { id: 'maps', x: 1.87, z: 1.98, turn: -1 },
+    { id: 'wind', x: -1.88, z: 1.64, turn: 1 },
+    { id: 'bowl', x: -1.75, z: 2.56, turn: 1 },
+    { id: 'looms', x: 0, z: 1.99, turn: 0 },
+  ],
+  aisle: { side: 0.98, near: 1.55, far: 2.83, eye: 1.32 },
 } as const

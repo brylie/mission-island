@@ -1,12 +1,13 @@
-import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture'
-import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
-import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
-import { Mesh } from '@babylonjs/core/Meshes/mesh'
+import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture.js'
+import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js'
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
+import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 import type { MeshFactory } from '../island-meshes'
-import { groundHeight, walkingHeight } from '../terrain'
+import { groundHeight, walkingHeight } from '../terrain.ts'
 import type { Point, Pose } from '../world'
 
-import { farmOrderSignGeometry, farmPlotGeometry } from './geometry/farm'
+import { boardUVs } from './board-uvs.ts'
+import { farmOrderSignGeometry, farmPlotGeometry } from './geometry/farm.ts'
 
 function mergeParts(name: string, parts: Mesh[], pivot: TransformNode) {
   const mesh = Mesh.MergeMeshes(parts, true, true)
@@ -59,16 +60,19 @@ export function createFarmPlotModels({ scene, box, sphere, paintSurface }: MeshF
   return { plots, dry, wet }
 }
 
-export function createFarmOrderSign({ scene, box, surface }: MeshFactory, pose: Pose, text: string) {
+export function createFarmOrderSign({ scene, box }: MeshFactory, pose: Pose, text: string) {
   const root = new TransformNode(text, scene)
   root.position.set(pose.x, walkingHeight(pose), pose.z)
   root.rotation.y = pose.heading
-  const { post, board, timber, face: panel, label: print } = farmOrderSignGeometry
+  const { post, board, timber, label: print } = farmOrderSignGeometry
   box(0, post.centreY, 0, ...post.size, timber, root)
-  box(0, board.centreY, 0, ...board.size, timber, root)
-  const label = new DynamicTexture(text, { width: print.width, height: print.height }, scene, true)
+  const { width, height, inset, edging, borderX, borderY } = print
+  const size = { width: width + borderX + borderX, height: height + borderY + borderY }
+  const label = new DynamicTexture(text, size, scene, true)
   const brush = label.getContext() as CanvasRenderingContext2D
-  const { width, height, inset, edging } = print
+  brush.fillStyle = timber
+  brush.fillRect(0, 0, size.width, size.height)
+  brush.translate(borderX, borderY)
   brush.fillStyle = print.background
   brush.fillRect(0, 0, width, height)
   brush.strokeStyle = print.rim
@@ -83,10 +87,6 @@ export function createFarmOrderSign({ scene, box, surface }: MeshFactory, pose: 
   face.diffuseTexture = label
   face.emissiveColor.setAll(print.wash)
   face.specularColor.setAll(0)
-  face.backFaceCulling = false
-  for (const side of [-1, 1]) {
-    const left = side * panel.halfWidth, z = side * panel.halfDepth
-    surface(`${text} face`, [left, panel.lowerY, z, -left, panel.lowerY, z, -left, panel.upperY, z, left, panel.upperY, z], [...panel.indices], face, root, [...panel.uvs])
-  }
+  boardUVs(box(0, board.centreY, 0, ...board.size, face, root))
   return root
 }

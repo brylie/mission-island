@@ -2,6 +2,7 @@ import type { Material } from '@babylonjs/core/Materials/material.js'
 import type { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import type { MeshFactory } from '../island-meshes.ts'
+import { shopShoes, type StockId } from '../wardrobe-stock.ts'
 import { barefoot as fit, crewLegClothing } from './geometry/crew-clothing.ts'
 
 const { sides, arch, toe } = fit
@@ -64,12 +65,24 @@ export function bareLeg(meshes: MeshFactory, leg: TransformNode, side: number, f
   return mesh
 }
 
-type Legs = { bareFeet: Mesh[], swimCalves: Mesh[], swimBareFeet: Mesh[] }
+// Use the same cut to shape the upper and select the skin inside it.
+export function shoeCut(id: StockId<'shoes'>) {
+  if (shopShoes[id].open) return 'open'
+  if (id === 'kelp-boots' || id === 'puddle-wellies') return 'boot'
+  if (id === 'light-tops' || id === 'bracken-hikers') return 'high'
+  return 'low'
+}
+
+type Legs = { ankles: Mesh[], bareFeet: Mesh[], swimCalves: Mesh[], swimBareFeet: Mesh[] }
 
 // The mask and fins have their own meshes. Entering the water changes
 // which skin is visible, never its colour.
-export function dressBareLegs(kit: Legs, skin: Material, calves: boolean, bare: boolean, swimming: boolean) {
-  const exposed = bare || swimming
+export function dressBareLegs(kit: Legs, skin: Material, calves: boolean, cut: ReturnType<typeof shoeCut> | 'bare', swimming: boolean) {
+  const exposed = cut === 'bare' || cut === 'open' || swimming
+  for (const mesh of kit.ankles) {
+    mesh.material = skin
+    mesh.setEnabled(!calves && cut === 'low' && !swimming)
+  }
   for (const mesh of kit.bareFeet) {
     mesh.material = skin
     mesh.setEnabled(!calves && exposed)

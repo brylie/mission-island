@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { tokens, player, setup } from './support/game-harness.mjs'
 import { pitches, hoop, stake } from '../src/playgrounds.ts'
-import { grounds, playPieces } from '../src/assets/geometry/recreation.ts'
+import { actionHint } from '../src/actions.ts'
+import { grounds, playPieces, summerKit } from '../src/assets/geometry/recreation.ts'
 import { carriedPiece, newPlayground } from '../src/recreation.ts'
 import { defaultInteraction } from '../src/interaction-options.ts'
 import { stepPlay, toss } from '../src/simulation/playground.ts'
@@ -49,6 +50,81 @@ test('a real release can swish, glance off the board or miss, scored once on the
   }
   assert.equal(a.messages.filter((m) => m.type === 'green-news' && m.text.includes('together')).length, 2)
   assert.equal(h.game.snapshotForSave().world.play, undefined)
+})
+
+test('shoot while rising to gather, then drive down through the rim before counting two', (t) => {
+  const h = at(t, 'hoops'), { a } = h
+  const id = take(h, a)
+  h.hold(a, 17, { z: 1 })
+  assert.ok(distance(a.player, hoop) < 1.5)
+  a.request('jump')
+  a.request('primary', { phase: 'start' })
+  h.hold(a, 2)
+  assert.equal(carriedPiece(a.state, a.player)?.shot, 'Dunk')
+  assert.equal(a.player.charge, null)
+  h.advanceUntil(() => !carriedPiece(a.state, a.player), 10)
+  const ball = a.state.play.pieces[id]
+  assert.ok(ball.y > hoop.y && ball.vy < 0)
+  assert.equal(a.state.play.points, 0)
+  a.request('primary', { phase: 'release', aim: Math.PI })
+  h.advance(15)
+  assert.equal(a.state.play.points, 2)
+  assert.ok(a.messages.some((m) => m.text?.includes('Dunk! +2')))
+})
+
+test('jump to meet a tap pass at the rim for an alley-oop without another input', (t) => {
+  const h = at(t, 'hoops', { x: hoop.x, z: hoop.z - 1.1 }), { a, b } = h
+  const id = take(h, a)
+  h.hold(a, 6, { z: 1 })
+  h.input(a)
+  assert.match(actionHint(b.state, b.player)[1], /alley-oop/)
+  b.request('jump')
+  launch(h, a, 0, 0)
+  h.advance(20)
+  assert.equal(b.state.play.pieces[id].shot, 'Alley-oop')
+  assert.equal(b.state.play.pieces[id].thrownBy, b.player.id)
+  assert.equal(b.state.play.points, 2)
+  assert.deepEqual(a.state.play, b.state.play)
+  for (const seat of [a, b]) assert.ok(seat.messages.some((m) => m.text?.includes('Alley-oop! +2')))
+})
+
+test('a grounded receiver at the rim can catch and tap it back', (t) => {
+  const h = at(t, 'hoops', { x: hoop.x, z: hoop.z - 1.1 }), { a, b } = h
+  const id = take(h, a)
+  h.hold(a, 6, { z: 1 })
+  h.input(a)
+  launch(h, a, 0, 0)
+  h.advance(16)
+  assert.equal(carriedPiece(b.state, b.player)?.id, id)
+  launch(h, b, Math.PI, 0)
+  h.advance(16)
+  assert.equal(carriedPiece(a.state, a.player)?.id, id)
+  assert.equal(a.state.play.points, 0)
+})
+
+test('the painted arc is worth two, stepping beyond it earns three even with the hand inside', () => {
+  const game = newPlayground()
+  for (const [extra, points] of [[0, 2], [0.1, 5]]) {
+    const at = { x: hoop.x, z: hoop.z - summerKit.art.radius - extra }
+    toss(game.pieces[0], player(0, at), 0, 0.56)
+    stepPlay(game, 2)
+    assert.equal(game.points, points)
+  }
+})
+
+test('a moving release near the basket lays it up, a jump outside the arc earns three', (t) => {
+  for (const [style, points] of [['Layup', 2], ['Jump shot', 3], ['Set shot', 3]]) {
+    const h = at(t, 'hoops'), { a } = h
+    const id = take(h, a)
+    a.request('primary', { phase: 'start' })
+    if (style === 'Jump shot') a.request('jump')
+    h.hold(a, 14, { z: style === 'Layup' ? 1 : 0 })
+    a.request('primary', { phase: 'release', aim: 0.13 })
+    h.advance(2)
+    assert.equal(a.state.play.pieces[id].shot, style)
+    h.advance(45)
+    assert.equal(a.state.play.points, points, style)
+  }
 })
 
 test('a tap passes to the other seat, simultaneous stale pickup cannot steal it, disconnect frees a charged ball', (t) => {
@@ -160,5 +236,47 @@ test('Workbench seek and continuous shots agree with host timing near the rim', 
       for (let i = 0; i < speed * 8; i++) preview(i / speed, values)
       assert.deepEqual(preview(8, values).game, host)
     }
+  }
+})
+
+test('bocce starts and releases inside the square, then returns both colours to the racks', (t) => {
+  const h = at(t, 'bowls'), { a } = h
+  const bowls = (game) => game.pieces.filter((p) => playPieces[p.id].site === 'bowls')
+  const rack = newPlayground()
+  for (const p of bowls(rack)) {
+    const item = playPieces[p.id]
+    if (item.name === 'Pallino') assert.equal(p.z, grounds.bowls.z)
+    else assert.ok(Math.abs(p.z - grounds.bowls.z) - item.r > grounds.bowls.d / 2)
+  }
+  const id = take(h, a)
+  a.request('primary', { phase: 'start' })
+  h.hold(a, 12, { x: 1 })
+  assert.ok(a.player.charge)
+  assert.match(defaultInteraction(a.state, a.player).label, /behind the line/)
+  a.request('primary', { phase: 'release', aim: Math.PI / 2 })
+  h.hold(a, 1)
+  assert.equal(carriedPiece(a.state, a.player).id, id)
+  a.request('primary', { phase: 'start' })
+  h.hold(a, 2)
+  assert.equal(a.player.charge, null)
+  h.hold(a, 12, { x: -1 })
+  launch(h, a, Math.PI / 2, 31)
+  h.advance(170)
+  assert.equal(a.state.play.pieces[id].thrownBy, a.player.id)
+  h.hold(a, 10, { x: 1 })
+  take(h, a, 'return-set')
+  assert.deepEqual(bowls(a.state.play), bowls(rack))
+})
+
+test('bocce skips a spare left on the lane but a previously rolled bowl can be knocked', () => {
+  for (const played of [false, true]) {
+    const game = newPlayground()
+    const coral = game.pieces.find((p) => playPieces[p.id].name === 'Coral')
+    const blue = game.pieces.find((p) => playPieces[p.id].name === 'Blue')
+    Object.assign(blue, { x: grounds.bowls.x, z: grounds.bowls.z })
+    if (played) blue.thrownBy = 1
+    toss(coral, player(0, pitches.bowls), Math.PI / 2, 1)
+    stepPlay(game, 2)
+    assert.equal(blue.x > grounds.bowls.x, played)
   }
 })

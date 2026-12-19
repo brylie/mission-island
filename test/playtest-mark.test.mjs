@@ -7,9 +7,19 @@ import { test } from 'node:test'
 import { URL } from 'node:url'
 import { notesDirectory, playtestMarkHandler, saveMark } from '../server/playtest-marks.ts'
 import { authoredNear, markBody, markFolderName, markLimits, markSlug, partAt, readMarkUpload } from '../src/playtest-mark.ts'
-import { buildMarkRecord, markLabel, markLinks, words } from '../src/playtest-mark-record.ts'
+import { buildMarkRecord, lensOrbit, markLabel, markLinks, words } from '../src/playtest-mark-record.ts'
 import { readDevView } from '../src/dev-view.ts'
 import { readLandscapeView } from '../src/playtest-link.ts'
+
+test('a mask mark preserves the underwater eye and tilt in its replay camera', () => {
+  const eye = { x: 21, y: -2, z: 8 }
+  const target = { x: 21, y: -2.6, z: 8.8 }
+  const { alpha, beta, radius, fov, target: at } = lensOrbit({ eye, target, fov: 0.9 })
+  assert.deepEqual(at, [21, -2.6, 8.8])
+  assert.equal(fov, 0.9)
+  assert.ok(Math.abs(at[1] + radius * Math.cos(beta) - eye.y) < 1e-8)
+  assert.ok(Math.abs(at[2] + radius * Math.sin(beta) * Math.sin(alpha) - eye.z) < 1e-8)
+})
 
 const wall = { name: 'Box', parents: ['House'], faces: 12 }
 const door = { name: 'Box', parents: ['Door', 'House'], faces: 2 }

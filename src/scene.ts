@@ -1,13 +1,16 @@
+import { restPlace } from './rest'
+import { createRestView } from './rest-view'
 import { ambience } from './ambient-clock'
 import { swingLids } from './assets/cottage-threshold'
 import { listeningAtMill } from './sitting'
 import { yardLens } from './yard-lens'
 import { tendingLine } from './loft-camera'
 import { groundWalkers } from './assets/contact-shade'
+import { bindClientRates } from './client-rates'
 import { createGraphicsQuality } from './graphics-quality'
 import type { Camera } from '@babylonjs/core/Cameras/camera'
 import { Engine } from '@babylonjs/core/Engines/engine'
-import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { Viewport } from '@babylonjs/core/Maths/math.viewport'
 import { Scene } from '@babylonjs/core/scene'
 import { islandNight } from './lantern-moon'
@@ -21,7 +24,7 @@ import { createLookoutIncident } from './lookout-recovery-art'
 import { createWildfireView } from './wildfire-view'
 import { createWestView } from './west-track-view'
 import { createStreamView } from './stream-view'
-import { moveTo, waterActors } from './island-render-pose'
+import { landMotionBlend, moveTo, waterActors } from './island-render-pose'
 import { musicCaption } from './goldfinch'
 import { createCrewPresentation } from './crew-presentation'
 import { createIslandCamera } from './island-camera'
@@ -32,21 +35,20 @@ import { createMarkView } from './playtest-mark-view'
 import type { OverlayContext } from './debug-overlays/registry'
 import { createIslandAudio } from './audio/island-audio'
 import type { SoundSettings } from './audio/mix'
-import { createIslandLabels, personLabel } from './place-labels'
+import { createIslandLabels, crewTagPosition } from './place-labels'
 import type { LookSettings } from './look-options-ui'
 import { createRidgeAviationView, ridgeCameraMode } from './ridge-aviation-view'
 import { createDeliveryWayfindingView } from './delivery-wayfinding-view'
 import { createMaterialsWorkView } from './assets/materials-work'
 import { createCrew, playerColors } from './assets/crew'
 import { roadFleet } from './road-fleet'
-import { createSupply } from './assets/props'
-import { cargoTag as cargoTagShape, objectiveMarkerLook, starterObjectiveDiameters } from './assets/geometry/starter-cues'
+import { createItemNodes, moveEquipment } from './equipment-view'
+import { objectiveMarkerLook, starterObjectiveDiameters } from './assets/geometry/starter-cues'
 import { poseFloating } from './assets/waterfront'
 import { createIslandLighting, createMeshFactory } from './island-meshes'
 import { createIslandWorld } from './island-world'
 import { activeJob, deliveryDrop, deliveryRadius, jobBoard } from './jobs'
 import { createObjectiveMarker } from './objective-marker'
-import { itemScale } from './rescue-gear'
 import { createFlashlightBeams } from './rescue-gear-view'
 import type { Player, ServerMessage, Snapshot } from './protocol'
 import { groundHeight, waterLevel } from './terrain'
@@ -54,7 +56,7 @@ import { flatbedRunning } from './vehicles/flatbed'
 import { createStarterActionEffects } from './starter-action-effects'
 import { createStarterPlaces } from './starter-place-effects'
 import { surveyLens } from './survey-lens'
-import { nightLighting } from './weather'
+import { motionTime, nightLighting } from './weather'
 import { createShaderReview } from './shader-review'
 import { dryMarketRainAge, marketRunoffAt, marketRunoffPreview } from './market-runoff'
 import { harbor, itemStarts, lookout, town } from './world'
@@ -62,18 +64,6 @@ import { extinguisherStock } from './worlds/starter/layout/places'
 import * as rendering from './island-render-settings'
 
 const sun = '#ffd56b'
-
-// One mesh per host item, built from the same table the host uses.
-function createItemNodes(meshes: ReturnType<typeof createMeshFactory>) {
-  return itemStarts.map(({ kind }, id) => {
-    const node = createSupply(meshes, kind)
-    node.scaling.setAll(itemScale({ id }))
-    const cargoTag = kind === 'crate' ? meshes.box(...cargoTagShape.box, cargoTagShape.color, node, false) : undefined
-    cargoTag?.setEnabled(false)
-    node.setEnabled(false)
-    return { node, cargoTag }
-  })
-}
 
 // Dev tools draw overlays and can pin the camera; a shader review renders its own split view.
 function renderView(scene: Scene, review: ReturnType<typeof createShaderReview>, dev: ReturnType<typeof createDevTools>, context: OverlayContext, time: number, diver?: { setEnabled(enabled: boolean): void }) {
@@ -118,7 +108,6 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const islandCamera = createIslandCamera(scene, canvas)
   const review = createShaderReview(scene, canvas, engine, islandCamera.releaseMouse)
   const dev = createDevTools(scene, canvas)
-  const markView = createMarkView(scene, dev)
   const pinned = (camera: Camera) => dev?.camera ?? camera
 
   const lighting = createIslandLighting(scene)
@@ -143,6 +132,8 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const aviation = createRidgeAviationView(meshes, crew)
   const showDeliveryRoute = createDeliveryWayfindingView(meshes)
   const shaderTier = createGraphicsQuality(engine, lighting.sunlight, forest)
+  const rates = bindClientRates(engine, shaderTier)
+  const markView = createMarkView(scene, rates.read, dev)
   const showFarmOrder = createFarmOrderView(meshes, crew.map((character) => character.root))
   const { contacts, farmTools, skiffGear, waterline, update: updateCrew } = createCrewPresentation(meshes, crew, boat, (model) => model === 'flatbed' ? truck : learnerFleet.node(model), (...args) => aviation.pose(...args), (...args) => audio.footsteps(...args))
   const items = createItemNodes(meshes)
@@ -165,6 +156,8 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const binocularView = createBinocularView(meshes, markers)
   const brass = surveyLens(scene)
 
+  const rest = createRestView()
+  let current: Snapshot | undefined
   let last: Snapshot | undefined
   let tip: { element: HTMLElement, at: { x: number, y: number, z: number } } | undefined
   let viewer = -1
@@ -178,10 +171,9 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     showMaterialsWork(state)
     ferry.update(state)
     swingLids(homeChests, state, factor)
-    fleet.update(state, factor, delta, freeDrive ? undefined : state.players.find((player) => player.id === viewer))
   }
 
-  function updateEquipment(state: Snapshot, factor: number) {
+  function updateEquipment(state: Snapshot, factor: number, landFactor: number) {
     const job = activeJob(state)
     for (const item of state.items) {
       const { node, cargoTag } = items[item.id]
@@ -196,19 +188,8 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
         spray?.(time, node, false)
         continue
       }
-      const smooth = node.isEnabled()
-      moveTo(node, item, item.y, factor)
-      if (item.rotation) {
-        const { x, y, z, w } = item.rotation
-        const target = new Quaternion(x, y, z, w)
-        node.rotationQuaternion = smooth && node.rotationQuaternion
-          ? Quaternion.Slerp(node.rotationQuaternion, target, factor)
-          : target
-      }
-      else {
-        node.rotationQuaternion = null
-        node.rotation.y = item.heading
-      }
+      const carried = item.onBed || item.stowed || (holder && !holder.swimming)
+      moveEquipment(node, item, carried ? landFactor : factor)
       spray?.(time, node, item.spraying === true)
     }
   }
@@ -224,14 +205,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       tag.hidden = !visible
       if (!visible) continue
       tag.textContent = actor.name || `Crew ${id + 1}`
-      const boating = inSkiff(actor.seat)
-      const position = boating || !actor.seat ? crew[id].root.position : (actor.vehicle ? learnerFleet.node(actor.vehicle) : truck).position
-      const seatedHeight = actor.vehicle ? learnerFleet.labelHeight(actor.vehicle) : rendering.truckLabelHeight
-      const spread = !close && last?.players.some((player) => player.id !== actor.id && sharingRide(player, actor))
-        ? (id - rendering.skiffSeatMidpoint) * rendering.skiffLabelSpread
-        : 0
-      const tagHeight = boating ? rendering.skiffLabelHeight : actor.seat ? seatedHeight : personLabel(actor)
-      locate(tag, viewport, position.x + spread, position.y + tagHeight, position.z)
+      locate(tag, viewport, ...crewTagPosition(actor, crew[id], fleet, last, close))
     }
   }
 
@@ -298,7 +272,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const ride = local?.vehicle ? learnerFleet.node(local.vehicle) : truck
     const subject = follow && local ? (inSkiff(local.seat) ? boat : local.seat ? ride : crew[local.id].root) : undefined
     const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight())
-    const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local), tendingLine(last, viewer), portrait, truck, listeningAtMill(local))
+    const normalCamera = islandCamera.update(review?.active() ? undefined : subject, Boolean(local?.seat), aspect, delta, ridgeCameraMode(last, local), tendingLine(last, viewer), portrait, truck, listeningAtMill(local), local?.sleeping && last ? restPlace(last, local) : undefined)
     const field = review?.view(time)
     const optical = binocularView.frame({ local, subject, review: field }, binoculars)
     const sight = brass.view(time, !field && !optical ? local : undefined)
@@ -306,9 +280,12 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     return { subject, camera, field, sight }
   }
 
+  const blend = landMotionBlend()
   engine.runRenderLoop(() => {
+    last = rest.frame(current)
     const delta = Math.min(engine.getDeltaTime() / rendering.millisecondsPerSecond, rendering.maxFrameSeconds)
     const factor = 1 - Math.exp(-delta * rendering.worldPoseResponse)
+    const landFactor = last ? blend(motionTime(last), delta) : factor
     contacts.advance(delta)
     time += delta
     if (last?.skiff) moveTo(boat, last.skiff, waterLevel, factor)
@@ -317,8 +294,9 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     showDeliveryRoute(last)
     if (last) {
       updateScenery(last, factor, delta)
-      updateCrew(last, { time, factor, delta, viewer, truckStep, speaker: speaker() })
-      updateEquipment(last, factor)
+      fleet.update(last, landFactor, delta, freeDrive ? undefined : last.players.find((player) => player.id === viewer))
+      updateCrew(last, { time, factor, landFactor, delta, viewer, truckStep, speaker: speaker() })
+      updateEquipment(last, factor, landFactor)
     }
     updateObjectives(last)
     showFarmOrder(last, factor)
@@ -327,7 +305,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const { subject, camera, field, sight } = pointOfView(local, delta)
     canvas.toggleAttribute('data-brass', Boolean(sight))
     const close = Boolean(field || subject)
-    west.update(last, camera.position, factor, delta, time)
+    west.update(last, camera.position, landFactor, delta, time)
     drawEnvironment(delta, factor, { camera, close, field, livePlayer: !field && subject ? local : undefined })
     renderView(scene, review, dev, { islandTime: last?.islandTime ?? ambientTime, state: last }, time, sight && local ? crew[local.id].root : binocularView.self(subject))
     const viewport = camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight())
@@ -341,9 +319,9 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
 
   return {
     update(snapshot: Snapshot, id: number, trackPlayer: boolean, noTour = false) {
-      actionFx.snapshot(last, snapshot)
+      actionFx.snapshot(current, snapshot)
       audio.snapshot(snapshot)
-      last = snapshot
+      current = snapshot
       viewer = id
       freeDrive = noTour
       follow = trackPlayer
@@ -353,7 +331,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     frameSpeaker: (id: string | false) => { portrait = portraitFor(id) },
     playtestLink: () => markLinks(location.href, islandCamera.inspectionCamera(), last?.weather, ambientTime).workbench,
     isReviewing: () => review?.active() ?? false,
-    mark: () => markView.read(viewer, islandCamera.inspectionCamera(), ambientTime),
+    mark: () => markView.read(viewer, islandCamera.inspectionCamera(), ambientTime, binocularView.mark()),
     walkInput: (x: number, z: number) => islandCamera.walkInput(x, z),
     aimRay: () => islandCamera.aimRay(),
     viewRay: () => islandCamera.viewRay(),
@@ -362,8 +340,15 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     releaseMouse: islandCamera.releaseMouse,
     setLook: (settings: LookSettings) => islandCamera.setLook(settings),
     setSound: (settings: SoundSettings) => audio.setSound(settings),
-    hearNotice: (message: ServerMessage) => audio.hearNotice(message),
+    skipRest: rest.clear,
+    clearRates: rates.clear,
+    hearNotice(message: ServerMessage) {
+      if (message.type === 'state') rates.received()
+      rest.notice(message, current, viewer)
+      audio.hearNotice(message)
+    },
     dispose() {
+      rest.clear()
       audio.dispose()
       review?.dispose()
       dev?.dispose()

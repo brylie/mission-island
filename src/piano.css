@@ -1,0 +1,43 @@
+#piano-dialog { width: min(590px, calc(100% - 24px)); padding: clamp(10px, 3vw, 21px); max-height: calc(100% - 16px); }
+#piano-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+#piano-dialog h2 { margin: 0; font-size: clamp(18px, 4vw, 24px); }
+#piano-dialog header button { margin: 0; color: var(--ink); background: #e8d9b4; }
+#piano-help { margin: 8px 0 14px; font-size: 14px; }
+.piano-keys {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  height: clamp(120px, 37vh, 185px);
+  padding: 8px 6px 6px;
+  background: #593429;
+  border-radius: 6px;
+  box-shadow: inset 0 3px #905c3e;
+  touch-action: none;
+  user-select: none;
+}
+#piano-dialog .piano-keys button {
+  grid-row: 1;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  margin: 0;
+  padding: 0 0 12px;
+  background: linear-gradient(#e7ddc9, #fffcf2 32%);
+  color: #51332b;
+  border: 1px solid #52352b;
+  border-radius: 0 0 5px 5px;
+  box-shadow: inset 0 -5px #d4c3a9;
+  font-size: clamp(13px, 3vw, 18px);
+}
+#piano-dialog .piano-keys button.sharp {
+  width: 66%;
+  height: 60%;
+  justify-self: center;
+  transform: translateX(76%);
+  z-index: 1;
+  color: white;
+  background: linear-gradient(#191f21, #3c3635);
+  box-shadow: inset 0 -5px #161315, 0 3px 4px #391d1580;
+}
+#piano-dialog .piano-keys button.struck, #piano-dialog .piano-keys button:active { background: var(--amber); color: var(--ink); box-shadow: inset 0 3px #be732f; }
+#piano-dialog .piano-keys button:focus-visible { outline: 3px solid #2489a3; outline-offset: -4px; }
+#piano-dialog [data-next][aria-disabled="true"] { opacity: 0.6; cursor: default; }

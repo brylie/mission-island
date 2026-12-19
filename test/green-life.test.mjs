@@ -32,7 +32,7 @@ function at(t, point, arrange = () => {}, saved) {
 test('Green purchases recheck the bank, cottage and range. Guests can play but cannot duplicate a phrase', (t) => {
   const { h, a, b } = at(t, near(gathering.stall), (save) => {
     delete save.world.greenLife
-    save.crewCoins = 6
+    save.crewCoins = 18
   })
   const buy = (client) => act(client, 'choose-finish', houseStock.findIndex(({ id }) => id === 'piano'))
   assert.equal(defaultInteraction(a.state, a.player).action, 'green-shop')
@@ -43,7 +43,7 @@ test('Green purchases recheck the bank, cottage and range. Guests can play but c
   assert.equal(a.state.crewCoins, 0)
   assert.deepEqual(b.state.greenLife.rooms.map((room) => room.owned), [['piano'], []])
   const returned = at(t, near(rooms[0].piano, 1.12), (save) => {
-    save.crewCoins = 6
+    save.crewCoins = 18
   }, h.game.snapshotForSave())
   buy(returned.b)
   act(returned.b, 'play-piano', 0)
@@ -51,9 +51,45 @@ test('Green purchases recheck the bank, cottage and range. Guests can play but c
   const played = returned.a.state.music[0]
   act(returned.a, 'play-piano', 0)
   returned.h.advance()
-  assert.equal(returned.b.state.music[0], played)
-  assert.equal(returned.b.state.crewCoins, 6)
+  assert.deepEqual(returned.b.state.music[0], played)
+  assert.equal(returned.b.state.crewCoins, 18)
   assert.equal(returned.h.game.snapshotForSave().world.music, undefined)
+})
+
+test('Kit swaps finishes at dawn, preserving purchases and both free starting finishes across a save', (t) => {
+  const spot = near(gathering.stall)
+  const first = at(t, spot, (save) => {
+    save.islandTime = 0
+    save.crewCoins = 9
+  })
+  const choose = (client, id) => act(client, 'choose-finish', houseStock.findIndex((item) => item.id === id))
+  choose(first.a, 'rose')
+  choose(first.b, 'chess')
+  choose(first.a, 'piano')
+  choose(first.a, 'spruce')
+  choose(first.a, 'skipper')
+  first.h.advance()
+  assert.equal(first.a.state.crewCoins, 5)
+  assert.deepEqual(first.a.state.greenLife.rooms[0], { owned: ['spruce', 'skipper'], wall: 'spruce', floor: 'skipper' })
+  const next = at(t, spot, (save) => {
+    save.islandTime += daySeconds
+  }, first.h.game.snapshotForSave())
+  choose(next.b, 'spruce')
+  choose(next.b, 'skipper')
+  choose(next.b, 'rose')
+  choose(next.b, 'chess')
+  choose(next.a, 'cream')
+  choose(next.a, 'pine')
+  next.h.advance()
+  const rooms = next.b.state.greenLife.rooms
+  assert.deepEqual(rooms[1], { owned: ['rose', 'chess'], wall: 'rose', floor: 'chess' })
+  assert.equal(rooms[0].wall, 'cream')
+  assert.equal(rooms[0].floor, 'pine')
+  choose(next.a, 'spruce')
+  choose(next.a, 'skipper')
+  next.h.advance()
+  assert.deepEqual(next.a.state.greenLife.rooms[0], first.a.state.greenLife.rooms[0])
+  assert.equal(next.a.state.crewCoins, 0)
 })
 
 test('A storm brings one loose branch, not one per player, and untouched wood offers early cover', (t) => {

@@ -9,7 +9,7 @@ import { kit } from '../src/worlds/starter/residents/kit.ts'
 import { conversationLines } from '../src/residents/favors.ts'
 import { treeArm } from '../src/tree-arm.ts'
 import { hearSail } from '../src/audio/westfell.ts'
-import { westFooting, westSails, westShrub, westWear } from '../src/west-track.ts'
+import { westFooting, westPosts, westShrub, westWear } from '../src/west-track.ts'
 import { daySeconds, eveningHour } from '../src/weather.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
 import { standingPlants } from '../src/highwood-standing.ts'
@@ -154,8 +154,12 @@ test('the lip keeps a jumping head beneath the shelf without limiting a jump out
   assert.ok(a.player.grounded && b.player.grounded)
 })
 
-test('the old sail walk stays open on both shoulders and the marks sit off the tread', () => {
-  for (const p of westSails) assert.ok(canOccupyGround(p, 0.23, 0))
+test('the old footpath stays open on both shoulders and the marks sit off the tread', () => {
+  assert.equal(westPosts.length, 7)
+  for (const [i, p] of westPosts.entries()) {
+    assert.ok(canOccupyGround(p, 0.23, 0))
+    if (i) assert.ok(Math.hypot(p.x - westPosts[i - 1].x, p.z - westPosts[i - 1].z) > 35)
+  }
   for (const [k, end] of westFooting.entries()) {
     if (!k) continue
     const a = westFooting[k - 1]
@@ -206,7 +210,7 @@ test('turning round on the way above the creek keeps a trunk behind the follow c
 test('Kit remembers the shared shape after a night and still has other neighbourhood stories', (t) => {
   const h = setup(t, { players: [walker(0, stud(0)), walker(1, stud(1))] })
   const a = h.join(tokens[0]), b = h.join(tokens[1])
-  assert.match(conversationLines(kit, b.state)[1], /little sails/)
+  assert.match(conversationLines(kit, b.state)[1], /painted posts/)
   h.advance(75)
   const day = a.state.islandTime
   const talk = (days, state = a.state) => conversationLines(kit, { ...state, islandTime: day + days * daySeconds })

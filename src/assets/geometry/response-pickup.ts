@@ -132,3 +132,15 @@ export const responsePickupColliders = [
   { center: [0, 1.48, 0.2], size: [1.82, 0.8, 1.5] },
   { center: [0, 1.36, -1.0], size: [1.7, 0.5, 0.56] },
 ] as const
+
+// A low cradle between the bull bars, drum behind the two guide rollers.
+export const pickupWinch = {
+  cradle: { center: [0, 0.507, 2.49], size: [0.83, 0.085, 0.42] },
+  cheek: { center: [0.295, 0.65, 2.52], size: [0.1, 0.22, 0.22] },
+  drum: { center: [0, 0.65, 2.52], diameter: 0.185, width: 0.5, turns: 12, winding: 0.034 },
+  roller: { levels: [0.585, 0.706], z: 2.694, width: 0.42, diameter: 0.048, x: 0.218, height: 0.18 },
+  eye: [0, 0.645, 2.73],
+  sides: 12,
+  line: { diameter: 0.034, colour: '#f1b645', travel: 0.14, grip: 0.21, lift: 0.13 },
+  hook: { colour: '#f19233', gauge: 0.037, points: [[0, 0], [0.003, -0.07], [0.031, -0.098], [0.022, -0.142], [-0.023, -0.158], [-0.062, -0.126], [-0.054, -0.091]] },
+} as const

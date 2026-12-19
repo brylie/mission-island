@@ -31,7 +31,6 @@ export function createTruckPhysics(world: World, heightAt: (point: Point) => num
   const drive = createGroundDrive(world, body, flatbedGroundDrive, centreOfMass, heightAt)
   return {
     ...drive,
-    body,
     bedShape,
     matchBedMotion(cargo: Body) {
       body.getVelocityAtWorldPoint(cargo.position, cargo.velocity)

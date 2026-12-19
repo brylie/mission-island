@@ -30,7 +30,7 @@ export function maskAvailable(state: Pick<Snapshot, 'residents'>, carrying: bool
 export function allowedSwim(state: Pick<Snapshot, 'residents'>, input: Input, carrying: boolean) {
   if (!input.mask) return input
   if (!maskAvailable(state, carrying)) return { ...input, mask: undefined }
-  if (input.mask === 'dive' && !finsReady(state)) return { ...input, mask: 'glide' as const }
+  if (input.mask !== 'glide' && !finsReady(state)) return { ...input, mask: 'glide' as const }
   return input
 }
 
@@ -44,10 +44,11 @@ export function diveDepth(player: Swimmer, command: Input['mask'], dt: number) {
   const depth = waterAt(player) - walkingHeight(player)
   const limit = Math.max(raised, Math.min(maxDive, depth - seabedRoom))
   const previous = player.under ?? raised
+  if (command === 'hold') return Math.min(limit, previous)
   return Math.min(limit, command === 'dive' ? previous + dt * descent : Math.max(raised, previous - dt * ascent))
 }
 
-export function swimmingStroke(keys: Set<string>, heading: number, diving: boolean): Input {
+export function swimmingStroke(keys: Set<string>, heading: number, mask: NonNullable<Input['mask']>): Input {
   const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS'))
   const side = Number(keys.has('KeyD')) - Number(keys.has('KeyA'))
   const length = Math.max(1, Math.hypot(forward, side))
@@ -59,7 +60,7 @@ export function swimmingStroke(keys: Set<string>, heading: number, diving: boole
     sprint: false,
     careful: false,
     aim: heading,
-    mask: diving ? 'dive' : 'glide',
+    mask,
   }
 }
 

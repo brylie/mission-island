@@ -7,7 +7,6 @@ const half = 0.5
 const xyz = 3
 const stride = 2
 const blades = [-1, 1]
-const bendRows = [0, g.tuftShape.mid, g.tuftShape.edge]
 const shade = 0.72
 
 // Keep pitch in the direction vector. Looking straight down needs no lead.
@@ -15,18 +14,33 @@ export function grassFocus(eye: Point, forward?: Point) {
   return forward ? { x: eye.x + forward.x * g.ahead, z: eye.z + forward.z * g.ahead } : eye
 }
 
+export function grassRadius(range: number) {
+  return Math.ceil((range + g.rootMargin) / g.span)
+}
+
+export function visibleBlades(nearest: number, range: number) {
+  let count = 0
+  for (const reach of g.bladeReach) {
+    if (nearest >= reach * range) break
+    count++
+  }
+  return count
+}
+
 // One fan serves the entire island. Angle, rake, height, bank slope and tint change at
 // each root. The root and blade tips carry different wind and contact weights.
-export function grassSpray() {
+export function grassSpray(low = false) {
   const pos: number[] = [], indices: number[] = [], uv: number[] = [], rgb: number[] = []
   const a = g.tuftShape
-  for (let leaf = 0; leaf < a.blades; leaf++) {
+  const bendRows = low ? [0, a.mid] : [0, a.mid, a.edge]
+  const count = low ? g.lightFan.blades : g.bladeReach.length
+  for (let leaf = 0; leaf < count; leaf++) {
     const turn = a.twist * leaf
-    const fan = leaf / a.blades
+    const fan = leaf / count
     const h = a.height + a.variation * (1 - fan)
     const length = g.tuft + a.fan * fan
     const spray = Math.sin(turn * a.rib) * a.scatter
-    const width = a.width * (shade + g.scattered * Math.cos(turn))
+    const width = a.width * (low ? g.lightFan.breadth : 1) * (shade + g.scattered * Math.cos(turn))
     function point(t: number, side: number) {
       const along = spray + length * t * t
       const sag = 1 + a.lean * Math.sin(turn * a.fan)
@@ -36,7 +50,7 @@ export function grassSpray() {
       pos.push(Math.cos(turn) * along + Math.sin(sway) * w, lift * sag, Math.sin(turn) * along - Math.cos(sway) * w)
       uv.push(t, side)
       const tone = shade + g.scattered * (half + half * Math.cos(turn + tau * half))
-      rgb.push(tone + fan * g.detail.dried * t, tone, tone + g.detail.pitch * (1 - fan), 1)
+      rgb.push(tone + fan * g.detail.dried * t, tone, tone + g.detail.pitch * (1 - fan), g.bladeReach[leaf])
     }
     const start = pos.length / xyz
     for (const t of bendRows) for (const side of blades) point(t, side)
@@ -48,12 +62,14 @@ export function grassSpray() {
     }
     indices.push(i, i + 1, i + stride)
   }
-  return { pos, indices, uv, rgb }
+  return { pos, indices, uv, rgb, count, indicesPerBlade: indices.length / count }
 }
 
 export function instance(data: number[], tints: number[], p: Plant) {
-  const c = Math.cos(p.angle) * p.width, s = Math.sin(p.angle) * p.width
+  const sine = Math.sin(p.angle)
+  const c = Math.cos(p.angle) * p.width, s = sine * p.width
   const dx = p.dx * g.tuftShape.spread, dz = p.dz * g.tuftShape.spread
   data.push(c, c * dx - s * dz, -s, 0, 0, p.height, 0, 0, s, s * dx + c * dz, c, 0, p.x, p.y - g.sink, p.z, 1)
-  tints.push(...p.hue, 1)
+  // Stagger the fade per root without consuming another scatter sample.
+  tints.push(...p.hue, 1 - g.stagger * (half + half * sine))
 }

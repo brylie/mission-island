@@ -8,7 +8,7 @@ import { buildBottomLeg, buildShoe } from './shop-legwear'
 import { waistbandGeometry } from './geometry/shop-tailoring'
 import { tailored, type Section } from './shop-tailoring'
 import type { MeshFactory } from '../island-meshes'
-import { isEveryday, wearsSwimsuit, type CrewAppearance } from '../crew-appearance'
+import { wornStock, type CrewAppearance } from '../crew-appearance'
 import { isStockPiece, pieceSlots, shopBottoms, shopTops, type PieceSlot, type StockId } from '../wardrobe-stock'
 
 interface GarmentRig {
@@ -60,14 +60,6 @@ function createShopGarment(meshes: MeshFactory, rig: GarmentRig, id: StockId, dy
     roots.push(belt)
   }
   return roots
-}
-
-const farmWorkwear = { shirt: 'dock-jacket', trousers: 'crab-cargo', shoes: 'puddle-wellies', hat: 'rain-brim' } as const
-
-export function wornStock<Slot extends PieceSlot>(slot: Slot, appearance: CrewAppearance) {
-  if (appearance.uniform !== 'farmer' && (!isEveryday(appearance.uniform) || (slot === 'trousers' && wearsSwimsuit(appearance)))) return
-  const id = appearance.uniform === 'farmer' ? farmWorkwear[slot] : appearance[slot]
-  return isStockPiece(slot, id) ? id : undefined
 }
 
 export function createShopAttachments(meshes: MeshFactory, rig: GarmentRig) {

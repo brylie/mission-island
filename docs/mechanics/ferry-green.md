@@ -1,8 +1,16 @@
 # Ferry Green and the garden rooms
 
-**Type · mechanic and save contract · Juniper Island · Playable · Last tended 2026-12-15**
+**Type · mechanic and save contract · Juniper Island · Playable · Last tended 2026-12-18**
 
-Kit lives in the blue loft on Cottage Row. From 08:00 Kit walks down the north crossing to the furniture workshop and starts back at 17:00. The samples stay outside. Anyone can browse them even when Kit is at home. No order has to be running.
+Kit lives in the blue loft on Cottage Row. From 08:00 Kit walks down the north crossing to the furniture workshop and starts back at 17:00. Press **E** beside the outdoor samples to step inside Kit’s workshop, even when Kit is at home. No order has to be running.
+
+## Inside Kit’s workshop
+
+Use **↑** and **↓** to walk the aisle and **←** and **→** to turn, or tap the controls below the room. Drag the view to look around. Try **See piano** to look along the keys and **Doorway** to step back. Find the Star library and look down at the Tide rug. **Open catalogue** shows all the names and prices without a walk. **Look around** returns to the same spot. **Back to the green** or Escape leaves the shop.
+
+The boards and floor in this room are today’s samples. At the first dawn it’s spruce green with Skipper blue decking. At the second it’s wild rose with chequered tile. The pairs alternate at 06:00, even while the catalogue is open. Anything marked **Next dawn** can wait until then. Both starting finishes and any boards or tiles you own are always free to switch back to. The cushioned settle costs five crew coins. The upright piano is always here for 18 coins, the value of three village post rounds when the ferry no longer needs a contribution.
+
+The [showroom](../../src/workshop-view.ts) uses the cottage and garden models in a separate view. Only your view moves. Your crew member stays at the samples so the yard, delivery square and bocce lane stay clear. The view redraws when you move or the display changes and closes with the shop. The host checks [today’s stock](../../src/green-life.ts) from the shared island clock on each purchase. No extra save fields or new catalogue numbers are needed.
 
 ## A home that changes
 
@@ -10,7 +18,11 @@ Each cottage has a three-metre-deep open room behind it. The canopy and front po
 
 New room finishes and furniture are priced in crew coins. The workshop identifies the buyer from the connection and uses their own cottage, even if they last visited the neighbour's. Installed items cannot be bought again. A new finish stays available after switching away. Trying on something already owned never spends money. Only an explicit choice in the catalogue can spend coins. A bare E cannot.
 
-Press E at either piano to play. Amber and Blue share two opening notes, then answer differently. The bell knows a third arrangement. The [recipe](../../src/assets/audio/ferry-tune.ts) layers slightly detuned piano partials or more widely spaced bell partials. The host timestamps each instrument separately. The mix plays one phrase per new timestamp at the instrument, so you can play together. Old timestamps and notes do not queue up at reconnect.
+Press **E** at an installed piano to hear a tune and open the keyboard. Amber and Blue start with different answers to the ferry bell. Choose **Next tune** when the last note fades to cycle through six short melodies. Try playing together, even at the same piano. Joining mid-tune lets you play along without restarting the music.
+
+Tap the keys or use **A S D F G H J K L** for the white keys from middle C to high D. **W E T Y U O** play the black keys. Try **A D G** together for a C major chord. Choose **Leave** or press **Esc** when you're done.
+
+The host chooses each melody and timestamps it per piano. Both clients use the same [recipe](../../src/assets/audio/ferry-tune.ts) with slightly detuned piano partials. The bell retains its own brass arrangement. The host checks that players can reach the installed piano and allows up to four strikes per player in 200 ms. Each player must wait at least 80 ms to repeat the same note. Individual notes travel as live notices, audible within 18 metres of the piano. The host checks reach again for **Next tune** and changes the melody without reopening a closed keyboard. Music stays out of saves. Playing individual notes triggers no save checkpoint.
 
 A silver fish on the shelf remembers the first outing with Tove. A brass ferry remembers completing the bell's story. Both are shared memories. Pressing E at a cottage's street door still offers the guide by day and sleep by night.
 
@@ -25,7 +37,7 @@ From the front steps, take the stones between the cottages towards the boat loft
 | How it reaches the shelf | What you can use |
 | --- | --- |
 | On the first morning | Two by the sea, Sunrise rug, porch light, book basket, tea for two, barrel garden, Captain’s chair and Mate’s chair |
-| Kit’s outdoor workshop on Ferry Green | Sail spinner for one crew coin, Tide rug or bird bath for two, Star library for three |
+| Kit’s workshop on Ferry Green | Sail spinner for one crew coin, Tide rug or bird bath for two, Star library for three |
 | A trip home with Button | Button’s little house |
 | A print with Kit | Penny’s cradle |
 
@@ -65,7 +77,7 @@ The island pays six coins. While the ferry project is open the post sponsors the
 
 ## A night beyond West Track
 
-**A first outing.** Ask Kit about the hills. Leave the pickup at the end of West Track. Look for an offcut of sailcloth. When the worn ground runs out, try looking between the trees further up the slope. Trade who goes ahead when you hear water. There is no deadline. The old stone, the deer opening and a place to stay for the night are close enough for a morning walk.
+**A first outing.** Ask Kit about the hills. Leave the pickup at the end of West Track. Look for a short timber post with cream and teal bands. When the worn ground runs out, try looking between the trees further up the slope. Trade who goes ahead when you hear water. There is no deadline. The old stone, the deer opening and a place to stay for the night are close enough for a morning walk.
 
 **A question to take home.** Which part of the day would you have missed if your partner hadn't been there?
 
@@ -78,7 +90,7 @@ When both parts settle, each piece keeps the colour of the crew slot that last w
 
 Move beside either blanket and use **E**. During the day the first rest brings the whole crew to evening. Rest again there to sleep until dawn. Each connected person votes, with a second press to cancel a pending vote. At night, crew members can also turn in back at home. In the brief golden hour between the two usual rest periods, both need to be at camp to skip to dawn.
 
-Compare the sail the next morning. Tell Kit when you're back in town. If Kit starts with Penny, choose **Something else…**. Use **V** and look away from wildlife and other things you can note. In this part of Westfell the binoculars now give a second bearing, **Pickup**, to wherever the crew's truck actually is. Turn until the two numbers agree. A bearing is a direction. The ground between can still be steep, and you might prefer to follow the little sails back. The normal home option remains available.
+Compare the sail the next morning. Tell Kit when you're back in town. If Kit starts with Penny, choose **Something else…**. Use **V** and look away from wildlife and other things you can note. In this part of Westfell the binoculars now give a second bearing, **Pickup**, to wherever the crew's truck actually is. Turn until the two numbers agree. A bearing is a direction. The ground between can still be steep, and you might prefer to follow the worn path and painted posts back. The normal home option remains available.
 
 </details>
 
@@ -87,7 +99,7 @@ Compare the sail the next morning. Tell Kit when you're back in town. If Kit sta
 * The [host model](../../src/sky-fold.ts) takes the mean of the grounded walkers' positions on each rocker. A held offset moves its picture at bounded speed. The settle window starts when the last moving board comes to rest and both images are within balance. Half a second of stillness keeps a run across the deck from finishing the picture. The marked region extends 36 cm either side of each stud. The chime means a picture has entered this region. Listen for every inward crossing, even if a small correction was too short to produce the sound of wood moving. A glassy answer comes only with the first crossing.
 * The crew's optional `greenLife.fold` holds two image offsets, the last crew slot on each side and the calendar time of a completed crossing. A person leaving midway releases a board and keeps the offset. The server takes a save checkpoint on completion. Every view reads the same state. A later dawn changes the illustration even if you slept somewhere else. Kit remembers who worked the two halves on the day of the crossing and the following day. The older lines return on the third day and this cycle repeats. Old saves can start with the shelf empty.
 * The [portrait](../../src/assets/sailing-shadow.ts) is a small painting on the sail with artwork driven by the two offsets. There is one local light on the shelter meshes. The two lanterns and the shadows moving on the cloth are an illusion. The chimes are [short procedural voices](../../src/audio/westfell.ts), positioned on the floorboards and the sail. Entering earshot or skipping overnight resets the listener's comparison so the last response won't play again.
-* The [walk](../../src/west-track.ts) is a strip of softer growth and weathered fabric across existing land. The sails are flexible scenery. They have no collision or journal entry. The deck, blankets, screen, lanterns and flanks have physical boundaries. The host steps across a level deck. The [shoe rig](../../src/crew-floor.ts) samples the actual tilted board under each heel and toe, using the same fall back to level as the projected image. The [rock shelter](../../src/assets/west-ledge.ts) leaves a low space under a mesh roof. A tapered jump limit and a lower follow camera help fit people under it. The ground still has one effective walking height per horizontal point. A full cave with routes above and below would need layered floors, overhead collision, camera and weather boundaries, and a way to restore a save to the correct level.
+* The [walk](../../src/west-track.ts) is a strip of softer growth and scuffed earth across existing land. Seven painted timber posts stand beside the path, about 40–65 m apart along the walk. They have no collision or journal entry. The deck, blankets, screen, lanterns and flanks have physical boundaries. The host steps across a level deck. The [shoe rig](../../src/crew-floor.ts) samples the actual tilted board under each heel and toe, using the same fall back to level as the projected image. The [rock shelter](../../src/assets/west-ledge.ts) leaves a low space under a mesh roof. A tapered jump limit and a lower follow camera help fit people under it. The ground still has one effective walking height per horizontal point. A full cave with routes above and below would need layered floors, overhead collision, camera and weather boundaries, and a way to restore a save to the correct level.
 * [The game checks](../../test/sky-fold.test.mjs) cover the passage, changing roles, resting, camera, contact, saving, rejoining and the two sounds. For quick visual comparisons use [the Westfell study](../workbench.md#look-under-the-westfell-shelf). A two-person playtest can use **Go to → Westfell · old sail** to start on opposite sides. To check discoverability, start at the cottages instead.
 
 ## A broken branch

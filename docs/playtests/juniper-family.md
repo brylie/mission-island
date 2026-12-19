@@ -1,20 +1,30 @@
 # Juniper Island · family review
 
-**Playtest guide · Ready for family review · Last tended 2026-12-17**
+**Playtest guide · Ready for family review · Last tended 2026-12-18**
 
 ## Can you see my sail?
 
 On a disposable [playtest host](../../CONTRIBUTING.md#run-a-live-playtest-scenario), try **West track · Kit’s bundle**. One person walks back to the approach. The other tries each loop at Pine Elbow. Which strip can you see first? Swap places before committing to the second turn.
 
-Try **West track · Jo calls at dusk**. Decide together whether to go. If you walk, can the other player take over without a word? If you choose patrol, what tells you how it ended? Try **West track · Last steps to shelter** for a short solo turn. [Route clues and optional spoilers](../mechanics/west-track.md).
+Try **West track · Jo calls at dusk**. Decide together whether to go. Walk a few steps ahead, then let the gap widen. How does Jo’s pace change? Can the other player take over without a word? If you choose patrol, what tells you how it ended? Try **West track · Last steps to shelter** for a short solo turn. [Route clues and optional spoilers](../mechanics/west-track.md).
 
-For a second walk, pin West track directions on both screens. Greet Jo together. While both of you are still by the lantern, have one person try **Wait with Jo**. Send the other to the next sail. Can you tell where to wave and who needs to move? Have the person beside Jo stop walking. When Jo pauses, compare the two hints. Swap jobs at the turn and try again with the sound off. At the shelter open **Crew guide → Jo’s print · Westfell** on both screens. Can you tell where the crew tied each strip? Does the same picture stay after another walk?
+For a second walk, pin West track directions on both screens. Greet Jo together. While both of you are still by the lantern, have one person try **Wait with Jo**. Send the other to the next sail. Can you tell where to wave and who needs to move? Have the person beside Jo stop walking. When Jo pauses, compare the two hints. Swap jobs at the turn and try again with the sound off.
+
+Try **West track · Last steps to shelter** together with **Crew guide** closed on both screens. Wait at the doorway. How do you know Jo’s safe and the walk is over? Have one player walk away while the other stays with Jo. Take turns trying **E** at the shelter for **See Jo’s print**. Once you both leave, compare **Crew guide → Jo’s print · Westfell** on both screens. Can you tell where the crew tied each strip? Does the same picture stay after another walk?
 
 ### Browser check · 17 December 2026
 
 This run used browser tabs on one computer. A family session on separate devices remains open. In `headwaters` the pair cleared the grate before the branch. We tried `west-markers` and `west-call` solo and in pairs, shared a wave and swapped roles at the bends. In live `west-finish` both lamps sat flush and the print showed two walkers. In Workbench we edited the wait and lines, then discarded the draft.
 
 In a separate temporary copy, we set the wait to four dawns, the call to 22:00–23:00 and daylight practice to patrol endings only. We changed Jo’s words and chose **Save to project**. Only `west-track.json` changed. Restarting `west-call` at 22:30 showed the edited line in play.
+
+## Does the ride stay smooth on Low?
+
+Use Safari or another WebKit browser. Note each computer model, OS and browser version, window size, host, connection and game revision. Choose **Options → Graphics → Detail → Low** on both devices. Compare the same stretch of road solo, walking together, far apart and riding in one truck. Swap drivers. Where do you first feel a hitch?
+
+At each stop record both readings under **Graphics** on each screen. Frames per second (fps) count pictures drawn here. World updates received per second count messages from the host. A busy browser can delay both. In development or on a playtest server, press **M** to [mark the view](../iteration-tooling.md#playtest-marks). In a preview build take a device screenshot instead.
+
+**Local ridge check · 18 December 2026.** On one Mac in WebKit at 1040 × 686 on Low (x −95, z 210, yaw 2.87), sharing geometry reduced draw calls from 1,654 to 1,431. Both samples drew 2,135,220 triangles at about 26 fps. We measured no speedup in this view.
 
 ## Meet me by the mirror
 
@@ -85,7 +95,7 @@ MISSION_ISLAND_CHECKPOINT=schoolyard MISSION_ISLAND_CREW_SIZE=2 MISSION_ISLAND_S
 
 Open [the yard](http://127.0.0.1:5330/) in a separate browser profile for each person on the same machine. To play alone, keep only one profile connected and use **O → Live playtest → Crew → Solo → Start checkpoint**. Starting or restarting replaces the test session for both players.
 
-1. With **E** take the basketball. Try **G** or the left button. Face your friend and tap. Give them a chance to send it back. Face the hoop and release near the middle mark. Try a deliberate miss off the board. Can your partner catch the rebound?
+1. With **E** take the basketball. Throw with **E**, **G** or the left button. Face your friend and tap. Give them a chance to send it back. Face the hoop and release near the middle mark. Try a deliberate miss off the board. Can your partner catch the rebound? Try a dunk one step from the rim. Stay there facing the hoop, with your friend about three metres behind. Jump when they tap to pass. Do both of you see the alley-oop and the same points?
 2. Either chase the ball or wait for it to stop and press **E** away from it to return the set. Invent a rule. The other player gets to change it. For [another pitch](../mechanics/afternoon-yard.md), use **O → Playtest events → Go to** on each screen. Try **Ferry Green bocce**, **Mill horseshoes** or **Driftwood volleyball**. At the west end of the lane, can both of you see the throwing hand and follow the pallino with the default camera? Have one person hold Blue while Coral rolls. Both should see the result.
 3. Pick **Lantern Water · Rose Moon** in **Live playtest** and start together. Make a gesture in the game to hear the pond. Wait for one player to hear something the other hasn't noticed. Turn to follow it, go for a swim, or find the room with the lights on. Try **New moon** at the same landing.
 4. After the outing, can each person tell a story about something the other noticed or did that changed what happened?
@@ -305,6 +315,8 @@ On a second two-browser walk we turned the barrel four ways. The Copper flower s
 
 ## A swim before lunch
 
-Try the [outing for Tove](../mechanics/field-journal.md#the-silver-page) or choose **Through the kelp** on a fresh playtest host. Walk out from the middle umbrella until you are swimming. **V** puts on the mask. **WASD** swims, the mouse or arrows look around and **Space** switches between gliding near the top and dipping down with the fins. **V** brings you back.
+**Discover the fins.** Follow the [outing for Tove](../mechanics/field-journal.md#the-silver-page) to borrow the mask. Swim out from the middle umbrella and press **V**. Can you record the kelp from the surface with **E**? Agree to help Tove with **A forest underwater** and show her the note to borrow fins for both players.
+
+**Try the dive.** The **Through the kelp** checkpoint starts with the mask and fins already on loan. Swim out and press **V**. Swim with **WASD** and look with the mouse or arrows. Hold **Shift** to dive or **Space** to rise. Release both to hover. Press **V** again to return to the surface and lift the mask.
 
 Let one person choose a gap between the leaves. Can the other describe the same place looking up from below? Try exchanging views. Compare the sound of entering the water with hearing your friend swim by. Check the same place after the morning weather changes.

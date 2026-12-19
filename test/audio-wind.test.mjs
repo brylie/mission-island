@@ -8,7 +8,7 @@ import { createWindPlayer } from '../src/audio/wind-player.ts'
 import { canopyGain, nearestCanopies, windExposure } from '../src/audio/wind-model.ts'
 import { renderWind, windCue } from '../src/audio/wind-recipes.ts'
 import { islandTrees } from '../src/scenery.ts'
-import { coastPoint, grove, headland } from '../src/terrain.ts'
+import { coastPoint, groundHeight, grove, headland } from '../src/terrain.ts'
 import { breezeAt, gustAt } from '../src/wind.ts'
 import { town } from '../src/world.ts'
 import { FakeContext } from './support/fake-audio.mjs'
@@ -54,7 +54,7 @@ test('crowns are heard close by and fade smoothly at the edge of earshot', () =>
   assert.ok(near.some((tree) => tree.leafy) || near.some((tree) => !tree.leafy))
 })
 
-test('walking through the woods moves canopy voices only while they are silent', async () => {
+test('walking through the woods reuses canopy loops', async () => {
   const context = new FakeContext()
   const engine = createAudioEngine(() => context, { makeRenderer: inlineRenderer })
   const wind = createWindPlayer(engine)
@@ -66,5 +66,56 @@ test('walking through the woods moves canopy voices only while they are silent',
   const loops = context.started.filter((entry) => entry.loop)
   assert.ok(loops.length >= 3, 'open wind and at least one crown are playing')
   assert.ok(loops.length < 12, 'voices are reused, not restarted on every retarget')
+  wind.dispose()
+})
+
+test('a change of crown glides across the listener without muting the wind', async () => {
+  const context = new FakeContext()
+  const engine = createAudioEngine(() => context, { makeRenderer: inlineRenderer })
+  await engine.resumeFromGesture()
+  const pans = [], levels = []
+  const makeStereo = context.createStereoPanner.bind(context)
+  context.createStereoPanner = () => {
+    const node = makeStereo()
+    node.pan.setTargetAtTime = (target, at, seconds) => pans.push({ target, at, seconds })
+    return node
+  }
+  const lane = engine.lane
+  engine.lane = (bus, placement) => {
+    const channel = lane(bus, placement)
+    if (placement) levels.push(channel.input.gain)
+    return channel
+  }
+  const wind = createWindPlayer(engine)
+  const tree = { x: 3, z: 0, height: 6, leafy: true }
+  const ear = { x: 0, y: groundHeight(tree) + tree.height * windMix.canopy.crownHeightShare, z: 0 }
+  engine.setListener(ear, { x: 0, y: 0, z: 1 })
+  async function hear(crown) {
+    const delta = windMix.canopy.retargetSeconds
+    context.currentTime += delta
+    wind.frame(ear, context.currentTime, 0, delta, { canopies: [crown], exposure: 0, gust: 1 })
+    await setImmediate()
+    return pans.at(-1)
+  }
+
+  await hear(tree)
+  const right = await hear(tree)
+  assert.ok(right.target > 0.4 && right.target < 0.8, 'a broad but directional crown')
+  assert.equal(levels[0].value, windMix.canopy.level)
+  const stationary = await hear({ ...tree, leafy: false })
+  await hear({ ...tree, leafy: false })
+  assert.equal(stationary.target, right.target)
+  assert.equal(context.started.length, 4, 'two open layers, leaves and needles at the same spot')
+
+  const left = await hear({ ...tree, x: -3 })
+  assert.ok(left.target < -0.3)
+  assert.ok(levels[0].value > 0, 'no silence between trees')
+  // Web Audio setTargetAtTime approaches the new pan exponentially.
+  const after100ms = left.target + (right.target - left.target) * Math.exp(-0.1 / left.seconds)
+  assert.ok(after100ms > 0 && right.target - after100ms < 0.3)
+  await hear({ ...tree, x: 10 })
+  assert.ok(levels[0].value > 0 && levels[0].value < windMix.canopy.level * canopyGain(10))
+  await hear({ ...tree, x: 15 })
+  assert.equal(levels[0].value, 0)
   wind.dispose()
 })

@@ -66,7 +66,9 @@ export function createSunShafts(scene: Scene, shadows: ShadowGenerator) {
     strength = Math.max(0, lowSun) * (1 - weather.rain) ** sunShafts.rainExponent * (sunShafts.baseStrength + sunShafts.mistBoost * morningMist) * intensity
     scatteringColor = color
     const active = scene.activeCamera
-    const next = strength > sunShafts.visibilityThreshold && active?.mode === Camera.PERSPECTIVE_CAMERA && pass.isReady() ? active : undefined
+    // Low stops refreshing the sun depth map. Detach even when Automatic
+    // changes detail while the camera is already looking into the sun.
+    const next = sunlight.shadowEnabled && strength > sunShafts.visibilityThreshold && active?.mode === Camera.PERSPECTIVE_CAMERA && pass.isReady() ? active : undefined
     if (camera !== next) {
       camera?.detachPostProcess(pass)
       camera = next

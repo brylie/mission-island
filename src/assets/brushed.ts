@@ -75,6 +75,7 @@ export function brushed(m: MeshFactory, parent: TransformNode, shade: string, st
       const y = start + (end - start) * t * t
       const floor = long ? h.clip : h.lower
       const section = headSection(max(floor, y))
+      const tuck = cap ? h.band.inset * flat((y - h.band.start) / h.band.span) : 0
       const direction = angle - sweep * (1 - t) - (swept ? (h.break * front + bend * side) * weight : 0) + turn * tip * tip + weight * curl * sin(t * tau + phase)
       const arc = pitch * h.width * (1 - taper * tip * tip)
       const projection = (cap ? 0 : h.full * (1 - t) * (1 - t)) + (long ? h.curl * sin(t * h.waveRate + back) * t - h.inward * tip * tip : 0)
@@ -83,7 +84,7 @@ export function brushed(m: MeshFactory, parent: TransformNode, shade: string, st
         const part = Math.round(k * (h.sculpt.length - 1) / columns)
         const a = direction + (twice * k / columns - 1) * arc
         const flare = h.sculpt[part] * (h.padding + volume * (h.fall + weight)) * (1 - tip * h.taper)
-        const pad = (cap ? h.thread : h.stroke) + projection + flare - (long ? 0 : h.tuck * tip * tip * tip)
+        const pad = (cap ? h.thread : h.stroke) + projection + flare - tuck - (long ? 0 : h.tuck * tip * tip * tip)
         const root = flat(t / h.partDrop)
         const x = rounded(sin(a)) * (section.width + pad) * root - crownShift(!swept || cap, t) * root
         const z = rounded(cos(a)) * (section.depth + pad) * root + section.center

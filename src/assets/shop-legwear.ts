@@ -2,6 +2,7 @@ import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import { shopBottoms, shopShoes, type StockId } from '../wardrobe-stock'
 import { sweptDetail, type SweepPoint } from './crew-shapes'
+import { shoeCut } from './crew-foot'
 import { thighRim } from './crew-hips'
 import { thighJoin } from './geometry/crew-hips'
 import { legInset, shoeCuts, shoeTrim, trouserCuts, trouserTrim } from './geometry/shop-legwear'
@@ -112,8 +113,7 @@ function shoeProfile(id: StockId<'shoes'>, x: number, boot: boolean, high: boole
 // All boot geometry, including the trim, is authored in the hip's bind coordinates.
 export function buildShoe(m: MeshFactory, id: StockId<'shoes'>, root: TransformNode, s: number) {
   const { color, trim, detail, open, name } = shopShoes[id], x = -s * legInset
-  const boot = id === 'kelp-boots' || id === 'puddle-wellies'
-  const high = id === 'light-tops' || id === 'bracken-hikers'
+  const cut = shoeCut(id), boot = cut === 'boot', high = cut === 'high'
   const rows = shoeProfile(id, x, boot, high)
   const shoe = tailored(m, root, name, color, rows, shoeCuts.sectionSides, open ? 0 : shoeCuts.closedOpening)
   const vamp = panelSurface(shoe, 1, 1), shaft = panelSurface(shoe, 0, s)
@@ -124,8 +124,12 @@ export function buildShoe(m: MeshFactory, id: StockId<'shoes'>, root: TransformN
       const arch = arcSamples.map<SweepPoint>((u) => [x + u * width, y + height * Math.sqrt(1 - u * u), z - skew * u * s, ...band])
       sweptDetail(m, root, 'Woven sandal strap', color, arch, normal, sides)
     }
-    applique(m, root, 'Shell clasp', trim, clasp.outline, (u, v) =>
-      [x + clasp.outward * s + u * clasp.width, clasp.y + v * clasp.height, clasp.z + v * clasp.depth], upward)
+    const [front] = straps
+    applique(m, root, 'Shell clasp', trim, clasp.outline, (u, v) => {
+      const offset = clasp.outward * s + u * clasp.width
+      const t = offset / front.width
+      return [x + offset, front.y + front.height * Math.sqrt(1 - t * t) + clasp.lift, front.z - skew * t * s + v * clasp.depth]
+    }, upward)
   }
   else if (id === 'moth-shoes' || id === 'crab-clogs') {
     const motif = shoeTrim.vampApplique

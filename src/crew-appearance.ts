@@ -1,6 +1,6 @@
 import { unpackWrap } from './wrap.ts'
 import { fittings } from './frames.ts'
-import { isStockPiece, shopBottoms, shopHats, shopShoes, shopTops, stockChoices } from './wardrobe-stock.ts'
+import { isStockPiece, shopBottoms, shopHats, shopShoes, shopTops, stockChoices, type PieceSlot } from './wardrobe-stock.ts'
 
 const maxCrewNameCharacters = 24
 
@@ -101,6 +101,49 @@ export function isEveryday(uniform: Uniform) {
 
 export function wearsSwimsuit(appearance: CrewAppearance) {
   return isEveryday(appearance.uniform) && appearance.shirt === 'lagoon'
+}
+
+const farmWorkwear = { shirt: 'dock-jacket', trousers: 'crab-cargo', shoes: 'puddle-wellies', hat: 'rain-brim' } as const
+
+export function wornStock<Slot extends PieceSlot>(slot: Slot, appearance: CrewAppearance) {
+  if (appearance.uniform !== 'farmer' && (!isEveryday(appearance.uniform) || (slot === 'trousers' && wearsSwimsuit(appearance)))) return
+  const id = appearance.uniform === 'farmer' ? farmWorkwear[slot] : appearance[slot]
+  return isStockPiece(slot, id) ? id : undefined
+}
+
+const workwear = {
+  courier: { trousers: '#414e64', shoes: '#75533d' },
+  rescue: { trousers: '#47383a', shoes: '#252630' },
+  angler: { trousers: '#303f50', shoes: '#4d3a30' },
+}
+
+const slateTrouserDye = '#617c90'
+const sandTrouserDye = '#bd9b6e'
+const everydayTrousers = { 'default': '#405464', 'slate': slateTrouserDye, 'sand': sandTrouserDye, 'slate-shorts': slateTrouserDye, 'sand-shorts': sandTrouserDye }
+
+// Resolve both the mesh and its dye from the worn garment. The saved shorts
+// and shoes stay on the profile even when a uniform replaces them.
+export function fittedLegwear(appearance: CrewAppearance) {
+  const { uniform } = appearance
+  const job = uniform === 'courier' || uniform === 'rescue' || uniform === 'angler' ? workwear[uniform] : undefined
+  const bottom = wornStock('trousers', appearance)
+  const footwear = wornStock('shoes', appearance)
+  const everyday = isEveryday(uniform)
+  const swim = wearsSwimsuit(appearance)
+  const cut = bottom ?? (everyday && !swim ? appearance.trousers : undefined)
+  const shoes = everyday ? appearance.shoes : undefined
+  const trouserColor = job?.trousers ?? (isStockPiece('trousers', cut) ? shopBottoms[cut].color : everydayTrousers[cut ?? 'default'])
+  const shoeColor = footwear ? shopShoes[footwear].color : job?.shoes ?? (shoes === 'brown' ? '#76523a' : '#394847')
+  const cuff = cut === 'slate-shorts' ? '#8197a7' : cut === 'sand-shorts' ? '#d8bb8f' : undefined
+  const bare = shoes === 'bare' || (swim && !shoes)
+  return { bottom, footwear, trouserColor, shoeColor, cuff, bare }
+}
+
+// Resolve only the rendered headwear. Leave the saved everyday choices in place.
+export function fittedHat(look: CrewAppearance) {
+  if (look.hat === 'none') return 'none'
+  if (!isEveryday(look.uniform)) return wornStock('hat', look)
+  return look.hat ?? (wearsSwimsuit(look) ? 'none' : undefined)
 }
 
 export function uniformPalette(uniform: Uniform, id: number) {

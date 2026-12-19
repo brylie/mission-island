@@ -7,13 +7,13 @@ const strides = westFooting.slice(1).map((next, i) => {
   const length = Math.hypot(next.x - x, next.z - z)
   return { x, z, length, dx: (next.x - x) / length, dz: (next.z - z) / length }
 })
-export const westSails = w.threads.map(([along, side]) => {
+export const westPosts = w.posts.map(([along, side]) => {
   let left: number = along
   for (const { x, z, length, dx, dz } of strides) {
-    if (left <= length) return { x: x + left * dx + side * dz, z: z + left * dz - side * dx, dx, dz, side: Math.sign(side) }
+    if (left <= length) return { x: x + left * dx + side * dz, z: z + left * dz - side * dx }
     left -= length
   }
-  throw new Error('Sail falls beyond the last foot of the Westfell walk')
+  throw new Error('Post falls beyond the last foot of the Westfell walk')
 })
 
 const [start, end] = [westFooting[0], westFooting[westFooting.length - 1]]

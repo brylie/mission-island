@@ -1,3 +1,4 @@
+import type { ClientDetail } from './client-rates.ts'
 import { devViewParams } from './dev-view.ts'
 import { landscapeLink } from './playtest-link.ts'
 import { authoredNear, playtestMarkVersion, roundPoint, type AuthoredEntry, type MarkTarget } from './playtest-mark.ts'
@@ -6,6 +7,15 @@ import { authoredNear, playtestMarkVersion, roundPoint, type AuthoredEntry, type
 // Pure, so the tests check exactly what an agent will read.
 
 interface Orbit { target: number[], alpha: number, beta: number, radius: number, fov: number }
+
+interface Point { x: number, y: number, z: number }
+
+// Lens cameras already have world coordinates, even below the waterline.
+export function lensOrbit({ eye, target, fov }: { eye: Point, target: Point, fov: number }): Orbit {
+  const x = eye.x - target.x, y = eye.y - target.y, z = eye.z - target.z
+  const radius = Math.hypot(x, y, z)
+  return { target: [target.x, target.y, target.z], alpha: Math.atan2(z, x), beta: Math.acos(y / radius), radius, fov }
+}
 
 interface MarkInput {
   origin: string
@@ -17,6 +27,7 @@ interface MarkInput {
   camera?: Orbit
   weather?: { hour: number, rain: number }
   clock: number
+  client?: ClientDetail
   checkpoint?: string
   layout: Record<string, Record<string, unknown>>
 }
@@ -79,7 +90,7 @@ export function buildMarkRecord(input: MarkInput) {
     nearby,
     ...(player && { player: { name: player.name, ...roundPoint(player) } }),
     ...(camera && { camera: roundOrbit(camera) }),
-    ...(weather && { island: { ...weather, clock: Number(input.clock.toFixed(1)) } }),
+    ...(weather && { island: { ...weather, ...input.client, clock: Number(input.clock.toFixed(1)) } }),
     links: markLinks(input.origin, camera, weather, input.clock),
   }
 }

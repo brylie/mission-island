@@ -1,3 +1,4 @@
+import { bindMarkKey, markNotice } from './mark-shortcut'
 import type { Interaction } from './interaction-options'
 import { buildMarkRecord } from './playtest-mark-record'
 import { markBody, markLimits, playtestMarkPath, type MarkNotes } from './playtest-mark'
@@ -7,7 +8,6 @@ import type { Snapshot } from './protocol'
 // The M key in a dev or playtest build: grab the view and what the reticle is on, ask for two
 // optional notes, and send the mark to the dev server, which saves it for a code agent to read.
 
-const toastMs = 5000
 const httpCreated = 201
 // Esc waits for a save in flight, so a stalled dev server must turn into an error the tester can leave.
 const saveTimeoutMs = 15_000
@@ -72,27 +72,16 @@ function createDialog() {
 
 export function createPlaytestMarks(options: MarkOptions) {
   const view = createDialog()
-  // The toast stays in the page and only its text changes, so screen readers announce each save.
-  const toast = Object.assign(document.createElement('p'), { className: 'mark-toast' })
-  toast.setAttribute('role', 'status')
-  document.body.append(toast)
+  const show = markNotice()
   let pending: { record: ReturnType<typeof buildMarkRecord>, image: Promise<string> } | undefined
-  let toastTimer: ReturnType<typeof setTimeout> | undefined
   let saving = false
-
-  function show(text: string) {
-    toast.textContent = text
-    clearTimeout(toastTimer)
-    toastTimer = setTimeout(() => {
-      toast.textContent = ''
-    }, toastMs)
-  }
 
   function capture() {
     const crew = options.crew()
     const player = crew?.state.players.find((entry) => entry.id === crew.id)
+    if (!crew || !player) return
     const view = options.view()?.mark()
-    if (!crew || !player || !view) return
+    if (!view) return
     // A failed frame is reported when the mark is saved, not as an unhandled rejection now.
     view.screenshot.catch(() => undefined)
     const { state } = crew
@@ -107,6 +96,7 @@ export function createPlaytestMarks(options: MarkOptions) {
       camera: view.camera,
       weather: view.weather ?? state.weather,
       clock: view.clock,
+      client: view.client,
       checkpoint: state.playtest?.checkpoint,
       layout,
     })
@@ -178,6 +168,7 @@ export function createPlaytestMarks(options: MarkOptions) {
   // The Controls list names the key only where marks exist.
   document.getElementById('mark-control')?.removeAttribute('hidden')
   view.dialog.addEventListener('close', () => {
+    if (view.dialog.open) return
     pending = undefined
     view.shot.removeAttribute('src')
   })
@@ -192,30 +183,51 @@ export function createPlaytestMarks(options: MarkOptions) {
 
   function open() {
     if (view.dialog.open) return
-    pending = capture()
-    if (!pending) return
+    try {
+      pending = capture()
+    }
+    catch {
+      show('Could not capture this view. Try again or take a screenshot.')
+      return
+    }
+    if (!pending) {
+      show('Join the island and wait for the view to load before marking.')
+      return
+    }
     options.pause()
+    view.shot.removeAttribute('src')
     view.subject.textContent = `Looking at: ${pending.record.label}`
     view.wrong.value = ''
     view.wanted.value = ''
-    view.status.textContent = ''
     view.status.removeAttribute('data-error')
-    pending.image.then((src) => {
-      view.shot.src = src
-    }, (error: Error) => {
-      view.status.textContent = `No screenshot: ${error.message}`
-      view.status.setAttribute('data-error', '')
-    })
     view.dialog.showModal()
     view.wrong.focus()
+    view.status.textContent = 'Capturing screenshot…'
+    const mark = pending
+    mark.image.then((src) => {
+      if (pending !== mark) return
+      view.shot.src = src
+      if (!saving) view.status.textContent = 'Screenshot ready.'
+    }, () => {
+      if (pending !== mark || saving) return
+      view.status.textContent = 'Screenshot failed. Discard and try again or take a screenshot yourself.'
+      view.status.setAttribute('data-error', '')
+    })
   }
 
-  // M works under pointer lock and outside it; the game's own key handler ignores it.
-  window.addEventListener('keydown', (event) => {
-    if (event.code !== 'KeyM' || event.repeat || event.metaKey || event.ctrlKey || event.altKey || !options.ready()) return
-    event.preventDefault()
-    open()
-  })
+  bindMarkButton(options.ready, open)
 
   return { dialog: view.dialog }
+}
+
+function bindMarkButton(ready: () => boolean, open: () => void) {
+  bindMarkKey(ready, open)
+  const button = Object.assign(document.createElement('button'), { type: 'button', className: 'controls-toggle mark-button', textContent: 'Mark ' })
+  button.setAttribute('aria-haspopup', 'dialog')
+  button.setAttribute('aria-keyshortcuts', 'M')
+  button.append(Object.assign(document.createElement('kbd'), { textContent: 'M' }))
+  button.addEventListener('click', () => {
+    if (ready()) open()
+  })
+  document.getElementById('controls-toggle')?.before(button)
 }

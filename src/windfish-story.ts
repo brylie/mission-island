@@ -25,9 +25,9 @@ export function windfishStory(state: Snapshot): Exchange[] {
     { line: '“Bits of our old sail. The school’s lent your skiff a new one. Paddle with Shift. Follow the tail for a good wind!”' },
   ]
   if (tale?.ends[0].paid === 1) return [{ line: '“The blue one’s out? Take the little gold float for a swim. Or pull it with the skiff.”' }]
-  if (tale?.ends[1].paid === 1) return [{ line: '“That’ll be the blue loop still caught. Follow the post down in your mask.”' }]
+  if (tale?.ends[1].paid === 1) return [{ line: '“That’ll be the blue loop still caught. In your mask, hold Shift to follow the post down.”' }]
   return [
-    { line: '“Those fins are yours to borrow. Try Space in your mask. There’s a fish out past the kelp I used to see from my window.”', question: 'All the way from here?' },
+    { line: '“In your mask, hold Shift to dive or Space to rise. There’s a fish out past the kelp I used to see from my window.”', question: 'All the way from here?' },
     { line: '“From the school roof! It flew. Now there’s just a strip of red cloth on a float, a little left of the middle umbrella.”', question: 'Where did it go?' },
     { line: '“Follow the post down. There was a blue loop below and a gold one up top. We pulled them apart, swimming backwards. Once we used the skiff.”' },
   ]

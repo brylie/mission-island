@@ -137,8 +137,20 @@ function lane(m: MeshFactory, root: TransformNode) {
   const { w, d, paint } = grounds.bowls
   m.box(0, 0, 0, w, stripe.rise, d, createSurfaceMaterial(m.scene, 'sand', paint, summerKit.finish), root, false)
   boundary(m, root, 'bowls')
+  const { box, rack, slot, timber, lip } = summerKit.bocce
+  const x = -summerKit.marks.roll
+  chalk(m, root, x + box * half, 0, stripe.width * across, d)
+  chalk(m, root, x - box * half, 0, stripe.width, box + stripe.width)
   for (const side of ends) {
-    chalk(m, root, side * (w * half - a.board), 0, stripe.width, d)
+    chalk(m, root, x, side * box * half, box - stripe.width, stripe.width)
+    // Two open-bottom pockets cradle the bowls at their normal resting height.
+    const z = side * rack, span = slot * across
+    for (const sign of ends) {
+      m.box(x, lip * half, z + sign * slot, span * across + timber, lip, timber, c.oak, root)
+    }
+    for (const divider of [-1, 0, 1]) {
+      m.box(x + divider * span, lip * half, z, timber, lip, span - timber, side > 0 ? c.blue : c.red, root)
+    }
     for (const end of ends) m.box(side * w * a.chamfer, a.rail, end * d * half, a.ends, stripe.width, a.rail, side > 0 ? c.red : c.blue, root)
   }
 }

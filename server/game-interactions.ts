@@ -79,6 +79,7 @@ export function createGameInteractions(
   const play = createRecreation(state)
   const stage = lanternStage()
   const loft = createLoft(state, notifyCrew, checkpoint)
+  const green = createGreenLife(state, notifyCrew, checkpoint)
   const west = createWestWalk(state, notifyCrew, checkpoint)
   const interactions = createInteractions(state, mergeDisjoint(
     walkHandlers(state, checkpoint),
@@ -88,7 +89,7 @@ export function createGameInteractions(
     mail.interactions,
     loft.interactions,
     play.interactions,
-    createGreenLife(state, notifyCrew, checkpoint),
+    green.interactions,
     createPost(state, notifyCrew, ferry.sponsor, checkpoint),
     gate.interactions,
     swell.interactions,
@@ -106,6 +107,7 @@ export function createGameInteractions(
   ), physics, checkpoint, metrics)
   return {
     interactions,
+    green,
     west,
     loft,
     mail,

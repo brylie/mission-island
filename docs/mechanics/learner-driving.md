@@ -1,12 +1,32 @@
 # Learner driving: practice tours
 
-**Playable. Last tended 2026-12-16.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
+**Playable. Last tended 2026-12-19.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
 
 ## From the passenger seat
 
-Try the yellow lorry together on the way out of the village. Take a seat with **F**. A passenger can hold the right mouse button to wave out of the open window. Move the camera around to the front to look at your friend. **C** gives the passenger an island view to help pick a turn. In a stopped cab, both can hop out with **F** and swap who boards first. There is one seat on the farm tractor.
+Try the yellow lorry together on the way out of the village. Press **E** by the left door to drive or by the right door to ride as a passenger, even if nobody is driving yet. If that seat is taken, you get the other one. Approaching along the centre line favours the wheel. A passenger can hold the right mouse button to wave out of the open window. Move the camera around to the front to look at your friend. **C** gives the passenger an island view to help pick a turn. In a stopped cab, both can hop out with **E** and swap sides. There is one seat on the farm tractor.
 
 At Fire Supplies, look at the red pickup. **E** takes the indicated gear. **F** boards even when the reticle is on a tool. Take a turn where the old paving gives way to the fire road. The low chatter is a different engine from the tractor’s slower pulse. A friend on foot hears that source follow the right vehicle. Listen for little stones from under the tyres, the wash on wet paving and an occasional heavier splash on the wet strip at Alder ford. Rain can change the width of that strip as the stream rises.
+
+### Sound the horn
+
+At the wheel of the lorry, tractor or pickup, tap **Q** for a short horn. In the rescue pickup, **Z** turns on the roof lights and **Q** becomes a quick chirp. **X** switches the siren on or off and leaves the lights on. Press **Z** again to quiet both. Stepping out or disconnecting also switches them off.
+
+Nearby crew hear each signal follow the vehicle through the effects volume. The host spaces out repeated taps. Both seats get a short message when the host confirms a horn, chirp or switch change. You can read whether the siren is on even with sound muted and reduced motion keeping both lit lenses steady. The shortcuts also work when a game button has keyboard focus, including when you close Options and focus returns to its button.
+
+### Recover a stuck vehicle
+
+If the wheels spin while the belly rests on a rock, release the accelerator, hold **Space** to brake and stay at the wheel. Open **Options** with **O** and choose **Stuck? Recover vehicle nearby**. Only the driver sees this button. **Respawn at home** is a separate action for your character.
+
+The host checks how fast the vehicle body moves, even when it tilts or slides sideways. It looks up to 14 metres away, trying the closest clear road samples first. Away from roads it can right the vehicle in place or try nearby dry ground. It avoids fords, flooded channels, steep ground, obstacles, other crew and the next practice ring. If no spot works, clear the area and try again. Wait two seconds between attempts.
+
+Seated crew, held tools and stowed rescue gear come along. Anyone standing on the flatbed must step off first. The host sets each loaded crate into a bed slot. If more than three crates are stacked aboard, unload the extras first. Your job and tour continue where you left off. Recovery earns no driving credit.
+
+### Winch the fallen alder
+
+At the Headwaters bend, you can roll the branch on foot or bring the rescue pickup. Drive past the branch to the west, turn towards it and stop with the pile between your bumper and the branch. Look for **Shift+E**. Tap it once and stay parked as the hook goes out and the line draws the branch onto the verge. A friend can clear the grate separately. **E** still steps out.
+
+Moving off, stepping out or losing the driver’s connection stops the pull. The host checks the pickup’s angle, distance, speed and the current storm throughout. The three-second pull is temporary. Only a completed clearance is saved, using the same record as rolling the branch by hand. The next cloudburst can bring another branch down.
 
 ### How the ride works
 
@@ -16,11 +36,11 @@ The tyres, spray and sound share a [contact sample](../../src/tyre-surface.ts). 
 
 ## Driving a stop
 
-Walk up to a stopped vehicle and press **F** to take the wheel. A crewmate can ride in the pickup's passenger seat; the tractor seats only its operator. Whoever boards before the tour's first stop sees what the tour is, for example **Rescue tour** `12 stops, village to Highwood and back`.
+Walk up to the left door of a stopped vehicle and press **E** to take the wheel. Use **F** to board or leave even when another action has the **E** prompt. A crewmate can ride in the pickup's passenger seat. The tractor seats only its operator. The opening notice gives the tour name and number of stops.
 
-While you ride, the prompt, the mission card and the map name the next stop. The card reads `Stop 3 of 12: Harbor Depot. Stop inside the ring of cones; the driver earns 10 Emergency driving XP.` A gold ring with orange cones marks the stop on the ground, and the map shows it as a hollow gold ring. The card names only the stop, because it is read while driving.
+Follow the gold dots along the road and on the map. Both riders see the next stop and one turn at a time. If you miss a turn, the dots update from the nearest road. Look for the gold ring with orange cones. Pinning West track or following the music hides the practice route.
 
-Pull up within 4 m of the ring's centre and brake to a full stop with **Space**. The prompt says when to pull forward into the ring or finish stopping. The driver earns 10 career XP and the next stop comes up for the whole crew, so partners can take turns at the wheel. Only the driver earns driving XP. Once the vehicle has stopped, the stop's lesson shows as a notice for 9 seconds: the driver reads `Harbor Depot: The depot’s fire station stands…`, and everyone else reads `Ana stopped at Harbor Depot: … · +10 Emergency driving`.
+Pull up within 4 m of the ring's centre and brake to a full stop with **Space**. The driver earns 10 career XP and the next stop comes up for the whole crew, so partners can take turns at the wheel. Open **Details** to read the last stop’s lesson and see your progress.
 
 ## Two Left Boots
 
@@ -97,7 +117,7 @@ The ring and the map ring go away. A finished tour pays nothing more: stopping a
 
 The tour repeats only when the crew chooses. While it is finished:
 
-- aboard, the card reads `Rescue tour complete: 12 stops. At the pickup’s driver’s door, press E to start the tour again, or aim at its cab.`, and the seated prompt reads `Exit pickup · tour complete · then E at the driver’s door to go again`. At the wheel, **E** does nothing;
+- aboard, the card reads **Rescue tour complete**. Press **E** to exit when parked.
 - on foot within 4 m of the stopped vehicle, the same card shows, so the instruction stays in view while you follow it. It gives way to an active delivery, fire, market order or wildfire card, so a crew collecting extinguishers at Fire Supplies still sees its mission;
 - at the driver's door, where the driver steps out, **E · Start the pickup practice tour again** is the first thing **E** does, with no aim needed. This works with the keyboard alone. Because the driver steps out there, **E** meant for the bed's gear restarts a finished tour instead; that does no harm, and gear is taken by aiming at it;
 - anywhere else beside the vehicle the restart comes last of everything **E** can do, so **E** at the bed still takes gear and **E** at a fire station still refills. Aim the reticle at the cab to pick it there.
@@ -114,7 +134,7 @@ The key is the tour's stop names, in order. A save whose key differs, or a save 
 
 ## Playtests
 
-**Ordinary.** Run the `learner-pickup` checkpoint with two crewmates. The first takes the wheel and reads the tour's opening notice; the second rides. Drive the circuit, swapping drivers at the trailhead. Check that each stop pays its driver once, that its lesson shows once the pickup stops, and that the summary at Fire Supplies gives each of you your own XP. Then the crewmate who was not driving walks to the driver's door and presses **E** to start the tour again.
+**Ordinary.** Run the `learner-pickup` checkpoint with two crewmates. Check both players can follow the dots around bends. Swap drivers at the trailhead. Check each stop pays its driver once, its lesson is available under Details and the summary at Fire Supplies gives each of you your own XP. Then have the passenger walk to the driver's door and press **E** to start the tour again.
 
 **Revealing edge case.** Finish the tour, then restart the host before anyone starts it again. Board the pickup: the card still reads `Rescue tour complete`, there is no ring, and stopping at the Fire Watch pays nothing. Step out at the bed and press **E**: you take gear and the tour stays finished. Only **E** at the driver's door, or aimed at the cab, brings stop 1 back.
 

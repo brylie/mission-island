@@ -1,26 +1,44 @@
-import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
-import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture'
-import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial.js'
+import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture.js'
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import type { MeshFactory } from '../island-meshes'
-import { groundHeight } from '../terrain'
-import { distance, type Point } from '../world'
-import { fingerpost as f, forks } from './geometry/wayfinding'
+import { groundHeight } from '../terrain.ts'
+import { boardUVs } from './board-uvs.ts'
+import { fingerpost as f, forks } from './geometry/wayfinding.ts'
 
-function paint(m: MeshFactory, post: TransformNode, text: string, side: number) {
-  const { width, height, font, white, base, left, right, head, foot, uv, indices, depth, glow } = f.print
-  const label = new DynamicTexture(text, { width, height }, m.scene, true)
-  label.drawText(text, null, base, font, white, f.paint, true)
-  const face = new StandardMaterial(text, m.scene)
+const sides = ['out', 'back'] as const
+const half = 0.5
+
+function paint(m: MeshFactory) {
+  const { width, height, font, white, base, glow, borderX, borderY } = f.print
+  const size = { width: width * sides.length, height: height * forks.length }
+  const label = new DynamicTexture('Fingerposts', size, m.scene, true)
+  const brush = label.getContext() as CanvasRenderingContext2D
+  brush.fillStyle = f.cream
+  brush.fillRect(0, 0, size.width, size.height)
+  brush.font = font
+  brush.textAlign = 'center'
+  forks.forEach((site, row) => {
+    sides.forEach((side, column) => {
+      const x = column * width, y = row * height
+      brush.fillStyle = f.paint
+      brush.fillRect(x + borderX, y + borderY, width - borderX - borderX, height - borderY - borderY)
+      brush.fillStyle = white
+      brush.fillText(site[side], x + width * half, y + base, width - borderX - borderX)
+    })
+  })
+  label.update()
+  const face = new StandardMaterial('Fingerposts', m.scene)
   face.diffuseTexture = label
   face.emissiveTexture = label
   face.emissiveColor.set(glow, glow, glow)
   face.specularColor.setAll(0)
-  const x = side * left, end = side * right, z = -side * depth
-  m.surface(text, [x, foot, z, end, foot, z, end, head, z, x, head, z], [...indices], face, post, [...uv])
+  return face
 }
 
 export function vergePosts(m: MeshFactory) {
-  const posts = forks.map((site) => {
+  const lettering = paint(m)
+  forks.forEach((site, row) => {
     const post = new TransformNode(site.out, m.scene)
     post.position.set(site.x, groundHeight(site), site.z)
     post.rotation.y = site.heading
@@ -28,13 +46,7 @@ export function vergePosts(m: MeshFactory) {
     m.box(0, f.crown, 0, ...f.cap, f.cream, post)
     m.box(0, f.stripe, 0, ...f.strap, f.cream, post)
     m.box(0, f.belt, 0, ...f.strap, f.ochre, post)
-    m.box(0, f.boardY, 0, ...f.board, f.cream, post)
+    boardUVs(m.box(0, f.boardY, 0, ...f.board, lettering, post), row, forks.length, sides.length)
     m.batchModel(post)
-    paint(m, post, site.out, 1)
-    paint(m, post, site.back, -1)
-    return { post, site }
   })
-  return (eye: Point) => {
-    for (const { post, site } of posts) post.setEnabled(distance(eye, site) < f.reach)
-  }
 }

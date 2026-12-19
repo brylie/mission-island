@@ -1,0 +1,54 @@
+.sleep-lids {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 31;
+  background: rgb(10 24 33 / var(--closed, 0));
+}
+.sleep-lids::before, .sleep-lids::after {
+  content: "";
+  position: absolute;
+  inset-inline: -12%;
+  height: 66%;
+  background: #0a1821;
+  box-shadow: 0 0 5vh 3vh #0a1821;
+}
+.sleep-lids::before {
+  bottom: 100%;
+  border-radius: 0 0 55% 55%;
+  transform: translateY(calc(-20% + 120% * var(--closed, 0)));
+}
+.sleep-lids::after {
+  top: 100%;
+  border-radius: 55% 55% 0 0;
+  transform: translateY(calc(20% - 120% * var(--closed, 0)));
+}
+
+/* Cottage doors have no visible interior. A little quilt, pillow and sleeping head
+   appear as the scene goes dark, without moving the player into the road. */
+.sleep-lids i {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 116px;
+  height: 36px;
+  background: radial-gradient(ellipse 13px 10px at 23px 15px, #704130 94%, transparent),
+    radial-gradient(ellipse 20px 6px at 23px 24px, #f8eaca 94%, transparent),
+    linear-gradient(transparent 74%, #b57750 74%);
+  border-inline: 5px solid #b57750;
+  border-radius: 4px;
+  opacity: var(--closed, 0);
+}
+.sleep-lids i::after {
+  content: "";
+  position: absolute;
+  inset: 9px 0 5px 31px;
+  border-radius: 15px 25px 0 0;
+  background: linear-gradient(90deg, #edb24e 10%, #f8eaca 10% 16%, #42807e 16% 83%, #edb24e 83% 88%, #42807e 88%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sleep-lids::before, .sleep-lids::after, .sleep-lids i { display: none; }
+}

@@ -1,6 +1,7 @@
 // The root and tips use the same wind field. The alpha of each vertex
 // is its height above the soil, independent of atlas cutout coverage.
 export const leafWind = {
+  CUSTOM_VERTEX_DEFINITIONS: 'uniform vec4 forestBreeze;',
   CUSTOM_VERTEX_UPDATE_WORLDPOS: `
     #ifdef VERTEXCOLOR
     vec2 patchPosition = worldPos.xz;
@@ -15,6 +16,7 @@ export const leafWind = {
 } as const
 
 export const crownLight = {
+  CUSTOM_FRAGMENT_DEFINITIONS: 'uniform vec4 lowSun, rimLight, lunar, shoulderAt;',
   CUSTOM_FRAGMENT_BEFORE_LIGHTS: `
     // Clip only sprays that would lie between our eye and the back of
     // the walker. Keep the outside of the frame and the view beyond.

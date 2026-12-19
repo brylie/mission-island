@@ -4,7 +4,8 @@ import { compactTractorColliders, compactTractorSpec } from './assets/geometry/c
 import type { CrewSignal } from './rescue-gear.ts'
 import { responsePickupColliders, responsePickupSpec } from './assets/geometry/response-pickup.ts'
 import { compactTractorDrive, responsePickupDrive } from './vehicles/learner-drives.ts'
-import { distance, offset, type Point, type Pose } from './world.ts'
+import type { Snapshot } from './protocol.ts'
+import { distance, localPoint, offset, truckSeatSpeed, type Point, type Pose } from './world.ts'
 import { learnerVehicleLayout } from './worlds/starter/layout/places.ts'
 import { rescueTourIntro, rescueTourStops, type PracticeStop } from './rescue-tour.ts'
 
@@ -157,24 +158,41 @@ export function practiceLesson(id: LearnerVehicleId) {
   }
 }
 
-export type LearnerSeat = 'driver' | 'passenger'
+type LearnerSeat = 'driver' | 'passenger'
 
 export function seatOffset(id: LearnerVehicleId, seat: LearnerSeat) {
   const seats: Partial<Record<LearnerSeat, { x: number, y: number, z: number }>> = learnerVehicles[id].seats
   return seats[seat]
 }
 
-type Rider = { seat: string | null, vehicle?: LearnerVehicleId }
+const truckBoardReachM = 4.5
+const centreToleranceM = 0.1
 
-// The first free seat, driver before passenger.
-export function openLearnerSeat(players: readonly Rider[], id: LearnerVehicleId) {
-  const taken = (seat: LearnerSeat) => players.some((entry) => entry.vehicle === id && entry.seat === seat)
-  return (['driver', 'passenger'] as const).find((seat) => seatOffset(id, seat) && !taken(seat))
-}
+// A straight approach from the front or rear favours the wheel. The host
+// recomputes both the vehicle and its free seat when the request arrives.
+export function roadSeat(state: Snapshot, player: Point) {
+  function available(vehicle?: LearnerVehicleId) {
+    const ride = vehicle ? state.vehicles[vehicle] : state.truck
+    const right = localPoint(ride, player).x > centreToleranceM
+    const order: LearnerSeat[] = right ? ['passenger', 'driver'] : ['driver', 'passenger']
+    const seat = order.find((name) => (!vehicle || seatOffset(vehicle, name))
+      && !state.players.some((entry) => entry.vehicle === vehicle && entry.seat === name))
+    if (seat) return { vehicle, seat }
+  }
 
-// Whether the flatbed still has a free seat. Learner seats name their vehicle.
-export function flatbedHasSeat(players: readonly Rider[]) {
-  return (['driver', 'passenger'] as const).some((seat) => !players.some((entry) => entry.seat === seat && !entry.vehicle))
+  let nearest = Math.abs(state.truck.speed) <= truckSeatSpeed && distance(player, state.truck) < truckBoardReachM
+    ? available()
+    : undefined
+  let range = nearest ? distance(player, state.truck) : Infinity
+  for (const id of learnerVehicleIds) {
+    const ride = state.vehicles[id]
+    if (!besideStoppedLearner(ride, player) || distance(ride, player) >= range) continue
+    const open = available(id)
+    if (!open) continue
+    nearest = open
+    range = distance(ride, player)
+  }
+  return nearest
 }
 
 // Whether a crewmate on foot is in reach of a stopped learner vehicle.
@@ -198,13 +216,6 @@ export function atDriverDoor(id: LearnerVehicleId, vehicle: Pose, player: Point)
 // A stopped learner vehicle in reach whose tour is finished, so its card can say how to go again.
 export function finishedTourBeside(state: { vehicles: Record<LearnerVehicleId, Point & { speed: number }>, practice: Record<LearnerVehicleId, number> }, player: Point) {
   return learnerVehicleIds.find((id) => practiceTourFinished(id, state.practice[id]) && besideStoppedLearner(state.vehicles[id], player))
-}
-
-// The nearest learner vehicle that is stopped, in reach and has a free seat.
-export function nearestBoardableLearner(vehicles: Record<LearnerVehicleId, Point & { speed: number }>, players: readonly Rider[], player: Point) {
-  return learnerVehicleIds
-    .filter((id) => besideStoppedLearner(vehicles[id], player) && openLearnerSeat(players, id))
-    .sort((a, b) => distance(vehicles[a], player) - distance(vehicles[b], player))[0] as LearnerVehicleId | undefined
 }
 
 const nearMissRadii = 2

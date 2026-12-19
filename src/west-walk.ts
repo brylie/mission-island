@@ -6,7 +6,7 @@ import { westTrackStep, type WestTrackFacts } from './storylines/west-track.ts'
 import { dawnsBetween, daySeconds } from './weather.ts'
 import { westBends } from './assets/geometry/west-bends.ts'
 import { westFooting } from './west-track.ts'
-import { distance, type Point } from './world.ts'
+import { crewWalkSpeed, distance, type Point } from './world.ts'
 
 // Final climb, from the split pine to the rock shelf. Reuse the worn line
 // between bends so the night walk stays in the existing forest clearing.
@@ -29,6 +29,18 @@ export interface WestWalk {
   markedAt?: number
   outcome?: 'crew' | 'patrol'
   outing?: { practice: boolean, along: number, guiding: boolean }
+}
+
+// The approach only leads to an uncollected bundle. At a bend show
+// exactly the choices still available, or the sail that guides this walk.
+export function bundleWaiting(west?: WestWalk) {
+  return Boolean(west && !west.kit)
+}
+
+export function bendMarker(west: WestWalk | undefined, bend: number, spot: number) {
+  if (!west?.kit || (west.outcome && !west.outing)) return
+  if (west.strips[bend] === spot) return 'sail'
+  if (bend <= west.strips.indexOf(null)) return 'loop'
 }
 
 function phase(west?: WestWalk): WestTrackFacts['phase'] {
@@ -99,6 +111,10 @@ export function besideWalker(player: Player, here: Point) {
   return onFoot(player) && distance(player, here) <= earshotM
 }
 
+// Take short steps near the guide and lengthen them as a gap opens up.
+const walkingGapM = 3.5
+const catchUpPace = 10
+
 export function westVisitor(state: Snapshot) {
   const west = state.greenLife?.west
   if (!west?.outing) return
@@ -106,7 +122,7 @@ export function westVisitor(state: Snapshot) {
   const path = westRoute(west.strips)
   const pose = path.at(along)
   if (!pose) return
-  const { ahead, ...here } = pose
+  const { ahead, gap, ...here } = pose
   const nearby = state.players.filter((p) => besideWalker(p, here))
   const turn = path.turns.findIndex(({ until }) => along < until)
   const bend = guiding && turn >= 0 ? turn : undefined
@@ -121,8 +137,10 @@ export function westVisitor(state: Snapshot) {
   const scout = accompanied || relay !== undefined ? strip : undefined
   const companion = state.westCompanion !== undefined && nearby.find((p) => p.id === state.westCompanion)
   const waiting = Boolean(companion && !ahead(companion) && state.players.some((p) => p.id !== companion.id && p.connected))
-  const moving = guiding && !waiting && (relay !== undefined ? accompanied : nearby.some(ahead))
-  return { ...here, moving, bend, scout, relay, accompanied, waiting, stopAt: path.turns[turn]?.until }
+  const lead = Math.max(0, ...nearby.map(gap))
+  const pace = relay !== undefined ? crewWalkSpeed : Math.min(catchUpPace, crewWalkSpeed * lead / walkingGapM)
+  const moving = guiding && !waiting && accompanied && pace > 0
+  return { ...here, moving, pace, bend, scout, relay, accompanied, waiting, stopAt: path.turns[turn]?.until }
 }
 
 // Face the approach even when Jo passes right beside the scout. Resume

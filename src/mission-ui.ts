@@ -7,6 +7,7 @@ import { updateFarmHud } from './farm-order-ui'
 import { followLetter, homeLetter } from './home-letter'
 import { followMusic, songGuide } from './road-music'
 import { missionCard } from './mission-card'
+import { practiceStopSpeedMps } from './learner-vehicles'
 import type { Snapshot } from './protocol'
 
 const percentProgressMax = 100
@@ -148,8 +149,11 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     const card = letter ? { ...job, ...letter } : job
     if (card.label !== previousLabel) {
       previousLabel = card.label
-      fold(Boolean(letter) || ['ISLAND SERVICE', 'NEIGHBOR FAVOR', 'VILLAGE POST'].includes(card.label))
+      fold(Boolean(letter || player?.vehicle) || ['ISLAND SERVICE', 'NEIGHBOR FAVOR', 'VILLAGE POST'].includes(card.label))
     }
+    const driving = Boolean(player?.vehicle && Math.abs(state.vehicles[player.vehicle].speed) > practiceStopSpeedMps)
+    toggle.hidden = driving && !letter
+    if (toggle.hidden && !folded) fold(true)
     missionStep.hidden = folded && card.label === 'ISLAND SERVICE'
     missionTitle.hidden = missionStep.hidden
     element('mission-progress').hidden = progress.hidden = progressLabel.hidden = Boolean(letter)
@@ -168,6 +172,6 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     boardButton.hidden = state.mission !== 'complete'
     spray.hidden = !state.items.some((item) => item.kind === 'extinguisher' && item.holder === id)
     if (missionStep.textContent !== card.instruction) missionStep.textContent = card.instruction
-    return { listening: music && Boolean(letter), target: route?.target }
+    return { listening: music && Boolean(letter), hideTour: Boolean(letter), driving, target: route?.target }
   }
 }

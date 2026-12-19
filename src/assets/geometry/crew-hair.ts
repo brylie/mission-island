@@ -7,6 +7,7 @@ export const locks = {
   nape: 0.096,
   wave: 0.014,
   cap: 0.386,
+  band: { start: 0.335, span: 0.028, inset: 0.026 },
   arch: 0.036,
   long: -0.058,
   bob: 0.024,

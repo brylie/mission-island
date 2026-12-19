@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { canWalkAt } from '../src/simulation/movement.ts'
-import { actionHint } from '../src/actions.ts'
+import { actionHint, interactRequest } from '../src/actions.ts'
 import { residentAt } from '../src/residents/schedule.ts'
 import { mara } from '../src/worlds/starter/residents/mara.ts'
 import { harborRoad } from '../src/routes.ts'
@@ -63,16 +63,21 @@ test('two players board a skiff, and paddling retrieves the other player’s lin
   const h = setup(t, { players: [player(0, shore, rod), player(1, shore, rod)] })
   const a = h.join(tokens[0])
   const b = h.join(tokens[1])
-  assert.equal(actionHint(a.state, a.player)[1], 'Board skiff')
+  assert.deepEqual(actionHint(a.state, a.player), ['E', 'Board skiff'])
+  assert.deepEqual(interactRequest(a.state, a.player), { type: 'seat' })
   a.request('seat')
   b.request('seat')
   h.advance()
   assert.equal(a.player.seat, 'port')
   assert.equal(b.player.seat, 'starboard')
+  assert.deepEqual(interactRequest(b.state, b.player), { type: 'seat' })
+  assert.match(actionHint(b.state, b.player)[1], /Leave skiff/)
   cast(h, a, skiffStart.heading)
+  assert.equal(interactRequest(a.state, a.player).type, 'interact')
   h.hold(b, 15, { z: 1 })
   assert.equal(a.player.casting, null)
   assert.ok(b.state.skiff.speed > 0)
+  assert.equal(interactRequest(b.state, b.player).type, 'interact')
   h.click(b)
   assert.ok(b.messages.some(({ result }) => result === 'boat-moving'))
   b.request('seat')

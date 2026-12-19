@@ -1,6 +1,6 @@
 # Swimming and the Driftwood shallows
 
-**Player guide · Playable on Juniper · Last tended 2026-12-15**
+**Player guide · Playable on Juniper · Last tended 2026-12-19**
 
 Players can wade and surface-swim in everyday clothes, tread water when they stop, and swim back to shore after falling from the skiff. Keep that recovery available to both crew members, including someone reconnecting in deep water.
 
@@ -16,7 +16,9 @@ From the village hall follow the track past the fields to Driftwood Beach. Who s
 
 Show Tove [the silver page](field-journal.md#the-silver-page) to borrow a mask. Leave your hands free. If you have a buoy or a box, swim ashore and put it down. Go for a swim, then press **V** to put it on. Look with the mouse or arrows. **W** heads where the mask faces, **A** and **D** slide sideways and **S** swims back. Follow the shelves of sand and stone, watching for space between the fronds. **E** records kelp from nearby.
 
-The second page earns **fins for both players**. Either person can report the discovery. Try **Space** in the mask to dip down towards the bottom and again to rise. **V** or **Esc** returns straight to the surface view. The camera can look up while you travel forward. Give it a try with your partner framed against the sun on a bright morning.
+The mask alone keeps you at the surface. Swim out from the middle umbrella to record the kelp without diving. Once either player records it, both masks point you back to Tove. If neither of you has accepted **A forest underwater**, talk to her and choose **Agree to help Tove**. You can record the kelp before agreeing. Then press **E** by Tove to show the field notes and borrow **fins for both players**.
+
+With fins, hold either **Shift** to dive or **Space** to rise. Release both to stay at that depth. Holding both also keeps you level. You can look up while swimming down. **V** swims you up and removes the mask at the surface. Press **Shift** to cancel that ascent or **Esc** to exit immediately.
 
 | Try this | What might the other person see? |
 | --- | --- |
@@ -35,7 +37,7 @@ Follow the post down. There’s a blue loop by a pair of painted drums. Its part
 
 - Swim close to a loop at its own depth and press **E**. Swim away from it. Backing up lets you watch. The drum clicks as it turns and holds its place if you come closer again. **E** releases the line. You can change your mind, surface or take turns.
 - If someone has the other end, try drawing the two loops apart together. Each pull goes further while both lines are working. One swimmer can do the whole job by taking one loop at a time.
-- Try the skiff for the upper line. Stop near the gold loop, press **E** and paddle away. Once the crew have fins, **F** also lets either of you slip out of a stopped skiff at sea. Take the mask off to climb back in.
+- Try the skiff for the upper line. Stop near the gold loop, press **E** and paddle away. Paddle ashore to leave the skiff until the crew have fins. With fins, stop beside clear water and press **E** to slip out when the prompt says “Leave skiff”. **F** also works. Take the mask off to climb back in.
 - Tell Tove when you’ve seen the fish fly. Try asking about the paint. **Something else** takes you back to her other stories.
 
 On your next trip, watch which way the red pennants stream. Hold **Shift** as you paddle to raise the school sail. A partner can do the holding while you steer. Try turning around and feeling the difference. With the wind behind you, the sail adds speed. Pointing straight into it, you have just the paddles. The little metal fish turns tail to the same breeze. It can look different when you come back another day.

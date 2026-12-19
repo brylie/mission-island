@@ -14,7 +14,7 @@ import { songFrame } from '../goldfinch.ts'
 import { roadSong, musicSpace, whistleCue, whistleHeight, whistleLevel, whistleRange } from './road-song.ts'
 import { gardenSounds } from './garden.ts'
 import { baySounds, harbourMix } from './bay-bells.ts'
-import { createFerryMusic, ferryCue } from './ferry-tune.ts'
+import { createFerryMusic, ferryCue, hearPianoKey } from './ferry-tune.ts'
 import { distance } from '../world.ts'
 import { groundHeight } from '../terrain.ts'
 import { starterResidentSites } from '../worlds/starter/layout/sites.ts'
@@ -176,8 +176,10 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
     hearNotice(message: ServerMessage) {
       if (message.type === 'welcome') this.resetRun()
       else if (message.type === 'crew-signal' && message.signal === 'whistle') this.whistle(message)
+      else if (message.type === 'piano-key') this.piano(message)
       else if (message.type === 'crate-impact') this.impact(message)
     },
+    piano: guarded(({ room, note }: Extract<ServerMessage, { type: 'piano-key' }>) => hearPianoKey(engine, ear, room, note)),
     whistle: guarded(({ x, z }: { x: number, z: number }) => {
       if (ear && distance(ear, { x, z }) <= whistleRange && engine.state() === 'running') engine.play(whistleCue(), { position: { x, y: groundHeight({ x, z }) + whistleHeight, z }, gain: whistleLevel })
     }),
