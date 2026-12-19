@@ -14,6 +14,16 @@ export function startMelody(state: Snapshot, room: number) {
   music[room] = { at: state.islandTime, melody: last ? (last.melody + 1) % pianoMelodies.length : room }
 }
 
+export function pianoShortcut(event: KeyboardEvent) {
+  if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return -1
+  const { key, code } = event
+  // An unlisted Latin letter stays silent even if its QWERTY position plays a note.
+  const physical = !key || key === 'Unidentified' || !/\p{Script=Latin}/u.test(key)
+  if (physical) return pianoKeys.findIndex(([letter]) => code === 'Key' + letter)
+  const typed = key.toUpperCase()
+  return pianoKeys.findIndex(([letter]) => letter === typed)
+}
+
 export function pianoSubject(room: number, note: number) {
   return room * pianoKeys.length + note
 }

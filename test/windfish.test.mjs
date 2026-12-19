@@ -143,7 +143,12 @@ test('the swimming loan changes where a stopped skiff can let a friend off. A mo
     a.request('seat')
     h.advance()
     assert.equal(a.player.seat, 'port')
-    h.hold(a, 35)
+    h.hold(a, 50, { z: 1 })
+    h.hold(a, 50)
+    const request = interactRequest(a.state, a.player)
+    assert.equal(request.type, knows ? 'seat' : 'interact')
+    assert.match(actionHint(a.state, a.player)[1], knows ? /Leave skiff/ : /Paddle ashore/)
+    // A direct F request must obey the same restriction as the E prompt.
     a.request('seat')
     h.advance()
     assert.equal(a.player.swimming, knows)

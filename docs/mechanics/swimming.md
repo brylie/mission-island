@@ -1,6 +1,6 @@
 # Swimming and the Driftwood shallows
 
-**Player guide · Playable on Juniper · Last tended 2026-12-18**
+**Player guide · Playable on Juniper · Last tended 2026-12-19**
 
 Players can wade and surface-swim in everyday clothes, tread water when they stop, and swim back to shore after falling from the skiff. Keep that recovery available to both crew members, including someone reconnecting in deep water.
 
@@ -37,7 +37,7 @@ Follow the post down. There’s a blue loop by a pair of painted drums. Its part
 
 - Swim close to a loop at its own depth and press **E**. Swim away from it. Backing up lets you watch. The drum clicks as it turns and holds its place if you come closer again. **E** releases the line. You can change your mind, surface or take turns.
 - If someone has the other end, try drawing the two loops apart together. Each pull goes further while both lines are working. One swimmer can do the whole job by taking one loop at a time.
-- Try the skiff for the upper line. Stop near the gold loop, press **E** and paddle away. Once the crew have fins, **F** also lets either of you slip out of a stopped skiff at sea. Take the mask off to climb back in.
+- Try the skiff for the upper line. Stop near the gold loop, press **E** and paddle away. Paddle ashore to leave the skiff until the crew have fins. With fins, stop beside clear water and press **E** to slip out when the prompt says “Leave skiff”. **F** also works. Take the mask off to climb back in.
 - Tell Tove when you’ve seen the fish fly. Try asking about the paint. **Something else** takes you back to her other stories.
 
 On your next trip, watch which way the red pennants stream. Hold **Shift** as you paddle to raise the school sail. A partner can do the holding while you steer. Try turning around and feeling the difference. With the wind behind you, the sail adds speed. Pointing straight into it, you have just the paddles. The little metal fish turns tail to the same breeze. It can look different when you come back another day.

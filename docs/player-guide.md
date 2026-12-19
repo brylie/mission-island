@@ -1,6 +1,6 @@
 # Playing on Juniper Island
 
-**Player guide · Playable on Juniper · Last tended 2026-12-18**
+**Player guide · Playable on Juniper · Last tended 2026-12-19**
 
 Join the same host using the [LAN instructions](../README.md#play-on-your-local-network). On your first visit, enter a game name or choose **Skip for now** to play as Crew 1 or Crew 2. The host saves your name and shows it above your character. Change it later in the crew panel or **Options → Crew appearance**.
 
@@ -32,7 +32,7 @@ Join the same host using the [LAN instructions](../README.md#play-on-your-local-
 | **V** on foot | Raise or lower your binoculars while on foot. They come up on whatever the reticle points at. While they are up, the mouse or **W A S D** look around (hold **Shift** to sweep faster), the readout under the reticle gives the distance and compass bearing, **left click** or **Enter** marks the spot for the crew, **X** clears your mark, and **V** or **Esc** lowers them. |
 | **O** | Open Options for your name, appearance, mouse look (invert either axis, look speed), graphics detail, sound (ambience and effects levels, mute), and **Respawn at home**. |
 
-Keys are bound by their position on the keyboard, not by their label, so on an AZERTY keyboard **W A S D** are **Z Q S D**.
+Game controls follow the physical key positions, so on an AZERTY keyboard **W A S D** are **Z Q S D**. At the piano, type the letters shown on its keys. If your keyboard uses a non-Latin alphabet, use the corresponding QWERTY positions.
 
 **Stuck on a rock?** Brake with **Space** and stay in the driver’s seat. Press **O** and choose **Stuck? Recover vehicle nearby**. The pickup, tractor or flatbed gets back on firm ground with its seated crew and cargo. Anyone standing on the truck needs to step off first. [How recovery works](mechanics/learner-driving.md#recover-a-stuck-vehicle).
 

@@ -140,8 +140,9 @@ function runPlaytestEvent(state: Snapshot, { wildfire, crew }: { wildfire: Retur
   return event.type === 'wildfire' ? wildfire.start(event) : wildfire.end()
 }
 
-// A crewmate who leaves puts down what only they could hold: the hinge pin, the barrow, a flight and their mark.
-function releaseCrewmate(member: CrewMember, held: Pick<ReturnType<typeof createGameInteractions>, 'gate' | 'farm' | 'marks'> & { aviation: ReturnType<typeof createAviation> }) {
+// A crewmate who leaves puts down what only they could hold: the hinge pin, the barrow, the winch, a flight and their mark.
+function releaseCrewmate(member: CrewMember, held: Pick<ReturnType<typeof createGameInteractions>, 'gate' | 'farm' | 'marks' | 'green'> & { aviation: ReturnType<typeof createAviation> }) {
+  held.green.stopWinch(member.player.id)
   held.gate.releasePin(member.player.id)
   held.farm.recover(member.player.id)
   held.aviation.interrupt(member)
@@ -149,9 +150,10 @@ function releaseCrewmate(member: CrewMember, held: Pick<ReturnType<typeof create
 }
 
 // Boarding a learner vehicle before its tour's first stop introduces the tour.
-function changeSeat(state: Snapshot, member: CrewMember, fleet: ReturnType<typeof createLearnerFleet>) {
+function changeSeat(state: Snapshot, member: CrewMember, fleet: ReturnType<typeof createLearnerFleet>, stopWinch: (driver: number) => void) {
   const wasSeated = Boolean(member.player.seat)
   toggleSeat(state, member)
+  if (wasSeated && !member.player.seat) stopWinch(member.player.id)
   if (!wasSeated && member.player.seat) fleet.boarded(member)
 }
 
@@ -308,7 +310,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
         return liveNote ? undefined : checkpoint?.()
       }
       case 'seat':
-        if (!member.player.sleeping) changeSeat(state, member, fleet)
+        if (!member.player.sleeping) changeSeat(state, member, fleet, green.stopWinch)
         break
       case 'jump':
         jump(member)
@@ -346,7 +348,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
         if (member.notify !== notify) return
         disconnect(member, clock())
         west.release()
-        releaseCrewmate(member, { gate, farm, aviation, marks })
+        releaseCrewmate(member, { gate, farm, aviation, marks, green })
         if (!trial || state.playtest?.started) metrics?.sample(state)
       },
     }

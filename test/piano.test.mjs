@@ -4,9 +4,30 @@ import { player, setup, tokens } from './support/game-harness.mjs'
 import { pianoKeys, pianoMelodies } from '../src/assets/audio/ferry-tune.ts'
 import { firstGreen } from '../src/green-life.ts'
 import { rooms } from '../src/garden-sites.ts'
-import { pianoPlaying, startMelody } from '../src/piano.ts'
+import { pianoPlaying, pianoShortcut, startMelody } from '../src/piano.ts'
 import { createFerryMusic, hearPianoKey } from '../src/audio/ferry-tune.ts'
 import { renderJob } from '../src/audio/recipes.ts'
+
+test('piano shortcuts follow displayed letters on QWERTZ and AZERTY keyboards', () => {
+  const pitch = (key, code) => pianoKeys[pianoShortcut({ key, code })]?.[1]
+  assert.equal(pitch('y', 'KeyZ'), 'G♯')
+  assert.equal(pitch('Z', 'KeyY'), undefined)
+  assert.equal(pitch('W', 'KeyZ'), 'C♯')
+  assert.equal(pitch('z', 'KeyW'), undefined)
+  assert.equal(pitch('a', 'KeyQ'), 'C')
+})
+
+test('piano shortcuts retain physical keys for non-Latin or missing letters and ignore composition and shortcuts', () => {
+  for (const [note, [letter]] of pianoKeys.entries()) {
+    for (const key of ['ф', 'ั', 'لا', 'Unidentified', '', undefined]) {
+      assert.equal(pianoShortcut({ key, code: 'Key' + letter }), note)
+    }
+  }
+  for (const flag of ['isComposing', 'ctrlKey', 'metaKey', 'altKey']) {
+    assert.equal(pianoShortcut({ key: 'a', code: 'KeyA', [flag]: true }), -1)
+  }
+  assert.equal(pianoShortcut({ key: 'Dead', code: 'KeyA' }), -1)
+})
 
 const keyPress = (client, subject) => client.request('interact', { choice: { action: 'piano-key', subject } })
 const heard = (client) => client.messages.filter(({ type }) => type === 'piano-key').map(({ note }) => note)

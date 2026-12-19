@@ -108,6 +108,29 @@ export function validGreenLife(life: unknown, now: number) {
     && (answered === undefined || (life.repairs.length === repairQuantity && typeof verse === 'number' && typeof answered === 'number' && answered >= verse && answered <= now))
 }
 
+function createWinch(state: Snapshot, message: (text: string) => void, complete: (epoch: number) => void) {
+  function stopWinch(driver: number) {
+    const pull = state.winch
+    if (!pull || pull.driver !== driver) return
+    delete state.winch
+    if (state.greenLife?.verge?.branch !== pull.epoch) message('Winch stopped · park facing the branch to retry')
+  }
+  function tick(seconds: number) {
+    const pull = state.winch
+    if (!pull) return
+    const driver = state.players.find((p) => p.id === pull.driver)
+    if (!driver || !winchReady(state, driver) || pull.epoch !== succession(state.islandTime).epoch) {
+      stopWinch(pull.driver)
+      return
+    }
+    pull.progress += seconds / pullSeconds
+    if (pull.progress < 1) return
+    delete state.winch
+    complete(pull.epoch)
+  }
+  return { tick, stopWinch }
+}
+
 // Every choice, including the stock index, was checked against the live options
 // by the dispatcher. A second packet sees the new balance, bough or brace count.
 export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoint?: () => void) {
@@ -125,20 +148,7 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
     message(invited ? report + ' Kit · ' + westTrack.lead : report)
     checkpoint?.()
   }
-  function tick(seconds: number) {
-    const pull = state.winch
-    if (!pull) return
-    const driver = state.players.find((p) => p.id === pull.driver)
-    if (!driver || !winchReady(state, driver) || pull.epoch !== succession(state.islandTime).epoch) {
-      delete state.winch
-      if (life.verge?.branch !== pull.epoch) message('Winch stopped · park facing the branch to retry')
-      return
-    }
-    pull.progress += seconds / pullSeconds
-    if (pull.progress < 1) return
-    delete state.winch
-    clearVerge('branch', pull.epoch)
-  }
+  const winch = createWinch(state, message, (epoch) => clearVerge('branch', epoch))
   const interactions: InteractionHandlers<GreenAction> = {
     'winch-branch': ({ player }, epoch) => { state.winch = { driver: player.id, epoch, progress: 0 } },
     'stand-up': ({ player }) => { player.sitting = undefined },
@@ -246,5 +256,5 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
       }
     },
   }
-  return { interactions, tick }
+  return { interactions, ...winch }
 }

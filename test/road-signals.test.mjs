@@ -81,19 +81,24 @@ test('each horn tap and siren beat emits one bounded spatial effect even when sn
   }
 })
 
-test('signal keys skip repeats and consumed events', () => {
-  const controls = {}, body = {}, sent = []
-  const canvas = { ownerDocument: { body, getElementById: (id) => id === 'controls-toggle' ? controls : null } }
+test('signal keys work after Options restores focus but skip dialogs, editing, repeats and consumed events', () => {
+  const body = {}, sent = []
+  const canvas = { ownerDocument: { body } }
+  const controls = { tagName: 'BUTTON', id: 'controls-toggle', closest: () => null }
+  const options = { ...controls, id: 'options-button' }
   const state = { players: [{ id: 1, seat: 'driver', vehicle: 'pickup' }] }
   function tap(code, flags = {}) {
     signalKey({ code, target: canvas, preventDefault() {}, ...flags }, canvas, state, 1, (message) => sent.push(message.signal))
   }
-  for (const target of [canvas, body, controls, { tagName: 'INPUT' }]) {
+  for (const target of [canvas, body, controls, options]) {
     for (const code of ['KeyQ', 'KeyZ', 'KeyX']) tap(code, { target })
   }
+  tap('KeyQ', { target: { tagName: 'INPUT' } })
+  tap('KeyZ', { target: { ...options, isContentEditable: true } })
+  tap('KeyX', { target: { tagName: 'BUTTON', closest: () => ({ tagName: 'DIALOG' }) } })
   tap('KeyX', { defaultPrevented: true })
   tap('KeyX', { repeat: true })
-  assert.deepEqual(sent, Array(3).fill(['horn', 'lights', 'siren']).flat())
+  assert.deepEqual(sent, Array(4).fill(['horn', 'lights', 'siren']).flat())
 })
 
 test('both seats see confirmed signal changes once, independent of beacon time and horn expiry', () => {

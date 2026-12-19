@@ -1,7 +1,7 @@
 import { pianoKeys } from './assets/audio/ferry-tune'
 import { greenInteractions } from './green-life'
 import type { ClientMessage, Player, Snapshot } from './protocol'
-import { pianoPlaying, pianoSubject } from './piano'
+import { pianoPlaying, pianoShortcut, pianoSubject } from './piano'
 import './piano.css'
 
 const flashMs = 180
@@ -39,8 +39,7 @@ export function createPiano(dialog: HTMLDialogElement, send: (message: ClientMes
   })
 
   dialog.addEventListener('keydown', (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return
-    const note = pianoKeys.findIndex(([letter]) => event.code === 'Key' + letter)
+    const note = pianoShortcut(event)
     if (note < 0) return
     event.preventDefault()
     event.stopPropagation()

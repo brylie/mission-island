@@ -1,6 +1,6 @@
 # Learner driving: practice tours
 
-**Playable. Last tended 2026-12-18.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
+**Playable. Last tended 2026-12-19.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
 
 ## From the passenger seat
 
@@ -12,7 +12,7 @@ At Fire Supplies, look at the red pickup. **E** takes the indicated gear. **F** 
 
 At the wheel of the lorry, tractor or pickup, tap **Q** for a short horn. In the rescue pickup, **Z** turns on the roof lights and **Q** becomes a quick chirp. **X** switches the siren on or off and leaves the lights on. Press **Z** again to quiet both. Stepping out or disconnecting also switches them off.
 
-Nearby crew hear each signal follow the vehicle through the effects volume. The host spaces out repeated taps. Both seats get a short message when the host confirms a horn, chirp or switch change. You can read whether the siren is on even with sound muted and reduced motion keeping both lit lenses steady. The shortcuts also work while the Controls button has keyboard focus.
+Nearby crew hear each signal follow the vehicle through the effects volume. The host spaces out repeated taps. Both seats get a short message when the host confirms a horn, chirp or switch change. You can read whether the siren is on even with sound muted and reduced motion keeping both lit lenses steady. The shortcuts also work when a game button has keyboard focus, including when you close Options and focus returns to its button.
 
 ### Recover a stuck vehicle
 

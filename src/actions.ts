@@ -1,3 +1,4 @@
+import { maximumExitSpeedMps, skiffExit } from './simulation/skiff-exit.ts'
 import { readyForPass } from './recreation.ts'
 import { winchHint, winchOption } from './rescue-winch.ts'
 import { aviationInteraction } from './aviation.ts'
@@ -55,8 +56,12 @@ function skiffBoarding(state: Snapshot, player: Player) {
   }
 }
 
+function skiffAtRest(state: Snapshot, player: Player) {
+  return !player.casting && !player.charge && !player.rowing && Math.abs(state.skiff.speed) <= maximumExitSpeedMps
+}
+
 function canLeaveSkiff(state: Snapshot, player: Player) {
-  return !player.casting && !player.charge && !player.rowing && Math.abs(state.skiff.speed) <= skiffBoardSpeed
+  return skiffAtRest(state, player) && skiffExit(state.skiff, player.seat, finsReady(state), state.players)
 }
 
 function boardingOption(state: Snapshot, player: Player) {
@@ -113,6 +118,10 @@ function ridingHint(state: Snapshot, player: Player, freeDrive: boolean): [strin
   if (player.vehicle) return learnerHint(state, player)
   if (inSkiff(player.seat)) {
     if (canLeaveSkiff(state, player)) return ['E', canCast(state, player) ? 'Leave skiff · Left click to cast' : 'Leave skiff · WASD to paddle']
+    if (skiffAtRest(state, player)) {
+      const paddle = finsReady(state) ? 'Paddle to a clear spot' : 'Paddle ashore to leave'
+      return ['WASD', canCast(state, player) ? paddle + ' · Left click to cast' : paddle]
+    }
     if (canCast(state, player)) return ['Left click', 'Hold and release to cast']
     if (finsReady(state)) return state.greenLife?.windfish?.told !== undefined
       ? ['Shift', 'Sail while paddling · E leave when stopped']

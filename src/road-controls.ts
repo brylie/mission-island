@@ -5,7 +5,9 @@ const roadKeys = new Map<string, 'horn' | 'lights' | 'siren'>([['KeyQ', 'horn'],
 export function signalKey(event: KeyboardEvent, canvas: HTMLCanvasElement, state: Snapshot | undefined, id: number, send: (action: ClientMessage) => void) {
   const signal = roadKeys.get(event.code)
   if (!signal || event.defaultPrevented || event.repeat) return
-  if (event.target !== canvas && event.target !== canvas.ownerDocument.body && event.target !== canvas.ownerDocument.getElementById('controls-toggle')) return
+  const target = event.target as HTMLElement | null
+  if (target !== canvas && target !== canvas.ownerDocument.body
+    && (target?.tagName !== 'BUTTON' || target.isContentEditable || target.closest('dialog'))) return
   const driver = state?.players.find((player) => player.id === id && player.seat === 'driver')
   if (!driver || (signal !== 'horn' && driver.vehicle !== 'pickup')) return
   event.preventDefault()

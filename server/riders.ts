@@ -10,7 +10,7 @@ import { offset, truckSeatSpeed } from '../src/world.ts'
 import { stopPrimary, stowTool, type CrewMember } from './crew.ts'
 import { updateHeldItems } from './items.ts'
 import { canOccupyGround, swimmerFeetDepthM } from '../src/simulation/movement.ts'
-import { skiffExit } from './skiff.ts'
+import { skiffExit } from '../src/simulation/skiff-exit.ts'
 import { learnerVehicles, roadSeat, seatOffset } from '../src/learner-vehicles.ts'
 
 const cabDoorExitLateralM = 2.1

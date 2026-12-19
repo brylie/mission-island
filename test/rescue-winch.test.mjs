@@ -79,3 +79,46 @@ test('a driver leaving, disconnecting or pulling away releases the line before c
     assert.ok(helper.messages.some((m) => m.type === 'green-news' && m.text.includes('Winch stopped')))
   }
 })
+
+test('stepping out and reboarding or reconnecting before the next tick cancels the pull once', (t) => {
+  for (const stop of ['exit', 'disconnect']) {
+    const { driver, helper, advance, join, game } = roadside(t)
+    pull(driver)
+    advance(70)
+    assert.ok(helper.state.winch.progress > 0)
+    if (stop === 'exit') {
+      driver.request('seat')
+      assert.equal(game.snapshotForSave().crew[0].player.seat, null)
+      driver.request('seat')
+    }
+    else {
+      driver.close()
+      join(tokens[0])
+    }
+    advance(30)
+    assert.equal(helper.state.players.find((p) => p.id === 0).seat, 'driver')
+    assert.equal(helper.state.winch, undefined)
+    assert.equal(helper.state.greenLife.verge, undefined)
+    assert.equal(helper.messages.filter((m) => m.type === 'green-news' && m.text.includes('Winch stopped')).length, 1)
+  }
+})
+
+test('a passenger exit, another disconnect and a refused driver exit keep the line attached', (t) => {
+  const { driver, passenger, helper, game, advance } = roadside(t)
+  pull(driver)
+  advance(15)
+  passenger.request('seat')
+  helper.close()
+  const state = game.tick()
+  const pickup = state.vehicles.pickup
+  const speed = pickup.speed
+  pickup.speed = 3
+  driver.request('seat')
+  pickup.speed = speed
+  advance()
+  assert.equal(passenger.player.seat, null)
+  assert.equal(driver.player.seat, 'driver')
+  assert.ok(driver.state.winch.progress > 0)
+  advance(90)
+  assert.equal(driver.state.greenLife.verge.branch, 0)
+})
