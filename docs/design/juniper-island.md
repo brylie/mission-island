@@ -6,7 +6,7 @@ What happens if I step into the shoal? Can you see where the fish went? A short 
 
 ## Door and room reserves
 
-The [surveyed shells](../../src/worlds/starter/layout/places.ts) stay put. Keep the existing exterior interaction available even after a room opens. The [wardrobe](../player-guide.md) works on either cottage porch today for its own player, with a second route through Options. The yard and the music room at the mill are shared spaces today. Windows, Inky’s recess, tea service and market stalls give depth at the threshold. They do not promise fully walkable rooms.
+Use the [surveyed shells](../../src/worlds/starter/layout/places.ts) as the baseline for siting and access. Keep the existing exterior interaction available even after a room opens. The [wardrobe](../player-guide.md) works on either cottage porch today for its own player, with a second route through Options. The yard and the music room at the mill are shared spaces today. Windows, Inky’s recess, tea service and market stalls give depth at the threshold.
 
 | Frontage and present footprint in metres | Access to protect | Future room behind the threshold |
 | --- | --- | --- |
@@ -18,7 +18,29 @@ The [surveyed shells](../../src/worlds/starter/layout/places.ts) stay put. Keep 
 
 Future doorway contract for every lot, including small remote buildings: use local forward (−Z at heading zero) from the surveyed door, rotate with the building, offset outward by the 0.55 m approach and reserve a 2 × 1.5 m common landing, including two distinct standing points. Check the actual side door where present. Keep the first 2 × 2 m inside free and a continuous 1.2 m path past furniture. Validate grade, camera, collision and both exits before enabling any link. An occupied door needs a second clear standing point, never a forced move of the other player. Keep one shared outdoor clock, allow partners to enter separately and restore at a clear exterior landing if a room is unavailable. These are design reserves. No new interior transition, exterior resize or save coordinate change is active.
 
-**Next, after the family character build.** Walk-in cottage decorating and shop interiors, tandem soaring and additional transport stories, general mission authoring, shared editing and wider interface work remain future work.
+Tandem soaring, additional transport stories, general mission authoring, shared editing and wider interface work follow the [roadmap](../roadmap.md).
+
+### Interior capacity across the island
+
+Give every permanent building a place for a usable interior in the master plan. Extend the survey beyond the village front doors to halls, shops, houses, farm and harbour buildings, and remote cabins and work shelters. An open shed already has a usable interior if its working space and approach are clear. A private house can reserve a living room with visits governed by the resident’s routine. Shop floors should have room to browse and pass, service buildings should have a reason to enter, and work sheds should have space to bring in gear. Open rooms in order of what players can do in them.
+
+Extend the frontage and move ledger with a stable building ID, public or invited access, measured exterior dimensions, potential room area in square metres, the busiest two-player use, and the clearances needed on both sides of the door. Record the room and growth reserve before placing the next road, garden, or building around it. Flag locations that need a wider shell, a different door or a connected interior reached through the surveyed threshold. Use the same doorway, exit, clock and recovery rules for all three cases. Start the detailed survey with Kit’s workshop and a cottage, then walk the hall, market, clinic and a remote building to test whether the contract travels.
+
+### Reserve a shared home plot
+
+Scout one expandable plot for the crew as the next stage after Amber and Blue. The shared home should have room for both players to build a living space together, with separate bedrooms or personal corners, and a garden that can grow alongside the house. Keep today’s cottage doors and storyline anchors available while trying the new home. Treat moving in and bringing furnishings over as a later choice once the site and save behavior have been verified.
+
+Use these as **scouting targets** and measure actual usable ground in the Workbench. A candidate can change shape to fit the landscape.
+
+| Reserve | Target to test |
+| --- | --- |
+| Whole plot | Roughly **40 × 36 m (1,440 m²)**, including an entry path, room around the house, yard and boundary planting. Report the gross and walkable area. |
+| House area | Roughly **24 × 18 m (432 m²)** of buildable ground. Mock up an **8 × 8 m** starter home that could grow to **16 × 12 m**, with at least two private rooms, a shared living area and a clear connection to the garden. |
+| Garden | Roughly **10 × 12 m (120 m²)** contiguous after the larger house is in place, with room for beds, seats, and a path around them. Keep this ground outside the house expansion area. |
+
+Compare at least two sites within a familiar walk or short drive of Seabrook, including a candidate along the settled approach and one on the village edge. Check usable slope, drainage, arrival at dusk, morning and evening light, a walk to Kit’s and delivery access from the road. Keep the wildlife corridors, public walks, work yards, flight approaches and existing destinations clear. Test the smallest and largest house on each candidate from the game camera. Walk both sides of the mock-up, carry a furnishing from the road, and have one player work in the garden while the other enters and exits. Record each footprint, access line and clearance with a reproducible view before naming a site or changing the island map.
+
+For the home builder, begin with a top-down floor plan that previews the same footprint the crew can walk at full scale. A simple first trial is adding a room off the existing living space, placing its doorway and window, committing it, then walking a furnishing from the yard into the room. Keep construction and home ownership with the home feature and use the interior contract above for access. [Home customization implementation brief](home-customization-agent-brief.md)
 
 ## Two promises to a crew
 
@@ -92,7 +114,7 @@ Westfell now has a quiet glade beyond the track. Cairn has two [lower crests and
 The sampled coastline at f529dcf spans x −1208 to 109 and z −55 to 810. The original 134 × 92 island parameters only seed part of that outline. Treat that footprint as provisional. Measure isolation on the west track before extending the bake. The contrast between a short trip across town and the long bends of the fire road makes a trip into Highwood a decision.
 
 - **From above**, find the fork by the two cottage roofs. Follow the open meadow to the red roofs east or enter the pines at the fire road turn (12.5, 11.3). Keep the worn path beyond the end of West track a quiet walk into the Westfell woods. Preserve the Alder ford (−430, 234), stream catchments, Cairn spur, Pine Draw and ridge junctions. Keep Juniper Hollow distinct from the island name.
-- **From the cab**, preserve the sightline up the ferry stem (−30, −31), past the freight yard to the bend. The 6 m road meets Depot Lane at z −11 and straightens to High Street at z 12. Leave the last stretch to x 51 clear for deliveries. Keep the apron at x 44 for the tractor. At x 64 turn north. Take either junction (z 34 or 58) to circle Ferry Green via the western return at x 32. The library cut at x 39, the tea room walk at x 57 and the arms of the common connect the two sides. The west side of this loop is reserved for recreation. The east walk serves two doors at x 74. The north row has three homes on a shared footpath. There is room beyond the farm track to consider stables.
+- **From the cab**, preserve the sightline up the ferry stem (−30, −31), past the freight yard to the bend. The 6 m road meets Depot Lane at z −11 and straightens to High Street at z 12. Leave the last stretch to x 51 clear for deliveries. Keep the apron at x 44 for the tractor. At x 64 turn north. Take either junction (z 34 or 58) to circle Ferry Green via the western return at x 32. The library cut at x 39, the tea room walk at x 57 and the arms of the common connect the two sides. The west side of this loop is reserved for recreation. The east walk serves two doors at x 74. The north row has three homes on a shared footpath. Survey the stables against the separate farmstead, freight and home plot reserves.
 - **On foot**, use the two 1.55 m pavements and cross near Ines at x 42 or the beach turn at x 35. The hall door and Driftwood are about 54 m apart, seven seconds of unobstructed walking at 8 m/s. Follow the 2.6 m walk past the farm, through thinning meadow flowers and dune grass to the umbrellas. Keep sand open between the last grass and feeding birds. Shellglass rock pools are east. Put the submerged garden off the sand around (35, −43), about 1.3 m deep at its centre. Check it from the shallows before changing a shore station.
 - **Looking back**, the roofs should lead to the hall, with the market awning below them. Use a sea green fascia, cream lettering and a repeated brass circle at the hall and in its keepsake. In the south, vary shelter planting by wind and soil, keeping the ridge launch (39, 128), landing meadow (61, 102), Mirror Pool and Fernfall edges free of new buildings. Review in rain and late light before repainting the wider terrain.
 
@@ -110,7 +132,7 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 | 50,21.4 · 4 × 4 | Tea room with a home upstairs. A morning delivery gives the east end a reason to exist. | East walk and vehicle turnaround |
 | 39,2.6 · 6 × 5 | Covered market, produce, clothing, general goods and directions to the green. | Counter faces north, preserve runoff and barrow access |
 | 48,2.6 · 5 × 5 | Clinic, cupboard and a quiet evening drop for supplies. | Approach from south pavement, keep through access |
-| 28.75,−10.9 | Farm barrels. Reserve the garden side for a tap, seat and dusk lamp. | Tractor at 24,−7 and fire stand at 26.4,−8.6 |
+| 28.75,−10.9 | Farm barrels on current main. On the farm relocation branch, hold this frontage for later village uses. | Protect the beach walk, market service approach and fire stand. Confirm the tractor route changes before reallocating the ground. |
 | 37,68 · 47,68.5 · 57,68 | Gardener, weaver and Kit’s loft on Cottage Row. | North walk, porch steps and the crossing at x 48 |
 | 74,38 · 74,52 | Baker and keeper overlooking the east walk. | Face west with separate stone paths |
 | 43.8,50.3 | Bell, damaged bench, oral history. Repeat its brass ferry emblem on stone and at home. | Approach from the south or west. Leave space behind the bench |
@@ -121,6 +143,71 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 The schoolhouse has only a metre of verge west of the north walk. Check the grassy approach past the pickup. Other north fronts sit 4.4–4.5 m from the asphalt edge, south fronts 3.9 m. Use recessed doors and overhanging signs. Frame doors with tended plants, leaving the full walks usable. [Services and hours to trial](seabrook-village-services.md) · [Planned week](starter-island-play-plan.md). The table reserves space. Only the [player guide](../player-guide.md) describes live interactions.
 
 On the water side, keep two quite different approaches to the beach. The paved one starts near the clock. [Sailmakers’ walk](../walking-home.md#sailmakers-walk) starts beside the organ and leads to Shellglass. Its single-file entrance opens onto a meadow wide enough for a crew to spread out. The [town plan](juniper-map.svg) and Workbench share the walk’s bends.
+
+### Property area schedule
+
+These are **planning targets in square metres**. The ground dimensions are reference rectangles for comparing space, and the final boundaries may follow a lane or slope. The frontage table records addresses. The area schedule records what each property needs to fit. Gross area includes the buildings, amenities, access and expansion ground. The **building allocation** is the ground coverage to allow initially. **Usable inside** is the target floor area within that allocation, including upper floors or a linked room where documented. **Growth** is additional contiguous ground held for later expansion, within the gross area. The remaining area is for circulation, servicing, gardens and setbacks. Existing measured shell dimensions remain in the layout. [Authored buildings and doors](../../src/worlds/starter/layout/places.ts) · [Living world survey](../living-world-qa.md)
+
+Walk the legal plot boundary and mark protected public paths, habitat, slopes, shore and service turns separately. Check that the part left for building and the growth area are both usable. Record the measured polygon, building ID, indoor access, and any unverified dimensions before adopting a site. Count shared space once. A site that cannot fit its programme can use an upper floor, a linked room, or a wider standalone site after review. Keep town streets and working approaches clear.
+
+#### Homes and village services
+
+| Property | Gross plot m² | Building m² | Usable inside m² | Growth m² | Space to fit |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Amber cottage | 104 (6.5 × 16) | 30 | 22 | 12 | Entry, chest, mirror, rear threshold and small garden. Keep the shared walk outside the private lot. |
+| Blue cottage | 104 (6.5 × 16) | 30 | 22 | 12 | Same working space as Amber, with its own garden frontage. Preserve the walk to the shared yard. |
+| Wren’s cottage | 156 (12 × 13) | 32 | 24 | 24 | Garden, gate swing, side and rear routes, room for a neighbour who visits. |
+| Bram’s home and depot office | 160 (10 × 16) | 50 | 60 over two floors | 20 | Office and home have separate uses. Preserve the rear door and freight approach. |
+| Mara’s cottage | 120 (10 × 12) | 35 | 27 | 18 | Porch parcel drop, net or gear stand, clear fishing-dock walk. |
+| Ines’s cottage | 108 (7.5 × 14.4) | 36 | 28 | 16 | A usable porch, sheltered garden and direct walk to the market. |
+| Gardener’s home | 160 (10 × 16) | 35 | 27 | 24 | Seed bench, greenhouse or productive garden and clear approach to the north walk. |
+| Weaver’s home | 140 (10 × 14) | 40 | 32 | 20 | Loom room with daylight and space for two visitors, with room for a rear bay. |
+| Kit’s Cottage Row loft | 140 (10 × 14) | 40 | 32 | 20 | Private home and a place to sort supplies. The public workshop has its own lot on the Green. |
+| Baker’s home | 132 (11 × 12) | 36 | 28 | 20 | Shared walk and a separate dry delivery threshold. |
+| Keeper’s home | 132 (11 × 12) | 36 | 28 | 20 | West-facing path, sheltered garden and an independent extension area. |
+| Village hall, library and post | 136 (8 × 17) | 50 | 38 | 24 | Protect the atlas, after-hours hatch and pavement. Put tables and sorting space behind the public door. |
+| Schoolhouse and school garden | 192 (12 × 16) | 48 | 36 | 28 | Class learning space and school garden. The community court has its own reserve. |
+| Tea room and upstairs home | 104 (6.5 × 16) | 36 | 42 over two floors | 14 | Customer seating, separate home access, terrace and service approach. |
+| Clinic | 112 (8 × 14) | 45 | 34 | 18 | Step-free public entry, waiting, private consulting and supplies drop. |
+| Seabrook Market | 126 (9 × 14) | 60 | 46 | 24 | Produce and general goods, a browseable clothing area, stock access and the barrow hand-in. |
+| Farmers market and cooking court | 180 (12 × 15) | 48 | 34 covered | 32 | Produce stalls, a kitchen bench and shared table. Keep the market walk and cart turn clear. |
+| Kit’s workshop and household shoppe | 182 (13 × 14) | 72 | 54 | 30 | Two-person showroom, catalogue, workbench, stock access and the marked load square. |
+| Former farm frontage | 384 (24 × 16) | 100 | 75 | 90 | Town expansion reserve. Verify the walk to Driftwood and market circulation before allocating parcels from it. |
+| Shared crew home | 1,440 (40 × 36) | 64 | 48 to begin | 368 within the house envelope | The 432 m² house envelope includes the starter house and room to grow. Trial a 192 m² house and retain a separate 120 m² garden. |
+
+#### Working, shared and outlying properties
+
+| Property | Gross plot m² | Building m² | Usable inside m² | Growth m² | Space to fit |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Shared lawn and Weather Boat loft | 320 (16 × 20) | 32 | 26 covered | 48 | Loft berths, shared furnishings, rig clearance and the through-walk from the cottages. |
+| Ferry Green common | 420 (21 × 20) | 16 | 12 covered | 60 | Bell, benches and covered seating. The bocce lane has clear space at both ends within this area. |
+| Community court by the school | 180 (12 × 15) | 12 | 8 covered | 36 | Court runout, two benches and possible sheltered storage. Keep it outside the school lot. |
+| Harbor Depot freight yard | 520 (26 × 20) | 55 | 42 | 90 | Staging and turning for loaded trucks. Bram’s home and office are counted separately. |
+| Small fishing dock and shore service | 144 (12 × 12) on shore | 30 | 22 | 24 | Net storage and a skiff landing. The water and deck approach stay clear of storage. |
+| Ferry terminal and road-end yard | 616 (28 × 22) on shore | 72 | 54 | 100 | Passenger cover, freight staging, a clear straight ramp and a turning area off the spine. |
+| Wren’s mending shed | 96 (12 × 8) | 28 | 20 covered | 20 | Bench, toolbox return, dry materials, and a waiting spot clear of freight. |
+| Island Farm | 2,400 (60 × 40) | 240 | 170 | 420 | Crops, dairy and stock shelter, grazing, compost, wash and loading. See the [farmstead reserve](#the-forest-road-to-island-farm). |
+| Possible stables | 560 (28 × 20) | 96 | 72 | 140 | Survey a separate envelope for shelter and a small turnout. Keep clear of the farm’s grazing and traffic. |
+| Old mill and music room | 240 (15 × 16) | 76 | 56 | 38 | Working mill, places to sit or play music and room to pass. Keep the watercourse outside any building addition. |
+| West Track night shelter | 180 (12 × 15) | 35 | 26 covered | 24 | Rest space and lantern activity with a clear approach and natural margin. |
+| Westfell rock shelter | 120 (10 × 12) protected | 0 new | 20 covered target | 0 | Measure the usable natural floor. Keep the path and both beds outside new scatter. |
+| Cairn watch | 224 (14 × 16) | 36 | 18 | 30 | Stair landings, two observers and a gear stop. Keep the surveyed view open. |
+| West Spur watch | 192 (12 × 16) | 30 | 15 | 24 | An access landing beside the fire-road route and enough space to pass carrying gear. |
+| Windstone watch | 144 (12 × 12) | 28 | 14 | 16 | Arrive clear of the ridge school, scope, lichen and flight approach. |
+| Westfell watch | 192 (12 × 16) | 32 | 16 | 24 | Stair footprint and service stop with shelter and a clear sightline. |
+| Windstone flight school | 180 (12 × 15) on ground | 32 | 24 | 24 | Rack, briefing shelter and space for two to prepare. The launch, approach and landing envelope are protected separately. |
+
+Keep standalone fire stands, wayposts, benches and other fixtures within the clearance of the place they serve. Reserve a separate property row, indoor function, and measurable building and growth allowance when adding an enclosed outbuilding outside an existing property.
+
+### The forest road to Island Farm
+
+Use the farm implementation’s clearing beyond Juniper Hollow as the working site to survey. The gravel turn and a stretch of woodland give the crew a clear rural arrival beyond downtown. Seabrook remains the public place to shop, sell produce, cook and meet.
+
+**Working layout on the farm branch.** The current farm occupies roughly **53 × 30 m (1,590 m²)** from **x −66 to −13, z 104 to 134**. The beds sit at **(−44, 120.2)**. The stock field east of the dairy is about **347 m²**. The sheep meadow to the west is about **150 m²**. The **4.1 m** gravel lane branches from Highwood fire road around **(−86, 66)**. Keep the freight drop near **(−43, 108)** and tractor bay near **(−26, 108)** accessible.
+
+**Proposed reserve.** Survey **x −70 to −10, z 100 to 140**, or **60 × 40 m (2,400 m²)** gross. Allow 240 m² for covered buildings, 350 m² for crops and margins, 520 m² for stock and turnout, 480 m² for the workyard and circulation, and 420 m² of contiguous expansion ground. The remaining 390 m² accommodates hedges, drainage, and adjustments to fit the terrain. Preserve passing space for someone carrying a basket, a parked barrow and a loaded vehicle turning at the workyard. Survey the shared home elsewhere. Protect Juniper Hollow’s wildlife routes, the hedgerow, Mirror Pool, the fire road and the flight approaches. Keep the former farm frontage near **(24, −12)** available for town uses once the move is playable.
+
+**Test the commute.** On the farm branch, the scripted cottage-to-bed trip took about **24 seconds**. The market route is about **247 m** and an unobstructed walk at 8 m/s takes about **31 seconds**. The loaded barrow estimate is about **2½ minutes**. Time it through the real turns and hand-ins. Play cottages → farm → Seabrook as an ordinary half-shift, then repeat with a short return load. Compare a basket, loaded barrow, pickup and flatbed for suitable jobs. One player can finish work at a bed or shelter while the other brings the load to the market. Swap and try a solo shift. Check the gravel turn, yard gate, public market door and receiving approach in rain or dusk. Record where travel becomes empty time before shortening the road or moving the farm.
 
 ### A shared yard
 
