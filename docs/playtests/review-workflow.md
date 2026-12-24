@@ -1,6 +1,6 @@
 # Review a change in play
 
-**Status:** reference. Last tended 2026-12-18.
+**Status:** reference. Last tended 2026-12-24.
 
 Use this workflow across project reviews. Pick a question a player would care about and the smallest harness that can answer it. Move from an isolated trial into the game when the claim depends on the island, the host, or another player.
 
@@ -33,6 +33,12 @@ For a guided walk, [check the walker’s route](../../test/guided-walk.test.mjs)
 When a missing control or readout forces repeated setup, hides an important cause, or keeps another person from repeating a run, record the tool friction alongside the finding. Name the manual workaround and what it prevented you from measuring or sharing. Propose the smallest reusable control, readout, or export, and describe a second task that would use it. If the limitation recurs, check existing developer tooling issues before suggesting a new one. Keep the tooling proposal distinct from the game behavior it helped investigate so another agent can take it up in parallel.
 
 For example, replaying Pinewoods sunrise with volumetric sunlight on and off takes a manually driven island clock. A saved hour sweep with fixed camera and paired capture would let someone reopen the same comparison, then reuse it at the market wall. The acceptance check is that two captures follow the same hour sequence and preserve the camera and all lighting settings except the chosen layer. [Shadow bands #130](https://github.com/brylie/mission-island/issues/130)
+
+### Press Escape more than once
+
+Open a dialog’s inner step, press **Escape**, and repeat six times. Chromium lets a page cancel the first close request. On a later one it can send a `cancel` event that the page cannot stop, and the whole dialog closes. The browser does this when the player has not clicked or typed anything else since the last cancelled request. [MDN explains the rule](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/cancel_event). One press in a test therefore proves little. Kit’s price quote passed once and then closed the shop. Try it with focus on each inner button, then hold the key down, because a held key repeats. Handle the key itself in a `keydown` listener and keep `cancel` for a phone’s back gesture. [The shop](../../src/green-shop.ts) does all of this. [The layout editor](../../src/yard-ui.ts) handles the key, held or pressed again, but has no step for a phone’s back gesture yet.
+
+You can check a dialog without taking a crew seat. Serve the page without its main script, import `/src/style.css` and `/src/yard.css`, then call `createGreenShop` or `gardenDrawer` with a saved snapshot. Without the second stylesheet, contrast readings are wrong. This suits focus, keyboard and small-window checks. It does not replace a live two-player run.
 
 ### Listen to the current action
 

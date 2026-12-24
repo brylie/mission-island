@@ -255,6 +255,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const roadLight = flatbed.setLights(truck.isEnabled() ? strength : 0, last?.truck.braking, flatbedRunning(last), frame.camera)
     learnerFleet.setLights(strength, last)
     const light = atmosphere.update(field?.time ?? time, weather, camera.position, close, { fogScale: binocularView.fogScale(), nightIndex: islandNight(clock), wind: frame.time, clock })
+    lighting.sky.intensity = lens.fill(camera, lighting.sky.intensity)
     showStreams(climate.weatherAt ? { clock } : { rain: weather.rain }, time, light, weather.rain)
     audio.frame({ pier, actor: livePlayer, listener: lens.listener(camera), forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, tracks: actionFx.tyres, motors: truck.isEnabled() ? motors : undefined })
     updateEnvironment(frame, light, close, runoff, {

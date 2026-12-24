@@ -1,8 +1,10 @@
 # Make a home on Juniper
 
-**Persistent implementation prompt · Proposed · Last tended 2026-12-24**
+**Implementation brief · Playable cottage trial · Last tended 2026-12-24**
 
-Use this brief when home customization is scheduled. Start by reviewing Juniper on current `origin/main`, then build and verify the first playable slice below. Treat the Juniper master plan and subsequent developer decisions as the current authority. Record any new player-facing rules or ownership decisions in the handbook alongside the implementation. [Juniper master plan](juniper-island.md) · [Decisions](decisions.md) · [Architecture](../architecture.md)
+Amber and Blue now have [personal patios and storage](../mechanics/ferry-green.md#your-own-patio) and share Kit’s catalogue and the crew bank. Start with the [development observations](../playtests/findings.md#2026-12-20--home-shop--a-chair-for-each-cottage) and gather the [family’s feedback](../playtests/juniper-family.md#make-a-home-on-juniper). The [shared site survey](juniper-island.md#reserve-a-shared-home-plot) and [floor-plan trial](#floor-plan-trial-on-the-shared-plot) are planned.
+
+Use the first slice below as the reference when checking the current game. Review Juniper on current `origin/main` before extending it. Treat the Juniper master plan and subsequent developer decisions as the current authority. Record any new player-facing rules or ownership decisions in the handbook alongside the implementation. [Juniper master plan](juniper-island.md) · [Decisions](decisions.md) · [Architecture](../architecture.md)
 
 ## What the player should experience
 

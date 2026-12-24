@@ -5,10 +5,11 @@ import { westTrack } from '../src/storylines/west-track.ts'
 import { clearedWest, validWest } from './west-walk.ts'
 import { validWindfish } from './windfish.ts'
 import { validStage } from '../src/sky-fold.ts'
-import { validGarden } from '../src/yard.ts'
-import { yardStock } from '../src/assets/geometry/yard.ts'
+import { arrangements, belonging, catalogue, layout, validGarden, validStorage } from '../src/yard.ts'
+import { layoutProblem, onPath } from '../src/yard-space.ts'
+import { stockDay } from '../src/workshop.ts'
+import { checkout } from './workshop.ts'
 import { stopPrimary, stowTool } from './crew.ts'
-import { purchase } from './yard.ts'
 import { maxFamiliarity } from '../src/simulation/post-life.ts'
 import { meadow } from '../src/assets/geometry/pasture.ts'
 import { callSide, restingFlock, validPasture } from '../src/simulation/pasture.ts'
@@ -16,13 +17,13 @@ import { validSong } from './road-song.ts'
 import { validPenny } from './penny-post.ts'
 import { validLantern } from './boat-loft.ts'
 import { validPost } from '../src/island-post.ts'
-import { rooms } from '../src/garden-sites.ts'
+import { patios, rooms } from '../src/garden-sites.ts'
 import { houseStock } from '../src/assets/geometry/green-life.ts'
 import { ferryServiceRestored } from '../src/ferry-repair.ts'
 import { bareRill, turnRill } from '../src/moss-rill.ts'
 import { mossBank } from '../src/assets/geometry/moss-bank.ts'
 import { brushChoice, morningSide } from '../src/simulation/brush-shelter.ts'
-import { canFit, firstGreen, succession, type GreenAction } from '../src/green-life.ts'
+import { firstGreen, succession, type GreenAction } from '../src/green-life.ts'
 import { emptyMaterialPockets, repairQuantity } from '../src/materials-work.ts'
 import type { Snapshot } from '../src/protocol.ts'
 import type { CrewBroadcast } from './crew.ts'
@@ -46,8 +47,28 @@ function isRoom(value: unknown) {
       item.category === part && item.id === value[part] && (!item.cost || owned.includes(item.id))))
 }
 
-function validRooms(value: unknown) {
-  return Array.isArray(value) && value.length === rooms.length && value.every(isRoom)
+function validRooms(value: unknown, now: number) {
+  if (!Array.isArray(value) || value.length !== rooms.length) return false
+  const sold = new Set<number>()
+  for (const [home, room] of (value as unknown[]).entries()) {
+    if (!isRoom(room) || !record(room)) return false
+    const patio = room.patio
+    if (patio === undefined) continue
+    const plot = patios[home]
+    if (!record(patio) || !validStorage(patio, plot) || layoutProblem(arrangements(patio, plot), plot)) return false
+    // A personal tub has fixed flowers. Only the lawn owns a flower book,
+    // a visit from Wren or a stitch on a chair.
+    if ('flowers' in patio || 'visit' in patio || 'patch' in patio) return false
+    if (patio.painted !== undefined && patio.painted !== true) return false
+    if (patio.pieces.some((p) => p.packed && onPath(layout(catalogue(p.id)!, p.packed, plot)))) return false
+    const day = patio.lampDay
+    if (belonging(patio, 'glow')) {
+      if (typeof day !== 'number' || !Number.isSafeInteger(day) || day < 0 || day > stockDay(now) || sold.has(day)) return false
+      sold.add(day)
+    }
+    else if (day !== undefined) return false
+  }
+  return true
 }
 
 function validLetters(life: Record<string, unknown>, now: number) {
@@ -100,7 +121,7 @@ function validVerge(value: unknown, now: number) {
 
 export function validGreenLife(life: unknown, now: number) {
   if (life === undefined) return true
-  if (!record(life) || !validOutdoors(life, now) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms)
+  if (!record(life) || !validOutdoors(life, now) || !validLetters(life, now) || !validLantern(life.lantern, now) || !validRooms(life.rooms, now)
     || !repairsFit(life.repairs)) return false
   const { gathered, verse, answered } = life
   return validWest(life.west, now) && validStorm(gathered, now) && validVerge(life.verge, now)
@@ -159,20 +180,14 @@ export function createGreenLife(state: Snapshot, notify: CrewBroadcast, checkpoi
       member.player.sitting = subject
     },
     'plan-yard': (member) => member.notify?.({ type: 'plan-yard' }),
-    'buy-piece'({ player }, index) {
-      purchase(state, yardStock[index].id, player.id)
-      checkpoint?.()
-    },
+    'buy-piece': ({ player }, subject) => checkout(state, life, player.id, 'buy-piece', subject, notify),
+    'buy-patio': ({ player }, subject) => checkout(state, life, player.id, 'buy-patio', subject, notify),
+    'choose-finish': ({ player }, subject) => checkout(state, life, player.id, 'choose-finish', subject, notify),
     'green-shop': (member) => member.notify?.({ type: 'green-shop' }),
-    'choose-finish'({ player }, index) {
-      const room = life.rooms[player.id]
-      const item = houseStock[index]
-      const { price, allowed } = canFit(room, item, state.crewCoins, state.islandTime)
-      if (!allowed) return
-      state.crewCoins -= price
-      if (price > 0) room.owned.push(item.id)
-      if (item.category === 'wall' || item.category === 'floor') room[item.category] = item.id
-      checkpoint?.()
+    'touch-up'(member) {
+      const patio = life.rooms[member.player.id].patio ??= { pieces: [] }
+      patio.painted = true
+      member.notify?.({ type: 'yard-result', text: 'Fresh paint! The picture will stay bright.', saved: true })
     },
     'play-piano'(member, room) {
       member.notify?.({ type: 'open-piano', room })

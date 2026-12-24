@@ -1,6 +1,6 @@
 # Mission Island design handbook
 
-**Reference · Handbook index · Last tended 2026-12-17**
+**Reference · Handbook index · Last tended 2026-12-20**
 
 Mission Island is a third-person co-op game about two people making a home on a working island. One good session might end with three crates delivered. Another might end with a carrot harvest and the discovery of a path the crew has driven past a dozen times.
 
@@ -10,6 +10,7 @@ Mission Island is a third-person co-op game about two people making a home on a 
 | --- | --- |
 | How do we care for the woods and water? | [Juniper field and stewardship plan](design/juniper-stewardship.md) and [measured inventory](design/juniper-inventory.md) |
 | Where do we build on Juniper Island? | [Island map, Seabrook frontage and move ledger](design/juniper-island.md) |
+| How do we furnish a cottage and visit each other? | [Kit’s workshop and the patios](mechanics/ferry-green.md#your-own-patio), [family trial](playtests/juniper-family.md#make-a-home-on-juniper) and [Workbench](workbench.md#compare-the-two-patios) |
 | How much room does a plot really have? | [Property survey in the Workbench](workbench.md#property-survey) and the [property area schedule](design/juniper-island.md#property-area-schedule) |
 | How can we mark a path and guide a walker together? | [West track after dark](mechanics/west-track.md) and [family review prompts](playtests/juniper-family.md#can-you-see-my-sail) |
 | What could we stumble upon together? | [Juniper walks for two](juniper-walks.md), [shared memories](mechanics/field-journal.md#walks) and [building a place worth coming back to](craft/places-to-remember.md) |

@@ -794,33 +794,6 @@ body.dev-capture .debug-overlay-panel {
   }
 }
 .snorkel .binoculars-readout { top: auto; bottom: 8%; width: max-content; max-width: 85%; white-space: normal; text-wrap: balance; text-align: center; }
-.green-stock {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-  gap: 0.6rem;
-  margin: 1rem 0;
-}
-.green-stock button {
-  text-align: left;
-  margin: 0;
-  width: 100%;
-  position: relative;
-  font-size: 13px;
-  font-weight: 580;
-  border-left: 1.2rem solid var(--sample);
-  white-space: normal;
-  height: auto;
-  padding: 0.65rem;
-}
-.green-stock button:disabled { opacity: 0.7; }
-.green-stock button.installed { opacity: 1; background: #e8dfc7; color: var(--ink); }
-.green-stock button.checked-tile::before {
-  content: '';
-  position: absolute;
-  inset: 0 100% 0 -1.2rem;
-  background: conic-gradient(from 90deg, #f3ddb0 25%, transparent 0 50%, #f3ddb0 0 75%, transparent 0) 0 0 / 1.2rem 1.2rem;
-}
-
 /* The fitting room keeps a live mirror next to one short group of choices. */
 .wardrobe-dialog :is(.tailor-tabs,.look-row,.wardrobe-views,[id=wear-design]) { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
 .wardrobe-dialog :is(.tailor-tabs,.look-row,.wardrobe-views,[id=wear-design]) button { margin:0; padding:7px 10px; font-size:14px; }
