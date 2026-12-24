@@ -162,9 +162,11 @@ test('the rope waits for the last stroke, so an old stroke never lands in a new 
 })
 
 test('a late update still tells a far player that the bell has arrived', () => {
-  const at = (age, schoolBell = 100) => ({ islandTime: 100 + age, schoolBell, players: [{ id: 0, x: belfry.x, y: belfry.y, z: belfry.z - 300 }] })
+  const at = (age) => ({ islandTime: 100 + age, schoolBell: 100, players: [{ id: 0, x: belfry.x, y: belfry.y, z: belfry.z - 300 }] })
   const due = strikeAt(0) + 300 / schoolBellSound.speed
-  assert.equal(bellCaption(at(due + 0.2), at(-0.1, undefined), 0)?.label, rope.arrival)
+  // `at` fills in a pull, so take it out by hand for the snapshot from before it.
+  const unrung = { ...at(-0.1), schoolBell: undefined }
+  assert.equal(bellCaption(at(due + 0.2), unrung, 0)?.label, rope.arrival)
   assert.equal(bellCaption(at(due + 0.2), undefined, 0), undefined, 'a new visitor is not told of an old ring')
   assert.equal(bellCaption(at(due + 0.4), at(due + 0.2), 0), undefined)
 })
@@ -175,8 +177,9 @@ test('a late pull joins the ring part way, and the sound follows a walking liste
   const lane = { setPosition: (at) => places.push(at), setGain: (gain) => gains.push(gain), dispose: () => gone++ }
   const hear = hearSchoolBell({ now: () => 50, lane: () => lane, play: (_cue, options) => played.push(options) > 0 })
   const ear = (metres) => ({ x: belfry.x, y: belfry.y, z: belfry.z - metres })
-  const at = (age, schoolBell = 100) => ({ islandTime: 100 + age, schoolBell })
-  hear(ear(100), at(-1, undefined))
+  const at = (age) => ({ islandTime: 100 + age, schoolBell: 100 })
+  hear(ear(100), { ...at(-1), schoolBell: undefined })
+  assert.equal(played.length, 0)
   hear(ear(100), at(1.5))
   assert.equal(played.length, 1)
   assert.ok(played[0].join && Math.abs(played[0].at - (50 + 100 / schoolBellSound.speed - 1.5)) < 1e-9)
