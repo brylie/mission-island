@@ -6,6 +6,7 @@ import { isInteractionAction } from '../src/interaction-options.ts'
 import { interactionChoice } from '../src/interactions/definition.ts'
 import { starterTools } from '../src/inventory.ts'
 import { isJobId, type JobId } from '../src/jobs.ts'
+import { isOddJobId } from '../src/odd-jobs.ts'
 import type { ClientMessage, Input } from '../src/protocol.ts'
 import { stopped } from './crew.ts'
 
@@ -78,6 +79,11 @@ function readVehicleCommand({ type, vehicle, signal }: Record<string, unknown>):
   if (type === 'road-signal' && (signal === 'horn' || signal === 'lights' || signal === 'siren')) return { type, signal }
 }
 
+function readWork({ type, id }: Record<string, unknown>): CrewCommand | undefined {
+  if (type === 'take-job') return { type, id: isJobId(id) ? id : undefined }
+  if (type === 'take-odd-job' && isOddJobId(id)) return { type, id }
+}
+
 export function readCrewCommand(message: Record<string, unknown>): CrewCommand | undefined {
   switch (message.type) {
     case 'input':
@@ -98,8 +104,8 @@ export function readCrewCommand(message: Record<string, unknown>): CrewCommand |
       return { type: 'appearance', appearance: readAppearance(message.appearance) }
     case 'crew-name':
       return { type: 'crew-name', name: cleanCrewName(message.name) }
-    case 'take-job':
-      return { type: 'take-job', id: isJobId(message.id) ? message.id : undefined }
+    case 'take-job': case 'take-odd-job':
+      return readWork(message)
     case 'buy-clothing':
       if (isClothingId(message.item)) return { type: message.type, item: message.item }
       return
@@ -115,6 +121,7 @@ export function readCrewCommand(message: Record<string, unknown>): CrewCommand |
     case 'jump':
     case 'respawn':
     case 'clear-mark':
+    case 'set-aside':
       return { type: message.type }
   }
 }

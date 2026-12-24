@@ -4,6 +4,8 @@
 
 Finishing the starter delivery and lookout fire opens the job board at Harbor Depot. Read it from the mission panel, or approach the board and press **E** to take an order. The host accepts the first valid request when two players choose at once. One order is active at a time. The crew can fish, farm, sell other goods, or explore while the job is in progress.
 
+The board also shows [odd jobs](odd-jobs.md), which change every dawn. The crew can have one order or one odd job under way, not both.
+
 | Order | Work | Pay into crew bank |
 | --- | --- | --- |
 | Farm supplies | Take two green-tagged seed crates from Harbor Depot to Island Farm. | 6 coins |

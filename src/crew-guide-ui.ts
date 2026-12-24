@@ -8,6 +8,7 @@ import { careerProgressText } from './learner-vehicles'
 import { charterText } from './ferry-charter'
 import { ferryInteractions, ferryNextStep, ferryProjectOpen, ferryServiceRestored, tallyLines } from './ferry-repair'
 import { jobs } from './jobs'
+import { oddJobGuides } from './odd-job-copy'
 import type { Player, Snapshot } from './protocol'
 import { createResidentConversation } from './resident-conversation-ui'
 import { favorGuides } from './residents/favors'
@@ -98,6 +99,7 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
     if (letter) entries.unshift(letter)
     const music = songGuide(state)
     if (music) entries.unshift(music)
+    entries.unshift(...oddJobGuides(state, player))
     const key = JSON.stringify(entries)
     if (key === shownFavors) return
     shownFavors = key

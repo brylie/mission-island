@@ -160,6 +160,7 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     missionLabel.textContent = card.label
     missionTitle.textContent = card.title
     missionDescription.textContent = card.detail
+    progress.toggleAttribute('data-danger', job.tone === 'danger')
     progress.setAttribute('aria-label', card.progress)
     progress.setAttribute('aria-valuemax', String(card.max))
     progress.setAttribute('aria-valuenow', String(card.value))

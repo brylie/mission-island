@@ -2,7 +2,7 @@ import { jobs, type JobId } from '../src/jobs.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
 import { boardRules } from '../src/storylines/board-rules.ts'
 
-type Board = Pick<Snapshot, 'mission' | 'jobs' | 'items' | 'ferryRepair' | 'farmWork'>
+type Board = Pick<Snapshot, 'mission' | 'jobs' | 'oddJobs' | 'items' | 'ferryRepair' | 'farmWork'>
 
 const jobIds = Object.keys(jobs) as JobId[]
 

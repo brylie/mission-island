@@ -78,6 +78,15 @@ A [resident definition](../src/residents/definition.ts) combines traits the same
 | Instance state | The host keeps one [record](../src/residents/trust.ts) per resident in the snapshot and the save: trust, kept favors, the favor under way, the last finding on checked work, and any broken promise. [Host residents](../server/residents.ts) accept, credit each favor once through `keepFavor`, and keep a crate in the yard for a cargo favor. |
 | Appearance and placement | The [resident scene](../src/resident-scene.ts) builds and poses one rig per definition, marks cargo bays, and gives the place labels their names. The world layer chooses homes, stops and bays. |
 
+#### Odd jobs
+
+[Odd jobs and callouts](mechanics/odd-jobs.md) are host-owned. The [catalogue](../src/worlds/starter/layout/odd-jobs.ts) is data, and the [shared rules](../src/odd-jobs.ts) read it on both sides. The host [draws each day](../server/odd-job-draw.ts), [runs the work](../server/odd-jobs.ts) and starts, pays and settles every task in one [ledger](../server/odd-job-ledger.ts). The client only draws the snapshot.
+
+- **One emergency at a time.** Every starter has to check for the others: [wildfires](../server/wildfire.ts), callouts and [Jo's walk](../src/west-walk.ts). Add the check when adding a new kind of emergency.
+- **Followers retrace steps.** The [walker and the ewe](../server/odd-job-figures.ts) walk where their leader walked, so they need no route planner.
+- **The catalogue is part of the save.** Job ids, spot counts and the order of sites are stored. [Loading](../server/odd-jobs-save.ts) drops what no longer fits, so a player can lose a job in progress when these change. Add sites at the end.
+- **Another job of an existing kind** is a data entry, plus a prop if it needs one. A new kind touches the ledger, save, prompts, words, view and map.
+
 [Storylines](storylines.md) keeps dialogue, offer filters, board pay, scene choices and practice routes in [versioned Git files](../src/worlds/starter/storylines). The [runtime](../src/storylines/runtime.ts) binds authored offers to native objectives. The host and client share [visit filters](../src/storylines/gates.ts). Crew progress stays in the island save. The [Workbench and CLI graph](../src/storylines/graph.ts) describes possible paths. Related links are editorial and never unlock work.
 
 When adding a gate, pair one typed game condition with its graph description and test the transition through gameplay. For example, the [scene rules](../src/storylines/scenes.ts) supply both the [host checks](../server/goldfinch.ts) and the [graph links](../src/storylines/events.ts). Authors can change when Nell appears and when her concert starts. The host still checks the physical rescue. See the [Goldfinch gameplay tests](../test/goldfinch.test.mjs). Share numeric thresholds too. The [driving host](../server/driving-practice.ts) and [career graph](../src/storylines/paths.ts) both read XP awards and qualification thresholds from [practiceLesson](../src/learner-vehicles.ts).

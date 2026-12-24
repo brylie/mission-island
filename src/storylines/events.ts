@@ -18,6 +18,7 @@ import { starterFireSites } from '../worlds/starter/layout/fire-sites.ts'
 import { watchSites } from '../worlds/starter/layout/places.ts'
 import { rounds } from '../worlds/starter/residents/rounds.ts'
 import type { GoldfinchLines, StoryGraph } from './model.ts'
+import { addOddJobs } from './odd-jobs.ts'
 import { place } from './paths.ts'
 import { goldfinchRules } from './scenes.ts'
 
@@ -266,4 +267,5 @@ export function addEvents(graph: StoryGraph, lines: GoldfinchLines) {
   music(graph, lines)
   independent(graph)
   ferry(graph)
+  addOddJobs(graph)
 }

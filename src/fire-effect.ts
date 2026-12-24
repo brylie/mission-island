@@ -8,14 +8,14 @@ import { lookoutParticleHeights, particleRecipes } from './assets/recipes/partic
 import { createParticleTexture } from './assets/particle-texture'
 import { groundHeight } from './terrain'
 
-export function createLookoutFire(scene: Scene, x: number, z: number, visitPreview = false) {
+export function createLookoutFire(scene: Scene, x: number, z: number, visitPreview = false, spread = 1) {
   const y = groundHeight({ x, z })
   const { emitter, lifetime, emitPower, gravity, sizeGradients, colorGradients, angularSpeed, emission } = lookoutFlame
   const flame = new ParticleSystem('Lookout flames', lookoutFlame.capacity, scene)
   flame.particleTexture = createParticleTexture(scene, 'flame')
   const emitterOrigin = new Vector3(x, y + emitter.height, z)
   flame.emitter = emitterOrigin
-  flame.createBoxEmitter(new Vector3(...emitter.minDirection), new Vector3(...emitter.maxDirection), new Vector3(...emitter.minPoint), new Vector3(...emitter.maxPoint))
+  flame.createBoxEmitter(new Vector3(...emitter.minDirection), new Vector3(...emitter.maxDirection), new Vector3(...emitter.minPoint).scale(spread), new Vector3(...emitter.maxPoint).scale(spread))
   flame.minLifeTime = lifetime[0]
   flame.maxLifeTime = lifetime[1]
   flame.minEmitPower = emitPower[0]
@@ -51,7 +51,7 @@ export function createLookoutFire(scene: Scene, x: number, z: number, visitPrevi
         }
         burning = active
       }
-      const tuning = { strength: intensity, footprint: 1 }
+      const tuning = { strength: intensity, footprint: spread }
       const effectTime = visitPreview && !active ? 0 : time
       smoke.stream(effectTime, smokeSource, tuning)
       embers.stream(effectTime, emberSource, tuning)

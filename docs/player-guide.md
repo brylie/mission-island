@@ -95,6 +95,14 @@ Wildfires break out now and then once the starter shift is done. When smoke is r
 
 Each completed order deposits its posted reward once in the crew bank. Both islands show the same balance. Either player can use it to buy seeds or a uniform. Each order adds one of four marks on the ferry charter. Neighbours, the post office, Windstone gliders and Button can also help. Coins are available to spend along the way. See the [crew orders specification](mechanics/crew-orders.md) for payouts and rules.
 
+## Odd jobs and surprises
+
+After the starter shift, three small jobs are pinned to the harbor board each morning. Tidy the beach, wipe the street lamps, carry a parcel. They pay 4 to 8 coins and change every dawn. Take one at the board. If you change your mind, set it aside there for free. What you have done stays done until the next dawn.
+
+Some days bring a surprise: smoke in a yard, a walker missing in the woods, a ewe on the loose. The mission card says what happened and the small map closes in when you get there. You can help or leave it. If nobody goes, the residents deal with it and nobody minds.
+
+The more you do of one kind of work, the better the crew gets at it. The crew guide shows what you have learned. [Every job and how it works](mechanics/odd-jobs.md).
+
 ## Restoring the ferry terminal
 
 Harbor Depot road ends at the ferry terminal, behind a striped barrier. Read the tally board at the corner of the freight yard beside the barrier. Finish the first shift and get four signatures. Harbor orders count. So does each new neighbour you help. The post office signs for a completed round. Try bringing Button down from the loft and look for a paw print.

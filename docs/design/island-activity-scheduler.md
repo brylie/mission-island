@@ -1,6 +1,6 @@
 # Island activity scheduler
 
-**Proposed.** The implementation and joint playtest are tracked in [#148](https://github.com/brylie/mission-island/issues/148). Give the crew a day with room to choose. They might deliver a load, help a neighbor and go fishing on the way home. Another day they may follow a wildlife clue or spend the whole afternoon on the water. The host can coordinate when jobs, favors, gatherings and incidents become available so those possibilities leave room for each other.
+**Partly built (2026-12-24).** [Odd jobs and callouts](../mechanics/odd-jobs.md) follow the host-owned rules below: a stable seed, one saved outcome per day including quiet, no replays, and one urgent incident at a time. Two things differ from this plan. Five callout families arrived together, not one at a time, because the crew needs variety before repeats can be judged. The seven-day gap holds between yard fires, but a yard fire can follow a wildfire sooner. Rotating the harbor orders, market gatherings and the joint playtest are still proposed. The implementation and joint playtest are tracked in [#148](https://github.com/brylie/mission-island/issues/148). Give the crew a day with room to choose. They might deliver a load, help a neighbor and go fishing on the way home. Another day they may follow a wildlife clue or spend the whole afternoon on the water. The host can coordinate when jobs, favors, gatherings and incidents become available so those possibilities leave room for each other.
 
 ## What takes the crew’s attention
 
