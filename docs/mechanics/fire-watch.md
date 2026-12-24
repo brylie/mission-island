@@ -1,6 +1,6 @@
 # Fire watch: stations, the tower and wildfires
 
-**Playable · Last tended 2026-12-18.** After the starter shift, wildfires break out now and then somewhere on Juniper Island. The crew finds each one from the Fire Watch tower or on foot, takes extinguishers from the red fire stations and puts it out before it spreads. The loop practices the parts of a search and rescue callout: spot it, fix its position, bring the right equipment and work together. The [creative direction](../design/creative-direction.md#what-we-take-from-our-references) names its references, Firewatch and Stormworks: Build and Rescue.
+**Playable · Last tended 2026-12-20.** After the starter shift, wildfires break out now and then somewhere on Juniper Island. The crew finds each one from the Fire Watch tower or on foot, takes extinguishers from the red fire stations and puts it out before it spreads. The loop practices the parts of a search and rescue callout: spot it, fix its position, bring the right equipment and work together. The [creative direction](../design/creative-direction.md#what-we-take-from-our-references) names its references, Firewatch and Stormworks: Build and Rescue.
 
 ## Fire stations
 
@@ -10,7 +10,7 @@ Six red stands hold one extinguisher each, beside the routes the crew already us
 | --- | --- |
 | Harbor Depot | East of the depot crate stack, at about (−41.7, −15.6) |
 | Seabrook | In front of the west house on the square, at about (32.5, 18) |
-| Island Farm | Beside the fields, at about (26.4, −8.6) |
+| Island Farm | South of the pasture beside the turning bay, at about (−31.4, 104.5) |
 | Fire Watch | By the former tower approach behind the village, at about (25, 27.4) |
 | Pinewoods | By the meadow slope path, at about (−29, 10.5) |
 | Fire Supplies | The original two extinguishers, on the ground at (20–22, 22) |

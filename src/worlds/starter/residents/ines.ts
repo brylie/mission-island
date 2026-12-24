@@ -38,9 +38,9 @@ export const ines: ResidentDefinition = {
         ? `“See the produce counter beside my stall. ${farmOffer(stage === 'offer' ? 'starter' : 'harvest')}.”`
         : farmOrderStatus(state.farmWork)
       if (kept.includes('ines-display')) {
-        return [`“Morning, you two! The fish display sold out before noon. People asked who caught it.” ${produce}`, '“Carrot seed is always in stock.”']
+        return [`“Morning, you two! The fish display sold out before noon. People asked who caught it.” ${produce}`, '“I keep carrot seed out front. Round the back, the farm crew are cooking lunch. Bring a basket!”']
       }
-      return [`${tier === 'stranger' ? '“Welcome to Seabrook Market.”' : '“Good to see the harbor crew again.”'} ${produce}`, '“I buy what the crew catches and grows, and carrot seed is always in stock. Crew orders from the job board come through here too.”']
+      return [`${tier === 'stranger' ? '“Welcome to Seabrook Market.”' : '“Good to see the harbor crew again.”'} ${produce}`, '“Carrot seeds, fish and crew orders here. The farmers market is round the back. Take a basket there and see what’s cooking!”']
     },
   },
   favors: [{

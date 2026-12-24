@@ -3,6 +3,8 @@ import { setPace } from './island-clock.ts'
 import { firstGreen } from '../src/green-life.ts'
 import type { DriftwoodFrame } from '../src/simulation/driftwood-school.ts'
 import { restoreFarmWork } from '../src/farm-orders.ts'
+import { restoreFarmstead } from './farmstead-save.ts'
+import { openingGarden } from '../src/farmstead.ts'
 import { farmPlots } from '../src/farm.ts'
 import { initialMaterialsWork } from '../src/materials-work.ts'
 import type { createJuniperHabitat } from '../src/juniper-habitat.ts'
@@ -39,6 +41,8 @@ function learnerRecord<T>(value: (id: LearnerVehicleId) => T) {
   return Object.fromEntries(learnerVehicleIds.map((id) => [id, value(id)])) as Record<LearnerVehicleId, T>
 }
 
+const restoreWorld = ({ world }: IslandSave) => ({ ...structuredClone(world), farmstead: restoreFarmstead(world.farmstead) })
+
 export function restoreIsland(
   physics: Pick<ReturnType<typeof createCargoPhysics>, 'parkTruck' | 'parkLearner' | 'restore' | 'relocate' | 'placeFerry'>,
   juniper: ReturnType<typeof createJuniperHabitat>,
@@ -58,10 +62,10 @@ export function restoreIsland(
     items: makeItems(),
     mission: 'delivery',
     fire: 1,
-    farm: farmPlots.map(() => 'grass'),
+    ...openingGarden(Boolean(save)),
     ...initialGateRepair(),
     ...initialFerryRepair(),
-    ...structuredClone(save?.world),
+    ...(save && restoreWorld(save)),
     events: structuredClone(save?.world.events ?? initialEvents(random)),
     skiff: restoreSkiff(save?.world.skiff),
     truck: physics.parkTruck(save?.world.truck ?? truckStart),
@@ -171,7 +175,7 @@ export function saveIsland(state: Snapshot, growth: number[], crew: IslandSave['
     dayMinutes: state.dayMinutes,
     growth: growth.slice(),
     ...(state.lastStarterPay && { lastStarterPay: state.lastStarterPay }),
-    world: structuredClone({ greenLife: state.greenLife, oddJobs: state.oddJobs, truck: { x, z, heading }, vehicles, practice: state.practice, practiceTours: state.practiceTours, skiff, items, mission, fire, events, farm, jobs, aviation: { qualified, surveyed, aerial }, gate, gateRepair, residents, journal, materialsWork, ferryRepair, produce: state.farmWork.progress, ...(lookoutFireClearedAt !== undefined && { lookoutFireClearedAt }), ...(lastFavorPay && { lastFavorPay }) }),
+    world: structuredClone({ farmstead: state.farmstead, greenLife: state.greenLife, oddJobs: state.oddJobs, truck: { x, z, heading }, vehicles, practice: state.practice, practiceTours: state.practiceTours, skiff, items, mission, fire, events, farm, jobs, aviation: { qualified, surveyed, aerial }, gate, gateRepair, residents, journal, materialsWork, ferryRepair, produce: state.farmWork.progress, ...(lookoutFireClearedAt !== undefined && { lookoutFireClearedAt }), ...(lastFavorPay && { lastFavorPay }) }),
     crew,
   }
 }

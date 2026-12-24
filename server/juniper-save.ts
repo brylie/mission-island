@@ -10,6 +10,7 @@ import { bench, countingDesk } from '../src/mill-hall.ts'
 import { marketCover } from '../src/outfitter-site.ts'
 import { lockerSolids } from '../src/oilskin-locker.ts'
 import { postSolids } from '../src/post-perches.ts'
+import { farmLots, moveFarm, onFarmPlinth } from './farm-move.ts'
 import { pastureSolids } from '../src/pasture-solids.ts'
 import { highRoadUprights, passageSolids } from '../src/passage-solids.ts'
 import { playgroundSolids } from '../src/playgrounds.ts'
@@ -71,6 +72,7 @@ const newLots = [
   ['lockers', lockerSolids],
   ['counter', postSolids],
   ['croft', pastureSolids],
+  ['farmCourt', farmLots],
   ['passage', passageSolids],
   ['playgrounds', newObstacles],
   ['broadStreet', broadStreet],
@@ -104,11 +106,12 @@ export function prepareJuniperSave(original?: IslandSave) {
   if (!original || layouts.every((key) => original[key])) return original
   const save = structuredClone(original)
   updateLookouts(save)
+  moveFarm(save)
   for (const key of layouts) save[key] = true
   const { truck, vehicles, items } = save.world
   const crew = save.crew.map(({ player }) => player)
   const fleet = [truck, ...Object.values(vehicles ?? {})]
-  const loose = items.filter((item) => item.holder === null && !item.delivered && !item.stowed)
+  const loose = items.filter((item) => item.holder === null && !item.delivered && !item.stowed && !onFarmPlinth(item))
   const crates = loose.filter((item) => item.kind === 'crate')
   const riding = stackedOn(loose.filter((item) => item.onBed), crates)
   const moved = new Set<Point>()

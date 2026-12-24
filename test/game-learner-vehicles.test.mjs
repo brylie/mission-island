@@ -6,7 +6,7 @@ import test from 'node:test'
 import { createGame } from '../server/game.ts'
 import { islandSaveFile } from '../server/save.ts'
 import { careerUnlockXp, learnerSolids, learnerVehicles, practiceStopXp } from '../src/learner-vehicles.ts'
-import { distance, offset, truckStart } from '../src/world.ts'
+import { distance, localPoint, offset, truckStart } from '../src/world.ts'
 import { player, setup, tokens } from './support/game-harness.mjs'
 
 const { pickup, tractor } = learnerVehicles
@@ -106,8 +106,8 @@ test('walking crew stop at a parked learner vehicle instead of passing through i
   const start = offset(tractor.park, -3.5, tractor.spec.centerZ)
   const { join, hold } = setup(t, { players: [player(0, start)] })
   const walker = join(tokens[0])
-  hold(walker, 60, { x: 1, z: 0 })
-  const local = walker.player.x - tractor.park.x
+  hold(walker, 60, { x: Math.cos(tractor.park.heading), z: -Math.sin(tractor.park.heading) })
+  const local = localPoint(tractor.park, walker.player).x
   assert.ok(local < -tractor.spec.width / 2, `The walker stopped at x ${local.toFixed(2)} beside the tractor`)
 })
 

@@ -11,6 +11,8 @@ import type { CrewAppearance } from './crew-appearance'
 import type { ClothingId } from './clothing-catalog'
 import type { ChargeKind } from './charged-actions'
 import type { InventoryItem } from './inventory'
+import type { FarmPage } from './interactions/farm-stalls'
+import type { Farmstead, FarmBasket, FarmEvent } from './farmstead'
 import type { Goods, PlotStage } from './farm'
 import type { Truck } from './truck-pose'
 import type { DrivingXp, LearnerNotice, LearnerVehicleId, PracticeTourRecord } from './learner-vehicles'
@@ -157,6 +159,8 @@ export interface Snapshot {
   events: IslandEvents
   farm: PlotStage[]
   farmWork: FarmWork
+  farmstead: Farmstead
+  basket?: FarmBasket
   cultivation?: CultivationCue[]
   weather: Weather
   islandTime: number
@@ -198,6 +202,8 @@ export type ServerMessage =
   | { type: 'market-sale', coins: number }
   | { type: 'farm-pay', id: FarmOrderId, coins: number }
   | { type: 'barrow-returned' }
+  | { type: 'farm-book', page: FarmPage }
+  | { type: 'farm-news', text: string, coins: number, actor: number, returned?: true, crew?: true, learned?: string[], cause?: { event: FarmEvent, serial: number, at?: Point } }
   | { type: 'job-pay', coins: number, job: keyof typeof starterPay }
   | { type: 'order-pay', coins: number, id: JobId }
   | { type: 'order-unavailable' | 'starter-seed' | 'crew-note' | 'survey-sight' | 'ferry-tally' | 'open-wardrobe' | 'open-clothing-counter' }

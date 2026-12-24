@@ -33,6 +33,8 @@ import { createRoadMaterial } from './road-material'
 import { playerColors } from './assets/crew'
 import { createBiomeScenery } from './biome-scenery'
 import { juniperCenter, juniperLayout } from './juniper-habitat'
+import { createFarmyard } from './assets/farmyard'
+import { openingGarden } from './farmstead'
 import { createFarm } from './island-farm'
 import { createMarketShower } from './market-shower'
 import type { MarketRunoff } from './market-runoff'
@@ -47,7 +49,7 @@ import { createPhenomena } from './island-phenomena'
 import { createFerryTerminal } from './island-terminal'
 import { createStarterWildlife, createUnderstory } from './island-wildlife'
 import { jobBoard } from './jobs'
-import { depotJunction, depotLane, footpaths, harborRoad, walkways } from './routes'
+import { depotJunction, depotLane, farmLane, footpaths, harborRoad, walkways } from './routes'
 import { createShellglassTide } from './shellglass-art'
 import { islandRocks } from './scenery'
 import { createGraniteOutcrops } from './assets/granite-outcrops'
@@ -86,6 +88,9 @@ const rainPavingWetness = 0.74
 // Every road, paved and graded, is one surface draped on the ground the graded roads cut and fill.
 function createRoads(meshes: MeshFactory) {
   createRoadNetworkSurface(meshes, roadSurfaceSource, groundHeight, createRoadMaterial(meshes.paintRecipe('path-gravel')))
+  createRoadMarkings(meshes, harborRoad, groundHeight)
+  const { depotRoad } = starterDecorationOffsets
+  createRoadMarkings(meshes, [depotLane[0], { x: depotJunction.x + depotRoad.markingEndX, z: depotJunction.z }], groundHeight)
   // Finding the culverts floods the ground around the roads, so it waits for the first frame.
   meshes.scene.onAfterRenderObservable.addOnce(() => {
     try {
@@ -121,7 +126,11 @@ function layPaths(meshes: MeshFactory, study: WorldSubstitutions['surfaceStudy']
   createTrail(meshes, 'Through the willows', millPath, millPathWidth, 'desire', groundHeight)
   const harborFinish = study?.target === 'harbor-trail' ? study.material : meshes.paintRecipe('path-gravel')
   for (const { name, points, width, surface } of footpaths) {
-    const finish = name === 'Harbor trail' ? harborFinish : surface === 'pavement' ? paving : undefined
+    const finish = name === 'Harbor trail'
+      ? harborFinish
+      : surface === 'pavement'
+        ? paving
+        : name === farmLane.name || name === 'Tractor bay' ? meshes.paintRecipe('path-gravel') : undefined
     createTrail(meshes, name, points, width, surface, groundHeight, finish)
   }
 }
@@ -184,9 +193,6 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   layPaths(meshes, study, paving)
   for (const path of walkways) createSidewalk(meshes, path, paving)
   createRoads(meshes)
-  createRoadMarkings(meshes, harborRoad, groundHeight)
-  const { depotRoad } = starterDecorationOffsets
-  createRoadMarkings(meshes, [depotLane[0], { x: depotJunction.x + depotRoad.markingEndX, z: depotJunction.z }], groundHeight)
 
   const { households, reader, showHouseholds } = neighborhood(meshes, substitutions)
   if (!substitutions.replaceFireWatch) fireWatches.forEach((tower) => {
@@ -200,7 +206,8 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     return porch(meshes, homeChests[i].root, locker, i)
   })
   const showFarm = createFarm(meshes, substitutions.replaceFarm ? [] : undefined)
-  showFarm([])
+  const opening = openingGarden()
+  showFarm(opening.farm, opening.farmstead.beds)
   const marketShower = createMarketShower(meshes)
   const boardY = groundHeight(jobBoard)
   const { panel, posts, cap, cards, color } = jobBoard.geometry
@@ -270,6 +277,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
         ]),
   ])
   const lights = createStreetLights(meshes)
+  const farmyard = createFarmyard(meshes, contact, lights.mount)
   const paths = lightStreet(meshes, households)
   // Wren's cottage garden and the residents belong to the island, so the Workbench shows them too. The game animates them.
   const garden = createGardenGate(meshes)
@@ -287,7 +295,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     // the fourth slot available immediately when a crew turns on a beam.
     const porchLight = lightHomes(porches, crewHomes, frame.camera, frame.weather.hour, crewLight)
     const night = nightLighting(frame.weather.hour)
-    lights(frame.camera, night, crewLight || porchLight)
+    lights.update(frame.camera, night, crewLight || porchLight)
     paths(frame.camera, night, state?.players)
   }
   function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { equipmentLight, driftwood, woodland, book, play, letter, welcome, song, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, layout, actors }: Environment = {}) {
@@ -297,6 +305,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     pennant(frame.time, tideTime, frame.camera)
     evening(households, frame.weather.hour)
     reader(actors, book, woodland)
+    farmyard(frame, snapshot)
     canvas(frame, snapshot)
     const gardenLight = yard.update(snapshot?.greenLife ?? layout, frame.camera, frame.weather.hour, frame.time, snapshot?.islandTime, equipmentLight)
     ferry.illuminate(light, frame.camera, frame.time)

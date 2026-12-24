@@ -1,4 +1,5 @@
 import { maximumExitSpeedMps, skiffExit } from './simulation/skiff-exit.ts'
+import { daylight } from './weather.ts'
 import { readyForPass } from './recreation.ts'
 import { winchHint, winchOption } from './rescue-winch.ts'
 import { aviationInteraction } from './aviation.ts'
@@ -10,6 +11,8 @@ import { musicCaption, songStarted } from './goldfinch.ts'
 import { hasMask } from './journal/sightings.ts'
 import type { Item, Player, Snapshot } from './protocol'
 import { extinguisherCharge } from './wildfire.ts'
+import { carryingBasket, cropNames, rotates } from './farmstead.ts'
+import { farmHint } from './interactions/farmstead.ts'
 import { market, marketTradeReach, nearbyPlot, seedPrice } from './farm.ts'
 import { distance, localPoint, truckSeatSpeed } from './world.ts'
 import { heldItem, pickupOptions } from './interactions/cargo.ts'
@@ -22,8 +25,6 @@ const skiffBoardSpeed = 0.65
 const skiffBoardReach = 3.3
 const skiffSeatCount = 2
 const skiffCastSpeed = 0.35
-const daylightGrowthStartsHour = 6
-const daylightGrowthEndsHour = 18
 const pickupCabReachM = 1.3
 
 // An extinguisher sprays anywhere until it runs dry.
@@ -68,7 +69,7 @@ function canLeaveSkiff(state: Snapshot, player: Player) {
 function boardingOption(state: Snapshot, player: Player) {
   if (!player.grounded || player.onBed || player.truckSurface || player.casting || player.charge || player.sleeping
     || player.sitting !== undefined || canBoardSkiff(state, player) || aviationInteraction(state, player)
-    || heldItem(state, player)?.kind === 'crate' || state.farmWork.barrow?.handler === player.id) return
+    || heldItem(state, player)?.kind === 'crate' || carryingBasket(state.basket, player.id) || state.farmWork.barrow?.handler === player.id) return
   const boarding = roadSeat(state, player)
   if (!boarding) return
   const noun = boarding.vehicle ? learnerVehicles[boarding.vehicle].noun : 'truck'
@@ -82,16 +83,28 @@ function fallbackHint(state: Snapshot, player: Player): [string, string] {
   if (player.grounded && !player.onBed && distance(player, market) < marketTradeReach) {
     return state.crewCoins >= seedPrice ? ['B', `Buy a carrot seed for ${seedPrice} coin`] : ['', 'Sell fish or carrots to buy seeds']
   }
-  const plot = player.grounded && !player.onBed ? state.farm[nearbyPlot(player)] : undefined
-  if (plot === 'grass') return player.equipped === 'hoe' ? ['Left click', 'Till soil'] : ['2', 'Equip hoe']
-  if (plot === 'tilled') return ['', player.starterSeedClaimed ? 'Buy carrot seeds at Seabrook Market' : 'Pick up a starter seed at home']
-  if (plot === 'planted') return player.equipped === 'watering-can' ? ['Left click', 'Water carrots'] : ['3', 'Equip watering can']
-  if (plot === 'watered') return ['', state.weather.hour > daylightGrowthStartsHour && state.weather.hour < daylightGrowthEndsHour
-    ? 'Carrots are growing'
-    : 'Watered · growth resumes at sunrise']
+  const yard = farmHint(state, player)
+  if (yard) return ['', yard]
+  const plot = plotHint(state, player)
+  if (plot) return plot
   if (readyForPass(state, player)) return ['Space', 'Jump as your friend passes for an alley-oop']
   if (canCast(state, player)) return ['Left click', 'Hold and release to cast']
   return ['', '']
+}
+
+function plotHint(state: Snapshot, player: Player): [string, string] | undefined {
+  const index = player.grounded && !player.onBed ? nearbyPlot(player) : -1
+  const plot = state.farm[index]
+  const bed = state.farmstead?.beds[index]
+  const crop = cropNames[bed?.crop ?? 'carrot']
+  if (plot === 'grass' && !player.inventory.includes('hoe')) return ['', 'Borrow a hoe at your cottage tool chest']
+  if (plot === 'planted' && !player.inventory.includes('watering-can')) return ['', 'Borrow a watering can at your cottage tool chest']
+  if (plot === 'grass') return player.equipped === 'hoe' ? ['Left click', 'Till soil'] : ['2', 'Equip hoe']
+  if (plot === 'tilled') return ['', player.starterSeedClaimed ? 'Buy carrot seeds at Seabrook Market' : 'Pick up a starter seed at home']
+  if (plot === 'planted') return player.equipped === 'watering-can' ? ['Left click', 'Water ' + crop.toLowerCase()] : ['3', 'Equip watering can']
+  if (plot === 'watered') return ['', daylight(state.weather.hour) > 0
+    ? crop + (crop === 'Squash' ? ' is' : ' are') + ' growing' + (bed && rotates(bed) ? ' · Faster after rotation' : '')
+    : 'Watered · growth resumes at sunrise']
 }
 
 function learnerHint(state: Snapshot, player: Player): [string, string] {

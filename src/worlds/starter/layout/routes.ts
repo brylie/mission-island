@@ -8,7 +8,28 @@ export const depotLaneStart = { x: -55, z: -11 }
 export const shellglassPoint = { x: 43.2, z: -31.4 }
 export const splitstone = { x: 53.5, z: -20.8 }
 
+// The west side of the market leaves space to carry baskets all the way
+// round to the kitchen. The barrow turns off on High Street instead.
+export const marketWalk = [{ x: 33.6, z: -3.4 }, { x: 33.6, z: 12 }] as const
+
 export const starterTrailLayout = {
+  farm: {
+    name: 'Island Farm lane',
+    surface: 'gravel',
+    width: 4.1,
+    trim: 5.2,
+    points: [
+      { x: -86.38, z: 65.69 },
+      { x: -85.8, z: 81.7 },
+      { x: -81.2, z: 96.6 },
+      { x: -72.6, z: 105 },
+      { x: -61.5, z: 108 },
+      { x: -36, z: 108 },
+      { x: -36, z: 127.2 },
+    ],
+  },
+  machinery: { name: 'Tractor bay', surface: 'gravel', width: 3.8, trim: 1, points: [{ x: -41.2, z: 108 }, { x: -23, z: 108 }] },
+  bells: { name: 'Two bells track', surface: 'desire', width: 1.42, trim: 2, points: [{ x: -36.05, z: 127.2 }, { x: -42.04, z: 128.75 }, { x: -53.08, z: 128.1 }, { x: -62.81, z: 128.1 }] },
   playground: {
     name: 'Schoolyard short cut',
     surface: 'desire',

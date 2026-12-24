@@ -1,6 +1,6 @@
 # Creative direction and inspirations
 
-**Design guide · Active direction · Last tended 2026-12-15**
+**Design guide · Active direction · Last tended 2026-12-24**
 
 The intended feeling is **being useful in a place you know**. On the first morning the striped awning helps you find the market. A few visits later you use it to give your crewmate directions. In the planned resident loop, arriving just before the shopkeeper walks home gives that same corner a time of day as well as a name.
 
@@ -32,6 +32,8 @@ Five hero views carry the Highwood backcountry's character. Each phase is review
 Inspect each vehicle from the [passenger seat](../mechanics/learner-driving.md#from-the-passenger-seat), from another player’s eye height and from the chase camera. A wave seen perfectly in profile may disappear behind a pillar. Keep readable space around the moving hands. Check what the crew sees for the whole trip. On the flatbed, the sunrise painted on a repaired board faces homeward as you leave.
 
 Try [the walk home](../walking-home.md) without destination labels. Painted letters on a dark shopfront need enough light of their own to stay readable when the windows are bright. Check a full name in rain and at dusk before adding another lamp. A child's painted boat hanging at the cottage corner can tell a different story at arm's length. Check the turn as well as the view ahead. The birch outside Blue cottage once filled both cameras just as the first player turned towards the loft. The follow view now pulls in below the boughs of the planted village trees. A shoulder already under a tree can move outwards, including at the apex of a jump.
+
+**Put a marker where the worker stands.** The orange flags on the farm's [odd jobs](../mechanics/farming-and-market.md#odd-jobs) stand on the side the crew works from, and so do the paint pots. A pot behind a fence looks out of reach. Signal orange in shade reads as brown, close to a dead leaf or a fence post, so the cloth has a little light of its own. Check a marker in shade, at dusk and against dry grass.
 
 Materials should suggest how something grows, weathers, or is handled. Look at wood grain along a post, gravel at the edge of a path, and wear where boots reach a landing. Describe controls in those terms. Favor a few readable motions, such as a bobbing buoy or a hare breaking cover, and check that another player can still drive and read the road while they are visible. The [world survey](../living-world-qa.md) gives actual locations for these checks.
 

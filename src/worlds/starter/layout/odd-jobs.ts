@@ -169,7 +169,7 @@ export const oddJobCatalog = [
     weight: 1.3,
     when: 'dry',
     sites: [
-      { name: 'Island Farm', spots: [{ x: 19.4, z: -15.6 }, { x: 19.4, z: -13 }, { x: 28.6, z: -13.6 }, { x: 28.6, z: -16 }, { x: 22.4, z: -16.4 }] },
+      { name: 'Island Farm', spots: [{ x: -46.4, z: 114.2 }, { x: -44.3, z: 114 }, { x: -42.4, z: 114.6 }, { x: -52.6, z: 116.6 }, { x: -52.8, z: 123.6 }] },
     ],
   },
   {
@@ -236,7 +236,7 @@ export const oddJobCatalog = [
     cooldownDays: 7,
     sites: [
       { name: 'the depot yard', at: { x: -56, z: -14 }, spots: [{ x: -51.5, z: -15.5 }] },
-      { name: 'the farm yard', at: { x: 31, z: -16 }, spots: [{ x: 27.4, z: -19 }] },
+      { name: 'the farm yard', at: { x: -52.4, z: 127.4 }, spots: [{ x: -49.4, z: 130.2 }] },
       { name: 'Seabrook Green', at: { x: 41, z: 41 }, spots: [{ x: 45.4, z: 38 }] },
     ],
   },

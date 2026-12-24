@@ -11,6 +11,9 @@ import { market } from '../src/farm.ts'
 import { interactions } from '../src/interaction-options.ts'
 import { groundHeight } from '../src/terrain.ts'
 import { daySeconds } from '../src/weather.ts'
+import { toFarm } from '../src/farm-route.ts'
+import { samplePolyline } from '../src/road-shape.ts'
+import { marketWalk } from '../src/worlds/starter/layout/routes.ts'
 import { barrowPickup, produceCounter } from '../src/worlds/starter/farm-order-sites.ts'
 import { distance } from '../src/world.ts'
 import { door, player, setup, tokens } from './support/game-harness.mjs'
@@ -115,15 +118,14 @@ test('both players pack and recover one loaded barrow, and only its handler can 
   act(driver, 'grip-barrow')
   restart.advance()
   assert.equal(driver.state.farmWork.barrow.handler, 1)
-  // Follow the actual west-side approach to the market building.
-  for (const [point, input] of [
-    [{ x: 33, z: -8 }, { x: 1 }],
-    [{ x: 33, z: 8 }, { z: 1 }],
-    [produceCounter, { x: 1 }],
-  ]) {
-    const axis = input.x ? 'x' : 'z'
-    for (let i = 0; i < 330 && driver.player[axis] < point[axis] - 0.2; i++) restart.hold(driver, 1, input)
-    assert.ok(driver.player[axis] >= point[axis] - 0.2, JSON.stringify(driver.player))
+  // Push a full order down the lane, along the forest road and up to Ines.
+  const path = [{ x: toFarm.at(-1).x, z: barrowPickup.z }, ...toFarm.slice(0, -1).reverse(), { x: produceCounter.x, z: marketWalk[1].z }, { x: produceCounter.x, z: produceCounter.z + 1 }]
+  for (const point of samplePolyline(path, 4)) {
+    const gap = () => distance(point, driver.player)
+    for (let i = 0; i < 160 && gap() > 0.1; i++) {
+      restart.hold(driver, 1, { x: (point.x - driver.player.x) / gap(), z: (point.z - driver.player.z) / gap() })
+    }
+    assert.ok(gap() < 0.11, JSON.stringify({ point, from: driver.player }))
     assert.equal(driver.state.farmWork.barrow.handler, 1, JSON.stringify({ point, barrow: driver.state.farmWork.barrow }))
   }
   const teammate = restart.join(tokens[0])
@@ -189,18 +191,18 @@ test('setting down the barrow uses a fixed prompt while its handler moves', (t) 
 
 test('the parked barrow blocks walkers and the loaded barrow stops at farm props', (t) => {
   const h = setup(t, {
-    players: [player(0, { x: 25.6, z: -8 }), player(1, { x: 28.8, z: -7 })],
+    players: [player(0, { x: barrowPickup.x - 3.2, z: barrowPickup.z }), player(1, { x: barrowPickup.x, z: barrowPickup.z + 1 })],
     arrange(save) { save.world.produce = { stage: 'harvest', delivered: 0, load: 6 } },
   })
   const walker = h.join(tokens[0])
   const handler = h.join(tokens[1])
   h.hold(walker, 28, { x: 1 })
-  assert.ok(walker.player.x > 27 && walker.player.x < barrowPickup.x - 0.5)
+  assert.ok(walker.player.x > barrowPickup.x - 1.8 && walker.player.x < barrowPickup.x - 0.5)
   act(handler, 'grip-barrow')
-  h.hold(handler, 54, { z: -1 })
+  h.hold(handler, 94, { z: -1 })
   const stoppedAt = handler.player.z
   const cart = handler.state.farmWork.barrow
-  assert.ok(stoppedAt < -7.5 && stoppedAt > -9.5)
+  assert.ok(stoppedAt < barrowPickup.z + 0.5 && stoppedAt > barrowPickup.z - 4.1)
   assert.equal(cart.handler, handler.player.id)
   h.hold(handler, 24, { z: -1 })
   assert.equal(handler.player.z, stoppedAt)

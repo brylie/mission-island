@@ -1,6 +1,7 @@
 import { inCamp } from '../src/curiosity-sites.ts'
 import { foldFloor } from '../src/sky-fold.ts'
 import { repairMaterials } from '../src/materials-work.ts'
+import { growthRate, type Farmstead } from '../src/farmstead.ts'
 import { growthSeconds } from '../src/farm.ts'
 import type { Snapshot } from '../src/protocol.ts'
 import { calendarRate, canWaitForEvening, daylight, isNight, nextDawn, quickDay, summerDay, thisEvening, validPace, weatherAt } from '../src/weather.ts'
@@ -19,6 +20,13 @@ export function setPace(state: Snapshot, former = quickDay, minutes = former) {
   if (!validPace(minutes)) throw new Error('Invalid day length')
   state.dayMinutes = minutes
   if (former === minutes) return
+  const rescale = (time: number) => state.islandTime + Math.max(0, time - state.islandTime) * calendarRate(minutes) / calendarRate(former)
+  const farm = state.farmstead
+  if (farm) {
+    for (const pen of farm.herd) if (pen.until !== undefined) pen.until = rescale(pen.until)
+    if (farm.meal) farm.meal.until = rescale(farm.meal.until)
+    farm.heap = farm.heap.map(rescale)
+  }
   const { readyAt } = state.materialsWork
   for (const material of repairMaterials) {
     const left = readyAt[material] - state.islandTime
@@ -31,7 +39,7 @@ function endOfEvening(hour: number) {
 }
 
 export function advanceIsland(
-  state: Pick<Snapshot, 'farm' | 'islandTime' | 'dayMinutes' | 'players' | 'weather' | 'items'>,
+  state: Pick<Snapshot, 'farm' | 'islandTime' | 'dayMinutes' | 'players' | 'weather' | 'items'> & { farmstead?: Farmstead },
   growth: number[],
   tickSeconds: number,
   checkpoint?: () => void,
@@ -62,7 +70,7 @@ export function advanceIsland(
   for (const [plot, stage] of state.farm.entries()) {
     if (stage === 'planted' && state.weather.rain > plantingRainThreshold) state.farm[plot] = 'watered'
     if (state.farm[plot] === 'watered') {
-      growth[plot] += tickSeconds * sun
+      growth[plot] += tickSeconds * sun * growthRate(state.farmstead, plot)
       if (growth[plot] >= growthSeconds) state.farm[plot] = 'ripe'
     }
   }

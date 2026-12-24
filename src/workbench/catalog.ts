@@ -25,6 +25,8 @@ import { portraitStudy } from './portrait-study'
 import { crewStudy } from './crew-study'
 import { dyeLineupStudy } from './dye-lineup-study'
 import { effectStudies } from './effect-studies'
+import { farmAnimalStudies } from './farm-animal-study'
+import { farmJobStudy, farmWorkStudy } from './farm-job-study'
 import { farmStudy } from './farm-study'
 import { animalStudies } from './animal-study'
 import { branchStudy } from './branch-study'
@@ -96,6 +98,9 @@ export const entries: Entry[] = [
   houseStudy,
   homeChestStudy,
   farmStudy,
+  farmJobStudy,
+  farmWorkStudy,
+  ...farmAnimalStudies,
   dockStudy,
   harborBoatStudy,
   buoyStudy,

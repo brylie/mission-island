@@ -1,3 +1,4 @@
+import { farmsteadSolids } from '../../farm-solids.ts'
 import { foldSolids } from '../../sky-fold.ts'
 import { roomSolids } from '../../walk-in-rooms.ts'
 import { marketCover } from '../../outfitter-site.ts'
@@ -49,7 +50,7 @@ function solidsAt({ x, z, geometry, heading = 0, scale = 1 }: SupportedProp) {
 }
 
 export const starterSolids = [
-  ...[...foldSolids, marketCover, ...lockerSolids, ...postSolids, ...pastureSolids, ...passageSolids, ...playgroundSolids, ...millSupports, ...roomSolids, ...greenFootprints].flatMap(({ x, z, w, d, h }) => solidsAt({ x, z, geometry: { supportBoxes: [[w, d, h]] } })),
+  ...[...foldSolids, ...farmsteadSolids, marketCover, ...lockerSolids, ...postSolids, ...pastureSolids, ...passageSolids, ...playgroundSolids, ...millSupports, ...roomSolids, ...greenFootprints].flatMap(({ x, z, w, d, h }) => solidsAt({ x, z, geometry: { supportBoxes: [[w, d, h]] } })),
   ...juniperSolids.flatMap((s) => solidsAt({ ...s, geometry: { supportBoxes: [[s.width, s.depth, s.height]] } })),
   ...starterFeatures.flatMap((feature) => solidsAt({ ...feature, geometry: sitePropGeometry[feature.model] })),
   ...solidsAt(jobBoard),

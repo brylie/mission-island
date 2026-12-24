@@ -1,12 +1,11 @@
+import { farmyard } from './worlds/starter/layout/sites.ts'
 import { distance } from './world.ts'
 import type { Point } from './world.ts'
 
-const farmX = 24
-const farmZ = -12
 const marketX = 39
 const marketZ = 5.9
 const clothingCounterX = 40.68
-export const farm = { x: farmX, z: farmZ }
+export const farm = farmyard.beds
 export const market = { x: marketX, z: marketZ }
 export const marketTradeReach = 2.25
 export const clothingCounter = { x: clothingCounterX, z: marketZ }

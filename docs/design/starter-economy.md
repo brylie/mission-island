@@ -1,5 +1,7 @@
 # Starter Island economy and pacing sheet
 
+**Design reference · Playable amounts · Last tended 2026-12-24**
+
 Use one row per crew session to answer two questions. When does the crew first recognize it has earned spendable money? How much work could a visible stage of the ferry repair reasonably ask of a crew that also wants seed or clothing?
 
 ## Playable amounts
@@ -8,6 +10,17 @@ Use one row per crew session to answer two questions. When does the crew first r
 | --- | ---: | --- |
 | Starter delivery | +2 per crate, +3 for finishing | The third hand-in pays 5 including its crate. All three earn 9. |
 | Forest Lookout fire | +4 | Completing both opening missions brings a fresh crew to 13 before other sales or purchases. |
+| Mend, paint, sweep | +2, +1, +1 | Each task pays once per island. Any one funds a packet of seeds. |
+| Pea or squash seeds | −1 | Sown immediately at a tilled bed. The carrot seed from each chest is free. |
+| Pick peas or squash, or finish animal care | +1 per bed or finished care round | Compost gives any crop one extra portion. Pocket carrots earn their value on use or sale. |
+| Basket delivery | +1 per portion | Move the reserved stock from the bench to the pantry. Handing off a basket pays nothing. |
+| Pantry sale | +2 for a carrot, +1 otherwise | A carrot earns the same 3 by delivery and sale as it would at the front stall. |
+| Serve a dish | +3 to +6, plus 2 for the first plate of that dish each day | Pantry sale value plus 1 for cooking. The long-table benches add 1 more. |
+| Odd job from the yard slate | +3, or +5 for the signposts | Three spots, paid once on the last. A job lapses at dawn if nobody has started it. |
+| Wanted food | +1 per portion | The first 4 to 8 portions of the day's ingredient, or the first 10 to 20 of anything on market day. [Longer days have more](../mechanics/farming-and-market.md#what-changes-each-day). |
+| Market hamper | +2 per portion, plus 4 | From 14 for the first hamper to 24 for the largest. A new order comes every 4 to 7 days, depending on the length of the day, and only once the last is filled. |
+| Farm improvement | −40, −70, −100, −140 or −180 | Bought once each at the slate, after some practice. 530 for all five. |
+| Clear the long table | +1 | Prep scraps can go back to the farm. Returning them and spreading the compost earn the next crop its extra portion. |
 | Sell fish / carrots | +2 per fish / +3 per carrot | The seller supplies the goods from their inventory. |
 | Buy a carrot seed | −1 | The buyer receives one seed. Each personal starter chest also supplies one free seed. |
 | Buy a Seabrook everyday piece | −1 to −6 | The buyer keeps it. A two-coin piece fits a single crate payout. The six-coin cardigan and wellies each cost one farm supplies order. |
@@ -21,6 +34,35 @@ Use one row per crew session to answer two questions. When does the crew first r
 | A carrot for Wren's bench lunch | +3 | Once per save after the ferry approach edging. The carrot is used up and Wren's Trust rises by one. [Residents and favors](../mechanics/resident-favors.md) |
 
 One crew bank spans both islands. Count each payment once even when both people see it. Finish the first shift and collect four marks on the [charter](../mechanics/ferry-terminal.md#opening-the-project). One order adds one mark. Neighbours, the post office, gliders and Button can sign too. Its stage costs are trial values, and travel is planned. Recheck amounts against the [order rules](../mechanics/crew-orders.md), [fishing](../mechanics/fishing.md) and [farm and market rules](../mechanics/farming-and-market.md) when tuning changes.
+
+### A first bowl of soup
+
+A new crew with no pocket money can pick the ripe peas (+1), mend the bench (+2) and help milk Clover (+1). Pack the peas and chilled milk together and take the basket to the Farmers Market counter (+2). Selling both portions earns another 2 for **8 total**. Cooking the first special (+5) and clearing the table (+1) instead brings the trip to **12 total** and opens the first recipe note. Painting or sweeping leaves are optional. A later round needs new seeds or another ready bed and must wait for the animals to rest.
+
+The [four-special playthrough](../playtests/findings.md#2026-12-20--island-farm--a-second-pair-of-hands) ended with **42 crew coins** from a zero balance, after paying for two seeds. Compost doubled the second pea harvest, so the frittata left a portion in the pantry for the stew. Compare with a crew who sell that spare portion. How much work do they need before the next special, and which of them can get started while the other carries the basket?
+
+Record time spent walking, waiting, prepping and looking for the next place. The forest route costs time. Does taking several portions at once feel worth it? Can two people keep working independently? The [pay table and ingredient flow](../mechanics/farming-and-market.md) give the figures behind the comparison.
+
+### A second and third week
+
+The first farm had a finish line. After one day a crew had cooked all four dishes, painted the bench and seen every action. After two weeks a tireless bot held 657 coins with nothing to buy. The [daily slate, care rounds, hampers and improvements](../mechanics/farming-and-market.md#what-changes-each-day) give later days something new to decide.
+
+**Measured on 2026-12-24** by [a bot that never rests, chats or gets lost](../../test/support/farm-weeks.mjs). These are upper limits. The one recorded run by a scripted browser player earned about 5 coins a minute.
+
+| Crew and day length | Coins a minute | Last improvement | Last recipe | Coins at the end |
+| --- | --- | --- | --- | --- |
+| One player, 8 minutes, 21 days | 11 to 23 | Day 10 | Day 15 | 812 |
+| Two players, 8 minutes, 21 days | 17 to 39 | Day 9 | Day 15 | 1,755 |
+| One player, 20 minutes, 14 days | 12 to 19 | Day 9 | Day 11 | 1,540 |
+| One player, 30 minutes, 14 days | 13 to 20 | Day 9 | Day 11 | 2,604 |
+| One player, 60 minutes, 12 days | 12 to 17 | Day 9 | Day 9 | 4,310 |
+| Two players, 60 minutes, 12 days | 23 to 29 | Day 9 | Day 9 | 7,663 |
+
+**One formula for every day length.** A normal new game has 60-minute days, and the host can pick anything from 8 to 60. The daily jobs, care rounds, wanted portions and hampers all follow from that number through [one rule](../mechanics/farming-and-market.md#what-changes-each-day). In every run above, unlocks finish between day 9 and day 15. The first version had fixed amounts tuned for eight minutes. On 60-minute days it left a bot with 1,620 coins, two improvements and six recipes after five days.
+
+**Practice sets the pace, not coins.** On a long day the bot always has the money before it has the practice. The bot sleeps through each night, so a 60-minute day is about 30 minutes of play. Nine such days are more than four hours of farming.
+
+**What still runs out.** After the last recipe the slate, wanted food, hampers and market days keep changing, but nothing new unlocks. On long days the bank then grows by hundreds of coins a day with little to spend them on. New crops, animals or a shared place to spend a large bank are the next step. The ferry's three repair stages cost only 36 coins together, which a short farm session can cover. That matters for [#52](https://github.com/brylie/mission-island/issues/52).
 
 ## Compare two routes to the same contribution
 

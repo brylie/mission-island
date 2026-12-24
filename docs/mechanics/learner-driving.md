@@ -1,6 +1,6 @@
 # Learner driving: practice tours
 
-**Playable. Last tended 2026-12-19.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
+**Playable. Last tended 2026-12-20.** Two learner vehicles teach the first driving of two Saltwind careers. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits in the turning bay south-east of the farm beds. Each one offers a **practice tour**: a fixed list of stops, visited once each in order. At each stop the driver earns career XP and the crew reads what the stop teaches. After the last stop the tour ends with a summary. It never starts over by itself.
 
 ## From the passenger seat
 
@@ -68,14 +68,14 @@ In [Storylines](../storylines.md#follow-a-story), authors can let crews find Nel
 
 ## The rescue tour
 
-The pickup's tour is a circuit of about 1.7 km. It leaves from the pickup's parking spot, takes in the village, climbs the Highwood fire road, goes round the loop the Pine Draw road, the Cairn ridge road and the summit spur make, and comes home down the fire road to where it started.
+The pickup's tour is a circuit of about 1.9 km. It leaves from the pickup's parking spot, takes the branch to Island Farm and returns to the harbour, climbs the Highwood fire road, goes round the loop the Pine Draw road, the Cairn ridge road and the summit spur make, and comes home down the fire road to where it started.
 
 Every stop is read from the island's own data: a fire station's position on Harbor Depot road, the farm's delivery drop, a dot or a measured point on a road laid in the [road designer](../workbench.md#design-roads), the culverts the grading places, or the pickup's own parking spot. A road moved in the designer moves its stops with it, so a road change can't strand a stop in the trees. If a road or place a stop reads from is removed, that stop is left out rather than placed somewhere guessed, and the tour test fails until someone looks at the tour again. The tour lives in [`src/rescue-tour.ts`](../../src/rescue-tour.ts).
 
 | # | Stop | Where it comes from | What it teaches |
 | --- | --- | --- | --- |
 | 1 | Fire Watch | The point on Harbor Depot road nearest the Fire Watch fire station, 6 m from the parking spot | The former lookout, the [three ridge stations](fire-watch.md) and how two bearings cross |
-| 2 | Island Farm | The drop for the farm supplies delivery, reached by the beach trail | Dry fields and the Long Acre hedgerow are where [grass fires](fire-watch.md#wildfires) start; the farm has its own station |
+| 2 | Island Farm | The drop for the farm supplies delivery, beside the turning bay on the gravel lane off Highwood fire road | Dry fields and the Long Acre hedgerow are where [grass fires](fire-watch.md#wildfires) start; the farm has its own station |
 | 3 | Harbor Depot | The point on Harbor Depot road nearest the depot's fire station | Any red station refills an extinguisher with **E** |
 | 4 | Fire road trailhead | The first dot of the Highwood fire road, where the village paving ends | The [fire road](../backcountry.md#fire-road) is packed earth, one lane, 4 m wide |
 | 5 | Fire road culvert | The fire road at the first culvert along it that has an outlet (`roadCulverts`), about 170 m up | How a culvert carries water under a road: a headwall at the inlet, packed stone below the outlet ([forest roads](../field-guide/practices/forest-roads.md#water)) |
@@ -89,7 +89,7 @@ Every stop is read from the island's own data: a fire station's position on Harb
 
 ### The route
 
-1. **Village.** From the parking spot the pickup rolls 6 m east to the Fire Watch stop, so the first lesson is just stopping in the ring. It runs on east to Seabrook and down the beach trail to the farm, back up the trail and west along Harbor Depot road to the depot, then back east to the trailhead. The farm and the depot are both at the ends of spurs off the harbor road, so those two short stretches are driven both ways.
+1. **Village.** From the parking spot the pickup rolls 6 m east to the Fire Watch stop, so the first lesson is just stopping in the ring. Turn west for Highwood fire road, then take the gravel lane at the pumpkin to Island Farm. Stop at the freight drop. Follow the same lane back and take Harbor Depot road to the depot. Return to the trailhead to climb into Highwood. The pickup visits Island Farm before climbing past the turn for a second time.
 2. **Up the fire road.** The fire road climbs past the culvert to the Cairn turnoff. The tour stays on the fire road, past the west track's turn toward the Alder Creek ford, to its end, where the Pine Draw road begins. It doesn't drive the west track or the ford.
 3. **The loop.** The Pine Draw road climbs to its hairpin. The Cairn ridge road leaves the Pine Draw road just before the hairpin, so the pickup turns there and drives about 35 m back to take it. The ridge road climbs to the ridge junction on the summit spur. The spur's top 134 m to the summit pad is a dead end, so the pickup turns on the pad and comes back down.
 4. **Home.** Down the whole spur to the Cairn turnoff, which closes the loop, then down the fire road to the trailhead and Fire Supplies.
@@ -102,7 +102,7 @@ Twelve stops at 10 XP pay 120 Emergency driving XP, so one solo tour reaches the
 
 ### The tractor's tour
 
-The tractor's tour works the same way, with three stops at walking pace: Seabrook Market, the meadow slope and the Island Farm lane. It is not a circuit. Its stops are listed in the [Starter Island layout](../../src/worlds/starter/layout/places.ts) and teach no lesson of their own yet, so their notice gives the driver's XP instead. It pays 30 XP a tour.
+The tractor travels about 520 m at walking pace. Stop first at Seabrook Market, then on the meadow slope and finally on the lane back at Island Farm. It is not a circuit. Its stops are listed in the [Starter Island layout](../../src/worlds/starter/layout/places.ts) and teach no lesson of their own yet, so their notice gives the driver's XP instead. It pays 30 XP a tour.
 
 ## The end of a tour
 

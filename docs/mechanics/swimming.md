@@ -1,6 +1,6 @@
 # Swimming and the Driftwood shallows
 
-**Player guide · Playable on Juniper · Last tended 2026-12-19**
+**Player guide · Playable on Juniper · Last tended 2026-12-20**
 
 Players can wade and surface-swim in everyday clothes, tread water when they stop, and swim back to shore after falling from the skiff. Keep that recovery available to both crew members, including someone reconnecting in deep water.
 
@@ -12,7 +12,7 @@ Scrub one cycle in the Crew character Workbench in everyday clothes and the star
 
 ## A window through the waves
 
-From the village hall follow the track past the fields to Driftwood Beach. Who sees the silver patch first? Look for an individual fish from the middle umbrella. **V** raises the binoculars. Point at a fish and press **E**. A glimpse counts even if the fish turns away as you reach for the key. One note anywhere in a silver school counts for the whole crew.
+From the village hall take Beach Trail south past the market courtyard to Driftwood Beach. Who sees the silver patch first? Look for an individual fish from the middle umbrella. **V** raises the binoculars. Point at a fish and press **E**. A glimpse counts even if the fish turns away as you reach for the key. One note anywhere in a silver school counts for the whole crew.
 
 Show Tove [the silver page](field-journal.md#the-silver-page) to borrow a mask. Leave your hands free. If you have a buoy or a box, swim ashore and put it down. Go for a swim, then press **V** to put it on. Look with the mouse or arrows. **W** heads where the mask faces, **A** and **D** slide sideways and **S** swims back. Follow the shelves of sand and stone, watching for space between the fronds. **E** records kelp from nearby.
 

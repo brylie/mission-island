@@ -1,5 +1,7 @@
 # Mission Island product and game design
 
+**Design overview · Playable features and plans · Last tended 2026-12-20**
+
 Mission Island is a third-person co-op game about **learning useful work together and making a home on an island**. Two people on separate browsers can load a truck, work a farm, or help with a rescue. They can also spend a quiet afternoon fishing, visit someone who remembers their help, or come home with a new entry in their shared field journal.
 
 Design first for a child and adult playing together, or any pair with different experience and interests. Let them swap roles and continue a job solo if one player leaves. The browser and LAN host make it easy to join on separate computers. The island and the crew’s progress should be familiar when they return. [Design handbook](README.md) · [Playable features and roadmap](roadmap.md)
@@ -88,7 +90,7 @@ Use the [Natural Systems Reviewer skill](../.agents/skills/mission-island-natura
 ## Play loops
 
 - **Service shifts.** Work together to deliver harbor crates and put out the lookout fire. After the starter shift, the harbor board offers repeat deliveries to new destinations and market orders for fish and crops. Choosing an order leaves the crew in the world where they were already playing.
-- **Island life.** Take tools from the chest outside your starting house. Fish from the shore, dock, or skiff, or use the shared farm to grow carrots. Sell your catch and crops at Seabrook Market.
+- **Island life.** Take tools from the chest outside your starting house. Fish from the shore, dock or skiff. Follow the pumpkin signs off Highwood fire road to Island Farm. Grow peas, squash and carrots. Brush the cow or refresh the hens’ nest while a friend pumps water. Sell food at Seabrook, or cook lunch together behind the market and bring peelings back for compost. The crew keeps a [recipe book](mechanics/farming-and-market.md#lunch-at-the-long-table).
 - **Observation.** The crew shares one [field journal](mechanics/field-journal.md), a paper checklist with no camera. Landing a fish or walking into a place records it. Aiming at an animal, plant or landmark and pressing **E** records that. First records and new behaviors add to a shared tally, which is the crew's observation progress alongside its career paths. Each player's map still reveals a place only on their own visit.
 - **Progression.** Farming, fishing, and truck deliveries provide the first income. Each starter crate earns two coins for the crew, with three more for finishing the delivery and four for clearing the lookout fire. Market earnings and crew pay go into one bank across both islands. Either player can buy seeds and the Harbor angler uniform. Service missions also unlock the delivery and fire uniforms. Completed orders count toward the shared second-island milestone independently of coin balances.
 

@@ -1,6 +1,6 @@
 # Craft: how we build a living island
 
-**Reference · Craft index · Last tended 2026-12-16**
+**Reference · Craft index · Last tended 2026-12-20**
 
 The craft pages explain **how** Mission Island simulates the world:
 - the algorithms and techniques;
@@ -25,6 +25,7 @@ These pages are for anyone who wants to make something similar, learn from it or
 | Collision physics: broadphase, sleeping bodies and contact memory | [Physics cost and static colliders](../architecture.md#physics-cost-and-static-colliders) | Existing reference; a craft page is planned |
 | Generated surfaces and texture recipes | [Surface catalog](../surface-catalog.md) and [gameplay surfaces](../gameplay-surfaces.md) | Existing reference |
 | Shaders for water, meadow, paving and effects | [Shader studies](../shader-studies.md), [more shader studies](../more-shader-studies.md) and the [effects shelf](../effects-workbench.md) | Existing reference |
+| Animal calls, the water pump and kitchen sounds | [Sound from yard to market](farm-sound.md) | Written |
 | Synthesised sound: wind, surf, footsteps, engines, birds | Procedural audio | Planned |
 | Landforms, coastlines and habitat fields | Procedural landscape | Partly written: see [island generation](../design/island-generation.md) and [Highwood habitats and forest](../backcountry.md#habitats) |
 | Jointed animals: models from data, planted-foot gaits, behaviour states and reactions | [The animal kit](animal-kit.md) | Written |

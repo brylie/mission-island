@@ -3,6 +3,9 @@ import { audioStage } from '../assets/geometry/workbench-audio-stage'
 import { auditionControls } from '../assets/recipes/workbench-audio-study'
 import { baseSwellSpacingSeconds, maximumSwellIntervalRatio } from '../audio/surf-player'
 import { createAudioEngine, type AudioEngine, type Point3 } from '../audio/engine'
+import { farmSounds } from '../assets/audio/farmyard'
+import { farmCue } from '../audio/farmyard'
+import type { FarmEvent } from '../farmstead'
 import { fittingCue } from '../audio/garden-recipes'
 import { crewSwing, strideCycleMetres } from '../island-render-pose'
 import { crateCue, footstepCue, swellCue, swellSeconds, type CrateSurface, type FootSurface, type Rendered } from '../audio/recipes'
@@ -12,7 +15,7 @@ import { control, range, type Entry, type Values } from './subject'
 let shared: AudioEngine | undefined
 const sharedAudio = () => shared ??= createAudioEngine()
 
-type Layer = 'surf' | 'footsteps' | 'crate' | 'litter' | 'brush' | 'bough'
+type Layer = 'farm' | 'surf' | 'footsteps' | 'crate' | 'litter' | 'brush' | 'bough'
 const listener = { x: 0, y: audioStage.listener.y, z: 0 }
 const auditionDuration = 8
 const cueVariants = 4
@@ -44,6 +47,7 @@ function cue(layer: Layer, values: Values, variant: number): Rendered {
   }
   if (layer !== 'crate') {
     const away = values.spatial === false ? 0 : number(values, 'distance', auditionControls.distance[0])
+    if (layer === 'farm') return farmCue(values.farmEvent as FarmEvent, base, away)
     return fittingCue(layer, base + variant, away)
   }
   return crateCue({ strength: number(values, 'impact', auditionControls.impact[0]), surface: String(values.receiving) as CrateSurface }, seed)
@@ -62,7 +66,7 @@ function interval(layer: Layer, values: Values) {
 
 function createAudition() {
   const engine = sharedAudio()
-  const next: Record<Layer, number> = { surf: 0, footsteps: 0, crate: 0, litter: 0, brush: 0, bough: 0 }
+  const next: Record<Layer, number> = { farm: 0, surf: 0, footsteps: 0, crate: 0, litter: 0, brush: 0, bough: 0 }
   let repeating = false
   let variant = 0
   let last = 'Nothing played yet'
@@ -134,7 +138,7 @@ export const audioStudy: Entry = {
   name: 'Juniper Island sound',
   group: 'Sound',
   source: 'src/audio/recipes.ts',
-  description: 'Listen to the surf, footsteps, a crate landing or the cleanup at Headwaters. Change the seed or listening distance.',
+  description: 'Listen to the surf, footsteps, the farm, a crate landing or the cleanup at Headwaters. Change the seed or listening distance.',
   readout: 'Audition',
   duration: auditionDuration,
   angle: audioStage.angle,
@@ -144,10 +148,12 @@ export const audioStudy: Entry = {
       surf: 'Surf',
       footsteps: 'Footsteps',
       crate: 'Crate impact',
+      farm: 'Farm to table',
       litter: 'Headwaters · lift leaves',
       brush: 'Headwaters · roll branch',
       bough: 'Headwaters · branch landing',
     }),
+    control('farmEvent', 'Farm to table sound', 'cow', Object.fromEntries(Object.entries(farmSounds.causes).map(([id, value]) => [id, value.label]))),
     { type: 'checkbox', key: 'solo', label: 'Solo layer', value: true },
     { type: 'number', key: 'seed', label: 'Seed', ...auditionControls.seed },
     range('distance', 'Listener distance (m)', ...auditionControls.distance),

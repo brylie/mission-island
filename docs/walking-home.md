@@ -1,6 +1,6 @@
 # Walking home by the windows
 
-**Art and engineering note · Playable on Juniper Island · Last tended 2026-12-15**
+**Art and engineering note · Playable on Juniper Island · Last tended 2026-12-20**
 
 Look back from the lorry at breakfast. One door carries a little sun coming up over the water. Three stars hang over a second pair of waves next door. Those help answer *Which one is ours?* Try taking your partner back to one of them with the house labels out of view.
 
@@ -32,6 +32,8 @@ Open **Starter buildings → Island houses** in [Workbench](workbench.md). Chang
 For the street, [one batch](../src/assets/window-light.ts) spans both front windows of each house. An artist chooses a lamp position behind a pane. The [fragment shader](../src/assets/effects/window-light.ts) works backwards from the ground to the lamp, finds where the line crosses the wall and tests that point against the sash and bars. The edges soften with distance. Each passing player has a rough body volume on that line. Paired silhouettes can interrupt the same pool. This is a local illustration. A crate, a curtain tie or the shape of the player's fingers won't cast a projected shadow that way.
 
 The projection carries the household light state. A separate hooded street lamp and a close porch light can tint moving people. The local light budget is small. A parked flatbed keeps its lit lenses after dark but gives up the projected beam until the wheels roll or someone gets in. A player with a torch, a vehicle in motion and different camera positions can change which nearby sources reach a surface. Compare the lane after dark with the moonlit woods. The village uses locally placed light to welcome players back without lifting the whole island's night sky.
+
+On an evening farm round, follow the warm glass from the packing bench to the dairy. Look for the same hood hanging over the gap between the market stalls. The [work lamps](../src/assets/street-lamp.ts) hang from the existing sign, sloping roof and bunting cord. They arrive with each building, even if a player first comes close after dark. The nearest one can borrow the [street light](../src/street-lights.ts). Try a hand torch to see the light on the work surface change while the bulb stays visible. The fire road between the farm and the town stays dark.
 
 We found a trap when the truck set off. The local light was enabled but the character still looked dark. In this build, standard materials use the first four matching lights in a mesh's light list. Enabling another lamp can append it after those four even when it has a priority set. Look at the first entries on the moving shirt, as well as the scene. The sun, sky and valley moon can already occupy three. At the cottages the fourth goes to a nearby porch, fading through zero at the midpoint. The porches and street lamps step aside for a nearby hand light, brake beam or headlights. [Range is local](../src/local-beam.ts) to each viewing camera. It allows six metres behind the walker and softens over the last five. The other player can drive beyond that range and still see the road ahead while you see the porch again. Several equipment lights at the same time can still compete for that slot.
 

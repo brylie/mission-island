@@ -9,7 +9,7 @@ import { createRecreation } from './recreation.ts'
 import { createLoft } from './boat-loft.ts'
 import { createPost } from './island-post.ts'
 import { createGreenLife } from './green-life.ts'
-import type { Snapshot } from '../src/protocol.ts'
+import type { Player, Snapshot } from '../src/protocol.ts'
 import type { createCargoPhysics } from '../src/simulation/cargo.ts'
 import { mergeDisjoint } from '../src/interactions/definition.ts'
 import { starterResidents } from '../src/worlds/starter/residents.ts'
@@ -30,7 +30,7 @@ import type { GameplayPlaytestMetrics } from './gameplay-playtest-metrics.ts'
 import type { createJournal } from './journal.ts'
 import { createMaterialsWork } from './materials-work.ts'
 import type { createOrders } from './orders.ts'
-import { plotInteractions } from './plot-interactions.ts'
+import { createFarmstead } from './farmstead.ts'
 import { createResidents } from './residents.ts'
 import { createWildfire } from './wildfire.ts'
 import { createCrewMarks } from './crew-marks.ts'
@@ -41,6 +41,7 @@ interface Options {
   freight: Pick<ReturnType<typeof createFreight>, 'creditCrate'>
   journal: Pick<ReturnType<typeof createJournal>, 'hearMara' | 'interactions'>
   clock: () => number
+  random?: () => number
   checkpoint?: () => void
   metrics?: GameplayPlaytestMetrics
 }
@@ -48,7 +49,7 @@ interface Options {
 export function createGameInteractions(
   { state, growth }: { state: Snapshot, growth: number[] },
   physics: ReturnType<typeof createCargoPhysics>,
-  { notifyCrew, orders, freight, journal, clock, checkpoint, metrics }: Options,
+  { notifyCrew, orders, freight, journal, clock, random, checkpoint, metrics }: Options,
 ) {
   const gate = createGateRepair(state, notifyCrew, () => residents.keep(wren, wren.favors[0]))
   const swell = createGateSwell(state, notifyCrew)
@@ -68,6 +69,7 @@ export function createGameInteractions(
   const windfish = createWindfish(state, residents.keep, checkpoint)
   const music = createGoldfinch(state, notifyCrew, residents.keep, checkpoint)
   const mail = createMailboat(state, notifyCrew, residents.keep, checkpoint)
+  const farmstead = createFarmstead(state, growth, notifyCrew, clock, random)
   const farm = createFarmOrders(state, notifyCrew, clock, checkpoint, metrics)
   const wildfire = createWildfire(state, notifyCrew, checkpoint)
   const marks = createCrewMarks(state, clock, notifyCrew, wildfire.sightMark)
@@ -108,7 +110,7 @@ export function createGameInteractions(
     practiceTourHandlers(state, notifyCrew),
     homeInteractions,
     orders.interactions,
-    plotInteractions(state, growth),
+    farmstead.interactions,
     journal.interactions,
   ), physics, checkpoint, metrics)
   return {
@@ -130,7 +132,17 @@ export function createGameInteractions(
     play,
     gate,
     residents,
-    farm,
+    farm: {
+      day: { tick: farmstead.turnDay },
+      tick(player: Player) {
+        farm.tick(player)
+        farmstead.tick(player)
+      },
+      recover(id: number) {
+        farm.recover(id)
+        farmstead.recover(id)
+      },
+    },
     wildfire,
     marks,
   }

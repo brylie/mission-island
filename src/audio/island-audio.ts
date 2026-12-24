@@ -6,6 +6,7 @@ import { alderMarsh } from '../worlds/starter/layout/wildlife.ts'
 import { hearRidge } from './ridge-song.ts'
 import { hearSail } from './westfell.ts'
 import { hearSpring } from './spring.ts'
+import { hearFarm } from './farmyard.ts'
 import { hearPasture } from './pasture.ts'
 import { motionTime, calendarRate } from '../weather.ts'
 import { onCabin } from '../boat-loft.ts'
@@ -124,6 +125,9 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
   const engine = createAudioEngine()
   const guarded = guardAudio()
   const inbox = createImpactInbox(() => performance.now())
+  // A new host or checkpoint starts its farm sequence at one. Returning
+  // to a hidden tab only quiets the inbox, keeping the run intact.
+  let farmRun = 0
   let ear: Point3 | undefined
   let revision: number | undefined
   const steps = new Map<number, number>()
@@ -157,6 +161,7 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
     engine,
     // A reconnect or checkpoint restart begins a new listening run and silences what came before.
     resetRun() {
+      farmRun++
       ear = undefined
       engine.stopAll()
       country.reset()
@@ -178,10 +183,14 @@ export function createIslandAudio(target: Window = window, plants: readonly Unde
       else if (message.type === 'crew-signal' && message.signal === 'whistle') this.whistle(message)
       else if (message.type === 'piano-key') this.piano(message)
       else if (message.type === 'crate-impact') this.impact(message)
+      else if (message.type === 'farm-news') this.farm(message)
     },
     piano: guarded(({ room, note }: Extract<ServerMessage, { type: 'piano-key' }>) => hearPianoKey(engine, ear, room, note)),
     whistle: guarded(({ x, z }: { x: number, z: number }) => {
       if (ear && distance(ear, { x, z }) <= whistleRange && engine.state() === 'running') engine.play(whistleCue(), { position: { x, y: groundHeight({ x, z }) + whistleHeight, z }, gain: whistleLevel })
+    }),
+    farm: guarded(({ cause }: Extract<ServerMessage, { type: 'farm-news' }>) => {
+      if (cause && inbox.accept('farm:' + farmRun + ':' + cause.serial, engine.state() === 'running')) hearFarm(engine, ear, cause)
     }),
     impact: guarded((notice: CrateImpactNotice) => {
       if (!inbox.accept(notice.id, engine.state() === 'running')) return

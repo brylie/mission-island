@@ -4,6 +4,8 @@ import { renderCove, type WaterVoice } from './cove.ts'
 import { renderRidge } from './ridge-song.ts'
 import { renderSail, type FoldVoice } from './westfell.ts'
 import { renderSpring, type SpringVoice } from './spring.ts'
+import { renderFarm } from './farmyard.ts'
+import type { FarmEvent } from '../farmstead.ts'
 import { renderPasture } from './pasture.ts'
 import { renderSignal, type RoadTone } from './road-signals.ts'
 import { renderCrank } from './road-song.ts'
@@ -42,6 +44,7 @@ export type RecipeJob =
   | { family: 'ridge', traits: { index: number }, seed: number }
   | { family: 'sail', traits: { kind: FoldVoice }, seed: number }
   | { family: 'spring', traits: { kind: SpringVoice }, seed: number }
+  | { family: 'farm', traits: { event: FarmEvent }, seed: number }
   | { family: 'pasture', traits: { i: number }, seed: number }
   | { family: 'organ', traits: { key: number }, seed: number }
   | { family: 'piano', traits: { note: number }, seed: number }
@@ -63,6 +66,7 @@ export function renderJob(job: RecipeJob): Float32Array {
   if (job.family === 'ridge') return renderRidge(job.traits.index)
   if (job.family === 'sail') return renderSail(job.traits.kind, job.seed)
   if (job.family === 'spring') return renderSpring(job.traits.kind, job.seed)
+  if (job.family === 'farm') return renderFarm(job.traits.event, job.seed)
   if (job.family === 'pasture') return renderPasture(job.traits.i, job.seed)
   if (job.family === 'organ') return renderCrank(job.traits.key)
   if (job.family === 'piano') return renderPianoKey(job.traits.note)
