@@ -209,7 +209,14 @@ export const oddWorkLook = {
   binLingerSeconds: 5,
   // In Island view one label marks each piece of work.
   overviewTagHeight: 6,
-  map: { spot: 3.2, home: 4.4, callout: 5, spotColor: '#ffd577', homeColor: '#67ecdc', urgent: '#ff9a70', edge: '#3b2f1c',
+  map: {
+    spot: 3.2,
+    home: 4.4,
+    callout: 5,
+    spotColor: '#ffd577',
+    homeColor: '#67ecdc',
+    urgent: '#ff9a70',
+    edge: '#3b2f1c',
     // A search ring keeps its true size, but never smaller than a player can make out.
     ring: { least: 16, width: 2.5, under: 5.5, fill: '#ff9a7033' },
     // The map closes in on a job's own ground, with this margin, once a player is there.

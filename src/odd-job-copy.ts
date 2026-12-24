@@ -125,7 +125,7 @@ function noticeText(notice: OddJobNotice, localId: number): [string, string] | u
     case 'sign': return ['Boot prints', `They head ${notice.direction}. The search ring on the map has closed in.`]
     case 'heard': return notice.playerId === localId ? ['A call', `“Over here!” It comes from the ${notice.direction}.`] : [site!.walker!, 'Your partner heard someone call back.']
     case 'found': return [`${site!.walker} is safe`, site!.story!]
-    case 'bolted': return notice.playerId === localId ? ['Too fast', 'She bolted from your running. Walk up slowly and rattle the bucket.']  : ['Easy now', 'Your partner ran, and she bolted. Walk up slowly and rattle the bucket.']
+    case 'bolted': return notice.playerId === localId ? ['Too fast', 'She bolted from your running. Walk up slowly and rattle the bucket.'] : ['Easy now', 'Your partner ran, and she bolted. Walk up slowly and rattle the bucket.']
     case 'waiting': return [site!.walker!, 'They stopped to wait. Go back and lead the way on foot.']
     case 'taken': return notice.playerId === localId ? undefined : [job.title, 'Your partner took this job for the crew.']
     case 'aside': return [job.title, 'Set aside. What is done stays done, until dawn.']
