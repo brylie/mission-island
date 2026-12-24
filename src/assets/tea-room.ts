@@ -6,7 +6,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
-import { walkInRooms } from '../walk-in-rooms'
+import { nearestRoom, walkInRooms } from '../walk-in-rooms'
 import { shorelineLoops } from '../shoreline'
 import { nightLighting } from '../weather'
 import { distance, type Point } from '../world'
@@ -28,6 +28,7 @@ import {
   teaRoomWood,
   teaService,
 } from './geometry/tea-room'
+import { crewLamp } from './room-lamp'
 import { lineRoom } from './walk-in-shell'
 import { joinery } from './geometry/starter-house'
 
@@ -210,7 +211,8 @@ function pendants(m: MeshFactory, root: TransformNode) {
 }
 
 export function teaRoomView(m: MeshFactory) {
-  const { building, plan } = walkInRooms.find((room) => room.building.frontage === 'tea')!
+  const teaRoom = walkInRooms.find(({ building }) => building.frontage === 'tea')!
+  const { building, plan } = teaRoom
   let glow: StandardMaterial | undefined
   const room = assembly(m, 'Tide Tea', (root) => {
     floor(m, root, building)
@@ -238,16 +240,12 @@ export function teaRoomView(m: MeshFactory) {
   light.range = l.range
   // Materials take the first four lights that were switched on. This one stays on
   // for its own furniture, so a torch lit earlier cannot leave the room dark.
-  const furnishings = room.getChildMeshes()
-  light.includedOnlyMeshes = furnishings
+  light.includedOnlyMeshes = room.getChildMeshes()
+  const shareLight = crewLamp(light)
   const colour = light.diffuse.clone()
-  let open = false
   return (camera: Point, hour: number, figures?: AbstractMesh[]) => {
     const near = distance(camera, building) < lamps.view
-    if (near !== open) {
-      open = near
-      light.includedOnlyMeshes = near ? [...furnishings, ...figures ?? []] : furnishings
-    }
+    shareLight(near && nearestRoom(camera) === teaRoom, figures)
     room.setEnabled(near)
     // The room looks one way, so the lamps stay on through the day.
     const level = l.day + (1 - l.day) * nightLighting(hour)

@@ -1,3 +1,4 @@
+import { crewLamp } from './room-lamp'
 import { PointLight } from '@babylonjs/core/Lights/pointLight'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector'
@@ -284,17 +285,14 @@ export function oldMill(m: MeshFactory, loft: TransformNode) {
   lampLight.range = hall.w
   const wicks = lantern(m)
   const session = supper(m, (artist) => lampLight.includedOnlyMeshes.push(...artist.root.getChildMeshes()))
-  let lit = false
+  const shareLight = crewLamp(lampLight)
   return (camera: Point, hour: number, time: number, players?: Snapshot['players'], figures?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[]) => {
-    if (figures && !lit) {
-      lampLight.includedOnlyMeshes.push(...figures)
-      lit = true
-    }
     const close = distance(camera, hall) < f.view
     const level = close ? nightLighting(hour) : 0
     room.setEnabled(close)
     session(time, hour, close)
     const nearLoft = close ? 0 : Math.max(0, 1 - Math.max(0, distance(camera, loft.position) - loftFadeStart) / loftFadeDepth)
+    shareLight(close || nearLoft > 0, figures)
     lampLight.position.copyFrom(nearLoft ? bunksAt : supperAt)
     lampLight.intensity = nearLoft ? berthGlow * nearLoft * nightLighting(hour) : s.gain * level
     panes(level)

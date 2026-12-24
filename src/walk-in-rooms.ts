@@ -1,6 +1,6 @@
 import { teaRoomPlan } from './assets/geometry/tea-room.ts'
 import { roofCut } from './roof-cut.ts'
-import { buildings, type Point } from './world.ts'
+import { buildings, distance, type Point } from './world.ts'
 import type { StarterBuilding } from './worlds/starter/layout/places.ts'
 
 const half = 0.5
@@ -92,6 +92,12 @@ export function roomCeiling(point: Point) {
 
 export function roomAt(point: Point) {
   return walkInRooms.find((room) => outsideRoom(room, point) <= 0)
+}
+
+// Rooms on one street overlap in view, so a single answer decides whose lamp
+// falls on the crew.
+export function nearestRoom(point: Point) {
+  return walkInRooms.reduce((best, room) => distance(point, room.building) < distance(point, best.building) ? room : best)
 }
 
 // The lens stops at each pier and lintel, and at the floor of the flat above.
