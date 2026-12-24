@@ -1,5 +1,7 @@
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import { Color3 } from '@babylonjs/core/Maths/math.color'
 import type { MeshFactory } from '../island-meshes'
+import { createIslandMaterial } from '../materials'
 import { quarterTurnRadians } from '../math/angles'
 import { catalogue, type Design } from '../yard'
 import { coastalProfile } from './coastal-profiles'
@@ -230,6 +232,16 @@ function frameBody(frame: Frame, id: Design['id']) {
   }
 }
 
+// A lamp stays legible even when the nearby pool of light belongs to
+// another patio. Keep its changing glass off the shared cream paint.
+function lanternGlass(m: MeshFactory, root: TransformNode) {
+  const glass = createIslandMaterial(m.scene, 'Porch lantern glass', h.cream)
+  const tint = Color3.FromHexString(h.light.clear)
+  m.cylinder(0, l.bulb, 0, ...l.glass, l.sides, glass, root, false)
+  root.onDisposeObservable.addOnce(() => glass.dispose())
+  return (night: number) => tint.scaleToRef(night, glass.emissiveColor)
+}
+
 export function furnishing(m: MeshFactory, id: Design['id'], dye: Design['paint'], flowers = newBook(), mark?: Frame['mark']) {
   const item = catalogue(id)!
   const root = assembly(m, item.name, (part) => {
@@ -243,7 +255,7 @@ export function furnishing(m: MeshFactory, id: Design['id'], dye: Design['paint'
     boat.position.y = h.cradle.keel
   }
   const plant = id === 'petals' ? sailFlowers(m, root, flowers.left, flowers.right, flowers.bud?.id ?? flowers.show) : undefined
-  const glass = id === 'glow' ? m.cylinder(0, l.bulb, 0, ...l.glass, l.sides, h.cream, root, false) : undefined
+  const glass = id === 'glow' ? lanternGlass(m, root) : undefined
   const a = h.wheel
   const wheel = id === 'wind'
     ? assembly(m, 'Wind wheel', (swirl) => {
@@ -264,7 +276,7 @@ export function furnishing(m: MeshFactory, id: Design['id'], dye: Design['paint'
   function tick(time: number, light: number, growth = 1) {
     plant?.(time, light, growth)
     if (wheel) wheel.rotation.z = a.speed * time + a.pause * Math.sin(time)
-    if (glass) glass.material = light > h.light.on ? m.paint(h.light.clear, true) : m.paint(h.cream)
+    glass?.(light)
   }
   return { root, tick }
 }

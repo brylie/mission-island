@@ -37,6 +37,8 @@ Different readers use it in different ways:
 | [Flowers in the evening](places/moon-garden.md) | Evening-primrose and the imaginary flowers in Ines’s garden |
 | [Forest roads](practices/forest-roads.md) | Practice: how a road is fitted to a hill: grade, switchbacks, cut and fill, drainage and fords |
 | [Spotting and ranging](practices/spotting-and-ranging.md) | Practice: how binoculars, laser rangefinders and compass bearings work, and how fire lookouts report a smoke |
+| [Searching for a lost walker](practices/lost-walker-search.md) | Practice: how a search area starts at the last known place and shrinks with each clue, and why a lost person should stay put |
+| [Small jobs that keep a place working](practices/small-jobs.md) | Practice: beach cleaning, lost nets, rotting wood, hot ash, leading sheep and storm-broken trees |
 | [Glossary](glossary.md) | Terms used in the guide, design docs and code, such as snag, root plate, whorl, phenology, catchment and time of concentration |
 
 Related design pages: [Starter Island biome plan](../design/starter-island-biomes.md), [Island climates and seasons](../design/climate-and-seasons.md), and the [Highwood species references](../highwood-species.md) for Workbench photo comparisons.

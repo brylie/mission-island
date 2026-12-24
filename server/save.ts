@@ -4,6 +4,7 @@ import { validPace } from '../src/weather.ts'
 import { concertPaid } from './road-song.ts'
 import { toldTove } from './windfish.ts'
 import { postagePaid } from './penny-post.ts'
+import { validOddJobs } from './odd-jobs-save.ts'
 import { validGreenLife } from './green-life.ts'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -43,7 +44,7 @@ export type IslandSave = IslandLayout & {
   islandTime: number
   growth: number[]
   world: Pick<Snapshot, 'skiff' | 'items' | 'mission' | 'fire' | 'events' | 'farm' | 'lookoutFireClearedAt' | 'gate' | 'gateRepair' | 'residents' | 'lastFavorPay' | 'ferryRepair'>
-    & { truck: Pose, vehicles?: Partial<Record<LearnerVehicleId, Pose>>, practice?: Partial<Snapshot['practice']>, practiceTours?: Partial<Snapshot['practiceTours']>, jobs?: JobBoardState, aviation?: AviationProgress, journal?: Journal, produce?: FarmProgress, farmstead?: Snapshot['farmstead'], greenLife?: Snapshot['greenLife'], materialsWork?: Snapshot['materialsWork'] }
+    & { truck: Pose, vehicles?: Partial<Record<LearnerVehicleId, Pose>>, practice?: Partial<Snapshot['practice']>, practiceTours?: Partial<Snapshot['practiceTours']>, jobs?: JobBoardState, aviation?: AviationProgress, journal?: Journal, produce?: FarmProgress, farmstead?: Snapshot['farmstead'], greenLife?: Snapshot['greenLife'], oddJobs?: Snapshot['oddJobs'], materialsWork?: Snapshot['materialsWork'] }
   crew: { token: string, player: Player, reserved: boolean }[]
 }
 
@@ -215,6 +216,7 @@ function isSavedProjects(world: Record<string, unknown>, islandTime: number) {
   return validFarmstead(world.farmstead, world.farm) && validGreenLife(life, islandTime) && concertPaid(world.residents as Snapshot['residents'], life?.song)
     && toldTove(world.residents as Snapshot['residents'], life?.windfish)
     && postagePaid(world.residents as Snapshot['residents'], life?.penny)
+    && validOddJobs(world.oddJobs, islandTime)
     && isSavedMaterials(world, islandTime) && isFerryRepair(world.ferryRepair, islandTime) && isSavedEvents(world.events, islandTime)
 }
 

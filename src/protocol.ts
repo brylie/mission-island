@@ -17,6 +17,7 @@ import type { Truck } from './truck-pose'
 import type { DrivingXp, LearnerNotice, LearnerVehicleId, PracticeTourRecord } from './learner-vehicles'
 import type { ItemKind } from './rescue-gear'
 import type { JobBoardState, JobId } from './jobs'
+import type { OddJobId, OddJobState } from './odd-jobs'
 import type { GardenGate, GateRepair, GateStep } from './gate-repair'
 import type { FavorReceipt, ResidentRecords } from './residents/trust'
 import type { InteractionChoice } from './interaction-options'
@@ -162,6 +163,8 @@ export interface Snapshot {
   islandTime: number
   dayMinutes?: number
   jobs: JobBoardState
+  // Odd jobs and callouts. Always set by the host.
+  oddJobs?: OddJobState
   gate: GardenGate
   gateRepair: GateRepair
   residents: ResidentRecords
@@ -206,7 +209,7 @@ export type ServerMessage =
   | { type: 'green-shop' }
   | { type: 'open-piano', room: number }
   | { type: 'piano-key', room: number, note: number }
-  | { type: 'green-news', text: string, post?: number }
+  | { type: 'green-news', text: string, post?: number, receipt?: true }
   | { type: 'resident-chat', resident: string }
   | { type: 'tide-staff', time: number }
   | { type: 'field-unavailable' }
@@ -226,12 +229,25 @@ export type ServerMessage =
   | { type: 'flight-result', result: FlightResult, pilotId: number, aerial?: string[], recorded?: number }
   | { type: 'aerial-sighting', id: string }
   | WildfireNotice
+  | OddJobNotice
   | CrewMarkNotice
   | LearnerNotice
   | { type: 'recover-vehicle', text: string }
   // A transient sound cue from host physics. Never saved; clients drop repeated or late IDs.
   | { type: 'crate-impact', id: string, item: number, x: number, y: number, z: number, strength: number, surface: 'ground' | 'bed' }
   | { type: 'full' | 'duplicate' }
+
+export type OddJobNotice =
+  | { type: 'odd-job', event: 'posted', count: number }
+  | { type: 'odd-job', event: 'callout', id: OddJobId, site: number }
+  | { type: 'odd-job', event: 'sign', id: OddJobId, site: number, direction: string }
+  | { type: 'odd-job', event: 'heard', id: OddJobId, site: number, playerId: number, direction: string }
+  | { type: 'odd-job', event: 'found', id: OddJobId, site: number, playerId: number }
+  | { type: 'odd-job', event: 'bolted', id: OddJobId, playerId: number }
+  | { type: 'odd-job', event: 'waiting', id: OddJobId, site: number }
+  | { type: 'odd-job', event: 'settled', id: OddJobId }
+  | { type: 'odd-job', event: 'taken' | 'aside', id: OddJobId, playerId: number }
+  | { type: 'odd-job', event: 'done', id: OddJobId, coins: number, trust: number, level?: string }
 
 export type WildfireNotice =
   | { type: 'wildfire', event: 'smoke' | 'burned-out' | 'rained-out', place: string, size: WildfireSize }
@@ -248,7 +264,7 @@ export type ClothingPurchaseResult = 'rotated' | 'bought' | 'already-owned' | 'i
 export const maxSocketPayloadBytes = 640
 export type ClientMessage =
   | { type: 'sailbloom', move: import('./sailbloom').PetalMove }
-  | { type: 'arrange', decision: import('./yard').Decision }
+  | { type: 'arrange', decision: import('./yard').Decision, home?: number }
   | { type: 'join', token: string }
   | { type: 'input', input: Input }
   | { type: 'appearance', appearance: CrewAppearance }
@@ -256,6 +272,8 @@ export type ClientMessage =
   | { type: 'primary', phase: 'start' | 'release' | 'cancel', aim?: number }
   | { type: 'equip', item: InventoryItem }
   | { type: 'take-job', id: JobId }
+  | { type: 'take-odd-job', id: OddJobId }
+  | { type: 'set-aside' }
   | { type: 'buy-angler' | 'buy-seed' }
   | { type: 'buy-clothing', item: ClothingId }
   | { type: 'interact', choice?: InteractionChoice }

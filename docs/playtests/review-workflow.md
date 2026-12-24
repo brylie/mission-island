@@ -40,6 +40,12 @@ For example, replaying Pinewoods sunrise with volumetric sunlight on and off tak
 
 The farm's odd jobs have the same gap. The `farm-week` checkpoint draws its jobs from the crew's seed and starts at the slate, so a reviewer cannot ask for a rainy day's ruts or stand beside them. The reviews on 2026-12-24 needed a scratch copy of the scenario with the day, jobs and position written in. The smallest fix is a checkpoint option that names a job and a spot. An artist could reuse it to compare a prop before and after work in the same light. The [odd jobs study](../workbench.md) shows the models today, without the lane, grass or weather around them.
 
+### Press Escape more than once
+
+Open a dialog’s inner step, press **Escape**, and repeat six times. Chromium lets a page cancel the first close request. On a later one it can send a `cancel` event that the page cannot stop, and the whole dialog closes. The browser does this when the player has not clicked or typed anything else since the last cancelled request. [MDN explains the rule](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/cancel_event). One press in a test therefore proves little. Kit’s price quote passed once and then closed the shop. Try it with focus on each inner button, then hold the key down, because a held key repeats. Handle the key itself in a `keydown` listener and keep `cancel` for a phone’s back gesture. [The shop](../../src/green-shop.ts) does all of this. [The layout editor](../../src/yard-ui.ts) handles the key, held or pressed again, but has no step for a phone’s back gesture yet.
+
+You can check a dialog without taking a crew seat. Serve the page without its main script, import `/src/style.css` and `/src/yard.css`, then call `createGreenShop` or `gardenDrawer` with a saved snapshot. Without the second stylesheet, contrast readings are wrong. This suits focus, keyboard and small-window checks. It does not replace a live two-player run.
+
 ### Listen to the current action
 
 When a result appears, move to the next interaction before the result clears. Try the second line at the boat loft or returning a ball after a basket. Check that the key and action change together immediately. The screen reader announcement area stays mounted during silence. Result and action have separate text spans so changing a binding need not repeat the preceding result. Check the actual spoken sequence with assistive technology as well as inspecting the text in the DOM.

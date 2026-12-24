@@ -44,6 +44,8 @@ A normal new game has [60-minute days](summer-day.md). The host can choose any l
 
 ### Odd jobs
 
+These jobs are for the farm, the market court and the farm signs. The harbor board has [its own odd jobs and callouts](odd-jobs.md) from around the island.
+
 Two jobs are up at a time. On longer days, finishing one brings the next until the day's list is done. The first morning of each week brings one job fewer. Some days run short on purpose, because the same chore is not offered two days running unless it was never put up. There are two exceptions. The court is swept before market, unless started jobs already fill the slate. On a long day with no rain work or painting, one chore may come back so there are always two. Each job has three spots, marked by orange flags. Do them in any order, or take some each. The last spot pays the whole job once.
 
 | Trade | Jobs | When |

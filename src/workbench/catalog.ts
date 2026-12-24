@@ -2,10 +2,11 @@ import { returnStudy } from './return-study'
 import { underfootStudy } from './underfoot-study'
 import { postStudy } from './post-study'
 import { foldStudy } from './fold-study'
+import { oddJobStudy } from './odd-job-study'
 import { millStudy } from './mill-study'
 import { pastureStudy } from './pasture-study'
 import { organStudy } from './organ-study'
-import { yardStudy } from './yard-study'
+import { patioStudy, yardStudy } from './yard-study'
 import { bayStudy, packetOfficeStudy } from './bay-study'
 import { letterStudy } from './penny-study'
 import { shelfStudy } from './shelf-study'
@@ -60,11 +61,13 @@ export const entries: Entry[] = [
   bayStudy,
   packetOfficeStudy,
   yardStudy,
+  patioStudy,
   organStudy,
   pastureStudy,
   postStudy,
   millStudy,
   foldStudy,
+  oddJobStudy,
   underfootStudy,
   returnStudy,
   shelfStudy,

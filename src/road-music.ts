@@ -1,3 +1,4 @@
+import { urgentCallout } from './odd-jobs.ts'
 import { goldfinch as g } from './assets/geometry/goldfinch.ts'
 import { cartPose, inesLead, inMarket, songStarted, type RoadSong } from './goldfinch.ts'
 import type { Exchange } from './letter-exchange.ts'
@@ -64,7 +65,7 @@ export function songGuide(state: Snapshot): FavorGuide | undefined {
 }
 
 export function followMusic(state: Snapshot, id: number) {
-  if (state.mission === 'fire' || state.events.fire || state.jobs.active) return
+  if (state.mission === 'fire' || state.events.fire || state.jobs.active || urgentCallout(state)) return
   const guide = songGuide(state), local = state.players.find((p) => p.id === id)
   if (!guide || !local) return
   const song = state.greenLife!.song!

@@ -22,7 +22,7 @@ import { market } from './farm'
 import { createExtinguisherSpray } from './extinguisher-spray'
 import { createLookoutIncident } from './lookout-recovery-art'
 import { createWildfireView } from './wildfire-view'
-import { createWestView } from './west-track-view'
+import { createRoadsideViews } from './roadside-views'
 import { createStreamView } from './stream-view'
 import { landMotionBlend, moveTo, waterActors } from './island-render-pose'
 import { musicCaption } from './goldfinch'
@@ -142,7 +142,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const flashlights = createFlashlightBeams(scene, items, itemStarts.map(({ kind }) => kind))
   const showLookout = createLookoutIncident(meshes)
   const showWildfire = createWildfireView(meshes, scene)
-  const west = createWestView(meshes, contact, markers)
+  const roadside = createRoadsideViews(meshes, contact, markers, crew)
   const showStreams = createStreamView(scene)
   const placesFx = createStarterPlaces(meshes)
   const playersAtMill = crew.flatMap(({ root }) => root.getChildMeshes())
@@ -216,7 +216,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       dropPad.setEnabled(Boolean(drop))
       if (drop) dropPad.position.set(drop.x, groundHeight(drop) + objectiveMarkerLook.groundOffset, drop.z)
       marketPad.setEnabled(activeJob(state)?.kind === 'market')
-      boardPad.setEnabled(state.mission === 'complete' && !state.jobs.active)
+      boardPad.setEnabled(state.mission === 'complete' && !state.jobs.active && !state.oddJobs?.active)
       firePad.setEnabled(state.mission === 'fire')
       equipmentPad.setEnabled(state.mission === 'fire')
       showLookout(state, time)
@@ -255,6 +255,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const roadLight = flatbed.setLights(truck.isEnabled() ? strength : 0, last?.truck.braking, flatbedRunning(last), frame.camera)
     learnerFleet.setLights(strength, last)
     const light = atmosphere.update(field?.time ?? time, weather, camera.position, close, { fogScale: binocularView.fogScale(), nightIndex: islandNight(clock), wind: frame.time, clock })
+    lighting.sky.intensity = lens.fill(camera, lighting.sky.intensity)
     showStreams(climate.weatherAt ? { clock } : { rain: weather.rain }, time, light, weather.rain)
     audio.frame({ pier, actor: livePlayer, listener: lens.listener(camera), forward: camera.getDirection(Vector3.Forward()), weather, weatherAt: frame.weatherAt, time: frame.time, delta, state: last, tracks: actionFx.tyres, motors: truck.isEnabled() ? motors : undefined })
     updateEnvironment(frame, light, close, runoff, {
@@ -305,12 +306,12 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     const { subject, camera, field, sight } = pointOfView(local, delta)
     canvas.toggleAttribute('data-brass', Boolean(sight))
     const close = Boolean(field || subject)
-    west.update(last, camera.position, landFactor, delta, time)
+    roadside.update(last, viewer, { camera: camera.position, factor: landFactor, delta, time, overview: !close })
     drawEnvironment(delta, factor, { camera, close, field, livePlayer: !field && subject ? local : undefined })
     renderView(scene, review, dev, { islandTime: last?.islandTime ?? ambientTime, state: last }, time, sight && local ? crew[local.id].root : binocularView.self(subject))
     const viewport = camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight())
     labels.update(last, local, close, camera.position, (element, x, y, z) => locate(element, viewport, x, y, z))
-    west.caption((node, at, y) => locate(node, viewport, at.x, y, at.z))
+    roadside.caption((node, at, y) => locate(node, viewport, at.x, y, at.z))
     updateCrewTags(close, viewport)
     labels.arrangeCrew(tags, close)
     binocularView.show(last, local, (element, x, y, z) => locate(element, viewport, x, y, z))

@@ -7,6 +7,7 @@ import { bindToolSlots } from './tool-slots'
 import { gardenDrawer } from './yard-ui'
 import { createPiano } from './piano-ui'
 import { createGreenShop } from './green-shop'
+import { workshopReceipts } from './workshop'
 import { bindCheckpointControls } from './live-checkpoint-ui'
 import { createFarmBook, seedKey } from './farm-book-ui'
 import './style.css'
@@ -72,7 +73,7 @@ const crewCount = element('crew-count')
 const crewRows = [element('crew-0'), element('crew-1')]
 const boardButton = element<HTMLButtonElement>('open-job-board')
 const boardDialog = element<HTMLDialogElement>('job-board-dialog')
-const board = createJobBoard(boardDialog, (id) => send({ type: 'take-job', id }))
+const board = createJobBoard(boardDialog, send)
 const journal = createJournalPage(element('journal-dialog'), element('open-journal'), () => live && !modalOpen(), () => pauseControls())
 const guideButton = element<HTMLButtonElement>('open-crew-guide')
 const guideDialog = element<HTMLDialogElement>('crew-guide-dialog')
@@ -104,7 +105,7 @@ const binoculars = bindBinoculars({ playfield, send, stroke: sendInput, look: lo
 const soundSettings = bindSoundOptions((settings) => renderer?.setSound(settings))
 const reticle = createReticleFocus(playfield, document.querySelector('.reticle'))
 const greenDialog = element<HTMLDialogElement>('workshop-dialog')
-const drawer = gardenDrawer(element('yard-dialog'), () => renderer?.planner, send)
+const drawer = gardenDrawer(element('yard-dialog'), () => renderer?.planner, send, () => id)
 const piano = createPiano(element('piano-dialog'), send)
 const greenShop = createGreenShop(greenDialog, send)
 const farmBook = createFarmBook(element('farm-book'), send)
@@ -150,6 +151,7 @@ const updateRecovery = bindRecoveryOptions(optionsDialog, send)
 const checkpointControls = bindCheckpointControls(optionsDialog, () => token)
 let offerJoinName = false
 let editingName: { id: number, token: string, name: string } | undefined
+const receiveWorkshop = workshopReceipts(guide.receipts, greenShop.receipt, drawer.receipt)
 let actionFeedback: { key: string, label: string, until: number } | undefined
 const updateSlots = bindToolSlots(toolSlots, equip)
 function newToken() {
@@ -253,6 +255,7 @@ function update(state: Snapshot) {
 
 function receive(incoming: ServerMessage) {
   renderer?.hearNotice(incoming)
+  receiveWorkshop(incoming)
   const feedback = starterNoticeFeedback(incoming, id, snapshot, listening)
   if (feedback) actionFeedback = binoculars.echo(feedback)
   if (incoming.type === 'farm-news' && feedback) farmBook.receipt(feedback.label)

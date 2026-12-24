@@ -1,6 +1,6 @@
 # Juniper Island · family review
 
-**Playtest guide · Ready for family review · Last tended 2026-12-20**
+**Playtest guide · Ready for family review · Last tended 2026-12-24**
 
 ## Can you see my sail?
 
@@ -305,6 +305,25 @@ Pick **Penny Post · A print for the crew** with two seats. One of you can ask K
 **Development run · 15 December 2026.** A pair of automated browser players heard Kit remember the patch. A four-coin payment and one trust came through once. We checked the workshop stock and travelled home with the playtest menu. The planter used to cut through Blue’s copy. Both framed copies were clear with the lids open after moving the mount.
 
 In another run on the same host we held two views, the approach and the counter. Each sample spanned 180 animation frames per page. With both on high at 1250 × 738, the pages averaged 50 and 53 fps. On low at 833 × 492 both held 60. With mixed settings the approach averaged 47 on high and 60 on low. Chromium reported about 1.3 GB of used JavaScript heap per page. These are local development readings before a controlled memory study. They do not measure graphics memory or predict other devices.
+
+## Make a home on Juniper
+
+**Playable trial · 20 December 2026 · Family observations pending.** Begin with the [home-shop checkpoint](../../CONTRIBUTING.md#run-a-live-playtest-scenario). Use two separate browser profiles on the same host. The clock waits for both. One player is by the delivery crates in Seabrook, the other at Kit’s workshop. For a first morning from the front steps, use `summer` and try a change before earning anything.
+
+1. Let the shopper look around and inspect something with an empty bank. Meanwhile the hauler lifts and delivers a crate with **E** twice. Ask each person to name the balance, the price and the home that will get the purchase. Let the shopper cancel once, then confirm. Can the hauler tell what happened from their own screen?
+2. Follow the road west to the cottages or use **Options → Respawn at home**. Let the owner find the storage and make one change without help. Try a blocked position, rotation, cancel, storage and placement. Can the other person tell which way the chair faces and sit in it? While the visitor is seated, have the owner nudge or turn the chair. Can both players still see the chair under the visitor? Try again after the visitor stands and steps away. Cancel the change.
+3. Swap roles. Turn in another crate and let the other buyer try the controls. Try keyboard and pointer, look for the difference between the two patios and the shared paint box, and touch up one picture. Leave the other as it was. Check where keyboard focus goes after painting. Turn a chair towards the picture. Can the owner open storage from the picture and the visitor sit? Visit after dusk and after the next dawn. Can both players still get to the street, chest, wardrobe and beds?
+4. Repeat alone with one seat. Walk from the drop to Ferry Green for the purchase. For a real restart, use a named disposable save with the ordinary development host. Check the same balance, storage, arrangements, paint and access from both profiles. Checkpoints reset when their host restarts.
+
+**A second try with the bank.** Start fresh, deliver two crates for four coins and try confirming both chairs at once. Can each shopper find two receipts and tell you the remaining balance? Hand in the third crate. The delivery bonus brings the bank back to five coins. Now have both shoppers confirm the last lamp. Did both see who got it and how much was left? Let a partner buy something while the other drives, then stop and find the receipts in the Crew guide. See if they recognise the tub’s short clink, and try a change with the sound off.
+
+**On a small screen.** Have the lamp owner open the patio editor. The other player can buy today’s boards for two coins at Kit’s. While the editor stays open, switch back to Buttermilk boards and straight back to the new boards. Both switches are free. With both receipts showing, can the owner find the lamp card, place the light beside a chair by touch and move it one space without covering the target with a finger?
+
+**Practice for the planned doorway.** When the middle-path warning appears, ask each person to find a way to leave room, then walk through together. Try the same idea when the [first room](../design/home-customization-agent-brief.md#floor-plan-trial-on-the-shared-plot) becomes available.
+
+Ask each player separately **What did you change? What would you buy or build next? Was the paint worth doing?** Record where they needed a hint and whether they recognised the recipient before spending. Did one light per day lead to planning or disappointment? Write down the host’s day length with the answer, since that wait lasts 8 to 60 real minutes. Did the lamp’s glow show on the ground beside the chair? When a purchase was no longer possible, did the shopper understand why? Decide whether to expand optional care, change the shelf or try invitations and transfers. Keep those decisions open until a family tries it. [Controls and current rules](../mechanics/ferry-green.md#your-own-patio)
+
+The [development run](findings.md#2026-12-20--home-shop--a-chair-for-each-cottage) used automated controls on one computer. It covers the purchase arithmetic, both visitors, a change of day and recovery. Let the family find their own way around before offering these steps.
 
 ## Two by the sea
 

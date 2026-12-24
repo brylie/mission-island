@@ -4558,3 +4558,177 @@
     - claim: "The body can turn beta-carotene into vitamin A (retinol)."
       quote: "as the body can convert this into retinol"
       used-in: field-guide/practices/mixed-farming.md#at-the-table
+
+- id: undark-search-science
+  title: "The Burgeoning Science of Search and Rescue"
+  publisher: "Undark"
+  url: https://undark.org/2024/01/22/science-search-rescue/
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 3
+  region: United States
+  supports:
+    - claim: "A search area starts from the last known position and how far the person could have travelled."
+      quote: "establish the relevant area by taking the person’s last known position and bounding how far they likely traveled"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/lost-walker-search.md#what-the-job-is
+    - claim: "Searchers check places where hazards are known."
+      quote: "suss out high-probability spots, like the locations of known hazards"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/lost-walker-search.md#skills-and-kit
+    - claim: "School-age children are usually found within a mile of the last known position."
+      quote: "can usually be found within a mile of their last known position"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/lost-walker-search.md#how-its-organised
+
+- id: parks-canada-hug-a-tree
+  title: "Hug a tree"
+  publisher: "Parks Canada"
+  url: https://pc.gc.ca/pn-np/nb/kouchibouguac/visit/securite-safety/plan/arbre-tree
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 1
+  region: Canada
+  supports:
+    - claim: "A lost child should stay in one place."
+      quote: "“Hug-A-Tree” and stay in one place"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/lost-walker-search.md#what-goes-wrong
+    - claim: "Answering calls helps searchers."
+      quote: "Help searchers find you by answering their calls"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/lost-walker-search.md#skills-and-kit
+
+- id: jncc-strandline-talitrids
+  title: "Talitrids on the upper shore and strand-line"
+  publisher: "Joint Nature Conservation Committee"
+  url: https://mhc.jncc.gov.uk/biotopes/jnccmncr00001523
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Bands of seaweed on the strandline shelter sandhoppers."
+      quote: "These ephemeral bands of seaweed often shelter communities of sandhoppers"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/small-jobs.md#what-the-job-is
+
+- id: irish-times-sandhoppers
+  title: "The pleasure sandhoppers get from the weed"
+  publisher: "The Irish Times"
+  url: https://www.irishtimes.com/news/the-pleasure-sandhoppers-get-from-the-weed-1.320140
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 3
+  region: Ireland and England
+  supports:
+    - claim: "Sandhoppers eat rotting seaweed."
+      quote: "often feast by the million on the decaying weed"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/small-jobs.md#what-the-job-is
+    - claim: "Mechanical beach cleaning removed sandhoppers within two years."
+      quote: "Mechanical cleaning on such strands was promptly stopped, and sandhoppers reintroduced"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/small-jobs.md#what-the-job-is
+
+- id: noaa-ghost-fishing
+  title: "What is ghost fishing?"
+  publisher: "NOAA National Ocean Service"
+  url: https://oceanservice.noaa.gov/facts/ghostfishing.html
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 1
+  region: United States
+  supports:
+    - claim: "Lost gear keeps catching animals."
+      quote: "This gear continues to fish and trap animals"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/small-jobs.md#what-the-job-is
+
+- id: woodland-trust-deadwood
+  title: "Deadwood"
+  publisher: "Woodland Trust"
+  url: https://www.woodlandtrust.org.uk/trees-woods-and-wildlife/habitats/deadwood/
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 2
+  region: United Kingdom
+  supports:
+    - claim: "Dead wood is habitat for fungi, beetle larvae and insect-eating birds."
+      quote: "habitat for fungi, a nursery for beetle larvae and a larder for insectivorous birds"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/small-jobs.md#what-the-job-is
+
+- id: oxfordshire-hot-ash
+  title: "Careful with hot ashes from those cosy fireplaces and wood burners"
+  publisher: "Oxfordshire County Council"
+  url: https://news.oxfordshire.gov.uk/winter-is-coming-careful-with-hot-ashes-from-those-cosy-fireplaces-and-wood-burners/
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 1
+  region: England
+  supports:
+    - claim: "Ash stays hot for days."
+      quote: "ash can remain hot for several days"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/small-jobs.md#what-the-job-is
+
+- id: usfa-discard-ashes
+  title: "Pictograph: Discard Ashes Safely"
+  publisher: "US Fire Administration"
+  url: https://usfa.fema.gov/gallery/pictographs/pictograph43.html
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 1
+  region: United States
+  supports:
+    - claim: "Ash belongs in a covered metal container away from buildings."
+      quote: "Place ashes in a tightly covered metal container and keep the ash container at least 10 feet away from the home and any other buildings"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/small-jobs.md#what-the-job-is
+
+- id: sheep101-handling
+  title: "Handling sheep"
+  publisher: "Sheep 101 (Susan Schoenian)"
+  url: https://sheep101.info/201/handling.html
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 3
+  region: United States
+  supports:
+    - claim: "Sheep flock and follow."
+      quote: "strong flocking and following behavior"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/small-jobs.md#what-the-job-is
+    - claim: "Move sheep calmly."
+      quote: "Always move sheep slowly, calmly, and quietly"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/small-jobs.md#what-the-job-is
+    - claim: "Sheep can be trained to a feed bucket."
+      quote: "rattle of the feed bucket"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/small-jobs.md#what-the-job-is
+
+- id: aces-storm-trees
+  title: "Restoring Storm-Ravaged Trees: Post-Storm Landscape Safety"
+  publisher: "Alabama Cooperative Extension System"
+  url: https://www.aces.edu/blog/topics/forestry/restoring-storm-ravaged-trees-post-storm-landscape-safety
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 1
+  region: United States
+  supports:
+    - claim: "Hanging limbs can fall long after a storm."
+      quote: "hanging limbs or poorly attached limbs can fall and strike cleanup crews"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/small-jobs.md#what-the-job-is

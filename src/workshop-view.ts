@@ -6,7 +6,7 @@ import { assembly, gardenRoomModel } from './assets/garden-room'
 import { gathering, greenModel, showroom } from './assets/geometry/green-life'
 import { yard, yardStock } from './assets/geometry/yard'
 import { furnishing } from './assets/yard-ware'
-import { workshopDisplay } from './green-life'
+import { workshopDisplay } from './workshop'
 import { createIslandLighting, createMeshFactory, type MeshFactory } from './island-meshes'
 
 const half = 0.5

@@ -157,7 +157,7 @@ type Environment = {
   driftwood?: Parameters<ReturnType<typeof createStarterWildlife>>[1]
   quality?: ShaderQuality
   tideTime?: number
-  layout?: import('./yard').Garden
+  layout?: import('./green-life').GreenLife
   actors?: StudyActors
 }
 
@@ -307,7 +307,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     reader(actors, book, woodland)
     farmyard(frame, snapshot)
     canvas(frame, snapshot)
-    yard.update(snapshot?.greenLife?.garden ?? layout, frame.camera, frame.weather.hour, frame.time, snapshot?.islandTime)
+    const gardenLight = yard.update(snapshot?.greenLife ?? layout, frame.camera, frame.weather.hour, frame.time, snapshot?.islandTime, equipmentLight)
     ferry.illuminate(light, frame.camera, frame.time)
     life(frame, light, snapshot, grips, playersAtMill, play, letter, welcome, song)
     const forest = visitors(frame, light, quality, snapshot, woodland, grips)
@@ -316,7 +316,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     wildlife(frame, driftwood, walkers ?? [], shoreVisitors(frame, snapshot))
     updateFieldScenery(frame.time)
     marketShower(frame.time, frame.camera, runoff)
-    streetAt(frame, equipmentLight, snapshot)
+    streetAt(frame, equipmentLight || gardenLight, snapshot)
     shore.quality = quality
     const { tide, near } = shellglass(frame, light, tideTime, shore)
     const enabled = quality !== 'off'

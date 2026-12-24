@@ -99,7 +99,9 @@ function gardenBodies(world: World) {
   let key = ''
   let bodies: Body[] = []
   return (state: Pick<Snapshot, 'greenLife'>) => {
-    const next = state.greenLife?.garden?.pieces.map((p) => p.id + p.version).join('/') ?? ''
+    const life = state.greenLife
+    const next = [life?.garden, ...(life?.rooms?.map((r) => r.patio) ?? [])]
+      .map((store) => store?.pieces.map((p) => p.id + p.version).join('/')).join('|')
     if (next === key) return
     key = next
     for (const body of bodies) world.removeBody(body)

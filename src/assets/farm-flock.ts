@@ -7,7 +7,7 @@ import type { Pasture } from '../simulation/pasture'
 import { croftSong } from './audio/croft'
 import { groundHeight } from '../terrain'
 import type { WildlifeFrame } from '../wildlife'
-import { distance } from '../world'
+import { distance, type Pose } from '../world'
 import { patches } from './contact-shade'
 import { meadow } from './geometry/pasture'
 import { roeDeerModel as gait } from './geometry/roe-deer'
@@ -43,7 +43,9 @@ function watch(a: Pasture['sheep'][number], neighbour: Pasture['sheep'][number])
   return Math.sin(bearing) * Math.min(1, distance(a, neighbour) / separation)
 }
 
-function ewe(m: MeshFactory, shade: ShaderMaterial, individual: typeof meadow.flock[number]) {
+interface Fleece { name: string, scale: number, fleece: string, bib: string, face: string, nose: string }
+
+function ewe(m: MeshFactory, shade: ShaderMaterial, individual: Fleece) {
   const { name, scale, fleece, bib, face, nose } = individual
   const paint = { coat: fleece, bib, face, nose, dark, shell: '#c68464', glint: '#fff7df', hoof: '#35282b' }
   const base = Object.fromEntries(Object.entries(gait.joints).filter(([name]) => name !== 'antler'))
@@ -95,6 +97,22 @@ function ewe(m: MeshFactory, shade: ShaderMaterial, individual: typeof meadow.fl
     rig.pose(sample)
   }
   return { root, pose }
+}
+
+// One sheep away from the flock. She has the same body and gait, and nobody to watch but her leader.
+export function strayEwe(m: MeshFactory, shade: ShaderMaterial, individual: Fleece) {
+  const { root, pose } = ewe(m, shade, individual)
+  root.setEnabled(false)
+  return {
+    root,
+    pose(at: Pose, watching: Pose, speed: number, time: number, mix: number) {
+      const still = { target: at.heading, left: 0, speed, chew: 0 }
+      const self = { ...still, ...at, chew: speed ? 0 : 1 }
+      const flock = [self, self, self]
+      flock[lamb] = { ...still, ...watching }
+      pose({ sheep: flock } as Pasture, 1, time, mix, Infinity)
+    },
+  }
 }
 
 export function farmFlock(m: MeshFactory, shade: ShaderMaterial) {

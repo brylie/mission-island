@@ -23,7 +23,7 @@ export interface MapView extends MapPoint {
 }
 
 export const fullMapView: MapView = { u: 0, v: 0, zoom: 1 }
-export const maxMapZoom = 16
+export const maxMapZoom = 96
 
 export function clampMapPoint({ u, v }: MapPoint, limit = 1): MapPoint {
   return { u: Math.min(limit, Math.max(0, u)), v: Math.min(limit, Math.max(0, v)) }

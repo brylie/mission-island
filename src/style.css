@@ -302,6 +302,8 @@ body[data-ferry-welcome]:not(:has(dialog[open])) :is(.mission, .crew):not(:hover
 .progress-track { display: flex; height: 6px; gap: 4px; }
 .progress-track i { flex: 1; background: #e6dcc0; border-radius: 3px; }
 .progress-track i.active { background: #39836a; }
+/* A fire's strength is bad news, so its bar does not fill in the green of progress. */
+.progress-track[data-danger] i.active { background: #b3502f; }
 .progress span { font-size: 10px; font-weight: 800; color: #49695b; }
 .mission p.mission-step { border-top: 1px solid #dbcfaf; padding-top: 7px; font-size: 13px; font-weight: 560; color: #365d50; }
 .mission button { margin-top: 13px; padding: 7px 10px; background: #31584c; color: #fff5db; font-size: 12px; font-weight: 750; border: 0; border-radius: 4px; }
@@ -575,16 +577,20 @@ body:has(#crew-guide-dialog[open] #resident-conversation:not([hidden])) :is(#pro
 
 .job-board-dialog { width: min(560px, calc(100% - 28px)); max-height: calc(100% - 30px); }
 .job-board-dialog h2 { margin-bottom: 8px; }
+/* The amber outline is too pale on cream paper. */
+.job-board-dialog :focus-visible { outline: 2px solid #1f5c4a; outline-offset: 3px; }
 .job-board-dialog p { margin: 0 0 7px; font-size: 13px; line-height: 1.4; }
+.job-board-dialog h3 { margin: 14px 0 0; font-size: 15px; }
+.job-board-dialog .odd-job-place { color: #365d50; font-weight: 650; }
 .job-board-dialog #board-progress { color: #365d50; font-weight: 750; }
-#job-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; margin: 13px 0 0; padding: 0; list-style: none; }
-#job-list li { display: flex; flex-direction: column; padding: 10px 11px; border: 1px solid #dbcfaf; border-radius: 6px; }
-#job-list .active-job { border-color: #39836a; background: #e9efda; }
-#job-list h3 { margin: 0 0 4px; font-size: 14px; }
-#job-list p { color: var(--muted); }
-#job-list button { align-self: start; margin: auto 0 0; }
-#job-list button:disabled { opacity: 0.55; cursor: default; }
-#job-list .active-job button:disabled { padding-inline: 0; color: var(--ink); background: transparent; opacity: 1; text-align: left; }
+.job-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; margin: 13px 0 0; padding: 0; list-style: none; }
+.job-list li { display: flex; flex-direction: column; padding: 10px 11px; border: 1px solid #dbcfaf; border-radius: 6px; }
+.job-list .active-job { border-color: #39836a; background: #e9efda; }
+.job-list h4 { margin: 0 0 4px; font-size: 14px; }
+.job-list p { color: var(--muted); }
+.job-list button { align-self: start; margin: auto 0 0; }
+.job-list button:disabled { opacity: 0.55; cursor: default; }
+.job-list .active-job button:disabled { padding-inline: 0; color: var(--ink); background: transparent; opacity: 1; text-align: left; }
 
 /* The field journal reads as a ruled paper page filled in with pencil. */
 .journal-dialog {
@@ -900,33 +906,6 @@ body.dev-capture .debug-overlay-panel {
   }
 }
 .snorkel .binoculars-readout { top: auto; bottom: 8%; width: max-content; max-width: 85%; white-space: normal; text-wrap: balance; text-align: center; }
-.green-stock {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-  gap: 0.6rem;
-  margin: 1rem 0;
-}
-.green-stock button {
-  text-align: left;
-  margin: 0;
-  width: 100%;
-  position: relative;
-  font-size: 13px;
-  font-weight: 580;
-  border-left: 1.2rem solid var(--sample);
-  white-space: normal;
-  height: auto;
-  padding: 0.65rem;
-}
-.green-stock button:disabled { opacity: 0.7; }
-.green-stock button.installed { opacity: 1; background: #e8dfc7; color: var(--ink); }
-.green-stock button.checked-tile::before {
-  content: '';
-  position: absolute;
-  inset: 0 100% 0 -1.2rem;
-  background: conic-gradient(from 90deg, #f3ddb0 25%, transparent 0 50%, #f3ddb0 0 75%, transparent 0) 0 0 / 1.2rem 1.2rem;
-}
-
 /* The fitting room keeps a live mirror next to one short group of choices. */
 .wardrobe-dialog :is(.tailor-tabs,.look-row,.wardrobe-views,[id=wear-design]) { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
 .wardrobe-dialog :is(.tailor-tabs,.look-row,.wardrobe-views,[id=wear-design]) button { margin:0; padding:7px 10px; font-size:14px; }

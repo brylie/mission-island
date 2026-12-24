@@ -31,3 +31,5 @@ Each row: the misconception, what is true, how the island might reinforce it, an
 | A road's fill can hang off any slope. | Fill slopes stand at about 34°, and on side slopes over about 50–55% a road is cut wholly into the hill, with the spoil carried away. | Island roads bench into side slopes from about 45%, fully by 75%, but the dug spoil simply vanishes instead of being hauled away. | The divergence table in [forest roads](field-guide/practices/forest-roads.md#where-the-island-differs). Hauling spoil is not modelled. |
 
 To add a row, start from a divergence note whose "what a player might wrongly learn" column is likely, then source *What is true*.
+| A lost person should try to walk out. | Staying in one place makes them easier to find. | The crew walks everywhere freely and can never get lost. | The missing walker waits, and the pay message says why. [Searching for a lost walker](field-guide/practices/lost-walker-search.md). |
+| Cold-looking ash is safe. | Ash can stay hot for days. | The yard fire goes out for good in a minute. | The callout names hot ash in a wooden bin as the cause. [Small jobs](field-guide/practices/small-jobs.md). |

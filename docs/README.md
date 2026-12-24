@@ -10,6 +10,8 @@ Mission Island is a third-person co-op game about two people making a home on a 
 | --- | --- |
 | How do we care for the woods and water? | [Juniper field and stewardship plan](design/juniper-stewardship.md) and [measured inventory](design/juniper-inventory.md) |
 | Where do we build on Juniper Island? | [Island map, Seabrook frontage and move ledger](design/juniper-island.md) |
+| How do we furnish a cottage and visit each other? | [Kit’s workshop and the patios](mechanics/ferry-green.md#your-own-patio), [family trial](playtests/juniper-family.md#make-a-home-on-juniper) and [Workbench](workbench.md#compare-the-two-patios) |
+| How much room does a plot really have? | [Property survey in the Workbench](workbench.md#property-survey) and the [property area schedule](design/juniper-island.md#property-area-schedule) |
 | How can we mark a path and guide a walker together? | [West track after dark](mechanics/west-track.md) and [family review prompts](playtests/juniper-family.md#can-you-see-my-sail) |
 | What could we stumble upon together? | [Juniper walks for two](juniper-walks.md), [shared memories](mechanics/field-journal.md#walks) and [building a place worth coming back to](craft/places-to-remember.md) |
 | What are we making, and what should a session feel like? | [Product and game design](game-design.md) and [creative direction and inspirations](design/creative-direction.md) |
@@ -22,7 +24,7 @@ Mission Island is a third-person co-op game about two people making a home on a 
 | Where should a feature, asset, or world edit go? | [Architecture and contribution guide](architecture.md) |
 | How do I plan or review a feature across systems? | [Game Architect skill](../.agents/skills/mission-island-game-architect/SKILL.md) |
 | How does a farm shift become a lunch? | [Farm to table](mechanics/farming-and-market.md), [mixed farming in the field guide](field-guide/practices/mixed-farming.md) and [the west meadow](two-bells-meadow.md) |
-| What exactly happens when a player uses something? | [Starter chests and tools](mechanics/inventory.md), [charged throws](mechanics/throwing.md), [fishing](mechanics/fishing.md), [swimming and the shallows](mechanics/swimming.md), [farming and sales](mechanics/farming-and-market.md), [orders and pay](mechanics/crew-orders.md), [neighbor repairs](mechanics/neighbor-repairs.md), [the fire watch and wildfires](mechanics/fire-watch.md), [learner driving and practice tours](mechanics/learner-driving.md), [the ferry terminal project](mechanics/ferry-terminal.md), and [the field journal](mechanics/field-journal.md) |
+| What exactly happens when a player uses something? | [Starter chests and tools](mechanics/inventory.md), [charged throws](mechanics/throwing.md), [odd jobs and callouts](mechanics/odd-jobs.md), [fishing](mechanics/fishing.md), [swimming and the shallows](mechanics/swimming.md), [farming and sales](mechanics/farming-and-market.md), [orders and pay](mechanics/crew-orders.md), [neighbor repairs](mechanics/neighbor-repairs.md), [the fire watch and wildfires](mechanics/fire-watch.md), [learner driving and practice tours](mechanics/learner-driving.md), [the ferry terminal project](mechanics/ferry-terminal.md), and [the field journal](mechanics/field-journal.md) |
 | What belongs at this location? | [Inhabited places](game-design.md#an-inhabited-island), [the two-island destination survey](living-world-qa.md), and [Saltwind’s site inventory](saltwind-island.md) |
 | What gives the crew a reason to stay for a season? | [Starter Island story and cadence](design/starter-island-story-and-cadence.md) |
 | Where should the first Starter Island world-building pass begin? | [Starter Island world-building brief](design/starter-island-worldbuilding-brief.md) |
@@ -38,6 +40,8 @@ Mission Island is a third-person co-op game about two people making a home on a 
 | How do I review an ecological or procedural simulation? | [Natural Systems Reviewer skill](../.agents/skills/mission-island-natural-systems/SKILL.md) |
 | What is a species, habitat or term in the real world, and what does the game simplify? | [Field guide](field-guide/README.md): [Highwood plants](field-guide/highwood-plants.md), [Highwood animals](field-guide/highwood-animals.md), [Highwood habitats](field-guide/highwood-habitats.md) and the [glossary](field-guide/glossary.md) |
 | How do binoculars, laser rangefinders and compass bearings work, and how do fire lookouts report a smoke? | [Spotting and ranging](field-guide/practices/spotting-and-ranging.md) |
+| How do teams search for a lost walker, and what should a lost person do? | [Searching for a lost walker](field-guide/practices/lost-walker-search.md) |
+| Why leave seaweed on a beach, and why is old ash dangerous? | [Small jobs that keep a place working](field-guide/practices/small-jobs.md) |
 | How is a road fitted to a hill, and why do forest roads look the way they do? | [Forest roads](field-guide/practices/forest-roads.md) |
 | Where does rain go, why do streams flood, and how does the game work out Highwood's streams? | [Watersheds and storm flow](field-guide/processes/watersheds.md) and the [watersheds and streams craft page](craft/watersheds-and-streams.md) |
 | How are Highwood trees and shrubs generated, and what budgets apply? | [Highwood species](highwood-species.md) and its Workbench study |

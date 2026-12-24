@@ -1,6 +1,6 @@
 # Juniper Island • from your doorstep to Highwood
 
-**Type: design explanation · Status: master plan · Last tended 2026-12-20**
+**Type: design explanation · Status: master plan · Last tended 2026-12-24**
 
 What happens if I step into the shoal? Can you see where the fish went? A short walk from a familiar street should give one player a question and the other a way to answer it. A useful answer changes something back home. Keep discoveries shared, cottage choices personal and the ferry optional.
 
@@ -10,8 +10,8 @@ Use the [surveyed shells](../../src/worlds/starter/layout/places.ts) as the base
 
 | Frontage and present footprint in metres | Access to protect | Future room behind the threshold |
 | --- | --- | --- |
-| Amber and Blue, each 4.5 × 3.9 | Door centres at (−52, −6.6) and (−45, −6.6). Keep the centre strip clear between each chest and mirror. Reserve paired exits at centre X ±0.48 and Z −7.15. | 7 × 6 per home, two independent occupants, mirror and lighting on the side wall, two bays for free furniture, one clear route through the middle to the yard. Reuse the garden’s move, turn, store and occupancy rules. |
-| Market 6 × 5 and clinic 5 × 5 | Market faces north (+Z), centre X 39, edge Z 5.1. Preserve the counter and approach from the green. Keep the clinic side entrance off the service hatch. | 8 × 6 shared showroom with dress mirror and Kit’s furniture to try. Reserve a separate quiet consulting room for the clinic. |
+| Amber and Blue, each 4.5 × 3.9 | Door centres at (−52, −6.6) and (−45, −6.6). Keep the centre strip clear between each chest and mirror. Reserve paired exits at centre X ±0.48 and Z −7.15. | Try a 7 × 6 linked room per home for scale, two independent occupants, mirror and lighting on the side wall, two bays for free furniture, one clear route through the middle to the yard. Reuse the garden’s move, turn, store and occupancy rules. |
+| Market 6 × 5 and clinic 5 × 5 | Market faces north (+Z), centre X 39, edge Z 5.1. Preserve the counter and approach from the green. Keep the clinic side entrance off the service hatch. | Try an 8 × 6 showroom with space to browse and use a dress mirror. Reserve a separate quiet consulting room for the clinic. |
 | Hall and post 6 × 5, school and tea each 4 × 4 | South-facing doors. Keep the atlas opening, schoolyard and terrace free. | Reading tables, classroom, sitting room, each with a separate arrival bay. |
 | Bram 8 × 5, Mara and Ines 6 × 5, Wren 4.5 × 3.9 and all loop homes | Follow each lot’s actual heading and stoop. Keep the shared walk continuous. | Link a room by stable household ID. Reserve room for two visitors at a table. |
 | Farm and outbuildings, mill, loft, old cabins and shelters, harbour, terminal, highland and future buildings | Keep the current floor for walk-in spaces. Use the existing landing or a side door outside cargo, vehicle, ladder and wildlife routes for additions. | Retain working sheds, loft and open shelters in the landscape. Extend enclosed rooms behind an explicit doorway where headroom, camera or slope prevents walking in. |
@@ -26,19 +26,45 @@ Give every permanent building a place for a usable interior in the master plan. 
 
 Extend the frontage and move ledger with a stable building ID, public or invited access, measured exterior dimensions, potential room area in square metres, the busiest two-player use, and the clearances needed on both sides of the door. Record the room and growth reserve before placing the next road, garden, or building around it. Flag locations that need a wider shell, a different door or a connected interior reached through the surveyed threshold. Use the same doorway, exit, clock and recovery rules for all three cases. Start the detailed survey with Kit’s workshop and a cottage, then walk the hall, market, clinic and a remote building to test whether the contract travels.
 
+### What fits at Amber and Blue today
+
+The [furnishing trial](../mechanics/ferry-green.md#your-own-patio) keeps the front doors and the walk between the cottages. Count these surfaces once in **each** cottage’s 104 m² target lot. The shared walk and shared lawn belong outside both counts.
+
+| Surface per cottage | Size in metres | Area in m² |
+| --- | ---: | ---: |
+| [Cottage shell](../../src/worlds/starter/layout/places.ts) | 4.5 × 3.9 | 17.55 |
+| [Open garden-room floor](../../src/assets/geometry/green-life.ts) | 4.52 × 3 | 13.56 |
+| [Open patio](../../src/assets/geometry/yard.ts), including the path | 4.8 × 2.4 | 11.52 |
+| Total ground in these three surfaces | | **42.63** |
+
+The shell and garden room together occupy **31.11 m²**. The patio adds no enclosed floor. The [area schedule](#property-area-schedule) sets no fixed share for building or growth on a player plot. The [property survey](../workbench.md#property-survey) counts the shell and garden room as structures, but not the patio, so its open ground includes the patio. The lot boundaries still need to be settled. The future 7 × 6 m room needs a verified fit or a linked interior.
+
+The [patios](../../src/garden-sites.ts) leave 2.2 m between their edges and end 1.24 m before the lawn. With a chair, tub and lamp on both patios, the middle walk and the 1.2 m lane through each patio stay open. Both players can walk to the paired entrance points and back. When the [movement code](../../src/simulation/movement.ts) searches for a fresh recovery location, its wider 0.4 m probe rejects the left point. The wardrobe is 0.27 m away. Both points passed that check at Z −7.95, 0.8 m toward the street. Recheck both approaches before connecting an interior.
+
+Kit’s [3.2 × 1.05 m counter and separate 4.7 × 3.2 m display shell](../../src/assets/geometry/green-life.ts) stay in use. The shoppe still needs its own ground survey against the 182 m² lot, 72 m² initial building, 54 m² usable inside and 30 m² growth targets. Keep the load square clear.
+
+### Walk the shop before settling its size
+
+A shop should feel like a place where people spend time. Start with a visit through the public door. A player can walk between displays, stop to examine something, try it or talk to the shopkeeper, reach the counter and leave. Give each shop a few distinct things to interact with and a place to pause. Arrange a choice of tables wherever people eat or linger. Leave room for a friend to join, for another customer to pass and for a staff member to work. A menu can help with a purchase while the physical shop remains worth exploring.
+
+| Visit | What to try together |
+| --- | --- |
+| Tea room | Read the cake board, smell a tea sample, order at the counter and carry a tray to a choice of tables. Try the window table together, then sit separately at a quieter table and the window. Stand up with someone still seated and return the tray. Keep the upstairs home private. |
+| Seabrook Market | Compare produce bins, inspect a garment in the mirror and pay while someone else brings a barrow to the hand-in. |
+| Kit’s shoppe | Sit in a display chair, switch on a lamp and compare finishes while a second shopper carries a purchase out. |
+| Farmers market and cooking court | Walk the stalls, choose ingredients and watch a dish being made. Choose seats at different tables without crossing the cook’s working space. |
+
+**Fit test.** Mock up the furniture, occupied chairs, door swings, counter queue, keeper and delivery approach at game scale. Preserve the doorway and path clearances above. Walk the busiest route with two clients in both directions. Check reticle targets from either side, the camera near walls, the view while seated, standing up, and an independent route out. Repeat solo. A player should be able to point out a second place to sit and actually get there while the first is occupied.
+
+The tea room’s current 4 × 4 m exterior and upstairs flat do not establish usable café space. Measure the public ground floor separately. If a furnished trial feels cramped, compare a wider site and a connected interior before moving the frontage. Keep tables, walking space and meaningful interactions in the trial. Use the same test for future shops.
+
 ### Reserve a shared home plot
 
-Scout one expandable plot for the crew as the next stage after Amber and Blue. The shared home should have room for both players to build a living space together, with separate bedrooms or personal corners, and a garden that can grow alongside the house. Keep today’s cottage doors and storyline anchors available while trying the new home. Treat moving in and bringing furnishings over as a later choice once the site and save behavior have been verified.
+Scout a single **40 × 36 m (1,440 m²)** plot near Seabrook. The total is a planning target. Players decide how much land goes to rooms, a workshop, open space, a garden or a patio, including none for any optional use. Keep the whole usable plot available to redesign over time. Do not partition it into prescribed uses or require a particular improvement to progress. Preserve safe access, public routes, neighbours and sensitive habitat. Keep Amber and Blue usable until the crew chooses to move.
 
-Use these as **scouting targets** and measure actual usable ground in the Workbench. A candidate can change shape to fit the landscape.
+Compare at least two sites within a familiar walk or short drive, including a candidate along the settled approach and one on the village edge. Use the [property overlay](../workbench.md#property-survey) to compare gross area, terrain, estimated total open ground and the largest axis-aligned open rectangle. Several pockets of open ground can add up to a generous total while leaving little room for a building. Check slope, drainage, light at dusk, walking to Kit’s and delivery access. Keep wildlife corridors, public walks, work yards, flight approaches and existing destinations clear.
 
-| Reserve | Target to test |
-| --- | --- |
-| Whole plot | Roughly **40 × 36 m (1,440 m²)**, including an entry path, room around the house, yard and boundary planting. Report the gross and walkable area. |
-| House area | Roughly **24 × 18 m (432 m²)** of buildable ground. Mock up an **8 × 8 m** starter home that could grow to **16 × 12 m**, with at least two private rooms, a shared living area and a clear connection to the garden. |
-| Garden | Roughly **10 × 12 m (120 m²)** contiguous after the larger house is in place, with room for beds, seats, and a path around them. Keep this ground outside the house expansion area. |
-
-Compare at least two sites within a familiar walk or short drive of Seabrook, including a candidate along the settled approach and one on the village edge. Check usable slope, drainage, arrival at dusk, morning and evening light, a walk to Kit’s and delivery access from the road. Keep the wildlife corridors, public walks, work yards, flight approaches and existing destinations clear. Test the smallest and largest house on each candidate from the game camera. Walk both sides of the mock-up, carry a furnishing from the road, and have one player work in the garden while the other enters and exits. Record each footprint, access line and clearance with a reproducible view before naming a site or changing the island map.
+Try opposing layouts on each site. Give one crew a spacious multi-room home with no garden or patio. Give another a modest cottage with lots of room outdoors. Reconfigure one into the other, then add a room where outdoor furniture used to stand. Check that either player can carry a furnishing from the road while the other moves around. Record the footprints, approaches and reproducible views. These trials test flexibility. Neither layout sets a minimum, maximum or unlock condition.
 
 For the home builder, begin with a top-down floor plan that previews the same footprint the crew can walk at full scale. A simple first trial is adding a room off the existing living space, placing its doorway and window, committing it, then walking a furnishing from the yard into the room. Keep construction and home ownership with the home feature and use the interior contract above for access. [Home customization implementation brief](home-customization-agent-brief.md)
 
@@ -141,6 +167,7 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 | 53.8,49.35 | Kit’s workshop and furniture samples. | Keep the load square at 57,49.35 and the walk from the north clear |
 | −54.28,10.05 | Shared boat loft. A low stone wall behind the mobile and side berths under a gable. | Approach from the garden side. Preserve the walking route at x −49. |
 | −52,−2.7 · −45,−2.7 | Back walls of the open garden rooms. | Keep both side approaches and the path between homes open |
+| −52,1.68 · −45,1.68 | [Personal patios](../mechanics/ferry-green.md#your-own-patio), playable trial · 2026-12-20. | Each 4.8 × 2.4 m. Keep the middle 1.2 m, street fittings, side walk and separate shared lawn clear. |
 
 The schoolhouse has only a metre of verge west of the north walk. Check the grassy approach past the pickup. Other north fronts sit 4.4–4.5 m from the asphalt edge, south fronts 3.9 m. Use recessed doors and overhanging signs. Frame doors with tended plants, leaving the full walks usable. [Services and hours to trial](seabrook-village-services.md) · [Planned week](starter-island-play-plan.md). The table reserves space. Only the [player guide](../player-guide.md) describes live interactions.
 
@@ -148,16 +175,16 @@ On the water side, keep two quite different approaches to the beach. The paved o
 
 ### Property area schedule
 
-These are **planning targets in square metres**. The ground dimensions are reference rectangles for comparing space, and the final boundaries may follow a lane or slope. The frontage table records addresses. The area schedule records what each property needs to fit. Gross area includes the buildings, amenities, access and expansion ground. The **building allocation** is the ground coverage to allow initially. **Usable inside** is the target floor area within that allocation, including upper floors or a linked room where documented. **Growth** is additional contiguous ground held for later expansion, within the gross area. The remaining area is for circulation, servicing, gardens and setbacks. Existing measured shell dimensions remain in the layout. [Authored buildings and doors](../../src/worlds/starter/layout/places.ts) · [Living world survey](../living-world-qa.md)
+These are **planning targets in square metres**. The ground dimensions are reference rectangles for comparing space, and the final boundaries may follow a lane or slope. The frontage table records addresses. The area schedule records what each property needs to fit. Gross area includes the buildings, amenities, access and expansion ground. For **player plots** keep one flexible total. For **authored places** the building, interior and growth figures are working layout studies. Revisit them when a playtest changes what a place needs. Building measures initial ground coverage. Usable inside can include upper floors or linked rooms where documented. Growth tests whether a future change fits on contiguous ground within the gross area. A crew can use that space differently as plans evolve. The [Workbench property survey](../workbench.md#property-survey) compares the plan with mapped footprints. Its open ground estimate is separate from indoor floor area. Existing measured shell dimensions remain in the layout. [Authored buildings and doors](../../src/worlds/starter/layout/places.ts) · [Living world survey](../living-world-qa.md)
 
-Walk the legal plot boundary and mark protected public paths, habitat, slopes, shore and service turns separately. Check that the part left for building and the growth area are both usable. Record the measured polygon, building ID, indoor access, and any unverified dimensions before adopting a site. Count shared space once. A site that cannot fit its programme can use an upper floor, a linked room, or a wider standalone site after review. Keep town streets and working approaches clear.
+Walk the proposed plot boundary and mark protected public paths, habitat, slopes, shore and service turns separately. Check that the part left for building and the growth area are both usable. Record the measured polygon, building ID, indoor access, and any unverified dimensions before adopting a site. Count shared space once. A site that cannot fit its programme can use an upper floor, a linked room, or a wider standalone site after review. Keep town streets and working approaches clear.
 
 #### Homes and village services
 
 | Property | Gross plot m² | Building m² | Usable inside m² | Growth m² | Space to fit |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Amber cottage | 104 (6.5 × 16) | 30 | 22 | 12 | Entry, chest, mirror, rear threshold and small garden. Keep the shared walk outside the private lot. |
-| Blue cottage | 104 (6.5 × 16) | 30 | 22 | 12 | Same working space as Amber, with its own garden frontage. Preserve the walk to the shared yard. |
+| Amber cottage | 104 (6.5 × 16) | Flexible | Flexible | Flexible | Preserve the entry, chest, mirror and rear access. Keep the shared walk clear. |
+| Blue cottage | 104 (6.5 × 16) | Flexible | Flexible | Flexible | Preserve the cottage entrance and walk to the shared yard. |
 | Wren’s cottage | 156 (12 × 13) | 32 | 24 | 24 | Garden, gate swing, side and rear routes, room for a neighbour who visits. |
 | Bram’s home and depot office | 160 (10 × 16) | 50 | 60 over two floors | 20 | Office and home have separate uses. Preserve the rear door and freight approach. |
 | Mara’s cottage | 120 (10 × 12) | 35 | 27 | 18 | Porch parcel drop, net or gear stand, clear fishing-dock walk. |
@@ -169,13 +196,13 @@ Walk the legal plot boundary and mark protected public paths, habitat, slopes, s
 | Keeper’s home | 132 (11 × 12) | 36 | 28 | 20 | West-facing path, sheltered garden and an independent extension area. |
 | Village hall, library and post | 136 (8 × 17) | 50 | 38 | 24 | Protect the atlas, after-hours hatch and pavement. Put tables and sorting space behind the public door. |
 | Schoolhouse and school garden | 192 (12 × 16) | 48 | 36 | 28 | Class learning space and school garden. The community court has its own reserve. |
-| Tea room and upstairs home | 104 (6.5 × 16) | 36 | 42 over two floors | 14 | Customer seating, separate home access, terrace and service approach. |
+| Tea room and upstairs home | 104 (6.5 × 16) | 36 | 42 over two floors | 14 | Try multiple occupied tables, counter and displays. Measure public floor separately from the upstairs home. See the [shop walkthrough](#walk-the-shop-before-settling-its-size). |
 | Clinic | 112 (8 × 14) | 45 | 34 | 18 | Step-free public entry, waiting, private consulting and supplies drop. |
 | Seabrook Market | 126 (9 × 14) | 60 | 46 | 24 | Produce and general goods, a browseable clothing area, stock access and the barrow hand-in. |
 | Farmers market and cooking court | 180 (12 × 15) | 48 | 34 covered | 32 | Produce stalls, a kitchen bench and shared table. Keep the market walk and cart turn clear. |
 | Kit’s workshop and household shoppe | 182 (13 × 14) | 72 | 54 | 30 | Two-person showroom, catalogue, workbench, stock access and the marked load square. |
 | Former farm frontage | 384 (24 × 16) | 100 | 75 | 90 | Town expansion reserve. Verify the walk to Driftwood and market circulation before allocating parcels from it. |
-| Shared crew home | 1,440 (40 × 36) | 64 | 48 to begin | 368 within the house envelope | The 432 m² house envelope includes the starter house and room to grow. Trial a 192 m² house and retain a separate 120 m² garden. |
+| Shared crew home | 1,440 (40 × 36) | Flexible | Flexible | Flexible | Compare freely chosen layouts on one continuous plot. Leave both players a way in and out. |
 
 #### Working, shared and outlying properties
 
@@ -199,7 +226,7 @@ Walk the legal plot boundary and mark protected public paths, habitat, slopes, s
 | Westfell watch | 192 (12 × 16) | 32 | 16 | 24 | Stair footprint and service stop with shelter and a clear sightline. |
 | Windstone flight school | 180 (12 × 15) on ground | 32 | 24 | 24 | Rack, briefing shelter and space for two to prepare. The launch, approach and landing envelope are protected separately. |
 
-Keep standalone fire stands, wayposts, benches and other fixtures within the clearance of the place they serve. Reserve a separate property row, indoor function, and measurable building and growth allowance when adding an enclosed outbuilding outside an existing property.
+Keep standalone fire stands, wayposts, benches and other fixtures within the clearance of the place they serve. When adding a standalone property, record its total area, intended use and how to test future changes.
 
 ### The forest road to Island Farm
 

@@ -19,7 +19,7 @@ import { millFloor, onCircle, waterAt } from '../lantern-water.ts'
 import { loftDeck } from '../boat-loft.ts'
 import { westWear } from '../west-track.ts'
 import { underFold } from '../sky-fold.ts'
-import { greenFootprints } from '../garden-sites.ts'
+import { greenFootprints, patios } from '../garden-sites.ts'
 import { nearGradedRoad, roadClearance, roadFormation } from '../roads.ts'
 import { distanceToRoute, footpaths, roads, walkways } from '../routes.ts'
 import { clamp, valueNoise } from '../math/noise.ts'
@@ -94,6 +94,10 @@ function belowSpring(p: Point) {
 
 function mown(p: Point) {
   const { west, south, columns, rows, unit } = yard
+  for (const plot of patios) {
+    if (p.z >= plot.south - g.gap && p.z <= plot.south + plot.rows * plot.unit + g.gap
+      && p.x >= plot.west - g.gap && p.x <= plot.west + plot.columns * plot.unit + g.gap) return true
+  }
   return p.x > west - unit && p.x < west + columns * unit + unit && p.z > south - unit && p.z < south + rows * unit + unit
 }
 

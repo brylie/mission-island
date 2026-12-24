@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { footstepCue, renderFootstep } from '../src/audio/footstep-recipes.ts'
 import { footGround, groundSurface } from '../src/audio/surface.ts'
+import { patios } from '../src/garden-sites.ts'
 import { highpass, recipeRate } from '../src/audio/dsp.ts'
 import { roads, walkways } from '../src/routes.ts'
 import { coastPoint, grove, pool } from '../src/terrain.ts'
@@ -74,4 +75,11 @@ test('paving and open gangway override grass and shore only where they support t
   assert.equal(footGround(shallows, below, 0, true).surface, 'shallows')
   assert.equal(footGround(shallows, below, 0, false).surface, 'shallows')
   assert.equal(footGround(point, { ...player, swimming: true }, 0, true), null)
+})
+
+test('the paved patio strip sounds like paving at both cottages, with grass on either side', () => {
+  for (const { front, west, unit } of patios) {
+    assert.equal(groundSurface(front), 'pavement')
+    assert.equal(groundSurface({ x: west + unit, z: front.z }), 'grass')
+  }
 })

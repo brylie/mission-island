@@ -119,6 +119,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Frustum culling** | Skipping anything outside the camera's view, the *frustum*, before drawing it. Highwood culls each far tile whole. |
 | **Level of detail (LOD)** | Drawing a simpler model of an object when it is far away and small on screen. The switch between models is an LOD switch. |
 | **Narrowphase** | The exact collision test on the pairs the broadphase kept. It finds contact points and can wake a sleeping body. |
+| **Patio** | The small, personal furnishing area beside each cottage’s open garden room. A sunrise marks Amber and stars mark Blue. The lawn past the paint box is shared. [Your own patio](../mechanics/ferry-green.md#your-own-patio) |
 | **Seed** | A whole number that picks one plant's variation. The same species, age, exposure and seed always grows the same plant. |
 | **Silhouette view** | A Workbench look that draws every plant as a flat black shape, to check each species can be recognised by outline alone. |
 | **Sleeping body** | A body the physics engine has stopped simulating until something wakes it, such as a parked vehicle. |

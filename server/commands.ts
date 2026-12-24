@@ -1,11 +1,13 @@
 import { readPetals } from '../src/sailbloom.ts'
 import { readDecision } from '../src/yard.ts'
+import { patios, plotFor } from '../src/garden-sites.ts'
 import { cleanCrewName, readAppearance } from '../src/crew-appearance.ts'
 import { isClothingId } from '../src/clothing-catalog.ts'
 import { isInteractionAction } from '../src/interaction-options.ts'
 import { interactionChoice } from '../src/interactions/definition.ts'
 import { starterTools } from '../src/inventory.ts'
 import { isJobId, type JobId } from '../src/jobs.ts'
+import { isOddJobId } from '../src/odd-jobs.ts'
 import type { ClientMessage, Input } from '../src/protocol.ts'
 import { stopped } from './crew.ts'
 
@@ -64,9 +66,10 @@ function planting(raw: unknown): CrewCommand | undefined {
   if (move) return { type: 'sailbloom', move }
 }
 
-function readLayout(raw: unknown): CrewCommand | undefined {
-  const decision = readDecision(raw)
-  if (decision) return { type: 'arrange', decision }
+function readLayout(raw: unknown, home: unknown): CrewCommand | undefined {
+  if (home !== undefined && (typeof home !== 'number' || !Number.isSafeInteger(home) || !patios[home])) return
+  const decision = readDecision(raw, plotFor(home))
+  if (decision) return { type: 'arrange', decision, ...(home !== undefined && { home }) }
 }
 
 function readPrimary({ phase, aim }: Record<string, unknown>): CrewCommand | undefined {
@@ -76,6 +79,11 @@ function readPrimary({ phase, aim }: Record<string, unknown>): CrewCommand | und
 function readVehicleCommand({ type, vehicle, signal }: Record<string, unknown>): CrewCommand | undefined {
   if (type === 'recover-vehicle' && (vehicle === 'flatbed' || vehicle === 'pickup' || vehicle === 'tractor')) return { type, vehicle }
   if (type === 'road-signal' && (signal === 'horn' || signal === 'lights' || signal === 'siren')) return { type, signal }
+}
+
+function readWork({ type, id }: Record<string, unknown>): CrewCommand | undefined {
+  if (type === 'take-job') return { type, id: isJobId(id) ? id : undefined }
+  if (type === 'take-odd-job' && isOddJobId(id)) return { type, id }
 }
 
 export function readCrewCommand(message: Record<string, unknown>): CrewCommand | undefined {
@@ -88,7 +96,7 @@ export function readCrewCommand(message: Record<string, unknown>): CrewCommand |
       return planting(message.move)
     }
     case 'arrange':
-      return readLayout(message.decision)
+      return readLayout(message.decision, message.home)
     case 'equip': {
       const item = starterTools.find((tool) => tool === message.item)
       if (item) return { type: 'equip', item }
@@ -98,8 +106,8 @@ export function readCrewCommand(message: Record<string, unknown>): CrewCommand |
       return { type: 'appearance', appearance: readAppearance(message.appearance) }
     case 'crew-name':
       return { type: 'crew-name', name: cleanCrewName(message.name) }
-    case 'take-job':
-      return { type: 'take-job', id: isJobId(message.id) ? message.id : undefined }
+    case 'take-job': case 'take-odd-job':
+      return readWork(message)
     case 'buy-clothing':
       if (isClothingId(message.item)) return { type: message.type, item: message.item }
       return
@@ -115,6 +123,7 @@ export function readCrewCommand(message: Record<string, unknown>): CrewCommand |
     case 'jump':
     case 'respawn':
     case 'clear-mark':
+    case 'set-aside':
       return { type: message.type }
   }
 }

@@ -3,6 +3,7 @@ import { rememberFire } from '../src/fire-ground.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
 import { plotBearing, seesPlume } from '../src/watch-bearings.ts'
 import { nextPair, pairCue, stillWatching } from '../src/night-watch.ts'
+import { urgentCallout } from '../src/odd-jobs.ts'
 import { closestWatch } from '../src/fire-watch.ts'
 import { seededRandom } from '../src/seeded-random.ts'
 import { calendarRate, daySeconds, dryHoursAt, hoursPerDay } from '../src/weather.ts'
@@ -193,7 +194,8 @@ export function createWildfire(
     if (events.nextFireAt === null && !events.fire) scheduleNextFire(events, state.islandTime)
     const fire = events.fire
     if (!fire) {
-      if (state.greenLife?.west?.outing?.practice === false) return
+      // One emergency at a time: the fire waits for Jo's walk home and for an urgent callout.
+      if (state.greenLife?.west?.outing?.practice === false || urgentCallout(state)) return
       // Only a fire within a day of its scheduled time can be pulled forward, so dryness is checked rarely.
       if (events.nextFireAt === null || state.islandTime < events.nextFireAt - mostEarlyDays * daySeconds
         || state.islandTime < events.nextFireAt - dryLeadSeconds(state.islandTime)) return
@@ -271,6 +273,7 @@ export function createWildfire(
   function start(choice: WildfireChoice) {
     if (!starterFinished(state)) return { ok: false, text: 'Finish the starter shift before starting a wildfire.' }
     if (state.events.fire) return { ok: false, text: 'A wildfire is already burning. End it first.' }
+    if (urgentCallout(state)) return { ok: false, text: 'Finish the urgent callout first.' }
     call = undefined
     const lit = igniteFire(state.events, state.islandTime, choice)
     const place = fireSite(lit.site).name

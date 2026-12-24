@@ -1,5 +1,6 @@
 import { wildfireSizes, type FireSiteId, type WildfireSize } from './wildfire.ts'
 import { starterFireSites } from './worlds/starter/layout/fire-sites.ts'
+import { isOddJobId, oddJobs, type OddJobId } from './odd-jobs.ts'
 import { playtestPlaces } from './playtest-places.ts'
 
 // Island events a live playtest can start on demand, so a tester can play through one without waiting
@@ -21,12 +22,15 @@ export interface WildfireChoice {
 export type PlaytestEvent =
   | { type: 'wildfire' } & WildfireChoice
   | { type: 'end-wildfire' }
+  // Starts a chosen odd job or callout.
+  | { type: 'odd-job', id: OddJobId }
   // Sends the crewmate who asked to a named place.
   | { type: 'go-to', place: string }
 
 export const fireSizeChoices = Object.entries(wildfireSizes).map(([id, { label }]) => ({ id: id as WildfireSize, label }))
 export const fireSiteChoices = starterFireSites.map(({ id, name }) => ({ id, label: name }))
 export const placeChoices = playtestPlaces.map(({ id, label }) => ({ id, label }))
+export const oddJobChoices = oddJobs.map(({ id, title, posted }) => ({ id, label: posted === 'callout' ? `Callout: ${title}` : title }))
 export const fireIntensityChoices = Object.entries(fireIntensities).map(([id, label]) => ({ id: id as FireIntensity, label }))
 
 function pick<T extends string>(params: URLSearchParams, key: string, choices: readonly { id: T }[]): T | undefined | false {
@@ -38,6 +42,7 @@ function pick<T extends string>(params: URLSearchParams, key: string, choices: r
 export function playtestEventQuery(event: PlaytestEvent) {
   const params = new URLSearchParams({ type: event.type })
   if (event.type === 'go-to') params.set('place', event.place)
+  if (event.type === 'odd-job') params.set('id', event.id)
   if (event.type !== 'wildfire') return params
   for (const key of ['size', 'site', 'intensity'] as const) if (event[key]) params.set(key, event[key])
   if (event.located) params.set('located', '1')
@@ -48,6 +53,10 @@ export function playtestEventQuery(event: PlaytestEvent) {
 export function readPlaytestEvent(params: URLSearchParams): PlaytestEvent | undefined {
   const type = params.get('type')
   if (type === 'end-wildfire') return { type }
+  if (type === 'odd-job') {
+    const id = params.get('id')
+    return isOddJobId(id) ? { type, id } : undefined
+  }
   if (type === 'go-to') {
     const place = pick(params, 'place', placeChoices)
     return place ? { type, place } : undefined

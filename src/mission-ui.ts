@@ -8,7 +8,7 @@ import { welcoming } from './bay-bells'
 import { updateFarmHud } from './farm-order-ui'
 import { followLetter, homeLetter } from './home-letter'
 import { followMusic, songGuide } from './road-music'
-import { missionCard } from './mission-card'
+import { missionCard, withCallout } from './mission-card'
 import { practiceStopSpeedMps } from './learner-vehicles'
 import type { Player, Snapshot } from './protocol'
 
@@ -183,7 +183,7 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     document.body.toggleAttribute('data-camping', Boolean(followingCamera && player && distance(player, camp) < camp.close))
     updateFarmHud(farmHud, state.farmWork)
     writeJob(job, letter)
-    const card = letter ? { ...job, ...letter } : job
+    const card = withCallout(state, id, { ...job, ...letter })
     if (card.label !== previousLabel) {
       previousLabel = card.label
       fold(Boolean(letter || player?.vehicle) || ['ISLAND SERVICE', 'NEIGHBOR FAVOR', 'VILLAGE POST'].includes(card.label))
@@ -197,6 +197,7 @@ export function createMissionHud(element: (id: string) => HTMLElement, boardButt
     missionLabel.textContent = card.label
     missionTitle.textContent = card.title
     missionDescription.textContent = card.detail
+    progress.toggleAttribute('data-danger', job.tone === 'danger')
     progress.setAttribute('aria-label', card.progress)
     progress.setAttribute('aria-valuemax', String(card.max))
     progress.setAttribute('aria-valuenow', String(card.value))

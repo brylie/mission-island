@@ -14,6 +14,7 @@ import { shellglassTideAt } from './shellglass-tide'
 import { meadow } from './assets/geometry/pasture'
 import { distance, starterPay } from './world'
 import { wildfireFeedback } from './wildfire-card'
+import { oddJobFeedback } from './odd-job-copy'
 import { crewMarkFeedback } from './crew-mark-notices'
 
 const bellReach = 19
@@ -43,6 +44,7 @@ export function starterNoticeFeedback(incoming: ServerMessage, localId: number, 
   if (incoming.type === 'farm-news') return farmNews(incoming, localId, snapshot)
   if (incoming.type === 'recover-vehicle') return { key: 'Recovery', label: incoming.text, until: performance.now() + recoveryDurationMs }
   if (freeDrive && incoming.type === 'practice-tour' && incoming.event === 'intro') return
+  if (incoming.type === 'odd-job') return oddJobFeedback(incoming, localId)
   return describeNotice(incoming, localId, snapshot)
 }
 

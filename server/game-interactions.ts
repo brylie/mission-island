@@ -1,3 +1,4 @@
+import { createOddJobs } from './odd-jobs.ts'
 import { createWestWalk } from './west-walk.ts'
 import { walkHandlers } from './walks.ts'
 import { lanternStage } from '../src/sky-fold.ts'
@@ -83,9 +84,11 @@ export function createGameInteractions(
   const loft = createLoft(state, notifyCrew, checkpoint)
   const green = createGreenLife(state, notifyCrew, checkpoint)
   const west = createWestWalk(state, notifyCrew, checkpoint)
+  const odd = createOddJobs(state, notifyCrew, checkpoint)
   const interactions = createInteractions(state, mergeDisjoint(
     walkHandlers(state, checkpoint),
     west.interactions,
+    odd.interactions,
     windfish.interactions,
     music.interactions,
     mail.interactions,
@@ -111,6 +114,7 @@ export function createGameInteractions(
     interactions,
     green,
     west,
+    odd,
     loft,
     mail,
     music,

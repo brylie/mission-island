@@ -141,12 +141,12 @@ export const landscapeStudy: Entry = {
       const song = settings.musicBox ? organ(time, settings) : undefined
       const { welcome, packet } = previewCrossing(time, settings, world.ferry.update)
       const landing = packet?.state ?? welcome?.state
-      const { garden, label: arrangement } = previewYard(settings)
+      const { garden, label: arrangement, life: layout, home, painted } = previewYard(settings)
       function groups() {
         if (field) return { driftwood: field.driftwood, woodland: field.forest }
         return { driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame }
       }
-      const tide = world.updateEnvironment(frame, light, true, runoff, { layout: garden, song: song?.sample, letter, welcome: landing, ...groups(), book: desk?.book, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, seek, survey, windStudy: frame.windStudy, windfish: frame.windfish, schoolSail: frame.schoolSail, camp: frame.camp, mill, pier: frame.pier, flightTime: clock, pasture, garden, farmTime }, match?.game, letter, landing, song?.sample) })
+      const tide = world.updateEnvironment(frame, light, true, runoff, { layout, song: song?.sample, letter, welcome: landing, ...groups(), book: desk?.book, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, seek, survey, windStudy: frame.windStudy, windfish: frame.windfish, schoolSail: frame.schoolSail, camp: frame.camp, mill, pier: frame.pier, flightTime: clock, pasture, garden, home, painted, farmTime }, match?.game, letter, landing, song?.sample) })
       const sampleNote = field ? 'Survey replay · ' + time.toFixed(1) + ' s since arrival' : firstLabel(arrangement, packet, recovery, under)
       // Each focussed study can own the framing and the readout.
       describe()

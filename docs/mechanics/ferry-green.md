@@ -1,6 +1,6 @@
 # Ferry Green and the garden rooms
 
-**Type · mechanic and save contract · Juniper Island · Playable · Last tended 2026-12-18**
+**Type · mechanic and save contract · Juniper Island · Playable · Last tended 2026-12-24**
 
 Kit lives in the blue loft on Cottage Row. From 08:00 Kit walks down the north crossing to the furniture workshop and starts back at 17:00. Press **E** beside the outdoor samples to step inside Kit’s workshop, even when Kit is at home. No order has to be running.
 
@@ -8,9 +8,43 @@ Kit lives in the blue loft on Cottage Row. From 08:00 Kit walks down the north c
 
 Use **↑** and **↓** to walk the aisle and **←** and **→** to turn, or tap the controls below the room. Drag the view to look around. Try **See piano** to look along the keys and **Doorway** to step back. Find the Star library and look down at the Tide rug. **Open catalogue** shows all the names and prices without a walk. **Look around** returns to the same spot. **Back to the green** or Escape leaves the shop.
 
-The boards and floor in this room are today’s samples. At the first dawn it’s spruce green with Skipper blue decking. At the second it’s wild rose with chequered tile. The pairs alternate at 06:00, even while the catalogue is open. Anything marked **Next dawn** can wait until then. Both starting finishes and any boards or tiles you own are always free to switch back to. The cushioned settle costs five crew coins. The upright piano is always here for 18 coins, the value of three village post rounds when the ferry no longer needs a contribution.
+The boards and floor in this room are today’s samples. At the first dawn it’s spruce green with Skipper blue decking. At the second it’s wild rose with chequered tile. The pairs alternate at 06:00, even while the catalogue is open. Anything marked **Next dawn** can wait until then. Both starting finishes and any boards or tiles you own are always free to switch back to. Two people can sit together on the bare settle from the start. Five crew coins add cushions. The upright piano is always here for 18 coins, the value of three village post rounds when the ferry no longer needs a contribution.
 
-The [showroom](../../src/workshop-view.ts) uses the cottage and garden models in a separate view. Only your view moves. Your crew member stays at the samples so the yard, delivery square and bocce lane stay clear. The view redraws when you move or the display changes and closes with the shop. The host checks [today’s stock](../../src/green-life.ts) from the shared island clock on each purchase. No extra save fields or new catalogue numbers are needed.
+The [showroom](../../src/workshop-view.ts) uses the cottage and garden models in a separate view. Only your view moves. Your crew member stays at the samples so the yard, delivery square and bocce lane stay clear. The view redraws when you move or the display changes and closes with the shop.
+
+Pick a picture or finish to inspect it for free. Read the name of the cottage or the shared lawn, then check the cost and how much the crew will have left. **Cancel** or Escape returns to the list. Only **Confirm** can spend. Both players get a receipt with the piece, its destination, the cost and the remaining balance. If both of you buy at once, look for two lines. Missed a sale while driving? When you stop, open **Crew guide → Recent receipts from Kit’s** to read the last two since you connected.
+
+A new finish or fitting goes straight into the garden room. A loose piece waits in storage at the place on the receipt. Its catalogue entry names the picture or paint box to look for. You can leave it in storage as long as you like.
+
+If dawn arrives during a choice, the catalogue returns to [today’s offers](../../src/workshop.ts). Pick again before confirming. This also applies to the everyday pieces. A purchase your crewmate makes can change the bank or take the last light while you look at it. If that happens while you have **Confirm** selected, use **Back to catalogue** to choose something else.
+
+## Your own patio
+
+Take the stepping stones between the cottages, then turn towards the open room behind yours. Look for the same picture as on your front door. Amber has a sunrise and Blue has stars. Stand on the picture with empty hands and press **E**. On your own picture, this opens storage even with a chair facing you. Aim at the chair or step beside it to sit. While nothing is out on your patio, the prompt reminds you about the free flower tub. Try it before your first job. The picture is drawn to be the right way up in the layout view and from the house. Walking in from the garden, you see it upside down.
+
+| What goes on each patio | How to get it | What to try |
+| --- | --- | --- |
+| Sailflower tub | Free in each cottage’s storage | Move it between the two sides. Choose a paint by name. These flowers stay together. For flower breeding use the barrel on the shared lawn. |
+| Reading chair | 2 crew coins, the pay for one delivery crate | Turn it to face the loft or a visitor. Either player can approach the front or side and press **E** to sit. Press **E** or walk to stand. |
+| Porch light | 1 crew coin, one for sale across both cottages each island day | Put it beside a chair. Look again at dusk. Sold out? The next light arrives at 06:00. |
+
+Each cottage can own one of each piece. Packing your lamp keeps it yours. If one cottage bought today’s light, the other can buy tomorrow’s. The wait depends on the day length the host chose, from 8 to 60 real minutes. A full crew’s rest brings the next dawn sooner. Because a cottage can own only one light, the daily limit never holds up a solo player.
+
+Use the [same controls as the shared lawn](#a-place-for-two). Select a piece and drag or tap, or use the arrow keys. Press **R** to turn and **Enter** on the layout to place. The triangle points forward. The dashed strip in the middle stays clear. If the footprint turns dashed, read the reason beside the controls. Try the opposite side, turn a chair away from a pot, or wait for a visitor to stand. A seated guest keeps the chair under them while you try a different spot with the outline. **Put away** remembers the last position, paint and direction. **Cancel** keeps the previous arrangement.
+
+If **Place** or **Put away** becomes unavailable while you have it selected, focus returns to the layout. Use the arrows to try another spot or Escape to cancel the preview. To check a paint colour, use Tab to move between the swatches. The ring marks the current paint even when the keyboard focus moves on.
+
+A new piece starts on the free spot nearest the middle. That keeps the porch posts out of the view from a chair you place without moving it.
+
+Buying is quiet. The receipt says where to find the piece. In the catalogue, a pale green card marked **Save up** costs more than the bank holds. You can still open it. **Escape** on a price goes back to the catalogue. **Escape** in the catalogue leaves the shop.
+
+Browsing and previewing are quiet. A nearby player can hear the piece land at the new spot or hear it at its old spot when you pack it. You can also read the result beside the controls with sound off.
+
+With nothing selected, try **Touch up the sunrise** or **Touch up the stars**. The colours deepen, the edging changes and the picture gains rays or stars and a second wave. You can tell fresh paint from worn paint by its shape as well as its colour. This is free, optional and permanent. There is no timer, upkeep bill or penalty for leaving the paint alone.
+
+Only the owner can arrange or touch up a patio. Visitors can sit there, sit on either garden-room settle and play a fitted piano. Follow the clear strip away from the boards to reach the [two beds in the boat loft behind Amber](#the-weather-boat).
+
+For a place both of you can change, follow the path to the little paint box behind Blue. A similar-looking chair, lamp or pot on that lawn has its own place on the shared shelf.
 
 ## A home that changes
 
@@ -41,7 +75,7 @@ From the front steps, take the stones between the cottages towards the boat loft
 | A trip home with Button | Button’s little house |
 | A print with Kit | Penny’s cradle |
 
-There is one of each shared piece. Rearranging, painting and storing are free. The labelled **Buy** buttons at Kit’s workshop are the only way to spend on this lawn. The personal garden room uses a separate set of finishes. Placing the little house or the bath makes a decoration. It does not summon a cat or a bird.
+There is one of each shared piece. Rearranging, painting and storing are free. Only a purchase confirmed under **Shared lawn** at Kit’s workshop spends on this lawn. The personal garden room uses a separate set of finishes. Placing the little house or the bath makes a decoration. It does not summon a cat or a bird.
 
 ## A visitor for the evening
 
@@ -110,7 +144,9 @@ A trunk on the high side of the west track has a loose branch. Taking one piece 
 
 The optional world field `greenLife` holds a room per crew slot, repair contributors in board order, the last gathered storm number, and times for the stone and bell. Missing data gives two empty rooms with the free wall and floor. A room stores stable stock keys. Reject a paid finish without a matching purchase, duplicate stock, a future storm or a completed tune without the required verse and bench. The socket dispatcher recalculates reach, money and availability on every request. Board and storm indices make retransmissions harmless even when a partner just acted. Music and ringing are session only.
 
-See [shared interaction rules](../../src/green-life.ts), [host transitions](../../server/green-life.ts), [placement](../../src/garden-sites.ts) and [two-client regression cases](../../test/green-life.test.mjs).
+The cottage and patio belong to the [crew slot](../../server/crew.ts). A returning player gets their old slot if it is still available. If another player has taken that slot after the reservation expires, the furnishings stay with the cottage. The current occupant can use and change them. The shared lawn and memories stay on the island for everyone.
+
+See [shared interaction rules](../../src/green-life.ts), [host transitions](../../server/green-life.ts), [placement](../../src/garden-sites.ts), [the storage and checkout contract](../architecture.md#cottage-storage-and-the-workshop) and the [room](../../test/green-life.test.mjs) and [patio](../../test/cottage-patio.test.mjs) regression cases.
 
 ## The Weather Boat
 

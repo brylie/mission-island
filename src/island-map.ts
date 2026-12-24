@@ -5,6 +5,8 @@ import { farm, market } from './farm'
 import { drawFarmMap } from './farm-order-ui'
 import { farmTrail } from './farm-route'
 import { activeJob, deliveryDrop, jobBoard } from './jobs'
+import { drawOddJobs, oddJobFrame, oddJobMapLabel } from './odd-job-map'
+import { oddWorkLook } from './assets/geometry/odd-jobs'
 import { materialsWaypoint } from './materials-work'
 import type { Player, Snapshot } from './protocol'
 import { learnerVehicleIds, practiceStop } from './learner-vehicles'
@@ -44,8 +46,9 @@ function rgb(hex: string) {
 // and islets show as they are.
 const farmTrailWidth = 2.45
 const landLayers = new Map<string, HTMLCanvasElement>()
-function landLayer(width: number, height: number, scale: number) {
-  const key = `${width}x${height}@${scale}`
+const layersKept = 6
+function landLayer(width: number, height: number, scale: number, centre: Point) {
+  const key = `${width}x${height}@${scale}:${centre.x},${centre.z}`
   const cached = landLayers.get(key)
   if (cached) return cached
   const layer = document.createElement('canvas')
@@ -56,7 +59,7 @@ function landLayer(width: number, height: number, scale: number) {
   const sand = rgb(look.land.sand), grass = rgb(look.land.grass), high = rgb(look.land.high)
   for (let py = 0; py < height; py++) {
     for (let px = 0; px < width; px++) {
-      const point = { x: mapCentre.x + (px + half - width * half) / scale, z: mapCentre.z - (py + half - height * half) / scale }
+      const point = { x: centre.x + (px + half - width * half) / scale, z: centre.z - (py + half - height * half) / scale }
       const ground = groundHeight(point)
       if (ground < waterLevel) continue
       const rise = Math.min(1, (ground - waterLevel) / look.land.reliefMetres)
@@ -65,6 +68,8 @@ function landLayer(width: number, height: number, scale: number) {
     }
   }
   paint.putImageData(image, 0, 0)
+  // Close-ups of finished jobs are let go, oldest first. The whole island is simply painted again.
+  if (landLayers.size >= layersKept) landLayers.delete(landLayers.keys().next().value!)
   landLayers.set(key, layer)
   return layer
 }
@@ -89,7 +94,7 @@ function drawShift(state: Snapshot, dot: MapDot, ring: MapDot) {
 function drawWork(state: Snapshot, local: Player | undefined, dot: MapDot) {
   const marketOrder = activeJob(state)?.kind === 'market'
   dot(market.x, market.z, marketOrder ? look.market.activeColor : look.market.color, marketOrder ? look.market.activeRadius : look.market.radius)
-  if (state.mission === 'complete' && !state.jobs.active) dot(jobBoard.x, jobBoard.z, look.jobBoard.color, look.jobBoard.radius)
+  if (state.mission === 'complete' && !state.jobs.active && !state.oddJobs?.active) dot(jobBoard.x, jobBoard.z, look.jobBoard.color, look.jobBoard.radius)
   const supplies = local && materialsWaypoint(state, local)
   if (supplies) dot(supplies.x, supplies.z, look.supplies.color, look.supplies.radius)
   drawFarmMap(state, dot)
@@ -196,16 +201,74 @@ function drawMarks(ink: CanvasRenderingContext2D, state: Snapshot, mx: (x: numbe
   }
 }
 
+const { map: { ring: searchRing, place: placeName, urgent } } = oddWorkLook
+
+// A light fill and a dark edge under the ring keep it readable on every land colour.
+function drawSearch(ink: CanvasRenderingContext2D, x: number, y: number, radius: number) {
+  ink.beginPath()
+  ink.arc(x, y, Math.max(searchRing.least, radius), 0, fullTurn)
+  ink.fillStyle = searchRing.fill
+  ink.fill()
+  for (const [color, width] of [[look.paths.dirt.edge.color, searchRing.under], [urgent, searchRing.width]] as const) {
+    ink.strokeStyle = color
+    ink.lineWidth = width
+    ink.stroke()
+  }
+}
+
+// The map has closed in, so it says where.
+function drawPlaceName(ink: CanvasRenderingContext2D, name: string) {
+  ink.font = placeName.font
+  ink.textAlign = 'center'
+  ink.textBaseline = 'bottom'
+  ink.lineWidth = placeName.edgeWidth
+  ink.strokeStyle = placeName.edge
+  ink.fillStyle = placeName.color
+  const { width, height } = ink.canvas
+  ink.strokeText(name, width * half, height - placeName.inset)
+  ink.fillText(name, width * half, height - placeName.inset)
+}
+
+const mapName = 'Map with crew, truck and skiff positions'
+function describe(map: HTMLCanvasElement, work: string) {
+  const label = work ? `${mapName}. ${work}` : mapName
+  if (map.getAttribute('aria-label') !== label) map.setAttribute('aria-label', label)
+}
+
+function drawBearings(ink: CanvasRenderingContext2D, state: Snapshot, mx: (x: number) => number, mz: (z: number) => number, ring: MapDot) {
+  // Even the westernmost sightline must reach the far shore. Let the
+  // canvas trim it, so the end of a lone line never gives the range away.
+  const bearingReach = Math.hypot(mapWidth, mapHeight)
+  if (state.events.fire) for (const watch of fireWatches) {
+    ring(watch.x, watch.z, look.wildfire.ring, look.wildfire.radius)
+    const degrees = state.events.fire.bearings?.[watch.id]
+    if (degrees === undefined) continue
+    ink.beginPath()
+    ink.moveTo(mx(watch.x), mz(watch.z))
+    ink.lineTo(mx(watch.x + Math.sin(radians(degrees)) * bearingReach), mz(watch.z + Math.cos(radians(degrees)) * bearingReach))
+    ink.stroke()
+  }
+}
+
+// The whole island, the water around it from the skiff, or the ground of the odd job the player is on.
+function viewOf(map: HTMLCanvasElement, id: number, afloat: boolean | undefined, state: Snapshot | undefined) {
+  const { width, height } = map
+  const offshore = afloat ? offshoreLimitMetres + offshoreLimitMetres : 0
+  const wholeScale = Math.min(width / (mapWidth + offshore), height / (mapHeight + offshore))
+  const frame = state && !afloat ? oddJobFrame(state, id, wholeScale, map) : undefined
+  if (!frame) return { scale: wholeScale, centre: mapCentre }
+  return { frame, scale: Math.min(width / frame.width, height / frame.height), centre: frame.centre }
+}
+
 export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapshot, freeDrive = false, target?: Point) {
   const ink = map.getContext('2d')
   if (!ink) return
   const { width, height } = map
   const local = state?.players.find((player) => player.id === id)
   const afloat = local && inSkiff(local.seat)
-  const offshore = afloat ? offshoreLimitMetres + offshoreLimitMetres : 0
-  const scale = Math.min(width / (mapWidth + offshore), height / (mapHeight + offshore))
-  const mx = (x: number) => width * half + (x - mapCentre.x) * scale
-  const mz = (z: number) => height * half - (z - mapCentre.z) * scale
+  const { frame, scale, centre } = viewOf(map, id, afloat, state)
+  const mx = (x: number) => width * half + (x - centre.x) * scale
+  const mz = (z: number) => height * half - (z - centre.z) * scale
   const dot = (x: number, z: number, color: string, radius: number) => {
     ink.fillStyle = color
     ink.beginPath()
@@ -229,7 +292,7 @@ export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapsh
     ink.stroke()
     for (const { x, z } of boundaryBuoys) dot(x, z, look.boundary.buoy.color, look.boundary.buoy.radius)
   }
-  ink.drawImage(landLayer(width, height, scale), 0, 0)
+  ink.drawImage(landLayer(width, height, scale, centre), 0, 0)
   for (const region of northernRegions) {
     dot(region.at.x, region.at.z, region.color, region.spread * scale * look.regionSpread)
   }
@@ -263,18 +326,7 @@ export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapsh
     ink.arc(mx(x), mz(z), radius, 0, fullTurn)
     ink.stroke()
   }
-  // Even the westernmost sightline must reach the far shore. Let the
-  // canvas trim it, so the end of a lone line never gives the range away.
-  const bearingReach = Math.hypot(mapWidth, mapHeight)
-  if (state.events.fire) for (const watch of fireWatches) {
-    ring(watch.x, watch.z, look.wildfire.ring, look.wildfire.radius)
-    const degrees = state.events.fire.bearings?.[watch.id]
-    if (degrees === undefined) continue
-    ink.beginPath()
-    ink.moveTo(mx(watch.x), mz(watch.z))
-    ink.lineTo(mx(watch.x + Math.sin(radians(degrees)) * bearingReach), mz(watch.z + Math.cos(radians(degrees)) * bearingReach))
-    ink.stroke()
-  }
+  drawBearings(ink, state, mx, mz, ring)
   drawShift(state, dot, ring)
   ink.fillStyle = look.truck.color
   ink.fillRect(mx(state.truck.x) - look.truck.width * half, mz(state.truck.z) - look.truck.height * half, look.truck.width, look.truck.height)
@@ -283,6 +335,7 @@ export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapsh
   dot(farm.x, farm.z, look.farm.color, look.farm.radius)
   dot(ferryTerminal.x, ferryTerminal.z, look.ferry.color, look.ferry.radius)
   drawWork(state, local, dot)
+  drawOddJobs(state, id, dot, (at, metres) => drawSearch(ink, mx(at.x), mz(at.z), metres * scale))
   const home = crewHomes[id]
   if (home) dot(home.chest.x, home.chest.z, look.chest.color, look.chest.radius)
   for (const player of state.players) {
@@ -292,4 +345,6 @@ export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapsh
   }
   drawSail(ink, target, mx, mz)
   drawMarks(ink, state, mx, mz)
+  if (frame) drawPlaceName(ink, frame.name)
+  describe(map, oddJobMapLabel(state, id))
 }

@@ -1,4 +1,5 @@
 import { onFerryBoards, quayHeight } from '../landing-surface.ts'
+import { onPatioPath } from '../garden-sites.ts'
 import { insideYard } from '../recreation.ts'
 import { boardFloor } from '../curiosity-sites.ts'
 import { foldFloor } from '../sky-fold.ts'
@@ -29,7 +30,7 @@ const [courtWidth, , courtDepth] = court.court.size
 const onMarketStone = ({ x, z }: Point) => Math.abs(x - marketPaving.x) < courtWidth / halfWidthDivisor
   && Math.abs(z - marketPaving.z) < courtDepth / halfWidthDivisor
 const paved = (point: Point) =>
-  onMarketStone(point) || onRose(point) || schoolPaving(point) || clinicRamp(point) > 0 || onPath(point, 'pavement') || walkways.some((path) => within(point, path)) || distanceToRoads(point) < groundSurfaces.roadHalfWidthMetres
+  onMarketStone(point) || onRose(point) || onPatioPath(point) || schoolPaving(point) || clinicRamp(point) > 0 || onPath(point, 'pavement') || walkways.some((path) => within(point, path)) || distanceToRoads(point) < groundSurfaces.roadHalfWidthMetres
 
 function wooded(point: Point) {
   const { treeReachMetres, nearbyTrees, highwoodCover } = groundSurfaces.litter
