@@ -1,6 +1,5 @@
-import { farm } from '../farm'
-import { northernRegions } from '../scenery'
-import { beach, forest, harbor, lookout, town } from '../world'
+import { createPropertyPanel } from './property-panel'
+import { mapPins, makePin, placePin } from './landscape-map-pins'
 import type { Point } from '../world'
 import type { DraftMapObject } from './landscape-layout'
 import { bindMapGestures } from './landscape-map-gestures'
@@ -14,23 +13,12 @@ import {
   panMap,
   pointInWorld,
   pointOnMap,
-  shotCameraPoint,
   roundedPoint,
   viewPointOnMap,
   zoomMap,
 } from './landscape-map-projection'
-import type { MapPoint, MapView } from './landscape-map-projection'
+import type { MapView } from './landscape-map-projection'
 import type { LandscapeShot } from './landscape-shot'
-
-const landmarks: { name: string, point: Point, labelOnLeft?: boolean }[] = [
-  ...northernRegions.map(({ id, name, at }) => ({ name, point: at, labelOnLeft: id === 'pool' })),
-  { name: 'Pinewoods', point: forest, labelOnLeft: true },
-  { name: 'Lookout', point: lookout },
-  { name: 'Harbor', point: harbor },
-  { name: 'Seabrook', point: town },
-  { name: 'Farm', point: farm },
-  { name: 'Beach', point: beach },
-]
 
 const directions: Readonly<Record<string, Point>> = {
   ArrowLeft: { x: -1, z: 0 },
@@ -40,7 +28,6 @@ const directions: Readonly<Record<string, Point>> = {
 }
 const mapMidpoint = 0.5
 const viewCenter = { u: mapMidpoint, v: mapMidpoint }
-const percentScale = 100
 const fineKeyboardStep = 0.1
 const fastKeyboardPan = 10
 const zoomInScale = 2
@@ -57,27 +44,6 @@ interface MapControls {
   openShot(shot: LandscapeShot): void
 }
 
-interface Pin {
-  button: HTMLButtonElement
-  point: MapPoint
-}
-
-function makePin(title: string, kind: 'landmark' | 'shot' | 'draft') {
-  const pin = document.createElement('button')
-  pin.type = 'button'
-  pin.className = `map-pin map-pin--${kind}`
-  pin.title = title
-  pin.setAttribute('aria-label', kind === 'shot' ? `Open saved shot ${title}` : title)
-  return pin
-}
-
-function placePin(button: HTMLButtonElement, { u, v }: MapPoint) {
-  button.hidden = !onMap({ u, v })
-  if (button.hidden) return
-  button.style.left = `${u * percentScale}%`
-  button.style.top = `${v * percentScale}%`
-}
-
 export function createLandscapeMap(controls: MapControls) {
   const panel = document.getElementById('landscape-map')!
   const toggle = document.querySelector<HTMLButtonElement>('#landscape-map-toggle')!
@@ -89,16 +55,17 @@ export function createLandscapeMap(controls: MapControls) {
   const surface = document.getElementById('landscape-map-surface')!
   const canvas = document.querySelector<HTMLCanvasElement>('#landscape-map-canvas')!
   const overlay = document.querySelector<HTMLCanvasElement>('#landscape-map-overlay')!
-  const landmarkPins = document.getElementById('landscape-map-landmarks')!
-  const shotPins = document.getElementById('landscape-map-shot-pins')!
   const draftPins = document.getElementById('landscape-map-draft-pins')!
   const jumpMode = document.querySelector<HTMLInputElement>('#landscape-map-jump')!
   const placeMode = document.querySelector<HTMLInputElement>('#landscape-map-place')!
+  const propertyMode = document.querySelector<HTMLInputElement>('#landscape-map-properties')!
+  const propertyControls = document.getElementById('property-controls')!
+  const propertyReadout = document.getElementById('property-readout')!
+  const help = document.getElementById('landscape-map-help')!
+  const usualHelp = help.textContent
   const placementRow = document.getElementById('landscape-map-placement-row')!
   const placementKind = document.querySelector<HTMLSelectElement>('#landscape-map-kind')!
   const layoutKind = document.querySelector<HTMLSelectElement>('#landscape-kind')!
-  const shotRow = document.getElementById('landscape-map-shot-row')!
-  const shotSelect = document.querySelector<HTMLSelectElement>('#landscape-map-shots')!
   const status = document.getElementById('landscape-map-status')!
   const abort = new AbortController()
   const events = { signal: abort.signal }
@@ -108,8 +75,15 @@ export function createLandscapeMap(controls: MapControls) {
   let view = fullMapView
   let paintedView: MapView | undefined
   let cursor = pointInWorld(viewCenter.u, viewCenter.v)
-  let listedShots: readonly LandscapeShot[] | undefined
-  let savedPins: Pin[] = []
+
+  let previousView: MapView | undefined
+  const properties = createPropertyPanel(events, (point, next) => {
+    cursor = point
+    controls.jump(point)
+    status.textContent = coordinates(point)
+    setView(next)
+    update()
+  })
 
   const project = (point: Point) => mapPointInView(pointOnMap(point), view)
   const coordinates = ({ x, z }: Point) => `X ${x.toFixed(1)} m · Z ${z.toFixed(1)} m`
@@ -119,6 +93,7 @@ export function createLandscapeMap(controls: MapControls) {
     if (!ready) return
     const point = roundedPoint(position)
     cursor = point
+    if (propertyMode.checked && properties.inspect(point)) return
     const destination = placeName ?? coordinates(point)
     if (placeMode.checked) {
       if (!controls.place(point)) {
@@ -132,44 +107,12 @@ export function createLandscapeMap(controls: MapControls) {
     update()
   }
 
-  const fixedPins = landmarks.map(({ name, point, labelOnLeft }) => {
-    const button = makePin(name, 'landmark')
-    if (labelOnLeft) button.classList.add('map-pin--label-left')
-    const label = document.createElement('span')
-    label.textContent = name
-    button.append(label)
-    button.addEventListener('click', () => activate(point, name), events)
-    return { button, point: pointOnMap(point) }
-  })
-  landmarkPins.replaceChildren(...fixedPins.map(({ button }) => button))
+  const pins = mapPins(events, activate, openShot)
 
   function openShot(shot: LandscapeShot) {
     if (!ready) return
     controls.openShot(shot)
     status.textContent = `Opened ${shot.name}.`
-  }
-
-  function refreshShots() {
-    const shots = controls.shots()
-    if (listedShots === shots) return
-    listedShots = shots
-    shotRow.hidden = shots.length === 0
-    shotSelect.replaceChildren(new Option('Open a shot…', ''))
-    savedPins = []
-    for (const [index, shot] of shots.entries()) {
-      shotSelect.add(new Option(shot.name, String(index)))
-      const point = pointOnMap(shotCameraPoint(shot.camera))
-      if (!onMap(point)) continue
-      const button = makePin(shot.name, 'shot')
-      button.addEventListener('click', () => openShot(shot))
-      savedPins.push({ point, button })
-    }
-    shotPins.replaceChildren(...savedPins.map(({ button }) => button))
-    positionPins(savedPins)
-  }
-
-  function positionPins(pins: Pin[]) {
-    for (const { button, point } of pins) placePin(button, mapPointInView(point, view))
   }
 
   function moveDraft(object: DraftMapObject, point: Point) {
@@ -232,19 +175,18 @@ export function createLandscapeMap(controls: MapControls) {
   }
 
   function paintView() {
-    if (!art.paintView(view)) return
+    if (!art.paintView(view, propertyMode.checked ? properties.paint : undefined)) return
     zoomLabel.textContent = `${Number(view.zoom.toFixed(1))}×`
     zoomOut.disabled = resetZoom.disabled = view.zoom === 1
     zoomIn.disabled = view.zoom === maxMapZoom
-    positionPins(fixedPins)
-    positionPins(savedPins)
+    pins.position(view)
   }
 
   function update() {
     if (panel.hidden || !art.hasOverlay) return
-    refreshShots()
+    pins.refreshShots(controls.shots(), view)
     const viewChanged = paintedView !== view
-    if (viewChanged) {
+    if (viewChanged || (propertyMode.checked && properties.dirty)) {
       paintView()
       paintedView = view
     }
@@ -322,8 +264,21 @@ export function createLandscapeMap(controls: MapControls) {
     if (gestures.active) gestures.cancel()
     else close()
   }, events)
-  for (const mode of [jumpMode, placeMode]) {
+  for (const mode of [jumpMode, placeMode, propertyMode]) {
     mode.addEventListener('change', () => {
+      const surveying = propertyMode.checked
+      propertyControls.hidden = propertyReadout.hidden = !surveying
+      panel.classList.toggle('is-surveying', surveying)
+      if (!surveying) help.textContent = usualHelp
+      paintedView = undefined
+      if (surveying) {
+        previousView = view
+        properties.show()
+      }
+      else if (previousView) {
+        setView(previousView)
+        previousView = undefined
+      }
       placementRow.hidden = !placeMode.checked
       canvas.classList.toggle('is-placing', placeMode.checked)
     }, events)
@@ -354,19 +309,25 @@ export function createLandscapeMap(controls: MapControls) {
     revealOnMap(cursor)
     status.textContent = coordinates(cursor)
   }, events)
-  shotSelect.addEventListener('change', () => {
-    if (shotSelect.value && listedShots) openShot(listedShots[Number(shotSelect.value)])
-    shotSelect.value = ''
-  }, events)
-
   return {
     update,
+    openLinkedProperty(url: URL) {
+      const id = url.searchParams.get('property')
+      if (!ready || !id || !properties.preset(id)) return
+      url.searchParams.delete('property')
+      history.replaceState(history.state, '', url)
+      show(true)
+      propertyMode.click()
+    },
     setScene(landscape: boolean, sceneReady: boolean) {
       ready = landscape && sceneReady && art.ready
       toggle.hidden = !landscape
       toggle.disabled = !ready
       if (!ready) show(false)
     },
-    dispose() { abort.abort() },
+    dispose() {
+      properties.dispose()
+      abort.abort()
+    },
   }
 }

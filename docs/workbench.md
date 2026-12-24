@@ -1,6 +1,6 @@
 # Asset Workbench
 
-**Developer guide · Working tool · Last tended 2026-12-17**
+**Developer guide · Working tool · Last tended 2026-12-20**
 
 Choose **Storylines** in the header to [follow a resident’s work, try a visit and edit dialogue](storylines.md). The [story graph](../workbench.html?view=storylines) opens in its own view. You can also query it from the terminal.
 
@@ -70,6 +70,17 @@ Set **Middle burns again on day four** and compare dawns two and three. The cent
 Open **Construction → Site furnishings → Seabrook village bench**. Select **On island** and move the bench using east and north offsets in metres. Its inspector, camera controls and geometry check stay available. **Save to landscape draft** applies the edit to Starter Island in this browser’s Workbench. **Inspect this location** returns to the landscape camera at the bench. To undo a published draft placement, reset the subject’s settings and save again. **Export placement JSON** produces coordinates, heading, size and finish suitable for review against the matching entry in `src/worlds/starter/sites.ts`. Collision geometry and the multiplayer map are authored separately.
 
 Changing a setting keeps your orbit and zoom while the subject stays about the same size, as with a new seed. When a setting makes the subject much larger or smaller than the view was framed for, such as another species or a wider comparison, the camera frames the new subject from the same angle. Several small steps in one direction count together. Select **Crew for scale** to stand the game's crew member beside the subject, and read the subject's width × depth × height in metres in the footer beside its triangle count. Landscape and on-island views leave both out. Use **Saved variations** to build a named, browser-local collection for a subject. Each variation restores its controls, viewport and clock. Use **Copy setup link** to share a specific model, context, parameter set, camera, lighting and paused time. Use a LAN address when sharing between computers. Landscape studies and biome recipes retain their specialized formats. The map’s **Save layout** and **Export JSON** manage additional placed objects. Scene drafts and setups run separately from multiplayer saves.
+
+## Property survey
+
+Open [Landscape Workbench](../workbench.html#landscape) → **Island map → Properties**. Start directly at the [tea room](../workbench.html?property=tea#landscape) or [Island Farm](../workbench.html?property=farm#landscape). Choose a property by name to frame its reference plot and focus the 3D view. Click a nearby plot or use the arrow keys and Enter. Zoom and pan as usual. **Fit plot** returns to the selected site. Switching back to Jump or Place scenery restores the previous map scale.
+
+- The dashed line compares [master plan dimensions](design/juniper-island.md#property-area-schedule) at the current building or a proposed centre. Thin lines show neighbouring comparisons. Coral marks overlapping claims. Resolve these before committing boundaries. They are study rectangles, not surveyed deeds.
+- Cream shows mapped footprints, including the cottages’ open garden floors, the Weather Boat loft deck and the watch stairs. The readout sums footprints clipped to the selected plot. A shop display, unbuilt proposal or separate interior may have no mapped shell here. The footprint cannot measure usable interior floor area. At the tea room, follow the [shop walkthrough](design/juniper-island.md#walk-the-shop-before-settling-its-size) with occupied seats.
+- Mint estimates open ground. Disconnected patches all contribute to this estimate. The [survey](../src/workbench/property-survey.ts) samples cell centres at most half a metre apart. It excludes structures, neighbouring claims, entry landings, mapped paths and roads including Wren’s rear detour, solid scenery, water and local grades above a provisional 15%. Hatching picks the largest axis-aligned rectangle inside those samples. It is included in the open total. An irregular addition might use other ground. Check seasonal water, vehicle turns, protected habitat, visitors, temporary objects and draft scenery by hand before building.
+- **Move trial plot with click or Enter** moves a temporary comparison. For the shared home and possible stables it starts at the last selection because neither site is fixed. Zoom out or pan to another location and click, or move the cursor and press Enter. Clearing the checkbox restores a fixed site or lets you select a neighbour. Compare a home with a large workshop against one with mostly outdoor space. No part of the ground is reserved for mandatory features. At Island Farm, test the working layout and keep room to change it as the farm develops. Survey the game revision that contains the buildings you want to measure.
+
+The map reads [reference sizes](../src/assets/geometry/workbench-properties.ts) and scene geometry. The trial does not edit the island, scene draft or save. Record the revision, X/Z and a screenshot when proposing a site. Update the schedule and size table together when the plan changes. The property survey test checks all rows.
 
 ## Design roads
 

@@ -572,3 +572,27 @@ body.dev-capture #viewport > :not(#stage) {
   .masthead { flex-wrap: wrap; height: auto; gap: 6px; padding-block: 10px; }
   .masthead .identity { width: 100%; }
 }
+
+/* North-up planning study in the existing island map. */
+#landscape-map.is-surveying { width: min(458px, calc(100% - 24px)); }
+.is-surveying :is(.map-pins, .map-key, .layout-actions, #landscape-map-shot-row) { display: none; }
+.is-surveying .map-surface { max-width: max(230px, calc(100dvh - 425px)); }
+.map-modes { flex-wrap: wrap; }
+.property-picker { display: flex; gap: 8px; }
+.property-picker select { flex: 1; min-width: 0; }
+.property-picker button { font-size: 12px; }
+#property-size, #property-readout { font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+#property-size { color: #ffda92; margin: 6px 0; }
+.property-legend { display: flex; flex-wrap: wrap; gap: 3px 11px; margin: 9px 0; font-size: 11px; }
+.property-legend span { display: inline-flex; gap: 4px; align-items: center; }
+.property-legend span::before { content: ''; width: 11px; height: 10px; border-radius: 2px; }
+.property-legend span:first-child::before { border: 1px dashed #ffcb57; }
+.property-legend span:nth-child(2)::before { background: #ffe3b6; }
+.property-legend span:nth-child(3)::before { background: #76bd9f; }
+.property-legend span:nth-child(4)::before { background: repeating-linear-gradient(45deg, #76bd9f 0 3px, #205c52 3px 5px); }
+.property-legend span:nth-child(5)::before { background: #c87f76; }
+#property-info { font-weight: 700; }
+#property-note { color: #c9d9cf; }
+#property-readout label { display: flex; align-items: center; gap: 6px; margin: 8px 0; cursor: pointer; }
+#property-readout summary { color: var(--accent); cursor: pointer; }
+#property-readout p { margin: 5px 0; }

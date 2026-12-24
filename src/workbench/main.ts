@@ -574,6 +574,7 @@ if (!openLinkedStudy() && asset.landscape && initialView && Object.hasOwn(landsc
   initialUrl.searchParams.delete('view')
   history.replaceState(history.state, '', initialUrl)
 }
+landscapeMap.openLinkedProperty(initialUrl)
 engine?.runRenderLoop(() => {
   if (!engine) return
   if (!stage) {
