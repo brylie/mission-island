@@ -302,11 +302,15 @@
     </dialog>
 
     <dialog id="job-board-dialog" class="options-dialog job-board-dialog" aria-labelledby="board-title">
-      <h2 id="board-title">Harbor job board</h2>
+      <h2 id="board-title" tabindex="-1" autofocus>Harbor job board</h2>
       <p id="board-note" role="status"></p>
       <p id="board-progress"></p>
-      <ul id="job-list"></ul>
-      <form method="dialog"><button type="submit" autofocus>Close</button></form>
+      <h3 id="odd-jobs-title">Odd jobs today</h3>
+      <p id="odd-job-empty" hidden>Everything pinned up for today is done. New odd jobs go up at dawn.</p>
+      <ul id="odd-job-list" class="job-list" aria-labelledby="odd-jobs-title"></ul>
+      <h3 id="harbor-orders-title">Harbor orders</h3>
+      <ul id="job-list" class="job-list" aria-labelledby="harbor-orders-title"></ul>
+      <form method="dialog"><button type="submit">Close</button></form>
     </dialog>
 
     <dialog id="options-dialog" class="options-dialog" aria-labelledby="options-title">
@@ -369,6 +373,10 @@
             <div class="playtest-event-actions">
               <button type="button" data-event="wildfire">Start wildfire</button>
               <button type="button" data-event="end-wildfire">End wildfire</button>
+            </div>
+            <label>Odd job <select name="odd"></select></label>
+            <div class="playtest-event-actions">
+              <button type="button" data-event="odd-job">Start odd job</button>
             </div>
             <label>Go to <select name="place"></select></label>
             <div class="playtest-event-actions">

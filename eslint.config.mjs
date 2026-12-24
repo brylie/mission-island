@@ -70,6 +70,8 @@ const authoredWorldLayouts = [
   'src/worlds/starter/layout/highwood-habitats.ts',
   'src/worlds/starter/layout/highwood-outcrops.ts',
   'src/worlds/starter/layout/highwood-planting.ts',
+  'src/worlds/starter/layout/odd-jobs.ts',
+  'src/worlds/starter/layout/odd-job-rules.ts',
   'src/worlds/starter/layout/places.ts',
   'src/worlds/starter/layout/roads.ts',
   'src/worlds/starter/layout/routes.ts',

@@ -72,7 +72,7 @@ const crewCount = element('crew-count')
 const crewRows = [element('crew-0'), element('crew-1')]
 const boardButton = element<HTMLButtonElement>('open-job-board')
 const boardDialog = element<HTMLDialogElement>('job-board-dialog')
-const board = createJobBoard(boardDialog, (id) => send({ type: 'take-job', id }))
+const board = createJobBoard(boardDialog, send)
 const journal = createJournalPage(element('journal-dialog'), element('open-journal'), () => live && !modalOpen(), () => pauseControls())
 const guideButton = element<HTMLButtonElement>('open-crew-guide')
 const guideDialog = element<HTMLDialogElement>('crew-guide-dialog')

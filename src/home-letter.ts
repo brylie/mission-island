@@ -2,6 +2,7 @@ import { loft as stage } from './assets/geometry/boat-loft.ts'
 import { crewHomes, distance } from './world.ts'
 import type { Snapshot } from './protocol.ts'
 import { pennyGuide } from './penny-story.ts'
+import { urgentCallout } from './odd-jobs.ts'
 
 const stoop = 8
 const unloading = 3.8
@@ -10,7 +11,7 @@ const invitation = 'A NOTE FROM MARA'
 const route = 'Between the cottages, then left to the boat loft. I’m at the fishing dock across the road. — Mara'
 
 function busy(state: Snapshot, local: Snapshot['players'][number]) {
-  return local.seat || local.sleeping || state.jobs.active || state.mission !== 'delivery'
+  return local.seat || local.sleeping || state.jobs.active || urgentCallout(state) || state.mission !== 'delivery'
     || state.items.some((item) => item.onBed || item.delivered || item.holder !== null)
 }
 
@@ -61,7 +62,7 @@ function outbound({ x, z, seat }: Snapshot['players'][number]) {
 export function followLetter(state: Snapshot, id: number, label: string) {
   const local = state.players.find((player) => player.id === id)
   const story = state.greenLife?.penny
-  if (!local || !story || local.vehicle || local.sleeping || state.jobs.active || state.mission === 'fire' || state.events.fire) return
+  if (!local || !story || local.vehicle || local.sleeping || state.jobs.active || urgentCallout(state) || state.mission === 'fire' || state.events.fire) return
   if (label === 'LEARNER DRIVING' || state.items.some((item) => item.onBed || item.holder === id)) return
   const guide = pennyGuide(state)
   if (!guide) return

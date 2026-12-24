@@ -1,3 +1,4 @@
+import { urgentCallout } from './odd-jobs.ts'
 import { earshotM, guidedWalk } from './guided-walk.ts'
 import { canCarry, carriedPiece } from './recreation.ts'
 import { headwaters } from './assets/geometry/headwaters.ts'
@@ -58,7 +59,7 @@ export function westStep(state: Snapshot) {
     markers: west?.markedAt !== undefined ? both : west?.strips.some((spot) => spot !== null) ? 1 : 0,
     dawns: dawnsBetween(west?.markedAt ?? state.islandTime, state.islandTime),
     hour: state.weather.hour,
-    busy: state.mission !== 'complete' || Boolean(state.events.fire),
+    busy: state.mission !== 'complete' || Boolean(state.events.fire) || urgentCallout(state),
     phase: phase(west),
     signaling: westVisitor(state)?.relay !== undefined,
   })

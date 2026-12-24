@@ -25,6 +25,7 @@ import { initialEvents } from './wildfire.ts'
 import { restoreJournal } from './journal.ts'
 import type { IslandSave } from './save.ts'
 import { currentSaveVersion } from './save-version.ts'
+import { restoreOddJobs } from './odd-jobs-save.ts'
 import { restoreSkiff } from './skiff.ts'
 
 function restoreAviation(saved: AviationProgress | undefined): Snapshot['aviation'] {
@@ -71,6 +72,7 @@ export function restoreIsland(
     driftwood,
     juniper: juniper(0, weatherAt(islandTime), []),
     jobs: structuredClone(save?.world.jobs ?? { active: null, completed: 0 }),
+    oddJobs: restoreOddJobs(save, random),
     // A resident added since the save starts as a stranger.
     residents: { ...initialResidents(starterResidents), ...structuredClone(save?.world.residents) },
     aviation: restoreAviation(save?.world.aviation),
@@ -184,7 +186,7 @@ export function saveIsland(state: Snapshot, growth: number[], crew: IslandSave['
     dayMinutes: state.dayMinutes,
     growth: growth.slice(),
     ...(state.lastStarterPay && { lastStarterPay: state.lastStarterPay }),
-    world: structuredClone({ greenLife: state.greenLife, truck: { x, z, heading }, vehicles, practice: state.practice, practiceTours: state.practiceTours, skiff, items, mission, fire, events, farm, jobs, aviation: { qualified, surveyed, aerial }, gate, gateRepair, residents, journal, materialsWork, ferryRepair, produce: state.farmWork.progress, ...(lookoutFireClearedAt !== undefined && { lookoutFireClearedAt }), ...(lastFavorPay && { lastFavorPay }) }),
+    world: structuredClone({ greenLife: state.greenLife, oddJobs: state.oddJobs, truck: { x, z, heading }, vehicles, practice: state.practice, practiceTours: state.practiceTours, skiff, items, mission, fire, events, farm, jobs, aviation: { qualified, surveyed, aerial }, gate, gateRepair, residents, journal, materialsWork, ferryRepair, produce: state.farmWork.progress, ...(lookoutFireClearedAt !== undefined && { lookoutFireClearedAt }), ...(lastFavorPay && { lastFavorPay }) }),
     crew,
   }
 }

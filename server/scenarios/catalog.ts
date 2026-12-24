@@ -6,13 +6,14 @@ import { fireWatchScenario, headwatersScenario, nightWatchScenario, returnScenar
 import { harborScenarios } from './harbor.ts'
 import { learnerScenarios } from './learner-vehicles.ts'
 import { fittingRoom } from './fitting-room.ts'
+import { oddJobScenarios } from './odd-jobs.ts'
 import { materialsScenario } from './materials.ts'
 import { residentScenarios } from './residents.ts'
 import { ridgeScenarios } from './ridge.ts'
 import { wrenScenarios } from './wren.ts'
 
 // The first entry is the default for an unconfigured playtest host.
-const scenarios = [...wrenScenarios, ...harborScenarios, ...ridgeScenarios, ...residentScenarios, materialsScenario, fittingRoom, ...ferryScenarios, fieldOutingScenario, juniperScenario, kelpMorning, schoolyard, shipyard, marketSong, encore, loftScenario, ...lanternScenarios, fireWatchScenario, returnScenario, headwatersScenario, ...westScenarios, nightWatchScenario, ...learnerScenarios]
+const scenarios = [...wrenScenarios, ...harborScenarios, ...ridgeScenarios, ...residentScenarios, materialsScenario, fittingRoom, ...ferryScenarios, fieldOutingScenario, juniperScenario, kelpMorning, schoolyard, shipyard, marketSong, encore, loftScenario, ...lanternScenarios, fireWatchScenario, returnScenario, headwatersScenario, ...westScenarios, nightWatchScenario, ...oddJobScenarios, ...learnerScenarios]
 const byId = new Map(scenarios.map((scenario) => [scenario.id, scenario]))
 if (byId.size !== scenarios.length) throw new Error('Live scenario IDs must be unique')
 
