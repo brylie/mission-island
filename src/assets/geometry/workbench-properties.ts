@@ -1,0 +1,45 @@
+// Ground the survey keeps clear at each door and along Wren’s rear path, in metres.
+export const clearances = { landingWidth: 2, landingDepth: 1.5, walkingWidth: 1.2 } as const
+
+// Gross land comparisons in metres. Only sites without a scene anchor
+// have a reference centre. The shared home and stables are movable trials.
+// The former farm frontage is typed because the farm itself is due to move.
+export const propertySizes = [
+  { id: 'amber', name: 'Amber cottage', w: 6.5, d: 16 },
+  { id: 'blue', name: 'Blue cottage', w: 6.5, d: 16 },
+  { id: 'wren', name: 'Wren’s cottage', w: 12, d: 13 },
+  { id: 'bram', name: 'Bram’s home and depot office', w: 10, d: 16 },
+  { id: 'mara', name: 'Mara’s cottage', w: 10, d: 12 },
+  { id: 'ines', name: 'Ines’s cottage', w: 11, d: 14 },
+  { id: 'gardener', name: 'Gardener’s home', w: 11, d: 18 },
+  { id: 'weaver', name: 'Weaver’s home', w: 11, d: 18 },
+  { id: 'boatwright', name: 'Kit’s Cottage Row loft', w: 11, d: 18 },
+  { id: 'baker', name: 'Baker’s home', w: 14, d: 14 },
+  { id: 'keeper', name: 'Keeper’s home', w: 14, d: 14 },
+  { id: 'hall', name: 'Village hall, library and post', w: 15, d: 17 },
+  { id: 'school', name: 'Schoolhouse and school garden', w: 18, d: 18 },
+  { id: 'tea', name: 'Tea room and upstairs home', w: 11, d: 18 },
+  { id: 'clinic', name: 'Clinic', w: 15, d: 16 },
+  { id: 'market', name: 'Seabrook Market', w: 9, d: 14 },
+  { id: 'kitchen', name: 'Farmers market and cooking court', w: 12, d: 15, x: 39, z: -7.5 },
+  { id: 'workshop', name: 'Kit’s workshop and household shoppe', w: 13, d: 14 },
+  { id: 'frontage', name: 'Former farm frontage', w: 24, d: 16, x: 24, z: -12 },
+  { id: 'home', name: 'Shared crew home', w: 40, d: 36 },
+  { id: 'lawn', name: 'Shared lawn and Weather Boat loft', w: 16, d: 20, x: -49, z: 13 },
+  { id: 'green', name: 'Ferry Green common', w: 21, d: 20, x: 44, z: 43 },
+  { id: 'court', name: 'Community court by the school', w: 12, d: 15 },
+  { id: 'depot', name: 'Harbor Depot freight yard', w: 26, d: 20 },
+  { id: 'dock', name: 'Small fishing dock and shore service', w: 12, d: 12, x: -44, z: -23 },
+  { id: 'terminal', name: 'Ferry terminal and road-end yard', w: 28, d: 22, x: -30, z: -25 },
+  { id: 'shed', name: 'Wren’s mending shed', w: 12, d: 8 },
+  { id: 'farm', name: 'Island Farm', w: 60, d: 40, x: -40, z: 120 },
+  { id: 'stables', name: 'Possible stables', w: 28, d: 20 },
+  { id: 'mill', name: 'Old mill and music room', w: 15, d: 16 },
+  { id: 'shelter', name: 'West Track night shelter', w: 12, d: 15 },
+  { id: 'fold', name: 'Westfell rock shelter', w: 10, d: 12 },
+  { id: 'cairn', name: 'Cairn watch', w: 14, d: 16 },
+  { id: 'west', name: 'West Spur watch', w: 12, d: 16 },
+  { id: 'windstone', name: 'Windstone watch', w: 12, d: 12 },
+  { id: 'westfell', name: 'Westfell watch', w: 12, d: 16 },
+  { id: 'flight', name: 'Windstone flight school', w: 12, d: 15 },
+] as const
