@@ -12,7 +12,7 @@ import { westShelter } from '../west-walk.ts'
 import { backPath } from '../worlds/starter/residents/wren-route.ts'
 import { ridgeRack } from '../worlds/starter/ridge-scout.ts'
 import { mendingBenchSite } from '../worlds/starter/layout/places.ts'
-import { buildings, wrenCottage, type Point } from '../world.ts'
+import { buildings, harbor, wrenCottage, type Point } from '../world.ts'
 import { overlapsProp } from '../scenery.ts'
 import { groundHeight, waterDepth } from '../terrain.ts'
 import { distanceToRoute, footpaths, roads, walkways } from '../routes.ts'
@@ -46,6 +46,7 @@ landings.push({
   d: landingDepth,
 })
 const anchors: Partial<Record<string, Point>> = {
+  depot: harbor,
   workshop: gathering.stall,
   court: grounds.hoops,
   shed: mendingBenchSite,

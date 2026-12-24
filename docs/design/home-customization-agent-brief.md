@@ -1,6 +1,6 @@
 # Make a home on Juniper
 
-**Persistent implementation prompt · Proposed · Last tended 2026-12-20**
+**Persistent implementation prompt · Proposed · Last tended 2026-12-24**
 
 Use this brief when home customization is scheduled. Start by reviewing Juniper on current `origin/main`, then build and verify the first playable slice below. Treat the Juniper master plan and subsequent developer decisions as the current authority. Record any new player-facing rules or ownership decisions in the handbook alongside the implementation. [Juniper master plan](juniper-island.md) · [Decisions](decisions.md) · [Architecture](../architecture.md)
 

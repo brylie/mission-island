@@ -96,15 +96,16 @@
                 <div id="landscape-map-shot-pins" class="map-pins" role="group" aria-label="Saved shot pins"></div>
                 <div id="landscape-map-draft-pins" class="map-pins" role="group" aria-label="Draft objects"></div>
               </div>
+              <p id="property-announcement" class="sr-only" role="status" aria-atomic="true"></p>
               <div id="property-readout" hidden>
                 <div class="property-legend">
-                  <span>Plot</span><span>Structure</span><span>Open</span><span>Expansion study</span><span>Overlap</span>
+                  <span>Plot</span><span>Other plots</span><span>Structure</span><span>Open</span><span>Largest open rectangle</span><span>Excluded</span><span>Overlap</span>
                 </div>
-                <div role="status" aria-atomic="true"><span id="property-announcement" class="sr-only"></span><div id="property-info"></div><div id="property-note"></div></div>
+                <div id="property-info"></div><div id="property-note"></div>
                 <label><input type="checkbox" id="property-move" /> Move trial plot with click or Enter</label>
                 <details><summary>How to read this estimate</summary>
                   <p>Dashed boundaries compare master plan sizes. Other plots may overlap. The footprint counts mapped structures within the boundary, including open floors. It cannot tell us how much room is inside.</p>
-                  <p>Green samples avoid mapped structures, other plots, door landings, paths, roads, solid props, water and slopes over 15%. Hatching shows one possible rectangle within that space. Check access, habitat and terrain in 3D before adopting a site. Trials are temporary.</p>
+                  <p>Mint samples avoid mapped structures, other plots, door landings, paths, roads, solid props, water and slopes over 15%. Dark ground inside the plot is excluded for one of those reasons. Hatching shows one possible rectangle within the open space. Check access, habitat and terrain in 3D before adopting a site. Trials are temporary.</p>
                 </details>
               </div>
               <div class="map-key" aria-hidden="true">

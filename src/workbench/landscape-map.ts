@@ -269,7 +269,10 @@ export function createLandscapeMap(controls: MapControls) {
       const surveying = propertyMode.checked
       propertyControls.hidden = propertyReadout.hidden = !surveying
       panel.classList.toggle('is-surveying', surveying)
-      if (!surveying) help.textContent = usualHelp
+      if (!surveying) {
+        help.textContent = usualHelp
+        properties.hide()
+      }
       paintedView = undefined
       if (surveying) {
         previousView = view

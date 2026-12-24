@@ -1,6 +1,6 @@
 # Juniper Island • from your doorstep to Highwood
 
-**Type: design explanation · Status: master plan · Last tended 2026-12-20**
+**Type: design explanation · Status: master plan · Last tended 2026-12-24**
 
 What happens if I step into the shoal? Can you see where the fish went? A short walk from a familiar street should give one player a question and the other a way to answer it. A useful answer changes something back home. Keep discoveries shared, cottage choices personal and the ferry optional.
 

@@ -18,12 +18,14 @@ export function createPropertyPanel(events: AddEventListenerOptions, refocus: (p
   const announcement = document.getElementById('property-announcement')!
   const note = document.getElementById('property-note')!
   const fit = document.getElementById('property-fit')!
+  const sizeLine = document.getElementById('property-size')!
   const move = document.querySelector<HTMLInputElement>('#property-move')!
   let selected: typeof propertySizes[number] = propertySizes[0]
   let plot = boundary(selected)!
   let data: Survey | undefined
   let worker: Worker | undefined
-  let revision = 0
+  let measuring = false
+  let waiting = false
   let dirty = false
   for (const site of propertySizes) picker.add(new Option(site.name + (centre(site) ? '' : ' · try a site'), site.id))
 
@@ -35,11 +37,18 @@ export function createPropertyPanel(events: AddEventListenerOptions, refocus: (p
     info.textContent = area(footprint) + ' mapped footprint · ≈' + area(usable) + ' open'
     note.textContent = 'Largest open rectangle · ' + dimensions
       + (neighbours.length ? ' · Overlap with ' + neighbours.map((n) => n.site.name).join(', ') : '')
+    announce()
+  }
+
+  // One status region, rendered before Properties opens, carries the whole result.
+  function announce() {
+    announcement.textContent = [selected.name, sizeLine.textContent, info.textContent, note.textContent].filter(Boolean).join('. ')
   }
 
   function describeMode() {
-    const size = document.getElementById('property-size')!.textContent
-    announcement.textContent = selected.name + ' · ' + size + (move.checked ? ' · Trial placement active. ' : '. ')
+    const kind = move.checked ? 'Trial' : centre(selected) ? 'Proposed' : 'Trial · not moving'
+    sizeLine.textContent = kind + ' · ' + plot.w + ' × ' + plot.d + ' m · ' + area(plot.w * plot.d)
+    announce()
     help.textContent = move.checked
       ? 'Click or press Enter to move the trial. Clear the checkbox to stop moving it.'
       : 'Click a plot or press Enter to select it. Drag to pan. Scroll to zoom.'
@@ -52,16 +61,29 @@ export function createPropertyPanel(events: AddEventListenerOptions, refocus: (p
     note.textContent = ''
     if (!worker) {
       worker = new Worker(new URL('./property-worker.ts', import.meta.url), { type: 'module' })
-      worker.onmessage = (event: MessageEvent<{ revision: number, survey: Survey }>) => {
-        if (event.data.revision === revision) render(event.data.survey)
+      worker.onmessage = (event: MessageEvent<{ survey: Survey }>) => {
+        measuring = false
+        // Skip a result the designer has already moved on from.
+        if (waiting) request()
+        else render(event.data.survey)
       }
       worker.onerror = () => {
-        info.textContent = 'Survey unavailable. Choose a property to retry.'
+        info.textContent = 'Survey unavailable. Press Fit plot to retry.'
+        announce()
         worker?.terminate()
         worker = undefined
+        measuring = waiting = false
       }
     }
-    worker.postMessage({ site: selected, at: plot, revision: ++revision })
+    request()
+  }
+
+  // Only the latest choice waits, so quick moves never queue old surveys.
+  function request() {
+    waiting = measuring
+    if (measuring) return
+    measuring = true
+    worker!.postMessage({ site: selected, at: plot })
   }
 
   function frame() {
@@ -77,16 +99,16 @@ export function createPropertyPanel(events: AddEventListenerOptions, refocus: (p
     const anchor = centre(selected)
     plot = boundary(selected, trial ?? anchor ?? plot)!
     move.checked = Boolean(trial || !anchor)
-    const kind = move.checked ? 'Trial' : 'Proposed'
-    const size = kind + ' · ' + plot.w + ' × ' + plot.d + ' m · ' + area(plot.w * plot.d)
-    document.getElementById('property-size')!.textContent = size
-    describeMode()
     measure()
+    describeMode()
     frame()
   }
 
   picker.addEventListener('change', () => choose(picker.value), events)
-  fit.addEventListener('click', frame, events)
+  fit.addEventListener('click', () => {
+    if (!worker) measure()
+    frame()
+  }, events)
   move.addEventListener('change', () => {
     if (!move.checked && centre(selected)) choose(selected.id)
     else describeMode()
@@ -103,12 +125,14 @@ export function createPropertyPanel(events: AddEventListenerOptions, refocus: (p
       if (move.checked) choose(selected.id, point)
       else {
         const matches = properties.filter((p) => contains(p, point))
-        const next = matches.find((p) => p.site.id !== selected.id) ?? matches[0]
-        if (next) choose(next.site.id)
-        return Boolean(next)
+        if (!matches.length) return false
+        // Step through a stack of overlapping plots, then start again.
+        const current = matches.findIndex((p) => p.site.id === selected.id)
+        choose(matches[(current + 1) % matches.length].site.id)
       }
       return true
     },
+    hide() { announcement.textContent = '' },
     paint(this: void, ctx: CanvasRenderingContext2D, view: MapView) {
       paintProperty(ctx, view, plot, data)
       dirty = false

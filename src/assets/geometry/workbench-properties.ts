@@ -1,5 +1,6 @@
 // Gross land comparisons in metres. Only sites without a scene anchor
 // have a reference centre. The shared home and stables are movable trials.
+// The former farm frontage is typed because the farm itself is due to move.
 export const propertySizes = [
   { id: 'amber', name: 'Amber cottage', w: 6.5, d: 16 },
   { id: 'blue', name: 'Blue cottage', w: 6.5, d: 16 },
@@ -24,7 +25,7 @@ export const propertySizes = [
   { id: 'lawn', name: 'Shared lawn and Weather Boat loft', w: 16, d: 20, x: -49, z: 13 },
   { id: 'green', name: 'Ferry Green common', w: 21, d: 20, x: 44, z: 43 },
   { id: 'court', name: 'Community court by the school', w: 12, d: 15 },
-  { id: 'depot', name: 'Harbor Depot freight yard', w: 26, d: 20, x: -46, z: -16 },
+  { id: 'depot', name: 'Harbor Depot freight yard', w: 26, d: 20 },
   { id: 'dock', name: 'Small fishing dock and shore service', w: 12, d: 12, x: -44, z: -23 },
   { id: 'terminal', name: 'Ferry terminal and road-end yard', w: 28, d: 22, x: -30, z: -25 },
   { id: 'shed', name: 'Wren’s mending shed', w: 12, d: 8 },

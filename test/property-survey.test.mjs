@@ -23,6 +23,12 @@ test('every Juniper property matches the master plan and only unsited trials nee
   }
 })
 
+test('buildings facing east or west are square, so the survey can use their stored width and depth', () => {
+  for (const { frontage, heading = 0, w, d } of buildings) {
+    if (Math.abs(Math.sin(heading)) > 0.5) assert.equal(w, d, frontage + ' needs an oriented footprint in the property survey')
+  }
+})
+
 test('the movable home trial uses the entire gross plot and leaves existing sites untouched', () => {
   const home = propertySizes.find((s) => s.id === 'home')
   assert.equal(boundary(home), undefined)

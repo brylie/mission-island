@@ -587,10 +587,12 @@ body.dev-capture #viewport > :not(#stage) {
 .property-legend span { display: inline-flex; gap: 4px; align-items: center; }
 .property-legend span::before { content: ''; width: 11px; height: 10px; border-radius: 2px; }
 .property-legend span:first-child::before { border: 1px dashed #ffcb57; }
-.property-legend span:nth-child(2)::before { background: #ffe3b6; }
-.property-legend span:nth-child(3)::before { background: #76bd9f; }
-.property-legend span:nth-child(4)::before { background: repeating-linear-gradient(45deg, #76bd9f 0 3px, #205c52 3px 5px); }
-.property-legend span:nth-child(5)::before { background: #c87f76; }
+.property-legend span:nth-child(2)::before { border: 1px solid #cbdbd7; }
+.property-legend span:nth-child(3)::before { background: #ffe3b6; }
+.property-legend span:nth-child(4)::before { background: #76bd9f; }
+.property-legend span:nth-child(5)::before { background: repeating-linear-gradient(-45deg, #76bd9f 0 3px, #205c52 3px 5px); }
+.property-legend span:nth-child(6)::before { background: #0d2221; border: 1px solid #55706a; }
+.property-legend span:nth-child(7)::before { background: #8d655d; border: 1px solid #ff8e80; }
 #property-info { font-weight: 700; }
 #property-note { color: #c9d9cf; }
 #property-readout label { display: flex; align-items: center; gap: 6px; margin: 8px 0; cursor: pointer; }
