@@ -4,11 +4,14 @@ import { player, setup, tokens } from './support/game-harness.mjs'
 import { prepareJuniperSave } from '../server/juniper-save.ts'
 import { brassPockets } from '../src/assets/geometry/seabrook-post.ts'
 import { teaRoomPlan, teaService } from '../src/assets/geometry/tea-room.ts'
-import { readyToSip, teaInteractions } from '../src/interactions/tea.ts'
+import { cupHeldUp, readyToSip, teaHint, teaInteractions } from '../src/interactions/tea.ts'
 import { distanceToRoads, footpaths, walkways } from '../src/routes.ts'
 import { islandRocks, islandTrees } from '../src/scenery.ts'
 import { canOccupyGround, canWalkAt } from '../src/simulation/movement.ts'
 import { cushionFor, withinReach } from '../src/sitting.ts'
+import { visibleArm } from '../src/camera-clearance.ts'
+import { besideSubject } from '../src/interaction-options.ts'
+import { groundSurface, footGround } from '../src/audio/surface.ts'
 import { doorDistance, roomAt, roomCeiling, roomSeats, roomWalls, walkInRooms } from '../src/walk-in-rooms.ts'
 import { buildings } from '../src/world.ts'
 import { greenHomes, publicBuildings } from '../src/worlds/starter/layout/places.ts'
@@ -209,10 +212,84 @@ test('an older save wakes up outside the larger buildings, once', (t) => {
 })
 
 test('the camera closes in at the door and leaves a walk past the wall alone', () => {
-  const room = walkInRooms[0]
   const { w, d } = room.building
   const from = (x, z) => doorDistance(room, room.place({ x, z }))
   assert.ok(from(0, 0) < 0)
   assert.ok(Math.abs(from(0, -d / 2 - 0.5) - 0.5) < 1e-9)
   assert.ok(from(w / 2 + 1, 0) > 4 && from(0, d / 2 + 1) > 8)
+  // The same room across the street, with its door to the north.
+  const mirrored = { ...room, facing: -1 }
+  const { x, z } = room.building
+  assert.ok(Math.abs(doorDistance(mirrored, { x, z: z + d / 2 + 0.5 }) - 0.5) < 1e-9)
+  assert.ok(doorDistance(mirrored, { x, z: z - d / 2 - 0.5 }) > 8)
+})
+
+test('the second press of a toast lifts both cups on one tick, and a lone cup comes down as a sip', (t) => {
+  const pour = local(-2, 1.35)
+  const h = setup(t, { players: [player(0, { ...pour, x: pour.x - 0.5 }), player(1, { ...pour, x: pour.x + 0.5 })] })
+  const a = h.join(tokens[0]), b = h.join(tokens[1])
+  h.advance()
+  act(a, 'pour-tea', 0)
+  act(b, 'pour-tea', 2)
+  h.advance()
+  assert.equal(teaHint(a.player), 'Carry your tea to a chair')
+  const state = h.game.tick()
+  for (const [i, { x, z, id }] of room.seats.slice(6).entries()) Object.assign(state.players[i], { x, z, sitting: id })
+  h.advance()
+  assert.equal(teaInteractions(state, state.players[0])[0].label, 'Raise a cup together')
+  act(a, 'sip-tea')
+  h.advance()
+  assert.ok(cupHeldUp(a.player.tea) && a.player.tea.sips === teaService.sips, 'the first cup waits')
+  assert.equal(teaInteractions(state, state.players[1])[0].label, 'Join the toast')
+  act(b, 'sip-tea')
+  h.advance()
+  const [first, second] = b.state.players.map(({ tea }) => tea)
+  assert.deepEqual([first.sips, second.sips], [teaService.sips - 1, teaService.sips - 1])
+  assert.equal(first.sippedAt, second.sippedAt)
+  h.advanceUntil(() => readyToSip(a.state, a.player.tea))
+  act(a, 'sip-tea')
+  h.advance()
+  h.advanceUntil(() => !cupHeldUp(a.player.tea), 60 * 12)
+  assert.deepEqual(a.state.players.map(({ tea }) => tea.sips), [teaService.sips - 2, teaService.sips - 1])
+  h.advanceUntil(() => readyToSip(a.state, a.player.tea))
+  act(a, 'sip-tea')
+  h.advance()
+  assert.equal(teaInteractions(state, state.players[0])[0].label, 'Drink without waiting')
+  act(a, 'sip-tea')
+  h.advance()
+  assert.equal(a.player.tea.sips, teaService.sips - 3)
+  state.players[0].tea.sips = 1
+  state.players[1].tea.sips = 0
+  assert.equal(teaInteractions(state, state.players[0])[0].label, 'Take a sip', 'an empty cup cannot be raised')
+})
+
+test('indoors a player hears tiles, cannot note a bird on the roof and is told when the cup goes back', (t) => {
+  const h = setup(t, { players: [player(0, local(-2, 1.35))] })
+  const a = h.join(tokens[0])
+  h.advance()
+  assert.equal(groundSurface(local(0, 0)), 'pavement')
+  assert.equal(footGround(local(0, 0), { y: 0, grounded: true, seat: null }, 1).damp, false)
+  assert.equal(besideSubject(a.state, a.player), undefined)
+  act(a, 'pour-tea', 1)
+  h.advance()
+  Object.assign(h.game.tick().players[0], local(0, -7))
+  h.advance()
+  assert.equal(a.player.tea, undefined)
+  assert.ok(a.messages.some(({ text }) => text === teaService.returned))
+})
+
+test('window glass stops the lens from every chair and lets the reticle through', () => {
+  for (const seat of room.seats) {
+    const eye = { x: seat.x, y: 1.3, z: seat.z }
+    const street = { x: seat.x, y: 1.6, z: room.building.z - room.building.d / 2 - 2 }
+    const at = eye.z + (street.z - eye.z) * visibleArm(eye, street)
+    assert.ok(at > room.building.z - room.building.d / 2, `chair ${seat.id}`)
+  }
+  const eye = { x: local(-2.75, 0).x, y: 1.5, z: local(0, -1).z }
+  assert.equal(visibleArm(eye, { ...eye, z: eye.z - 6 }, 'aim'), 1)
+})
+
+test('chairs keep their numbers when another room opens', () => {
+  assert.deepEqual(room.seats.map(({ id }) => id), [100, 101, 102, 103, 104, 105, 106, 107])
+  assert.ok(walkInRooms.every(({ seats }) => seats.length <= 20))
 })

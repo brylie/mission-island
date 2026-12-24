@@ -1,3 +1,4 @@
+import { roomAt } from './walk-in-rooms.ts'
 import { winchOption } from './rescue-winch.ts'
 import { oddJobActions, oddJobInteractions } from './interactions/odd-jobs.ts'
 import { westActions, westInteractions } from './interactions/west.ts'
@@ -183,6 +184,8 @@ export function defaultInteraction(state: Snapshot, player: Player) {
 
 // A journal subject the player is standing beside. It can be recorded without an aim when no other key has a use here.
 export function besideSubject(state: Snapshot, player: Player) {
+  // A gull on the ridge is close to someone indoors, but nobody can see it through the roof.
+  if (roomAt(player)) return
   return journalInteractions(state, player).find((option) => option.at && onFootOption(player, option) && distance(player, option.at) <= besideRange)
 }
 

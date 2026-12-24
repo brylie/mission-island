@@ -174,6 +174,7 @@ export function visibleArm(origin: Lens, destination: Lens, purpose: 'camera' | 
     // The reticle must reach the control centres on the tally itself.
     // The swinging camera still stops at the frame and the rear stays solid.
     if (box === board && purpose === 'aim' && origin.z > tallyStand.z) continue
+    if ('glass' in box && purpose === 'aim') continue
     // At the approach a walker’s shoulder can already be in the buffer.
     // Leave room to look away. A ray back across the rail still has to stop.
     if (box === bridge && start.some((value, axis) =>

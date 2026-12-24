@@ -123,7 +123,7 @@ Wren lives in the lilac-roofed cottage just east of the Blue cottage. The garden
 
 **Be the village post.** Try **E** by the brass letter pocket to the right of Tove's door. Read the next address on the card or in the crew guide. A partner can be waiting at the next house. Either of you can file the reply back at the hall. If you've already picked up a letter, take all the time you like. Fresh rounds come with the morning.
 
-**Have a cup of tea.** The teal shop beside the hall is open, so walk in. Press **E** at one of the three tins on the counter to pour, then sit down at any table and press **E** to sip. Sit at the same table as a friend with a cup and you can raise them together. It's free. See [Tide Tea](mechanics/tide-tea.md).
+**Have a cup of tea.** The teal shop beside the hall is open, so walk in. Press **E** at one of the three tins on the counter to pour, then sit down at any table and press **E** to sip. Sit at the same table as a friend and raise your cup. When they press **E** to join, you both drink. It's free. See [Tide Tea](mechanics/tide-tea.md).
 
 **Make a place for a friend.** Walk between the cottages at Harbor Depot. Look for the sunrise behind Amber or the stars behind Blue. At your own picture, press **E** with empty hands to place a free flower tub. Pick a picture from storage. Click the grass or use the arrow keys, **R** to turn and **Place** to keep it. Leave the middle path clear. Try [touching up the paint](mechanics/ferry-green.md#your-own-patio) when you have nothing selected.
 

@@ -4,7 +4,7 @@ import { fullTurnRadians as turn } from '../math/angles.ts'
 import { seededRandom } from '../seeded-random.ts'
 import { addMode, addThump, band, finish, mixInto, recipeRate, samples, shape, strike, whiteNoise } from './dsp.ts'
 
-export type YardVoice = 'litter' | 'bough' | 'brush' | 'wood' | 'cups' | 'linen' | 'settle'
+export type YardVoice = 'litter' | 'bough' | 'brush' | 'wood' | 'cups' | 'pour' | 'linen' | 'settle'
 
 export function fittingCue(kind: YardVoice, variant: number, away: number): Rendered {
   const seed = variant % s.variants.length

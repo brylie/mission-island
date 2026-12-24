@@ -1,5 +1,6 @@
 import { onFerryBoards, quayHeight } from '../landing-surface.ts'
 import { onPatioPath } from '../garden-sites.ts'
+import { roomAt } from '../walk-in-rooms.ts'
 import { insideYard } from '../recreation.ts'
 import { boardFloor } from '../curiosity-sites.ts'
 import { foldFloor } from '../sky-fold.ts'
@@ -42,6 +43,7 @@ function wooded(point: Point) {
 
 // The ground surface without people or weather: what a boot lands on at this point.
 export function groundSurface(point: Point): FootSurface {
+  if (roomAt(point)) return 'pavement'
   if (Number.isFinite(quayHeight(point))) return 'pavement'
   if (onDock(point) || millFloor(point) || foldFloor(point) !== undefined) return 'boards'
   if (boardFloor(point, groundHeight) !== undefined) return 'boards'
@@ -72,6 +74,7 @@ export function footGround(point: Point, player: Pick<Player, 'y' | 'seat' | 'gr
   // Supporting boards win over the terrain beneath them.
   if (player.truckSurface) return { surface: 'boards', damp: false }
   const surface = onFerryBoards(point, player.y, ferryOpen) ? 'boards' : groundSurface(point)
+  if (roomAt(point)) return { surface, damp: false }
   const { damp } = groundSurfaces
   const soaked = surface === 'pavement' || surface === 'boards' ? rain >= damp.pavingRain : rain >= damp.rain
   return { surface, damp: soaked || (surface === 'sand' && coastalSurface(point).wet >= damp.wetSand) }

@@ -46,6 +46,9 @@ export const teaService = {
     { id: 'mint', x: -1.25, name: 'Garden mint', label: 'Pour garden mint tea', tin: '#3f7a5c', brew: '#8b8f2c' },
   ],
   sips: 3,
+  // How long a raised cup waits for a friend, how fast it goes up and how high it is held.
+  toast: { waits: 7, rise: 0.45, height: 0.62 },
+  returned: 'Your cup went back to the counter.',
   // One hook each for the old ferry crew of the island post story.
   crewCups: {
     x: -2,
@@ -57,7 +60,7 @@ export const teaService = {
     rail: [1.9, 0.07, 0.05],
     peg: 0.05,
     scale: 2.2,
-    inside: 1.9,
+    ring: [0.03, 0.075, 0.022],
     glazes: ['#c95b3f', '#e4b04a', '#2f6d78', '#7a4f78', '#5d8a5a'],
     note: '“Five hooks for the five who worked the old ferry. Nobody else drinks from these. On reunion night all five come down.”',
   },
@@ -80,7 +83,7 @@ export const shopfront = {
   leaf: { w: 0.8, h: 2.46, d: 0.045, gap: 0.07, x: 1.3, light: [0.52, 0.94, 0.05], lightY: 1.72, panel: [0.52, 0.7, 0.05], panelY: 0.62, knob: 0.075, knobX: 0.31, knobY: 1.08 },
   sign: 3.45,
   canopy: 2.87,
-  mat: { w: 1.5, h: 0.018, d: 0.62, out: 0.42, colour: '#7b5b3b' },
+  mat: { w: 1.5, h: 0.018, d: 0.62, inside: 0.55, colour: '#7b5b3b' },
 } as const
 
 type Vec = readonly [number, number, number]
@@ -248,7 +251,7 @@ export const teaRoomLamps = {
   cable: 0.018,
   hang: 3.24,
   colour: '#ffd99a',
-  light: { at: [0.2, 2.35, 0.1], range: 9.4, power: 1, day: 0.55 },
+  light: { at: [0.2, 2.35, 0.1], range: 9.4, power: 1, day: 0.75 },
   view: 26,
 } as const
 export const teaRoomBoards = [

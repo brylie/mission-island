@@ -3,7 +3,7 @@ import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
-import { sipSeconds } from '../interactions/tea'
+import { cupHeldUp, sipSeconds } from '../interactions/tea'
 import type { Player, Snapshot } from '../protocol'
 import { cushionFor } from '../sitting'
 import { walkInRooms } from '../walk-in-rooms'
@@ -11,7 +11,7 @@ import { motionTime } from '../weather'
 import { teaRoomPlan, teaService } from './geometry/tea-room'
 
 const half = 0.5
-const { cup: c, tray, sip, steam, blends } = teaService
+const { cup: c, tray, sip, steam, blends, toast } = teaService
 const spoutSides = 8
 
 interface Seat { x: number, z: number, heading: number, id: number }
@@ -19,10 +19,15 @@ interface Seat { x: number, z: number, heading: number, id: number }
 // Rises, rests at the lips and comes back within one sip. Both screens read the
 // same host time, so a shared toast lifts together.
 function lift(state: Snapshot, player: Player) {
-  const { sippedAt } = player.tea ?? {}
+  const { sippedAt, raisedAt } = player.tea ?? {}
+  const now = motionTime(state)
+  if (raisedAt !== undefined && cupHeldUp(player.tea)) return toast.height * Math.max(0, Math.min(1, (now - raisedAt) / toast.rise))
   if (sippedAt === undefined) return 0
-  const age = (motionTime(state) - sippedAt) / sipSeconds
-  return age < 0 || age > 1 ? 0 : Math.min(1, Math.sin(age * Math.PI) / Math.SQRT1_2)
+  const age = (now - sippedAt) / sipSeconds
+  if (age < 0 || age > 1) return 0
+  // A cup that was held up goes on to the lips from where it was.
+  const held = raisedAt === undefined || age > half ? 0 : toast.height
+  return Math.max(held, Math.min(1, Math.sin(age * Math.PI) / Math.SQRT1_2))
 }
 
 function tablePlace(place: Seat) {

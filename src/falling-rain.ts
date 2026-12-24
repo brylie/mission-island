@@ -10,7 +10,7 @@ import { fold } from './assets/geometry/sky-fold'
 import { atFold } from './sky-fold'
 import { groundHeight } from './terrain'
 import { millShelter } from './mill-hall'
-import { walkInRooms } from './walk-in-rooms'
+import { nearestRoom, walkInRooms } from './walk-in-rooms'
 import { seededRandom } from './scenery'
 
 export interface RainRoof { x: number, y: number, z: number, width: number, depth: number, ridge?: number }
@@ -64,8 +64,9 @@ export function fallingRain(scene: Scene, roof: RainRoof = millShelter) {
   return (amount: number, time: number, clock: number, eye: Vector3, light: number) => {
     mesh.setEnabled(amount > rain.activation)
     if (!mesh.isEnabled()) return
-    // The local rain volume never spans two of these roofs.
-    const house = houses.find(({ x, z }) => Math.hypot(eye.x - x, eye.z - z) < rain.width)
+    // One roof at a time stays dry, so it is the one nearest the lens.
+    const next = houses[walkInRooms.indexOf(nearestRoom(eye))]
+    const house = Math.hypot(eye.x - next.x, eye.z - next.z) < rain.width ? next : undefined
     const remote = Math.abs(eye.x - shelf.x) < rain.width
     material.setVector4('shelter', house ? house.cover : remote ? ledge : shelter)
     material.setFloat('eave', house ? house.h : remote ? groundHeight(fold) + shelf.bottom : roof.ridge ?? roof.y)

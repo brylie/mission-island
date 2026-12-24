@@ -6,7 +6,7 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
-import { nearestRoom, walkInRooms } from '../walk-in-rooms'
+import { nearestRoom, roomFor } from '../walk-in-rooms'
 import { shorelineLoops } from '../shoreline'
 import { nightLighting } from '../weather'
 import { distance, type Point } from '../world'
@@ -106,9 +106,11 @@ function service(m: MeshFactory, root: TransformNode) {
   for (const [i, glaze] of c.glazes.entries()) {
     const x = c.x + (i - middle) * c.spacing
     m.box(x, c.y - c.peg * half, c.z, c.peg * half, c.peg * half, c.rail[1] + c.peg, pigment(m, 'brass'), root)
-    // Each hangs from its handle, mouth towards the room.
-    m.cylinder(x, c.y - c.peg - cup.top, c.z, cup.foot * c.scale, cup.top * c.scale, cup.height * c.scale, cylinderSides, glaze, root).rotation.x = rightAngle
-    m.cylinder(x, c.y - c.peg - cup.top, c.z - cup.height * c.scale * half, cup.top * c.inside, cup.top * c.inside, cup.rim * half, cylinderSides, pigment(m, 'deep'), root).rotation.x = rightAngle
+    // Each hangs from its handle and lies on its side, so the glaze faces the room.
+    const y = c.y - c.peg - c.ring[1] - cup.top * c.scale
+    m.box(x, y + cup.top * c.scale + c.ring[1] * half, c.z, ...c.ring, glaze, root)
+    m.cylinder(x, y, c.z, cup.top * c.scale / half, cup.foot * c.scale / half, cup.height * c.scale, cylinderSides, glaze, root).rotation.z = rightAngle
+    m.cylinder(x - cup.height * c.scale * half, y, c.z, cup.top * c.scale / half + cup.rim, cup.top * c.scale / half + cup.rim, cup.rim, cylinderSides, pigment(m, 'cream'), root).rotation.z = rightAngle
   }
 }
 
@@ -211,7 +213,7 @@ function pendants(m: MeshFactory, root: TransformNode) {
 }
 
 export function teaRoomView(m: MeshFactory) {
-  const teaRoom = walkInRooms.find(({ building }) => building.frontage === 'tea')!
+  const teaRoom = roomFor('tea')
   const { building, plan } = teaRoom
   let glow: StandardMaterial | undefined
   const room = assembly(m, 'Tide Tea', (root) => {

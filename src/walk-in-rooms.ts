@@ -22,9 +22,13 @@ export interface RoomPlan {
   chair: { w: number, d: number, h: number }
 }
 
+type Front = NonNullable<StarterBuilding['frontage']>
+
 interface Slab { x: number, z: number, w: number, d: number, from: number, to: number }
 
-const plans: Partial<Record<NonNullable<StarterBuilding['frontage']>, RoomPlan>> = { tea: teaRoomPlan }
+// Each room keeps its own block of seat numbers when another one opens.
+const seatBlocks: Partial<Record<Front, number>> = { tea: 0 }
+const plans: Partial<Record<Front, RoomPlan>> = { tea: teaRoomPlan }
 
 export function roomPlan({ frontage }: StarterBuilding) {
   return frontage && plans[frontage]
@@ -48,7 +52,7 @@ export function roomWalls({ w, d }: Pick<StarterBuilding, 'w' | 'd'>, { wall, st
   return walls
 }
 
-function fitOut(building: StarterBuilding, plan: RoomPlan, index: number) {
+function fitOut(building: StarterBuilding, plan: RoomPlan) {
   // Public fronts face one side of High Street or the other.
   const facing = Math.cos(building.heading ?? 0) < 0 ? -1 : 1
   const place = <Part extends Point>(part: Part): Part => ({ ...part, x: building.x + facing * part.x, z: building.z + facing * part.z })
@@ -56,14 +60,15 @@ function fitOut(building: StarterBuilding, plan: RoomPlan, index: number) {
   const fittings = plan.fittings.map(place)
   const seats = plan.seats.map((seat, i) => ({
     ...place(seat),
-    id: firstSeat + index * seatsPerRoom + i,
+    id: firstSeat + seatBlocks[building.frontage!]! * seatsPerRoom + i,
     heading: seat.turn * rightAngle + (building.heading ?? 0),
     top: plan.chair.h,
   }))
-  return { building, plan, place, walls, fittings, seats }
+  return { building, plan, facing, place, walls, fittings, seats }
 }
 
-export const walkInRooms = buildings.filter(roomPlan).map((building, i) => fitOut(building, roomPlan(building)!, i))
+export const walkInRooms = buildings.filter(roomPlan).map((building) => fitOut(building, roomPlan(building)!))
+export const roomFor = (frontage: Front) => walkInRooms.find(({ building }) => building.frontage === frontage)!
 export const solidBuildings = buildings.filter((building) => !roomPlan(building))
 export const roomSeats = walkInRooms.flatMap(({ seats }) => seats)
 export const roomFootings = walkInRooms.flatMap(({ walls }) => walls.filter(({ from }) => from === 0))
@@ -79,9 +84,9 @@ function outsideRoom({ building: { x, z, w, d }, plan: { wall } }: typeof walkIn
 export function doorDistance(room: typeof walkInRooms[number], point: Point) {
   const inside = outsideRoom(room, point)
   if (inside <= 0) return inside
-  const { building: { x, z, d }, plan: { openings } } = room
-  const ahead = point.z - z + d * half
-  return Math.min(...openings.filter(({ sill }) => !sill).map((door) => Math.hypot(Math.max(0, Math.abs(point.x - x - door.x) - door.w * half), ahead)))
+  const { building: { x, z, d }, plan: { openings }, facing } = room
+  const ahead = facing * (point.z - z) + d * half
+  return Math.min(...openings.filter(({ sill }) => !sill).map((door) => Math.hypot(Math.max(0, Math.abs(facing * (point.x - x) - door.x) - door.w * half), ahead)))
 }
 
 // Feet can rise only until a hat meets the joists.
@@ -106,8 +111,13 @@ export function roomBounds(pad: number) {
     min: [x - w * half - pad, from - pad, z - d * half - pad],
     max: [x + w * half + pad, to + pad, z + d * half + pad],
   })
-  return walkInRooms.flatMap(({ building, plan, walls, fittings }) => [
+  return walkInRooms.flatMap(({ building, plan, place, walls, fittings }) => [
     ...walls.map(bounds),
+    // Glass stops the lens at the sash. The reticle still reaches through it.
+    ...plan.openings.filter(({ sill }) => sill).map(({ x, w, sill, head }) => ({
+      glass: true,
+      ...bounds({ ...place({ x, z: (plan.wall - building.d) * half }), w, d: plan.wall, from: sill, to: head }),
+    })),
     ...fittings.filter(({ h }) => h > tallFitting).map((part) => bounds({ ...part, from: 0, to: part.h })),
     bounds({ ...building, from: plan.storey, to: building.h + roofCut(building).rise }),
   ])

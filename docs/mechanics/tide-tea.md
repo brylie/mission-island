@@ -9,10 +9,10 @@ The teal shop on High Street is the first building in Seabrook you can walk into
 1. Walk in and cross to the counter. Three tins stand on it: heather honey, rosehip and garden mint. The menu is chalked beside the door and behind the counter.
 2. Aim at a tin and press **E** to pour. The tea is free. You carry it on a tray.
 3. Walk up to any chair and press **E** to sit. The cup goes on the table.
-4. Press **E** to take a sip. If your partner is at the same table with a cup, the prompt becomes **Raise a cup together**.
+4. Press **E** to take a sip. If your partner is at the same table with tea left, the prompt becomes **Raise a cup together**. Your cup goes up and waits about seven seconds. When your partner presses **E** to join, both cups lift at the same moment. If nobody joins, you take the sip alone. Press **E** again if you would rather not wait.
 5. After three sips the cup is empty. Move to stand up, and it goes back to the counter.
 
-Nobody serves you. Tove lives upstairs and works at the hall, so a shopkeeper would need a home, a routine and something to say before they stood here. The counter serves itself, and two people can pour at once. A cup stays in the room. Walking out, picking up a tool or lifting a crate puts it back, so nobody has to tidy up.
+Nobody serves you. Tove lives upstairs and works at the hall, so a shopkeeper would need a home, a routine and something to say before they stood here. The counter serves itself, and two people can pour at once. A cup stays in the room. Walking out, picking up a tool or lifting a crate puts it back with a short message, so nobody has to tidy up.
 
 Look above the dresser for five cups on five hooks. They belong to the five who worked the old ferry in the [village post story](ferry-green.md).
 
@@ -29,11 +29,11 @@ Look above the dresser for five cups on five hooks. They belong to the five who 
 
 The room’s furniture, lamps and cups are drawn only when the camera is within 26 m. The shell and the clear glass always draw, so the street never shows a hole.
 
-To add another room, give its building a plan and list it beside `teaRoomPlan`. Panelling, floor and ceiling follow the size of the building. Seats, collision, cargo, rain shelter and the camera follow the plan. The next rooms are the hall, the school and the clinic.
+To add another room, give its building a plan and list it beside `teaRoomPlan`. Panelling, floor and ceiling follow the size of the building. Seats, collision, cargo, rain shelter, tiled footsteps and the camera follow the plan. The window glass stops the camera, but you can still aim through it. Give each room its own block of seat numbers, so opening one never renumbers another. A plan can only have openings in its front wall, and the building must face north or south. The hall and clinic also need new front walls first, because their counters fill the whole building today. The next rooms are the hall, the school and the clinic.
 
 ## Host and saves
 
-The host decides who holds a cup, which tea is in it and when each sip starts, so both screens show the same toast. Cups are not saved. `broadStreet` in the save records that the village has its larger buildings. An older save without it moves people, vehicles and loose supplies out of the new walls once, and carries on.
+The host decides who holds a cup, which tea is in it, whose cup is held up and when each sip starts, so both screens show the same toast. Cups are not saved. `broadStreet` in the save records that the village has its larger buildings. An older save without it moves people, vehicles and loose supplies out of the new walls once, and carries on.
 
 ## Check it
 

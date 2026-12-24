@@ -1,3 +1,4 @@
+import { sipSeconds } from '../interactions/tea.ts'
 import { teaService } from '../assets/geometry/tea-room.ts'
 import { westBends } from '../west-walk.ts'
 import { signals } from '../assets/geometry/west-signals.ts'
@@ -98,17 +99,21 @@ function brushOn(engine: AudioEngine, listener: Point3, home: number) {
   tap(engine, listener, { ...point, y: groundHeight(point) }, 'linen', home)
 }
 
-// Listen only to committed edits, never to the ghost under a pointer.
-// Suppress reconstruction after a clock jump, joining or starting audio.
-// Pouring and setting a cup back down use the tableware voices. Both crews hear
-// them from the counter or the chair where they happen.
+// Tea runs into the cup at the counter. Later the cup meets its saucer when the
+// sip ends, not when it lifts. A cup that goes back by itself makes no sound.
 function hearTea(engine: AudioEngine, listener: Point3, state: Snapshot, before: Snapshot) {
   for (const p of state.players) {
-    const last = before.players?.find(({ id }) => id === p.id)
-    if (p.connected && last?.tea?.sips !== p.tea?.sips) tap(engine, listener, { x: p.x, z: p.z, y: p.y + teaService.tins.y }, 'cups', p.tea?.blend ?? 0)
+    if (!p.connected || !p.tea) continue
+    const { blend, sips, sippedAt = Infinity } = p.tea
+    const at = { x: p.x, z: p.z, y: p.y + teaService.tins.y }
+    if (!before.players?.find(({ id }) => id === p.id)?.tea) tap(engine, listener, at, 'pour', blend + p.id)
+    const down = sippedAt + sipSeconds
+    if (motionTime(before) < down && motionTime(state) >= down) tap(engine, listener, at, 'cups', sips + p.id)
   }
 }
 
+// Listen only to committed edits, never to the ghost under a pointer.
+// Suppress reconstruction after a clock jump, joining or starting audio.
 export function gardenSounds(engine: AudioEngine) {
   let previous: Snapshot | undefined
   let landing: number | undefined

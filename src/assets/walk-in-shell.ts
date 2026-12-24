@@ -53,7 +53,7 @@ export function walkInShell(m: MeshFactory, root: TransformNode, plaster: Materi
     m.box(x + (across ? 0 : Math.sign(x) * drop), s.plinth.h * half, z + (across ? Math.sign(z) * drop : 0), width, s.plinth.h, depth, stone, root)
   }
   m.box(0, (storey + h) * half, 0, w, h - storey, d, plaster, root)
-  m.box(0, s.mat.h * half + plan.floor, front - s.mat.out, s.mat.w, s.mat.h, s.mat.d, s.mat.colour, root)
+  m.box(0, s.mat.h + plan.floor, front + wall + s.mat.inside, s.mat.w, s.mat.h, s.mat.d, s.mat.colour, root)
   for (const opening of plan.openings) casing(m, root, front, wall, opening)
   openDoor(m, root, front + wall, dye)
 
