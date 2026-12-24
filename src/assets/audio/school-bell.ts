@@ -19,6 +19,4 @@ export const schoolBellSound = {
   fade: 0.4,
   caption: 40,
   indoors: 0.55,
-  soonest: 0.9,
-  lateness: 0.4,
 } as const

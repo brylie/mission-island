@@ -26,7 +26,7 @@ export function sashHeight(house: StarterBuilding, ratio: number = windows.heigh
 export function streetLight(house: StarterBuilding) {
   const plan = roomPlan(house)
   const window = plan && !plan.upstairs ? plan.openings.find(({ sill }) => sill) : undefined
-  if (!window) return { ...sashWidth(house.w), y: windows.heightRatio * house.h }
+  if (!window) return { ...sashWidth(house.w), y: sashHeight(house) }
   return { centre: Math.abs(window.x), scale: window.w / windows.glazing.size[0], y: (window.sill + window.head) * half }
 }
 

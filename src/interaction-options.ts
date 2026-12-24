@@ -113,7 +113,7 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     const option = winchOption(state, player) ?? fishOption(state, player)
     return option ? [option] : []
   }
-  if (player.sitting !== undefined) return [...teaInteractions(state, player), ...greenInteractions(state, player)]
+  if (player.sitting !== undefined) return [...teaInteractions(state, player), ...greenInteractions(state, player), ...lessonInteractions(player)]
   if (player.swimming) return swimOptions(state, player)
   const held = heldItem(state, player)
   const farm = farmOptions(state, player, Boolean(held))

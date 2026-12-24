@@ -1,11 +1,12 @@
 import { schoolBellSound as s } from '../assets/audio/school-bell.ts'
 import type { Snapshot } from '../protocol.ts'
-import { bellRange, bellRungFor, strikeAt } from '../school-bell.ts'
+import { bellRange, strikeAt } from '../school-bell.ts'
 import { belfry } from '../school-paving.ts'
 import { seededRandom } from '../seeded-random.ts'
 import { roomAt } from '../walk-in-rooms.ts'
+import { motionTime } from '../weather.ts'
 import { addMode, band, finish, mixInto, recipeRate, samples, whiteNoise } from './dsp.ts'
-import type { AudioEngine, Point3 } from './engine.ts'
+import type { AudioEngine, Lane, Point3 } from './engine.ts'
 import type { Rendered } from './recipes.ts'
 
 export function renderSchoolBell() {
@@ -45,15 +46,27 @@ export function bellArrival(listener: Point3) {
   }
 }
 
+// The longest a ring can still be on its way to somebody in reach, or dying away beside them.
+const longest = s.seconds + s.reach / s.speed
+
 export function hearSchoolBell(engine: AudioEngine) {
   let heard: number | undefined
+  let lane: Lane | null | undefined
   return (listener: Point3, state: Snapshot) => {
     const rung = state.schoolBell
-    if (rung === heard) return
-    heard = rung
-    const age = bellRungFor(state)
-    const arrival = age !== undefined && age < s.soonest ? bellArrival(listener) : undefined
-    if (!arrival) return
-    engine.play(schoolBellCue, { bus: 'ambience', position: arrival.position, at: engine.now() + Math.max(0, arrival.delay - age!), gain: arrival.gain, lateness: s.lateness })
+    const age = rung === undefined ? longest : motionTime(state) - rung
+    if (age < 0 || age >= longest) {
+      lane?.dispose()
+      lane = undefined
+      return
+    }
+    const arrival = bellArrival(listener)
+    lane ??= engine.lane('ambience', true)
+    if (!lane) return
+    // Somebody walking during the ring keeps the belfry on its true side.
+    if (arrival) lane.setPosition(arrival.position)
+    lane.setGain(arrival?.gain ?? 0)
+    if (!arrival || rung === heard) return
+    if (engine.play(schoolBellCue, { bus: 'ambience', lane, at: engine.now() + arrival.delay - age, join: true })) heard = rung
   }
 }

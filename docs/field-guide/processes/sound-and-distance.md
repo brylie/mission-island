@@ -26,7 +26,7 @@ Start counting at the instant that makes the sound: the flash, the hammer landin
 
 ## Why a bell sounds like a bell
 
-A bell makes several notes at once, called **partials**. Bell makers name them: "The partials are given names in order hum, prime, tierce, quint and the nominal" (`wikipedia-strike-tone`). When a bell is struck, the first clang has "many inharmonic partials that die out quickly", and at the end "the slowly decaying hum tone" lingers on (`wikipedia-strike-tone`). So a bell starts bright and ends as a low hum.
+A bell makes several notes at once, called **[partials](../glossary.md)**. Bell makers name them: "The partials are given names in order hum, prime, tierce, quint and the nominal" (`wikipedia-strike-tone`). When a bell is struck, the first clang has "many inharmonic partials that die out quickly", and at the end "the slowly decaying hum tone" lingers on (`wikipedia-strike-tone`). *Inharmonic* means that the notes don't line up in the neat pattern that a plucked string makes, so together they sound like a clang. So a bell starts bright and ends as a low hum.
 
 ## Why you might not hear it
 

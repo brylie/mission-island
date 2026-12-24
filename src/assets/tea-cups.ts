@@ -8,7 +8,8 @@ import type { Player, Snapshot } from '../protocol'
 import { cushionFor } from '../sitting'
 import { walkInRooms } from '../walk-in-rooms'
 import { motionTime } from '../weather'
-import { teaRoomPlan, teaService } from './geometry/tea-room'
+import { cupBand, cupWall, teaLevel, turned } from './cup-shape'
+import { teaService } from './geometry/tea-room'
 
 const half = 0.5
 const { cup: c, tray, sip, steam, blends, toast } = teaService
@@ -36,7 +37,7 @@ function tablePlace(place: Seat) {
     if (index < 0) continue
     const table = fittings[plan.seats[index].table]
     const x = Math.sin(place.heading), z = Math.cos(place.heading)
-    return new Vector3(table.x - x * c.place + z * c.side, table.h + teaRoomPlan.floor * half, table.z - z * c.place - x * c.side)
+    return new Vector3(table.x - x * c.place + z * c.side, plan.floor + c.table, table.z - z * c.place - x * c.side)
   }
 }
 
@@ -55,11 +56,14 @@ function service(m: MeshFactory, root: TransformNode, liquids: StandardMaterial[
   const cup = new TransformNode('Tea cup', m.scene)
   cup.parent = root
   const glaze = m.paint(c.glaze), band = m.paint(c.band)
-  m.cylinder(0, c.height * half + c.rim, 0, c.top + c.top, c.foot + c.foot, c.height, c.sides, glaze, cup)
-  m.cylinder(0, c.height, 0, c.top + c.top + c.rim * half, c.top + c.top, c.rim, c.sides, band, cup)
+  // Hollow, so the tea shows as its level falls.
+  for (const [name, profile, paint] of [['Cup', cupWall, glaze], ['Cup band', cupBand, band]] as const) {
+    const { positions, indices } = turned(profile, c.sides)
+    m.shadows.addShadowCaster(m.surface(name, positions, indices, paint, cup))
+  }
   m.box(c.top + c.handle * half, c.height * half + c.rim, 0, c.handle, c.bore, c.bore + c.bore, glaze, cup)
   m.box(c.top + c.handle, c.height * half + c.rim, 0, c.bore, c.handle, c.bore + c.bore, glaze, cup)
-  const brew = m.cylinder(0, c.height + c.rim, 0, c.top + c.top - c.rim, c.top + c.top - c.rim, c.bore, c.sides, liquids[0], cup, false)
+  const brew = m.cylinder(0, 0, 0, 1 + 1, 1 + 1, c.bore, c.sides, liquids[0], cup, false)
   const wisps = Array.from({ length: steam.wisps }, () => {
     const wisp = m.cylinder(0, 0, 0, steam.width * half, steam.width, steam.rise, spoutSides, vapour, cup, false)
     m.shadows.removeShadowCaster(wisp)
@@ -122,7 +126,9 @@ export function teaCups(m: MeshFactory, crew: { root: TransformNode }[]) {
     }
     saucer.position.y = seat ? c.rim * half : tray.board
     brew.setEnabled(tea.sips > 0)
-    brew.position.y = c.height + c.rim - (teaService.sips - tea.sips) * c.drop
+    const level = teaLevel(tea.sips)
+    brew.position.y = level.y - c.bore * half
+    brew.scaling.x = brew.scaling.z = level.radius
     brew.material = liquids[tea.blend]
     for (const [i, wisp] of wisps.entries()) {
       const phase = (time * steam.pace * half + i / wisps.length) % 1

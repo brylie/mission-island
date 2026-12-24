@@ -175,3 +175,19 @@ test('a tree call cannot restart when crossing its hearing boundary, and a loft 
   visit(loft, world)
   assert.deepEqual(heard, ['kitten', 'jay', 'kitten'])
 })
+
+test('a joining cue starts where it would be by now, even when its buffer comes late', async () => {
+  const context = new FakeContext()
+  const held = heldRenderer()
+  const engine = engineWith(context, held.renderer)
+  await engine.resumeFromGesture()
+  context.currentTime = 10
+  engine.play(cue, { at: 10, join: true })
+  context.currentTime = 10.05
+  await held.release()
+  assert.ok(Math.abs(context.started[0].offset - 0.05) < 1e-9)
+  engine.play(cue, { at: 10.2, join: true })
+  assert.deepEqual([context.started[1].at, context.started[1].offset], [10.2, 0])
+  assert.equal(engine.play(cue, { at: 0, join: true }), false, 'a cue that is over stays silent')
+  assert.equal(context.started.length, 2)
+})

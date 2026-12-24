@@ -75,10 +75,12 @@ function clockTower(m: MeshFactory, root: TransformNode, front: number, h: numbe
 
 function roofWindow(m: MeshFactory, root: TransformNode, home: StarterBuilding, x: number) {
   const { dormer: d } = j
-  const y = home.h + d.y
+  // A deeper house has a higher roof, so its dormers rise with the slope.
+  const base = home.h + roofCut(home).lift
+  const y = base + d.y
   m.box(x, y, -d.z, d.width, d.h, d.d, home.wall, root)
   for (const side of sides) {
-    m.box(x + side * d.offset, home.h + d.top, -d.z, d.roofWidth, d.thickness, d.d + d.overhang, home.roof, root).rotation.z = -side * d.pitch
+    m.box(x + side * d.offset, base + d.top, -d.z, d.roofWidth, d.thickness, d.d + d.overhang, home.roof, root).rotation.z = -side * d.pitch
   }
   m.box(x, y, -d.face, d.window + d.overhang, d.window + d.overhang, d.bar, j.ivory, root)
   m.box(x, y, -d.face - d.bar, d.window, d.window, d.bar, j.dark, root)

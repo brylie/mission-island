@@ -79,7 +79,8 @@ export const schoolBellRope = {
   period: 1.9,
   settles: 7,
   fade: 1.9,
-  again: 2.6,
+  // Just after the last stroke, so a new pull never leaves an old stroke behind.
+  again: 3.4,
   swing: 0.62,
   pull: 0.34,
   rope: 0.034,

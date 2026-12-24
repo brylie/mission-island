@@ -5,7 +5,7 @@ import { civic } from '../src/assets/geometry/civic.ts'
 import { schoolBellRope as rope, schoolLessons, schoolRoomPlan } from '../src/assets/geometry/school-room.ts'
 import { shopfront } from '../src/assets/geometry/walk-in-shell.ts'
 import { groundSurface } from '../src/audio/surface.ts'
-import { bellArrival, renderSchoolBell } from '../src/audio/school-bell.ts'
+import { bellArrival, hearSchoolBell, renderSchoolBell } from '../src/audio/school-bell.ts'
 import { recipeRate } from '../src/audio/dsp.ts'
 import { interactions } from '../src/interaction-options.ts'
 import { readyToRing, schoolInteractions } from '../src/interactions/school.ts'
@@ -155,4 +155,52 @@ test('beside a desk a plain E sits down, and the lesson is still there to aim at
   const actions = interactions(a.state, a.player).map(({ action }) => action)
   const lesson = actions.indexOf('read-lesson'), chair = actions.findIndex((action) => /sit/.test(action))
   assert.ok(chair >= 0 && (lesson < 0 || chair < lesson), actions.join())
+})
+
+test('the rope waits for the last stroke, so an old stroke never lands in a new swing', () => {
+  assert.ok(rope.again > strikeAt(schoolBellSound.strikes.length - 1))
+})
+
+test('a late update still tells a far player that the bell has arrived', () => {
+  const at = (age, schoolBell = 100) => ({ islandTime: 100 + age, schoolBell, players: [{ id: 0, x: belfry.x, y: belfry.y, z: belfry.z - 300 }] })
+  const due = strikeAt(0) + 300 / schoolBellSound.speed
+  assert.equal(bellCaption(at(due + 0.2), at(-0.1, undefined), 0)?.label, rope.arrival)
+  assert.equal(bellCaption(at(due + 0.2), undefined, 0), undefined, 'a new visitor is not told of an old ring')
+  assert.equal(bellCaption(at(due + 0.4), at(due + 0.2), 0), undefined)
+})
+
+test('a late pull joins the ring part way, and the sound follows a walking listener', () => {
+  const played = [], places = [], gains = []
+  let gone = 0
+  const lane = { setPosition: (at) => places.push(at), setGain: (gain) => gains.push(gain), dispose: () => gone++ }
+  const hear = hearSchoolBell({ now: () => 50, lane: () => lane, play: (_cue, options) => played.push(options) > 0 })
+  const ear = (metres) => ({ x: belfry.x, y: belfry.y, z: belfry.z - metres })
+  const at = (age, schoolBell = 100) => ({ islandTime: 100 + age, schoolBell })
+  hear(ear(100), at(-1, undefined))
+  hear(ear(100), at(1.5))
+  assert.equal(played.length, 1)
+  assert.ok(played[0].join && Math.abs(played[0].at - (50 + 100 / schoolBellSound.speed - 1.5)) < 1e-9)
+  hear(ear(85), at(3))
+  assert.equal(played.length, 1, 'one ring for one pull')
+  assert.ok(places.at(-1).z > ear(85).z, 'still ahead after a walk towards it')
+  assert.ok(gains.at(-1) > gains[0])
+  hear(ear(schoolBellSound.reach + 1), at(3.1))
+  assert.equal(gains.at(-1), 0)
+  hear(ear(85), at(20))
+  assert.equal(gone, 1)
+})
+
+test('from the chair by the board you can read the lesson, and a plain E still stands up', (t) => {
+  const board = roomFor('school').place(schoolLessons.board)
+  const gap = (seat) => Math.hypot(seat.x - board.x, seat.z - board.z)
+  const chair = roomFor('school').seats.toSorted((a, b) => gap(a) - gap(b))[0]
+  const h = setup(t, { players: [player(0, local(-1.2, 3.42))] })
+  const a = h.join(tokens[0])
+  h.advance()
+  a.request('interact', { choice: { action: 'sit-down', subject: chair.id } })
+  h.advance()
+  assert.equal(a.player.sitting, chair.id)
+  const offered = interactions(a.state, a.player).map(({ action }) => action)
+  assert.equal(offered[0], 'stand-up')
+  assert.ok(offered.includes('read-lesson'), offered.join())
 })

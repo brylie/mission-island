@@ -11,7 +11,7 @@ import { islandRockGeometry, islandTreeGeometry, northernRockGeometry, northernT
 import type { Input, Item, Snapshot } from '../protocol.ts'
 import { barrierSolids, deckSolids, deckTop, ferryServiceRestored } from '../ferry-repair.ts'
 import { gateBlockers } from '../gate-repair.ts'
-import { roomFootings, solidBuildings } from '../walk-in-rooms.ts'
+import { cargoWalls, solidBuildings } from '../walk-in-rooms.ts'
 import { chestSize, crateSize, crateStarts, crewHomes, dockEndZ, harborDock, truckBed } from '../world.ts'
 import type { Point, Pose } from '../world.ts'
 import { barrowSolids } from '../barrow.ts'
@@ -159,10 +159,10 @@ function addIslandColliders(world: World) {
   ground.quaternion.setFromEuler(-Math.PI * half, 0, 0)
   world.addBody(ground)
   for (const solid of starterSolids) world.addBody(solidBody(solid))
-  for (const { x, z, w, d, h } of [...solidBuildings, ...roomFootings.map((wall) => ({ ...wall, h: wall.to }))]) {
+  for (const { x, z, w, d, from, to } of [...solidBuildings.map((building) => ({ ...building, from: 0, to: building.h })), ...cargoWalls]) {
     world.addBody(new Body({
-      position: new Vec3(x, h * half, z),
-      shape: new Box(new Vec3(w * half, h * half, d * half)),
+      position: new Vec3(x, (from + to) * half, z),
+      shape: new Box(new Vec3(w * half, (to - from) * half, d * half)),
     }))
   }
   for (const { chest } of crewHomes) {

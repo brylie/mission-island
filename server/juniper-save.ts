@@ -122,13 +122,16 @@ export function prepareJuniperSave(original?: IslandSave) {
   function clear(point: Point, radius: number, together: (Point & { y?: number })[], floor = groundHeight(point)) {
     if (!needsRoom(point, radius, original)) return
     const group = new Set<Point>(together)
+    const fits = (at: Point, room: number) => !needsRoom(at, room) && canOccupyGround(at, room, 0)
+      && pads.every((pad) => group.has(pad.point) || distance(pad.point, at) >= pad.radius + room)
     for (let gap = marchStep; gap <= maxSearch; gap += marchStep) {
       for (let i = 0; i < directions; i++) {
         const heading = Math.PI + i * (Math.PI + Math.PI) / directions
         const at = offset({ ...point, heading }, 0, gap)
-        if (needsRoom(at, radius) || !canOccupyGround(at, radius, 0)
-          || pads.some((pad) => !group.has(pad.point) && distance(pad.point, at) < pad.radius + radius)) continue
-        const dx = at.x - point.x, dz = at.z - point.z, dy = groundHeight(at) - floor
+        const dx = at.x - point.x, dz = at.z - point.z
+        // A crate higher in a stack can lean out past the one that finds the spot.
+        if (!fits(at, radius) || !together.every((body) => body === point || fits({ x: body.x + dx, z: body.z + dz }, looseRadius))) continue
+        const dy = groundHeight(at) - floor
         for (const body of together) {
           body.x += dx
           body.z += dz

@@ -32,8 +32,10 @@ const captionMs = 2900
 // the sound to be on, so nobody is left counting.
 export function bellCaption(state: Snapshot, before: Snapshot | undefined, playerId: number) {
   const ear = state.players.find(({ id }) => id === playerId)
-  const age = bellRungFor(state), earlier = before && bellRungFor(before)
-  if (!ear || age === undefined || earlier === undefined || before?.schoolBell !== state.schoolBell) return
+  const age = bellRungFor(state)
+  if (!ear || !before || age === undefined || state.schoolBell === undefined) return
+  // The earlier snapshot may be from before the pull. A late update still gets its words.
+  const earlier = motionTime(before) - state.schoolBell
   const range = bellRange(ear)
   const due = strikeAt(0) + range / sound.speed
   if (range < sound.caption || range >= sound.reach || earlier >= due || age < due) return

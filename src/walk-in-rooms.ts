@@ -108,6 +108,9 @@ export const roomFor = (frontage: Front) => walkInRooms.find(({ building }) => b
 export const solidBuildings = buildings.filter((building) => !roomPlan(building))
 export const roomSeats = walkInRooms.flatMap(({ seats }) => seats)
 export const roomFootings = walkInRooms.flatMap(({ walls }) => walls.filter(({ from }) => from === 0))
+// Cargo flies, so it also meets the walls above doors and windows, and the storey above the ceiling.
+export const cargoWalls = walkInRooms.flatMap(({ building, plan, walls }): Slab[] =>
+  [...walls, { x: building.x, z: building.z, w: building.w, d: building.d, from: plan.storey, to: building.h }])
 export const roomSolids = walkInRooms.flatMap(({ plan: { chair }, fittings, seats }) =>
   [...fittings, ...seats.map(({ x, z }) => ({ x, z, ...chair }))])
 

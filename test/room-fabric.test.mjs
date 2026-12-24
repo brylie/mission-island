@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { prepareJuniperSave } from '../server/juniper-save.ts'
+import { cupBand, cupWall, teaLevel, turned } from '../src/assets/cup-shape.ts'
+import { joinery, starterHouseModel } from '../src/assets/geometry/starter-house.ts'
+import { teaRoomKits, teaService } from '../src/assets/geometry/tea-room.ts'
+import { openings, sashHeight, streetLight } from '../src/assets/window-seats.ts'
+import { roofCut } from '../src/roof-cut.ts'
+import { createCargoPhysics } from '../src/simulation/cargo.ts'
+import { groundHeight } from '../src/terrain.ts'
+import { cargoWalls, roomFor } from '../src/walk-in-rooms.ts'
+import { buildings, truckStart } from '../src/world.ts'
+import { player, setup } from './support/game-harness.mjs'
+
+const room = roomFor('tea')
+const local = (x, z) => room.place({ x, z })
+
+test('an older stack of crates moves clear of the school together', (t) => {
+  const h = setup(t, { players: [player(0)] })
+  h.advance()
+  const old = h.game.snapshotForSave()
+  delete old.broadStreet
+  const crates = old.world.items.filter(({ kind }) => kind === 'crate').slice(0, 2)
+  const floor = groundHeight({ x: 19.5, z: 47.9 })
+  for (const [i, crate] of crates.entries()) {
+    Object.assign(crate, { x: 19.5, z: 47.9 + i * 0.35, y: floor + 0.445 + i * 0.89, holder: null, delivered: false, stowed: undefined, onBed: false, rotation: null, heading: 0 })
+  }
+  const school = buildings.find(({ frontage }) => frontage === 'school')
+  const moved = prepareJuniperSave(old).world.items.filter(({ id, kind }) => kind === 'crate' && crates.some((crate) => crate.id === id))
+  assert.equal(moved.length, 2)
+  for (const { x, z } of moved) {
+    assert.ok(Math.abs(x - school.x) > school.w / 2 + 0.445 || Math.abs(z - school.z) > school.d / 2 + 0.445, `${x}, ${z}`)
+  }
+  assert.ok(Math.abs(moved[1].z - moved[0].z - 0.35) < 1e-6, 'still one stack')
+})
+
+test('a thrown crate meets the wall above a doorway and still fits through the door', () => {
+  const { building, plan } = room
+  const opening = plan.openings.find(({ sill }) => sill === 0)
+  const thrown = (height) => {
+    const physics = createCargoPhysics()
+    let truck = physics.parkTruck(truckStart)
+    const start = local(opening.x, -building.d / 2 - 1.2)
+    const inward = local(opening.x, 0)
+    const item = { kind: 'crate', id: 0, holder: null, delivered: false, heading: Math.atan2(inward.x - start.x, inward.z - start.z), x: 0, y: 0, z: 0 }
+    physics.launch(item, start, groundHeight(start) + height, 0.6)
+    let deepest = -Infinity
+    for (let i = 0; i < 24; i++) {
+      truck = physics.step([item], truck, { x: 0, z: 0 }, 1 / 60)
+      deepest = Math.max(deepest, (item.z - start.z) * Math.sign(inward.z - start.z))
+    }
+    return deepest
+  }
+  assert.ok(thrown(2.7) < 1.2, `stopped at the lintel, went ${thrown(2.7)}`)
+  assert.ok(thrown(0.7) > 1.4, `through the doorway, went ${thrown(0.7)}`)
+  assert.ok(cargoWalls.every(({ from, to }) => to > from))
+})
+
+test('the cup stands on the tabletop and its tea shows at every sip', () => {
+  const { cup, sips } = teaService
+  const top = Math.max(...teaRoomKits.table.turned.filter(([, , width]) => width > 0.5).map(([, [, y], , , height]) => y + height / 2))
+  assert.ok(Math.abs(cup.table - top) < 1e-9)
+  const rim = Math.max(...cupWall.map(([, y]) => y))
+  const bowl = cupWall.at(-1)[1]
+  for (let left = sips; left > 0; left--) {
+    const { y, radius } = teaLevel(left)
+    assert.ok(y < rim && y - cup.bore > bowl && radius > 0 && radius < cup.top)
+  }
+  // Only the floor and the foot close the middle. Nothing covers the opening.
+  assert.ok(cupBand.every(([radius]) => radius > teaLevel(sips).radius))
+  assert.ok(cupWall.filter(([radius]) => radius === 0).every(([, y]) => y <= bowl))
+  const { positions, indices } = turned(cupWall, cup.sides)
+  assert.ok(Math.max(...indices) < positions.length / 3 && positions.every(Number.isFinite))
+})
+
+test('evening light leaves the upstairs windows, and dormers stand out of deeper roofs', () => {
+  assert.equal(streetLight(room.building).y, sashHeight(room.building))
+  assert.equal(openings(room.building, false)[0].y, streetLight(room.building).y)
+  const { dormer } = joinery
+  // How far the middle of the pane stands above the slope behind it.
+  const clear = (home) => {
+    const { rise, eave, bias, lift } = roofCut(home)
+    const front = -home.d / 2 - eave
+    return dormer.y + lift - rise * (-dormer.face - front) / (bias - front)
+  }
+  for (const home of buildings.filter(({ frontage }) => ['weaver', 'bram', 'mara', 'wren', 'ines'].includes(frontage))) {
+    const shallow = clear({ ...home, d: starterHouseModel.roof.pitchDepth })
+    assert.ok(clear(home) >= shallow - 0.12, `${home.frontage} ${clear(home).toFixed(2)} against ${shallow.toFixed(2)}`)
+  }
+})

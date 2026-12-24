@@ -54,15 +54,15 @@ Each one points to a place on the island where you can go and look for yourself.
 
 The rope hangs beside the board. In two earlier places by the door it blocked the view from the back desks, or hung behind the camera, so you could not see what you were pulling. Beside the board it is ahead of you as you walk in. The bell swings from side to side, because that is the clearest direction to see from the court and the village.
 
-A plain **E** beside a desk sits you down. Aim at the board to read it.
+A plain **E** beside a desk sits you down. Aim at the board to read it. You can also read it from a chair near the board, without standing up.
 
 ## Host and saves
 
-The host records one number: the time of the last pull. Each screen works out the swing of the bell, the movement of the rope and the time of each stroke from that number, so both players see the same bell. Only the moment you hear it differs, because you may stand in different places. The host ignores a pull for the first 2.6 seconds, while the bell is still swinging hard. The rope keeps its prompt during that time. In an early version the prompt vanished, and a quick second press sat the player on the nearest chair. A screen that learns of the pull late takes that time off the delay, so the sound still matches the swing. If it learns 0.9 seconds late or more, it skips the sound. The pull is not saved. A loaded game starts with a still bell.
+The host records one number: the time of the last pull. Each screen works out the swing of the bell, the movement of the rope and the time of each stroke from that number, so both players see the same bell. Only the moment you hear it differs, because you may stand in different places. The host ignores a pull for the first 3.4 seconds, until the clapper has struck for the last time. An earlier wait of 2.6 seconds let the old ring strike once more in the middle of the new swing. The rope keeps its prompt during that time. In an early version the prompt vanished, and a quick second press sat the player on the nearest chair. A screen that learns of the pull late takes that time off the delay, so the sound still matches the swing. If part of the ring has already gone by, it starts from the right moment inside the ring, not from the first stroke. The caption for a far player follows the same rule. While the bell rings, its direction and loudness follow you as you walk, so the school never seems to jump behind you. The pull is not saved. A loaded game starts with a still bell.
 
 ## Check it
 
-`node --experimental-strip-types --test test/school-room.test.mjs` covers the door, the way to each chair, a shared pull, the private notes and the delay. In the [Workbench](../../workbench.html#house), choose **Island houses → School** and drag **School bell** to step through the swing. **Island sounds** plays the bell with its real delay and loudness at the distance you choose. For pictures, run `npm run capture -- --preset school-inside,school-bell-rope,school-evening`.
+`node --experimental-strip-types --test test/school-room.test.mjs` covers the door, the way to each chair, a late update, a shared pull, the private notes and the delay. In the [Workbench](../../workbench.html#house), choose **Island houses → School** and drag **School bell** to step through the swing. **Island sounds** plays the bell with its real delay and loudness at the distance you choose. For pictures, run `npm run capture -- --preset school-inside,school-bell-rope,school-evening`.
 
 The live checkpoint **Seabrook · Ring the school bell** starts both players outside the door.
 
