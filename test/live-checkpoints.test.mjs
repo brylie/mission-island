@@ -169,6 +169,21 @@ for (const { id: checkpoint } of scenarioCatalog) {
         assert.equal(game.tick().residents.bram.active, 'bram-staging')
         assert.ok(state.items.some(({ kind, delivered }) => kind === 'crate' && !delivered), 'a crate waits in the yard')
       }
+      else if (checkpoint === 'home-shop') {
+        // Let loose cargo settle before the family reaches the controls.
+        for (let i = 0; i < 90; i++) game.tick()
+        const ready = game.tick()
+        assert.equal(ready.crewCoins, 0)
+        if (b) assert.match(actionHint(ready, ready.players[1])[1], /showroom/i)
+        for (const balance of [2, 4]) {
+          const stop = game.tick()
+          assert.match(actionHint(stop, stop.players[0])[1], /pick up crate/i)
+          a.dispatch({ type: 'interact' })
+          assert.match(actionHint(game.tick(), stop.players[0])[1], /deliver crate/i)
+          a.dispatch({ type: 'interact' })
+          assert.equal(game.tick().crewCoins, balance)
+        }
+      }
       else if (checkpoint === 'harbor-delivery') {
         assert.equal(state.mission, 'delivery')
         assert.match(actionHint(state, state.players[0])[1], /crate/i)

@@ -10,3 +10,11 @@ export const table: Garden = {
     { id: 'wind', at: { col: 9, row: 11, turn: 2, colour: 1 }, version: 1, by: 0 },
   ],
 }
+
+export const patioPreview: Garden = {
+  pieces: [
+    { id: 'blue', at: { col: 0, row: 0, turn: 0, colour: 0 }, version: 1, by: 0 },
+    { id: 'glow', at: { col: 2, row: 0, turn: 0, colour: 4 }, version: 1, by: 0 },
+    { id: 'petals', at: { col: 6, row: 1, turn: 0, colour: 1 }, version: 1, by: 0 },
+  ],
+}

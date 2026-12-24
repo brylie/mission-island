@@ -11,7 +11,8 @@ import { visitingSeat } from '../garden-guest.ts'
 import { cushionFor } from '../sitting.ts'
 import { distance } from '../world.ts'
 import { motionTime } from '../weather.ts'
-import { belonging, catalogue, flatWeave, layout, type Arrangement, type Garden, type PieceKey } from '../yard.ts'
+import { patios, plotFor } from '../garden-sites.ts'
+import { belonging, catalogue, flatWeave, layout, storage, type Arrangement, type Garden, type PieceKey } from '../yard.ts'
 import type { AudioEngine, Point3 } from './engine.ts'
 import { fittingCue, type YardVoice } from './garden-recipes.ts'
 
@@ -80,6 +81,18 @@ function hearBend(engine: AudioEngine, listener: Point3, state: Snapshot, last: 
   tap(engine, listener, { ...bend.pile, y: groundHeight(bend.pile) }, 'bough', epoch)
 }
 
+function hearPlot(engine: AudioEngine, listener: Point3, state: Snapshot, last: Snapshot, home?: number) {
+  for (const piece of storage(state.greenLife, home)?.pieces ?? []) {
+    const prior = belonging(storage(last.greenLife, home), piece.id)
+    if (prior?.version === piece.version) continue
+    const at = piece.at ?? prior?.at
+    if (at) knock(engine, listener, piece.id, at, piece.version + piece.by, home)
+  }
+  if (home === undefined || !state.greenLife?.rooms?.[home]?.patio?.painted || last.greenLife?.rooms?.[home]?.patio?.painted) return
+  const point = patios[home].front
+  tap(engine, listener, { ...point, y: groundHeight(point) }, 'linen', home)
+}
+
 // Listen only to committed edits, never to the ghost under a pointer.
 // Suppress reconstruction after a clock jump, joining or starting audio.
 export function gardenSounds(engine: AudioEngine) {
@@ -103,17 +116,13 @@ export function gardenSounds(engine: AudioEngine) {
       const spot = cushionFor(state, p.sitting)
       if (spot) tap(engine, listener, { ...spot, y: spot.top }, 'settle', p.sitting)
     }
-    for (const piece of state.greenLife?.garden?.pieces ?? []) {
-      const prior = belonging(last.greenLife?.garden, piece.id)
-      if (prior?.version === piece.version) continue
-      const at = piece.at ?? prior?.at
-      if (at) knock(engine, listener, piece.id, at, piece.version + piece.by)
-    }
+    hearPlot(engine, listener, state, last)
+    for (const { home } of patios) hearPlot(engine, listener, state, last, home)
   }
 }
 
-function knock(engine: AudioEngine, listener: Point3, id: PieceKey, at: Arrangement, seed: number) {
-  const p = layout(catalogue(id)!, at)
+function knock(engine: AudioEngine, listener: Point3, id: PieceKey, at: Arrangement, seed: number, home?: number) {
+  const p = layout(catalogue(id)!, at, plotFor(home))
   tap(engine, listener, { x: p.x, z: p.z, y: p.h }, material(id), seed)
 }
 
@@ -121,12 +130,12 @@ function knock(engine: AudioEngine, listener: Point3, id: PieceKey, at: Arrangem
 // positions, as the preview has no host issuing revision numbers.
 export function auditionPiece(engine: AudioEngine) {
   let previous: string | undefined
-  return (listener: Point3, garden?: Garden) => {
+  return (listener: Point3, garden?: Garden, home?: number) => {
     const piece = garden?.pieces.at(-1)
     if (!piece?.at) return
     const { col, row, turn, colour } = piece.at
-    const now = [piece.id, col, row, turn, colour].join('/')
-    if (now !== previous) knock(engine, listener, piece.id, piece.at, row + col)
+    const now = [home, piece.id, col, row, turn, colour].join('/')
+    if (now !== previous) knock(engine, listener, piece.id, piece.at, row + col, home)
     previous = now
   }
 }

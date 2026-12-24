@@ -36,3 +36,24 @@ export const yardStock = [
   { id: 'house', name: 'Button’s house', hint: 'Bring the little loft passenger home', price: 0, span: [2, 2], size: [0.94, 0.9, 0.95], colour: 1 },
   { id: 'model', name: 'Penny’s cradle', hint: 'Print the little mailboat with Kit', price: 0, span: [3, 2], size: [1.45, 1.17, 0.83], colour: 0 },
 ] as const
+
+// Each patio has its own copy of these patterns. Only the lawn barrel is
+// a growing bed. The flower tub comes with a fixed mix of Sailflowers.
+export const patioStock = [
+  { id: 'petals', name: 'Sailflower tub', hint: 'A pot of flowers for your first morning', price: 0 },
+  { id: 'blue', name: 'Reading chair', hint: 'Face a visitor or look out towards the loft', price: 2 },
+  { id: 'glow', name: 'Porch light', hint: 'A warm pool of light at dusk', price: 1 },
+] as const
+
+export const patio = {
+  unit: 0.6,
+  columns: 8,
+  rows: 4,
+  pathColumns: 2,
+  setback: 0.18,
+  marker: { offset: 0.65, reach: 1.8, height: 0.032 },
+  // The paint is flush with the ground, below the step onto the boards.
+  border: { width: 0.083, height: 0.028, gap: 0.018, inlay: 0.036, pegs: 0.13 },
+  paving: { count: 4, side: 1.12, rise: 0.016, gap: 0.028, tints: ['#b2a285', '#c5ad8b', '#a4957e', '#ccb895'] },
+  emblem: { scale: 1.25, relief: 0.22, worn: '#9b7c58', faded: '#d3b27e', gold: '#ffc054', rim: '#614331', amber: '#ad4628', blue: '#205569' },
+} as const

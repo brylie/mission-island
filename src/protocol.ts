@@ -200,7 +200,7 @@ export type ServerMessage =
   | { type: 'green-shop' }
   | { type: 'open-piano', room: number }
   | { type: 'piano-key', room: number, note: number }
-  | { type: 'green-news', text: string, post?: number }
+  | { type: 'green-news', text: string, post?: number, receipt?: true }
   | { type: 'resident-chat', resident: string }
   | { type: 'tide-staff', time: number }
   | { type: 'field-unavailable' }
@@ -242,7 +242,7 @@ export type ClothingPurchaseResult = 'rotated' | 'bought' | 'already-owned' | 'i
 export const maxSocketPayloadBytes = 640
 export type ClientMessage =
   | { type: 'sailbloom', move: import('./sailbloom').PetalMove }
-  | { type: 'arrange', decision: import('./yard').Decision }
+  | { type: 'arrange', decision: import('./yard').Decision, home?: number }
   | { type: 'join', token: string }
   | { type: 'input', input: Input }
   | { type: 'appearance', appearance: CrewAppearance }

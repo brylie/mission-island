@@ -1,6 +1,6 @@
 # Juniper Island • from your doorstep to Highwood
 
-**Type: design explanation · Status: master plan · Last tended 2026-12-16**
+**Type: design explanation · Status: master plan · Last tended 2026-12-20**
 
 What happens if I step into the shoal? Can you see where the fish went? A short walk from a familiar street should give one player a question and the other a way to answer it. A useful answer changes something back home. Keep discoveries shared, cottage choices personal and the ferry optional.
 
@@ -25,6 +25,23 @@ Tandem soaring, additional transport stories, general mission authoring, shared 
 Give every permanent building a place for a usable interior in the master plan. Extend the survey beyond the village front doors to halls, shops, houses, farm and harbour buildings, and remote cabins and work shelters. An open shed already has a usable interior if its working space and approach are clear. A private house can reserve a living room with visits governed by the resident’s routine. Shop floors should have room to browse and pass, service buildings should have a reason to enter, and work sheds should have space to bring in gear. Open rooms in order of what players can do in them.
 
 Extend the frontage and move ledger with a stable building ID, public or invited access, measured exterior dimensions, potential room area in square metres, the busiest two-player use, and the clearances needed on both sides of the door. Record the room and growth reserve before placing the next road, garden, or building around it. Flag locations that need a wider shell, a different door or a connected interior reached through the surveyed threshold. Use the same doorway, exit, clock and recovery rules for all three cases. Start the detailed survey with Kit’s workshop and a cottage, then walk the hall, market, clinic and a remote building to test whether the contract travels.
+
+### What fits at Amber and Blue today
+
+The [furnishing trial](../mechanics/ferry-green.md#your-own-patio) keeps the front doors and the walk between the cottages. Count these surfaces once in **each** cottage’s 104 m² target lot. The shared walk and shared lawn belong outside both counts.
+
+| Surface per cottage | Size in metres | Area in m² |
+| --- | ---: | ---: |
+| [Cottage shell](../../src/worlds/starter/layout/places.ts) | 4.5 × 3.9 | 17.55 |
+| [Open garden-room floor](../../src/assets/geometry/green-life.ts) | 4.52 × 3 | 13.56 |
+| [Open patio](../../src/assets/geometry/yard.ts), including the path | 4.8 × 2.4 | 11.52 |
+| Total ground in these three surfaces | | **42.63** |
+
+If the survey treats the garden room as covered, the shell and garden room together occupy **31.11 m²**, already **1.11 m² over** the [initial building allowance](#property-area-schedule). The patio adds no enclosed floor. Keep the 12 m² growth reserve intact. The lot boundaries, usable 22 m² inside and contiguous growth ground still need a survey. The future 7 × 6 m room needs a verified fit or a linked interior.
+
+The [patios](../../src/garden-sites.ts) leave 2.2 m between their edges and end 1.24 m before the lawn. With a chair, tub and lamp on both patios, the middle walk and the 1.2 m lane through each patio stay open. Both players can walk to the paired entrance points and back. When the [movement code](../../src/simulation/movement.ts) searches for a fresh recovery location, its wider 0.4 m probe rejects the left point. The wardrobe is 0.27 m away. Both points passed that check at Z −7.95, 0.8 m toward the street. Recheck both approaches before connecting an interior.
+
+Kit’s [3.2 × 1.05 m counter and separate 4.7 × 3.2 m display shell](../../src/assets/geometry/green-life.ts) stay in use. The shoppe still needs its own ground survey against the 182 m² lot, 72 m² initial building, 54 m² usable inside and 30 m² growth targets. Keep the load square clear.
 
 ### Reserve a shared home plot
 
@@ -139,6 +156,7 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 | 53.8,49.35 | Kit’s workshop and furniture samples. | Keep the load square at 57,49.35 and the walk from the north clear |
 | −54.28,10.05 | Shared boat loft. A low stone wall behind the mobile and side berths under a gable. | Approach from the garden side. Preserve the walking route at x −49. |
 | −52,−2.7 · −45,−2.7 | Back walls of the open garden rooms. | Keep both side approaches and the path between homes open |
+| −52,1.68 · −45,1.68 | [Personal patios](../mechanics/ferry-green.md#your-own-patio), playable trial · 2026-12-20. | Each 4.8 × 2.4 m. Keep the middle 1.2 m, street fittings, side walk and separate shared lawn clear. |
 
 The schoolhouse has only a metre of verge west of the north walk. Check the grassy approach past the pickup. Other north fronts sit 4.4–4.5 m from the asphalt edge, south fronts 3.9 m. Use recessed doors and overhanging signs. Frame doors with tended plants, leaving the full walks usable. [Services and hours to trial](seabrook-village-services.md) · [Planned week](starter-island-play-plan.md). The table reserves space. Only the [player guide](../player-guide.md) describes live interactions.
 

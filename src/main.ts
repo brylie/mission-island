@@ -7,6 +7,7 @@ import { bindToolSlots } from './tool-slots'
 import { gardenDrawer } from './yard-ui'
 import { createPiano } from './piano-ui'
 import { createGreenShop } from './green-shop'
+import { workshopReceipts } from './workshop'
 import { bindCheckpointControls } from './live-checkpoint-ui'
 import { careerXpLabels } from './learner-vehicles'
 import './style.css'
@@ -104,7 +105,7 @@ const binoculars = bindBinoculars({ playfield, send, stroke: sendInput, look: lo
 const soundSettings = bindSoundOptions((settings) => renderer?.setSound(settings))
 const reticle = createReticleFocus(playfield, document.querySelector('.reticle'))
 const greenDialog = element<HTMLDialogElement>('workshop-dialog')
-const drawer = gardenDrawer(element('yard-dialog'), () => renderer?.planner, send)
+const drawer = gardenDrawer(element('yard-dialog'), () => renderer?.planner, send, () => id)
 const piano = createPiano(element('piano-dialog'), send)
 const greenShop = createGreenShop(greenDialog, send)
 const openWardrobe = element<HTMLButtonElement>('open-wardrobe')
@@ -149,6 +150,7 @@ const updateRecovery = bindRecoveryOptions(optionsDialog, send)
 const checkpointControls = bindCheckpointControls(optionsDialog, () => token)
 let offerJoinName = false
 let editingName: { id: number, token: string, name: string } | undefined
+const receiveWorkshop = workshopReceipts(guide.receipts, greenShop.receipt, drawer.receipt)
 let actionFeedback: { key: string, label: string, until: number } | undefined
 const updateSlots = bindToolSlots(toolSlots, equip)
 function newToken() {
@@ -259,6 +261,7 @@ function update(state: Snapshot) {
 
 function receive(incoming: ServerMessage) {
   renderer?.hearNotice(incoming)
+  receiveWorkshop(incoming)
   const feedback = starterNoticeFeedback(incoming, id, snapshot, listening)
   if (feedback) actionFeedback = binoculars.echo(feedback)
   switch (incoming.type) {

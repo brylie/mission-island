@@ -1,5 +1,6 @@
 import { readPetals } from '../src/sailbloom.ts'
 import { readDecision } from '../src/yard.ts'
+import { patios, plotFor } from '../src/garden-sites.ts'
 import { cleanCrewName, readAppearance } from '../src/crew-appearance.ts'
 import { isClothingId } from '../src/clothing-catalog.ts'
 import { isInteractionAction } from '../src/interaction-options.ts'
@@ -64,9 +65,10 @@ function planting(raw: unknown): CrewCommand | undefined {
   if (move) return { type: 'sailbloom', move }
 }
 
-function readLayout(raw: unknown): CrewCommand | undefined {
-  const decision = readDecision(raw)
-  if (decision) return { type: 'arrange', decision }
+function readLayout(raw: unknown, home: unknown): CrewCommand | undefined {
+  if (home !== undefined && (typeof home !== 'number' || !Number.isSafeInteger(home) || !patios[home])) return
+  const decision = readDecision(raw, plotFor(home))
+  if (decision) return { type: 'arrange', decision, ...(home !== undefined && { home }) }
 }
 
 function readPrimary({ phase, aim }: Record<string, unknown>): CrewCommand | undefined {
@@ -88,7 +90,7 @@ export function readCrewCommand(message: Record<string, unknown>): CrewCommand |
       return planting(message.move)
     }
     case 'arrange':
-      return readLayout(message.decision)
+      return readLayout(message.decision, message.home)
     case 'equip': {
       const item = starterTools.find((tool) => tool === message.item)
       if (item) return { type: 'equip', item }

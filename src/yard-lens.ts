@@ -4,16 +4,17 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { Scene } from '@babylonjs/core/scene'
 import type { Design } from './yard'
-import { yardCentre } from './yard'
+import { plotCentre, type Plot } from './garden-sites'
 import { yard } from './assets/geometry/yard'
 
 const half = 0.5
-const plunge = 0.925
-const slope = Math.sqrt(1 - plunge * plunge)
+const lawnPlunge = 0.925
+const patioPlunge = 0.997
+const patioHeadroom = 1.86
+const planningFill = 0.65
 const clearance = 1.65
 const eye = 16
 const ear = 2.35
-const table = new Vector3(yardCentre.x, ear, yardCentre.z - ear * slope)
 const lift = 0.41
 const closeSpan = 1.46
 export const flowerLayer = 0x04000000
@@ -33,7 +34,12 @@ export function yardLens(scene: Scene, canvas: HTMLCanvasElement, people: { root
   const whole = camera.layerMask
   camera.minZ = near
   camera.mode = Camera.ORTHOGRAPHIC_CAMERA
+  const table = Vector3.Zero()
   let surface: HTMLElement | undefined
+  let plot: Plot = yard
+  let centre = plotCentre(plot)
+  let plunge = lawnPlunge
+  let slope = Math.sqrt(1 - plunge * plunge)
   let scale = 1, cx = 0, cy = 0
   let size = ''
   let focus: Design | undefined
@@ -44,7 +50,7 @@ export function yardLens(scene: Scene, canvas: HTMLCanvasElement, people: { root
     const signature = [rect.x, rect.y, rect.width, rect.height, base.x, base.y, base.width, base.height, focus?.x, focus?.z, focus?.heading].join('/')
     if (size !== signature) {
       size = signature
-      scale = Math.max(1, Math.min(rect.width / (yard.unit * yard.columns + clearance), rect.height / (yard.unit * yard.rows * plunge + clearance)))
+      scale = Math.max(1, Math.min(rect.width / (plot.unit * plot.columns + clearance), rect.height / (plot.unit * plot.rows * plunge + clearance)))
       if (focus) scale = Math.max(1, Math.min(rect.width, rect.height) / closeSpan)
       cx = rect.x + rect.width * half
       const down = focus ? petalAngle : plunge
@@ -55,18 +61,21 @@ export function yardLens(scene: Scene, canvas: HTMLCanvasElement, people: { root
       const along = (cy - base.y - base.height * half) / (scale * down)
       const yaw = focus?.heading ?? 0
       const sin = Math.sin(yaw), cos = Math.cos(yaw)
-      const x = (focus ?? yardCentre).x + offset * cos + along * sin
-      const z = (focus ?? yardCentre).z - offset * sin + along * cos
+      const x = (focus ?? centre).x + offset * cos + along * sin
+      const z = (focus ?? centre).z - offset * sin + along * cos
       camera.orthoRight = base.width * half / scale
       camera.orthoLeft = -camera.orthoRight
       camera.orthoTop = base.height * half / scale
       camera.orthoBottom = -camera.orthoTop
       const y = focus ? closeEye : eye
-      camera.minZ = focus ? Math.max(near, y - along * retreat - macroDepth) : near
+      // The cottage canopy and a nearby tree hang above the first row.
+      // Clip overhead branches only in this view. The whole crew stays visible.
+      const depth = focus ? macroDepth : plot.home !== undefined ? patioHeadroom : undefined
+      camera.minZ = depth === undefined ? near : Math.max(near, y - along * retreat - depth)
       camera.position.set(x - sin * y * retreat, y * down, z - cos * y * retreat)
       camera.setTarget(new Vector3(x, 0, z))
-      surface.style.setProperty('--pitch', yard.unit * scale + 'px')
-      surface.style.setProperty('--rise', yard.unit * scale * plunge + 'px')
+      surface.style.setProperty('--pitch', plot.unit * scale + 'px')
+      surface.style.setProperty('--rise', plot.unit * scale * plunge + 'px')
       surface.style.setProperty('--bias', lift * scale + 'px')
     }
     scene.activeCamera = camera
@@ -74,6 +83,9 @@ export function yardLens(scene: Scene, canvas: HTMLCanvasElement, people: { root
   }
   return {
     frame,
+    // The atmosphere recomputes the fill each frame. Keep the plan readable
+    // after dusk without changing the hour or lighting a visitor's view.
+    fill: (view: Camera, ambient: number) => view === camera ? Math.max(planningFill, ambient) : ambient,
     listener: (view: Camera) => view === camera ? table : view.position,
     zoom(point?: Design) {
       if (point && !focus) {
@@ -82,9 +94,17 @@ export function yardLens(scene: Scene, canvas: HTMLCanvasElement, people: { root
       camera.layerMask = point ? flowerLayer : whole
       focus = point
     },
-    open(element?: HTMLElement) { surface = element },
+    open(element?: HTMLElement, area: Plot = yard) {
+      surface = element
+      plot = area
+      centre = plotCentre(plot)
+      plunge = plot.home === undefined ? lawnPlunge : patioPlunge
+      slope = Math.sqrt(1 - plunge * plunge)
+      table.set(centre.x, ear, centre.z - ear * slope)
+      size = ''
+    },
     point(x: number, y: number) {
-      return { x: yardCentre.x + (x - cx) / scale, z: yardCentre.z + (cy - y) / (scale * plunge) }
+      return { x: centre.x + (x - cx) / scale, z: centre.z + (cy - y) / (scale * plunge) }
     },
   }
 }

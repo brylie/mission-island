@@ -4,6 +4,7 @@ import { player, setup, tokens } from './support/game-harness.mjs'
 import { gathering, houseStock, joinerRoute } from '../src/assets/geometry/green-life.ts'
 import { rooms } from '../src/garden-sites.ts'
 import { firstGreen, succession } from '../src/green-life.ts'
+import { listing } from '../src/workshop.ts'
 import { validGreenLife } from '../server/green-life.ts'
 import { currentDrawing, nextRound } from '../src/island-post.ts'
 import { ferryStages, initialFerryRepair } from '../src/ferry-repair.ts'
@@ -62,7 +63,7 @@ test('Kit swaps finishes at dawn, preserving purchases and both free starting fi
     save.islandTime = 0
     save.crewCoins = 9
   })
-  const choose = (client, id) => act(client, 'choose-finish', houseStock.findIndex((item) => item.id === id))
+  const choose = (client, id) => act(client, 'choose-finish', listing(houseStock.findIndex((item) => item.id === id), client.state.islandTime))
   choose(first.a, 'rose')
   choose(first.b, 'chess')
   choose(first.a, 'piano')

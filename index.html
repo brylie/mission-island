@@ -196,9 +196,14 @@
           <p>Walk between the cottages, then left to the boat loft. Each take a line. Walk back to lift your end of the ferry to the lamp. E ties a line so you can switch ends.</p>
           <details>
             <summary>Home, garden and the village</summary>
-            <p>Press E at the chest for tools and a carrot seed. Try the garden room behind your cottage.</p>
+            <p>Press E at the chest for tools and a carrot seed. Follow the stones between the cottages. Stand on the sunrise or stars behind your home and press E with empty hands to place your free Sailflower tub.</p>
+            <p>One crate delivery pays for a reading chair. Check the home and the crew bank before you confirm at Kit’s. Place it from your patio storage. Anyone can sit. Use the paint box behind Blue to arrange the shared lawn together.</p>
             <p>Find Tove and the brass post pocket at the clock hall in Seabrook. Walk north to Ferry Green for furniture.</p>
             <p>At night, press E at your own door. Dawn starts when every connected crewmate turns in. Press E again or walk away to cancel.</p>
+          </details>
+          <details id="guide-receipts" hidden>
+            <summary>Recent receipts from Kit’s</summary>
+            <div></div>
           </details>
         </section>
         <section>
@@ -387,7 +392,7 @@
 
     <dialog id="yard-dialog" aria-label="Arrange our garden">
       <section class="yard-shelf">
-        <header><h2>Our garden</h2><button data-yard="done">Done</button></header>
+        <header><h2 data-yard="title">Shared lawn</h2><button data-yard="done">Done</button></header>
         <div id="yard-inventory" data-yard="stock" tabindex="0" role="group" aria-label="Our things"></div>
         <footer><span data-yard="bank"></span><button data-yard="more" aria-controls="yard-inventory">More ↓</button></footer>
       </section>
@@ -401,14 +406,16 @@
         <div data-flower="choices" role="group" aria-label="Saved flowers"></div>
         <p data-flower="hint" role="status"></p>
       </section>
-      <div data-yard="lawn" tabindex="0" role="group" aria-label="Garden layout">
+      <span data-yard="receipt" class="shop-receipt" role="status"></span>
+      <div data-yard="lawn" tabindex="0" role="group" aria-label="Garden layout" aria-describedby="yard-choice yard-hint">
         <div data-yard="outline"><div data-yard="selection" hidden></div></div>
       </div>
       <section class="yard-tools">
-        <div><strong data-yard="name"></strong><span data-yard="status" role="status"></span></div>
+        <div><strong data-yard="name" id="yard-choice"></strong><span data-yard="status" id="yard-hint" role="status"></span></div>
         <div data-yard="colours" role="group" aria-label="Paint"></div>
         <button data-flower="open" hidden>Grow flowers</button>
-        <button data-yard="turn">Turn</button>
+        <button data-yard="care" hidden></button>
+        <button data-yard="turn">Turn (R)</button>
         <button data-yard="place">Place</button>
         <button data-yard="store">Put away</button>
         <button data-yard="cancel">Cancel</button>

@@ -1,6 +1,6 @@
 # Asset Workbench
 
-**Developer guide · Working tool · Last tended 2026-12-17**
+**Developer guide · Working tool · Last tended 2026-12-20**
 
 Choose **Storylines** in the header to [follow a resident’s work, try a visit and edit dialogue](storylines.md). The [story graph](../workbench.html?view=storylines) opens in its own view. You can also query it from the terminal.
 
@@ -403,6 +403,14 @@ To see the scales, choose **Starter buildings → Island houses → Market** and
 ### Wind on the walk · 15 December 2026
 
 In Landscape choose **Scenic view → Seabrook · Sailmakers’ walk**. Advance time to follow the crease from mast to fork. The [pennant](../src/assets/old-sail-loft.ts) takes its heading and slack from the island wind, with a separate motion clock for ripples. Use **Listen here** by each of the four trees and then in the open on the dune. The same menu also includes Ferry Green, the reading room, the Alder reed margin and the kelp garden.
+
+### Compare the two patios
+
+**Preview · 2026-12-20.** Open [Cottage patios · A place of your own](../workbench.html#cottage-patio). Switch **Home** between Amber and Blue and compare the picture in the path with **Fresh paint** on and off. Turn **Set for visitors** off to study one piece. Try different **Paint** and **Face** settings. **Listen here** lets you hear the material as you move the piece.
+
+Select **Reading chair**. Set **From boards** to 1 and **Across** to 4. Read the warning about the middle path. Turn **Set for visitors** back on and try **Across** 7, **From boards** 2. That space belongs to the tub. An invalid pose shows the chair alone so you can examine its footprint. The game prevents committing that pose.
+
+Return the chair to **Across** 1, **From boards** 1. Try **Island hour** before and after dusk with the porch light by the chair. The study uses the game’s sites, meshes, layout check and lighting. Sit down or touch up the paint in the [live scenario](playtests/juniper-family.md#make-a-home-on-juniper) to hear those actions and test the bank, deliveries and visits. To keep the result over a host restart, use a named save in the regular game.
 
 ### Arrange the garden behind Blue
 

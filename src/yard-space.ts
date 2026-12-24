@@ -1,6 +1,7 @@
 import { alongPath, teaRoute } from './garden-guest.ts'
 import { teaDrive } from './worlds/starter/residents/wren-route.ts'
-import { yard } from './assets/geometry/yard.ts'
+import { patio, yard } from './assets/geometry/yard.ts'
+import { pathStart, patios, type Plot } from './garden-sites.ts'
 import { homeware } from './assets/geometry/yard-ware.ts'
 import { offset } from './world.ts'
 import { coversSeat, cushionFor, cushionTop, leavesKneeRoom } from './sitting.ts'
@@ -8,18 +9,17 @@ import { plank } from './gate-repair.ts'
 import type { Snapshot } from './protocol.ts'
 import { isInsideTruck } from './simulation/movement.ts'
 import type { Point } from './world.ts'
-import { arrangements, belonging, catalogue, fits, flatWeave, layout, sits, type Decision, type Design } from './yard.ts'
+import { arrangements, belonging, catalogue, fits, flatWeave, layout, sits, storage, type Decision, type Design } from './yard.ts'
 
 const half = 0.5
 const reach = 0.42
 const loose = 0.55
 const cart = 1.24
 const ball = 0.18
-const { columns, rows } = yard
 
 // With a border open all the way around, every patch of open lawn must
 // have a way out. Don't make either player jump a wall to get home.
-export function openLawn(parts: readonly Design[]) {
+export function openLawn(parts: readonly Design[], { columns, rows }: Plot = yard) {
   const tiles = new Uint8Array(columns * rows)
   const queue: number[] = []
   for (const piece of parts) {
@@ -47,7 +47,9 @@ export function openLawn(parts: readonly Design[]) {
 }
 
 export function yardSolids(state: Pick<Snapshot, 'greenLife'>) {
-  return arrangements(state.greenLife?.garden).flatMap((piece) => {
+  const pieces = arrangements(state.greenLife?.garden)
+  for (const plot of patios) pieces.push(...arrangements(storage(state.greenLife, plot.home), plot))
+  return pieces.flatMap((piece) => {
     if (flatWeave(piece.id)) return []
     const [width, , depth] = catalogue(piece.id)!.size
     const box = (z: number, d: number, h: number) =>
@@ -74,20 +76,28 @@ function reason(state: Snapshot, d: Design) {
   if ((barrow && near(barrow, cart)) || [state.truck, ...Object.values(state.vehicles)].some((truck) => isInsideTruck(truck, d, buffer))) return 'Move the wheels first'
 }
 
-export function changeProblem(state: Snapshot, change: Decision) {
-  const garden = state.greenLife?.garden
+export function onPath(d: Design) {
+  return d.home !== undefined && d.col < pathStart + patio.pathColumns && d.col + d.cols > pathStart
+}
+
+export function layoutProblem(parts: Design[], plot: Plot) {
+  if (parts.some(onPath)) return 'Keep the middle path clear · try either side'
+  if (!leavesKneeRoom(parts)) return 'Leave a space in front of the seat'
+  if (!openLawn(parts, plot)) return 'Leave a path through'
+}
+
+export function changeProblem(state: Snapshot, change: Decision, plot: Plot = yard) {
+  const garden = storage(state.greenLife, plot.home)
   const item = catalogue(change.id)!
   const current = belonging(garden, item.id)
   if (change.version !== (current?.version ?? 0)) return 'Your friend changed this. Pick it again.'
   if (current?.at) {
-    const busy = reason(state, layout(item, current.at))
+    const busy = reason(state, layout(item, current.at, plot))
     if (busy) return busy
   }
   if (!change.at) return current?.at ? undefined : 'Already put away'
-  const next = layout(item, change.at)
-  const others = arrangements(garden).filter((p) => p.id !== next.id)
+  const next = layout(item, change.at, plot)
+  const others = arrangements(garden, plot).filter((p) => p.id !== next.id)
   if (!fits(next, others)) return 'This spot is full'
-  if (!leavesKneeRoom([...others, next])) return 'Leave a space in front of the seat'
-  if (!openLawn([...others, next])) return 'Leave a path through'
-  return reason(state, next)
+  return layoutProblem([...others, next], plot) ?? reason(state, next)
 }

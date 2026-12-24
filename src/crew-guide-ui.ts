@@ -27,6 +27,21 @@ function showHours(neighbors: HTMLElement) {
   }))
 }
 
+function crewPay(state: Snapshot, player: Player) {
+  const balance = `Crew bank · ${state.crewCoins} ${state.crewCoins === 1 ? 'coin' : 'coins'}`
+  const latest = state.lastStarterPay && starterPay[state.lastStarterPay]
+  const receipt = latest
+    ? `Last starter payout · ${latest.label} · +${latest.coins} coins.`
+    : `Starter pay goes straight into the shared crew bank. Earn ${jobPay.crate} coins per crate, ${jobPay.delivery} extra for finishing the delivery, and ${jobPay.fire} for clearing the lookout fire.`
+  const xp = player.deliveryXp ?? 0
+  const certification = xp >= haulerUnlockXp
+    ? 'Certified to drive the Slatecliff ore truck.'
+    : `Slatecliff ore truck certification takes ${haulerUnlockXp} driver XP. Earn ${crateDriverXp} XP for each crate you haul by truck and your crew delivers.`
+  const kept = favorTitle(state.lastFavorPay)
+  const favorPay = kept ? ` Last favor · ${kept} · +${state.lastFavorPay!.coins} coins.` : ''
+  return `${balance}. ${receipt}${favorPay} ${xp} driver XP. ${certification} ${careerProgressText(player.drivingXp)}`
+}
+
 export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismissed: boolean) => void, act: Parameters<typeof createResidentConversation>[1]) {
   const title = dialog.querySelector<HTMLElement>('#guide-title')!
   const note = dialog.querySelector<HTMLElement>('#guide-note')!
@@ -39,6 +54,7 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
   const workTitle = dialog.querySelector<HTMLElement>('#guide-work-title')!
   const work = dialog.querySelector<HTMLElement>('#guide-work')!
   const pay = dialog.querySelector<HTMLElement>('#guide-pay')!
+  const receipts = dialog.querySelector<HTMLDetailsElement>('#guide-receipts')!
   const lead = dialog.querySelector<HTMLElement>('#guide-lead')!
   const toggle = dialog.querySelector<HTMLButtonElement>('#toggle-fisher-lead')!
   const slips = dialog.querySelector<HTMLElement>('#ferry-slips')!
@@ -130,22 +146,11 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
           : state.mission === 'fire'
             ? 'Pick up the extinguishers at Fire Supplies and head to Forest Lookout. Putting out the fire opens the Harbor Job Board back at the depot.'
             : 'Cross the depot lane to the Harbor Depot crate stack south of the cottages. One crewmate can load the flatbed from the back with E while the other boards with F. Once loaded, follow the road east to Seabrook. Next comes the lookout fire, then the job board beside the depot.'
-    const balance = `Crew bank · ${state.crewCoins} ${state.crewCoins === 1 ? 'coin' : 'coins'}`
-    const latest = state.lastStarterPay && starterPay[state.lastStarterPay]
-    const receipt = latest
-      ? `Last starter payout · ${latest.label} · +${latest.coins} coins.`
-      : `Starter pay goes straight into the shared crew bank. Earn ${jobPay.crate} coins per crate, ${jobPay.delivery} extra for finishing the delivery, and ${jobPay.fire} for clearing the lookout fire.`
-    const xp = player.deliveryXp ?? 0
-    const certification = xp >= haulerUnlockXp
-      ? 'Certified to drive the Slatecliff ore truck.'
-      : `Slatecliff ore truck certification takes ${haulerUnlockXp} driver XP. Earn ${crateDriverXp} XP for each crate you haul by truck and your crew delivers.`
-    const kept = favorTitle(state.lastFavorPay)
-    const favorPay = kept ? ` Last favor · ${kept} · +${state.lastFavorPay!.coins} coins.` : ''
     for (const [element, value] of [
       [home, crewHomes[player.id].name],
       [workTitle, heading],
       [work, direction],
-      [pay, `${balance}. ${receipt}${favorPay} ${xp} driver XP. ${certification} ${careerProgressText(player.drivingXp)}`],
+      [pay, crewPay(state, player)],
     ] as const) {
       if (element.textContent !== value) element.textContent = value
     }
@@ -155,6 +160,14 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
 
   return {
     update,
+    receipts: (lines: string[]) => {
+      receipts.hidden = !lines.length
+      receipts.querySelector('div')!.replaceChildren(...lines.map((text) => {
+        const line = document.createElement('p')
+        line.textContent = text
+        return line
+      }))
+    },
     open(state: Snapshot, player: Player, talking: string | false, dismissed: boolean) {
       // The ferry tally board opens in the same dialog as a conversation, without a resident to answer.
       readingTally = talking === 'tally'
