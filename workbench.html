@@ -74,6 +74,7 @@
                   <legend class="sr-only">Map action</legend>
                   <label><input type="radio" name="map-mode" id="landscape-map-jump" checked /> Jump</label>
                   <label><input type="radio" name="map-mode" id="landscape-map-place" /> Place scenery</label>
+                  <label><input type="radio" name="map-mode" id="landscape-map-properties" /> Properties</label>
                 </fieldset>
                 <div class="layout-actions" role="group" aria-label="Draft history">
                   <button type="button" data-layout-history="undo" aria-keyshortcuts="Control+Z Meta+Z" title="Undo draft edit (Ctrl or ⌘ + Z)" disabled>Undo</button>
@@ -81,12 +82,31 @@
                 </div>
               </div>
               <label class="row" id="landscape-map-placement-row" hidden><span id="landscape-map-kind-label">Draft object</span><select id="landscape-map-kind" aria-labelledby="landscape-map-kind-label"></select></label>
+              <div id="property-controls" hidden>
+                <div class="property-picker">
+                  <select id="property-select" aria-label="Master plan property"></select>
+                  <button type="button" id="property-fit">Fit plot</button>
+                </div>
+                <div id="property-size"></div>
+              </div>
               <div class="map-surface" id="landscape-map-surface">
                 <canvas id="landscape-map-canvas" tabindex="0" aria-label="Top-down island terrain" aria-describedby="landscape-map-help landscape-map-keyboard"></canvas>
                 <div id="landscape-map-landmarks" class="map-pins" role="group" aria-label="Landmarks"></div>
                 <canvas id="landscape-map-overlay" aria-hidden="true"></canvas>
                 <div id="landscape-map-shot-pins" class="map-pins" role="group" aria-label="Saved shot pins"></div>
                 <div id="landscape-map-draft-pins" class="map-pins" role="group" aria-label="Draft objects"></div>
+              </div>
+              <p id="property-announcement" class="sr-only" role="status" aria-atomic="true"></p>
+              <div id="property-readout" hidden>
+                <div class="property-legend">
+                  <span>Plot</span><span>Other plots</span><span>Structure</span><span>Open</span><span>Largest open rectangle</span><span>Excluded</span><span>Overlap</span>
+                </div>
+                <div id="property-info"></div><div id="property-note"></div>
+                <label><input type="checkbox" id="property-move" /> Move trial plot with click or Enter</label>
+                <details><summary>How to read this estimate</summary>
+                  <p>Dashed boundaries compare master plan sizes. Other plots may overlap. The footprint counts mapped structures within the boundary, including open floors. It cannot tell us how much room is inside.</p>
+                  <p>Mint samples avoid mapped structures, other plots, door landings, paths, roads, solid props, water and slopes over 15%. Dark ground inside the plot is excluded for one of those reasons. Hatching shows one possible rectangle within the open space. Check access, habitat and terrain in 3D before adopting a site. Trials are temporary.</p>
+                </details>
               </div>
               <div class="map-key" aria-hidden="true">
                 <span class="map-key--focus">Focus</span><span class="map-key--shot">Saved shot</span><span class="map-key--draft">Draft object</span>

@@ -1,6 +1,6 @@
 # Design decisions and open questions
 
-**Type: reference · Established decisions with open questions · Last tended 2026-12-16.** Older tables use the three-column format. Alternatives are recorded alongside the reason.
+**Type: reference · Established decisions with open questions · Last tended 2026-12-24.** Older tables use the three-column format. Alternatives are recorded alongside the reason.
 
 Record a choice here when another designer could reasonably make the opposite choice while working on a different system. Include the reason, the consequence a player can notice, and the evidence that would make the team revisit it. GitHub issues hold the implementation work.
 
@@ -44,6 +44,15 @@ Record a choice here when another designer could reasonably make the opposite ch
 | The Cairn Summit spur ends at a pad on Cairn's ridge about 46 m up, below the 80 m crag, and the spur and the Cairn ridge road allow 15%. | The crag is too steep for any road, so the last climb is on foot. 15% on a short spur is within what the flatbed, pickup and tractor climb. Revisit with the Phase 4 Fire Watch. | [The fire road](../backcountry.md#fire-road) |
 | Grow the island west and north, and cut the new valleys with a river-erosion model. | Alder Creek's basin grew from about 6 ha to 13.7 ha, so a storm can make a creek that is dangerous to wade, and the island from about 0.2 km² to 0.56 km². Rivers organise themselves; a hand-drawn valley and coast looked drawn in. The cost is a 1.4 MB heightmap, a 15 s bake, and a western coast of cliffs. Revisit for the old hills, which still have comb-like gullies from rain alone. | [Island generation](island-generation.md#rivers) · [Watersheds and streams](../craft/watersheds-and-streams.md) |
 | Cairn Summit becomes an 80 m massif: a crag on a granite ridge running north-west, with a broad south-west flank for the summit road. | Three variants were baked and captured: a 52 m north-west ridge, a 52 m west ridge, and this massif. Only the 80 m massif reads as a mountain from the village, and its broad flank gives the summit road an even face to switch back up, with small earthworks. Each crest point sets its own flank widths, so the flank stays clear of the village's protected ground by the crown. The cost is steeper land: about a third of Highwood is now steeper than 0.6. The steep-share check moved from 0.30 to 0.37 with the reason recorded. The Fallow Ridge hero view, which the ridge now blocks, became the view home from Cairn Summit. Growing the island was considered and not needed: south-west growth would cross the join sector's edge onto the old island's shore, and west growth would outgrow the heightmap's 500 KB budget. | [Island generation](island-generation.md) · [Highwood backcountry](../backcountry.md) |
+
+### One flexible home plot
+
+**Planned direction · 2026-12-20.** No site is chosen and no shared home is playable yet.
+
+| Context and choice | Reason and consequence | What we rejected | Where to follow it |
+| --- | --- | --- | --- |
+| Give the shared crew home one flexible total of about 1,440 m². The crew decides how much goes to rooms, workshops, garden or open ground. | Crews differ. One may want a large house with no garden, another a small cottage with room outdoors. They can change their mind without losing stored belongings. The host still has to protect access, public paths, neighbours and habitat. Revisit if crews build themselves into a corner or ask for guidance on where to start. | Fixed reserves of 432 m² for the house and 120 m² for a garden. They protect growing room, but they also decide the layout before anyone has played. | [Shared home plot](juniper-island.md#reserve-a-shared-home-plot) |
+| Compare sites by the largest open rectangle as well as total open ground. | Several small pockets can add up to a generous total and still leave no room for a building. On 2026-12-24 Amber’s lot measured about 18 m² open, but its largest rectangle was only 6 × 2 m. Part of the loss comes from overlapping plans for the shared lawn and the freight yard. The figure will change when those boundaries are settled. | A single area figure for each site. | [Property survey](../workbench.md#property-survey) |
 
 ## Questions with a way to answer them
 

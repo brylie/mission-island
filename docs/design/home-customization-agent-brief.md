@@ -1,6 +1,6 @@
 # Make a home on Juniper
 
-**Persistent implementation prompt · Proposed**
+**Persistent implementation prompt · Proposed · Last tended 2026-12-24**
 
 Use this brief when home customization is scheduled. Start by reviewing Juniper on current `origin/main`, then build and verify the first playable slice below. Treat the Juniper master plan and subsequent developer decisions as the current authority. Record any new player-facing rules or ownership decisions in the handbook alongside the implementation. [Juniper master plan](juniper-island.md) · [Decisions](decisions.md) · [Architecture](../architecture.md)
 
@@ -14,7 +14,7 @@ Walk from Amber and Blue to Kit’s workshop on Ferry Green. Buy or switch a roo
 
 ## First playable slice
 
-Use the existing cottages and Kit’s shoppe. Give each cottage one clearly identifiable personal furnishing area at its existing garden room or threshold. Use a small assortment with distinct functions, such as a usable seat, a warm lamp, a potted plant and a finish. Include an affordable first purchase within reach of ordinary paid work. Keep something personal to choose or rearrange on the first morning, before earning coins.
+Use the existing cottages and Kit’s shoppe. For this first trial, give each cottage one clearly identifiable personal furnishing area at its existing garden room or threshold. Use a small assortment with distinct functions, such as a usable seat, a warm lamp, a potted plant and a finish. Include an affordable first purchase within reach of ordinary paid work. Keep something personal to choose or rearrange on the first morning, before earning coins.
 
 1. **Browse.** Let players look at the item in the showroom or use the catalogue. Show its price, availability, ownership, intended indoor or outdoor use and which home receives it. Start with a dependable basics shelf and a small rotating selection drawn from shared island time. Show when the selection changes. Opening, inspecting and previewing are free.
 2. **Buy.** An explicit confirmation spends crew coins and grants the item once. Both players can see the shared balance and what the purchase was for. Send an unplaced item to home storage so the player can leave the shop and decide where it goes later. Keep owned items available for reuse when the display changes.
@@ -22,6 +22,8 @@ Use the existing cottages and Kit’s shoppe. Give each cottage one clearly iden
 4. **Care for it.** Try one optional, short action such as dusting a shelf, weeding a bed, or touching up paint. Show the difference in the scene. The player can leave it for another day and still use the home. Use the playtest to choose which care actions are worth expanding.
 
 **Ownership for the cottage trial.** Each player edits their own cottage furnishing area. Both can visit and use ordinary furnishings. Keep the shared lawn available for edits by either player. Spend from the shared bank under the existing purchase rules, and label the recipient in the confirmation. The larger plot is a later jointly edited home with household storage. Choose how personal belongings move during the move-in design. Model access by home or plot so the current trial can continue while the shared site is surveyed.
+
+The existing furnishing areas are a trial of placement controls. On the shared plot, validate access, conflicts and cost instead of requiring a particular mix or size of rooms and outdoor spaces. At Kit’s, test browsing, trying a chair and walking past another customer using the [shop walkthrough](juniper-island.md#walk-the-shop-before-settling-its-size).
 
 ## Grow from that slice
 
@@ -32,7 +34,7 @@ Use the existing cottages and Kit’s shoppe. Give each cottage one clearly iden
 | **Household shoppe and economy** | Grow the range into furniture, plants, appliances, decorations, paints and building materials as players find uses for them. Give an appliance one clear interaction when introduced. Use tested job payouts to price basics and longer projects. Keep required construction supplies available through a dependable route. Use rotating stock for variety and keep purchased items available at home. |
 | **Upkeep** | Add cleaning, dusting, weeding and repainting where they make a noticeable, satisfying change. Keep homes usable between visits. Compare paint as a creative choice and as a touch-up. Let the crew help with care when invited, and see whether the activity earns a return visit. |
 
-Advance one playable change at a time. The furnishing slice can proceed at the current cottages. The master plan supplies the survey targets and access requirements for the shared plot, with roughly **1,440 m²** gross area and separate house and garden reserves to measure. Keep prices, rotation cadence, the catalogue range and expansion costs provisional until a crew tries them through ordinary play. [Shared home plot in the master plan](juniper-island.md#reserve-a-shared-home-plot)
+Advance one playable change at a time. The furnishing slice can proceed at the current cottages. The master plan supplies the survey targets and access requirements for the shared plot, with roughly **1,440 m²** gross area for the crew to divide as they choose. Keep the home, garden, patio and yard flexible. A player can skip outdoor features entirely. Test a spacious home with no garden and a smaller home with generous outdoor space on the same plot. Let the crew convert between uses without losing their stored belongings. Keep prices, rotation cadence, the catalogue range and expansion costs provisional until a crew tries them through ordinary play. [Shared home plot in the master plan](juniper-island.md#reserve-a-shared-home-plot)
 
 ## Floor-plan trial on the shared plot
 
