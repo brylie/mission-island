@@ -42,6 +42,7 @@ To show a code agent what you see, put the reticle on it and press **M** (the **
 | `ferry-yard` | The flatbed is parked in the ferry freight yard with two timber crates behind it. Stack them by the yard pallet. |
 | `summer` | First morning at home. Ordinary cottage arrival, with no gifts or completed jobs. Set `MISSION_ISLAND_DAY_MINUTES=60` for normal summer time. The other test clock is still available. |
 | `harbor-delivery` | The crew starts beside the supply crates with the Harbor Depot delivery active. |
+| `home-shop` | [Make a home on Juniper](docs/playtests/juniper-family.md#make-a-home-on-juniper). First player by the crates at Seabrook, second at Kit’s, empty bank. Press E to lift a crate and E to deliver it. Solo, walk up to Ferry Green after earning the payout. |
 | `learner-pickup` | The starter shift is done. The first player stands at the driver's door of the Fire and Rescue pickup by Fire Supplies, the second at the passenger door. Press **F** to board and drive to the ringed practice stop. |
 | `learner-tractor` | The starter shift is done. The first player stands beside the Island Farm tractor's seat. Press **F** to drive it to the first practice stop at Seabrook Market. |
 | `wren-fit` (default) | One player has the toolbox and the other has the pin. In solo play the toolbox rests by the gate. Press **E** to fit the pin and **E** again to test the swing. |
@@ -67,6 +68,10 @@ To show a code agent what you see, put the reticle on it and press **M** (the **
 | `west-call` | Open **Crew guide** near the split pine at dusk. Meet Jo and lead on foot. With two seats, stop together after greeting Jo. Try **E → Wait with Jo** while the other player scouts ahead and presses **E** by the next tied sail. Let the companion fall behind, catch up and swap roles at the turn. Restart to compare patrol. |
 | `west-finish` | Jo is already walking. Lead the last few metres to the rock shelter and look back towards Rock Turn as the sails come down. Open **Crew guide → Jo’s print · Westfell**. Compare solo and paired arrivals. |
 | `night-watch` | Both players stand at Westfell’s brass dial. Press **E** on a clear night and find the named window to watch a pair of shooting stars. |
+| `odd-jobs` | At the harbor board on a dry morning with three [odd jobs](docs/mechanics/odd-jobs.md) pinned up. Take one, set it aside, then take another. |
+| `odd-fire` | A bin burns in the depot yard. Fill a sand bucket at the stand and throw it, or fetch an extinguisher. With two players, try both at once. |
+| `odd-search` | Ada is missing in Pinewoods. Open the map, look for boot prints inside the ring, then listen for a call and lead Ada back. |
+| `odd-ewe` | Burnet is loose by Pinewoods. Take the feed bucket at the meadow gate and walk her home. Sprint once to see her bolt, then walk up slowly. |
 | `returning-light` | A dry evening in Pinewoods. Each player stands by a different set of buds. Shelter one, sleep at home, then return in sunlight. A newer scar lies east at Windstone meadow slope. |
 | `fire-watch` | Smoke is reported on a morning that stays dry; a grass fire burns on Windstone meadow slope. One crewmate stands at the foot of the Fire Watch stairs and the other by its fire station. Climb the tower, sight the fire finder, then take an extinguisher west and put the fire out. |
 

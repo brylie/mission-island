@@ -11,12 +11,16 @@ import { distance } from './world'
 import { careerUnlockXp, drivingCareers, finishedTourBeside, learnerVehicles, practiceStop, practiceStopXp, practiceTourRestartHint, type LearnerVehicleId } from './learner-vehicles'
 import { starterResidents } from './worlds/starter/residents'
 import { wildfireCard } from './wildfire-card'
+import { calloutReminder, oddJobCard } from './odd-job-copy'
+import { urgentCallout } from './odd-jobs'
 import { practiceRouteView } from './practice-route'
 
 const deliveryHintReach = 11
 const sampleCheckoutSteps = 2
 const initialDeliveryQuota = 3
 const percentScale = 100
+
+interface MissionCard { label: string, title: string, detail: string, progress: string, value: number, max: number, text: string, instruction: string, tone?: 'danger' }
 
 // The first resident favor under way that has no card of its own.
 function residentFavorCard(state: Snapshot, local: Player) {
@@ -88,11 +92,16 @@ function deliveryCard(state: Snapshot) {
   }
 }
 
-export function missionCard(state: Snapshot, id: number, carryPost = true) {
+// Whatever the card shows, a callout under way gets one line on it.
+export function withCallout<Card extends Pick<MissionCard, 'label' | 'instruction'>>(state: Snapshot, id: number, card: Card): Card {
+  return card.label === 'CALLOUT' ? card : { ...card, instruction: card.instruction + calloutReminder(state, id) }
+}
+
+export function missionCard(state: Snapshot, id: number, carryPost = true): MissionCard {
   const local = state.players.find((entry) => entry.id === id)
   if (local?.seat && local.vehicle) return learnerCard(state, local, local.vehicle)
   const job = activeJob(state)
-  const post = carryPost && !job && state.mission !== 'fire' && !state.events.fire && postGuide(state)
+  const post = carryPost && !job && state.mission !== 'fire' && !state.events.fire && !urgentCallout(state) && postGuide(state)
   if (post && !state.items.some((item) => item.onBed || item.holder === id)) {
     const value = state.greenLife!.post!.active!.collected.length
     const max = handoffLimit
@@ -117,6 +126,8 @@ export function missionCard(state: Snapshot, id: number, carryPost = true) {
   if (job?.kind === 'market') return marketCard(job, state.jobs.active?.progress ?? 0)
   const wildfire = wildfireCard(state)
   if (wildfire) return wildfire
+  const odd = oddJobCard(state, id)
+  if (odd) return odd
   // A finished tour's restart card, beside its vehicle, never hides an active job or fire.
   const finished = local && !local.seat ? finishedTourBeside(state, local) : undefined
   if (local && finished) return learnerCard(state, local, finished)

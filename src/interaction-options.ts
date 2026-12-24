@@ -1,4 +1,5 @@
 import { winchOption } from './rescue-winch.ts'
+import { oddJobActions, oddJobInteractions } from './interactions/odd-jobs.ts'
 import { westActions, westInteractions } from './interactions/west.ts'
 import { teaActions, teaInteractions } from './interactions/tea.ts'
 import { walkActions, walkInteractions, walkQuestions } from './interactions/walks.ts'
@@ -35,6 +36,7 @@ const actionPolicies = mergeDisjoint(
   greenActions,
   teaActions,
   westActions,
+  oddJobActions,
   postalActions,
   musicActions,
   posting,
@@ -114,6 +116,8 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     ...fireWatchInteractions(state, player),
     ...(held ? [putDownOption(state, player, held)] : []),
     ...(joining ? rig : []),
+    // Today's marked spots come before the furniture that is always there.
+    ...oddJobInteractions(state, player, Boolean(held)),
     ...homeInteractions(state, player),
     ...farm,
     ...orderInteractions(state, player),

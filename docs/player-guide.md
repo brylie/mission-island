@@ -1,6 +1,6 @@
 # Playing on Juniper Island
 
-**Player guide · Playable on Juniper · Last tended 2026-12-19**
+**Player guide · Playable on Juniper · Last tended 2026-12-20**
 
 Join the same host using the [LAN instructions](../README.md#play-on-your-local-network). On your first visit, enter a game name or choose **Skip for now** to play as Crew 1 or Crew 2. The host saves your name and shows it above your character. Change it later in the crew panel or **Options → Crew appearance**.
 
@@ -95,6 +95,14 @@ Wildfires break out now and then once the starter shift is done. When smoke is r
 
 Each completed order deposits its posted reward once in the crew bank. Both islands show the same balance. Either player can use it to buy seeds or a uniform. Each order adds one of four marks on the ferry charter. Neighbours, the post office, Windstone gliders and Button can also help. Coins are available to spend along the way. See the [crew orders specification](mechanics/crew-orders.md) for payouts and rules.
 
+## Odd jobs and surprises
+
+After the starter shift, three small jobs are pinned to the harbor board each morning. Tidy the beach, wipe the street lamps, carry a parcel. They pay 4 to 8 coins and change every dawn. Take one at the board. If you change your mind, set it aside there for free. What you have done stays done until the next dawn.
+
+Some days bring a surprise: smoke in a yard, a walker missing in the woods, a ewe on the loose. The mission card says what happened and the small map closes in when you get there. You can help or leave it. If nobody goes, the residents deal with it and nobody minds.
+
+The more you do of one kind of work, the better the crew gets at it. The crew guide shows what you have learned. [Every job and how it works](mechanics/odd-jobs.md).
+
 ## Restoring the ferry terminal
 
 Harbor Depot road ends at the ferry terminal, behind a striped barrier. Read the tally board at the corner of the freight yard beside the barrier. Finish the first shift and get four signatures. Harbor orders count. So does each new neighbour you help. The post office signs for a completed round. Try bringing Button down from the loft and look for a paw print.
@@ -117,7 +125,13 @@ Wren lives in the lilac-roofed cottage just east of the Blue cottage. The garden
 
 **Have a cup of tea.** The teal shop beside the hall is open, so walk in. Press **E** at one of the three tins on the counter to pour, then sit down at any table and press **E** to sip. Sit at the same table as a friend with a cup and you can raise them together. It's free. See [Tide Tea](mechanics/tide-tea.md).
 
-**Follow the walk beside the hall.** Cross to Ferry Green. Look for Kit by the furniture samples and try **E** at the counter. Coins come from your shared bank. Room finishes, a piano or a cushioned settle go behind your own cottage at Harbor Depot. Both of you can play the piano. Outdoor pieces go on the [shared garden shelf](mechanics/ferry-green.md#a-place-for-two). Try **E** by the open paint box behind Blue. You can set out a bench and a tea table from the first morning, even with no coins. Set a barrel beside a seat. Choose **Grow flowers** to try [two colours together](mechanics/ferry-green.md#a-visitor-for-the-evening). Leave a little path from the lilac cottage. Talk to Kit after finishing the first shift and look for the old bell. There is still a story to follow after the ferry opens. See [Ferry Green](mechanics/ferry-green.md) for all the clues.
+**Make a place for a friend.** Walk between the cottages at Harbor Depot. Look for the sunrise behind Amber or the stars behind Blue. At your own picture, press **E** with empty hands to place a free flower tub. Pick a picture from storage. Click the grass or use the arrow keys, **R** to turn and **Place** to keep it. Leave the middle path clear. Try [touching up the paint](mechanics/ferry-green.md#your-own-patio) when you have nothing selected.
+
+**Follow the walk beside the hall.** Cross to Ferry Green and press **E** by Kit’s furniture samples. Choose **Open catalogue**. A delivery crate earns enough for a reading chair. Inspect the price and the home on the label together. Only **Confirm** spends from your crew bank. A room finish, piano or cushioned settle goes straight into your garden room. A patio piece waits in your own storage. Invite a visitor to press **E** by the chair or piano.
+
+Missed a purchase while driving? Stop and open **Crew guide → Recent receipts from Kit’s**. Look for the [last two receipts since you connected](mechanics/ferry-green.md#inside-kits-workshop). Free finish switches count too.
+
+**Arrange something together.** Pieces labelled **Shared lawn** go on the [shared garden shelf](mechanics/ferry-green.md#a-place-for-two). Try **E** by the open paint box behind Blue. You can set out a bench and a tea table from the first morning, even with no coins. Set a barrel beside a seat. Choose **Grow flowers** to try [two colours together](mechanics/ferry-green.md#a-visitor-for-the-evening). Leave a little path from the lilac cottage. Talk to Kit after finishing the first shift and look for the old bell. There is still a story to follow after the ferry opens. See [Ferry Green](mechanics/ferry-green.md) for all the clues.
 
 Mara fishes from the small dock, Ines keeps the Seabrook Market stall, and Bram keeps the freight tally beside the Harbor Depot job board. Each walks to work in the morning and home in the evening on the shared clock. Aim at a resident and press **E** to talk. Look for **Agree to help** or an offer like **Offer to bring carrots**. If Mara or Kit is telling you about the blue boat, choose **Something else…** for ordinary favors. For a shared mystery, ask about [Penny](mechanics/ferry-green.md#penny-post). The navigator can keep the turns on screen with **Crew guide → Follow Penny Post**. Mara would like two carrots, Ines two fish, and Bram a crate set down in the yellow bay beside the depot. Either of you can agree, and either can finish it. The crew bank gets five coins once, the resident trusts the crew a little more, and their greeting changes. Talk again another day and they'll have something new to say about the weather, the island or the neighbors.
 
@@ -201,7 +215,7 @@ Follow the northern hills to discover landmarks. Their names fade with distance 
 
 ## Saves and reconnecting
 
-The host automatically saves in `.mission-island/saves/island-5173.json` for the usual port. The island clock, missions, farm, item positions, crew names, discoveries, the field journal, and personal progress survive a restart. The same browser profile reclaims its crew identity. For a separate named save, start the host with a lowercase slot name.
+The host automatically saves in `.mission-island/saves/island-5173.json` for the usual port. The island clock, missions, farm, item positions, crew names, discoveries, the field journal, and personal progress survive a restart. Use the same browser profile to rejoin. Your furnishings stay with the [cottage and its crew slot](mechanics/ferry-green.md#persistence-and-checks), even if someone else takes that slot later. For a separate named save, start the host with a lowercase slot name.
 
 ```sh
 MISSION_ISLAND_SAVE=weekend npm run dev

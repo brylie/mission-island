@@ -17,13 +17,17 @@ const radius = 8
 const margin = 0.62
 const rise = 0.42
 const furnitureFrame = 1.16
+const chairFrame = 1.29
 const frames = new Map<string, HTMLCanvasElement>()
 let building: Promise<void> | undefined
 
 function models(m: MeshFactory) {
   const fixtures = yardStock.map((piece) => {
     const { root } = furnishing(m, piece.id, yard.colours[piece.colour])
-    return { root, id: piece.id, size: Math.max(...piece.size), height: piece.size[1], z: 0 }
+    // At a three-quarter angle the top rail and front foot of a small
+    // chair project beyond its tallest side.
+    const framing = piece.id === 'blue' || piece.id === 'gold' ? chairFrame : 1
+    return { root, id: piece.id, size: Math.max(...piece.size) * framing, height: piece.size[1], z: 0 }
   })
   const cottage = gardenRoomModel(m, { owned: ['seat', 'piano'], wall: 'cream', floor: 'pine' }, false, false)
   const personal = houseStock.filter((item) => item.category === 'music' || item.category === 'seat').map(({ id }) => {

@@ -12,6 +12,7 @@ import { cushionFor, withinReach } from '../src/sitting.ts'
 import { doorDistance, roomAt, roomCeiling, roomSeats, roomWalls, walkInRooms } from '../src/walk-in-rooms.ts'
 import { buildings } from '../src/world.ts'
 import { greenHomes, publicBuildings } from '../src/worlds/starter/layout/places.ts'
+import { oddJobCatalog } from '../src/worlds/starter/layout/odd-jobs.ts'
 import { starterResidents } from '../src/worlds/starter/residents.ts'
 
 const body = 0.34
@@ -62,6 +63,19 @@ test('every village door has a clear landing, and no rock, tree, road or path ru
         const [a, b] = [path.points[i - 1], path.points[i]]
         for (let t = 0; t <= 20; t++) assert.ok(!inside({ x: a.x + (b.x - a.x) * t / 20, z: a.z + (b.z - a.z) * t / 20 }, 0.05), `${path.name} enters ${home.frontage}`)
       }
+    }
+  }
+})
+
+test('every odd job stop stays outside the buildings, and each delivery waits by its own door', () => {
+  const beside = ({ x, z }, home, room) => Math.abs(x - home.x) < home.w / 2 + room && Math.abs(z - home.z) < home.d / 2 + room
+  for (const { sites } of oddJobCatalog) {
+    for (const { name, at, home, spots } of sites) {
+      for (const stop of [at, home, ...spots].filter(Boolean)) {
+        assert.ok(!village.some((house) => beside(stop, house, body)), `${name} ${stop.x}, ${stop.z}`)
+      }
+      const door = village.find(({ frontage }) => home?.name === (frontage === 'tea' ? 'tea room step' : `${frontage} step`))
+      if (door) assert.ok(beside(home, door, 2) && canWalkAt(home, body, 0), home.name)
     }
   }
 })

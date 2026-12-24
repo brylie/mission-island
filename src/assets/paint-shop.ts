@@ -11,36 +11,39 @@ const rightAngle = Math.PI * half
 const { fan, kick, facing, hinge, stamp, pull, transom, heels, apron } = p
 const { pane, jamb } = joinery
 
-function sunrise(m: MeshFactory, root: TransformNode, front: number, amber: boolean) {
-  const centre = front - facing.centre
+// The same little panel sits upright in the door and flat in the garden path.
+export function cottageEmblem(m: MeshFactory, root: TransformNode, centre: number, height: number, amber: boolean, fresh = true) {
   function inlay(x: number, y: number, offset: number, width: number, tint: string) {
-    const medal = m.cylinder(x, pane.y + y, centre - offset, width, width, facing.inset, fan.segments, tint, root)
+    const medal = m.cylinder(x, height + y, centre - offset, width, width, facing.inset, fan.segments, tint, root)
     medal.rotation.x = rightAngle
   }
   inlay(0, 0, 0, fan.rim, p.lead)
-  inlay(0, 0, facing.inset, fan.inset, p.brass)
+  inlay(0, 0, facing.inset, fan.inset, fresh ? p.brass : p.bare)
   const step = facing.inset + facing.inset
-  inlay(0, 0, step, fan.field, amber ? p.damson : p.midnight)
+  inlay(0, 0, step, fan.field, fresh ? (amber ? p.damson : p.midnight) : (amber ? p.bare : p.overcast))
   const picture = step + facing.inset
   if (amber) {
-    inlay(0, 0, picture, fan.body, p.polish)
-    for (let k = 0; k < fan.rays; k++) {
+    inlay(0, 0, picture, fan.body, fresh ? p.polish : p.trim)
+    const rays = fresh ? fan.rays : 0
+    for (let k = 0; k < rays; k++) {
       const t = Math.PI * k / (fan.rays - 1)
-      m.box(Math.cos(t) * fan.glow, pane.y + Math.sin(t) * fan.glow, centre - picture, fan.length, facing.inset, facing.inset, p.spark, root).rotation.z = t
+      m.box(Math.cos(t) * fan.glow, height + Math.sin(t) * fan.glow, centre - picture, fan.length, facing.inset, facing.inset, p.spark, root).rotation.z = t
     }
   }
   else {
     for (const x of fan.phases) {
+      if (!fresh && x) continue
       const size = x ? fan.star * half : fan.star
-      const y = pane.y + (x ? 0 : fan.rise)
+      const y = height + (x ? 0 : fan.rise)
       m.box(x, y, centre - picture, size, size, facing.inset, p.polish, root).rotation.z = fan.turn
     }
   }
   for (const sign of across) {
+    if (sign < 0 && !fresh) continue
     for (let i = 1; i < fan.ribbon.length; i++) {
       const [x0, y0] = fan.ribbon[i - 1], [x, y] = fan.ribbon[i]
       const dx = x - x0, dy = y - y0
-      const h = pane.y + (y + y0) * half - (sign > 0 ? 0 : fan.drop)
+      const h = height + (y + y0) * half - (sign > 0 ? 0 : fan.drop)
       const width = Math.hypot(dx, dy) + facing.inset
       m.box((x + x0) * half, h, centre - picture - facing.inset, width, fan.swell, facing.inset, sign > 0 ? p.cloud : p.overcast, root).rotation.z = Math.atan2(dy, dx)
     }
@@ -96,7 +99,7 @@ export function paintDoor(m: MeshFactory, root: TransformNode, house: StarterBui
   m.sphere(pull.x, pull.y, front - pull.z, pull.size, pull.size, pull.size, p.brass, root)
   m.box(pull.x, pull.y, proud, pull.key, pull.key, pull.size, p.brass, root)
   if (home) {
-    sunrise(m, root, front, frontage === 'amber')
+    cottageEmblem(m, root, front - facing.centre, pane.y, frontage === 'amber')
     coir(m, root, front)
   }
   else lites(m, root, front, accent)

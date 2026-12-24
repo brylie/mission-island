@@ -2,7 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { tokens, player, setup } from './support/game-harness.mjs'
 import { loft } from '../src/assets/geometry/boat-loft.ts'
+import { patioPreview } from '../src/assets/recipes/yard-preview.ts'
 import { berths, cleats } from '../src/boat-loft.ts'
+import { patios, rooms } from '../src/garden-sites.ts'
+import { firstGreen } from '../src/green-life.ts'
 import { defaultInteraction } from '../src/interaction-options.ts'
 import { daySeconds } from '../src/weather.ts'
 import { validLantern } from '../server/boat-loft.ts'
@@ -109,6 +112,37 @@ test('one player can cleat, change sides and resume at the next catch after a sa
   const next = setup(t, { saved: save }).join(tokens[0])
   assert.deepEqual(next.state.rig.lines.map((end) => end.height), loft.marks[0])
   assert.equal(next.state.greenLife.lantern.rung, 1)
+})
+
+test('both crew can walk from furnished cottage rooms through their patios to their own beds and wake with the same belongings', (t) => {
+  const players = rooms.map(({ floor }, id) => player(id, { x: floor.x, z: floor.z }))
+  const h = setup(t, { players, arrange(save) {
+    save.islandTime = daySeconds * 1.7
+    const life = firstGreen()
+    life.rooms.forEach((room, home) => {
+      const pieces = patioPreview.pieces.map((piece) => ({ ...piece, by: home }))
+      room.patio = { pieces, lampDay: home }
+    })
+    save.world.greenLife = life
+  } })
+  const clients = players.map(({ id }) => h.join(tokens[id]))
+  const before = clients[0].state.greenLife.rooms
+  for (const [home, client] of clients.entries()) {
+    const { south, rows, unit } = patios[home]
+    const berth = berths[home]
+    assert.equal(before[home].patio.pieces.length, patioPreview.pieces.length)
+    walk(h, client, south + (rows + 1) * unit)
+    walk(h, client, berth.x, 'x')
+    walk(h, client, berth.z - (berth.d + unit) / 2)
+    assert.match(defaultInteraction(client.state, client.player)?.label, /loft/)
+    act(client, 'sleep')
+    h.advance()
+  }
+  h.advance()
+  for (const client of clients) {
+    assert.ok(client.state.weather.hour >= 6 && client.state.weather.hour < 7)
+    assert.deepEqual(client.state.greenLife.rooms, before)
+  }
 })
 
 test('a pre-loft save on a new berth moves once and both crew can turn in together', (t) => {

@@ -10,8 +10,8 @@ interface Breach {
   rebuilt: number
 }
 
-// The crew's shared standing with one resident. Trust grows only when a favor is kept, and each
-// favor counts once. Talking never earns trust, and nothing but a knowing false report costs it:
+// The crew's shared standing with one resident. Trust grows when a favor is kept, and each
+// favor counts once. Odd jobs add at most two points per resident (see src/odd-jobs.ts). Talking never earns trust, and nothing but a knowing false report costs it:
 // a failed attempt, a disconnect or a declined favor carries no penalty.
 export interface ResidentRecord {
   trust: number
@@ -84,6 +84,14 @@ export function keepFavor(state: Ledger, resident: ResidentDefinition, favor: Fa
   state.crewCoins += coins
   state.lastFavorPay = { resident: resident.id, favor: favor.id, coins }
   return { ...state.lastFavorPay, trust, restored }
+}
+
+// Goodwill from work outside a favor. A broken promise is mended first, so it earns nothing until then.
+export function creditGoodwill(state: Pick<Snapshot, 'residents'>, resident: string, trust: number) {
+  const record = state.residents[resident]
+  if (!record || standingOf(record) === 'wronged') return 0
+  record.trust += trust
+  return trust
 }
 
 // A knowing false report: the crew said the work was sound after seeing it fail. Trust falls, the favor

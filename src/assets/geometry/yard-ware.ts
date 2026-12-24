@@ -110,7 +110,7 @@ export const homeware = {
   wheel: { stem: 0.047, y: 1.067, base: 0.264, heel: 0.12, hub: 0.16, front: 0.062, sails: 6, size: [0.151, 0.356, 0.027], gap: 0.245, pitch: 0.375, speed: 1.23, pause: 0.72 },
   cradle: { keel: 0.283, board: [1.18, 0.056, 0.586], y: 0.141, ends: 0.344, feet: 0.134, leg: 0.423, upright: 0.17, scale: 0.885, shoe: 0.088 },
   shelter: { width: 0.722, wall: 0.451, roof: [0.585, 0.075, 0.94], eaves: 0.636, peak: 0.811, slope: 0.676, x: 0.223, post: 0.058, hole: 0.356, mat: [0.525, 0.087, 0.55], cut: 0.214, depth: 0.753, entrance: 0.372 },
-  light: { warmth: '#ffc16c', span: 5.96, value: 1.87, clear: '#ffdf9a', on: 0.1, fade: 26, tail: 9 },
+  light: { warmth: '#ffc16c', span: 5.96, value: 1.87, clear: '#ffdf9a', fade: 26, tail: 9 },
   tin: { base: [0.972, 0.045, 0.256], y: 0.027, lid: 0.112, back: 0.175, cover: [0.975, 0.037, 0.212], pitch: -1.088, gap: 0.181, rim: 0.092, sides: 12, can: [0.148, 0.139, 0.109], paint: [0.131, 0.131, 0.012], surface: 0.149 },
   contact: { edge: 0.279, dark: 0.39, lift: 0.026, inset: 0.05 },
 } as const

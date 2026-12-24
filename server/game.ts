@@ -44,7 +44,7 @@ import { tickSeconds } from '../src/simulation/host-clock.ts'
 const juniperUpdateIntervalTicks = 3
 
 export { tickSeconds }
-const barrowBlockedCommands = new Set<CrewCommand['type']>(['primary', 'equip', 'jump', 'seat', 'buy-seed', 'take-job', 'mark'])
+const barrowBlockedCommands = new Set<CrewCommand['type']>(['primary', 'equip', 'jump', 'seat', 'buy-seed', 'take-job', 'take-odd-job', 'mark'])
 
 type GameOptions = {
   dayMinutes?: number
@@ -133,20 +133,22 @@ function sendCrewmate(state: Snapshot, crew: ReturnType<typeof createCrewRoster>
 }
 
 // Live playtests can start an island event on demand. Ordinary games refuse.
-function runPlaytestEvent(state: Snapshot, { wildfire, crew }: { wildfire: ReturnType<typeof createGameInteractions>['wildfire'], crew: ReturnType<typeof createCrewRoster> }, event: PlaytestEvent, token?: string) {
+function runPlaytestEvent(state: Snapshot, { wildfire, odd, crew }: Pick<ReturnType<typeof createGameInteractions>, 'wildfire' | 'odd'> & { crew: ReturnType<typeof createCrewRoster> }, event: PlaytestEvent, token?: string) {
   if (!state.playtest) return { ok: false, text: 'Island events start on demand only in a live playtest.' }
   if (!state.playtest.started) return { ok: false, text: 'Start the checkpoint before starting an event.' }
   if (event.type === 'go-to') return sendCrewmate(state, crew, token, event.place)
+  if (event.type === 'odd-job') return odd.force(event.id)
   return event.type === 'wildfire' ? wildfire.start(event) : wildfire.end()
 }
 
 // A crewmate who leaves puts down what only they could hold: the hinge pin, the barrow, the winch, a flight and their mark.
-function releaseCrewmate(member: CrewMember, held: Pick<ReturnType<typeof createGameInteractions>, 'gate' | 'farm' | 'marks' | 'green'> & { aviation: ReturnType<typeof createAviation> }) {
+function releaseCrewmate(member: CrewMember, held: Pick<ReturnType<typeof createGameInteractions>, 'gate' | 'farm' | 'marks' | 'green' | 'odd'> & { aviation: ReturnType<typeof createAviation> }) {
   held.green.stopWinch(member.player.id)
   held.gate.releasePin(member.player.id)
   held.farm.recover(member.player.id)
   held.aviation.interrupt(member)
   held.marks.drop(member.player.id)
+  held.odd.release(member.player.id)
 }
 
 // Boarding a learner vehicle before its tour's first stop introduces the tour.
@@ -229,7 +231,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
   const journal = createJournal(state, checkpoint, metrics?.gameplay)
   const equipment = createEquipment(state, physics, tickSeconds, random, journal.landed, checkpoint, metrics?.gameplay, fleet.gear)
-  const { interactions, gate, residents, farm, wildfire, marks, green, tea, west, loft, mail, music, windfish, lanterns, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
+  const { interactions, gate, residents, farm, wildfire, marks, green, tea, west, odd, loft, mail, music, windfish, lanterns, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
   const aviation = createAviation(state, crew.notifyAll, checkpoint, metrics?.gameplay)
 
   function tick(): Readonly<Snapshot> {
@@ -260,10 +262,11 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
         member.reachUntil = 0
         continue
       }
-      walkCrew(state, member, before, connected, now, tickSeconds, { completeFire: orders.completeFire, wildfire: wildfire.spray }, journal.explore)
+      walkCrew(state, member, before, connected, now, tickSeconds, { completeFire: orders.completeFire, wildfire: (player, seconds) => wildfire.spray(player, seconds) || odd.spray(player, seconds) }, journal.explore)
       farm.tick(player)
     }
     for (const story of [green, tea, west, loft, mail, music, windfish, lanterns]) story.tick(tickSeconds)
+    odd.tick(tickSeconds, skippedFrom !== undefined)
     bells.tick()
     play.tick(tickSeconds, members, now)
     wildfire.tick(tickSeconds)
@@ -273,7 +276,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
     return state
   }
 
-  function handleAction(member: CrewMember, message: Exclude<CrewCommand, { type: 'mark' | 'clear-mark' | 'recover-vehicle' | 'road-signal' }>) {
+  function handleAction(member: CrewMember, message: Exclude<CrewCommand, { type: 'mark' | 'clear-mark' | 'recover-vehicle' | 'road-signal' | 'take-job' | 'take-odd-job' | 'set-aside' }>) {
     switch (message.type) {
       case 'input':
         receiveInput(member, message, clock())
@@ -315,9 +318,6 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
       case 'jump':
         jump(member)
         break
-      case 'take-job':
-        orders.startJob(member, message.id)
-        break
       case 'respawn':
         interactions.respawn(member)
         farm.recover(member.player.id)
@@ -330,6 +330,8 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
     if (message.type === 'recover-vehicle') return recover(member, message.vehicle)
     if (actionBlocked(state, member, message, aviation)) return
     if (message.type === 'mark' || message.type === 'clear-mark') marks.command(member, message)
+    else if (message.type === 'take-job') orders.startJob(member, message.id)
+    else if (message.type === 'take-odd-job' || message.type === 'set-aside') odd.command(member, message)
     else handleAction(member, message)
   }
 
@@ -348,7 +350,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
         if (member.notify !== notify) return
         disconnect(member, clock())
         west.release()
-        releaseCrewmate(member, { gate, farm, aviation, marks, green })
+        releaseCrewmate(member, { gate, farm, aviation, marks, green, odd })
         if (!trial || state.playtest?.started) metrics?.sample(state)
       },
     }
@@ -358,7 +360,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
     tick,
     join,
     freight,
-    playtestEvent: (event: PlaytestEvent, token?: string) => runPlaytestEvent(state, { wildfire, crew }, event, token),
+    playtestEvent: (event: PlaytestEvent, token?: string) => runPlaytestEvent(state, { wildfire, odd, crew }, event, token),
     snapshotForSave: () => ({ ...saveIsland(state, growth, aviation.groundSavedPilot(crew.savedProfiles())), ...memory.save() }),
     observeWildlife: () => observeWildlife(state),
     get crewCoins() { return state.crewCoins },
