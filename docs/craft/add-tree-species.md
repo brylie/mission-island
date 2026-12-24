@@ -18,7 +18,7 @@ A checklist for adding a species to the Highwood generator, or changing how an e
 6. **Run the checks:**
    ```sh
    node --experimental-strip-types --test test/tree-species.test.mjs
-   npm run quality:commit
+   npm run quality:static
    ```
 7. **Review in the Workbench** under **Ecology → Plants → Highwood species**:
    - several seeds;

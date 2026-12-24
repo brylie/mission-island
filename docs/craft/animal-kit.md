@@ -194,7 +194,7 @@ Saltwind's hares still use the older one-piece hare.
 
 ## How to check it
 
-`npm test` runs [the kit's tests](../../test/animal-kit.test.mjs) for every animal in the catalog:
+`node --experimental-strip-types --test test/animal-kit.test.mjs` runs [the kit's tests](../../test/animal-kit.test.mjs) for every animal in the catalog:
 
 - every clip, state and reaction names parts that exist, and every leg reaches the ground when standing;
 - a planted foot stays on the ground and does not slide, to within a fiftieth of the leg's length;
@@ -211,7 +211,7 @@ Then look at it. In the Workbench, open the animal under **Ecology → Animals**
 2. Copy the model of the nearest body plan: the fox for a four-legged walker, the hare for a hopper, the capercaillie for a bird. Set the body pivot's height to the leg length, then reshape the parts against the side-profile photo.
 3. Copy that animal's behaviour file. Start with a standing clip and a walk, and check them in the Workbench before adding more.
 4. Add both to the catalog. The Workbench study and the tests pick the animal up from there.
-5. Run `npm test`. If a foot floats, the body is too high for the step: lower the clip's `root.lift` or shorten `stepM`.
+5. Run the kit's tests again. If a foot floats, the body is too high for the step: lower the clip's `root.lift` or shorten `stepM`.
 6. Write the animal's [field guide](../field-guide/highwood-animals.md) entry, and say there what the model leaves out.
 
 The two tree visitors are joint assemblies controlled by the listening place. Tree rings give the climber a surface to grip, a paired set of toes and the folded tail steady it against the stem. The owl uses a separate set of branches throughout departure and landing so the jay cannot arrive on a sleeping owl. An individual bird can still pass behind leaves. Look across the clearing before moving closer.

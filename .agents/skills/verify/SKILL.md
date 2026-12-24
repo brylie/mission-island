@@ -33,7 +33,7 @@ Arguments are optional. A PR number, branch or commit range sets the target. Tex
 
 ## 2. Run the static checks
 
-If `node_modules` is missing, `package-lock.json` changed in the target, or `node_modules` is older than the lockfile, run `npm ci` first. Worktrees often keep dependencies from an older checkout, and a missing package makes lint fail before it checks anything. Then run `npm run quality:commit` (lint, type check, tests). Before a push or PR, also run `npm run quality:push` (full lint, unused code, build). When `server/` or `src/simulation/` changed, run `npm run coverage` as CI does. Fix failures before starting the reviews, because reviewers should not spend a round on a red build.
+If `node_modules` is missing, `package-lock.json` changed in the target, or `node_modules` is older than the lockfile, run `npm ci` first. Worktrees often keep dependencies from an older checkout, and a missing package makes lint fail before it checks anything. Then run `npm run quality:static` (lint, type check) and the test files the change touches, with `node --experimental-strip-types --test test/<name>.test.mjs`. Before a push or PR, also run `npm run quality:push` (full lint, unused code, build). CI runs the full suite and the coverage gate on the pull request, so do not run them locally as routine. Report the tests as passed only once **Quality and tests** has passed there. Fix failures before starting the reviews, because reviewers should not spend a round on a red build.
 
 Static checks show the code holds together. They do not show the change works for players, so continue to step 3 even when they pass.
 

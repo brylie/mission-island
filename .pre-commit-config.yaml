@@ -22,14 +22,7 @@ repos:
         stages: [pre-commit]
         pass_filenames: false
         always_run: true
-      # CI skips this hook and runs the same tests once, under coverage.
-      - id: mission-island-tests
-        name: Tests
-        entry: npm test
-        language: system
-        stages: [pre-commit]
-        pass_filenames: false
-        always_run: true
+      # The full test suite runs in CI, under coverage. Locally, run the test files a change touches.
       - id: mission-island-quality-push
         name: Uncached lint, unused code and build
         entry: npm run quality:push

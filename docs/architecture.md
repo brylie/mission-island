@@ -250,7 +250,7 @@ The renderer [streams the art](../src/assets/walk-scenery.ts) by camera distance
 
 ## Static checks
 
-`npm run quality` runs lint, type checking, tests, unused-code checks, and the build. CI runs the tests once, under the coverage gate (see [Quality checks](../CONTRIBUTING.md#quality-checks)). First-party TypeScript modules have a 350-line file limit, a 140-line function limit, and a cyclomatic complexity ceiling of 24. Line limits exclude comments and blank lines. Test files have the same file limit. The [ESLint config](../eslint.config.mjs) records per-file ceilings for existing hotspots, including modules that grew through formatting. Lower an exception or remove it when the relevant code is split.
+`npm run quality` runs lint, type checking, unused-code checks, and the build. CI runs the full test suite once, under the coverage gate (see [Quality checks](../CONTRIBUTING.md#quality-checks)). First-party TypeScript modules have a 350-line file limit, a 140-line function limit, and a cyclomatic complexity ceiling of 24. Line limits exclude comments and blank lines. Test files have the same file limit. The [ESLint config](../eslint.config.mjs) records per-file ceilings for existing hotspots, including modules that grew through formatting. Lower an exception or remove it when the relevant code is split.
 
 Import checks keep browser modules out of `server/`. Host simulation, shared simulation and world data can read the dependency-free definitions in `src/assets/geometry/`. Imports from rendering and transport modules are restricted. Type-only imports are allowed for host command and save contracts. These checks cover direct imports. Review how dependencies flow through a feature when moving code across layers.
 

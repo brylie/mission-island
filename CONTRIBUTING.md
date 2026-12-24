@@ -134,13 +134,21 @@ mise run quality
 mise run audit
 ```
 
-The pre-commit hook checks file formats, merge markers, private keys, and large additions. It also runs type-aware ESLint with security and complexity rules, the TypeScript type check, and the mechanics tests. ESLint caches its results in `node_modules/.cache/eslint/`, so it only re-checks files that changed. A cached file can miss a type-aware error when a file it depends on changes, so the pre-push hook lints again without the cache.
+The pre-commit hook checks file formats, merge markers, private keys, and large additions. It also runs type-aware ESLint with security and complexity rules and the TypeScript type check. ESLint caches its results in `node_modules/.cache/eslint/`, so it only re-checks files that changed. A cached file can miss a type-aware error when a file it depends on changes, so the pre-push hook lints again without the cache.
 
 The pre-push hook runs ESLint without the cache, Knip for unused code and dependencies, the production build, and the npm dependency audit.
 
+**Run the test files your change touches. CI runs them all.** Neither hook runs tests. The full suite takes many minutes and keeps every core busy, and several checkouts committing at once can make a computer unusable. Run one or more files by name:
+
+```bash
+node --experimental-strip-types --test test/<name>.test.mjs
+```
+
+Wait for **Quality and tests** to pass on the pull request before merging. It is the first full run of the suite, so a break in a file you did not think to run shows up there.
+
 `mise run quality` runs the npm scripts behind both hooks. It skips the hooks' built-in file checks, such as `detect-private-key` and `check-json`, and the audit. To run every hook check, use `prek run --all-files --hook-stage pre-commit` and `prek run --all-files --hook-stage pre-push`. Run the audit separately with `mise run audit`.
 
-The coverage gate runs only in CI, because instrumenting every line makes the suite several times slower. It fails the build when lines, functions, or branches drop below 81% across the host and shared mechanics. Run it locally with `npm run coverage`.
+The coverage gate runs the full suite in CI. Instrumenting every line makes the tests several times slower. It fails the build when a test fails, or when lines, functions, or branches drop below 81% across the host and shared mechanics. To reproduce a CI failure, run the failing file first. `npm run coverage` repeats the whole gate locally when you need it.
 
 **Find a slow test.** `npm test` prints each test's duration in milliseconds. To see where one file spends its time, run it directly: `node --cpu-prof --cpu-prof-dir=<a folder outside the repo> --experimental-strip-types test/<name>.test.mjs`. Then open the `.cpuprofile` in the Chrome DevTools Performance panel or in VS Code. Physics-heavy tests are usually slow because of the cannon-es step; see [Physics cost and static colliders](docs/architecture.md#physics-cost-and-static-colliders).
 
@@ -164,7 +172,7 @@ ESLint reports numeric-literal violations directly and disables inline overrides
 
 The correctness rules check callback returns, loop control, imports, parameter reassignment, and other common errors. Switches over typed unions in the host and shared gameplay modules must handle every declared case.
 
-On pull requests into `main` and pushes to `main`, GitHub Actions runs the pre-commit and pre-push checks and the coverage gate. CI skips the `mission-island-tests` hook with `SKIP=mission-island-tests`, because the coverage gate runs the same tests, so each build runs the suite once. The job allows 35 minutes for setup, checks and the full simulation suite. A timeout leaves coverage unverified even if all reported tests passed. Open **CI → Quality and tests** to inspect coverage, the build, and the dependency audit.
+On pull requests into `main` and pushes to `main`, GitHub Actions runs the pre-commit and pre-push checks and the coverage gate. The coverage gate is the only step that runs the tests, so each build runs the suite once. The job allows 35 minutes for setup, checks and the full simulation suite. A timeout leaves coverage unverified even if all reported tests passed. Open **CI → Quality and tests** to inspect coverage, the build, and the dependency audit.
 
 ## Build and iterate together
 

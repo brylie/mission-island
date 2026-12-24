@@ -30,11 +30,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit
       - name: Run repository checks, lint, and type check
-        # The coverage step below runs the tests, so they run once per build.
-        env:
-          SKIP: mission-island-tests
         run: mise exec -- prek run --all-files --hook-stage pre-commit --verbose --show-diff-on-failure
       - name: Check unused code, build, and audit dependencies
         run: mise exec -- prek run --all-files --hook-stage pre-push --verbose
+      # The only full run of the test suite. The Git hooks leave it to this step.
       - name: Run tests with coverage
         run: npm run coverage
