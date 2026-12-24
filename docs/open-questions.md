@@ -1,10 +1,16 @@
 # Open questions
 
-**Status: index. Last tended 2026-12-16.**
+**Status: index. Last tended 2026-12-24.**
 
 One list of everything we know we don't know: research to do, sources to find, and things learned but not built. Each line links to the page or issue that owns it. Close a line by doing the work and removing it.
 
 ## Sources to find
+
+- **Cooking notes.** The tart says lemon curdles hot milk. Kitchen guides agree on heating the milk first, but no strong source for the temperature has been opened yet. Find a food science or dairy extension page. Also unsourced: beta-carotene gives carrots and squash their orange, too much heat squeezes water out of set egg, and grated carrot keeps a loaf moist.
+- **Milking times.** A long day counts two care rounds. That fits the common idea of milking morning and evening, but no source for how often dairies milk has been opened yet.
+- **Animal handling.** Two studies agree that gentle handling makes cows less wary of people. They disagree about milk. A keeper should review how the game shows this.
+- **Nest boxes and paint.** The English welfare code says one nest for every seven hens. No source has been opened for the claim that extra boxes do not mean extra eggs, or for how many days wood needs to dry after rain.
+- **[Mixed farming](field-guide/practices/mixed-farming.md).** On 2026-12-20 the source checker matched all 20 quotations across the ten linked entries. Save Page Now returned no accessible archive links for these entries. Record archive URLs when available. The seven sources added on 2026-12-24 also need archive links, and most of their quotes have not been through the source checker. Ask a person to check the sources and the FSA safety box, and an experienced keeper to review the compressed care rounds before treating this page as verified. How do keepers on working mixed farms plan feed and rest across the year and different stages of an animal's life? Before extending the care rounds, find species-specific sources for that question.
 
 - **Walks.** The six references for the [pool](field-guide/places/tide-window.md), [flowers](field-guide/places/moon-garden.md) and [sights and sound](craft/places-to-remember.md) are sourced and await human review. The automated matcher could reach three passages. Check the nine marked `unfetchable` against the originals and find an archive link for `wt-rocky-reef-refuge` in the [register](sources.yaml).
 
@@ -71,6 +77,9 @@ One list of everything we know we don't know: research to do, sources to find, a
 
 ## Questions to answer
 
+- **Farm weeks.** Bots measured the [pace](design/starter-economy.md#a-second-and-third-week). No person has played a full week. Do children read the slate, or follow the flags? Does an extra portion read as a thank you from the animal? Is 530 coins of improvements too fast?
+- **Quiet jobs.** Gravel, paint and stepping stones make no sound, and weeds share the broom's sound. Can a partner tell pulling weeds from sweeping by ear? Would a brush or gravel recipe of its own help?
+- **A full bank.** On 60-minute days a bot buys the last improvement in the second week and then saves hundreds of coins a day. What should a crew work towards next?
 - **Do the tawny owl and the pearl-bordered fritillary belong on a small island?** The sources say the owl avoids crossing water and is missing from many Scottish islands, and that the fritillary is absent from the western and northern isles. Decide whether the island is large, wooded and close enough to a mainland to hold them, or record them as a choice made for watching. The same question stands for the red fox and the common lizard. See [Highwood animals](field-guide/highwood-animals.md#the-roster).
 - Are the game's notices announced by screen readers? `#notice` and the ridge flight result (`[data-flight-result]`) in `index.html` are `role="status"` regions shown from `hidden` with their text already set, a pattern often not announced. The playtest mark toast keeps its region rendered instead. See the [Playtest and Accessibility skill](../.agents/skills/mission-island-playtest-accessibility/SKILL.md).
 - Is the Highwood near-to-far tree switch, at 80 m to a tile's nearest point with a 16 m dead band, invisible in the game camera? The Workbench suggested about 100 m for one tree. See [rendering and detail](craft/rendering-and-detail.md#hiding-the-switch).

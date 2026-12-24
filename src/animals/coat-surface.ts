@@ -1,5 +1,5 @@
 import type { AnimalJoint, AnimalModel } from './animal-catalog.ts'
-import type { CoatBinding, CoatSection, CoatRecipe } from './coat-recipe.ts'
+import type { CoatBinding, CoatSection, CoatRecipe, Marking } from './coat-recipe.ts'
 import { subdivide } from '../math/subdivision.ts'
 import { smoothstep } from '../math/smoothstep.ts'
 
@@ -159,10 +159,29 @@ function fleece(row: number[], height: number) {
   return 1 + crease * (tuft - weight)
 }
 
+const border = 0.43
+function stencil(model: AnimalModel, patch: Marking) {
+  const { at, radii, pitch = 0, taper = 0, bothSides, paint } = patch
+  const sin = Math.sin(pitch), cos = Math.cos(pitch)
+  const dye = pigment(model.paint[paint]).map((v) => v / channel)
+  return (row: number[]) => {
+    const y = row[1] - at[1], z = row[2] - at[2]
+    const dx = ((bothSides ? Math.abs(row[0]) : row[0]) - at[0] - taper * z) / radii[0]
+    const dy = (y * cos + z * sin) / radii[1]
+    const dz = (z * cos - y * sin) / radii[2]
+    const weight = smoothstep((1 - dx * dx - dy * dy - dz * dz) / border)
+    if (weight) dye.forEach((value, i) => {
+      row[i + stride] += (value - row[i + stride]) * weight
+    })
+  }
+}
+
 export function coatSurface(model: AnimalModel, coat: CoatRecipe, order: string[]) {
   const { rows, triangles } = cage(model, coat, order)
   const positions: number[] = [], colours: number[] = [], weights: number[] = [], bones: number[] = []
+  const marks = coat.markings?.map((mark) => stencil(model, mark))
   for (const row of rows) {
+    if (marks) for (const apply of marks) apply(row)
     const tone = coat.fleece ? fleece(row, model.joints.body.pivot[1]) : 1
     positions.push(...row.slice(0, stride))
     colours.push(...brush(row, model.joints.body.pivot[1]).map((v) => v * tone), 1)

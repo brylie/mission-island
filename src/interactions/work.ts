@@ -1,3 +1,4 @@
+import { cropNames } from '../farmstead.ts'
 import { starterFinished } from '../storylines/starter.ts'
 import { farmPlots, market, marketTradeReach, nearbyPlot, saleValue, seedPrice } from '../farm.ts'
 import { atJobBoard, jobBoard, orderContribution } from '../jobs.ts'
@@ -46,7 +47,9 @@ export function plotInteractions(state: Snapshot, player: Player): InteractionOp
   const plot = player.grounded && !player.onBed ? nearbyPlot(player) : -1
   const stage = state.farm[plot]
   if ((stage === 'tilled' && player.seeds) || stage === 'ripe') {
-    options.push({ action: stage === 'ripe' ? 'harvest' : 'plant', subject: plot, key: 'E', label: stage === 'ripe' ? 'Harvest carrots' : 'Plant a carrot seed', name: 'Farm plot', at: aimedAt(farmPlots[plot], plotTargetHeight), radius: plotTargetRadius })
+    const crop = state.farmstead?.beds[plot].crop ?? 'carrot'
+    const label = stage === 'ripe' ? 'Harvest ' + cropNames[crop].toLowerCase() : 'Plant a carrot · B choose seeds or compost'
+    options.push({ action: stage === 'ripe' ? 'harvest' : 'plant', subject: plot, key: 'E', label, name: 'Farm plot', at: aimedAt(farmPlots[plot], plotTargetHeight), radius: plotTargetRadius })
   }
   return options
 }

@@ -40,6 +40,7 @@ const feedbackText: Record<FishingResult, [string, string]> = {
 }
 
 export function starterNoticeFeedback(incoming: ServerMessage, localId: number, snapshot: Snapshot | undefined, freeDrive = false) {
+  if (incoming.type === 'farm-news') return farmNews(incoming, localId, snapshot)
   if (incoming.type === 'recover-vehicle') return { key: 'Recovery', label: incoming.text, until: performance.now() + recoveryDurationMs }
   if (freeDrive && incoming.type === 'practice-tour' && incoming.event === 'intro') return
   return describeNotice(incoming, localId, snapshot)
@@ -52,6 +53,18 @@ function greenNews(incoming: Extract<ServerMessage, { type: 'green-news' }>, loc
     return { key: 'Bell', label: incoming.text, until: performance.now() + bellDurationMs }
   }
   return { key: 'Juniper', label: incoming.text, until: performance.now() + greenDurationMs }
+}
+
+function farmNews({ actor, text, coins, returned, crew, learned }: Extract<ServerMessage, { type: 'farm-news' }>, localId: number, snapshot?: Snapshot) {
+  const helper = snapshot?.players.find((p) => p.id === actor)
+  const listener = snapshot?.players.find((p) => p.id === localId)
+  // Everyone owns the bank and the basket. Keep ordinary instructions
+  // near the work so they don't cover a distant player's own prompt.
+  if (!coins && !returned && !crew && !learned && actor !== localId && (!helper || !listener || distance(listener, helper) > bellReach)) return
+  const by = actor === localId ? '' : (helper?.name || 'Crewmate') + ' · '
+  const key = coins ? (coins > 0 ? '+' : '') + coins + (Math.abs(coins) === 1 ? ' coin' : ' coins') : 'Farm'
+  const lesson = learned ? ' · New recipe · ' + learned.join(' · ') : ''
+  return { key, label: by + text + lesson, until: performance.now() + (learned ? greenDurationMs : farmFeedbackDurationMs) }
 }
 
 function describeNotice(incoming: ServerMessage, localId: number, snapshot: Snapshot | undefined) {
@@ -90,7 +103,7 @@ function describeNotice(incoming: ServerMessage, localId: number, snapshot: Snap
     case 'crew-signal': case 'first-aid-check': case 'practice-run': case 'practice-tour':
       return learnerFeedback(incoming, localId, snapshot)
     case 'starter-seed':
-      return { key: '+1 seed', label: 'Plant it at Island Farm', until: performance.now() + seedPurchaseDurationMs }
+      return { key: '+1 seed', label: 'Follow the pumpkin sign off Highwood fire road', until: performance.now() + seedPurchaseDurationMs }
     default: return neighborly
   }
 }

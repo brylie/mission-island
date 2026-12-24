@@ -1,6 +1,6 @@
 # Mission Island roadmap
 
-**Reference · Playable features and plans · Last tended 2026-12-17**
+**Reference · Playable features and plans · Last tended 2026-12-24**
 
 This is the running record of ideas from the playtests. The [game design](game-design.md) and linked mechanic specifications describe the current rules.
 
@@ -39,7 +39,7 @@ Look for an invitation, a mystery, something to try, a memory and a reason to re
 | Equipment | Each starting cottage has a private chest with a rod, hoe, watering can, and one starter carrot seed. Left click reaches, uses a tool, or charges a throw or cast. |
 | Fishing | Cast from shore, a dock, or the skiff. Time the meter, then reel between pulls. Line tension can snap the line. Five named fish bite by hour, weather and water. |
 | Field journal | Press **J** for the crew's shared paper checklist of fish, places and nature. Landing a fish or walking somewhere new ticks it off. Aim at an animal, plant or landmark and press **E** to record it. The journal and its tally survive a restart. [Walks](mechanics/field-journal.md#walks) keeps several residents’ stories together. [Current job](mechanics/field-journal.md#current-job) lets each player put away the job display. |
-| Farming | Till, plant bought seeds, water by hand or rain, and harvest after daylight growth. |
+| [Farm to table](mechanics/farming-and-market.md) | Take the gravel farm lane off Highwood fire road. Grow three crops, call in livestock for care, fix and paint the bench, earn delivery pay, sell produce or serve up to ten dishes at the expanded Seabrook Market. A daily yard slate, hampers and improvements give later weeks something new. Bring the peelings back for compost. |
 | Hauling | Walk up to the truck to board. Load physically simulated crates by hand or toss them over the bed lip. Side rails retain cargo during turns. Headlights, taillights, and nearby street lamps come on around dusk. |
 | Sound | Generated surf along the coast, footsteps on eight surfaces that soak in the rain, the flatbed's engine, wind with sheltered and exposed places, rustling crowns and understory, gulls and woodland song, and crate impacts both crewmates hear from their own positions. Ambience and effects levels and mute are under **Options → Sound**. Audition the recipes in the Workbench under **Effects → Sound**. |
 | Movement | Sprint, jump, wade, and swim. Low rocks and crates support jumps. Reach the cab roof from the bed or hood. Respawn at home if stuck. |
@@ -60,6 +60,7 @@ Look for an invitation, a mystery, something to try, a memory and a reason to re
 - [Shared seasons](https://github.com/brylie/mission-island/issues/32) change familiar habitats and give crews reasons to return for seasonal sightings or gatherings. Start with a matched Pinewoods comparison and a crew calendar on Starter Island. [Climate and season design](design/climate-and-seasons.md)
 - [Village market days](https://github.com/brylie/mission-island/issues/9) bring villagers to Seabrook Market for special orders and conversations.
 - Give the shovel, pickaxe, and axe usable jobs. Start with buried finds, marked rock deposits, and fallen branches.
+- Give the farm new goals after its third week. By then a keen crew has every recipe and improvement. [Measured pace](design/starter-economy.md#a-second-and-third-week).
 - Add more crops, sale goods, outfits, trade jobs, and practical upgrades for coins. Expand beyond the initial farming, fishing, and delivery work.
 - Build a pump-equipped fire truck and a two-person firefighting job. Use separate roles for staging equipment, driving, and operating the pump. [Shared driving and vehicle equipment](architecture.md#flatbed-learner-vehicles-and-future-fire-truck)
 - Add rescue work on land and water, including animal rescues, buoy service, and dedicated rescue boats.

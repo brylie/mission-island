@@ -1,6 +1,6 @@
 # Juniper Island · family review
 
-**Playtest guide · Ready for family review · Last tended 2026-12-18**
+**Playtest guide · Ready for family review · Last tended 2026-12-20**
 
 ## Can you see my sail?
 
@@ -25,6 +25,17 @@ Use Safari or another WebKit browser. Note each computer model, OS and browser v
 At each stop record both readings under **Graphics** on each screen. Frames per second (fps) count pictures drawn here. World updates received per second count messages from the host. A busy browser can delay both. In development or on a playtest server, press **M** to [mark the view](../iteration-tooling.md#playtest-marks). In a preview build take a device screenshot instead.
 
 **Local ridge check · 18 December 2026.** On one Mac in WebKit at 1040 × 686 on Low (x −95, z 210, yaw 2.87), sharing geometry reduced draw calls from 1,654 to 1,431. Both samples drew 2,135,220 triangles at about 26 fps. We measured no speedup in this view.
+
+## Where did lunch come from?
+
+**Ask the crew for a bowl of green pea soup.** Start by the cottages. Let the first person who spots a pumpkin or reads the market clues lead the trip. Keep the route to yourself for now. If the crew asks for help, open **Crew guide → Farm to table → Pin lunch directions**. Record the first landmark they use to explain the trip back.
+
+- **At the rail**, let one person call Clover. Can their partner find a way to help while she crosses the field? Try a round with sound off. See whether both can tell when the troughs are full.
+- **On the road**, ask the carrier to give the basket to the other player. Watch which player gets the directions. Can the pair find both awnings when the counter on High Street is so familiar?
+- **At the kitchen**, open the pantry and the menu on different screens. Let the cook take the last peas first. Can the other person tell where they went and take over the meal? After serving, try to find what the crew kept.
+- **Before going home**, ask what the crew could take back up the lane. If they find the peelings, follow the return trip into the next planting. Let them choose what to grow next.
+
+A shorter session can start with one of [three checkpoints](../../CONTRIBUTING.md#run-a-live-playtest-scenario). Use `farm-hands` for the yard, `farm-delivery` for a trip with the ingredients ready, or `market-lunch` for cooking alone. Use a disposable host. Changing checkpoints resets the island.
 
 ## Meet me by the mirror
 
@@ -113,7 +124,7 @@ MISSION_ISLAND_CHECKPOINT=juniper MISSION_ISLAND_CREW_SIZE=2 ./node_modules/.bin
 Open the local address in two browser profiles. The clock waits for both. With one profile, choose **O → Live playtest → Crew → Solo → Start checkpoint**. Wait for the player to reconnect. Use **Restart checkpoint** in that same panel for a fresh morning. A checkpoint replaces the test session for the whole crew. The normal island save is separate.
 
 1. Try **E** on the pavement under the clock. Ask Tove about her missing page. Let the other player decide where to look.
-2. Walk south past the farm to the beach. Try standing in the shallows in line with the middle umbrella. Watch for silver and try **E**. **V** raises or lowers binoculars. Under **O → Playtest events**, **Go to** can skip a walk during a review.
+2. Walk south from the market along Beach Trail. Try standing in the shallows in line with the middle umbrella. Watch for silver and try **E**. **V** raises or lowers binoculars. Under **O → Playtest events**, **Go to** can skip a walk during a review.
 3. Return with the note. On a second trip let one person swim with the borrowed mask (**V**, then **E**) and the other watch the surface. Alone, try swimming into the shoal, backing up to standing depth and waiting a moment. Watch the fish find one another. Only the kelp note matters for the second trip.
 4. Either person can turn in the notes. Walk north between the hall and the tea room to Ferry Green. Buy something at the samples and visit your cottage's back garden. Who chooses the tune?
 5. Look for an envelope to the right of Tove's door. Can you hand off the post without meeting? For a longer outing follow the fire road to the west track. Listen downstream of the ford. **O → Respawn at home** is the quick route back.
@@ -233,7 +244,9 @@ The first shelter comparison was misleading. Hiding every weather ribbon still l
 
 ## Two bells on the way to plant carrots
 
-Current working branch, after the three early isolated previews. From a new **First morning at home**, take the tools and put them away with **1**. Follow the road east from Harbor Depot towards Seabrook. Cross to the field on the beach side of the road before the farm plots. Stop on the lane side of the two short rails, one person at each coloured post. With hands free, ring the green bell with **E** and listen from the other end. Try the yellow bell, then release the flock with **E** at the same post. Walk in through the gap. Return from the farm plots a few minutes later. Which patch grew while you were away? Where did Pip go when Mallow answered?
+From a new **First morning at home**, take the tools and put them away with **1**. Walk between the cottages and follow Juniper trail north to Highwood fire road. Turn left, then right at the pumpkin onto Island Farm lane. Walk west behind the packing bench to the sheep meadow. Stop on the lane side of the two short rails, one person at each coloured post. With hands free, ring the green bell with **E** and listen from the other end. Try the yellow bell, then release the flock with **E** at the same post. Walk in through the gap. Return from the farm plots a few minutes later. Which patch grew while you were away? Where did Pip go when Mallow answered?
+
+**Earlier trials before the move.** The next four paragraphs describe the old meadow near the beach. The **Dunes** end is now **Rowan**. Use the directions above to repeat the trial on the forest road.
 
 **Scripted walk, 15 December 2026.** Two local 1250 × 810 Chromium profiles opened the two chests on a 60-minute day, walked past the trucks and round the bend to the lane, used both bells in turn, released the flock and walked into the field. No checkpoint jump en route. Both players saw the group respond. Three short frame samples were 60.20, 60.09 and 60.22 fps on this Mac, with one window explicitly switched to High. These short intervals say little about slow hardware.
 

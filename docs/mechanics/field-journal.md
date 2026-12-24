@@ -1,6 +1,6 @@
 # Field journal
 
-**Player guide · Playable on Juniper · Last tended 2026-12-18**
+**Player guide · Playable on Juniper · Last tended 2026-12-20**
 
 The field journal is the crew’s shared notebook. Press **J** or the **Field journal** button to open it. It has pages for fish, places, nature, Mara’s outing, [Walks](#walks) and [Current job](#current-job).
 
@@ -74,7 +74,7 @@ The first match from the top wins. The catch notice names the fish.
 
 ## The silver page
 
-Meet Tove at Seabrook Hall during the day or at the teal tea room after work. Agree to share a page. Go south past the fields and look offshore from the middle umbrella at Driftwood. Point at the fish and press **E**. **V** raises the binoculars and **E** works through the lenses. A crew member at the library can show the new note immediately.
+Meet Tove at Seabrook Hall during the day or at the teal tea room after work. Agree to share a page. Take Beach Trail south past the market courtyard and look offshore from the middle umbrella at Driftwood. Point at the fish and press **E**. **V** raises the binoculars and **E** works through the lenses. A crew member at the library can show the new note immediately.
 
 Once Tove lends you the snorkel mask, accept **A forest underwater**. Swim out from Driftwood’s middle umbrella. Press **V**, look down with the mouse or arrows and swim with **WASD**. Press **E** near the kelp. You can record it from the surface. Press **V** again to lift the mask.
 

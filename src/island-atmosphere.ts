@@ -1,3 +1,5 @@
+import './shader-sources'
+import { guardGround } from './ground-guard'
 import { islandLightingPreset } from './assets/recipes/island-lighting'
 import { almanac } from './assets/recipes/lantern-moon'
 import { lanternMoon } from './lantern-moon'
@@ -106,6 +108,23 @@ function valleyMoon(scene: Scene) {
   return key
 }
 
+// The sky draws two small light tables once and reads them back from the
+// graphics card. Every physically based material waits for both. Babylon does
+// not repeat a read that fails, so ask again until they arrive.
+const tableRetryMs = 3000
+
+function keepLightTables(scene: Scene, physical: Atmosphere) {
+  let waited = 0
+  const watch = scene.onAfterRenderObservable.add(() => {
+    const { transmittanceLut: direct, diffuseSkyIrradianceLut: sky } = physical
+    if (direct?.hasLutData && (!sky || sky.hasLutData)) return scene.onAfterRenderObservable.remove(watch)
+    waited += scene.getEngine().getDeltaTime()
+    if (waited < tableRetryMs) return
+    waited = 0
+    direct?.markDirty()
+  })
+}
+
 export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: DirectionalLight, shadows: ShadowGenerator, diameter: number = islandAtmosphere.dome.diameter, rainRoof?: RainRoof) {
   const meteor = Vector4.Zero()
   const { dome: skyDome, scatteringMinimum, sun: solar, tint, zenith: zenithTint, fog, visualLight } = islandAtmosphere
@@ -131,7 +150,9 @@ export function createAtmosphere(scene: Scene, sky: HemisphericLight, sunlight: 
   let incidentSunIntensity = Math.PI
   let groundSunIntensity = sunlight.intensity
   const groundSunColor = sunlight.diffuse.clone()
+  guardGround(scene)
   if (physical) {
+    keepLightTables(scene, physical)
     // Give the atmosphere incoming sunlight and keep the weather-driven
     // light levels on the island's existing materials.
     physical.onBeforeLightVariablesUpdateObservable.add(() => {

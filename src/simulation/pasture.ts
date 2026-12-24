@@ -1,3 +1,4 @@
+import { stepRange } from './farm-range.ts'
 import { meadow as m } from '../assets/geometry/pasture.ts'
 import { fullTurnRadians } from '../math/angles.ts'
 import { distance, offset, type Point, type Pose } from '../world.ts'
@@ -195,10 +196,11 @@ export function stepPasture(p: Pasture, seconds: number, weather: Pick<Weather, 
 }
 
 export function farmVisit(state: Snapshot) {
+  const guests: Point[] = state.players.filter((a) => a.connected && !a.seat && !a.sleeping)
+  stepRange(state.farmstead, state.weather, guests)
   const life = state.greenLife
   if (!life) return
   const p = life.pasture ??= firstPasture(state.islandTime)
-  const guests: Point[] = state.players.filter((a) => a.connected && !a.seat && !a.sleeping)
   guests.push(state.truck, ...Object.values(state.vehicles))
   stepPasture(p, state.islandTime, state.weather, guests)
 }

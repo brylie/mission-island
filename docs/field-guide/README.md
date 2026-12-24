@@ -1,6 +1,6 @@
 # Mission Island field guide
 
-**Reference · Field guide index · Last tended 2026-12-16**
+**Reference · Field guide index · Last tended 2026-12-20**
 
 For a walk through the game landscape with its maps, scientific names and places to watch for change, open the [Juniper field and stewardship plan](../design/juniper-stewardship.md).
 
@@ -22,6 +22,7 @@ Different readers use it in different ways:
 | [Highwood plants](highwood-plants.md) | Trees, shrubs, groundcover and deadwood from the Highwood species generator |
 | [Highwood animals](highwood-animals.md) | A roster of 22 Highwood animals with accounts of the jay, great spotted woodpecker, common pipistrelle and the original fifteen studies including roe deer, capercaillie, red squirrel, mountain hare, red fox, pine marten, common frog, crested tit, otter, common lizard, meadow pipit, tawny owl, whinchat, pearl-bordered fritillary and bank vole |
 | [Highwood habitats](highwood-habitats.md) | Pinewood, edges and gaps, heath and juniper scrub, the exposed ridge, wet woodland and bracken slopes |
+| [From field to a shared lunch](practices/mixed-farming.md) | Comparing vegetable beds, livestock rounds, cooking and a return trip for peelings |
 | [Two bells meadow](places/two-bells-meadow.md) | How a flock moves and grass recovers after a visit |
 | [A line of split shells](places/shell-strand.md) | Find an oystercatcher by its bill, its whistle, or the shoreline left behind |
 | [Dock gulls](places/dock-gulls.md) | Compare a folded wing with a flying bird and spot differences between two neighbours |

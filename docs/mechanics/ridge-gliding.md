@@ -1,6 +1,6 @@
 # Ridge gliding: the crew's aviation checkout
 
-**Playable.** A free hang-glider waits on the orange loan rack at Windstone Ridge, on the northern hills. A windsock beside the rack points down the slope to a broad meadow with a landing circle. A crew that lands inside the circle after flying the approach earns a shared aviation qualification. Either player can then fly the Mirror Pool survey. [Issue #94](https://github.com/brylie/mission-island/issues/94)
+**Playable · Last tended 2026-12-20.** A free hang-glider waits on the orange loan rack at Windstone Ridge, on the northern hills. A windsock beside the rack points down the slope to a broad meadow with a landing circle. A crew that lands inside the circle after flying the approach earns a shared aviation qualification. Either player can then fly the Mirror Pool survey. [Issue #94](https://github.com/brylie/mission-island/issues/94)
 
 ## The course as flown
 
@@ -55,7 +55,8 @@ The glider has roughly a 3:1 glide, so the ridge alone reaches only the places n
 | Fernfall ledges | Thermal | Bare rock ledges beside the falls | About 07:00–19:00 |
 | Lookout clearing | Thermal | The open crown by Forest Lookout | About 07:00–19:00 |
 | Seabrook rooftops | Thermal | Roofs and paving in town | About 07:00–19:00 |
-| Island Farm fields | Thermal | Dark, tilled soil | About 07:00–19:00 |
+| Island Farm fields | Thermal | Tilled beds beside the forest lane | About 07:00–19:00 |
+| Beach Trail bend | Thermal | Sunlit ground on the final glide towards Shellglass | About 07:00–19:00 |
 
 Thermals build through the morning, peak after noon and fade before dusk. Rain cuts them to a fifth of their strength. The [lift definitions](../../src/worlds/starter/lift.ts) hold the positions, radii, ceilings and strengths.
 

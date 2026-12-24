@@ -32,6 +32,19 @@ test('every resident has something fitting to say at every hour and in any weath
   }
 })
 
+test('a neighbour only promises ripe carrots when that bed is growing carrots', () => {
+  const hint = islandRemarks.find(({ id }) => id === 'island-carrots')
+  const state = world(10, 0)
+  const carrots = () => hint.when(remarkContext(starterResidents[0], state, listener))
+  assert.ok(state.farm.includes('ripe'))
+  assert.equal(carrots(), false, 'a new farm starts with peas and squash')
+  state.farm[0] = 'ripe'
+  assert.equal(carrots(), true)
+  state.farm[0] = 'grass'
+  state.farmstead.beds[state.farm.indexOf('ripe')].crop = 'carrot'
+  assert.equal(carrots(), true)
+})
+
 test('remarks follow the weather, the hour and where the resident is', () => {
   const mara = starterResidents.find(({ id }) => id === 'mara')
   const dry = remarkContext(mara, world(10), listener)

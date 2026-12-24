@@ -4223,3 +4223,338 @@
       quote: "the sound wavelength will be just twice the length of the pipe. This is, however, only a rough approximation"
       quote-match: unfetchable (2026-12-16)
       used-in: craft/places-to-remember.md#technique
+
+- id: permaculture-produce-no-waste
+  title: Produce no Waste
+  publisher: Permaculture Association
+  url: https://www.permaculture.org.uk/principles/produce-no-waste
+  archived:
+  accessed: 2026-12-20
+  opened: true
+  quote-via: fetcher
+  tier: 2
+  region: United Kingdom
+  supports:
+    - claim: "Permaculture links the products of one activity to the needs of another."
+      quote: "connect inputs and outputs so that different elements meet each other's needs"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#how-its-organised
+
+- id: rhs-rotation
+  title: Crop rotation
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/vegetables/crop-rotation
+  archived:
+  accessed: 2026-12-20
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Rotating crop groups can limit repeated pest and disease problems."
+      quote: "This helps to reduce a build-up of crop-specific pest and disease problems"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#what-goes-wrong
+    - claim: "Crops differ in their use of soil nutrients."
+      quote: "Different crops have different nutrient requirements."
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#what-goes-wrong
+
+- id: rhs-composting
+  title: Composting
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/soil-composts-mulches/composting
+  archived:
+  accessed: 2026-12-20
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Vegetable peelings and leaves are among the green materials that can be composted."
+      quote: "veg peelings and leafy debris"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#skills-and-kit
+    - claim: "Mixing helps bring air into the heap."
+      quote: "mixing – the composting material adds air"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#skills-and-kit
+    - claim: "Garden compost can take months to mature."
+      quote: "can take between six months and two years to reach maturity"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#what-goes-wrong
+    - claim: "A cover keeps rain off a heap."
+      quote: "Cover the compost to protect against rain"
+      used-in: field-guide/practices/mixed-farming.md#weather-sets-the-job-list
+
+- id: rhs-peas
+  title: How to grow peas
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/vegetables/peas/grow-your-own
+  archived:
+  accessed: 2026-12-20
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Pea varieties include both tall climbers and dwarf plants."
+      quote: "with climbing and dwarf varieties"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#what-the-job-is
+
+- id: rhs-squashes
+  title: How to grow squash
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/vegetables/squash/grow-your-own
+  archived:
+  accessed: 2026-12-20
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Squashes can spread on vines or form more compact plants."
+      quote: "They range from large sprawling vines to more compact ‘bush’ plants"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#what-the-job-is
+
+- id: nhs-eatwell
+  title: The Eatwell Guide
+  publisher: NHS
+  url: https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/the-eatwell-guide/
+  archived:
+  accessed: 2026-12-20
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Vegetables contribute fibre to a meal."
+      quote: "Fruit and vegetables are a good source of vitamins, minerals and fibre."
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#at-the-table
+    - claim: "Eggs contribute protein."
+      quote: "eggs, meat and other protein foods"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#at-the-table
+    - claim: "Dairy foods such as milk supply calcium."
+      quote: "an important source of calcium"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#at-the-table
+
+- id: defra-goat-care
+  title: Code of recommendations for the welfare of livestock – goats
+  publisher: Department for Environment, Food & Rural Affairs
+  url: https://www.gov.uk/government/publications/goats-on-farm-welfare/code-of-recommendations-for-the-welfare-of-livestock-goats
+  archived:
+  accessed: 2026-12-20
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: England
+  supports:
+    - claim: "Goats browse and range when finding food."
+      quote: "The goat has a natural tendency to browse and range for its food"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#skills-and-kit
+    - claim: "Goats need clean, dry bedding."
+      quote: "Sufficient clean dry bedding incorporating straw"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#skills-and-kit
+
+- id: defra-cattle-care
+  title: Code of recommendations for the welfare of livestock – cattle
+  publisher: Department for Environment, Food & Rural Affairs
+  url: https://www.gov.uk/government/publications/code-of-recommendations-for-the-welfare-of-livestock-cattle/code-of-recommendations-for-the-welfare-of-livestock-cattle
+  archived:
+  accessed: 2026-12-20
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: England
+  supports:
+    - claim: "Cattle need enough roughage."
+      quote: "Sufficient roughage must be available"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#skills-and-kit
+    - claim: "Keep cattle troughs clean and check at least daily."
+      quote: "You should keep water troughs or bowls thoroughly clean and check them at least once a day"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#skills-and-kit
+
+- id: defra-hen-care
+  title: Poultry welfare recommendations
+  publisher: Department for Environment, Food & Rural Affairs
+  url: https://www.gov.uk/government/publications/poultry-on-farm-welfare/poultry-welfare-recommendations
+  archived:
+  accessed: 2026-12-20
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: England
+  supports:
+    - claim: "All laying hens need ready access to food and water."
+      quote: "Feed and water must be readily accessible to all hens."
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#skills-and-kit
+    - claim: "A nest gives a hen a separate space to lay eggs."
+      quote: "Nests must be a separate space for egg laying"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#skills-and-kit
+    - claim: "One nest is enough for up to seven laying hens."
+      quote: "at least one nest for every seven hens"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/practices/mixed-farming.md#in-the-game
+
+- id: fsa-drinking-milk
+  title: Raw drinking milk
+  publisher: Food Standards Agency
+  url: https://www.gov.uk/government/publications/raw-drinking-milk/raw-drinking-milk
+  archived:
+  accessed: 2026-12-20
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: England, Northern Ireland and Wales
+  supports:
+    - claim: "Heat treatment kills harmful bacteria in milk."
+      quote: "heat-treated to kill off harmful bacteria"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#at-the-table
+    - claim: "Raw milk may carry harmful bacteria. Young children are among the groups advised against consuming it."
+      quote: "raw or unpasteurised drinking milk and cream may contain harmful bacteria"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#at-the-table
+    - claim: "The advice includes small children."
+      quote: "infants and small children"
+      quote-match: exact (2026-12-20)
+      used-in: field-guide/practices/mixed-farming.md#at-the-table
+
+- id: rhs-mulch
+  title: "Mulches and mulching"
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/soil-composts-mulches/mulch
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "Mulch helps soil keep moisture."
+      quote: "Mulches help soil retain moisture in summer"
+      used-in: field-guide/practices/mixed-farming.md#weather-sets-the-job-list
+    - claim: "Mulch keeps weeds down."
+      quote: "Suppress weeds"
+      used-in: field-guide/practices/mixed-farming.md#weather-sets-the-job-list
+    - claim: "Straw is used as a mulch under strawberries."
+      quote: "straw (for strawberries)"
+      used-in: field-guide/practices/mixed-farming.md#weather-sets-the-job-list
+
+- id: rhs-tree-staking
+  title: "How to stake a tree"
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/plants/types/trees/how-to-stake-a-tree
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "A staked tree should still move, which strengthens the trunk."
+      quote: "Stakes should still allow a tree to flex slightly in the wind, as this strengthens its trunk"
+      used-in: field-guide/practices/mixed-farming.md#weather-sets-the-job-list
+    - claim: "A stake helps a young tree root."
+      quote: "preventing wind rock and movement of the roots"
+      used-in: field-guide/practices/mixed-farming.md#weather-sets-the-job-list
+
+- id: rhs-windbreaks
+  title: "Windbreaks and shelterbelts"
+  publisher: Royal Horticultural Society
+  url: https://www.rhs.org.uk/plants/types/hedges/windbreaks-shelterbelts
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: United Kingdom
+  supports:
+    - claim: "A windbreak should let part of the wind through."
+      quote: "ideally filtering 50-60 percent of the wind"
+      used-in: field-guide/practices/mixed-farming.md#weather-sets-the-job-list
+    - claim: "Solid barriers cause eddies on each side."
+      quote: "leading to damaging eddies of wind on each side"
+      used-in: field-guide/practices/mixed-farming.md#weather-sets-the-job-list
+    - claim: "Woven hurdles let enough wind through to work."
+      quote: "such as woven hurdles of willow or hazel"
+      used-in: field-guide/practices/mixed-farming.md#weather-sets-the-job-list
+
+- id: dunn-edwards-moisture
+  title: "Understanding Moisture Content for Painting"
+  publisher: Dunn-Edwards Corporation
+  url: https://www.dunnedwards.com/wp-content/uploads/2021/06/TB_Understanding-Moisture-Content-for-Painting.pdf
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 2
+  region: United States
+  note: A paint maker's technical bulletin, copyright 2018. It reports Master Painters Institute limits.
+  supports:
+    - claim: "Painting damp wood can make the coat fail."
+      quote: "loss of adhesion, blistering, peeling, cracking, and discoloration"
+      used-in: field-guide/practices/mixed-farming.md#weather-sets-the-job-list
+
+- id: hemsworth-2002
+  title: "The effects of cognitive behavioral intervention on the attitude and behavior of stockpersons and the behavior and productivity of commercial dairy cows"
+  publisher: Journal of Animal Science
+  url: https://academic.oup.com/jas/article/80/1/68/4789034
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: Not stated in the abstract
+  note: Hemsworth, Coleman, Barnett, Borg and Dowling, 2002. Abstract only. Contested on milk yield by lurzel-2018.
+  supports:
+    - claim: "Cows were less afraid of people after staff were trained in handling."
+      quote: "a lower level of fear of humans by these cows"
+      used-in: field-guide/practices/mixed-farming.md#a-calm-animal
+    - claim: "Milk rose in one of two trials."
+      quote: "a significant (P < 0.05) increase was found in the milk yield of cows following the Intervention treatment"
+      used-in: field-guide/practices/mixed-farming.md#a-calm-animal
+
+- id: lurzel-2018
+  title: "The influence of gentle interactions with an experimenter during milking on dairy cows' avoidance distance and milk yield, flow and composition"
+  publisher: Animal, Cambridge University Press
+  url: https://www.cambridge.org/core/journals/animal/article/influence-of-gentle-interactions-with-an-experimenter-during-milking-on-dairy-cows-avoidance-distance-and-milk-yield-flow-and-composition/E5AC82024793835C7CF84734DC7A6670
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: Not stated in the abstract
+  note: Lürzel, Barth, Windschnurer, Futschik and Waiblinger. Online 2017, in print 2018. Abstract only.
+  supports:
+    - claim: "Gentle contact improved how cows got on with a person."
+      quote: "gentle interactions during milking improve the relationship between cows and a human"
+      used-in: field-guide/practices/mixed-farming.md#a-calm-animal
+    - claim: "It did not change milk."
+      quote: "did not improve any of the measures of milk composition, yield or flow"
+      used-in: field-guide/practices/mixed-farming.md#a-calm-animal
+
+- id: nhs-vitamin-a
+  title: "Vitamin A"
+  publisher: National Health Service
+  url: https://www.nhs.uk/conditions/vitamins-and-minerals/vitamin-a/
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  quote-via: fetcher
+  tier: 1
+  region: England
+  supports:
+    - claim: "The body can turn beta-carotene into vitamin A (retinol)."
+      quote: "as the body can convert this into retinol"
+      used-in: field-guide/practices/mixed-farming.md#at-the-table

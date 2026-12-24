@@ -37,6 +37,7 @@ export const liftSites: readonly LiftSite[] = [
   relativeSite(starterLiftSites.lookout, lookout),
   relativeSite(starterLiftSites.town, town),
   relativeSite(starterLiftSites.farm, farm),
+  { ...starterLiftSites.beach },
 ]
 
 // Thermals build through the morning, peak after noon and fade before dusk. Rain cools the ground.

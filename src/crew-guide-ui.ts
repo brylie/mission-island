@@ -1,3 +1,6 @@
+import { dayList, recipeBook } from './farm-book-ui'
+import { farmToday } from './farm-day'
+import { lunchGuide } from './farm-guide'
 import { westGuide } from './west-guide'
 import { rounds } from './worlds/starter/residents/rounds'
 import { songGuide } from './road-music'
@@ -19,6 +22,20 @@ function favorTitle(receipt: Snapshot['lastFavorPay']) {
   return receipt && starterResident(receipt.resident)?.favors.find((favor) => favor.id === receipt.favor)?.title
 }
 
+function farmGuide(dialog: HTMLDialogElement) {
+  const updateRecipes = recipeBook(dialog)
+  const special = dialog.querySelector<HTMLElement>('#farm-special')!
+  const supplies = dialog.querySelector<HTMLElement>('#farm-supplies')!
+  const showDay = dayList(dialog.querySelector<HTMLElement>('#guide-farm-today')!)
+  return (state: Snapshot, player: Player) => {
+    updateRecipes(state.farmstead)
+    showDay(farmToday(state, player))
+    const next = lunchGuide(state)
+    if (special.textContent !== next.special) special.textContent = next.special
+    if (supplies.textContent !== next.supplies) supplies.textContent = next.supplies
+  }
+}
+
 function showHours(neighbors: HTMLElement) {
   neighbors.replaceChildren(...starterResidents.map(({ identity, schedule }) => {
     const entry = document.createElement('li')
@@ -36,6 +53,7 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
   const favors = dialog.querySelector<HTMLElement>('#guide-favors')!
   const neighbors = dialog.querySelector<HTMLElement>('#guide-neighbors')!
   const home = dialog.querySelector<HTMLElement>('#guide-home')!
+  const updateLunch = farmGuide(dialog)
   const workTitle = dialog.querySelector<HTMLElement>('#guide-work-title')!
   const work = dialog.querySelector<HTMLElement>('#guide-work')!
   const pay = dialog.querySelector<HTMLElement>('#guide-pay')!
@@ -117,6 +135,7 @@ export function createCrewGuide(dialog: HTMLDialogElement, setDismissed: (dismis
     // A conversation follows shared progress, so a finding from a crewmate's swing appears while it is open.
     if (readingTally) return refreshTally(state, player)
     if (note.hidden) return talk.refresh(state, player)
+    updateLunch(state, player)
     const order = state.jobs.active
     const restored = ferryServiceRestored(state)
     const project = restored || ferryProjectOpen(state)

@@ -29,7 +29,7 @@ export const pastureStudy: Entry = {
   angle: wide.alpha,
   tracking: { key: 'grazer', view: (values) => values.grazer === 'view' ? wide : close },
   controls: [
-    control('pastureBell', 'Call after ten seconds', 'none', { none: 'Neither', dune: 'Dunes', farm: 'Farm plots' }),
+    control('pastureBell', 'Call after ten seconds', 'none', { none: 'Neither', rowan: 'Rowan', farm: 'Farm plots' }),
     control('grazer', 'Follow', 'view', { view: 'Field', Mallow: 'Mallow', Pepper: 'Pepper', Pip: 'Pip' }),
     { type: 'number', key: 'x', label: 'Focus X (m)', value: meadow.x + meadow.width * half, ...sky.coordinateLimits },
     { type: 'number', key: 'z', label: 'Focus Z (m)', value: meadow.z + meadow.depth * half, ...sky.coordinateLimits },

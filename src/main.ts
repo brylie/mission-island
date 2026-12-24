@@ -8,13 +8,13 @@ import { gardenDrawer } from './yard-ui'
 import { createPiano } from './piano-ui'
 import { createGreenShop } from './green-shop'
 import { bindCheckpointControls } from './live-checkpoint-ui'
-import { careerXpLabels } from './learner-vehicles'
+import { createFarmBook, seedKey } from './farm-book-ui'
 import './style.css'
 import { drawIslandMap } from './island-map'
 import { actionPrompt } from './action-prompt'
 import { actionHint, interactRequest } from './actions'
 import { heldItem } from './interactions/cargo'
-import { atClothingCounter } from './interactions/home'
+import { canBuyClothing } from './interactions/home'
 import { createRidgeHud, flightInput, ridgeActionHint } from './ridge-ui'
 import { readStorage, writeStorage } from './browser-storage'
 import { cleanCrewName } from './crew-appearance'
@@ -22,7 +22,7 @@ import { bindJoinName, openJoinName } from './join-name-ui'
 import { bindSoundOptions } from './sound-options-ui'
 import { createCrewGuide } from './crew-guide-ui'
 import { createMissionHud } from './mission-ui'
-import { repairMaterials } from './materials-work'
+import { crewWallet } from './crew-wallet'
 import { bindControlsToggle } from './controls-toggle-ui'
 import { bindLookOptions } from './look-options-ui'
 import { createReticleFocus } from './reticle-ui'
@@ -107,6 +107,7 @@ const greenDialog = element<HTMLDialogElement>('workshop-dialog')
 const drawer = gardenDrawer(element('yard-dialog'), () => renderer?.planner, send)
 const piano = createPiano(element('piano-dialog'), send)
 const greenShop = createGreenShop(greenDialog, send)
+const farmBook = createFarmBook(element('farm-book'), send)
 const openWardrobe = element<HTMLButtonElement>('open-wardrobe')
 const wardrobeDialog = element<HTMLDialogElement>('wardrobe-dialog')
 const counterDialog = element<HTMLDialogElement>('clothing-counter-dialog')
@@ -181,19 +182,12 @@ function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player 
   const news = journal.update(state, player, earlier)
   if (news) actionFeedback = { key: '', label: news, until: performance.now() + residentNewsDurationMs }
   greenShop.update(state, player)
+  farmBook.update(state, player)
   piano.update(state, player)
   drawer.update(state, player)
   wardrobe.update(state, player)
-  if (counterDialog.open) counter.update(state, player, atClothingCounter(player) && !heldItem(state, player))
-  const coins = state.crewCoins
-  const balance = `Crew bank · ${coins} ${coins === 1 ? 'coin' : 'coins'}`
-  const { fish, carrots } = player.goods
-  const materials = repairMaterials.flatMap((material) => {
-    const quantity = player.materials?.[material]
-    return quantity ? [`${quantity} ${material}`] : []
-  })
-  const contents = [balance, player.deliveryXp ? player.deliveryXp + ' driver XP' : '', ...careerXpLabels(player.drivingXp), `${player.seeds} ${player.seeds === 1 ? 'seed' : 'seeds'}`, fish ? `${fish} fish` : '', carrots ? `${carrots} ${carrots === 1 ? 'carrot' : 'carrots'}` : '', ...materials]
-    .filter(Boolean).join(' · ')
+  if (counterDialog.open) counter.update(state, player, canBuyClothing(state, player))
+  const contents = crewWallet(state, player)
   if (fishingWallet.textContent !== contents) fishingWallet.textContent = contents
   fishingWallet.hidden = false
   updateSlots(state, player)
@@ -222,14 +216,17 @@ function update(state: Snapshot) {
   if (!marks && state.playtest) bindPreviewNotice(() => Boolean(live && snapshot?.playtest && !modalOpen() && !blocksGameKeys()))
   const hours = Math.floor(state.weather.hour)
   clock.textContent = `${clockTime(state.weather.hour)} · ${state.weather.rain > hudRainThreshold ? 'Rain' : isNight(hours) ? 'Night' : 'Daylight'}`
-  const hud = updateMission(state, id, follow)
+  // Resolve the current aim once for both the guide and the action key.
+  const player = state.players.find((p) => p.id === id && p.connected)
+  const sight = canvas.hasAttribute('data-brass')
+  const focus = reticle.update(state, sight ? undefined : player, renderer?.aimRay())
+  const hud = updateMission(state, id, follow, focus)
   listening = hud.listening
   renderer?.update(state, id, follow, hud.hideTour)
   drawIslandMap(map, id, state, hud.hideTour, hud.target)
   const connected = state.players.filter((player) => player.connected)
   showCrewRoster(crewRows, crewCount, connected, id, state.weather.hour)
 
-  const player = connected.find((entry) => entry.id === id)
   ridgeHud.update(state, player)
   if (player) {
     updatePersonalDisplay(state, player, earlier)
@@ -248,9 +245,6 @@ function update(state: Snapshot) {
   updateBoard(state, player)
   editCrewName.hidden = !player
   if (player) editCrewName.textContent = player.name ? 'Edit name' : 'Set name'
-  // Refresh the reticle every update, even while feedback holds the prompt, so E never sends a stale target.
-  const sight = canvas.hasAttribute('data-brass')
-  const focus = reticle.update(state, sight ? undefined : player, renderer?.aimRay())
   renderer?.pinTip(reticle.tip, focus?.at)
   const ridgeHint = player && ridgeActionHint(state, player)
   const binding = ridgeHint ?? (player?.charge ? ['', primary.releaseHint()] : player ? actionHint(state, player, focus, listening) : ['', ''])
@@ -261,6 +255,7 @@ function receive(incoming: ServerMessage) {
   renderer?.hearNotice(incoming)
   const feedback = starterNoticeFeedback(incoming, id, snapshot, listening)
   if (feedback) actionFeedback = binoculars.echo(feedback)
+  if (incoming.type === 'farm-news' && feedback) farmBook.receipt(feedback.label)
   switch (incoming.type) {
     case 'welcome':
       if (incoming.scenarios) checkpointControls.setCatalog(incoming.scenarios)
@@ -294,11 +289,12 @@ function receive(incoming: ServerMessage) {
     case 'yard-result':
       drawer.result(incoming)
       break
-    case 'open-piano': case 'plan-yard': case 'green-shop':
+    case 'open-piano': case 'plan-yard': case 'green-shop': case 'farm-book':
       if (live && snapshot && !modalOpen()) {
         pauseControls()
         if (incoming.type === 'open-piano') piano.open(incoming.room)
         else if (incoming.type === 'plan-yard') drawer.open(snapshot)
+        else if (incoming.type === 'farm-book') farmBook.open(snapshot, id, incoming.page)
         else greenShop.open(snapshot, id)
       }
       break
@@ -333,7 +329,7 @@ function disconnected() {
   renderer?.clearRates()
   live = false
   offerJoinName = false
-  for (const panel of [joinNameDialog, piano.dialog, greenDialog, drawer.dialog, wardrobeDialog, counterDialog]) if (panel.open) panel.close()
+  for (const panel of [joinNameDialog, piano.dialog, farmBook.dialog, greenDialog, drawer.dialog, wardrobeDialog, counterDialog]) if (panel.open) panel.close()
   updateRecovery()
   writeStorage('sessionStorage', reloadKey, 'yes')
   actionFeedback = undefined
@@ -426,7 +422,7 @@ function openJobBoard() {
 
 function modalOpen() {
   return optionsDialog.open || boardDialog.open || guideDialog.open || joinNameDialog.open
-    || piano.dialog.open || drawer.dialog.open || greenDialog.open || wardrobeDialog.open || counterDialog.open || journal.dialog.open || Boolean(marks?.dialog.open)
+    || piano.dialog.open || farmBook.dialog.open || drawer.dialog.open || greenDialog.open || wardrobeDialog.open || counterDialog.open || journal.dialog.open || Boolean(marks?.dialog.open)
 }
 
 function openClothing(fromWardrobe: boolean) {
@@ -435,7 +431,7 @@ function openClothing(fromWardrobe: boolean) {
   if (!player) return
   pauseControls()
   if (fromWardrobe) wardrobe.open(snapshot, player)
-  else counter.open(snapshot, player, atClothingCounter(player) && !heldItem(snapshot, player))
+  else counter.open(snapshot, player, canBuyClothing(snapshot, player))
 }
 
 function openGuide(talking: string | false = false) {
@@ -500,7 +496,7 @@ window.addEventListener('keydown', (event) => {
   if (event.code === 'KeyC') toggleCamera()
   else if (follow && live && event.key !== 'Shift') renderer?.captureMouse()
   if (event.code === 'KeyG') primary.start('KeyG')
-  if (event.code === 'KeyB' && live) send({ type: 'buy-seed' })
+  if (event.code === 'KeyB' && live && snapshot) send(seedKey(snapshot, id))
   if (live && event.code === 'KeyE') useContextAction(event.shiftKey)
   if (live && event.code === 'KeyF') send({ type: 'seat' })
   if (live && event.code === 'Space' && !snapshot?.players.find((player) => player.id === id)?.seat) send({ type: 'jump' })

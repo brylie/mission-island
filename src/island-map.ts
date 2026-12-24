@@ -3,6 +3,7 @@ import { inSkiff } from './actions'
 import { defaultAppearance, shirtColor } from './crew-appearance'
 import { farm, market } from './farm'
 import { drawFarmMap } from './farm-order-ui'
+import { farmTrail } from './farm-route'
 import { activeJob, deliveryDrop, jobBoard } from './jobs'
 import { materialsWaypoint } from './materials-work'
 import type { Player, Snapshot } from './protocol'
@@ -41,6 +42,7 @@ function rgb(hex: string) {
 
 // The land, painted once per map size from the ground itself, so coves, straits
 // and islets show as they are.
+const farmTrailWidth = 2.45
 const landLayers = new Map<string, HTMLCanvasElement>()
 function landLayer(width: number, height: number, scale: number) {
   const key = `${width}x${height}@${scale}`
@@ -92,6 +94,11 @@ function drawWork(state: Snapshot, local: Player | undefined, dot: MapDot) {
   if (supplies) dot(supplies.x, supplies.z, look.supplies.color, look.supplies.radius)
   drawFarmMap(state, dot)
   drawRidgeMap(state, dot)
+}
+
+function drawFarmTrail(state: Snapshot, id: number, drawRoute: (points: readonly Point[], width: number, color: string) => void) {
+  const trail = farmTrail(state, id)
+  if (trail) drawRoute(trail, farmTrailWidth, '#ffda69')
 }
 
 function drawIslandPaths(drawRoute: (points: readonly { x: number, z: number }[], width: number, color: string) => void) {
@@ -231,7 +238,7 @@ export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapsh
   }
   ink.lineJoin = 'round'
   ink.lineCap = 'round'
-  drawIslandPaths((points, width, color) => {
+  const drawRoute = (points: readonly Point[], width: number, color: string) => {
     ink.lineWidth = width
     ink.strokeStyle = color
     ink.beginPath()
@@ -240,13 +247,15 @@ export function drawIslandMap(map: HTMLCanvasElement, id: number, state?: Snapsh
       else ink.lineTo(mx(x), mz(z))
     }
     ink.stroke()
-  })
+  }
+  drawIslandPaths(drawRoute)
   ink.fillStyle = look.north.color
   ink.font = look.north.font
   ink.textAlign = 'center'
   ink.textBaseline = 'top'
   ink.fillText(look.north.text, width * half, look.north.inset)
   if (!state) return
+  drawFarmTrail(state, id, drawRoute)
   const ring = (x: number, z: number, color: string, radius: number) => {
     ink.strokeStyle = color
     ink.lineWidth = look.wildfire.ringWidth

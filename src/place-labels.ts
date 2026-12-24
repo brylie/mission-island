@@ -8,6 +8,7 @@ import { playerColors, type createCrew } from './assets/crew'
 import * as rendering from './island-render-settings'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { behindBuilding } from './spotting'
+import { nameOffset } from './map-labels'
 import { atHomeChest } from './interactions/home'
 import { rooms } from './garden-sites'
 import { hideLandmark, landmarks } from './island-landmarks'
@@ -27,21 +28,85 @@ const labelFadeSpan = 38
 const closeAvatarLabelReach = 18
 const avatarLabelHeight = 2.1
 const gardenQuietM = 3.8
-const regionalLabels = ['town', 'biome', 'harbor', 'discovery']
+const regionalLabels = ['town', 'biome', 'harbor', 'farm', 'discovery']
 
 type Eye = { x: number, y: number, z: number }
 type Locate = (element: HTMLElement, x: number, y: number, z: number) => void
+
+const half = 0.5
+const markerRadius = 3
+const panels = '.mission, .crew, .controls-toggle, .mark-button, #prompt'
+
+function layoutKey(label: HTMLElement) {
+  return label.textContent + label.style.left + label.style.top
+}
+
+function indicator(tag: HTMLElement, screen: DOMRect) {
+  const x = screen.left + Number.parseFloat(tag.style.left) * screen.width / rendering.percentScale
+  const y = screen.top + Number.parseFloat(tag.style.top) * screen.height / rendering.percentScale
+  const { width, height } = tag.getBoundingClientRect()
+  return { x, y, width, height }
+}
+
+function arrangeNames(markers: HTMLElement, labels: HTMLElement[]) {
+  const hud = [...markers.ownerDocument.querySelectorAll<HTMLElement>(panels)]
+  let last = ''
+  return (tags: HTMLElement[], close: boolean) => {
+    if (close) {
+      last = ''
+      return
+    }
+    const names = tags.filter((t) => !t.hidden)
+    const shown = labels.filter((t) => !t.hidden)
+    // The map stays still until a resize. Reuse its layout while the
+    // crew stands still, especially while someone reads a counter.
+    const key = [
+      window.innerWidth,
+      window.innerHeight,
+      ...names.map(layoutKey),
+      ...shown.map(layoutKey),
+      ...hud.map((panel) => panel.hidden ? '' : panel.textContent),
+    ].join('|')
+    if (key === last) return
+    last = key
+    const screen = markers.getBoundingClientRect()
+    const controls = hud.map((element) => element.getBoundingClientRect()).filter((r) => r.width)
+    const places = shown.map((label) => label.getBoundingClientRect())
+    const pins = names.map((tag) => indicator(tag, screen))
+    const taken = [...controls]
+    for (const [i, label] of shown.entries()) {
+      const area = places[i]
+      if (!area.width) continue
+      const covered = label.dataset.area && taken.some((p) => p.left < area.right && p.right > area.left && p.bottom > area.top && p.top < area.bottom)
+      label.toggleAttribute('data-obscured', Boolean(covered))
+      if (!covered) taken.push(area)
+    }
+    for (const { x, y } of pins) taken.push(new DOMRect(x - markerRadius, y - markerRadius, markerRadius + markerRadius, markerRadius + markerRadius))
+    names.forEach((tag, i) => {
+      const { x, y, height, width } = pins[i]
+      const box = { top: y - height, bottom: y, left: x - width * half, right: x + width * half }
+      const { dx, dy } = nameOffset(box, screen, taken)
+      const rise = dy - height * half
+      tag.style.setProperty('--shift-x', dx - width * half + 'px')
+      tag.style.setProperty('--shift-y', dy - height + 'px')
+      tag.style.setProperty('--reach', Math.hypot(dx, rise) + 'px')
+      tag.style.setProperty('--bearing', Math.atan2(rise, dx) + 'rad')
+      taken.push(new DOMRect(box.left + dx, box.top + dy, width, height))
+    })
+  }
+}
 
 // Landmark, discovery and resident name labels that float over the island.
 export function createPlaceLabels(markers: HTMLElement, residentRoots: { root: TransformNode, title: string }[]) {
   const places = [
     ...landmarks.map((place) => ({ ...place, discovery: '', mapOnly: false })),
     ...starterDiscoveries.map((region) => ({ point: region.site, title: region.name, kind: 'discovery', height: discoveryLabelHeight, discovery: region.id, mapOnly: false })),
-    ...northernRegions.map((region) => ({ point: region.at, title: region.biome, kind: 'biome', height: biomeLabelHeight, discovery: '', mapOnly: true })),
-    ...highwoodLabels.map((region) => ({ point: region.at, title: region.name, kind: 'biome', height: biomeLabelHeight, discovery: '', mapOnly: true })),
+    ...northernRegions.map((region) => ({ point: region.at, title: region.biome, kind: 'biome', area: region.id, height: biomeLabelHeight, discovery: '', mapOnly: true })),
+    ...highwoodLabels.map((region) => ({ point: region.at, title: region.name, kind: 'biome', area: region.name, height: biomeLabelHeight, discovery: '', mapOnly: true })),
   ].map((place) => {
     const label = document.createElement('span')
     label.className = `place place--${place.kind}`
+    if ('area' in place) label.dataset.area = place.area
     label.textContent = place.title
     markers.append(label)
     return { ...place, label }
@@ -80,8 +145,10 @@ export function createPlaceLabels(markers: HTMLElement, residentRoots: { root: T
     }
   }
   return {
+    arrangeCrew: arrangeNames(markers, places.map(({ label }) => label)),
     update(last: Snapshot | undefined, local: Player | undefined, close: boolean, eye: Eye, locate: Locate) {
       const behindHouse = local && close && rooms.some(({ floor }) => local.z > floor.z - floor.d && distance(floor, local) < gardenQuietM)
+      markers.toggleAttribute('data-overview', !close)
       for (const place of places) {
         const range = close && local ? distance(place.point, local) : 0
         const opacity = Math.min(1, Math.max(0, (labelFadeDistance - range) / labelFadeSpan))
@@ -102,6 +169,7 @@ export function createPlaceLabels(markers: HTMLElement, residentRoots: { root: T
         }
         place.label.style.opacity = String(opacity)
         place.label.classList.toggle('place--active', focus)
+        if (place.kind === 'farm') place.label.classList.toggle('place--pin', !close)
         locate(place.label, place.point.x, height, place.point.z)
       }
       showResidents(local, close, eye, locate)
@@ -123,7 +191,7 @@ function placeTag(scene: Scene, element: HTMLElement, viewport: Viewport, x: num
   const point = Vector3.Project(new Vector3(x, y, z), Matrix.IdentityReadOnly, scene.getTransformMatrix(), viewport)
   element.style.left = `${point.x / viewport.width * rendering.percentScale}%`
   element.style.top = `${point.y / viewport.height * rendering.percentScale}%`
-  element.style.visibility = point.z >= 0 && point.z <= 1 ? 'visible' : 'hidden'
+  element.style.visibility = point.z >= 0 && point.z <= 1 ? '' : 'hidden'
 }
 
 function personLabel(actor: Player) {

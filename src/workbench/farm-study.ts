@@ -1,25 +1,34 @@
 import { createFarm } from '../island-farm'
-import { farmPlots } from '../farm'
-import type { PlotStage } from '../farm'
+import { farmPlots, type PlotStage } from '../farm'
+import { vegetables, type Vegetable } from '../farmstead'
 import { control, type Entry } from './subject'
 
 export const farmStudy: Entry = {
   id: 'farm',
-  name: 'Carrot plots',
+  name: 'Kitchen garden',
   group: 'Farming',
-  source: 'src/assets/farm.ts',
-  fieldSite: () => ({ name: 'Carrot farm', offset: { x: 0, y: 0, z: 0 }, replaceFarm: true }),
-  description: 'Compare soil and carrot growth through each stage of the crop.',
-  controls: [control('plot', 'Growth stage', 'ripe', { grass: 'Grass', tilled: 'Tilled', planted: 'Planted', watered: 'Watered', ripe: 'Ripe' })],
+  source: 'src/assets/farm-produce.ts',
+  fieldSite: () => ({ name: 'Island Farm', offset: { x: 0, y: 0, z: 0 }, replaceFarm: true }),
+  description: 'Compare the pea trellis, winter squash vines and carrot rows through each stage of growth.',
+  controls: [
+    control('plot', 'Growth stage', 'ripe', { grass: 'Grass', tilled: 'Tilled', planted: 'Planted', watered: 'Watered', ripe: 'Ripe' }),
+    control('crop', 'Crop', 'mixed', { mixed: 'Mixed planting', carrot: 'Carrots', peas: 'Peas', squash: 'Squash' }),
+    control('dressing', 'Soil', 'plain', { plain: 'Plain', compost: 'Compost' }),
+  ],
   create(meshes, values) {
     const show = createFarm(meshes)
-    let stage = values.plot as PlotStage
-    const poses = farmPlots.map(() => stage)
-    show(poses)
-    return (_, settings) => {
-      if (settings.plot === stage) return
-      stage = settings.plot as PlotStage
-      show(poses.fill(stage))
+    let prior = ''
+    const draw = (settings: typeof values) => {
+      const key = [settings.plot, settings.crop, settings.dressing].join()
+      if (key === prior) return
+      prior = key
+      const beds = farmPlots.map((_, i) => ({
+        crop: settings.crop === 'mixed' ? vegetables[i % vegetables.length] : settings.crop as Vegetable,
+        dressed: settings.plot !== 'grass' && settings.dressing === 'compost',
+      }))
+      show(farmPlots.map(() => settings.plot as PlotStage), beds)
     }
+    draw(values)
+    return (_, settings) => draw(settings)
   },
 }

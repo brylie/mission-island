@@ -14,7 +14,19 @@ export type CoatSection = readonly [
   seam?: number,
 ]
 
+// Colour in bind space. A lifted forehead stripe or a flank patch would
+// otherwise slide across the neck as the joints turn.
+export interface Marking {
+  at: readonly [number, number, number]
+  radii: readonly [number, number, number]
+  paint: string
+  pitch?: number
+  taper?: number
+  bothSides?: boolean
+}
+
 export interface CoatRecipe {
+  markings?: readonly Marking[]
   fleece?: boolean
   spine: readonly CoatSection[]
   limbs: Readonly<Record<string, {

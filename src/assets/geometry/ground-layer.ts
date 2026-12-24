@@ -23,6 +23,7 @@ export const groundLayer = {
   clearance: 0.26,
   gap: 0.36,
   rural: 112,
+  farm: { west: -51, east: -12, south: 111, north: 131, feather: 2.8, cut: 0.35 },
   grazed: { stub: 0.145, spacing: 0.39, crown: 0.122 },
   upland: 0.84,
   entry: { apron: 23, run: 20, width: 0.68, verge: 1.04, step: 1.44, throat: 3.34, bend: 0.113, swing: 3.79, flutter: 0.065 },

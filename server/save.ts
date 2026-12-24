@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { isFreightTicket } from '../src/ore-contracts.ts'
 import { aerialSurveys, type AviationProgress } from '../src/aviation.ts'
 import { farmOrders, type FarmProgress } from '../src/farm-orders.ts'
+import { moveSavedFlock, validFarmstead } from './farmstead-save.ts'
 import { farmPlots } from '../src/farm.ts'
 import { isStoryPay } from '../src/storylines/pay.ts'
 import { isJobId, jobs } from '../src/jobs.ts'
@@ -42,7 +43,7 @@ export type IslandSave = IslandLayout & {
   islandTime: number
   growth: number[]
   world: Pick<Snapshot, 'skiff' | 'items' | 'mission' | 'fire' | 'events' | 'farm' | 'lookoutFireClearedAt' | 'gate' | 'gateRepair' | 'residents' | 'lastFavorPay' | 'ferryRepair'>
-    & { truck: Pose, vehicles?: Partial<Record<LearnerVehicleId, Pose>>, practice?: Partial<Snapshot['practice']>, practiceTours?: Partial<Snapshot['practiceTours']>, jobs?: JobBoardState, aviation?: AviationProgress, journal?: Journal, produce?: FarmProgress, greenLife?: Snapshot['greenLife'], materialsWork?: Snapshot['materialsWork'] }
+    & { truck: Pose, vehicles?: Partial<Record<LearnerVehicleId, Pose>>, practice?: Partial<Snapshot['practice']>, practiceTours?: Partial<Snapshot['practiceTours']>, jobs?: JobBoardState, aviation?: AviationProgress, journal?: Journal, produce?: FarmProgress, farmstead?: Snapshot['farmstead'], greenLife?: Snapshot['greenLife'], materialsWork?: Snapshot['materialsWork'] }
   crew: { token: string, player: Player, reserved: boolean }[]
 }
 
@@ -96,7 +97,10 @@ function migrateFerry(value: unknown): unknown {
 }
 
 function migrateSave(value: unknown) {
-  return migrateRescueGear(migrateFireWatch(migrateTrust(migrateFerry(migrateResidents(migrateGate(migrateWallets(value)))))))
+  const migrated = migrateRescueGear(migrateFireWatch(migrateTrust(migrateFerry(migrateResidents(migrateGate(migrateWallets(value)))))))
+  // Older coordinates must move before validation against the meadow boundary.
+  if (isRecord(migrated) && !migrated.farmCourt && isRecord(migrated.world)) moveSavedFlock(migrated.world.greenLife)
+  return migrated
 }
 
 function isGateRepair(world: Record<string, unknown>, islandTime: number) {
@@ -208,7 +212,7 @@ function isSavedCrewMember(entry: unknown): entry is IslandSave['crew'][number] 
 // Shared repair work and island events: Wren's materials checkout, the ferry terminal and any wildfire.
 function isSavedProjects(world: Record<string, unknown>, islandTime: number) {
   const life = world.greenLife as Snapshot['greenLife']
-  return validGreenLife(life, islandTime) && concertPaid(world.residents as Snapshot['residents'], life?.song)
+  return validFarmstead(world.farmstead, world.farm) && validGreenLife(life, islandTime) && concertPaid(world.residents as Snapshot['residents'], life?.song)
     && toldTove(world.residents as Snapshot['residents'], life?.windfish)
     && postagePaid(world.residents as Snapshot['residents'], life?.penny)
     && isSavedMaterials(world, islandTime) && isFerryRepair(world.ferryRepair, islandTime) && isSavedEvents(world.events, islandTime)

@@ -28,6 +28,8 @@ export const meadowPath = footpath(meadow, [meadow.start, meadowFoot, meadow.ris
 export const beachTrail = footpath(shore, [...shore.approach, beach])
 export const juniperTrail = footpath(juniper, juniper.points)
 
+export const farmLane = footpath(starterTrailLayout.farm, starterTrailLayout.farm.points)
+
 export const footpaths: Footpath[] = [
   footpath(hill, [...hill.approach, lookout]),
   beachTrail,
@@ -36,6 +38,9 @@ export const footpaths: Footpath[] = [
   footpath(driftwood, driftwood.points),
   meadowPath,
   juniperTrail,
+  farmLane,
+  footpath(starterTrailLayout.machinery, starterTrailLayout.machinery.points),
+  footpath(starterTrailLayout.bells, starterTrailLayout.bells.points),
   footpath(starterTrailLayout.playground, starterTrailLayout.playground.points),
   footpath(starterTrailLayout.bleachers, starterTrailLayout.bleachers.points),
   { name: 'Sailmakers’ walk', surface: 'desire', width: sailmakersWalk.width, points: [...sailmakersWalk.points] },

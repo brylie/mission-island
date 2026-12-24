@@ -1,6 +1,6 @@
 # A walk up Alder Creek
 
-**Juniper Island field and stewardship plan** • Working edition, 16 December 2026
+**Juniper Island field and stewardship plan** • Working edition · Last tended 2026-12-20
 [Island plan](juniper-island.md) · [Measured inventory](juniper-inventory.md) · [Field guide](../field-guide/README.md) · [Family walk](../playtests/juniper-family.md)
 
 Stand at the ford in the morning. Look for a break in the rushes downstream. Turn around. The light on the higher water gives away a second destination. The shortest route to a swimming spot is also a walk back through the valley's history.
@@ -74,7 +74,7 @@ The [habitat rules](../../src/worlds/starter/highwood-habitat.ts) blend eight we
 | --- | --- | --- |
 | Uphill from home | Pinewoods glade (−30.5, 26.5) | Windstone meadow slope (−18, 34) |
 | The high track | Lookout ridge grass (0.5, 44) | Juniper Hollow scrub (−65, 80) |
-| The inhabited edge | Long Acre hedgerow (20.5, −17.5) | Driftwood shore meadow (16.5, −30.5) |
+| The inhabited edge | Long Acre hedgerow (−52.2, 131.3) | Driftwood shore meadow (16.5, −30.5) |
 
 After a fire, look through the opening where the crown was. A standing broken stem gives way to fallen wood, paired buds and leafy shoots. [Moving the fork](../mechanics/fire-watch.md#a-second-visit) changes which flowers get an early start. A small winged visitor finds the open flowers in dry daylight. Try the same sightline from the road after a later, smaller fire. The bare centre and older neighbours make it possible to read two events in the same patch. The timing, flowers and response are invented. The game models a few changing clumps here, leaving the tall forest outside those patches untouched.
 
@@ -129,7 +129,9 @@ On the current road layout a [repeatable survey](../../src/assets/field-stands.t
 
 ### Island Farm • a low meadow
 
-**Playable.** Three domestic sheep (*Ovis aries*) crop mixed grass in the clearing west of the farm plots. This authored 150 m² patch sits on dry, flat ground between the road and the beach, away from the stream banks. The grazers stay within it. Watch the path the lamb takes towards the flock as it turns. Follow a short strip back to an old bite. A visit with both bells quiet makes a useful comparison. The [field note](../field-guide/places/two-bells-meadow.md) distinguishes real pasture recovery from [the island’s much faster growth](../two-bells-meadow.md). The boundary shrubs and one wind-shaped rowan are local scenery, outside the count of northern plantings.
+**Playable.** Three domestic sheep (*Ovis aries*) crop mixed grass in the clearing west of the farm plots. This authored 150 m² patch sits on dry, flat ground beside the forest lane in the farm clearing, away from the stream banks. The grazers stay within it. Watch the path the lamb takes towards the flock as it turns. Follow a short strip back to an old bite. A visit with both bells quiet makes a useful comparison. The [field note](../field-guide/places/two-bells-meadow.md) distinguishes real pasture recovery from [the island’s much faster growth](../two-bells-meadow.md). The boundary shrubs and one wind-shaped rowan are local scenery, outside the count of northern plantings.
+
+**The larger field.** Clover, Bramble and the hens enter a separate pasture east of the lane. Watch how they lower their heads, linger in different patches and walk back to their own bays for care or shelter. If a person blocks a grazing spot or the route to it, look for a change of destination. The sheep change the grass they bite. The dairy herd follows feeding paths and leaves the sward unchanged. Keep those two observations separate when discussing [grazing, shelter and feeding](../field-guide/practices/mixed-farming.md).
 
 ## The work of a summer
 

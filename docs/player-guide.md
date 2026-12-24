@@ -1,6 +1,6 @@
 # Playing on Juniper Island
 
-**Player guide · Playable on Juniper · Last tended 2026-12-19**
+**Player guide · Playable on Juniper · Last tended 2026-12-24**
 
 Join the same host using the [LAN instructions](../README.md#play-on-your-local-network). On your first visit, enter a game name or choose **Skip for now** to play as Crew 1 or Crew 2. The host saves your name and shows it above your character. Change it later in the crew panel or **Options → Crew appearance**.
 
@@ -21,7 +21,7 @@ Join the same host using the [LAN instructions](../README.md#play-on-your-local-
 | **Space** | Jump on foot. Hold to brake while driving or rise with the mask and fins. |
 | **Left click** or **G** | Reach or use an equipped tool. Hold and release to throw a crate, play ball or cast the fishing line. |
 | **Right click** | Hold to raise your right hand when free on foot or wave from a road vehicle. Try the passenger window. |
-| **B** | Buy one carrot seed at Seabrook Market. |
+| **B** | Buy a carrot seed at the front of Seabrook Market. At a tilled bed, open the seed box. |
 | **1 / 2 / 3** | Equip or stow your fishing rod, hoe, or watering can. |
 | **R** | Keyboard shortcut for spraying a held extinguisher. |
 | **C** | Switch between the island overview and the close third-person view. |
@@ -52,13 +52,13 @@ The truck has four-wheel suspension and follows the terrain under each wheel. **
 
 ## Learning to drive
 
-Two learner vehicles teach the first driving for careers on Saltwind. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits north of the farm plots. Press **E** at the left door to drive, or at the right door to ride along. If the prompt offers gear, **F** still boards. The tractor seats only its operator.
+Two learner vehicles teach the first driving for careers on Saltwind. The red Fire and Rescue pickup waits beside Fire Supplies, and the green Island Farm tractor waits in the turning bay south-east of the farm beds. Press **E** at the left door to drive, or at the right door to ride along. If the prompt offers gear, **F** still boards. The tractor seats only its operator.
 
 **A quieter trip.** Talk to Ines at the market first. Her request opens the search for both players. Look for a yellow scarf at the first stream on Fire Road. If your partner finds Nell first, **Crew guide → Follow the music** still points you there. Follow the music on foot or borrow the pickup. While following this lead, try **E** by the driver’s side of the bed for a whistle. The other side has a throw bag. Aim directly for a specific item. Use **G** or left click to sound the whistle. Listen for a reply or look for the loose pages. See [Two Left Boots](mechanics/learner-driving.md#two-left-boots) for the rest of the story.
 
 On an ordinary **practice tour**, follow the gold dots along the road or on the map to the next stop. A gold ring with orange cones marks it on the ground, and the map shows it as a hollow gold ring. Pull up inside the ring and brake to a full stop with **Space**. The prompt tells you when to pull forward or finish stopping. The driver earns 10 career XP, the passenger sees the result, and the vehicle's next stop comes up for the whole crew, so partners can take turns at the wheel. While stopped in the pickup, open **Details** to read the last stop’s lesson.
 
-The pickup's rescue tour is a 12-stop circuit of about 1.7 km from Fire Supplies: the Fire Watch, Island Farm and Harbor Depot, then up the Highwood fire road past a culvert, the Cairn turnoff and Alder Creek, round the Pine Draw hairpin, Cairn's ridge and the summit pad, and home down the fire road. One solo tour pays 120 XP, enough to qualify. The tractor's slower tour goes to Seabrook Market, the meadow slope and back to the farm. After the last stop the tour ends with a summary of what each driver earned. To drive it again, step out and press **E** at the driver's door, or aim at the cab from anywhere beside it. [Learner driving](mechanics/learner-driving.md) has the details.
+The pickup's rescue tour is a 12-stop circuit of about 1.9 km from Fire Supplies. Visit the Fire Watch, take the farm lane off Highwood fire road for Island Farm and return to Harbor Depot. Head back up the fire road past a culvert, the Cairn turnoff and Alder Creek, round the Pine Draw hairpin, Cairn's ridge and the summit pad, and home down the fire road. One solo tour pays 120 XP, enough to qualify. The tractor's slower tour goes to Seabrook Market, the meadow slope and back to the farm. After the last stop the tour ends with a summary of what each driver earned. To drive it again, step out and press **E** at the driver's door, or aim at the cab from anywhere beside it. [Learner driving](mechanics/learner-driving.md) has the details.
 
 | Vehicle | Career XP | At 100 XP |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Wren lives in the lilac-roofed cottage just east of the Blue cottage. The garden
 
 ## Getting to know the neighbors
 
-**Try a short outing together.** Find Tove by the clock at Seabrook Hall in the daytime. Talk with **E**. Walk past the farm to the middle umbrella at Driftwood Beach. Aim at the silver fish and press **E** to record them. Either of you can show Tove the note to borrow a mask. Can a friend on shore catch the moment the fish turn back together? Try it alone by wading in and backing away.
+**Try a short outing together.** Find Tove by the clock at Seabrook Hall in the daytime. Talk with **E**. Take Beach Trail from the market to the middle umbrella at Driftwood Beach. Aim at the silver fish and press **E** to record them. Either of you can show Tove the note to borrow a mask. Can a friend on shore catch the moment the fish turn back together? Try it alone by wading in and backing away.
 
 **How do I dive?** Ask Tove for **A forest underwater**. Your snorkel mask keeps you at the surface until you borrow fins. Swim out from the middle umbrella, press **V** for the mask and use **WASD** to swim. Press **E** near the kelp. Show Tove the kelp note to get [fins for both players](mechanics/swimming.md). With the mask on, hold **Shift** to dive or **Space** to rise. Release both to hover.
 
@@ -159,7 +159,19 @@ Equip the fishing rod and aim into the water from the shore, the harbor dock, or
 
 Walk into the shallows beside the dock and press **E** by the skiff. Both seats can paddle and steer. Stop paddling in shallow water and press **E** to step out. **F** also works when another action has the prompt. Once Tove lends the crew fins, **E** also lets you swim from a stopped skiff in deep water. Take your mask off and press **E** alongside to climb back in. Ask her about [the fish that flew](mechanics/swimming.md#two-ends-of-a-story). With the school sail on board one person can hold **Shift** while the other paddles.
 
-At Island Farm, till with the hoe, plant with **E**, then water by hand or wait for rain. Watered carrots grow in daylight. Sell fish and harvested carrots at Seabrook Market’s striped awning with **E**. Buy another seed for one coin with **B**.
+## A basket for Seabrook
+
+Open **Crew guide → Farm to table → Pin lunch directions**. From the cottages follow Juniper trail to Highwood fire road and turn left. From Seabrook follow the pumpkin on High Street onto the fire road. Look for the next pumpkin on your right. The gravel lane curls through the woods, past the sheep and up to Island Farm.
+
+**Earn your first coins.** Pick the ripe peas or squash, sweep leaves by the compost bin, or fix and paint the packing bench. Try **E** at Clover’s rail. While she walks over, use the blue pump across the lane to top up the troughs. Come back to brush her and put hay in the rack. Your partner can call the hens or tend a bed while you wait for milk.
+
+**Grow another crop.** Till with the hoe, open the seed box with **B**, then water by hand or wait for steady rain. Change crops on the same bed for quicker growth. Spread finished compost before sowing for an extra portion.
+
+**Take lunch to town.** Pack a basket at the bench. Follow the gold lights behind Seabrook Market. At the green stripes marked **Farmers Market**, press **E** to stock the pantry. Sell the produce there or cook under the **Market Kitchen** sign next door. Serve your dish at the long table, clear up, then take the peelings back for compost. The crew keeps a recipe book in the guide. The front awning still buys fish and carrots with **E** and sells carrot seeds for one coin with **B**.
+
+**Come back tomorrow.** Read the yard slate by the packing bench with **E**. It lists the day's repairs, cleaning and painting, with orange flags at each spot. It also shows what the market wants and when market day falls. Care for the same animal on several days and it gives a little more. Neighbours teach the crew six more recipes. Save coins for straw, a nest box, a compost lid, a windbreak or benches. Nothing is lost if you skip a day.
+
+See [Farming and the market](mechanics/farming-and-market.md) for every dish, job, pay and handoff.
 
 ## Clothes and work outfits
 

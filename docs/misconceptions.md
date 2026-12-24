@@ -1,6 +1,6 @@
 # Misconceptions
 
-**Status: started. Last tended 2026-12-02.**
+**Status: started. Last tended 2026-12-24.**
 
 Ideas people commonly hold that aren't true, and whether the island makes each one better or worse. Divergence notes say where the game departs from reality. This page gathers the departures most likely to teach something wrong, and how we counter them. It's for designers checking a mechanic, and teachers planning a debrief after play.
 
@@ -8,6 +8,11 @@ Each row: the misconception, what is true, how the island might reinforce it, an
 
 | Misconception | What is true | How the island could reinforce it | How we counter it |
 | --- | --- | --- | --- |
+| Free-range animals find everything they need outside. | Keepers still check [food, water and shelter](field-guide/practices/mixed-farming.md#skills-and-kit). | The field looks green even when a trough needs checking. | A care round includes fresh water and feed. Keepers cover the time between visits. |
+| An empty pod will be compost by tomorrow. | A [garden heap](field-guide/practices/mixed-farming.md#what-goes-wrong) can take many months. | The bin darkens over a single shift. | The guide distinguishes the island's short wait from the time a real garden takes. |
+| A friendly cow always gives more milk. | [Studies disagree](field-guide/practices/mixed-farming.md#a-calm-animal). Kind handling does make cows calmer around people. | An animal that trusts the crew gives an extra portion. | The field guide says the extra portion is a game reward. |
+| More nest boxes mean more eggs. | A nest is a quiet place to lay. [The number of boxes does not set the number of eggs](field-guide/practices/mixed-farming.md#in-the-game). | The second nest box adds an egg to each round. | The field guide calls the extra egg a game reward. |
+| Pumping and feeding make an animal produce milk or eggs on demand. | The [yard shift](field-guide/practices/mixed-farming.md#in-the-game) skips the biology of production. | An egg or bottle follows each round. | The waiting period stands for other work and the dairy staff handle processing. |
 | A dry spell starts wildfires. | Something must ignite a fire. Weather makes ignition and spread more or less likely. | Island fires come sooner after dry weather, and their ignition is never shown. | The [wildfire explainer](field-guide/processes/wildfire.md#where-the-island-differs) says so. A resident or journal line could name a cause, such as a discarded match. |
 | Slope doesn't affect how fire spreads. | Fire runs faster uphill. | Island fires spread between hotspots without regard to slope. | The wildfire divergence table. A future spread rule could favour uphill hotspots. |
 | One tower gives a fire's exact location. | One tower gives a bearing and a rough distance; crossing bearings from two or more towers fixes the position precisely. | The island's fire finder gives place, bearing and distance from one tower, and one binocular mark fixes a spot exactly, with no cross-check. | The wildfire divergence table. A second tower could teach triangulation. |

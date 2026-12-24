@@ -1,6 +1,6 @@
 # Asset Workbench
 
-**Developer guide · Working tool · Last tended 2026-12-17**
+**Developer guide · Working tool · Last tended 2026-12-24**
 
 Choose **Storylines** in the header to [follow a resident’s work, try a visit and edit dialogue](storylines.md). The [story graph](../workbench.html?view=storylines) opens in its own view. You can also query it from the terminal.
 
@@ -58,6 +58,18 @@ For a fixed comparison, enable **Walks** and select **Wind Runners**. Move the p
 In **Landscape Workbench**, start at x −45, z 16 behind the cottages. Look along the stones, then towards the houses at x −31, z 16. Compare the seed heads, fine grass and flowers at noon and dusk. Compare the near and far sides of the track at Pinewoods around x −30, z 26. The [field survey](design/juniper-stewardship.md#the-old-fields) is part of the production scene.
 
 Open [Flowers close at dusk](http://localhost:5173/workbench.html#closing-flowers) for the larger cups at Windstone. Alternate **Night cups** and **Open meadow**. Look along the tops for the cupped edges, then check from below. The leaves sit below the moving hinges. The game drives the same fold from light and rain.
+
+### From Highwood fire road to Seabrook Market
+
+1. Open [the beds](http://localhost:5173/workbench.html#farm). Change **Crop**, **Growth stage** and **Soil**. Can you tell a young squash from a pea trellis? Compare the dressed and bare soil at the same angle.
+2. Compare [odd jobs](http://localhost:5173/workbench.html#farm-jobs) before and after the work. Use **Spot** to see all three places for a job. Then compare each [improvement](http://localhost:5173/workbench.html#farm-works). Can you tell what needs doing without the flag?
+3. Select [Clover](http://localhost:5173/workbench.html#farm-clover), [Bramble](http://localhost:5173/workbench.html#farm-bramble), [Poppy](http://localhost:5173/workbench.html#farm-poppy) or [Dot](http://localhost:5173/workbench.html#farm-dot). Change **Activity** through walking, foraging, feeding at the rail and resting. Watch the feet from the side and the feeding height from the front. Each study uses the same model and stride settings as the live field.
+4. In [island audio](http://localhost:5173/workbench.html#starter-audio) select **Farm to table** and vary **Farm to table sound**, distance and seed. Compare a feeding call with the pump and the stirring sound. Hold seed **2** while moving the listener from 2 m to 12 m. The readout should keep the same take for that sound. At 19 m it should say **out of earshot**. Confirm the next action is legible with audio muted in the live game.
+5. Walk the lane using the [live checkpoints](../CONTRIBUTING.md#run-a-live-playtest-scenario). Start with `farm-hands` for the rail and water pump, `farm-delivery` for the bench and basket or `market-lunch` for the kitchen. Use both seats to check what the second player sees on an already open pantry page.
+
+For repeatable views run `npm run capture -- --preset farm-outbound,farm-turn,farm-arrival,farm-homeward,farm-return-turn,farm-to-town,farm-valley,farm-pasture,farm-lane,farm-flock,farm-shelter,farm-beds,packing-bench,farm-pump,market-court,market-square,seabrook-frontage --mode color`. Use `seabrook-frontage` to check the space between High Street and the beach. Inspect the approaches from the walking camera too. A still study cannot tell you whether the person carrying food can turn the corner.
+
+Try the junction in mist with `npm run capture -- --preset farm-outbound,farm-turn,farm-homeward --hour 18.5 --weather mist --mode color`. Read both destinations when you turn round. For the evening round use `npm run capture -- --preset farm-shelter,packing-bench,market-court --hour 20.5 --weather rain --seed 26 --mode color`. A landscape starts with the animals outside. Seed 26 lets 26 seconds of the [field simulation](../src/simulation/farm-range.ts) elapse so they can walk into the shed. Check the faces at the rail, the mallet at the bench and the pan under the red stripes.
 
 ## Returning light
 
@@ -158,12 +170,13 @@ Open [Westfell · the night sail](../workbench.html#west-fold) and turn off the 
 
 Open [Juniper Island sound](../workbench.html#starter-audio) under **Effects → Sound**. Choose a **Sound layer**, then **Play** for one cue or **Repeat** to keep it going at the chosen pace. **Stop** ends playback. The first click in a fresh tab starts audio. Each layer has its own controls:
 
-- **Surf:** breaker strength and spacing.
+- **Farm to table** pairs a job or animal call with one of four production takes. Choose **Water pump** and seed **2**. Keep the same seed as you change distance from 2 m to 12 m and 19 m. The take stays fixed through **Play** and **Repeat**. Beyond 18 m the source falls silent. See [Sound from yard to market](craft/farm-sound.md).
+- **Surf** has breaker strength and spacing.
 - **Footsteps:** surface (gravel, sand, dock boards, pavement, grass, leaf litter, shallow water or bare earth), **Soaked ground**, and walking pace.
 - **Crate impact:** drop strength and receiving surface.
 - Try **Headwaters · lift leaves**, **roll branch** and **branch landing** at a distance of 3 m. Listen for little ticks from the iron under the leaves, the scuff on the gravel and a lower thud on the bank. Repeat a solo Headwaters sound to hear three variations in turn. At 14 m the close sounds fall silent. The [game](mechanics/fire-watch.md) times the landing to the end of the roll.
 
-**Seed** picks related variations. **Listener distance** places the source ahead and to the right of the listener. Clear **Spatial audition** for an unspatialised baseline at the recipe's own level. Clear **Solo layer** to combine surf and footsteps with either the selected Headwaters sound or the crate. The observations line shows the audio state, the active layer, the last cue and the voice count, so you can inspect a muted session. **Copy setup link** keeps the seed, distance and recipe settings, and the game uses the same recipes from `src/audio/recipes.ts`.
+**Seed** picks related variations. **Listener distance** places the source ahead and to the right of the listener. Clear **Spatial audition** for an unspatialised baseline at the recipe's own level. Clear **Solo layer** to combine surf and footsteps with the selected farm or Headwaters sound, or with the crate. The observations line shows the audio state, the active layer, the last cue and the voice count, so you can inspect a muted session. **Copy setup link** keeps the seed, distance and recipe settings, and the game uses the same recipes from `src/audio/recipes.ts`.
 
 Open **Effects → Sound → Island sound families** for the continuous and wildlife sounds. Choose a **Sound family**, then **Play**, **Repeat** or **Stop**:
 

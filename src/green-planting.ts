@@ -1,3 +1,4 @@
+import { laneTrees } from './farm-solids.ts'
 import { barkStudy } from './assets/geometry/stem-plate.ts'
 import { greenTrees, gardens } from './assets/geometry/seabrook-gardens.ts'
 import { northernTreeGeometry } from './assets/geometry/starter-scenery.ts'
@@ -24,5 +25,5 @@ export function coastalCanopy() {
   const oldTrees = islandTrees().map(({ x, z, height, variant }) => vergeTree(x, z, height, variant))
   const ridge = northernProps().filter(({ tree }) => tree).map(({ x, z, size, index }) => vergeTree(x, z, size * heightScale, index))
   const avenue = greenTrees.map(([x, z, height, species], index) => vergeTree(x, z, height, index, species))
-  return [...oldTrees, ...ridge, ...avenue]
+  return [...oldTrees, ...ridge, ...avenue, ...laneTrees]
 }
