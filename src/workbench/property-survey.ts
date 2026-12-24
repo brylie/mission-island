@@ -1,4 +1,4 @@
-import { propertySizes } from '../assets/geometry/workbench-properties.ts'
+import { clearances, propertySizes } from '../assets/geometry/workbench-properties.ts'
 import { fold } from '../assets/geometry/sky-fold.ts'
 import { lanternWater } from '../assets/geometry/lantern-site.ts'
 import { gathering } from '../assets/geometry/green-life.ts'
@@ -21,8 +21,7 @@ import { underGradedRoad } from '../roads.ts'
 const half = 0.5
 const sampleMetres = 0.5
 const gradeLimit = 0.15
-const landingWidth = 2
-const landingDepth = 1.5
+const { landingWidth, landingDepth, walkingWidth } = clearances
 const watchShells = fireWatches.map(({ geometry, x, z, id }) => {
   const [left, right, bottom] = geometry.stairOuter
   const top = geometry.deck.area[3]
@@ -79,7 +78,6 @@ export function intersection(a: Box, b: Box) {
   return Math.max(w, 0) * Math.max(d, 0)
 }
 
-const walkingWidth = 1.2
 export const passages = [{ points: backPath, width: walkingWidth }, ...footpaths, ...walkways, ...roads.map((points) => ({ points, width: roadSurface.width }))]
 
 // Largest axis-aligned rectangle of open samples. Each column holds the

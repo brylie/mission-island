@@ -27,6 +27,10 @@ export function createPropertyPanel(events: AddEventListenerOptions, refocus: (p
   let measuring = false
   let waiting = false
   let dirty = false
+  let open = false
+  // Choosing a plot moves the map cursor to its centre. Remember the spot that
+  // was picked, so Enter keeps stepping through the plots under it.
+  let picked: Point | undefined
   for (const site of propertySizes) picker.add(new Option(site.name + (centre(site) ? '' : ' · try a site'), site.id))
 
   function render(result: Survey) {
@@ -41,7 +45,9 @@ export function createPropertyPanel(events: AddEventListenerOptions, refocus: (p
   }
 
   // One status region, rendered before Properties opens, carries the whole result.
+  // A survey can finish after the designer leaves. Keep it quiet then.
   function announce() {
+    if (!open) return
     announcement.textContent = [selected.name, sizeLine.textContent, info.textContent, note.textContent].filter(Boolean).join('. ')
   }
 
@@ -94,6 +100,7 @@ export function createPropertyPanel(events: AddEventListenerOptions, refocus: (p
   }
 
   function choose(id: string, trial?: Point) {
+    picked = undefined
     selected = propertySizes.find((s) => s.id === id)!
     picker.value = selected.id
     const anchor = centre(selected)
@@ -114,7 +121,10 @@ export function createPropertyPanel(events: AddEventListenerOptions, refocus: (p
     else describeMode()
   }, events)
   return {
-    show() { choose(picker.value, move.checked ? plot : undefined) },
+    show() {
+      open = true
+      choose(picker.value, move.checked ? plot : undefined)
+    },
     preset(id: string) {
       if (!propertySizes.some((site) => site.id === id)) return false
       picker.value = id
@@ -130,9 +140,16 @@ export function createPropertyPanel(events: AddEventListenerOptions, refocus: (p
         const current = matches.findIndex((p) => p.site.id === selected.id)
         choose(matches[(current + 1) % matches.length].site.id)
       }
+      picked = point
       return true
     },
-    hide() { announcement.textContent = '' },
+    get picked() { return picked },
+    forget() { picked = undefined },
+    hide() {
+      open = false
+      picked = undefined
+      announcement.textContent = ''
+    },
     paint(this: void, ctx: CanvasRenderingContext2D, view: MapView) {
       paintProperty(ctx, view, plot, data)
       dirty = false

@@ -44,6 +44,11 @@ interface MapControls {
   openShot(shot: LandscapeShot): void
 }
 
+function nudge(from: Point, direction: Point, step: number) {
+  const { u, v } = clampMapPoint(pointOnMap({ x: from.x + direction.x * step, z: from.z + direction.z * step }))
+  return pointInWorld(u, v)
+}
+
 export function createLandscapeMap(controls: MapControls) {
   const panel = document.getElementById('landscape-map')!
   const toggle = document.querySelector<HTMLButtonElement>('#landscape-map-toggle')!
@@ -226,6 +231,7 @@ export function createLandscapeMap(controls: MapControls) {
       gestures.cancel()
       return
     }
+    properties.forget()
     const focus = controls.focus()
     if (focus && onMap(project(focus))) cursor = focus
     else keepCursorVisible()
@@ -295,7 +301,7 @@ export function createLandscapeMap(controls: MapControls) {
   canvas.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.repeat) {
       event.preventDefault()
-      activate(cursor)
+      activate(properties.picked ?? cursor)
       return
     }
     if (!event.ctrlKey && !event.metaKey && ['+', '=', '-'].includes(event.key)) {
@@ -306,9 +312,8 @@ export function createLandscapeMap(controls: MapControls) {
     const direction = directions[event.key]
     if (!direction) return
     event.preventDefault()
-    const step = event.shiftKey ? fastKeyboardPan : 1
-    const { u, v } = clampMapPoint(pointOnMap({ x: cursor.x + direction.x * step, z: cursor.z + direction.z * step }))
-    cursor = pointInWorld(u, v)
+    cursor = nudge(cursor, direction, event.shiftKey ? fastKeyboardPan : 1)
+    properties.forget()
     revealOnMap(cursor)
     status.textContent = coordinates(cursor)
   }, events)

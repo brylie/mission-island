@@ -574,7 +574,8 @@ if (!openLinkedStudy() && asset.landscape && initialView && Object.hasOwn(landsc
   initialUrl.searchParams.delete('view')
   history.replaceState(history.state, '', initialUrl)
 }
-landscapeMap.openLinkedProperty(initialUrl)
+// Read the address again: a shot or view link above has already been cleared from it.
+landscapeMap.openLinkedProperty(new URL(location.href))
 engine?.runRenderLoop(() => {
   if (!engine) return
   if (!stage) {

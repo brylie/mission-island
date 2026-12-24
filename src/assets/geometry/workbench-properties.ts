@@ -1,3 +1,6 @@
+// Ground the survey keeps clear at each door and along Wren’s rear path, in metres.
+export const clearances = { landingWidth: 2, landingDepth: 1.5, walkingWidth: 1.2 } as const
+
 // Gross land comparisons in metres. Only sites without a scene anchor
 // have a reference centre. The shared home and stables are movable trials.
 // The former farm frontage is typed because the farm itself is due to move.
