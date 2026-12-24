@@ -1,13 +1,17 @@
 import { coastalDetails } from './assets/geometry/coastal-architecture.ts'
 import { joinery } from './assets/geometry/starter-house.ts'
 import { civic } from './assets/geometry/civic.ts'
+import { roofCut } from './roof-cut.ts'
 import { publicBuildings } from './worlds/starter/layout/places.ts'
 import type { Point } from './world.ts'
 
 const school = publicBuildings.find(({ frontage }) => frontage === 'school')!
 const half = 0.5
 const schoolEdge = school.z - school.d * half
-const forecourt = civic.school.forecourt
+const { forecourt, belfry: tower } = civic.school
+
+// Where the bell hangs, over the middle of the roof.
+export const belfry = { x: school.x, y: school.h + roofCut(school).rise + tower.sill + tower.rise - tower.hanger, z: school.z }
 
 export function schoolPaving({ x, z }: Point) {
   return x >= school.x + forecourt.left && x <= school.x + forecourt.right
@@ -31,14 +35,12 @@ export function clinicRamp({ x, z }: Point) {
 
 const stepTop = steps.rise + steps.edge * half
 
-// The two lots face opposite sides of the street. The stone step
-// overlaps the wooden tread, so take the higher surface in the overlap.
+// The stone step overlaps the wooden tread, so take the higher surface in the
+// overlap. The school floor is level with its flags and needs no step.
 export function civicStep({ x, z }: Point) {
-  const offset = Math.abs(x - school.x)
-  const schoolSide = offset <= steps.width * half
-  const across = schoolSide ? offset : Math.abs(x - clinic.x)
+  const across = Math.abs(x - clinic.x)
   if (across > steps.width * half) return 0
-  const out = schoolSide ? schoolEdge - z : z - clinicEdge
+  const out = z - clinicEdge
   if (across <= stair.size[0] * half && Math.abs(out - stair.z) <= stair.size[2] * half) return stairTop
   return Math.abs(out - steps.offset) <= steps.depth * half ? stepTop : 0
 }

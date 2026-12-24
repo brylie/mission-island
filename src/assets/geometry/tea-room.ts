@@ -5,6 +5,8 @@ export const teaRoomPlan = {
   storey: 3.4,
   headroom: 1.98,
   floor: 0.028,
+  upstairs: true,
+  underfoot: 'pavement',
   // Sills and heads are heights above the pavement. A sill at zero is a doorway.
   openings: [
     { x: -2.75, w: 1.9, sill: 0.82, head: 2.5 },
@@ -72,26 +74,6 @@ export const teaService = {
   steam: { rise: 0.19, width: 0.055, wisps: 2, sway: 0.018, pace: 1.7, cools: 240, opacity: 0.32 },
 } as const
 
-// Joinery shared by any shop whose door stands open.
-export const shopfront = {
-  casing: { w: 0.13, proud: 0.05, colour: '#fff0cc' },
-  ledge: { w: 0.2, h: 0.07, d: 0.3 },
-  bar: { w: 0.045, d: 0.05, transom: 0.46 },
-  glass: { d: 0.012, tint: '#bfe0dc', alpha: 0.13, evening: '#ffc877', glow: 0.24 },
-  plinth: { h: 0.36, proud: 0.05, colour: '#827e70' },
-  // Both leaves fold flat against the piers inside, clear of the way through.
-  leaf: { w: 0.8, h: 2.46, d: 0.045, gap: 0.07, x: 1.3, light: [0.52, 0.94, 0.05], lightY: 1.72, panel: [0.52, 0.7, 0.05], panelY: 0.62, knob: 0.075, knobX: 0.31, knobY: 1.08 },
-  sign: 3.45,
-  canopy: 2.87,
-  mat: { w: 1.5, h: 0.018, d: 0.62, inside: 0.55, colour: '#7b5b3b' },
-} as const
-
-type Vec = readonly [number, number, number]
-type Board = readonly [paint: string, at: Vec, size: Vec, turn?: Vec]
-type Turned = readonly [paint: string, at: Vec, top: number, bottom: number, height: number, sides?: number]
-interface Kit { boards: readonly Board[], turned: readonly Turned[] }
-interface Row { paint: readonly string[], from: Vec, step: number, count: number, top: number, bottom: number, height: number }
-
 export const teaRoomPaint = {
   teal: '#236b75',
   deep: '#184b53',
@@ -117,7 +99,7 @@ export const teaRoomWood = ['teal', 'deep', 'oak', 'pine'] as const
 export const teaRoomLining = { panel: 'teal', rail: 'cream', ceiling: 'cream', joist: 'oak', height: 0.82, thick: 0.03, gap: 0.005, cap: 0.05, lip: 0.06, beam: [0.13, 0.15], spacing: 1.7, paper: 'linen' } as const
 export const teaRoomFloor = { tile: 0.61, gap: 0.012, rise: 0.006, light: '#cdb98a', dark: '#3f7f83' } as const
 
-const wall: Kit = {
+const wall = {
   boards: [
     // The closed door to Tove's stair, with her mat and rain boots.
     ['cream', [1.12, 1.09, 4], [1.06, 2.18, 0.07]],
@@ -152,9 +134,9 @@ const wall: Kit = {
     ['iron', [3.67, 0.07, 3.68], 0.56, 0.56, 0.06, 8],
     ['copper', [3.6, 0.96, 3.62], 0.15, 0.22, 0.18],
   ],
-}
+} as const
 
-const counter: Kit = {
+const counter = {
   boards: [
     ['deep', [-2, 0.06, 2.22], [3.5, 0.12, 0.54]],
     ['teal', [-2, 0.55, 2.2], [3.6, 0.88, 0.6]],
@@ -199,9 +181,9 @@ const counter: Kit = {
     ['cream', [-0.56, 1.09, 2.25], 0.07, 0.13, 0.14],
     ['cream', [-0.56, 1.17, 2.25], 0.46, 0.42, 0.025, 24],
   ],
-}
+} as const
 
-export const teaRoomKits: Record<'wall' | 'counter' | 'table' | 'chair', Kit> = {
+export const teaRoomKits = {
   wall,
   counter,
   table: {
@@ -232,13 +214,13 @@ export const teaRoomKits: Record<'wall' | 'counter' | 'table' | 'chair', Kit> = 
     ],
     turned: [],
   },
-}
+} as const
 
-export const teaRoomRows: readonly Row[] = [
+export const teaRoomRows = [
   { paint: ['copper', 'coral', 'sage', 'honey', 'plum', 'sky'], from: [-3.51, 1.03, 3.86], step: 0.27, count: 12, top: 0.15, bottom: 0.15, height: 0.21 },
   { paint: ['cream', 'sky', 'shell'], from: [-3.51, 1.41, 3.87], step: 0.232, count: 14, top: 0.12, bottom: 0.08, height: 0.1 },
   { paint: ['linen', 'teal', 'coral', 'linen', 'sage'], from: [-3.45, 1.86, 3.87], step: 0.32, count: 10, top: 0.13, bottom: 0.19, height: 0.2 },
-]
+] as const
 export const teaRoomBooks = { at: [3.92, 1.52, -0.87], gap: 0.004, books: [[0.05, 0.26, 'coral'], [0.04, 0.22, 'teal'], [0.06, 0.28, 'linen'], [0.05, 0.24, 'plum'], [0.04, 0.2, 'honey'], [0.07, 0.27, 'teal'], [0.05, 0.23, 'sage'], [0.05, 0.25, 'coral'], [0.06, 0.21, 'iron'], [0.04, 0.26, 'sky'], [0.05, 0.24, 'copper']], depth: 0.17 } as const
 export const teaRoomCushions = { size: [0.36, 0.03, 0.36], y: 0.458, paint: ['coral', 'honey', 'honey', 'coral', 'sage', 'plum', 'coral', 'honey'] } as const
 export const teaRoomSills = { y: 0.905, z: -3.96, pots: [[-3.42, 'coral'], [-2.08, 'honey'], [2.08, 'coral'], [3.42, 'sage']], pot: [0.15, 0.1, 0.12], leaf: [0.2, 0.17, 0.2], leafY: 0.13 } as const

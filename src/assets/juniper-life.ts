@@ -5,6 +5,7 @@ import { headwatersBend } from './headwaters'
 import { vergePosts } from './wayfinding'
 import { playFields } from './recreation'
 import { duskFlight } from './twilight'
+import { schoolRoomView } from './school-room'
 import { teaRoomView } from './tea-room'
 import { oldMill } from './old-mill'
 import { millPond } from './lantern-water'
@@ -90,6 +91,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
   theatre.root.position.set(loft.x, groundHeight(loft), loft.z)
   const mill = oldMill(m, theatre.root)
   const tea = teaRoomView(m)
+  const school = schoolRoomView(m)
   const resting = createRig(0), plain = newLantern()
   const post = villagePost(m)
   const homes = cottages(m)
@@ -110,6 +112,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
     roost(frame, state)
     mill(camera, weather.hour, time, state?.players, playersAtMill)
     tea(camera, weather.hour, playersAtMill)
+    school(camera, weather.hour, playersAtMill, state)
     pond(camera, time, light, weather.rain, weather.rain, crossing(state, letter))
     post(state)
     const life = state?.greenLife ?? fallback

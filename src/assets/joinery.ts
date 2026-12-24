@@ -1,6 +1,6 @@
 import { roomPlan } from '../walk-in-rooms'
 import { sashHeight } from './window-seats'
-import { shopfront } from './geometry/tea-room'
+import { shopfront } from './geometry/walk-in-shell'
 import { roofCut } from '../roof-cut'
 import { schoolBell, schoolFlags, civicName, sunrisePorch } from './school-house'
 import { setHallTime } from '../hall-clock'
@@ -103,18 +103,31 @@ function weatherboards(m: MeshFactory, root: TransformNode, { w, h, d, wall, fro
   if (frontage === 'amber' || frontage === 'boatwright') m.box(w * repair.x, repair.y, d * half, repair.width, repair.h, repair.depth, boards.weather, root)
 }
 
+// Each public front says what it is. The school also gives back its bell.
+function nameFront(m: MeshFactory, root: TransformNode, home: StarterBuilding, front: number) {
+  const { w, h, frontage } = home
+  if (frontage === 'school') {
+    sunrisePorch(m, root, front)
+    civicName(m, root, front, true)
+    schoolFlags(m, root, front)
+    return schoolBell(m, root, h + roofCut(home).rise)
+  }
+  if (frontage === 'clinic') civicName(m, root, front, false)
+  else if (frontage && Object.hasOwn(j.placards, frontage)) fascia(m, root, j.placards[frontage as keyof typeof j.placards], w, front, h)
+}
+
 export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
   const { w, h, d, frontage, roof } = home
   const { stair, jamb, hood, lintel, plinth, corner, reveal, shutter, caps } = j
   const { chimney, windows } = starterHouseModel
   const front = -d * half
   const simpleHood = ordinaryPorch(frontage)
-  const sign = frontage && Object.hasOwn(j.placards, frontage) ? j.placards[frontage as keyof typeof j.placards] : undefined
   const paint = m.paint(roof)
   const casing = m.paint(j.ivory)
   const stone = m.paintSurface('stone', '#827e70')
   const room = roomPlan(home)
   const closed = frontage !== 'clinic' && !room
+  const painted = !room || room.upstairs
   if (!room) {
     m.box(0, plinth.rise * half, 0, w + plinth.proud, plinth.rise, d + plinth.proud, stone, root)
     m.box(0, plinth.rise, 0, w + plinth.cap, plinth.cap, d + plinth.cap, j.dark, root)
@@ -123,7 +136,7 @@ export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBu
   for (const side of sides) {
     const x = side * w * windows.sideFraction, y = sashHeight(home)
     if (closed) m.box(side * jamb.dx, jamb.y, front - jamb.z, ...jamb.size, casing, root)
-    if (w >= chimney.houseMinimumWidth && frontage !== 'clinic') {
+    if (w >= chimney.houseMinimumWidth && frontage !== 'clinic' && painted) {
       const sx = x + side * shutter.shift
       m.box(sx, y, front - shutter.d, shutter.w, shutter.h, shutter.d, paint, root)
       for (const end of sides) m.box(sx, y + end * shutter.strap, front - shutter.d - reveal.cross, shutter.w, reveal.cross, reveal.cross, j.dark, root)
@@ -137,18 +150,11 @@ export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBu
   if (closed) m.box(0, lintel.y, front - lintel.z, ...lintel.size, casing, root)
   if (simpleHood) m.box(0, hood.y, front - hood.z, ...hood.size, paint, root).rotation.x = hood.pitch
   if (w > chimney.houseMinimumWidth) chimneyCap(m, root, home, stone)
-  if (frontage === 'school') {
-    sunrisePorch(m, root, front)
-    civicName(m, root, front, true)
-    schoolFlags(m, root, front)
-    schoolBell(m, root, h + roofCut(home).rise)
-  }
-  else if (frontage === 'clinic') civicName(m, root, front, false)
-  else if (sign) fascia(m, root, sign, w, front, h)
+  const bell = nameFront(m, root, home, front)
   details(m, root, home)
   silhouette(m, root, home)
   if (frontage !== 'hall' && frontage !== 'market' && frontage !== 'clinic') weatherboards(m, root, home, room?.storey ?? plinth.rise)
-  return frontage === 'hall' ? clockTower(m, root, front, h) : undefined
+  return { bell, clock: frontage === 'hall' ? clockTower(m, root, front, h) : undefined }
 }
 
 function silhouette(m: MeshFactory, root: TransformNode, home: StarterBuilding) {

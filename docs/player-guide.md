@@ -125,6 +125,8 @@ Wren lives in the lilac-roofed cottage just east of the Blue cottage. The garden
 
 **Have a cup of tea.** The teal shop beside the hall is open, so walk in. Press **E** at one of the three tins on the counter to pour, then sit down at any table and press **E** to sip. Sit at the same table as a friend and raise your cup. When they press **E** to join, you both drink. It's free. See [Tide Tea](mechanics/tide-tea.md).
 
+**Ring the school bell.** Walk into the red schoolhouse by the court. The rope hangs beside the blackboard. Press **E** to ring it. A friend across the village sees the bell swing first and hears it a moment later. How far away are they? See [the school and its bell](mechanics/school-bell.md).
+
 **Make a place for a friend.** Walk between the cottages at Harbor Depot. Look for the sunrise behind Amber or the stars behind Blue. At your own picture, press **E** with empty hands to place a free flower tub. Pick a picture from storage. Click the grass or use the arrow keys, **R** to turn and **Place** to keep it. Leave the middle path clear. Try [touching up the paint](mechanics/ferry-green.md#your-own-patio) when you have nothing selected.
 
 **Follow the walk beside the hall.** Cross to Ferry Green and press **E** by Kit’s furniture samples. Choose **Open catalogue**. A delivery crate earns enough for a reading chair. Inspect the price and the home on the label together. Only **Confirm** spends from your crew bank. A room finish, piano or cushioned settle goes straight into your garden room. A patio piece waits in your own storage. Invite a visitor to press **E** by the chair or piano.

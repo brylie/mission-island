@@ -4,11 +4,22 @@ import { joinery } from './geometry/starter-house'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import { quarterTurnRadians } from '../math/angles'
+import { bellSwing } from '../school-bell'
+import { assembly } from './garden-room'
 import { civic as c } from './geometry/civic'
 
 const ends = [-1, 1]
 const half = 0.5
 const { belfry: b, gable: g } = c.school
+
+function castBell(m: MeshFactory, root: TransformNode, drop: number) {
+  m.cylinder(0, -drop * half, 0, b.ring, b.ring, drop, b.sides, c.ink, root)
+  for (let i = 1; i < b.bell.length; i++) {
+    const [high, upper] = b.bell[i - 1], [low, lower] = b.bell[i]
+    m.cylinder(0, -drop - (high + low) * half, 0, upper / half, lower / half, low - high, b.sides, i === b.bell.length - 1 ? c.highlight : c.brass, root)
+  }
+  m.sphere(0, -drop - b.bell[b.bell.length - 1][0], 0, b.clapper, b.clapper, b.clapper, c.shadow, root)
+}
 
 // An open belfry. The perch remains on the original eave at the east corner.
 export function schoolBell(m: MeshFactory, root: TransformNode, ridge: number) {
@@ -22,20 +33,19 @@ export function schoolBell(m: MeshFactory, root: TransformNode, ridge: number) {
     m.box(x * b.peg, head - b.column, z * (b.peg - b.column), b.bracket, b.arm, b.bracket, c.ivory, root).rotation.x = -z * b.tilt
   }
   m.box(0, head, 0, b.ledge, b.cornice, b.ledge, c.ivory, root)
-  m.cylinder(0, head - b.hanger * half, 0, b.ring, b.ring, b.hanger, b.sides, c.ink, root)
-  const top = head - b.hanger
-  for (let i = 1; i < b.bell.length; i++) {
-    const [high, upper] = b.bell[i - 1], [low, lower] = b.bell[i]
-    m.cylinder(0, top - (high + low) * half, 0, upper / half, lower / half, low - high, b.sides, i === b.bell.length - 1 ? c.highlight : c.brass, root)
-  }
-  m.sphere(0, top - b.bell[b.bell.length - 1][0], 0, b.clapper, b.clapper, b.clapper, c.shadow, root)
+  // The bell turns on its headstock, so it stays out of the still batches. It
+  // swings from side to side as seen from the court and the village.
+  const pivot = assembly(m, 'School bell', (swinging) => castBell(m, swinging, b.hanger))
+  const { x: east, z: north } = root.position
+  pivot.position.set(east, head, north)
   const shoulder = head + b.shoulder
   m.cylinder(0, head + b.shoulder * half, 0, b.cap, b.cap / half, b.shoulder, b.sides, b.finish, root)
   m.cylinder(0, shoulder + b.taper * half, 0, b.ring, b.cap, b.taper, b.sides, b.finish, root)
   m.sphere(0, shoulder + b.taper, 0, b.spire, b.spire, b.spire, c.highlight, root)
+  return (rungFor?: number) => void (pivot.rotation.z = bellSwing(rungFor))
 }
 
-// A paper kite inside the lower light. The notch marks on the
+// A paper kite stuck to the east window. The notch marks on the
 // porch face get closer together near the top of the post.
 function schoolDays(m: MeshFactory, root: TransformNode, front: number, lip: number) {
   const { marks: a, kite: k } = c.school
@@ -65,20 +75,21 @@ export function sunrisePorch(m: MeshFactory, root: TransformNode, front: number)
   const lip = front - g.projection
   schoolDays(m, root, front, lip)
   const y = g.foot, peak = y + g.height
-  const cover = g.projection + g.brow
   const pitch = Math.atan2(g.height, g.half)
   const span = Math.hypot(g.height, g.half)
-  const centre = front + g.brow * half - g.projection * half
+  // The rakes end inside the wall, short of the classroom.
+  const rakeEnd = front - g.projection - g.stripe * half
+  const rakeDepth = front + g.bury - rakeEnd
   const face = m.surface('School sunrise', [-g.half, y, lip, g.half, y, lip, 0, peak, lip, -g.half, y, front, g.half, y, front, 0, peak, front], [...g.triangles], c.ink, root)
   m.shadows.addShadowCaster(face, false)
   for (const end of ends) {
-    const rake = m.box(end * g.half * half, y + g.height * half, centre, span + g.stripe, g.verge, cover + g.stripe, c.ivory, root)
+    const rake = m.box(end * g.half * half, y + g.height * half, rakeEnd + rakeDepth * half, span + g.stripe, g.verge, rakeDepth, c.ivory, root)
     rake.rotation.z = -end * pitch
     const x = end * (g.half - g.stripe)
     m.box(x, y * half, lip + g.brow, g.brow, y, g.brow, c.ivory, root)
     for (const height of [g.brow, y - g.brow]) m.box(x, height, lip + g.brow, g.stripe, g.stripe, g.stripe, c.ochre, root)
   }
-  m.box(0, y - g.verge * half, centre, g.half / half, g.verge, cover, c.ochre, root)
+  m.box(0, y - g.verge * half, rakeEnd + rakeDepth * half, g.half / half, g.verge, rakeDepth, c.ochre, root)
   const sun = m.cylinder(0, y, lip - g.width, g.centre, g.centre, g.width, g.facets, c.ochre, root)
   sun.rotation.x = quarterTurnRadians
   for (let k = 0; k < g.rays; k++) {

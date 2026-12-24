@@ -2,6 +2,7 @@ import { roomAt } from './walk-in-rooms.ts'
 import { winchOption } from './rescue-winch.ts'
 import { oddJobActions, oddJobInteractions } from './interactions/odd-jobs.ts'
 import { westActions, westInteractions } from './interactions/west.ts'
+import { lessonInteractions, schoolActions, schoolInteractions } from './interactions/school.ts'
 import { teaActions, teaInteractions } from './interactions/tea.ts'
 import { walkActions, walkInteractions, walkQuestions } from './interactions/walks.ts'
 import { fishActions, fishOption } from './windfish.ts'
@@ -40,6 +41,7 @@ const actionPolicies = mergeDisjoint(
   rigActions,
   greenActions,
   teaActions,
+  schoolActions,
   westActions,
   oddJobActions,
   postalActions,
@@ -157,7 +159,9 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     ...residents.talk,
     ...(joining ? [] : rig),
     ...teaInteractions(state, player),
+    ...schoolInteractions(state, player),
     ...greenInteractions(state, player),
+    ...lessonInteractions(player),
     ...westInteractions(state, player),
     ...(held ? [] : mailOptions(state, player)),
     ...postInteractions(state, player),

@@ -1,0 +1,90 @@
+import { PointLight } from '@babylonjs/core/Lights/pointLight'
+import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
+import { Color3 } from '@babylonjs/core/Maths/math.color'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import type { MeshFactory } from '../island-meshes'
+import { roomAt, type walkInRooms } from '../walk-in-rooms'
+import { nightLighting } from '../weather'
+import { distance, type Point } from '../world'
+import { assembly } from './garden-room'
+import { crewLamp } from './room-lamp'
+
+const cylinderSides = 14
+
+// Named paint, place, size and an optional turn. Turned parts give their two
+// diameters and height instead.
+type Vec = readonly [number, number, number]
+type Board = readonly [paint: string, at: Vec, size: Vec, turn?: Vec]
+type Turned = readonly [paint: string, at: Vec, top: number, bottom: number, height: number, sides?: number]
+interface Kit { boards: readonly Board[], turned: readonly Turned[] }
+
+interface Lamps {
+  colour: string
+  view: number
+  light: { at: readonly [number, number, number], range: number, power: number, day: number }
+}
+
+// Joinery for one room: named paints, and lists of boards and turned parts.
+export function roomJoiner(m: MeshFactory, colours: Readonly<Record<string, string>>, wood: readonly string[], floor: number) {
+  const pigment = (name: string) => wood.includes(name) ? m.paintSurface('wood', colours[name]) : m.paint(colours[name])
+  function build(root: TransformNode, { boards, turned }: Kit) {
+    for (const [paint, at, size, turn] of boards) {
+      const board = m.box(...at, ...size, pigment(paint), root)
+      if (turn) board.rotation.set(...turn)
+    }
+    for (const [paint, at, top, bottom, height, sides = cylinderSides] of turned) {
+      m.cylinder(...at, top, bottom, height, sides, pigment(paint), root)
+    }
+  }
+  function standing(root: TransformNode, kit: Kit, { x, z }: Point, heading = 0, y = floor) {
+    const node = new TransformNode('Room fitting', m.scene)
+    node.parent = root
+    node.position.set(x, y, z)
+    node.rotation.y = heading
+    build(node, kit)
+    return node
+  }
+  return { pigment, build, standing }
+}
+
+// One lamp lights a whole room. Furniture and lamp are drawn only close by, so
+// a room at the far end of the street costs nothing. Two close rooms both draw.
+export function roomView(m: MeshFactory, room: typeof walkInRooms[number], name: string, lamps: Lamps, draw: (root: TransformNode, bulbs: StandardMaterial) => void) {
+  const { building } = room
+  const bulbs = new StandardMaterial(`${name} lamps`, m.scene)
+  const colour = Color3.FromHexString(lamps.colour)
+  bulbs.diffuseColor = colour.clone()
+  bulbs.specularColor = Color3.Black()
+  const furniture = assembly(m, name, (root) => draw(root, bulbs))
+  furniture.position.set(building.x, 0, building.z)
+  furniture.rotation.y = building.heading ?? 0
+  const { light: l } = lamps
+  const [x, y, z] = l.at
+  const at = room.place({ x, z })
+  const light = new PointLight(`${name} lamplight`, new Vector3(at.x, y, at.z), m.scene)
+  light.diffuse = colour.clone()
+  light.specular = Color3.Black()
+  light.range = l.range
+  // Materials take the first four lights that were switched on. This one stays on
+  // for its own furniture, so a torch lit earlier cannot leave the room dark.
+  light.includedOnlyMeshes = furniture.getChildMeshes()
+  const shareLight = crewLamp(light)
+  const inside = (at: Point) => roomAt(at) === room
+  return {
+    furniture,
+    light,
+    update: (camera: Point, hour: number, figures?: AbstractMesh[]) => {
+      const near = distance(camera, building) < lamps.view
+      // Somebody on the street outside keeps the light of their own torch.
+      shareLight(near, figures, inside)
+      furniture.setEnabled(near)
+      // The windows look few ways, so the lamps stay on through the day.
+      const level = l.day + (1 - l.day) * nightLighting(hour)
+      light.intensity = l.power * level
+      colour.scaleToRef(level, bulbs.emissiveColor)
+      return near
+    },
+  }
+}

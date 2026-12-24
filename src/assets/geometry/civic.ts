@@ -97,7 +97,7 @@ export const civic = {
       arm: 0.38,
       tilt: 0.74,
     },
-    gable: { triangles: [0, 1, 2, 0, 2, 5, 0, 5, 3, 1, 4, 5, 1, 5, 2, 0, 3, 1, 3, 4, 1], half: 1.087, height: 0.704, foot: 3.32, brow: 0.14, projection: 0.45, verge: 0.098, stripe: 0.18, rays: 9, radius: 0.326, span: 0.55, width: 0.048, centre: 0.39, facets: 22 },
+    gable: { triangles: [0, 1, 2, 0, 2, 5, 0, 5, 3, 1, 4, 5, 1, 5, 2, 0, 3, 1, 3, 4, 1], half: 1.25, height: 0.704, foot: 3.32, brow: 0.14, projection: 0.45, bury: 0.1, verge: 0.098, stripe: 0.18, rays: 9, radius: 0.326, span: 0.55, width: 0.048, centre: 0.39, facets: 22 },
     marks: {
       // The tallest notch on the porch is above the band of paint repair.
       rows: [[0.819, 0.097, 0.039], [0.914, 0.058, -0.02], [1.052, 0.084, 0.083], [1.084, 0.043, -0.048], [1.227, 0.089, -0.052], [1.414, 0.061, 0.019]],
@@ -107,7 +107,7 @@ export const civic = {
       ferrule: 0.052,
       edge: 0.01,
     },
-    kite: { x: 0.024, y: 1.822, w: 0.143, inset: 0.013, rise: 0.134, facing: 0.164, turn: 0.69, drop: 0.152, tail: [[0, 0], [0.071, 0.039], [0.083, 0.098], [0.133, 0.14]] },
-    slate: { x: 1.327, y: 1.062, width: 0.868, height: 0.823, lip: 0.063, rack: 0.125, grain: '#664932', frame: '#a36a39', chalk: '#ffe9b7' },
+    kite: { x: 3.98, y: 1.62, w: 0.143, inset: 0.013, rise: 0.134, facing: -0.062, turn: 0.69, drop: 0.152, tail: [[0, 0], [0.071, 0.039], [0.083, 0.098], [0.133, 0.14]] },
+    slate: { x: 1.72, y: 1.062, width: 0.868, height: 0.823, lip: 0.063, rack: 0.125, grain: '#664932', frame: '#a36a39', chalk: '#ffe9b7' },
   },
 } as const

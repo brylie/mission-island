@@ -25,6 +25,8 @@ export function createTeaRoom(state: Snapshot) {
     'sip-tea'({ player }) {
       const { tea } = player
       if (!tea || !readyToSip(state, tea)) return
+      // A second tap while the cup is still going up is a double press, not a change of mind.
+      if (cupHeldUp(tea) && motionTime(state) - tea.raisedAt! < teaService.toast.rise) return
       const friend = sharingTable(state, player)?.tea
       // The second press lifts both cups on the same tick. The first one waits.
       if (friend && cupHeldUp(friend)) {

@@ -12,7 +12,7 @@ Use the [surveyed shells](../../src/worlds/starter/layout/places.ts) as the base
 | --- | --- | --- |
 | Amber and Blue, each 4.5 × 3.9 | Door centres at (−52, −6.6) and (−45, −6.6). Keep the centre strip clear between each chest and mirror. Reserve paired exits at centre X ±0.48 and Z −7.15. | Try a 7 × 6 linked room per home for scale, two independent occupants, mirror and lighting on the side wall, two bays for free furniture, one clear route through the middle to the yard. Reuse the garden’s move, turn, store and occupancy rules. |
 | Market 6 × 5 and clinic 10 × 8.2 | Market faces north (+Z), centre X 39, edge Z 5.1. Preserve the counter and approach from the green. Keep the clinic side entrance off the service hatch. | Try an 8 × 6 showroom with space to browse and use a dress mirror. Reserve a separate quiet consulting room for the clinic. |
-| Hall and post 12 × 9, school 10 × 8.4 | South-facing doors. Keep the atlas opening and the court free. | Reading tables and sorting desk, then a classroom, each with a separate arrival bay. The tea room beside them is open now. |
+| Hall and post 12 × 9, school 10 × 8.4 | South-facing doors. Keep the atlas opening and the court free. | Reading tables and a sorting desk for the hall, with a separate arrival bay. The [school](../mechanics/school-bell.md) and the tea room are open now. |
 | Bram 8 × 5, Mara 6 × 5, Ines 8.4 × 7.6, Wren 4.5 × 3.9 and all loop homes | Follow each lot’s actual heading and stoop. Keep the shared walk continuous. | Link a room by stable household ID. Reserve room for two visitors at a table. |
 | Farm and outbuildings, mill, loft, old cabins and shelters, harbour, terminal, highland and future buildings | Keep the current floor for walk-in spaces. Use the existing landing or a side door outside cargo, vehicle, ladder and wildlife routes for additions. | Retain working sheds, loft and open shelters in the landscape. Extend enclosed rooms behind an explicit doorway where headroom, camera or slope prevents walking in. |
 
@@ -152,7 +152,7 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 | --- | --- | --- |
 | 20.25,36 · 8.86 × 10.4 | Community basketball. Take the short cut north from High Street, or walk west from the crossing to the spectator bench. | Low end and east rails keep most loose balls away from the street. Open baseline for arrivals. |
 | 52.62,52.35 · 7.2 × 2 | Bocce between the workshop and north leg of the loop. | Keep seats, planting and delivery points outside both ends of the lane. |
-| 21.5,51.8 · 10 × 8.4 | Schoolhouse, facing its own court. The old corner by High Street was boxed in by the pavement and the short cut. | Court baseline to the south, and the gate path from the west crossing |
+| 21.5,51.8 · 10 × 8.4 | Schoolhouse, a [classroom you can walk into](../mechanics/school-bell.md), facing its own court. The old corner by High Street was boxed in by the pavement and the short cut. | Court baseline to the south, and the gate path from the west crossing |
 | 35,23.9 · 12 × 9 | Village hall, library and post. The door, atlas, hatch and fire stand kept their places. The building grew sideways and back. Tove walks from the tea room to x 35, then north to the hatch. | Door at x 35, station at 32.5,18, bench at 41,17.65, lamp at 34,17.45 |
 | 26.4,1.3 · 8.4 × 7.6 | Ines’s coral house, facing north beside the market where she works. | Her porch, the beach walk to the east and the market’s west side |
 | 51.5,23.6 · 8.4 × 8.4 | Tide Tea, the first [shop you can walk into](../mechanics/tide-tea.md), with Tove’s home upstairs. | Open door at x 51.5, east walk at x 57 and the garden walk at x 43.6 |
@@ -264,7 +264,7 @@ The pumpkin on each post repeats the squash in the beds. The green and red strip
 
 ### A shared yard
 
-The [recreation grounds](../mechanics/afternoon-yard.md) follow ordinary trips. Seabrook's community centre is a cluster of destinations. The school, Tove's library and post hatch and the Green share an outdoor half court. The hall is a street counter with a working clock. The interior players can enter and meet in is the old mill, with its bench, worktable and evening strings. Try the horseshoes beside the west window (−479.5, 256.8). On a beach walk look for a sand terrace west of the umbrellas (18.55, −37.15).
+The [recreation grounds](../mechanics/afternoon-yard.md) follow ordinary trips. Seabrook's community centre is a cluster of destinations. The school, Tove's library and post hatch and the Green share an outdoor half court. The hall is a street counter with a working clock. Players can go inside the school and Tide Tea, and meet in the old mill, with its bench, worktable and evening strings. Try the horseshoes beside the west window (−479.5, 256.8). On a beach walk look for a sand terrace west of the umbrellas (18.55, −37.15).
 
 The first court clipped the loop and the first lane crossed a tree planting. The [route test](../../test/recreation-routes.test.mjs) samples 81 × 81 positions per site, including an extra 10 cm round each edge. The school court is over 3.6 m clear of the road and verge. The Green's raised bocce edging stays over 25 cm clear at the tightest side. Drive the outer curve in the flatbed, pickup and tractor. Check the two paths on foot and run under the volleyball net. Court furniture keeps its own footprint.
 

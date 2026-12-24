@@ -134,6 +134,8 @@ export interface Snapshot {
   greenLife?: import('./green-life').GreenLife
   music?: Record<number, { at: number, melody: number }>
   bellAt?: number
+  // Motion time of the last pull on the school bell rope.
+  schoolBell?: number
   playtest?: LiveTrial
   pier?: import('./simulation/pier-gulls').PierVisit[]
   forest?: import('./simulation/forest-life').ForestFrame

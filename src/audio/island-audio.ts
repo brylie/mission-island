@@ -14,6 +14,7 @@ import { loft } from '../assets/geometry/boat-loft.ts'
 import { songFrame } from '../goldfinch.ts'
 import { roadSong, musicSpace, whistleCue, whistleHeight, whistleLevel, whistleRange } from './road-song.ts'
 import { gardenSounds } from './garden.ts'
+import { hearSchoolBell, schoolBellCue } from './school-bell.ts'
 import { baySounds, harbourMix } from './bay-bells.ts'
 import { createFerryMusic, ferryCue, hearPianoKey } from './ferry-tune.ts'
 import { distance } from '../world.ts'
@@ -84,7 +85,7 @@ const surfStrength = (rain: number) => clearWeatherSurfStrength + Math.min(1, Ma
 // Every footstep, crate and current surf variant, rendered in the background once audio starts,
 // so no cue in play waits on a buffer.
 function islandVariants(rain: number) {
-  const cues: Rendered[] = [whistleCue()]
+  const cues: Rendered[] = [whistleCue(), schoolBellCue]
   for (const layer of ['low', 'high', 'leaves', 'needles'] as const) cues.push(windCue({ layer }, 1))
   for (const call of ['owl', 'pipe', 'kitten', 'ledge', 'slate', 'paper', 'kek', 'mew', 'flap', 'song', 'croak', 'bell', 'jay', 'bark'] as const) for (let seed = 0; seed < variants; seed++) cues.push(birdCue({ call }, seed))
   for (const layer of ['idle', 'load'] as const) cues.push(motorCue({ layer, roughness: flatbedEngineDrive.roughness }, 1))
@@ -285,6 +286,7 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
   const night = afterDark(engine)
   const music = createFerryMusic(engine)
   const garden = gardenSounds(engine)
+  const lesson = hearSchoolBell(engine)
   const bay = baySounds(engine, ferryCue)
   const ridge = hearRidge(engine)
   const sail = hearSail(engine)
@@ -312,6 +314,7 @@ function localCalls(engine: ReturnType<typeof createAudioEngine>) {
     const duo = songFrame(state)
     if (duo) organ(listener, duo)
     garden(listener, state)
+    lesson(listener, state)
     bay(listener, state, actor)
     chorus(listener, state)
     night(listener, state)

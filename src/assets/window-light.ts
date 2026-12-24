@@ -8,7 +8,7 @@ import type { StarterBuilding } from '../worlds/starter/layout/places'
 import { routeContactHeight } from '../route-contact'
 import { starterHouseModel } from './geometry/starter-house'
 import { windowPool as p } from './geometry/rooms'
-import { sashWidth } from './window-seats'
+import { streetLight } from './window-seats'
 import { walkingHome } from './effects/window-light'
 
 const sides = [-1, 1]
@@ -36,9 +36,8 @@ export function lightStreet(m: MeshFactory, houses: Street) {
     const a = building.heading ?? 0
     const east = Math.cos(a), south = Math.sin(a)
     const front = building.d * half
-    const y = windows.heightRatio * building.h
+    const { y, ...opening } = streetLight(building)
     for (const sign of sides) {
-      const opening = sashWidth(building.w)
       const centre = sign * opening.centre
       const x = building.x + centre * east - front * south
       const z = building.z - centre * south - front * east

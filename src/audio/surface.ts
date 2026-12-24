@@ -48,7 +48,8 @@ function wooded(point: Point) {
 
 // The ground surface without people or weather: what a boot lands on at this point.
 export function groundSurface(point: Point): FootSurface {
-  if (roomAt(point)) return 'pavement'
+  const room = roomAt(point)
+  if (room) return room.plan.underfoot
   if (Number.isFinite(quayHeight(point))) return 'pavement'
   if (onDock(point) || millFloor(point) || foldFloor(point) !== undefined) return 'boards'
   if (boardFloor(point, groundHeight) !== undefined) return 'boards'

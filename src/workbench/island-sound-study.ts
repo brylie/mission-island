@@ -3,6 +3,8 @@ import { flatbedEngineDrive } from '../assets/audio/flatbed-engine'
 import { foliageContact } from '../assets/audio/foliage'
 import { audioStage } from '../assets/geometry/workbench-audio-stage'
 import { islandSoundControls as c } from '../assets/recipes/workbench-audio-study'
+import { bellArrival, schoolBellCue } from '../audio/school-bell'
+import { belfry } from '../school-paving'
 import { ferryCue } from '../audio/ferry-tune'
 import { birdCue, type BirdCall } from '../audio/bird-recipes'
 import { createAudioEngine, type AudioEngine, type Point3 } from '../audio/engine'
@@ -53,7 +55,18 @@ function createIslandAudition() {
   function voice(call: string, seed: number) {
     return call.startsWith('tune-') ? ferryCue(Number(call.split('-')[1])) : birdCue({ call: call as BirdCall }, seed)
   }
+  // The bell keeps its real delay, level and reach, as if heard from the south.
+  function farBell(values: Values, at = engine.now()) {
+    const ear = { ...belfry, z: belfry.z - number(values, 'bellRange', c.bellRange[0]) }
+    const arrival = bellArrival(ear)
+    if (!arrival) return
+    const { delay, gain, position: p } = arrival
+    const position = { x: p.x - ear.x, y: p.y - ear.y + listener.y, z: p.z - ear.z }
+    engine.play(schoolBellCue, { bus: 'ambience', position, at: at + delay, gain, lateness: c.lateness })
+    last = `school bell · ${delay.toFixed(gainDigits)} s late · gain ${gain.toFixed(gainDigits)}`
+  }
   function oneShot(values: Values, at?: number) {
+    if (family === 'birds' && values.call === 'school-bell') return farBell(values, at)
     const seed = number(values, 'seed', c.seed.value) * cueVariants + variant++ % cueVariants
     const rendered = family === 'birds' ? voice(String(values.call), seed) : brushCue(values, seed)
     const position = values.spatial === false ? undefined : source(number(values, 'distance', c.distance[0]))
@@ -156,6 +169,7 @@ export const islandSoundStudy: Entry = {
       'kitten': 'Button',
       'croak': 'Alder frogs',
       'bell': 'Hall clock',
+      'school-bell': 'School bell',
       'tune-0': 'Amber piano',
       'tune-1': 'Blue piano',
       'tune-2': 'Green bell',
@@ -172,6 +186,7 @@ export const islandSoundStudy: Entry = {
       'tune-13': 'Kestrel · middle reply',
       'tune-14': 'Kestrel · high reply',
     }),
+    range('bellRange', 'School bell from (m)', ...c.bellRange),
     { type: 'checkbox', key: 'mute', label: 'Mute', value: false },
   ],
   actions: [

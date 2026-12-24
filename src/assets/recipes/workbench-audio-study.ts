@@ -11,6 +11,7 @@ export const auditionControls = {
 export const islandSoundControls = {
   seed: { value: 1, min: 1, max: 9999, step: 1 },
   distance: [8, 0, 60, 1],
+  bellRange: [100, 10, 420, 10],
   speed: [0, 0, 13, 0.5],
   effort: [0, 0, 1, 0.05],
   roughness: [0.5, 0, 1, 0.05],

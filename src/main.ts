@@ -37,6 +37,7 @@ import { bindLanInvite } from './lan-invite'
 import { bindPlaytestCopy } from './playtest-link'
 import { createIslandConnection } from './island-connection'
 import { starterNoticeFeedback, islandNotice } from './starter-notice-feedback'
+import { bellCaption } from './school-bell'
 import { clockTime, isNight } from './weather'
 import { createClothingCounter, createWardrobe } from './wardrobe-ui'
 import { showCrewRoster } from './crew-roster-ui'
@@ -211,7 +212,7 @@ function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player 
 
 function update(state: Snapshot) {
   const earlier = snapshot?.players.find((player) => player.id === id)
-  actionFeedback = signalFeedback(state, snapshot, id) ?? islandNotice(state, snapshot) ?? actionFeedback
+  actionFeedback = signalFeedback(state, snapshot, id) ?? bellCaption(state, snapshot, id) ?? islandNotice(state, snapshot) ?? actionFeedback
   if (snapshot?.aviation.flight?.pilotId === id && state.aviation.flight?.pilotId !== id) keys.clear()
   snapshot = state
   checkpointControls.update(state.playtest)

@@ -1,6 +1,6 @@
 # Glossary
 
-**Reference · Field guide and development terms · Last tended 2026-12-20**
+**Reference · Field guide and development terms · Last tended 2026-12-24**
 
 Terms used in the field guide, design docs and code. Each says what the word means in the real world. Where the game uses it differently or more narrowly, the entry says so.
 
@@ -65,11 +65,13 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Lenticel** | A small breathing pore in bark, often seen as dark marks or dashes on birch and aspen. |
 | **Lichen** | A partnership of a fungus with algae or bacteria that grows as a crust, leaf or tuft on rock, bark or soil. Many lichens need clean air. |
 | **Long section** | A drawing of a road's line laid out flat, showing the height of the ground and of the road along it, so its grade and its cuts and fills can be read. The road designer's profile is one. See [forest roads](practices/forest-roads.md#skills-and-kit). |
+| **Masking** | When one sound makes another harder to hear. See [how sound travels](processes/sound-and-distance.md#why-you-might-not-hear-it). |
 | **Mulch** | A layer spread over soil to hold moisture and keep weeds down. See [mixed farming](practices/mixed-farming.md#weather-sets-the-job-list). |
 | **Nitrogen fixation** | Turning nitrogen from the air into a form plants can use. Alder does it with the help of bacteria in its root nodules. |
 | **Objective lens** | The large front lens of binoculars or a telescope, which gathers the light. Its diameter in millimetres is the second number in a size such as 8×42. |
 | **Outslope** | A road surface tilted toward its downhill side, so water runs straight off the edge. See [forest roads](practices/forest-roads.md#water). |
 | **Parallax** | From a new viewpoint a nearby object appears to move against the background. Try it at [the brass sights](../craft/places-to-remember.md#technique). |
+| **Partial** | One of the several notes a bell or string sounds at the same time. A bell’s partials fade at different speeds. See [how sound travels](processes/sound-and-distance.md#why-a-bell-sounds-like-a-bell). |
 | **Pellet** | The undigested parts of a bird's meal, such as fur and bones, brought back up as a lump (`wikipedia-pellet`). A tawny owl's pellets are grey and lie in groups under its roost. See [tawny owl](highwood-animals.md#tawny-owl). |
 | **Permaculture** | A design approach that considers how different parts of a place can meet one another's needs. See [kitchen trimmings and a garden](practices/mixed-farming.md#how-its-organised). |
 | **Phenology** | The timing of seasonal events in nature, such as flowering, fruiting, leaf fall and bird migration. |

@@ -2,7 +2,7 @@
 // measures quarter turns from a wall looking south. No new solid on a walk.
 export const brassPockets = {
   post: { x: 37.23, z: 19.23, facing: 0, name: 'the clock hall' },
-  school: { x: 20.11, z: 47.33, facing: 0, name: 'the schoolhouse behind the court' },
+  school: { x: 19.78, z: 47.33, facing: 0, name: 'the schoolhouse behind the court' },
   clinic: { x: 53.48, z: 5.37, facing: 2, name: 'the clinic across the street' },
   tea: { x: 52.82, z: 19.13, facing: 0, name: 'the tea room east of the clock' },
   keeper: { x: 71.23, z: 53.55, facing: 1, name: 'the tower house on the east walk' },

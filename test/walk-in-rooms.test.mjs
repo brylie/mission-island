@@ -12,6 +12,7 @@ import { cushionFor, withinReach } from '../src/sitting.ts'
 import { visibleArm } from '../src/camera-clearance.ts'
 import { besideSubject } from '../src/interaction-options.ts'
 import { groundSurface, footGround } from '../src/audio/surface.ts'
+import { motionTime } from '../src/weather.ts'
 import { doorDistance, roomAt, roomCeiling, roomSeats, roomWalls, walkInRooms } from '../src/walk-in-rooms.ts'
 import { buildings } from '../src/world.ts'
 import { greenHomes, publicBuildings } from '../src/worlds/starter/layout/places.ts'
@@ -255,6 +256,10 @@ test('the second press of a toast lifts both cups on one tick, and a lone cup co
   act(a, 'sip-tea')
   h.advance()
   assert.equal(teaInteractions(state, state.players[0])[0].label, 'Drink without waiting')
+  act(a, 'sip-tea')
+  h.advance()
+  assert.ok(cupHeldUp(a.player.tea), 'a double press keeps the cup up')
+  h.advanceUntil(() => motionTime(a.state) - a.player.tea.raisedAt > teaService.toast.rise)
   act(a, 'sip-tea')
   h.advance()
   assert.equal(a.player.tea.sips, teaService.sips - 3)

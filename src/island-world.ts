@@ -61,6 +61,7 @@ import { createWetPaving } from './wet-paving'
 import { createSurfaceMaterial } from './materials'
 import { meadowDefaults, shaderPresets, shoreDefaults, type ShaderQuality } from './shader-studies'
 import type { WildlifeFrame } from './wildlife'
+import { bellRungFor } from './school-bell'
 import { lightStreet } from './assets/window-light'
 import { createStreetLights } from './street-lights'
 import { boundaryBuoys, fireWatchBaseHeight, groundHeight, pool, streamX, tidePool, walkingHeight, waterLevel } from './terrain'
@@ -170,6 +171,7 @@ function neighborhood(meshes: MeshFactory, substitutions: WorldSubstitutions) {
     return [{ building, schedule, house, own: crewHomes.some((home) => home.building === building) }]
   })
   const drawings = households.flatMap(({ house }) => house.drawing ? [house.drawing] : [])
+  const bell = households.find(({ house }) => house.bell)?.house.bell
   const desk = households.find(({ house }) => house.clock)?.house.desk
   function reader(actors: Environment['actors'], book: Environment['book'], birds: Environment['woodland']) {
     const picture = currentDrawing(actors?.snapshot?.greenLife?.post)
@@ -182,7 +184,11 @@ function neighborhood(meshes: MeshFactory, substitutions: WorldSubstitutions) {
   function showHouseholds(state: ResidentWorld) {
     for (const { schedule, house } of households) if (schedule) house.showWindows(residentAt(schedule, state).windowLit)
   }
-  return { households, reader, showHouseholds }
+  function street(hour: number, state?: Snapshot) {
+    evening(households, hour)
+    bell?.(state && bellRungFor(state))
+  }
+  return { households, reader, showHouseholds, street }
 }
 
 export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubstitutions = {}) {
@@ -194,7 +200,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
   for (const path of walkways) createSidewalk(meshes, path, paving)
   createRoads(meshes)
 
-  const { households, reader, showHouseholds } = neighborhood(meshes, substitutions)
+  const { households, reader, showHouseholds, street } = neighborhood(meshes, substitutions)
   if (!substitutions.replaceFireWatch) fireWatches.forEach((tower) => {
     createFireWatch(meshes, fireWatchBaseHeight(tower), tower)
   })
@@ -303,7 +309,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     const snapshot = actors?.snapshot
     const walkers = snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
     pennant(frame.time, tideTime, frame.camera)
-    evening(households, frame.weather.hour)
+    street(frame.weather.hour, snapshot)
     reader(actors, book, woodland)
     farmyard(frame, snapshot)
     canvas(frame, snapshot)

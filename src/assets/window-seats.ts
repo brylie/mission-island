@@ -18,7 +18,16 @@ export function sashWidth(w: number) {
 // Over a walk-in shop the painted sashes belong to the flat upstairs.
 export function sashHeight(house: StarterBuilding, ratio: number = windows.heightRatio) {
   const plan = roomPlan(house)
-  return plan ? (plan.storey + house.h) * half : house.h * ratio
+  return plan?.upstairs ? (plan.storey + house.h) * half : house.h * ratio
+}
+
+// Where a street window lets its evening light out. A schoolroom's own windows
+// are wider and lower than the painted sashes of a house.
+export function streetLight(house: StarterBuilding) {
+  const plan = roomPlan(house)
+  const window = plan && !plan.upstairs ? plan.openings.find(({ sill }) => sill) : undefined
+  if (!window) return { ...sashWidth(house.w), y: windows.heightRatio * house.h }
+  return { centre: Math.abs(window.x), scale: window.w / windows.glazing.size[0], y: (window.sill + window.head) * half }
 }
 
 interface Opening {
@@ -35,6 +44,8 @@ interface Opening {
 
 export function openings(house: StarterBuilding, household: boolean) {
   const { w, d, frontage } = house
+  const plan = roomPlan(house)
+  if (plan && !plan.upstairs) return []
   const motifs = householdPaper.building[frontage ?? 'boatwright']
   const result: Opening[] = []
   const available = householdPaper.valance.widths.map((_, i) => (motifs[1] + i) % householdPaper.valance.widths.length)

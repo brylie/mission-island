@@ -24,6 +24,7 @@ import type { createFreight } from './freight.ts'
 import { createGateRepair } from './gate-repair.ts'
 import { createGateSwell } from './gate-swell.ts'
 import { homeInteractions } from './home-interactions.ts'
+import { schoolRoomHandlers } from './school-room.ts'
 import { createTeaRoom } from './tea-room.ts'
 import { createInteractions } from './interactions.ts'
 import type { GameplayPlaytestMetrics } from './gameplay-playtest-metrics.ts'
@@ -98,6 +99,7 @@ export function createGameInteractions(
     play.interactions,
     green.interactions,
     tea.interactions,
+    schoolRoomHandlers(state),
     createPost(state, notifyCrew, ferry.sponsor, checkpoint),
     gate.interactions,
     swell.interactions,

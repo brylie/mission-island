@@ -89,11 +89,12 @@ export function createHouse(meshes: MeshFactory, building: typeof buildings[numb
   if (household?.rearEntrance) box(0, door.centerY, -frontWall + door.outset, ...door.size, door.color, root)
   const setRooms = casements(meshes, root, building, Boolean(household), lightable)
   if (w > chimney.houseMinimumWidth) box(w * chimney.xRatio, h + chimney.rise + roofCut(building).lift, chimney.z, ...chimney.size, chimney.color, root)
-  const clock = finishHouse(meshes, root, building)
+  const { clock, bell } = finishHouse(meshes, root, building)
   let lit = false
   return {
     root,
     clock,
+    bell,
     drawing,
     isLit: () => lit,
     desk: (pulled: boolean, age?: number) => desk?.(pulled, lit, age),
