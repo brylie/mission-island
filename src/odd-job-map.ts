@@ -31,7 +31,7 @@ export function drawOddJobs(state: Snapshot, viewer: number, paint: (x: number, 
   }
 }
 
-export interface MapFrame { key: string, name: string, centre: Point, width: number, height: number }
+interface MapFrame { key: string, name: string, centre: Point, width: number, height: number }
 
 const { frame: closeUp } = look
 const frames = new Map<number, MapFrame>()
