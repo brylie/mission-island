@@ -5,8 +5,8 @@ import { pathStart, patios, plotFor, type Plot } from './garden-sites'
 import { coins, lampSold, stockDay } from './workshop'
 import { greenInteractions } from './green-life'
 import { printStock, stockPicture } from './stock-pictures'
-import { arrangements, available, belonging, flatWeave, layout, shelfFor, snap, storage, yardCentre, type Design, type Furnishing } from './yard'
-import { changeProblem } from './yard-space'
+import { arrangements, available, belonging, flatWeave, layout, shelfFor, snap, storage, type Design, type Furnishing } from './yard'
+import { changeProblem, firstSpot } from './yard-space'
 import type { ClientMessage, Player, ServerMessage, Snapshot } from './protocol'
 import type { createRenderer } from './scene'
 import { crewHomes, type Point } from './world'
@@ -18,6 +18,13 @@ const directions = ['north', 'east', 'south', 'west']
 const moves: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }
 
 const scrollPage = 0.83
+
+// One held press cancels one step, never the step and then the dialog.
+function heldEscape(event: KeyboardEvent) {
+  const held = event.code === 'Escape' && event.repeat
+  if (held) event.preventDefault()
+  return held
+}
 
 function shelfScroll(container: HTMLElement, more: HTMLElement) {
   function page() {
@@ -186,6 +193,7 @@ export function gardenDrawer(dialog: HTMLDialogElement, view: () => Planner | un
     view()?.preview()
   }
   dialog.onkeydown = (event) => {
+    if (heldEscape(event)) return
     if (flowers.active() && event.code === 'Escape') {
       flowers.close()
       event.preventDefault()
@@ -238,20 +246,6 @@ export function gardenDrawer(dialog: HTMLDialogElement, view: () => Planner | un
   }
 }
 
-// Try a free spot by the boards before asking a new owner to move anything.
-function firstSpot(state: Snapshot, item: Furnishing, version: number, plot: Plot) {
-  if (plot.home === undefined) return snap(item, yardCentre)
-  const [cols, rows] = item.span
-  const base = { col: 0, row: 0, turn: 0, colour: item.colour }
-  for (let row = 0; row <= plot.rows - rows; row++) {
-    for (let col = 0; col <= plot.columns - cols; col++) {
-      const at = { ...base, col, row }
-      if (!changeProblem(state, { id: item.id, version, at }, plot)) return at
-    }
-  }
-  return base
-}
-
 type Draw = (state: Snapshot, selected: Design | undefined, version: number, status: string) => void
 
 function planSession(surface: HTMLElement, view: () => Planner | undefined, area: () => Plot, draw: Draw) {
@@ -273,7 +267,7 @@ function planSession(surface: HTMLElement, view: () => Planner | undefined, area
   function pick(item: Furnishing) {
     const current = belonging(pieces(), item.id)
     version = current?.version ?? 0
-    change(layout(item, current?.at ?? current?.packed ?? firstSpot(world!, item, version, area()), area()))
+    change(layout(item, current?.at ?? current?.packed ?? firstSpot(world!, item, area()), area()))
     surface.focus({ preventScroll: true })
   }
   function move(point: Point) {

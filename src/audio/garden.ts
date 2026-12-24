@@ -89,6 +89,10 @@ function hearPlot(engine: AudioEngine, listener: Point3, state: Snapshot, last: 
     if (at) knock(engine, listener, piece.id, at, piece.version + piece.by, home)
   }
   if (home === undefined || !state.greenLife?.rooms?.[home]?.patio?.painted || last.greenLife?.rooms?.[home]?.patio?.painted) return
+  brushOn(engine, listener, home)
+}
+
+function brushOn(engine: AudioEngine, listener: Point3, home: number) {
   const point = patios[home].front
   tap(engine, listener, { ...point, y: groundHeight(point) }, 'linen', home)
 }
@@ -130,7 +134,10 @@ function knock(engine: AudioEngine, listener: Point3, id: PieceKey, at: Arrangem
 // positions, as the preview has no host issuing revision numbers.
 export function auditionPiece(engine: AudioEngine) {
   let previous: string | undefined
-  return (listener: Point3, garden?: Garden, home?: number) => {
+  let bright: boolean | undefined
+  return (listener: Point3, garden?: Garden, home?: number, painted?: boolean) => {
+    if (home !== undefined && painted && bright === false) brushOn(engine, listener, home)
+    bright = painted
     const piece = garden?.pieces.at(-1)
     if (!piece?.at) return
     const { col, row, turn, colour } = piece.at

@@ -107,6 +107,7 @@ body:has(#yard-dialog[open]) .masthead { display: none; }
 .green-stock button :last-child { align-self: start; font-size: 12px; }
 .green-stock strong { font-size: 14px; }
 .green-stock button.installed { background: #e8dfc7; color: var(--ink); }
+.green-stock button.saving { background: #dbe5d3; color: var(--ink); box-shadow: inset 0 0 0 1px #7d9a86; }
 .green-stock button.later { background: #faf2d9; color: #694635; box-shadow: inset 0 0 0 1px #cabaa5; }
 .green-stock :is(canvas, .stock-sample) { width: 55px; height: 55px; grid-row: span 2; align-self: center; }
 .workshop-shelf :is(canvas, .stock-sample) { display: inline-block; border-radius: 6px; background-color: #f8e6ba; }

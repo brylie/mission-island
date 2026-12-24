@@ -27,7 +27,7 @@ export function checkout(state: Snapshot, life: GreenLife, home: number, action:
   }
   state.crewCoins -= offer.price
   const cost = offer.price ? coins(offer.price) : 'Free switch'
-  const placed = offer.action === 'choose-finish' ? 'Installed' : 'In storage'
+  const placed = offer.action === 'choose-finish' ? 'Installed' : 'In storage by the ' + offer.shelf
   const text = ['Receipt', offer.name, offer.destination, placed, cost, 'Bank ' + coins(state.crewCoins)].join(' · ')
   notify({ type: 'green-news', text, receipt: true })
 }

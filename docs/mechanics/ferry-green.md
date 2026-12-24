@@ -1,6 +1,6 @@
 # Ferry Green and the garden rooms
 
-**Type · mechanic and save contract · Juniper Island · Playable · Last tended 2026-12-20**
+**Type · mechanic and save contract · Juniper Island · Playable · Last tended 2026-12-24**
 
 Kit lives in the blue loft on Cottage Row. From 08:00 Kit walks down the north crossing to the furniture workshop and starts back at 17:00. Press **E** beside the outdoor samples to step inside Kit’s workshop, even when Kit is at home. No order has to be running.
 
@@ -20,7 +20,7 @@ If dawn arrives during a choice, the catalogue returns to [today’s offers](../
 
 ## Your own patio
 
-Take the stepping stones between the cottages, then turn towards the open room behind yours. Look for the same picture as on your front door. Amber has a sunrise and Blue has stars. Stand on the picture with empty hands and press **E**. On your own picture, this opens storage even with a chair facing you. Aim at the chair or step beside it to sit. Try the flower tub before your first job.
+Take the stepping stones between the cottages, then turn towards the open room behind yours. Look for the same picture as on your front door. Amber has a sunrise and Blue has stars. Stand on the picture with empty hands and press **E**. On your own picture, this opens storage even with a chair facing you. Aim at the chair or step beside it to sit. While nothing is out on your patio, the prompt reminds you about the free flower tub. Try it before your first job. The picture is drawn to be the right way up in the layout view and from the house. Walking in from the garden, you see it upside down.
 
 | What goes on each patio | How to get it | What to try |
 | --- | --- | --- |
@@ -28,15 +28,19 @@ Take the stepping stones between the cottages, then turn towards the open room b
 | Reading chair | 2 crew coins, the pay for one delivery crate | Turn it to face the loft or a visitor. Either player can approach the front or side and press **E** to sit. Press **E** or walk to stand. |
 | Porch light | 1 crew coin, one for sale across both cottages each island day | Put it beside a chair. Look again at dusk. Sold out? The next light arrives at 06:00. |
 
-Each cottage can own one of each piece. Packing your lamp keeps it yours. If one cottage bought today’s light, the other can buy tomorrow’s.
+Each cottage can own one of each piece. Packing your lamp keeps it yours. If one cottage bought today’s light, the other can buy tomorrow’s. The wait depends on the day length the host chose, from 8 to 60 real minutes. A full crew’s rest brings the next dawn sooner. Because a cottage can own only one light, the daily limit never holds up a solo player.
 
 Use the [same controls as the shared lawn](#a-place-for-two). Select a piece and drag or tap, or use the arrow keys. Press **R** to turn and **Enter** on the layout to place. The triangle points forward. The dashed strip in the middle stays clear. If the footprint turns dashed, read the reason beside the controls. Try the opposite side, turn a chair away from a pot, or wait for a visitor to stand. A seated guest keeps the chair under them while you try a different spot with the outline. **Put away** remembers the last position, paint and direction. **Cancel** keeps the previous arrangement.
 
 If **Place** or **Put away** becomes unavailable while you have it selected, focus returns to the layout. Use the arrows to try another spot or Escape to cancel the preview. To check a paint colour, use Tab to move between the swatches. The ring marks the current paint even when the keyboard focus moves on.
 
+A new piece starts on the free spot nearest the middle. That keeps the porch posts out of the view from a chair you place without moving it.
+
+Buying is quiet. The receipt says where to find the piece. In the catalogue, a pale green card marked **Save up** costs more than the bank holds. You can still open it. **Escape** on a price goes back to the catalogue. **Escape** in the catalogue leaves the shop.
+
 Browsing and previewing are quiet. A nearby player can hear the piece land at the new spot or hear it at its old spot when you pack it. You can also read the result beside the controls with sound off.
 
-With nothing selected, try **Touch up the sunrise** or **Touch up the stars**. The colours deepen, the edging changes and the picture gains rays or stars and a second wave. This is free, optional and permanent. There is no timer, upkeep bill or penalty for leaving the paint alone.
+With nothing selected, try **Touch up the sunrise** or **Touch up the stars**. The colours deepen, the edging changes and the picture gains rays or stars and a second wave. You can tell fresh paint from worn paint by its shape as well as its colour. This is free, optional and permanent. There is no timer, upkeep bill or penalty for leaving the paint alone.
 
 Only the owner can arrange or touch up a patio. Visitors can sit there, sit on either garden-room settle and play a fitted piano. Follow the clear strip away from the boards to reach the [two beds in the boat loft behind Amber](#the-weather-boat).
 

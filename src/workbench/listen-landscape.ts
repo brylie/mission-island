@@ -77,7 +77,7 @@ function setup(scene: Scene) {
       organ = roadSong(engine)
       voices = afterDark(engine)
     },
-    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number, survey?: import('../wildlife').WildlifeFrame['survey'], windStudy?: import('../walks').WalkJournal, schoolSail?: boolean, windfish?: import('../windfish').Windfish, seek?: boolean, pasture?: Pasture, garden?: import('../yard').Garden, home?: number, farmTime: number, camp?: import('../wildlife').WildlifeFrame['camp'], mill?: { clock: number, rill: import('../moss-rill').Rill } }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
+    frame(this: void, delta: number, weather: Weather, animals: Pick<Snapshot, 'forest' | 'frogs' | 'pier'> & { flightTime: number, survey?: import('../wildlife').WildlifeFrame['survey'], windStudy?: import('../walks').WalkJournal, schoolSail?: boolean, windfish?: import('../windfish').Windfish, seek?: boolean, pasture?: Pasture, garden?: import('../yard').Garden, home?: number, painted?: boolean, farmTime: number, camp?: import('../wildlife').WildlifeFrame['camp'], mill?: { clock: number, rill: import('../moss-rill').Rill } }, play?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: import('../goldfinch').MusicFrame) {
       const cam = scene.activeCamera
       if (!cam || !playing || engine.state() !== 'running') return
       const listener = cam.globalPosition
@@ -94,7 +94,7 @@ function setup(scene: Scene) {
       const atSea = drum(listener, animals.windfish, animals.flightTime, animals.schoolSail)
       if (animals.camp) sail(listener, clock, animals.camp.show)
       if (animals.mill) spring(listener, animals.mill.clock, animals.mill.rill, animals.forest)
-      shelf(listener, animals.garden, animals.home)
+      shelf(listener, animals.garden, animals.home, animals.painted)
       farm(listener, animals.farmTime, animals.pasture, animals.pasture?.rang)
       if (animals.seek) {
         trees = treeCalls(engine)

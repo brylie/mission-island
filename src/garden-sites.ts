@@ -43,6 +43,8 @@ export function plotFor(home?: number): Plot {
 export const plotCentre = (plot: Plot) => ({ x: plot.west + plot.columns * plot.unit * half, z: plot.south + plot.rows * plot.unit * half })
 export const atPatio = (point: Point, home: number) => !!patios[home] && distance(point, patios[home].front) <= patio.marker.reach
 export const onPatioMark = (point: Point, home: number) => !!patios[home] && distance(point, patios[home].front) <= patio.paving.side * half
+export const onPatioPath = (point: Point) => patios.some(({ front, south }) =>
+  Math.abs(point.x - front.x) <= patio.pathColumns * patio.unit * half && point.z >= south && point.z <= south + patio.rows * patio.unit)
 export const pathStart = (patio.columns - patio.pathColumns) * half
 const posts = rooms.flatMap(({ floor }) => [-1, 1].map((side) => ({ x: floor.x + side * floor.w * half, z: floor.z + floor.d * half, w: gardens.trunkWidth * half, d: gardens.trunkWidth * half, h: gathering.bell.h })))
 const avenue = greenTrees.map(([x, z, h]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth, h }))

@@ -1,6 +1,6 @@
 # Starter Island playtest findings
 
-**Playtest log · Active on Juniper Island · Last tended 2026-12-20**
+**Playtest log · Active on Juniper Island · Last tended 2026-12-24**
 
 Keep observations from actual sessions here. The [first-payday guide](starter-island-first-payout.md) sets up the opening, the [second-shift brief](../design/second-shift.md) tests what brings players back, and the [economy sheet](../design/starter-economy.md) holds timings and bank arithmetic.
 
@@ -30,6 +30,16 @@ Two players on a home LAN tried `33f047e` with **Crew guide** closed. One machin
 - **How do we dive?** After borrowing Tove’s mask, the crew couldn’t see how to descend. Later they discovered the **Space** toggle and asked for **Shift** down and **Space** up. Retest whether they can find the kelp from the surface, earn fins and then dive, hover and rise without coaching.
 - **Basketball.** Basketball was fun, though neither player had scored yet. **G** felt too far from **WASD**. The [court](../mechanics/afternoon-yard.md) now uses **E** for pickup and the next throw, with left click and **G** still available. Try a set shot, moving layup, jump shot, dunk, alley-oop or three. Check whether both players can make a first basket and tell why it scored.
 - **Details to revisit.** Check the missing stair and rail, flickering sign faces, short wave in the grass and straight grid on a curved path. Inspect the ankle gap and puffy swimsuit up close. Capture marks on the repeat.
+
+### 2026-12-24 · Home shop · Six Escapes and a clear view
+
+**Automated two-player run on one computer, on a heavily loaded machine.** It repeats the `home-shop` route after a review of the branch. A family has not tried it yet.
+
+- **Leaving a price.** Before the fix, **Escape** on a price often closed the whole shop. Chromium allows a page to stop the first close request but not every later one. The shop now handles the key itself. Six inspections and six Escapes in a row all returned to the catalogue. One more Escape there left the shop. A second check found that holding the key still closed everything, so a held key now stops at the catalogue. The layout editor has the same guard. [How to test this](review-workflow.md#press-escape-more-than-once)
+- **A post in the view.** A chair placed without moving it stood in the corner by the boards. A porch post covered about a quarter of the guest’s view. New pieces now start on the free spot nearest the middle. At Blue the seated view was clear. Amber uses the same layout and a test checks the distance, but nobody has viewed it from the chair there.
+- **Finding the purchase.** Both screens received “In storage by the stars”. With the bank at zero, nine cards turned pale green.
+- **A reminder that left too soon.** The free tub reminder vanished after buying a chair, before anything was placed. It now shows whenever nothing is out on the patio. The longer line fits on one row at 1280 pixels wide and wraps to two at 320.
+- **Still open.** Nobody has listened to the new footsteps on the patio strip or the paint sound in the Workbench. The lamp’s glow on the ground was hard to see in a Workbench view. Check it from beside the chair at dusk. After a touch-up, the owner’s own figure stands over the picture and hides part of the change. Decide whether to move the owner, the camera or the picture.
 
 ### 2026-12-20 · Home shop · A chair for each cottage
 

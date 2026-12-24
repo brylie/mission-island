@@ -139,7 +139,8 @@ function gardenOptions(player: Player, life: GreenLife, options: InteractionOpti
   if (!atPatio(player, home)) return
   const name = crewHomes[home].name
   const at = aimedAt(patios[home].front, patio.marker.height)
-  options.push({ action: 'plan-yard', name, label: 'Arrange ' + name + ' patio', key: 'E', subject: home, at, radius: aimRadius })
+  const gift = life.rooms[home].patio?.pieces.some((piece) => piece.at) ? '' : ' · Try the free flower tub'
+  options.push({ action: 'plan-yard', name, label: 'Arrange ' + name + ' patio' + gift, key: 'E', subject: home, at, radius: aimRadius })
   if (!life.rooms[home].patio?.painted) options.push({ action: 'touch-up', subject: home, name, label: 'Touch up the paint', key: '' })
 }
 

@@ -1,4 +1,5 @@
 import { onFerryBoards, quayHeight } from '../landing-surface.ts'
+import { onPatioPath } from '../garden-sites.ts'
 import { insideYard } from '../recreation.ts'
 import { boardFloor } from '../curiosity-sites.ts'
 import { foldFloor } from '../sky-fold.ts'
@@ -24,7 +25,7 @@ const within = (point: Point, path: { width: number, points: readonly Point[] })
   distanceToRoute(point, path.points) < path.width / halfWidthDivisor
 const onPath = (point: Point, surface: string) => footpaths.some((path) => path.surface === surface && within(point, path))
 const paved = (point: Point) =>
-  onRose(point) || schoolPaving(point) || clinicRamp(point) > 0 || onPath(point, 'pavement') || walkways.some((path) => within(point, path)) || distanceToRoads(point) < groundSurfaces.roadHalfWidthMetres
+  onRose(point) || onPatioPath(point) || schoolPaving(point) || clinicRamp(point) > 0 || onPath(point, 'pavement') || walkways.some((path) => within(point, path)) || distanceToRoads(point) < groundSurfaces.roadHalfWidthMetres
 
 function wooded(point: Point) {
   const { treeReachMetres, nearbyTrees, highwoodCover } = groundSurfaces.litter

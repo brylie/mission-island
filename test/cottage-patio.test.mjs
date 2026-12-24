@@ -82,7 +82,7 @@ test('looking around is free. One confirmation has one durable payer, recipient 
   assert.equal(patio(b).pieces[0].by, 1)
   assert.deepEqual(receipts(a), receipts(b))
   assert.equal(receipts(a).length, 2)
-  assert.match(receipts(b)[0].text, /Reading chair.*Amber cottage.*storage.*2 coins.*Bank 4 coins/)
+  assert.match(receipts(b)[0].text, /Reading chair.*Amber cottage.*In storage by the sunrise.*2 coins.*Bank 4 coins/)
   assert.match(receipts(a)[1].text, /Blue cottage.*Bank 2 coins/)
 })
 
@@ -341,4 +341,17 @@ test('a furnished cottage keeps an ordinary walking route to the street, chest, 
     h.hold(a, ticks, { x: -1 })
     assert.match(defaultInteraction(a.state, a.player).label, prompt)
   }
+})
+
+test('one chair holds one guest. A second visitor is not offered an occupied seat', (t) => {
+  const { a, b, advance } = crew(t, [visiting, { x: homes[0].x + 6, z: homes[0].z + 4 }], undefined, (save) => {
+    save.world.greenLife.rooms[0].patio = { pieces: [{ id: 'blue', by: 0, version: 1, at: seat }] }
+  })
+  const chair = interactions(a.state, a.player).find((o) => o.action === 'sit-down')
+  assert.ok(chair)
+  act(a, 'sit-down', chair.subject)
+  advance()
+  assert.equal(a.player.sitting, chair.subject)
+  const rival = { ...b.player, ...visiting, y: a.player.y }
+  assert.equal(interactions(b.state, rival).some((o) => o.action === 'sit-down' && o.subject === chair.subject), false)
 })

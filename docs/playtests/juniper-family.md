@@ -1,6 +1,6 @@
 # Juniper Island · family review
 
-**Playtest guide · Ready for family review · Last tended 2026-12-20**
+**Playtest guide · Ready for family review · Last tended 2026-12-24**
 
 ## Can you see my sail?
 
@@ -308,7 +308,7 @@ In another run on the same host we held two views, the approach and the counter.
 
 **Practice for the planned doorway.** When the middle-path warning appears, ask each person to find a way to leave room, then walk through together. Try the same idea when the [first room](../design/home-customization-agent-brief.md#floor-plan-trial-on-the-shared-plot) becomes available.
 
-Ask each player separately **What did you change? What would you buy or build next? Was the paint worth doing?** Record where they needed a hint and whether they recognised the recipient before spending. Did one light per day lead to planning or disappointment? Decide whether to expand optional care, change the shelf or try invitations and transfers. Keep those decisions open until a family tries it. [Controls and current rules](../mechanics/ferry-green.md#your-own-patio)
+Ask each player separately **What did you change? What would you buy or build next? Was the paint worth doing?** Record where they needed a hint and whether they recognised the recipient before spending. Did one light per day lead to planning or disappointment? Write down the host’s day length with the answer, since that wait lasts 8 to 60 real minutes. Did the lamp’s glow show on the ground beside the chair? When a purchase was no longer possible, did the shopper understand why? Decide whether to expand optional care, change the shelf or try invitations and transfers. Keep those decisions open until a family tries it. [Controls and current rules](../mechanics/ferry-green.md#your-own-patio)
 
 The [development run](findings.md#2026-12-20--home-shop--a-chair-for-each-cottage) used automated controls on one computer. It covers the purchase arithmetic, both visitors, a change of day and recovery. Let the family find their own way around before offering these steps.
 

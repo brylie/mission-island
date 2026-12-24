@@ -116,7 +116,7 @@ function priceTag(item: Offer) {
   }
   const price = coins(item.price)
   if (!item.stocked) return price + (item.id === 'glow' ? ' · Sold out until dawn' : ' · Next dawn')
-  if (item.id === 'glow') return price + ' · One left today'
+  if (item.id === 'glow') return price + ' · One left today' + (item.allowed ? '' : ' · Save up')
   return price + (item.allowed ? ' · Available' : ' · Save up')
 }
 
@@ -225,11 +225,20 @@ function catalogue(dialog: HTMLDialogElement, send: (msg: ClientMessage) => void
     shelf.scrollTop = 0
     name.focus({ preventScroll: true })
   }
-  dialog.oncancel = (event) => {
+  // Chromium closes a dialog on a repeated Escape without a cancelable event.
+  // Step back on the key itself. Keep cancel for a phone's back gesture.
+  function stepBack(event: Event) {
     if (shelf.hidden || choice === undefined) return
     event.preventDefault()
     leave()
   }
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return
+    // A key held after leaving a price must not go on to close the shop.
+    if (event.repeat) event.preventDefault()
+    else stepBack(event)
+  })
+  dialog.oncancel = stepBack
   return {
     shelf,
     leave,
@@ -250,6 +259,7 @@ function catalogue(dialog: HTMLDialogElement, send: (msg: ClientMessage) => void
         if (tag.textContent !== caption) tag.textContent = caption
         button.classList.toggle('installed', offers[i].owned)
         button.classList.toggle('later', !offers[i].stocked)
+        button.classList.toggle('saving', offers[i].stocked && !offers[i].owned && !offers[i].allowed)
       })
       quote()
     },

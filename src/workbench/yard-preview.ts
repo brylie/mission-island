@@ -29,7 +29,7 @@ export function previewYard(values: Values) {
     garden.pieces = garden.pieces.map((piece) => ({ ...piece, by: home }))
     const lampDay = garden.pieces.some((piece) => piece.id === 'glow') ? 0 : undefined
     life.rooms[home].patio = { pieces: garden.pieces, painted: values.painted ? true : undefined, lampDay }
-    return { garden, label, life, home }
+    return { garden, label, life, home, painted: !!values.painted }
   }
   const chosen = sails[Number(values.sail)]
   if (chosen) garden.flowers = { ...newBook(), show: chosen.id, page: chosen.id }

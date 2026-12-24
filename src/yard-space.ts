@@ -1,15 +1,15 @@
 import { alongPath, teaRoute } from './garden-guest.ts'
 import { teaDrive } from './worlds/starter/residents/wren-route.ts'
 import { patio, yard } from './assets/geometry/yard.ts'
-import { pathStart, patios, type Plot } from './garden-sites.ts'
+import { pathStart, patios, plotCentre, type Plot } from './garden-sites.ts'
 import { homeware } from './assets/geometry/yard-ware.ts'
-import { offset } from './world.ts'
+import { distance, offset } from './world.ts'
 import { coversSeat, cushionFor, cushionTop, leavesKneeRoom } from './sitting.ts'
 import { plank } from './gate-repair.ts'
 import type { Snapshot } from './protocol.ts'
 import { isInsideTruck } from './simulation/movement.ts'
 import type { Point } from './world.ts'
-import { arrangements, belonging, catalogue, fits, flatWeave, layout, sits, storage, type Decision, type Design } from './yard.ts'
+import { arrangements, belonging, catalogue, fits, flatWeave, layout, sits, snap, storage, yardCentre, type Arrangement, type Decision, type Design, type Furnishing } from './yard.ts'
 
 const half = 0.5
 const reach = 0.42
@@ -100,4 +100,20 @@ export function changeProblem(state: Snapshot, change: Decision, plot: Plot = ya
   const others = arrangements(garden, plot).filter((p) => p.id !== next.id)
   if (!fits(next, others)) return 'This spot is full'
   return layoutProblem([...others, next], plot) ?? reason(state, next)
+}
+
+// Offer a new patio piece the free spot nearest the middle. A chair in the
+// corner by the boards puts a porch post between the camera and the view.
+export function firstSpot(state: Snapshot, item: Furnishing, plot: Plot): Arrangement {
+  if (plot.home === undefined) return snap(item, yardCentre)
+  const version = belonging(storage(state.greenLife, plot.home), item.id)?.version ?? 0
+  const middle = plotCentre(plot)
+  const gap = (at: Arrangement) => distance(layout(item, at, plot), middle)
+  const [cols, rows] = item.span
+  const spots: Arrangement[] = []
+  for (let row = 0; row <= plot.rows - rows; row++) {
+    for (let col = 0; col <= plot.columns - cols; col++) spots.push({ col, row, turn: 0, colour: item.colour })
+  }
+  spots.sort((a, b) => gap(a) - gap(b))
+  return spots.find((at) => !changeProblem(state, { id: item.id, version, at }, plot)) ?? spots[0]
 }

@@ -52,7 +52,7 @@ export const patio = {
   pathColumns: 2,
   setback: 0.18,
   marker: { offset: 0.65, reach: 1.8, height: 0.032 },
-  // The paint is flush with the ground, below the step onto the boards.
+  // The low painted edging stays below the step onto the boards.
   border: { width: 0.083, height: 0.028, gap: 0.018, inlay: 0.036, pegs: 0.13 },
   paving: { count: 4, side: 1.12, rise: 0.016, gap: 0.028, tints: ['#b2a285', '#c5ad8b', '#a4957e', '#ccb895'] },
   emblem: { scale: 1.25, relief: 0.22, worn: '#9b7c58', faded: '#d3b27e', gold: '#ffc054', rim: '#614331', amber: '#ad4628', blue: '#205569' },

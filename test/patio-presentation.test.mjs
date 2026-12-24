@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { patioStock } from '../src/assets/geometry/yard.ts'
-import { firstGreen } from '../src/green-life.ts'
+import { firstGreen, greenInteractions } from '../src/green-life.ts'
 import { validGreenLife } from '../server/green-life.ts'
-import { patios } from '../src/garden-sites.ts'
+import { patios, rooms } from '../src/garden-sites.ts'
+import { firstSpot, layoutProblem } from '../src/yard-space.ts'
 import { arrangements, catalogue, layout, storage } from '../src/yard.ts'
-import { gardenSounds } from '../src/audio/garden.ts'
+import { auditionPiece, gardenSounds } from '../src/audio/garden.ts'
 import { walkingHeight } from '../src/terrain.ts'
 import { previewYard } from '../src/workbench/yard-preview.ts'
 import { workshopReceipts } from '../src/workshop.ts'
@@ -107,4 +108,36 @@ test('Kit keeps both quick purchases readable, then shows the next sale on its o
   assert.deepEqual(guide, ['Amber light'])
   assert.equal(shop.at(-1), 'Amber light')
   assert.deepEqual(shop, patio)
+})
+
+test('Workbench plays the brush when Fresh paint is switched on, not on opening or for a change of furniture', () => {
+  const heard = []
+  const hear = auditionPiece({ play: (cue) => heard.push(cue.job.traits.kind) })
+  for (const painted of [true, true, false, true, true]) hear(homes[1], undefined, 1, painted)
+  assert.deepEqual(heard, ['linen'])
+})
+
+test('a new piece starts on a free spot, clear of the porch posts and the middle path at both homes', () => {
+  const state = { islandTime: 0, players: [], items: [], farmWork: {}, truck: truckStart, vehicles: {}, greenLife: firstGreen() }
+  for (const plot of patios) {
+    for (const { id } of patioStock) {
+      const item = catalogue(id)
+      const spot = layout(item, firstSpot(state, item, plot), plot)
+      assert.equal(layoutProblem([spot], plot), undefined)
+      if (id === 'blue') assert.ok(Math.abs(spot.x - rooms[plot.home].floor.x) < 1.5, 'the seated view passes beside the post')
+    }
+  }
+})
+
+test('the prompt offers the free tub until the owner places a piece, even with a chair waiting in storage', () => {
+  const owner = { ...homes[0], id: 0, grounded: true }
+  const greenLife = firstGreen()
+  const state = { islandTime: 0, events: [], items: [], players: [owner], crewCoins: 0, greenLife }
+  const prompt = () => greenInteractions(state, owner).find((o) => o.action === 'plan-yard').label
+  assert.match(prompt(), /free flower tub/)
+  const chair = { id: 'blue', by: 0, version: 1, at: null }
+  greenLife.rooms[0].patio = { pieces: [chair] }
+  assert.match(prompt(), /free flower tub/)
+  chair.at = seat
+  assert.equal(prompt(), 'Arrange Amber cottage patio')
 })

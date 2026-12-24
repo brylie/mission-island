@@ -37,12 +37,13 @@ function roomChoice(room: Room, item: typeof houseStock[number], time: number) {
 
 function loosePiece(life: GreenLife, item: Furnishing, day: number, home?: number) {
   const { id, name, price } = item
-  const mark = home === undefined ? 'paint box behind Blue' : patios[home].motif + ' behind your cottage'
-  const hint = item.hint + '. Open storage by the ' + mark + '. Press E with empty hands.'
+  const shelf = home === undefined ? 'paint box' : patios[home].motif
+  const behind = home === undefined ? ' behind Blue' : ' behind your cottage'
+  const hint = item.hint + '. Open storage by the ' + shelf + behind + '. Press E with empty hands.'
   const owned = available(life, item, home)
   const placed = !!belonging(storage(life, home), id)?.at
   const stocked = owned || home === undefined || id !== 'glow' || !lampSold(life, day)
-  return { id, name, hint, cost: price, owned, installed: owned, placed, stocked }
+  return { id, name, hint, shelf, cost: price, owned, installed: owned, placed, stocked }
 }
 
 export function workshopOffers(life: GreenLife, home: number, time: number, balance: number) {
