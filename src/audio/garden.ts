@@ -1,3 +1,4 @@
+import { teaService } from '../assets/geometry/tea-room.ts'
 import { westBends } from '../west-walk.ts'
 import { signals } from '../assets/geometry/west-signals.ts'
 import { headwaters as bend } from '../assets/geometry/headwaters.ts'
@@ -82,6 +83,15 @@ function hearBend(engine: AudioEngine, listener: Point3, state: Snapshot, last: 
 
 // Listen only to committed edits, never to the ghost under a pointer.
 // Suppress reconstruction after a clock jump, joining or starting audio.
+// Pouring and setting a cup back down use the tableware voices. Both crews hear
+// them from the counter or the chair where they happen.
+function hearTea(engine: AudioEngine, listener: Point3, state: Snapshot, before: Snapshot) {
+  for (const p of state.players) {
+    const last = before.players?.find(({ id }) => id === p.id)
+    if (p.connected && last?.tea?.sips !== p.tea?.sips) tap(engine, listener, { x: p.x, z: p.z, y: p.y + teaService.tins.y }, 'cups', p.tea?.blend ?? 0)
+  }
+}
+
 export function gardenSounds(engine: AudioEngine) {
   let previous: Snapshot | undefined
   let landing: number | undefined
@@ -98,6 +108,7 @@ export function gardenSounds(engine: AudioEngine) {
     hearKnots(engine, listener, state, last)
     hearGuest(engine, listener, state, last)
     hearBrush(engine, listener, state, last)
+    hearTea(engine, listener, state, last)
     for (const p of state.players) {
       if (p.sitting === undefined || last.players?.some((q) => p.id === q.id && p.sitting === q.sitting)) continue
       const spot = cushionFor(state, p.sitting)

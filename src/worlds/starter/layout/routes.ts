@@ -14,7 +14,7 @@ export const starterTrailLayout = {
     surface: 'desire',
     width: 1.18,
     trim: 1.36,
-    points: [{ x: 25, z: 15.26 }, { x: 20.15, z: 15.41 }, { x: 20.06, z: 21.12 }, { x: 23, z: 23.58 }, { x: 23.13, z: 27.1 }, { x: 21.18, z: 30.68 }],
+    points: [{ x: 24, z: 15.76 }, { x: 23.4, z: 22 }, { x: 23.13, z: 27.1 }, { x: 21.18, z: 30.68 }],
   },
   bleachers: {
     name: 'Crossing to the court',
@@ -69,12 +69,13 @@ const northEdge = northZ + sidewalkWidth / 2
 const southEdge = southZ - sidewalkWidth / 2
 export const seabrookWalkLayout = {
   fixed: [
-    { name: 'North Seabrook pavement', width: sidewalkWidth, points: [{ x: 30, z: northZ }, { x: 51, z: northZ }] },
-    { name: 'South Seabrook pavement', width: sidewalkWidth, points: [{ x: 31, z: southZ }, { x: 51, z: southZ }] },
+    { name: 'North Seabrook pavement', width: sidewalkWidth, points: [{ x: 24, z: northZ }, { x: 53, z: northZ }] },
+    { name: 'South Seabrook pavement', width: sidewalkWidth, points: [{ x: 26.4, z: southZ }, { x: 53, z: southZ }] },
     { name: 'South house walk', width: 1.5, points: [{ x: 39, z: southEdge }, { x: 39, z: 5.28 }] },
-    { name: 'East house walk', width: 1.4, points: [{ x: 48, z: southEdge }, { x: 48, z: 5.28 }] },
+    { name: 'East house walk', width: 1.4, points: [{ x: 52, z: southEdge }, { x: 52, z: 5.28 }] },
+    { name: 'Coral house walk', width: 1.1, points: [{ x: 26.4, z: southEdge }, { x: 26.4, z: 5.28 }] },
   ],
-  northHouses: { width: 1.1, firstZ: northEdge, doors: [{ x: 35, z: 19.32 }, { x: 43, z: 19.32 }, { x: 50, z: 19.22 }] },
+  northHouses: { width: 1.1, firstZ: northEdge, doors: [{ x: 35, z: 19.32 }, { x: 51.5, z: 19.32 }] },
 }
 
 export const greenRoadLayout = {
@@ -83,11 +84,11 @@ export const greenRoadLayout = {
 }
 
 export const greenWalks = [
-  { name: 'Library cut', width: 1.65, points: [{ x: 39, z: 16.5 }, { x: 39, z: 27 }, { x: 49, z: 27 }, { x: 49, z: 31 }] },
+  { name: 'Library cut', width: 1.65, points: [{ x: 43.6, z: 16.5 }, { x: 43.6, z: 29.9 }, { x: 49, z: 29.9 }, { x: 49, z: 31 }] },
   { name: 'Green south walk', width: 1.65, points: [{ x: 49, z: 37 }, { x: 49, z: 46 }, { x: 61, z: 46 }] },
   { name: 'Green west walk', width: 1.65, points: [{ x: 35, z: 46 }, { x: 48, z: 46 }, { x: 48, z: 55 }] },
-  { name: 'Cottage row', width: 1.55, points: [{ x: 36, z: 63 }, { x: 59, z: 63 }] },
+  { name: 'Cottage row', width: 1.55, points: [{ x: 33.5, z: 63 }, { x: 60.5, z: 63 }] },
   { name: 'Garden path', width: 1.55, points: [{ x: 69.55, z: 29 }, { x: 69.55, z: 56 }] },
-  { name: 'Tea room path', width: 1.55, points: [{ x: 51, z: 15.76 }, { x: 57, z: 15.76 }, { x: 57, z: 27 }, { x: 49, z: 27 }] },
-  { name: 'School gate', width: 1.35, points: [{ x: 30, z: 15.76 }, { x: 27.9, z: 15.76 }, { x: 27.9, z: 15.28 }, { x: 25, z: 15.28 }] },
+  { name: 'Tea room path', width: 1.55, points: [{ x: 53, z: 15.76 }, { x: 57, z: 15.76 }, { x: 57, z: 29.9 }, { x: 49, z: 29.9 }] },
+  { name: 'School gate', width: 1.35, points: [{ x: 23.3, z: 45.31 }, { x: 21.5, z: 46.1 }, { x: 21.5, z: 47.5 }] },
 ]

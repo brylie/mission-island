@@ -3,9 +3,10 @@ import test from 'node:test'
 import { crewFraming } from '../src/workbench/crew-framing.ts'
 import { atPosePreset, compositionFit } from '../src/workbench/composition-fit.ts'
 import { crewStudyStage } from '../src/assets/recipes/workbench-crew-study.ts'
-import { inesHome } from '../src/worlds/starter/layout/places.ts'
+import { publicBuildings } from '../src/worlds/starter/layout/places.ts'
 
 test('the full-height crew shot clearing the Seabrook frontage also frames a jump', () => {
+  const hall = publicBuildings.find(({ frontage }) => frontage === 'hall')
   const offset = { ...crewStudyStage.seabrook, y: 1.3 }
   for (const state of ['walk', 'sprint', 'raise', 'jump', 'carry', 'throw']) {
     const { angle, cameraRadius, cameraBeta, cameraFocus, composition } = crewFraming({ state }, { offset })
@@ -15,7 +16,7 @@ test('the full-height crew shot clearing the Seabrook frontage also frames a jum
     if (state !== 'jump') assert.ok(1.76 / span > 0.63 && 1.76 / span < 0.72)
     assert.ok(y - span / 2 < offset.y)
     assert.ok(y + span / 2 > offset.y + (state === 'jump' ? 3.5 : 2.12))
-    assert.ok(z + cameraRadius * Math.sin(cameraBeta) * Math.sin(angle) < inesHome.z - inesHome.d / 2)
+    assert.ok(z + cameraRadius * Math.sin(cameraBeta) * Math.sin(angle) < hall.z - hall.d / 2)
     assert.deepEqual(crewFraming({ state }).cameraFocus.map((value, i) => value + [offset.x, offset.y, offset.z][i]), cameraFocus)
   }
   assert.ok(crewFraming({ state: 'carry' }).angle < crewFraming({ state: 'walk' }).angle)

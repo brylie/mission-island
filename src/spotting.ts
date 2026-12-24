@@ -59,7 +59,7 @@ interface Solid { x: number, z: number, heading: number, halfWidth: number, half
 // The cap of the old house box hid the birds along a ridge. Clip the
 // *same* wall footprint by the two actual roof planes, in local space.
 const houseSolids: Solid[] = buildings.map((building) => {
-  const { rise, eave, bias } = roofCut(building.frontage)
+  const { rise, eave, bias } = roofCut(building)
   const halfDepth = building.d * half
   const slopes = [-1, 1].map((side) => rise / (side * (halfDepth + eave) - bias))
   return {

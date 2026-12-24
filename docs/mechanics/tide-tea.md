@@ -1,0 +1,44 @@
+# Tide Tea
+
+**Type · mechanic and room contract · Juniper Island · Playable · Last tended 2026-12-24**
+
+The teal shop on High Street is the first building in Seabrook you can walk into. Its door stands open all day and night. There is no loading screen, because the room is part of the same island. Someone in the street can look through the glass and see who is at the table.
+
+## A cup together
+
+1. Walk in and cross to the counter. Three tins stand on it: heather honey, rosehip and garden mint. The menu is chalked beside the door and behind the counter.
+2. Aim at a tin and press **E** to pour. The tea is free. You carry it on a tray.
+3. Walk up to any chair and press **E** to sit. The cup goes on the table.
+4. Press **E** to take a sip. If your partner is at the same table with a cup, the prompt becomes **Raise a cup together**.
+5. After three sips the cup is empty. Move to stand up, and it goes back to the counter.
+
+Nobody serves you. Tove lives upstairs and works at the hall, so a shopkeeper would need a home, a routine and something to say before they stood here. The counter serves itself, and two people can pour at once. A cup stays in the room. Walking out, picking up a tool or lifting a crate puts it back, so nobody has to tidy up.
+
+Look above the dresser for five cups on five hooks. They belong to the five who worked the old ferry in the [village post story](ferry-green.md).
+
+## How the room is built
+
+[One plan](../../src/assets/geometry/tea-room.ts) lists the wall thickness, openings, furniture and chairs in metres from the middle of the floor. [Walk-in rooms](../../src/walk-in-rooms.ts) turns it into the walls that you see, the walls that stop you, the walls that stop a crate and the walls that stop the camera. They share one list because two lists drift apart, and then a player bumps into air.
+
+| Part | Size | Why |
+| --- | --- | --- |
+| Shell | 8.4 × 8.4 m, about 65 m² of floor | Room for four tables, a counter with a staff side, and a camera behind the player |
+| Door | 1.7 m wide | Two people can pass |
+| Ceiling | 3.4 m | The camera stays above a standing head. Jumps stop at the joists |
+| Paths | At least 1.2 m past the furniture | A person can pass behind someone who is sitting |
+
+The room’s furniture, lamps and cups are drawn only when the camera is within 26 m. The shell and the clear glass always draw, so the street never shows a hole.
+
+To add another room, give its building a plan and list it beside `teaRoomPlan`. Panelling, floor and ceiling follow the size of the building. Seats, collision, cargo, rain shelter and the camera follow the plan. The next rooms are the hall, the school and the clinic.
+
+## Host and saves
+
+The host decides who holds a cup, which tea is in it and when each sip starts, so both screens show the same toast. Cups are not saved. `broadStreet` in the save records that the village has its larger buildings. An older save without it moves people, vehicles and loose supplies out of the new walls once, and carries on.
+
+## Check it
+
+`node --experimental-strip-types --test test/walk-in-rooms.test.mjs` covers the lots, the door, the counter, the chairs and the older save. In the Workbench, open the landscape at focus 51.5, 23.6. For pictures, run `npm run capture -- --preset tea-room-door,tea-room-inside,tea-room-evening,seabrook-plan`.
+
+The live checkpoint **Seabrook · A cup together at Tide Tea** starts both players at the open door.
+
+With two players, try one inside and one in the street. Can each see what the other is doing? Does the camera ever hide your own hands at the counter?

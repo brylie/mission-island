@@ -38,19 +38,22 @@ export interface StarterBuilding {
 
 export const bramHome = { frontage: 'bram' as const, x: -50, z: -22, w: 8, d: 5, h: 4.65, wall: '#f3c78e', roof: '#a84632' }
 export const maraHome = { frontage: 'mara' as const, x: -38, z: -20, w: 6, d: 5, h: 4.1, wall: '#f7e3a1', roof: '#1b7773' }
-export const inesHome = { frontage: 'ines' as const, x: 43, z: 22, w: 6, d: 5, h: 5.25, wall: '#eb9973', roof: '#9e3c39' }
+export const inesHome = { frontage: 'ines' as const, x: 26.4, z: 1.3, heading: Math.PI, w: 8.4, d: 7.6, h: 5.25, wall: '#eb9973', roof: '#9e3c39' }
 
-export const teaRoom: StarterBuilding = { x: 50, z: 21.4, w: 4, d: 4, h: 4.1, wall: '#ffe8b7', roof: '#236b75', frontage: 'tea' }
+// The only shop with a room to walk into. The flat above keeps its own floor.
+export const teaRoom: StarterBuilding = { x: 51.5, z: 23.6, w: 8.4, d: 8.4, h: 5.7, wall: '#ffe8b7', roof: '#236b75', frontage: 'tea' }
 
+// Floors are the size a crew can walk, sit and turn the camera in. Every front
+// keeps its distance from the kerb, so a larger building grows away from the street.
 export const publicBuildings: StarterBuilding[] = [
   bramHome,
   maraHome,
-  { frontage: 'hall', x: 35, z: 22, w: 6, d: 5, h: 4.8, wall: '#f4ce91', roof: '#b74635' },
+  { frontage: 'hall', x: 35, z: 23.9, w: 12, d: 9, h: 5.6, wall: '#f4ce91', roof: '#b74635' },
   inesHome,
   teaRoom,
   { frontage: 'market', x: 39, z: 2.6, heading: Math.PI, w: 6, d: 5, h: 4.9, wall: '#f5e3b2', roof: '#b74e36' },
-  { frontage: 'clinic', x: 48, z: 2.6, heading: Math.PI, w: 5, d: 5, h: 4.35, wall: '#76b7a3', roof: '#25585f' },
-  { frontage: 'school', x: 25, z: 18, w: 4, d: 4, h: 4.1, wall: '#e47c63', roof: '#a02e30' },
+  { frontage: 'clinic', x: 52, z: 1, heading: Math.PI, w: 10, d: 8.2, h: 4.7, wall: '#76b7a3', roof: '#25585f' },
+  { frontage: 'school', x: 21.5, z: 51.8, w: 10, d: 8.4, h: 4.3, wall: '#e47c63', roof: '#a02e30' },
 ]
 
 // Keep order stable. Old playtest links target the main cab on Cairn.
@@ -156,7 +159,7 @@ export const learnerVehicleLayout = {
     park: { x: 20, z: 14.5, heading: Math.PI / 2 },
   },
   tractor: {
-    park: { x: 24, z: -7, heading: 0 },
+    park: { x: 20, z: -7, heading: 0 },
     stops: [
       { name: 'Seabrook Market', x: 44, z: 9.5 },
       { name: 'Meadow slope', x: -10, z: 10 },
@@ -166,9 +169,9 @@ export const learnerVehicleLayout = {
 } as const
 
 export const greenHomes: StarterBuilding[] = [
-  { frontage: 'gardener', x: 37, z: 68, w: 6, d: 5, h: 3.35, wall: '#e5cc98', roof: '#446857' },
-  { frontage: 'weaver', x: 47, z: 68.5, w: 6, d: 5, h: 4.65, wall: '#e9b69a', roof: '#764536' },
-  { frontage: 'boatwright', x: 57, z: 68, w: 6, d: 5, h: 3.55, wall: '#a1c5bd', roof: '#3e5962' },
-  { frontage: 'baker', x: 74, z: 38, heading: Math.PI / 2, w: 5, d: 5, h: 4.2, wall: '#efcc8e', roof: '#ae4b34' },
-  { frontage: 'keeper', x: 74, z: 52, heading: Math.PI / 2, w: 5, d: 5, h: 3.5, wall: '#e4e0cc', roof: '#53666d' },
+  { frontage: 'gardener', x: 34.5, z: 69.3, w: 8, d: 7.6, h: 3.35, wall: '#e5cc98', roof: '#446857' },
+  { frontage: 'weaver', x: 47, z: 69.8, w: 8, d: 7.6, h: 4.65, wall: '#e9b69a', roof: '#764536' },
+  { frontage: 'boatwright', x: 59.5, z: 69.3, w: 8, d: 7.6, h: 3.55, wall: '#a1c5bd', roof: '#3e5962' },
+  { frontage: 'baker', x: 75.6, z: 38, heading: Math.PI / 2, w: 8.2, d: 8.2, h: 4.2, wall: '#efcc8e', roof: '#ae4b34' },
+  { frontage: 'keeper', x: 75.6, z: 52, heading: Math.PI / 2, w: 8.2, d: 8.2, h: 3.5, wall: '#e4e0cc', roof: '#53666d' },
 ]

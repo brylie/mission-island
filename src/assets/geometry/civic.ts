@@ -72,7 +72,7 @@ export const civic = {
     seal: { at: 3.819, close: 0.796, rim: 0.913, depth: 0.103, face: 0.061, sides: 22 },
   },
   school: {
-    forecourt: { right: 2.933, left: -2.251, y: 0.079, depth: 0.879, thickness: 0.091, run: 8, gap: 0.017, pavers: ['#aa8c73', '#ad9072', '#ac8c75', '#a08874'], lip: 0.017, hop: [[1.347, 0.417], [1.776, 0.421], [1.776, 0.722], [2.219, 0.408], [2.645, 0.235], [2.645, 0.615]], size: 0.283, chalk: ['#ffe6ac', '#8abcb1', '#fdb889'], broken: 0.93, height: 0.003 },
+    forecourt: { right: 2.933, left: -2.251, y: 0.079, depth: 0.879, thickness: 0.091, run: 8, gap: 0.017, pavers: ['#aa8c73', '#ad9072', '#ac8c75', '#a08874'], lip: 0.017, hop: [[1.347, 0.417], [1.776, 0.421], [1.776, 0.722], [2.219, 0.408], [2.645, 0.421], [2.645, 0.722]], size: 0.283, chalk: ['#ffe6ac', '#8abcb1', '#fdb889'], broken: 0.93, height: 0.003 },
     name: { width: 1.435, height: 0.388, y: 2.894, depth: 0.064, letter: 0.381, paint: '#30545b', rim: 0.031, lip: 0.004, ink: '#ffe6ad', pixels: [512, 128], font: 'bold 84px Georgia', baseline: 92 },
     belfry: {
       base: 1.26,

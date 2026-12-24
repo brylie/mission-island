@@ -1,0 +1,204 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { player, setup, tokens } from './support/game-harness.mjs'
+import { prepareJuniperSave } from '../server/juniper-save.ts'
+import { brassPockets } from '../src/assets/geometry/seabrook-post.ts'
+import { teaRoomPlan, teaService } from '../src/assets/geometry/tea-room.ts'
+import { readyToSip, teaInteractions } from '../src/interactions/tea.ts'
+import { distanceToRoads, footpaths, walkways } from '../src/routes.ts'
+import { islandRocks, islandTrees } from '../src/scenery.ts'
+import { canOccupyGround, canWalkAt } from '../src/simulation/movement.ts'
+import { cushionFor, withinReach } from '../src/sitting.ts'
+import { doorDistance, roomAt, roomCeiling, roomSeats, roomWalls, walkInRooms } from '../src/walk-in-rooms.ts'
+import { buildings } from '../src/world.ts'
+import { greenHomes, publicBuildings } from '../src/worlds/starter/layout/places.ts'
+import { starterResidents } from '../src/worlds/starter/residents.ts'
+
+const body = 0.34
+const room = walkInRooms.find(({ building }) => building.frontage === 'tea')
+const local = (x, z) => room.place({ x, z })
+const act = (client, action, subject) => client.request('interact', { choice: { action, subject } })
+const village = [...publicBuildings, ...greenHomes].filter(({ x }) => x > 0)
+
+function door({ x, z, w, d, heading = 0 }, out) {
+  const reach = d / 2 + out
+  assert.ok(w > 0)
+  return { x: x - Math.sin(heading) * reach, z: z - Math.cos(heading) * reach }
+}
+
+test('Seabrook gives each destination floor to walk in and air around it', () => {
+  // The floors these buildings had before anyone could go inside.
+  const before = { hall: 30, ines: 30, tea: 16, clinic: 25, school: 16, gardener: 30, weaver: 30, boatwright: 30, baker: 25, keeper: 25 }
+  for (const { frontage, w, d } of village) {
+    if (frontage === 'market') continue
+    assert.ok(w * d >= 2 * before[frontage], `${frontage} has ${w * d} m²`)
+  }
+  for (const a of village) {
+    for (const b of village) {
+      if (a === b) continue
+      const gap = Math.max(Math.abs(a.x - b.x) - (a.w + b.w) / 2, Math.abs(a.z - b.z) - (a.d + b.d) / 2)
+      assert.ok(gap > 3.8, `${a.frontage} and ${b.frontage} stand ${gap.toFixed(2)} m apart`)
+    }
+  }
+})
+
+test('every village door has a clear landing, and no rock, tree, road or path runs into a wall', () => {
+  for (const home of village) {
+    const inside = ({ x, z }, room = 0) => Math.abs(x - home.x) < home.w / 2 + room && Math.abs(z - home.z) < home.d / 2 + room
+    // The hall and clinic counters fill part of their own fronts.
+    if (!['hall', 'clinic', 'market'].includes(home.frontage)) {
+      for (const side of [-0.45, 0.45]) {
+        const at = door(home, 0.9)
+        const heading = home.heading ?? 0
+        const spot = { x: at.x + Math.cos(heading) * side, z: at.z - Math.sin(heading) * side }
+        assert.ok(canWalkAt(spot, body, 0), `${home.frontage} landing ${JSON.stringify(spot)}`)
+      }
+    }
+    assert.ok(!islandRocks().some((rock) => inside(rock, rock.size / 2)), home.frontage)
+    assert.ok(!islandTrees().some((tree) => inside(tree, 1)), home.frontage)
+    assert.ok(distanceToRoads(home) > Math.min(home.w, home.d) / 2 + 3)
+    for (const path of [...footpaths, ...walkways]) {
+      for (let i = 1; i < path.points.length; i++) {
+        const [a, b] = [path.points[i - 1], path.points[i]]
+        for (let t = 0; t <= 20; t++) assert.ok(!inside({ x: a.x + (b.x - a.x) * t / 20, z: a.z + (b.z - a.z) * t / 20 }, 0.05), `${path.name} enters ${home.frontage}`)
+      }
+    }
+  }
+})
+
+test('brass pockets hang on their buildings and residents can walk their routes', () => {
+  for (const [name, pocket] of Object.entries(brassPockets)) {
+    const home = buildings.find(({ frontage }) => frontage === (name === 'post' ? 'hall' : name))
+    const gap = Math.max(Math.abs(pocket.x - home.x) - home.w / 2, Math.abs(pocket.z - home.z) - home.d / 2)
+    assert.ok(gap > 0 && gap < 0.4, `${name} pocket stands ${gap.toFixed(2)} m from its wall`)
+  }
+  for (const { id, schedule } of starterResidents) {
+    if (id === 'wren') continue
+    const stops = schedule.route({}).map(({ point }) => point)
+    for (let i = 1; i < stops.length; i++) {
+      for (let t = 0; t <= 24; t++) {
+        const at = { x: stops[i - 1].x + (stops[i].x - stops[i - 1].x) * t / 24, z: stops[i - 1].z + (stops[i].z - stops[i - 1].z) * t / 24 }
+        for (const home of village) {
+          assert.ok(Math.abs(at.x - home.x) > home.w / 2 || Math.abs(at.z - home.z) > home.d / 2, `${id} walks through ${home.frontage}`)
+        }
+      }
+    }
+  }
+})
+
+test('the tea room opens at its door and is solid everywhere else', () => {
+  const front = -room.building.d / 2
+  for (let z = front - 1; z < 1.2; z += 0.1) assert.ok(canOccupyGround(local(0, z), body, 0), `aisle ${z}`)
+  for (const x of [-2.75, -1.4, 1.4, 2.75]) assert.ok(!canOccupyGround(local(x, front + 0.08), body, 0), `front wall ${x}`)
+  assert.ok(!canOccupyGround(local(0, -front - 0.08), body, 0))
+  assert.ok(!canOccupyGround(local(-room.building.w / 2 + 0.08, 0), body, 0))
+  for (const fitting of room.fittings) assert.ok(!canOccupyGround(fitting, body, 0), fitting.id)
+  // The staff side, both window tables and the quiet corner.
+  for (const [x, z] of [[-2, 3.1], [0.4, 3.1], [-2.5, -1.75], [2.5, -1.75], [2, 1.7]]) assert.ok(canOccupyGround(local(x, z), body, 0), `${x}, ${z}`)
+  assert.ok(Number.isFinite(roomCeiling(local(0, 0))) && roomCeiling(local(0, front - 1)) === Infinity)
+  const spans = roomWalls(room.building, teaRoomPlan).filter(({ from }) => !from)
+  assert.ok(spans.every(({ w, d }) => w > 0 && d > 0))
+})
+
+test('a crew member walks in from the pavement and stops at the counter', (t) => {
+  const h = setup(t, { players: [player(0, local(0, -5.6))] })
+  const a = h.join(tokens[0])
+  h.hold(a, 90, { z: 1, heading: 0 })
+  assert.equal(roomAt(a.player), room)
+})
+
+test('two crewmates pour at once, share a table and raise the same cups on both screens', (t) => {
+  const pour = local(-2, 1.35)
+  const h = setup(t, { players: [player(0, { ...pour, x: pour.x - 0.5 }), player(1, { ...pour, x: pour.x + 0.5 })] })
+  const a = h.join(tokens[0]), b = h.join(tokens[1])
+  h.advance()
+  act(a, 'pour-tea', 0)
+  act(b, 'pour-tea', 2)
+  h.advance()
+  assert.deepEqual(a.state.players.map(({ tea }) => tea), [{ blend: 0, sips: teaService.sips }, { blend: 2, sips: teaService.sips }])
+  assert.deepEqual(a.state.players.map(({ tea }) => tea), b.state.players.map(({ tea }) => tea))
+  const [west, east] = room.seats
+  const saved = h.game.snapshotForSave()
+  assert.ok(saved.crew.every(({ player: p }) => !p.tea), 'a cup is not saved')
+  assert.equal(west.table, east.table)
+  const table = { ...a.state, players: a.state.players.map((p, i) => ({ ...p, sitting: [west, east][i].id })) }
+  assert.equal(teaInteractions(table, table.players[0])[0].label, 'Raise a cup together')
+})
+
+test('sitting with a cup allows one sip at a time, and standing with an empty cup returns it', (t) => {
+  const seat = room.seats[7]
+  const h = setup(t, { players: [player(0, local(-1.4, 1.35))] })
+  const a = h.join(tokens[0])
+  h.advance()
+  act(a, 'pour-tea', 2)
+  h.advance()
+  h.hold(a, 9, { z: -1, heading: Math.PI })
+  h.input(a)
+  h.advance()
+  act(a, 'sit-down', seat.id)
+  h.advance()
+  assert.equal(a.player.sitting, seat.id)
+  act(a, 'sip-tea')
+  act(a, 'sip-tea')
+  h.advance()
+  assert.equal(a.player.tea.sips, teaService.sips - 1)
+  for (let i = 1; i < teaService.sips; i++) {
+    h.advanceUntil(() => readyToSip(a.state, a.player.tea))
+    act(a, 'sip-tea')
+    h.advance()
+  }
+  assert.equal(a.player.tea.sips, 0)
+  act(a, 'stand-up')
+  h.advance(2)
+  assert.equal(a.player.tea, undefined)
+})
+
+test('a cup stays in the room, and a chair holds one person', (t) => {
+  const h = setup(t, { players: [player(0, local(0, 1.35)), player(1, local(-2, 1.35))] })
+  const a = h.join(tokens[0])
+  h.join(tokens[1])
+  h.advance()
+  act(a, 'pour-tea', 2)
+  h.advance()
+  assert.ok(!a.player.tea, 'the tins are out of reach from the aisle')
+  h.hold(a, 8, { x: -1, heading: -Math.PI / 2 })
+  act(a, 'pour-tea', 2)
+  h.advance()
+  assert.ok(a.player.tea)
+  h.hold(a, 8, { x: 1, heading: Math.PI / 2 })
+  h.hold(a, 90, { z: -1, heading: Math.PI })
+  assert.equal(roomAt(a.player), undefined)
+  assert.equal(a.player.tea, undefined)
+  const seat = room.seats[0]
+  const nearby = { ...a.player, x: seat.x, z: seat.z + 0.7 }
+  assert.ok(withinReach(a.state, nearby).some(({ id }) => id === seat.id))
+  const filled = { ...a.state, players: a.state.players.map((p, i) => i ? { ...p, sitting: seat.id } : p) }
+  assert.ok(!withinReach(filled, nearby).some(({ id }) => id === seat.id))
+  assert.equal(cushionFor(a.state, seat.id).x, seat.x)
+  assert.equal(new Set(roomSeats.map(({ id }) => id)).size, roomSeats.length)
+})
+
+test('an older save wakes up outside the larger buildings, once', (t) => {
+  const h = setup(t, { players: [player(0)] })
+  h.advance()
+  const old = h.game.snapshotForSave()
+  delete old.broadStreet
+  // A truck left on the grass where the schoolhouse now stands, and a sleeper in Ines's new kitchen.
+  Object.assign(old.world.truck, { x: 21.5, z: 51 })
+  Object.assign(old.crew[0].player, { x: 26, z: 1 })
+  const moved = prepareJuniperSave(old)
+  const outside = (point, radius) => village.every(({ x, z, w, d }) => Math.abs(point.x - x) > w / 2 + radius || Math.abs(point.z - z) > d / 2 + radius)
+  assert.ok(outside(moved.world.truck, 2) && outside(moved.crew[0].player, 0.3))
+  assert.equal(moved.broadStreet, true)
+  assert.equal(prepareJuniperSave(moved), moved)
+  assert.equal(old.world.truck.x, 21.5, 'the file on disk is left alone')
+})
+
+test('the camera closes in at the door and leaves a walk past the wall alone', () => {
+  const room = walkInRooms[0]
+  const { w, d } = room.building
+  const from = (x, z) => doorDistance(room, room.place({ x, z }))
+  assert.ok(from(0, 0) < 0)
+  assert.ok(Math.abs(from(0, -d / 2 - 0.5) - 0.5) < 1e-9)
+  assert.ok(from(w / 2 + 1, 0) > 4 && from(0, d / 2 + 1) > 8)
+})

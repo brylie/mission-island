@@ -6,6 +6,7 @@ import { roofShare } from './audio/countryside-player'
 import { movingBrush } from './simulation/brush-shelter'
 import { attentionTo, shoesAt } from './crew-floor'
 import { cushionFor, type Cushion } from './sitting'
+import { raisedCup, teaCups } from './assets/tea-cups'
 import { poseRoadCrew, roadSeat, type RoadModel } from './assets/crew-riders'
 import { poseListener } from './assets/crew-poses'
 import { balance } from './assets/geometry/crew-balance'
@@ -57,6 +58,8 @@ function loadPose(state: Snapshot, player: Player, pushing: boolean, held?: Retu
   if (pushing) return 'barrow'
   if (state.handcart?.grips.includes(player.id)) return 'line'
   if (player.equipped) return 'tool'
+  // Two hands carry the tray at the same grips as a small crate.
+  if (player.tea) return 'crate'
 }
 
 // Wave exchanges still read both players’ inputs independently of the signal pose.
@@ -98,7 +101,7 @@ function sit(state: Snapshot, player: Player, rig: CrewRig, place: Cushion, blen
   const close = partner && Math.hypot(partner.x - place.x, partner.z - place.z) < attentionGain
   moveTo(rig.root, place, place.top + balance.bench.hip - crewHipHeight, blend)
   rig.root.setEnabled(true)
-  poseListener(rig, blend, close ? Math.sign(gaze) : 0)
+  poseListener(rig, blend, close ? Math.sign(gaze) : 0, false, raisedCup(state, player, place, rig.root))
 }
 
 function playing(state: Snapshot, player: Player, last: PlayGrip | undefined, game: ReturnType<typeof carriedPiece>, power: number): PlayGrip | undefined {
@@ -132,10 +135,10 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
   const grips: (PlayGrip | undefined)[] = []
   const strokes: number[] = crew.map(() => 0)
   const strides = crew.map(walkingStride)
-  const riding = crew.map(() => false)
+  const riding = crew.map(() => false), seated = crew.map(() => false)
   const recline = crew.map(restPose)
-  const seated = crew.map(() => false)
   const cycles = crew.map(() => 0)
+  const showCup = teaCups(meshes, crew)
   const farmTools = crew.map((character) => createFarmTools(meshes, character))
   const skiffGear = createFishingGear(meshes.scene, meshes, crew)
 
@@ -227,6 +230,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       character.beat.canWave = false
       const node = character.root
       const player = state.players.find((entry) => entry.id === id)
+      showCup(id, state, player, time)
       const { gear, bobber, line } = skiffGear[id]
       bobber.isVisible = line.isVisible = Boolean(player?.connected && player.casting)
       if (!player?.connected || player.seat || player.swimming || player.sitting !== undefined) grips[id] = undefined

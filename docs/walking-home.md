@@ -43,7 +43,7 @@ Start **First morning at home** with two seats. Take each chest's tools. Step al
 
 From the street organ, look for two little sweaters on bent wire hooks. Turn towards the cases under them. The crescent on the hat is the same one you can wear. The green pendant next door lights a set of scales with a red needle. After rain, follow the runoff on that side of the stall. Can you see which way the gutter slopes?
 
-Ines lives in the coral house across the square. Her stall is on the west side of the market. The clothing counter, the order sign and the trade point have different jobs. The jars and fruit tell you what this place sells. They stay put when you take an order. The stock of clothing and your purchases live in the wardrobe system.
+Ines lives in the coral house next door to the market. Her stall is on the west side of the market. The clothing counter, the order sign and the trade point have different jobs. The jars and fruit tell you what this place sells. They stay put when you take an order. The stock of clothing and your purchases live in the wardrobe system.
 
 ### Make a shop readable from across the street
 

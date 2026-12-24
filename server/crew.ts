@@ -48,7 +48,7 @@ export function stopPrimary(member: CrewMember) {
 export function standCrewmate(member: CrewMember, spot: { x: number, y: number, z: number, heading: number }) {
   delete member.player.beacon
   delete member.player.horn
-  Object.assign(member.player, { ...spot, seat: null, sitting: undefined, vehicle: undefined, grounded: true, onBed: false, truckSurface: undefined, swimming: false, under: undefined, sleeping: false, casting: null, reaching: false, rightHandRaised: false, throwing: false, rowing: false })
+  Object.assign(member.player, { ...spot, seat: null, sitting: undefined, tea: undefined, vehicle: undefined, grounded: true, onBed: false, truckSurface: undefined, swimming: false, under: undefined, sleeping: false, casting: null, reaching: false, rightHandRaised: false, throwing: false, rowing: false })
   stopPrimary(member)
   member.input = stopped
   member.verticalSpeed = 0
@@ -76,6 +76,7 @@ function restingPlayer(player: Player) {
     throwing: false,
     sleeping: false,
     sitting: undefined,
+    tea: undefined,
     swimming: player.swimming ?? false,
     under: undefined,
     rowing: false,

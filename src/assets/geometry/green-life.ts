@@ -12,8 +12,8 @@ export const houseStock = [
 ] as const
 
 export const joinerRoute = {
-  house: { x: 57, z: 64.5 },
-  row: { x: 57, z: 63 },
+  house: { x: 59.5, z: 64.5 },
+  row: { x: 59.5, z: 63 },
   crossing: { x: 48, z: 63 },
   corner: { x: 48, z: 50 },
   workshop: { x: 51.2, z: 50 },

@@ -52,6 +52,7 @@ To show a code agent what you see, put the reticle on it and press **M** (the **
 | `ridge-checkout` | The crew is unqualified. The first player stands at the Windstone Ridge loan rack facing the meadow. In a pair, the second stands beside the landing sign to mark the meadow. Press **E** to launch the checkout. |
 | `ridge-soaring` | A dry 10:30 with the crew qualified and the Mirror Pool survey done. Both players stand at the rack. Press **E** for an island survey flight and climb in the rising air. |
 | `village-favors` | At 09:30 after the starter shift, the crew stands beside Bram at the depot. Each crewmate carries two fish and two carrots for Ines's and Mara's favors. |
+| `tide-tea` | At 16:00 both players stand on the path to the tea room with its door open. Pour at the counter, sit at one table and raise a cup together. |
 | `household-evening` | At 18:30, one crewmate stands at Mara's porch with two carrots and the other stands outside Wren's cottage. Watch both residents go indoors, then compare the windows at bedtime and before departure. |
 | `pearl`, `starlight`, `rose` | Lantern Water at 20:03. Compare the same pier under a pearl full moon, a dark sky and the Rose Moon with the hour-long clock. Press **V** to look for bats. |
 | `encore` | The morning after helping Nell. Turn one handle of Goldfinch at the market. Can the other voice join while the first is playing? |

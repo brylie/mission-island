@@ -3,7 +3,7 @@ import { pianoKeys } from './assets/audio/ferry-tune.ts'
 import { headwaters } from './assets/geometry/headwaters.ts'
 import { brushChoice } from './simulation/brush-shelter.ts'
 import { yardStock, yard } from './assets/geometry/yard.ts'
-import { withinReach } from './sitting.ts'
+import { seatName, withinReach } from './sitting.ts'
 import { atGarden, available, type Garden } from './yard.ts'
 import { mossBank } from './assets/geometry/moss-bank.ts'
 import { bareRill, type Rill } from './moss-rill.ts'
@@ -146,7 +146,7 @@ function roadsideOptions(player: Player, seconds: number, life: GreenLife, optio
 }
 
 export function greenInteractions(state: Snapshot, player: Player): InteractionOption<GreenAction>[] {
-  if (player.sitting !== undefined) return [{ action: 'stand-up', name: 'Cushion', label: 'Stand up', key: 'E' }]
+  if (player.sitting !== undefined) return [{ action: 'stand-up', name: seatName(player.sitting), label: 'Stand up', key: 'E' }]
   if (!handsFree(state, player)) return []
   const { stall, bell, bench, blowdown, archive } = gathering
   const life = state.greenLife
@@ -195,7 +195,7 @@ export function greenInteractions(state: Snapshot, player: Player): InteractionO
     option('read-bell', 'Ferry bell', life.verse !== undefined && done === repairQuantity && ferryServiceRestored(state) ? 'Ring the old ferry bell' : 'Read the old ferry bell', aimedAt(bell, displayHeight))
   if (distance(player, archive) <= reach)
     option('read-stone', 'A scratched stone', 'Trace the worn letters', aimedAt(archive, displayHeight))
-  for (const seat of withinReach(state, player)) option('sit-down', 'Cushion', 'Sit here', { x: seat.x, z: seat.z, y: seat.top }, seat.id)
+  for (const seat of withinReach(state, player)) option('sit-down', seatName(seat.id), 'Sit here', { x: seat.x, z: seat.z, y: seat.top }, seat.id)
   if (atGarden(player)) option('plan-yard', 'Our garden', 'Arrange the garden', aimedAt(yard.invitation, yard.invitation.y))
   return options
 }

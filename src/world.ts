@@ -33,7 +33,6 @@ export interface Pose extends Point {
   heading: number
 }
 
-export { houseRoofRise } from './assets/geometry/starter-house.ts'
 const crateCoins = 2
 const deliveryBonusCoins = 3
 const lookoutFireCoins = 4

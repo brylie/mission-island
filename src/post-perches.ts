@@ -1,6 +1,6 @@
 import { stationers as s } from './assets/geometry/stationers.ts'
-import { coastalDetails } from './assets/geometry/coastal-architecture.ts'
-import { houseRoofRise, starterHouseModel } from './assets/geometry/starter-house.ts'
+import { roofCut } from './roof-cut.ts'
+import { starterHouseModel } from './assets/geometry/starter-house.ts'
 import { publicBuildings, type StarterBuilding } from './worlds/starter/layout/places.ts'
 
 const half = 0.5
@@ -20,15 +20,13 @@ const tea = building('tea')
 const street = hall.z - hall.d * half
 const cap = roof.ridge.rise + roof.ridge.height * half
 const lip = roof.fascia.rise + roof.fascia.height * half
-const { roofs } = coastalDetails
-const standard = { rise: houseRoofRise, eave: roof.depthOverhang }
 
-function ridge(b: StarterBuilding, x: number, rise: number, heading: number) {
-  return { x: b.x + x, y: b.h + rise + cap, z: b.z, heading }
+function ridge(b: StarterBuilding, x: number, heading: number) {
+  return { x: b.x + x, y: b.h + roofCut(b).rise + cap, z: b.z, heading }
 }
 
-function edge(b: StarterBuilding, x: number, eave: number, direction: number) {
-  const z = b.z + direction * (b.d * half + eave + roof.fascia.setback)
+function edge(b: StarterBuilding, x: number, direction: number) {
+  const z = b.z + direction * (b.d * half + roofCut(b).eave + roof.fascia.setback)
   return { x: b.x + x, y: b.h + lip, z, heading: direction > 0 ? 0 : Math.PI }
 }
 
@@ -37,11 +35,11 @@ function shelf(board: typeof book | typeof bar | typeof desk, heading: number, x
 }
 
 export const postSeats = {
-  roof: ridge(hall, land.left, standard.rise, Math.PI),
-  tea: ridge(tea, land.tea, standard.rise, -Math.PI * half),
-  school: edge(school, land.school, roofs.school.eave, -1),
-  market: edge(market, land.market, roofs.market.eave, 1),
-  eave: edge(hall, land.left, standard.eave, -1),
+  roof: ridge(hall, land.left, Math.PI),
+  tea: ridge(tea, land.tea, -Math.PI * half),
+  school: edge(school, land.school, -1),
+  market: edge(market, land.market, 1),
+  eave: edge(hall, land.left, -1),
   books: shelf(book, Math.PI * half),
   rail: shelf(bar, Math.PI * half),
   desk: shelf(desk, land.angle, land.x, land.z),

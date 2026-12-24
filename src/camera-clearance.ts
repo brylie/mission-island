@@ -15,7 +15,9 @@ import { fireWatches, fireWatchRoofBounds } from './fire-watch.ts'
 import { fireWatchBaseHeight, groundHeight } from './terrain.ts'
 import { ledgeTop } from './ledge-top.ts'
 import { onLanding, waterAt } from './lantern-water.ts'
-import { buildings, distance, houseRoofRise, type Point } from './world.ts'
+import { distance, type Point } from './world.ts'
+import { roofCut } from './roof-cut.ts'
+import { doorDistance, roomBounds, solidBuildings, walkInRooms } from './walk-in-rooms.ts'
 import { beachUmbrellas } from './worlds/starter/sites.ts'
 
 type Lens = { x: number, y: number, z: number }
@@ -102,6 +104,7 @@ export function shelterDistance(at: Point) {
     Math.max(at.x - walks.camp.x - camp.right, Math.abs(at.z - walks.camp.z) - camp.side, walks.camp.x + camp.left - at.x),
     Math.max(Math.abs(at.x - walks.house.x) - platforms.house.right, Math.abs(at.z - walks.house.z) - platforms.house.side),
     distance(at, walks.arch) - platforms.tide.depth,
+    ...walkInRooms.map((room) => doorDistance(room, at)),
   )
 }
 
@@ -150,9 +153,10 @@ const cameraObstacles = [
   ...millBounds(roofOrbitPadding),
   ...officeBounds(),
   board,
-  ...buildings.map(({ x, z, w, h, d }) => ({
+  ...roomBounds(roofOrbitPadding),
+  ...solidBuildings.map(({ frontage, x, z, w, h, d }) => ({
     min: [x - w / halfWidthDivisor - wallOrbitPadding, buildingFloor, z - d / halfWidthDivisor - wallOrbitPadding],
-    max: [x + w / halfWidthDivisor + wallOrbitPadding, h + houseRoofRise + roofOrbitPadding, z + d / halfWidthDivisor + wallOrbitPadding],
+    max: [x + w / halfWidthDivisor + wallOrbitPadding, h + roofCut({ frontage, d }).rise + roofOrbitPadding, z + d / halfWidthDivisor + wallOrbitPadding],
   })),
   ...beachUmbrellas.map(({ x, z, geometry: { canopy } }) => {
     const radius = canopy.baseDiameter / halfWidthDivisor

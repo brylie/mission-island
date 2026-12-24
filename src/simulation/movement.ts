@@ -5,9 +5,10 @@ import { groundHeight, maxWadeDepth, walkingHeight, withinSkiffBoundary } from '
 import { diveDepth, divingSpeed } from '../diving.ts'
 import { walkCeiling } from '../curiosity-sites.ts'
 import { foldCeiling } from '../sky-fold.ts'
+import { roomCeiling, roomFootings, solidBuildings } from '../walk-in-rooms.ts'
 import { truckPoint, truckSurface } from '../truck-pose.ts'
 import type { TruckPose } from '../truck-pose.ts'
-import { buildings, chestSize, crewCarrySpeed, crewHomes, crewSprintMultiplier, crewWalkSpeed, jumpGravity, localPoint, offset, onDock, truckBed, truckHood, truckRoof, truckSideRails, truckTailLip } from '../world.ts'
+import { chestSize, crewCarrySpeed, crewHomes, crewSprintMultiplier, crewWalkSpeed, jumpGravity, localPoint, offset, onDock, truckBed, truckHood, truckRoof, truckSideRails, truckTailLip } from '../world.ts'
 import type { Point, Pose } from '../world.ts'
 
 const halfExtentDivisor = 2
@@ -36,8 +37,10 @@ const strideStepUpRatio = 1.2
 const swimEntryClearanceM = 0.25
 const maximumStepDownM = 0.32
 
+const fixedWalls: (Point & { w: number, d: number })[] = [...solidBuildings, ...roomFootings]
+
 function clearFixedWalls(point: Point, radius: number) {
-  return buildings.every((building) =>
+  return fixedWalls.every((building) =>
     Math.abs(point.x - building.x) > building.w / halfExtentDivisor + radius
     || Math.abs(point.z - building.z) > building.d / halfExtentDivisor + radius) && crewHomes.every(({ chest }) => Math.abs(point.x - chest.x) > chestSize.width / halfExtentDivisor + radius
       || Math.abs(point.z - chest.z) > chestSize.depth / halfExtentDivisor + radius)
@@ -207,7 +210,7 @@ export function stepPlayerOnTerrain(
   player.y = landed ? floor : nextFeet
   motion.verticalSpeed = landed ? 0 : motion.verticalSpeed - jumpGravity * dt
   if (!landed && !platform) {
-    const limitY = ground + Math.min(foldCeiling(player), walkCeiling(player))
+    const limitY = ground + Math.min(foldCeiling(player), walkCeiling(player), roomCeiling(player))
     if (player.y > limitY) {
       player.y = Math.max(floor, limitY)
       motion.verticalSpeed = Math.min(0, motion.verticalSpeed)

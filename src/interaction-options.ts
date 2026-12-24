@@ -1,5 +1,6 @@
 import { winchOption } from './rescue-winch.ts'
 import { westActions, westInteractions } from './interactions/west.ts'
+import { teaActions, teaInteractions } from './interactions/tea.ts'
 import { walkActions, walkInteractions, walkQuestions } from './interactions/walks.ts'
 import { fishActions, fishOption } from './windfish.ts'
 import { musicActions, songOptions } from './goldfinch.ts'
@@ -32,6 +33,7 @@ const actionPolicies = mergeDisjoint(
   sportsActions,
   rigActions,
   greenActions,
+  teaActions,
   westActions,
   postalActions,
   musicActions,
@@ -84,7 +86,7 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     const option = winchOption(state, player) ?? fishOption(state, player)
     return option ? [option] : []
   }
-  if (player.sitting !== undefined) return greenInteractions(state, player)
+  if (player.sitting !== undefined) return [...teaInteractions(state, player), ...greenInteractions(state, player)]
   if (player.swimming) return swimOptions(state, player)
   const held = heldItem(state, player)
   const farm = farmInteractions(state.farmWork, player, Boolean(held))
@@ -125,6 +127,7 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     ...gate.secondary,
     ...residents.talk,
     ...(joining ? [] : rig),
+    ...teaInteractions(state, player),
     ...greenInteractions(state, player),
     ...westInteractions(state, player),
     ...(held ? [] : mailOptions(state, player)),

@@ -18,6 +18,7 @@ import { distance, type Point } from '../world.ts'
 import type { Snapshot, Weather } from '../protocol.ts'
 import { batFlight } from '../simulation/twilight.ts'
 import { millShelter } from '../mill-hall.ts'
+import { walkInRooms } from '../walk-in-rooms.ts'
 import type { AudioEngine, Lane, Point3 } from './engine.ts'
 import type { LoopVoice } from './loop-voice.ts'
 import { countryCue, type CountrySound, type WaterBed } from './countryside-recipes.ts'
@@ -68,12 +69,13 @@ export function runningWater(at: Point, clock: number) {
 
 const overhang = atFold(fold.brow)
 export function roofShare(actor: Point3) {
-  const under = (box: Pick<typeof hall, 'x' | 'z' | 'w' | 'd'> | typeof porch | typeof overhang) => {
+  const under = (box: Point & { w: number, d: number }) => {
     const edge = Math.max(Math.abs(actor.x - box.x) - box.w * half, Math.abs(actor.z - box.z) - box.d * half)
     return smoothstep(half - edge / s.apron)
   }
   const rock = Math.abs(actor.x - fold.x) < fold.brow.w && actor.y < groundHeight(fold) + fold.brow.bottom ? under(overhang) : 0
-  return Math.max(rock, actor.y < millShelter.y ? under(hall) : 0, actor.y < loft.wall.h ? under(porch) : 0)
+  const indoors = walkInRooms.map(({ building, plan }) => actor.y < plan.storey ? under(building) : 0)
+  return Math.max(...indoors, rock, actor.y < millShelter.y ? under(hall) : 0, actor.y < loft.wall.h ? under(porch) : 0)
 }
 
 function channel(engine: AudioEngine, name: WaterBed) {

@@ -1,3 +1,4 @@
+import { currentLayout } from './juniper-layout.ts'
 import { setPace } from './island-clock.ts'
 import { firstGreen } from '../src/green-life.ts'
 import type { DriftwoodFrame } from '../src/simulation/driftwood-school.ts'
@@ -162,23 +163,7 @@ export function saveIsland(state: Snapshot, growth: number[], crew: IslandSave['
   const { qualified, surveyed, aerial } = state.aviation
   return {
     version: currentSaveVersion,
-    green: true,
-    loft: true,
-    mill: true,
-    playgrounds: true,
-    passage: true,
-    outfitter: true,
-    shoreWalk: true,
-    printStand: true,
-    headwaters: true,
-    windRail: true,
-    walkSites: true,
-    westFold: true,
-    packetOffice: true,
-    countingDesk: true,
-    lockers: true,
-    counter: true,
-    croft: true,
+    ...currentLayout,
     crewCoins: state.crewCoins,
     islandTime: state.islandTime,
     dayMinutes: state.dayMinutes,

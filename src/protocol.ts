@@ -1,3 +1,4 @@
+import type { Cup } from './interactions/tea.ts'
 import type { Walk } from './curiosity-sites.ts'
 import type { Sheets } from './windfish'
 import type { LiveTrial, ScenarioSummary } from './live-checkpoints.ts'
@@ -65,6 +66,8 @@ export interface Player extends Pose {
   connected: boolean
   sleeping: boolean
   sitting?: number
+  // A cup from the tea room counter. It never leaves the room.
+  tea?: Cup
   swimming: boolean
   // A mask at the surface has depth zero. Absent without the lens.
   under?: number

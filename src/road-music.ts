@@ -45,7 +45,7 @@ export function songGuide(state: Snapshot): FavorGuide | undefined {
   const organ = 'Nell’s organ, Goldfinch, is stuck in the mud on the way to market.'
   if (story.free !== undefined) {
     const next = story.home === undefined
-      ? 'Tell Nell’s sister Ines the organ is free. Try Seabrook Market or her coral house across the square.'
+      ? 'Tell Nell’s sister Ines the organ is free. Try Seabrook Market or her coral house next to it.'
       : inMarket(story, state.islandTime)
         ? 'Play together at the market. Try E at each handle. Red sings low, blue sings high.'
         : 'Visit the market again after dawn. Nell is leaving the organ for you to play.'

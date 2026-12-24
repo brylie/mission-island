@@ -12,7 +12,7 @@ import { inFerryYard } from './worlds/starter/ferry-terminal.ts'
 import { northernScatter, starterScatter } from './worlds/starter/layout/scenery.ts'
 import { coastRadius, falls, grove, groundHeight, headland, originalCoastRadius, pool, waterDepth } from './terrain.ts'
 import { onRoadsChange, roadClearance } from './roads.ts'
-import { beach, distance, forest, harbor, island, lookout, town } from './world.ts'
+import { beach, buildings, distance, forest, harbor, island, lookout, town } from './world.ts'
 import type { Point } from './world.ts'
 
 const orchardRadius = 12
@@ -35,6 +35,9 @@ const lookoutRockClearance = 6
 const roadRockClearance = 4.2
 const pathRockRadiusRatio = 0.56
 const pathRockClearance = 0.5
+// Room to walk round a house, clear of its eaves.
+const houseTreeClearance = 2.4
+const houseRockClearance = 1
 const islandRockHalfDepthRatio = islandRockGeometry.depthRatio * half
 const islandRockHalfHeightRatio = islandRockGeometry.heightRatio * half
 const northernRockHalfWidthRatio = northernRockGeometry.widthRatio * half
@@ -53,6 +56,10 @@ export const northernRegions = [
   const site = region.id === 'ridge' ? ridgeViewpoint : { x: region.at.x + (region.id === 'pool' ? discovery.poolX : discovery.x), z: region.at.z + discovery.z }
   return { ...region, site }
 })
+
+function clearOfHouses({ x, z }: Point, room: number) {
+  return buildings.every((house) => Math.abs(x - house.x) > house.w * half + room || Math.abs(z - house.z) > house.d * half + room)
+}
 
 // Each northern region's scattered trees and rocks, in the order of `northernRegions`, from one
 // seeded stream. Worked out on first use and again after the roads change, so a previewed draft
@@ -109,7 +116,7 @@ function scatterTrees() {
     // The old island's scatter stays on the old island; Highwood gets its own stands.
     return originalCoastRadius(tree) <= treeMaxCoastRadius && !(x < trees.harborClear.x && z < trees.harborClear.z)
       && !(x > trees.townClear.x && z > trees.townClear.z) && !(x > trees.beachClear.x && z < trees.beachClear.z)
-      && distance(tree, lookout) >= lookoutTreeClearance && !nearFireWatch(tree) && distanceToRoads(tree) >= roadTreeClearance && roadClearance(tree) >= roadTreeClearance && !inFerryYard(tree, ferryTreeClearance)
+      && distance(tree, lookout) >= lookoutTreeClearance && !nearFireWatch(tree) && distanceToRoads(tree) >= roadTreeClearance && roadClearance(tree) >= roadTreeClearance && !inFerryYard(tree, ferryTreeClearance) && clearOfHouses(tree, houseTreeClearance)
       && footpaths.every(({ points }) => distanceToRoute(tree, points) >= pathTreeClearance)
   })
 
@@ -126,7 +133,7 @@ function scatterTrees() {
     distance(rock, harbor) >= harborRockClearance && distance(rock, town) >= townRockClearance && distance(rock, beach) >= beachRockClearance
     && distance(rock, lookout) >= lookoutRockClearance && !nearFireWatch(rock) && distanceToRoads(rock) >= roadRockClearance + rock.size * islandRockHalfDepthRatio
     && roadClearance(rock) >= roadRockClearance + rock.size * islandRockHalfDepthRatio
-    && !inFerryYard(rock, 1 + rock.size * half)
+    && !inFerryYard(rock, 1 + rock.size * half) && clearOfHouses(rock, houseRockClearance + rock.size * half)
     && footpaths.every(({ points, width }) => distanceToRoute(rock, points) >= width * half + rock.size * pathRockRadiusRatio + pathRockClearance))
 
   for (const [x, z, size, angle] of ledgeStones.placements) {

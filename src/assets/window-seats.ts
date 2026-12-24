@@ -2,6 +2,7 @@ import type { StarterBuilding } from '../worlds/starter/layout/places.ts'
 import { coastalDetails } from './geometry/coastal-architecture.ts'
 import { householdPaper, sashSection } from './geometry/rooms.ts'
 import { roofCut } from '../roof-cut.ts'
+import { roomPlan } from '../walk-in-rooms.ts'
 import { starterHouseModel, joinery } from './geometry/starter-house.ts'
 
 const { windows, chimney } = starterHouseModel
@@ -12,6 +13,12 @@ export function sashWidth(w: number) {
   const scale = w < sashSection.small ? sashSection.taper : 1
   const centre = w < sashSection.small ? w * sashSection.tight : w * windows.sideFraction
   return { centre, scale }
+}
+
+// Over a walk-in shop the painted sashes belong to the flat upstairs.
+export function sashHeight(house: StarterBuilding, ratio: number = windows.heightRatio) {
+  const plan = roomPlan(house)
+  return plan ? (plan.storey + house.h) * half : house.h * ratio
 }
 
 interface Opening {
@@ -26,13 +33,14 @@ interface Opening {
   attic?: boolean
 }
 
-export function openings({ w, d, h, frontage }: StarterBuilding, household: boolean) {
+export function openings(house: StarterBuilding, household: boolean) {
+  const { w, d, frontage } = house
   const motifs = householdPaper.building[frontage ?? 'boatwright']
   const result: Opening[] = []
   const available = householdPaper.valance.widths.map((_, i) => (motifs[1] + i) % householdPaper.valance.widths.length)
     .filter((i) => !(motifs as readonly number[]).includes(i))
   let next = 0
-  const y = h * windows.heightRatio
+  const y = sashHeight(house)
   const side = coastalDetails.sideLights
   const span = d * half - side.bay
   for (const sign of sides) {
@@ -43,7 +51,7 @@ export function openings({ w, d, h, frontage }: StarterBuilding, household: bool
     result.push({ scale, x, y, z: d * half, nx: 0, nz: 1, motif: available[next++], large: false })
     if (span < side.width * half) continue
     for (const end of sides) {
-      result.push({ scale: 1, x: sign * w * half, y: h * side.rise, z: end * span, nx: sign, nz: 0, motif: available[next++], large: true })
+      result.push({ scale: 1, x: sign * w * half, y: sashHeight(house, side.rise), z: end * span, nx: sign, nz: 0, motif: available[next++], large: true })
     }
     if (household && d >= chimney.houseMinimumWidth) {
       result.push({ scale: 1, x: sign * w * half, y, z: 0, nx: sign, nz: 0, motif: main, large: false })
@@ -54,7 +62,8 @@ export function openings({ w, d, h, frontage }: StarterBuilding, household: bool
 
 // The long glazed band in each net loft has two lights with one
 // central mullion apiece. The attic borrows the same pair of atlas layers.
-export function atticWindows({ frontage, w, h, d }: StarterBuilding) {
+export function atticWindows(house: StarterBuilding) {
+  const { frontage, w, h, d } = house
   if (frontage !== 'blue' && frontage !== 'boatwright') return []
   const l = coastalDetails.loft
   const x = frontage === 'blue' ? w * joinery.repair.x : 0
@@ -63,7 +72,7 @@ export function atticWindows({ frontage, w, h, d }: StarterBuilding) {
   return sides.map((sign, index) => ({
     x: x + sign * half * spacing,
     z: -d * half,
-    y: h + roofCut(frontage).rise * half,
+    y: h + roofCut(house).authored * half,
     nx: 0,
     nz: -1,
     scale: 1,

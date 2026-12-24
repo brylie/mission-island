@@ -220,7 +220,7 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
   crew.fitPose()
 }
 
-export function poseListener(crew: Crew, blend: number, company: number, speaking = false) {
+export function poseListener(crew: Crew, blend: number, company: number, speaking = false, cup?: Vector3) {
   const seat = b.bench
   const pause = Math.sin(crew.beat.time * b.idle.beat + crew.beat.seed * b.idle.phase)
   const turn = company * (speaking ? 1 : half + half * pause)
@@ -246,12 +246,13 @@ export function poseListener(crew: Crew, blend: number, company: number, speakin
     const hand = crew.hands[i].rotation
     const [x, y, z] = seat.rest
     const rest = new Vector3(x * sign, y, z + swing * seat.soft * sign)
-    const lap = holdPoint(crew.arms[i], Vector3.TransformCoordinates(rest, pelvis.computeWorldMatrix(true)), sign)
+    const raised = i ? cup : undefined
+    const lap = holdPoint(crew.arms[i], raised ?? Vector3.TransformCoordinates(rest, pelvis.computeWorldMatrix(true)), sign)
     arm.z += (sign * lap.side - arm.z) * blend
     arm.x += (lap.arm - arm.x) * blend
     const gesture = speaking && !i ? seat.gesture * (1 + pause) : 0
     hand.x += (-lap.elbow - gesture - hand.x) * blend
-    crew.fingers[i].curl(seat.curl, blend)
+    crew.fingers[i].curl(raised ? 1 : seat.curl, blend)
   }
   crew.fitPose()
 }

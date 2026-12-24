@@ -36,7 +36,7 @@ Either player could return to put the gate right. Wren might thank them and stil
 
 **Playable.** The striped awning is where players sell fish and carrots or buy a carrot seed. Both see the money change. The seed goes to the buyer. The nearby starter freight drop gives players a reason to learn the road to town.
 
-**Playable resident.** Ines lives in the coral house across the Seabrook square and sets out produce at the west end of the stall from 07:30 to 18:00. Her first favor asks for two fresh fish for the morning display. The market works whether or not she is there.
+**Playable resident.** Ines lives in the coral house beside Seabrook Market and sets out produce at the west end of the stall from 07:30 to 18:00. Her first favor asks for two fresh fish for the morning display. The market works whether or not she is there.
 
 **Proposed detail.** Give the morning routine visible produce. Nest empty crates by the service side of the stall, with room for a flatbed and a pedestrian carrying a crate. A label from Harbor Depot makes an empty crate an invitation to take a [return load](second-shift.md). Later the shopkeeper could greet either crew member as the people who cleared space for the morning delivery. Pick the house, commute and hours during an on-island walkthrough.
 

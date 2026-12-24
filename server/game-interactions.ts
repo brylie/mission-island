@@ -23,6 +23,7 @@ import type { createFreight } from './freight.ts'
 import { createGateRepair } from './gate-repair.ts'
 import { createGateSwell } from './gate-swell.ts'
 import { homeInteractions } from './home-interactions.ts'
+import { createTeaRoom } from './tea-room.ts'
 import { createInteractions } from './interactions.ts'
 import type { GameplayPlaytestMetrics } from './gameplay-playtest-metrics.ts'
 import type { createJournal } from './journal.ts'
@@ -80,6 +81,7 @@ export function createGameInteractions(
   const stage = lanternStage()
   const loft = createLoft(state, notifyCrew, checkpoint)
   const green = createGreenLife(state, notifyCrew, checkpoint)
+  const tea = createTeaRoom(state)
   const west = createWestWalk(state, notifyCrew, checkpoint)
   const interactions = createInteractions(state, mergeDisjoint(
     walkHandlers(state, checkpoint),
@@ -90,6 +92,7 @@ export function createGameInteractions(
     loft.interactions,
     play.interactions,
     green.interactions,
+    tea.interactions,
     createPost(state, notifyCrew, ferry.sponsor, checkpoint),
     gate.interactions,
     swell.interactions,
@@ -108,6 +111,7 @@ export function createGameInteractions(
   return {
     interactions,
     green,
+    tea,
     west,
     loft,
     mail,

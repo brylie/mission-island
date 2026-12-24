@@ -3,7 +3,7 @@ import { inPool, overRace, onLanding } from '../src/lantern-water.ts'
 import { runnerFootprint, walkFootprints } from '../src/curiosity-sites.ts'
 import { foldSolids } from '../src/sky-fold.ts'
 import { loftFootprints } from '../src/boat-loft.ts'
-import { approachBirch, gardens, junctionRowan, shoreTrees } from '../src/assets/geometry/seabrook-gardens.ts'
+import { approachBirch, gardens, greenTrees, junctionRowan, shoreTrees } from '../src/assets/geometry/seabrook-gardens.ts'
 import { walkFootings } from '../src/assets/geometry/sailmakers-walk.ts'
 import { waitingRoom } from '../src/assets/geometry/packet-office.ts'
 import { bench, countingDesk } from '../src/mill-hall.ts'
@@ -19,7 +19,7 @@ import { crateHalfSize } from '../src/simulation/cargo.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
 import { groundHeight, walkingHeight } from '../src/terrain.ts'
 import { distance, offset, type Point } from '../src/world.ts'
-import { earlierLookouts, greenHomes, retiredWatch as oldWatch } from '../src/worlds/starter/layout/places.ts'
+import { earlierLookouts, greenHomes, publicBuildings, retiredWatch as oldWatch } from '../src/worlds/starter/layout/places.ts'
 import { stackedOn } from './crate-seat.ts'
 import { isSavedBearing } from './events-save.ts'
 import { layouts } from './juniper-layout.ts'
@@ -55,6 +55,9 @@ const previousLots = earlierLookouts.map(({ x, z }) => ({
 }))
 
 const waterfront = [...walkFootings, ...shoreTrees.map(([x, z]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth }))]
+// Seabrook's larger buildings and the trees that moved out of their way. A room
+// you can walk into counts whole, so nothing wakes up parked inside a counter.
+const broadStreet = [...publicBuildings, ...greenHomes, ...greenTrees.map(([x, z]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth }))]
 const newLots = [
   ['headwaters', [...towerLots, ...highRoadUprights]],
   ['windRail', [runnerFootprint]],
@@ -70,6 +73,7 @@ const newLots = [
   ['croft', pastureSolids],
   ['passage', passageSolids],
   ['playgrounds', newObstacles],
+  ['broadStreet', broadStreet],
 ] as const
 
 function needsRoom(point: Point, radius: number, layout?: IslandSave) {

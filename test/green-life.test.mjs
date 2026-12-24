@@ -188,7 +188,7 @@ test('the weather book crosses a save and a second pair of hands, with one payme
   opened.islandTime += daySeconds
   const keeper = at(t, { x: 69.8, z: 53.55 }, undefined, opened)
   const reply = visit(keeper, 'b', 'carry-letter')
-  const school = at(t, { x: 23.61, z: 14.4 }, undefined, reply)
+  const school = at(t, { x: 20.11, z: 46.1 }, undefined, reply)
   const carried = visit(school, 'a', 'carry-letter')
   assert.deepEqual(carried.world.greenLife.post.active.collected, [1, 0])
   assert.equal(currentDrawing(carried.world.greenLife.post), 'weather')

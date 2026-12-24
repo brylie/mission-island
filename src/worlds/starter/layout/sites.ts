@@ -46,8 +46,8 @@ export const starterDecorationOffsets = {
 
 export const starterResidentSites = {
   tove: {
-    porch: { x: 50, z: 18.5 },
-    east: { x: 50, z: 15.76 },
+    porch: { x: 51.5, z: 18.5 },
+    east: { x: 51.5, z: 15.76 },
     west: { x: 35, z: 15.76 },
     hatch: { x: 35.76, z: 18.06 },
   },
@@ -58,8 +58,8 @@ export const starterResidentSites = {
     stagingBay: { x: -52.5, z: -16 },
   },
   ines: {
-    porch: { x: 43, z: 18.7 },
-    squareCorner: { x: 42, z: 12 },
+    porch: { x: 26.4, z: 5.9 },
+    squareCorner: { x: 28.4, z: 8.1 },
     stall: { x: 35.8, z: 7.2 },
   },
   mara: {

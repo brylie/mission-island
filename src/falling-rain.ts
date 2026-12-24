@@ -10,6 +10,7 @@ import { fold } from './assets/geometry/sky-fold'
 import { atFold } from './sky-fold'
 import { groundHeight } from './terrain'
 import { millShelter } from './mill-hall'
+import { walkInRooms } from './walk-in-rooms'
 import { seededRandom } from './scenery'
 
 export interface RainRoof { x: number, y: number, z: number, width: number, depth: number, ridge?: number }
@@ -59,13 +60,15 @@ export function fallingRain(scene: Scene, roof: RainRoof = millShelter) {
   const shelf = atFold(fold.brow)
   const shelter = new Vector4(roof.x, roof.z, roof.width * half, roof.depth * half)
   const ledge = new Vector4(shelf.x, shelf.z, shelf.w * half, shelf.d * half)
+  const houses = walkInRooms.map(({ building: { x, z, w, d, h } }) => ({ x, z, h, cover: new Vector4(x, z, w * half, d * half) }))
   return (amount: number, time: number, clock: number, eye: Vector3, light: number) => {
     mesh.setEnabled(amount > rain.activation)
     if (!mesh.isEnabled()) return
-    // The local rain volume never spans both the mill and the ridge.
+    // The local rain volume never spans two of these roofs.
+    const house = houses.find(({ x, z }) => Math.hypot(eye.x - x, eye.z - z) < rain.width)
     const remote = Math.abs(eye.x - shelf.x) < rain.width
-    material.setVector4('shelter', remote ? ledge : shelter)
-    material.setFloat('eave', remote ? groundHeight(fold) + shelf.bottom : roof.ridge ?? roof.y)
+    material.setVector4('shelter', house ? house.cover : remote ? ledge : shelter)
+    material.setFloat('eave', house ? house.h : remote ? groundHeight(fold) + shelf.bottom : roof.ridge ?? roof.y)
     const gust = windAt(clock)
     const fill = rain.gloom + (1 - rain.gloom) * light
     tint.set(...rain.tint).scaleInPlace(fill)

@@ -2,6 +2,7 @@ import { homeware } from './assets/geometry/yard-ware.ts'
 import { hanging } from './assets/geometry/mill-hanging.ts'
 import { lanternWater } from './assets/geometry/lantern-site.ts'
 import { bench } from './mill-hall.ts'
+import { roomAt, roomSeats } from './walk-in-rooms.ts'
 import type { Snapshot, Player } from './protocol.ts'
 import { distance, type Point } from './world.ts'
 import { arrangements, atGarden, flatWeave, sits, type Design, type Garden } from './yard.ts'
@@ -72,22 +73,33 @@ export function coversSeat(d: Design, place: Cushion) {
   return !flatWeave(d.id) && (under(place, d) || under(ahead(place, knee), d) || under(ahead(place, toe), d))
 }
 
+export const seatName = (id: number) => roomSeats.some((p) => p.id === id) ? 'Chair' : 'Cushion'
 export const listeningAtMill = (p?: Player) => p?.sitting !== undefined && !!hall[p.sitting]
 
 export function cushionFor(state: Snapshot, id?: number) {
-  if (id !== undefined) return hall[id] ?? lawnSeats(state.greenLife?.garden).find((p) => p.id === id)
+  if (id !== undefined) return hall[id] ?? roomSeats.find((p) => p.id === id) ?? lawnSeats(state.greenLife?.garden).find((p) => p.id === id)
+}
+
+const taken = (state: Snapshot, seat: Cushion) => state.players.some((other) => other.sitting === seat.id)
+
+// A dining chair can be pulled out from any side. Two people can take the
+// chairs at one table without either of them moving first.
+function chairs(state: Snapshot, player: Player) {
+  return roomSeats.filter((p) => distance(p, player) <= near && !taken(state, p))
+    .sort((a, b) => distance(a, player) - distance(b, player))
 }
 
 // Approach a chair from the side or front. The musicians sit beyond
 // the mill bench, so the two listeners step in from the door side.
 export function withinReach(state: Snapshot, player: Player) {
+  if (roomAt(player)) return chairs(state, player)
   const mill = distance(player, bench) < bench.w
   if (!mill && !atGarden(player)) return []
   const seats = mill ? hall : lawnSeats(state.greenLife?.garden)
   const guest = mill ? undefined : state.greenLife?.garden?.visit?.seat
   return seats.filter((p) => {
     if (p.id === guest) return false
-    if (distance(p, player) > near || state.players.some((other) => other.sitting === p.id)) return false
+    if (distance(p, player) > near || taken(state, p)) return false
     const x = player.x - p.x, z = player.z - p.z
     const along = x * Math.sin(p.heading) + z * Math.cos(p.heading)
     const across = x * Math.cos(p.heading) - z * Math.sin(p.heading)
