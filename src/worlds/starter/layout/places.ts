@@ -80,7 +80,7 @@ export const extinguisherStarts = [{ ...extinguisherStock, x: extinguisherStock.
 export const extinguisherStations = [
   { id: 'harbor', name: 'Harbor Depot fire station', x: -41.65, z: -15.6, heading: -Math.PI / 2 },
   { id: 'seabrook', name: 'Seabrook fire station', x: 32.5, z: 18, heading: Math.PI },
-  { id: 'farm', name: 'Island Farm fire station', x: 26.4, z: -8.6, heading: 0 },
+  { id: 'farm', name: 'Island Farm fire station', x: -31.4, z: 104.49, heading: 0 },
   { id: 'fire-watch', name: 'Fire Watch fire station', x: 25, z: 27.4, heading: Math.PI },
   { id: 'pinewoods', name: 'Pinewoods fire station', x: -29, z: 10.5, heading: Math.PI / 2 },
 ] as const
@@ -144,7 +144,7 @@ export const landmarkPlacements = {
 
 export const harborJobSites = {
   board: { x: -43.7, z: -16.1 },
-  farmDrop: { x: 24, z: -17.2 },
+  farmDrop: { x: -43, z: 108 },
   beachDrop: { x: 29, z: -24 },
 } as const
 
@@ -156,11 +156,11 @@ export const learnerVehicleLayout = {
     park: { x: 20, z: 14.5, heading: Math.PI / 2 },
   },
   tractor: {
-    park: { x: 24, z: -7, heading: 0 },
+    park: { x: -25.9, z: 108, heading: -Math.PI / 2 },
     stops: [
       { name: 'Seabrook Market', x: 44, z: 9.5 },
       { name: 'Meadow slope', x: -10, z: 10 },
-      { name: 'Island Farm lane', x: 31, z: -6 },
+      { name: 'Island Farm lane', x: -36, z: 113.5 },
     ],
   },
 } as const

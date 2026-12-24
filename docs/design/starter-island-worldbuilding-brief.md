@@ -1,5 +1,7 @@
 # Starter Island world-building brief
 
+**Design brief · Last tended 2026-12-20**
+
 Build places that support a working day, tell part of the island’s story, and reward taking the long way home. Use the [biome plan](starter-island-biomes.md) to decide what belongs in a place and the [story and cadence brief](starter-island-story-and-cadence.md) to decide when a crew encounters it. Give the crew a route it can use from the first paid shift and recognize again as its responsibilities grow. The full island and its careers can grow from that example.
 
 ## Gathering supports local work
@@ -16,9 +18,9 @@ Keep the island’s landmark trees, embedded boulders, habitat logs, and cover p
 
 ## First build · Seabrook to Shellglass
 
-Use the existing **Seabrook Market → Island Farm verge → Driftwood Beach → Shellglass and Splitstone** route. The crew can arrive during a paid shift, return for Mara’s outing, and recognize the same places when they need the loose stone for Wren. Start there before filling every habitat with detail. Use these authored anchors when laying out the route. The beach freight drop is (29, −24 m), the farm drop is (24, −17.2 m), the loose stone is (45.5, −27 m), and Wren’s edging is (−25.5, −17.6 m). The windfall source is a separate outing at (−27.9, 12.5 m). [Delivery positions](../../src/worlds/starter/layout/places.ts) · [Materials positions](../../src/worlds/starter/layout/sites.ts)
+Use the existing **Seabrook Market → Beach Trail → Driftwood Beach → Shellglass and Splitstone** route. The crew can arrive during a paid shift, return for Mara’s outing, and recognize the same places when they need the loose stone for Wren. Start there before filling every habitat with detail. Use these authored anchors when laying out the route. The beach freight drop is (29, −24 m), the loose stone is (45.5, −27 m), and Wren’s edging is (−25.5, −17.6 m). Take the farm freight north-west from High Street, along Highwood fire road and the gravel lane to (−43, 108 m). The windfall source is a separate outing at (−27.9, 12.5 m). [Delivery positions](../../src/worlds/starter/layout/places.ts) · [Materials positions](../../src/worlds/starter/layout/sites.ts)
 
-1. **Take baseline views.** Capture Market runoff, the farm and beach approach, and the tide staff from player height. Mark the sidewalk, load approaches, beach drop, passable tide-pool route, and stone pickup as clearances. Keep copies of the views on the same build.
+1. **Take baseline views.** Capture Market runoff, the farm turning and the separate beach approach, and the tide staff from player height. Mark the sidewalk, load approaches, beach drop, passable tide-pool route, and stone pickup as clearances. Keep copies of the views on the same build.
 2. **Shape the transitions.** Use shelter and use marks around the market, a planted or rough field edge at the farm, an open sandy strand, and a rocky transition toward Shellglass. Create wide changes players can read while walking and a few close details with a reason to be there. Keep the existing road alignment and check the loaded flatbed and barrow against it.
 3. **Give the crew one outing to play.** Run the existing beach gear delivery. After hand-in, let the crew notice either the tide staff or Mara’s field clue and choose whether to follow it. On a later Materials checkout, see whether both players identify the loose stone and understand where it goes. Test its recognizability next to ordinary shore rocks before adjusting the pickup cue.
 4. **Add one living detail once the route reads.** Keep the existing Driftwood fish school. Try one distinct plant grouping at the sheltered bank, or one shoreline bird behavior along wet sand and rock. Compare two weather or tide conditions and listen to what a player notices independently. Leave the regional species and resource lists available for later population passes.

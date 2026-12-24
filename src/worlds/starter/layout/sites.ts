@@ -17,6 +17,126 @@ export const shellglassLimpets = [
   { x: 45.86, z: -31.25 },
 ]
 
+// Coordinates in saves made before the move off the village strip.
+export const formerFarm = {
+  station: { x: 26.4, z: -8.6 },
+  tractor: { x: 24, z: -7 },
+  hedge: { x: 20.5, z: -17.5 },
+  meadow: { x: 5, z: -6.5 },
+} as const
+
+// On the far side of Juniper Hollow. Workers approach from the west, animals
+// from the east through the open back of each bay. Seabrook's kitchen
+// faces south, leaving Ines's north counter and barrow approach clear.
+export const farmyard = {
+  beds: { x: -44, z: 120.2 },
+  stand: { x: -39.2, z: 124.2 },
+  pens: [
+    { x: -31.98, z: 120.14 },
+    { x: -31.98, z: 123.3 },
+    { x: -31.98, z: 116.98 },
+  ],
+  pump: { x: -39.25, z: 119.1 },
+  compost: { x: -39.3, z: 117.03 },
+  // Line the bench up with the beds. Leave separate reaches for the
+  // barrow and the packing bench after Ines unlocks the harvest order.
+  bench: { x: -43.55, z: 126.9 },
+  stall: { x: 36.83, z: -1.19 },
+  kitchen: { x: 40.41, z: -1.19 },
+  table: { x: 36.38, z: -5.47 },
+  sign: { x: 34.93, z: 0.06 },
+  // Beside the packing bench, where a crew arrives and plans the day.
+  slate: { x: -47.6, z: 126.6 },
+} as const
+
+// Three spots for each odd job, so a pair can split any of them. The
+// crew stands beside the spot, clear of the bed, bench and pen prompts.
+// Fence jobs sit in the middle of a bay, between two posts.
+export const oddJobSpots = {
+  rail: [{ x: -30.58, z: 125.8 }, { x: -30.58, z: 127.64 }, { x: -30.58, z: 129.48 }],
+  ruts: [{ x: -41.5, z: 108 }, { x: -37.6, z: 109 }, { x: -36, z: 114.5 }],
+  stakes: [{ x: -46.3, z: 134.4 }, { x: -43.4, z: 133.3 }, { x: -54.3, z: 133.9 }],
+  slab: [{ x: 42.8, z: -6.3 }, { x: 44.2, z: -4.1 }, { x: 44.2, z: -1.6 }],
+  court: [{ x: 33.2, z: -8.4 }, { x: 44, z: -4.4 }, { x: 33.2, z: -2.9 }],
+  weeds: [{ x: -50.2, z: 118.6 }, { x: -50.2, z: 121.4 }, { x: -48.6, z: 115.6 }],
+  ditch: [{ x: -46, z: 110.5 }, { x: -43.6, z: 110.5 }, { x: -48.4, z: 110.8 }],
+  gate: [{ x: -30.58, z: 111.55 }, { x: -30.58, z: 114.57 }, { x: -29.3, z: 112.92 }],
+  posts: [{ x: 14.74, z: 16.77 }, { x: -82.6, z: 69.9 }, { x: -41.25, z: 112.42 }],
+  boards: [{ x: -26.74, z: 130.4 }, { x: -24.19, z: 130.4 }, { x: -21.63, z: 130.4 }],
+} as const
+
+// Pumpkin posts at the Highwood turning, the last bend into the yard
+// and the head of the fire road on High Street. Leave room to pass.
+// The flatbed needs to start turning before the two road centrelines
+// meet. Project this inside corner onto both roads for the freight lights.
+export const freightTurn = { x: 1.08, z: 12.35 } as const
+
+export const farmSigns = [
+  // Approaching the fork from opposite sides, both turns head to
+  // the east. Print the two destinations on opposite faces of one arrow.
+  { x: -82.6, z: 69.9, heading: -0.18 },
+  { x: -41.25, z: 112.42, heading: -1.32, returnHeading: 3.22 },
+  { x: 14.74, z: 16.77, heading: -1.43, returnHeading: 0.81 },
+] as const
+
+// Leave the roadside open at the turning. A line of pines on the
+// exposed side of the lane gives way to birch around the fields.
+export const farmWindbreak = [
+  { x: -82.27, z: 75.54, species: 'birch', seed: 1363 },
+  { x: -90.6, z: 81.51, species: 'scots-pine', seed: 221 },
+  { x: -92.22, z: 87.62, species: 'scots-pine', seed: 1985 },
+  { x: -90.15, z: 91.25, species: 'birch', seed: 1786 },
+  { x: -86.24, z: 98, species: 'scots-pine', seed: 4419 },
+  { x: -85.52, z: 102.42, species: 'scots-pine', seed: 3865 },
+  { x: -78.3, z: 106.58, species: 'scots-pine', seed: 5921 },
+  { x: -74.11, z: 112.26, species: 'birch', seed: 991 },
+  { x: -69.94, z: 114.88, species: 'birch', seed: 176 },
+  { x: -63.09, z: 112.27, species: 'rowan', seed: 1329 },
+  { x: -55.34, z: 134.73, species: 'birch', seed: 2127 },
+  { x: -47.18, z: 135.51, species: 'rowan', seed: 8953 },
+  { x: -42.54, z: 134.37, species: 'birch', seed: 7614 },
+  { x: -33.63, z: 137.75, species: 'scots-pine', seed: 6851 },
+  { x: -29.93, z: 135.13, species: 'birch', seed: 6119 },
+] as const
+
+export const stockField = {
+  west: -30.58,
+  east: -12.68,
+  south: 111,
+  north: 130.4,
+  gate: 112.92,
+  opening: 1.65,
+  southDoor: 115.4,
+  northDoor: 124.88,
+} as const
+
+// The same routes set stride lengths in the animal studies and in the host.
+export const stockPaths = {
+  // The paths fan out behind the open shed. Each has a separate
+  // approach so the two hens can reach the same bay together.
+  routes: [
+    { pen: 0, space: 1.38, walk: 0.79, call: 1.59, pace: 1.27, turn: 1.72, pause: 7.8, spots: [[-24.09, 120.96], [-17.46, 118.79], [-14.93, 121.3], [-20.18, 122.29], [-26.27, 119.68]] },
+    { pen: 1, space: 1.05, walk: 0.67, call: 1.71, pace: 0.83, turn: 2.44, pause: 6.46, spots: [[-22.4, 126.36], [-26.54, 124.9], [-18.33, 124.42], [-15.27, 127.24], [-23.94, 128.36]] },
+    { pen: 2, space: 0.64, walk: 0.41, call: 1.14, pace: 0.291, turn: 4.12, pause: 3.9, spots: [[-25.13, 114.22], [-21.07, 112.4], [-16.01, 114.27], [-19.2, 114.78], [-27.33, 113.51]] },
+    { pen: 2, space: 0.64, walk: 0.43, call: 1.23, pace: 0.302, turn: 4.2, pause: 3.26, spots: [[-23.81, 117.28], [-19.86, 116.53], [-15.65, 116.26], [-21.31, 117.45], [-26.31, 117.22]] },
+  ],
+  shelter: [
+    { x: -0.24, z: -0.45, yaw: 1.14, phase: 1.7 },
+    { x: 0.23, z: 0.49, yaw: 2.17, phase: 0.04 },
+    { x: 0.52, z: 0.43, yaw: 2.22, phase: 0.98 },
+    { x: 0.45, z: -0.51, yaw: 0.938, phase: 4.33 },
+  ],
+} as const
+
+// Worn ground around the rails, packing station, barrels and market court.
+export const marketPaving = { x: 38.56, z: -3.27, w: 8.53, d: 6.52 } as const
+export const farmClearings = [
+  { x: -32.67, z: 120.14, w: 4.61, d: 9.91 },
+  { x: -43.62, z: 126.87, w: 3.48, d: 3.12 },
+  { x: -39.23, z: 117.97, w: 2.85, d: 5.85 },
+  marketPaving,
+] as const
+
 export const starterSiteProps = [
   { site: 'harbor', name: 'Depot freight stack', model: 'crates', color: '#d99752', x: -52.5, z: -17.8 },
   { site: 'amber-home', name: 'Amber cottage herb box', model: 'planter', color: '#f1b35a', x: -54.71, z: -5.15, heading: 1.57, scale: 0.86 },
@@ -24,7 +144,7 @@ export const starterSiteProps = [
   { site: 'dock', name: 'Fishing net drying rack', model: 'rack', color: '#ef9856', x: -42.67, z: -30.9, heading: Math.PI / 2, scale: 0.8 },
   { site: 'town', name: 'Seabrook village bench', model: 'bench', color: '#53a197', x: 41, z: 17.65 },
   { site: 'market', name: 'Market clothing stall', model: 'crates', color: '#a4bd6a', x: 41.15, z: 5.86 },
-  { site: 'farm', name: 'Farm rain barrels', model: 'barrels', color: '#6b9b96', x: 28.75, z: -10.9 },
+  { site: 'farm', name: 'Farm water barrels', model: 'barrels', color: '#6b9b96', ...farmyard.pump },
   { site: 'lookout', name: 'Lookout viewing scope', model: 'scope', color: '#deb77b', x: 5.42, z: 32.6, heading: 0.7 },
   { site: 'juniper', name: 'Juniper trail cairn', model: 'cairn', color: '#658476', x: -55.5, z: 66 },
   { site: 'fernfall', name: 'Fernfall stream gauge', model: 'gauge', color: '#719caa', x: 8.5, z: 82 },
@@ -110,6 +230,8 @@ export const starterLiftSites = {
   juniper: { id: 'juniper-slope', name: 'Juniper slope', kind: 'ridge', x: -38, z: 62, radius: 9, ceiling: 30, lift: 8 },
   lookout: { id: 'lookout-clearing', name: 'Lookout clearing', kind: 'thermal', x: 4, z: -3, radius: 8, ceiling: 30, lift: 7 },
   town: { id: 'seabrook-roofs', name: 'Seabrook rooftops', kind: 'thermal', x: -4, z: 4, radius: 8.5, ceiling: 30, lift: 7 },
+  // Keep the last glide to Shellglass above the sunlit Beach Trail bend.
+  beach: { id: 'beach-bend', name: 'Beach Trail bend', kind: 'thermal', x: 27, z: -10, radius: 8, ceiling: 28, lift: 7 },
   farm: { id: 'farm-fields', name: 'Island Farm fields', kind: 'thermal', x: 3, z: 2, radius: 8, ceiling: 28, lift: 7 },
 } as const
 

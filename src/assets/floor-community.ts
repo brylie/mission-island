@@ -5,7 +5,7 @@ import { onRose } from '../green-crossing.ts'
 import { clinicRamp, schoolPaving } from '../school-paving.ts'
 import { pastureCell } from '../simulation/turf.ts'
 import { juniperCenter } from '../juniper-habitat.ts'
-import { juniperClearing } from '../worlds/starter/layout/sites.ts'
+import { farmClearings, juniperClearing, stockField } from '../worlds/starter/layout/sites.ts'
 import { mossBank } from './geometry/moss-bank.ts'
 import { millVerge } from '../mill-path.ts'
 import { millDoor } from '../mill-hall.ts'
@@ -41,7 +41,7 @@ const washLine = 0.24
 const bankRise = 0.57
 const pitches = Object.values(grounds)
 const beds = farmPlots.map((p) => ({ ...p, w: plotSize, d: plotSize }))
-const keepOff = [loftDeck, ...buildings, ...beds, ...greenFootprints]
+const keepOff = [loftDeck, ...buildings, ...beds, ...farmClearings, ...greenFootprints]
 // The southern paths are fixed. Index the whole width of each segment,
 // including its end caps, once. Graded road drafts are still queried live.
 const cell = (length: number) => Math.floor(length / g.span)
@@ -117,7 +117,7 @@ export function canGrow(p: Point, formation?: number) {
   if (Math.abs(p.x - millDoor.x) < mill.deck.w * half + g.gap && Math.abs(p.z - millDoor.z) < mill.deck.d + g.gap) return false
   if (!millVerge(p) || millFloor(p) || onCircle(p, g.gutter) || workSurface(p) || onTrack(p)) return false
   if (pitches.some((b) => Math.abs(b.x - p.x) < b.w * half + g.clearance && Math.abs(b.z - p.z) < b.d * half + g.clearance)) return false
-  if (p.z > g.rural || p.x < -g.rural) return !underFold(p)
+  if (p.z > stockField.north || p.x < -g.rural) return !underFold(p)
   const edges = routeCells.get(cell(p.x) * g.offset + cell(p.z))
   return !edges?.some(({ edge, margin }) => distanceToRoute(p, edge) <= margin)
     && (formation ?? roadFormation(p)) > g.gutter
@@ -140,6 +140,13 @@ function seaGrass({ x, z }: Point) {
 }
 
 const blot = (x: number, z: number, size: number, seed: number) => valueNoise(x / size, z / size, 1, seed, 1, false)
+// The dairy and vegetable beds sit on a tended field. Feather its
+// shorter turf into the tall Highwood grass at the fence and headland.
+function headland(x: number, z: number) {
+  const { west, east, north, south, feather } = g.farm
+  return clamp(Math.max(west - x, x - east, south - z, z - north) / feather)
+}
+
 export function groundCommunity(at: Point, y: number, grade: number, clearance: number) {
   const { x, z } = at
   const { litter, moss, bracken, heath, field, under } = vergeCover(at)
@@ -149,7 +156,8 @@ export function groundCommunity(at: Point, y: number, grade: number, clearance: 
   const wide = blot(x, z, g.broad, g.theme)
   const patch = blot(x, z, g.tight, g.clump)
   const friends = blot(x, z, g.motif, g.shelter)
-  const wet = hill && clearance < g.upland
+  const fringeHeight = headland(x, z)
+  const wet = hill && clearance < g.upland && fringeHeight === 1
   const bare = clamp((grade - s.rock) / (s.cliff - s.rock) + rock)
   const richness = clamp(g.gapLight * wide + g.scattered * patch + (patch - half) * g.lean + bracken * g.thicket + moss * g.scattered + g.freckle)
   // Thin the tall rushes at the sea's wash. Leave the freshwater
@@ -165,7 +173,8 @@ export function groundCommunity(at: Point, y: number, grade: number, clearance: 
   const { meadow } = fringe
   const shoulder = clamp(field + under * meadow.aisle) * clamp(friends + patch - meadow.gully)
   const abundance = (g.grazed.spacing + (1 - g.grazed.spacing) * rim) * verge * clamp(shoulder * meadow.density + richness + swathe * shoreMeadow.meadow.density + g.tuft - sand - bare * g.lean)
-  const growth = (g.grazed.stub + (1 - g.grazed.stub) * rim) * verge * (wild ? g.root.meadow : g.root.short + shoulder * meadow.raise + swathe * shoreMeadow.meadow.height) * (wet ? g.root.wet : 1) * (1 - g.root.cut * litter - s.shrink * heath) * (1 - bare * g.open)
+  const canopy = (g.grazed.stub + (1 - g.grazed.stub) * rim) * verge * (wild ? g.root.meadow : g.root.short + shoulder * meadow.raise + swathe * shoreMeadow.meadow.height) * (wet ? g.root.wet : 1) * (1 - g.root.cut * litter - s.shrink * heath) * (1 - bare * g.open)
+  const growth = canopy * (g.farm.cut + (1 - g.farm.cut) * fringeHeight)
   const glow = g.thicket + g.contrast * patch + g.freckle * wide
   const floor = blendColor(c.fern, c.moss, wide)
   const bright = blendColor(c.green, c.gold, clamp((friends - g.scattered) / g.open))

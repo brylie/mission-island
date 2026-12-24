@@ -1,6 +1,6 @@
 # The crew’s progression
 
-**Design reference · Playable and planned progression · Last tended 2026-12-20**
+**Design reference · Playable and planned progression · Last tended 2026-12-24**
 
 A session should offer a reason to work and a reason to take the long way home. Longer-term progress should open activities, equipment, relationships, and places the crew can recognize. The Juniper Island milestone asks whether players feel attached to the island by the time they can leave it. [At home before the ferry](https://github.com/brylie/mission-island/milestone/4)
 
@@ -23,6 +23,8 @@ The [Juniper Island story and cadence](starter-island-story-and-cadence.md) prop
 | --- | --- | --- |
 | Coins | One shared bank per host save across Juniper Island and Saltwind. | Each sale or job credits the crew once. Either player can spend the balance. [Orders](../mechanics/crew-orders.md) · [Cross-island wallets](https://github.com/brylie/mission-island/issues/16) |
 | Tools, goods, and clothing | Personal, playable. | Bought seeds go into the buyer’s inventory. Buying the Harbor angler uniform unlocks it for that player. |
+| [Farm and recipe book](../mechanics/farming-and-market.md) | Shared. Pocket carrots stay personal until packed. | Any crew member can pick up a care round, deliver a basket or finish lunch. Serving a dish keeps the recipe and a neighbour’s note. Repeating it advances the count. Clearing the table makes the next dish possible. |
+| [Farm days and weeks](../mechanics/farming-and-market.md#what-changes-each-day) | Shared. | Care rounds, trade practice and hampers only count up. They open six more recipes, extra portions and five lasting improvements. Missing a day costs nothing. |
 | Craft from odd jobs | Shared, playable. | Each finished [odd job](../mechanics/odd-jobs.md) counts towards one of five crafts. Levels open harder jobs and add a coin. Either player's work counts. |
 | Order and readiness | Shared, playable. | Either player can contribute to the active order. Its completion advances the island’s count once and adds a mark alongside permanent crew signatures. [Orders and reconnects](../mechanics/crew-orders.md) |
 | Career experience and qualifications | Shared. Aviation and Materials qualifications are playable. | Landing the Windstone Ridge checkout earns the crew's aviation qualification once, and it opens the Mirror Pool survey to either player. It carries forward to powered flight on Saltwind. Checking in windfall timber and surface stone opens Wren’s ferry path edging request to either player. The Juniper Island hauling checkout is planned. Driving XP is the exception: like the flatbed's driver XP toward the ore truck, it is personal seat time. Practice runs in the Fire and Rescue pickup and the Island Farm tractor give the driver Emergency driving and Farm machinery XP toward the Saltwind emergency vehicles and farm tractor, which are not drivable yet. A resident checkout that grants the crew a shared qualification, as #18 describes, remains the target. [Learning to drive](../player-guide.md#learning-to-drive) [Ridge gliding](../mechanics/ridge-gliding.md) · [Powered flight](https://github.com/brylie/mission-island/issues/14) · [Repair materials](../mechanics/repair-materials.md) · [Career progression](https://github.com/brylie/mission-island/issues/18) |

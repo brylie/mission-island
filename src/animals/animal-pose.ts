@@ -45,7 +45,7 @@ function jointPose(clip: JointClip | undefined, turns: number, side: number): Jo
 const wrap = (turns: number) => turns - Math.floor(turns)
 
 // Where a foot is in its cycle: ahead of or behind its rest spot along the body, and how high.
-function footAt(gait: GaitClip, phase: number, reach: number) {
+export function footAt(gait: GaitClip, phase: number, reach: number) {
   if (phase < gait.duty) return { z: gait.stepM * (half - phase / gait.duty), y: 0 }
   const swing = (phase - gait.duty) / (1 - gait.duty)
   const apex = Math.sin(Math.PI * swing)

@@ -1,7 +1,7 @@
 import type { CreditCrate } from '../src/ore-contracts.ts'
 import { starterShift } from '../src/storylines/starter.ts'
 import { heldItem } from '../src/interactions/cargo.ts'
-import { atClothingCounter } from '../src/interactions/home.ts'
+import { canBuyClothing } from '../src/interactions/home.ts'
 import type { OrderAction } from '../src/interactions/work.ts'
 import { clothingCatalog, onRail, ownsClothing, type ClothingId } from '../src/clothing-catalog.ts'
 import { market, marketTradeReach, saleValue, seedPrice } from '../src/farm.ts'
@@ -110,7 +110,7 @@ export function createOrders(
   }
 
   function buyClothing(player: Player, id: ClothingId) {
-    if (!atClothingCounter(player) || heldItem(state, player)) return 'away'
+    if (!canBuyClothing(state, player)) return 'away'
     if (ownsClothing(player, id)) return 'already-owned'
     if (!onRail(id, state.islandTime)) return 'rotated'
     const { price } = clothingCatalog[id]

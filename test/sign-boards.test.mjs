@@ -41,6 +41,7 @@ test('road and farm lettering occupies the solid board itself and reads upright 
   boards.forEach((board, row) => {
     const site = forks[row]
     assert.ok(!board.material.needAlphaBlending())
+    assert.equal(board.material.emissiveTexture, board.material.diffuseTexture, 'the letters stay readable at dusk')
     const points = board.getVerticesData('position')
     const normals = board.getVerticesData('normal')
     const uv = board.getVerticesData('uv')

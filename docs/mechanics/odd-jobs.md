@@ -7,7 +7,9 @@ Odd jobs are paid work outside the story. They give every island day a few thing
 - **Odd jobs** are pinned to the harbor board. Three go up at each dawn: usually two familiar ones and one that only turns up sometimes.
 - **Callouts** are surprises. Something happens somewhere on the island, such as a small fire, a missing walker or a loose ewe. The crew may answer it or carry on with their day.
 
-Both start once the crew has finished the starter shift. Game writers often call this *side content* or *repeatable, emergent content*. We use the island's own words.
+The [yard slate at Island Farm](farming-and-market.md#odd-jobs) has its own short list of repairs, cleaning and painting. Those jobs pay into the same bank, but they do not count towards these crafts.
+
+Board jobs and callouts start once the crew has finished the starter shift. Game writers often call this *side content* or *repeatable, emergent content*. We use the island's own words.
 
 ## What the crew gets
 

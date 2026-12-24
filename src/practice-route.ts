@@ -1,7 +1,8 @@
 import { practiceStopRadiusM } from './learner-vehicles.ts'
 import { buildRoadNetwork } from './road-network.ts'
 import { samplePolyline } from './road-shape.ts'
-import { beachTrail } from './routes.ts'
+import { farmLane } from './routes.ts'
+import { starterTrailLayout } from './worlds/starter/layout/routes.ts'
 import { distance, type Point, type Pose } from './world.ts'
 import { harborJobSites, learnerVehicleLayout } from './worlds/starter/layout/places.ts'
 import { starterRoads } from './worlds/starter/layout/roads.ts'
@@ -39,16 +40,19 @@ function chain(points: readonly Point[]) {
 }
 
 // Only the junctions used by road grading connect neighbouring roads.
-// Farm traffic shares the beach approach used by delivery vehicles.
+// The gravel branch starts on the Highwood fire road, beyond Pinewoods.
 function drivingGraph() {
   const network = buildRoadNetwork(starterRoads)
   const roads = network.roads.map((road) => chain(road.samples))
   for (const { branch, end, host, hostSample } of network.junctions) {
     join(roads[branch].at(end === 'start' ? 0 : -1)!, roads[host][hostSample])
   }
-  const beach = chain(samplePolyline(beachTrail.points))
-  join(beach[0], closest(roads[0], beach[0]))
-  const nodes = [...roads.flat(), ...beach]
+  const lane = chain(samplePolyline(farmLane.points))
+  const bay = chain(samplePolyline([...starterTrailLayout.machinery.points]))
+  const highwood = network.roads.findIndex(({ id }) => id === 'fire-road')
+  join(lane[0], closest(roads[highwood], lane[0]))
+  join(bay[0], closest(lane, bay[0]))
+  const nodes = [...roads.flat(), ...lane, ...bay]
   const { park, stops } = learnerVehicleLayout.tractor
   for (const point of [park, harborJobSites.farmDrop, ...stops]) {
     const entrance = closest(nodes, point)

@@ -9,6 +9,10 @@ import { carriedPiece, sportsActions, sportsOptions } from './recreation.ts'
 import { lineInHand, onLine, rigActions, rigInteractions } from './boat-loft.ts'
 import { postInteractions, posting } from './island-post.ts'
 import { greenActions, greenInteractions } from './green-life.ts'
+import { carryingBasket } from './farmstead.ts'
+import { farmYardOptions, onFarmFoot, yardActions } from './interactions/farmstead.ts'
+import { jobActions, oddJobOption } from './interactions/farm-jobs.ts'
+import { stallActions, stallOptions } from './interactions/farm-stalls.ts'
 import { farmActions, farmInteractions } from './farm-orders.ts'
 import { ferryActions, ferryInteractions } from './ferry-repair.ts'
 import { fieldActions, fieldInteractions } from './field-interactions.ts'
@@ -43,6 +47,9 @@ const actionPolicies = mergeDisjoint(
   ferryActions,
   residentActions,
   farmActions,
+  yardActions,
+  stallActions,
+  jobActions,
   materialsActions,
   cargoActions,
   fireWatchActions,
@@ -79,6 +86,21 @@ function swimOptions(state: Snapshot, player: Player): Interaction[] {
   return [...floatingPickupOptions(state, player), ...mailOptions(state, player), ...journalInteractions(state, player)]
 }
 
+function farmOptions(state: Snapshot, player: Player, handsFull: boolean) {
+  const working = state.farmstead && !handsFull && onFarmFoot(player)
+  if (carryingBasket(state.basket, player.id)) return { exclusive: working ? farmYardOptions(state, player) : [] }
+  const orders = farmInteractions(state.farmWork, player, handsFull)
+  if (state.farmWork.barrow?.handler === player.id) return { exclusive: orders }
+  // At the bench the menu board sits directly behind a parked basket
+  // or finished bottle. Let E collect it before offering the page again.
+  const yard = working ? farmYardOptions(state, player) : []
+  const collecting = yard.some(({ action }) => action === 'lift-basket' || action === 'fetch-basket' || action === 'pack-milk')
+  const stations = working && !collecting ? [...yard, ...stallOptions(state, player)] : yard
+  const plots = handsFull ? [] : plotInteractions(state, player)
+  const chores = working ? oddJobOption(state, player) : []
+  return { orders, stations, plots, chores }
+}
+
 // The prompt, reticle and host use this order. When targets tie, the earlier option wins.
 export function interactions(state: Snapshot, player: Player): Interaction[] {
   if (player.sleeping) return []
@@ -89,8 +111,8 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
   if (player.sitting !== undefined) return greenInteractions(state, player)
   if (player.swimming) return swimOptions(state, player)
   const held = heldItem(state, player)
-  const farm = farmInteractions(state.farmWork, player, Boolean(held))
-  if (state.farmWork.barrow?.handler === player.id) return farm
+  const farm = farmOptions(state, player, Boolean(held))
+  if (farm.exclusive) return farm.exclusive
   const rig = held ? [] : rigInteractions(state, player)
   if (lineInHand(state.rig, player.id) >= 0) return rig
   // One short step can put a crew member beside both a mattress and a
@@ -117,9 +139,11 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     // Today's marked spots come before the furniture that is always there.
     ...oddJobInteractions(state, player, Boolean(held)),
     ...homeInteractions(state, player),
-    ...farm,
+    ...farm.orders,
     ...orderInteractions(state, player),
-    ...plotInteractions(state, player),
+    ...farm.stations,
+    ...farm.plots,
+    ...farm.chores,
     ...tour.first,
     ...music,
     ...(held ? [] : pickupOptions(state, player)),

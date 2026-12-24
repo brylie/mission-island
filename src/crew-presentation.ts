@@ -1,3 +1,4 @@
+import { carryingBasket } from './farmstead'
 import { westSignalPose } from './west-walk'
 import { waveExchange } from './wave-exchange'
 import { finsReady } from './diving'
@@ -54,6 +55,7 @@ interface CrewFrame {
 
 function loadPose(state: Snapshot, player: Player, pushing: boolean, held?: ReturnType<typeof carryPose>) {
   if (held) return held === 'tool' ? 'gear' : held
+  if (carryingBasket(state.basket, player.id)) return 'crate'
   if (pushing) return 'barrow'
   if (state.handcart?.grips.includes(player.id)) return 'line'
   if (player.equipped) return 'tool'

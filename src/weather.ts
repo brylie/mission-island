@@ -108,6 +108,11 @@ const dryRainThreshold = 0.35
 const drySampleSeconds = 5
 const dryLookbackHours = 48
 
+// Whether the calendar day at this moment has a shower at any hour.
+export function showerDue(seconds: number) {
+  return Math.floor(seconds / daySeconds + dawnHour / hoursPerDay) % showerCycleDays !== dryDayIndex
+}
+
 // Hours since the last rain heavier than a light drizzle, looking back at most two days.
 export function dryHoursAt(seconds: number) {
   const secondsPerHour = daySeconds / hoursPerDay

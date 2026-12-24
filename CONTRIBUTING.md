@@ -28,12 +28,16 @@ Press **O → Live playtest** or open **Live checkpoints** in the Workbench on t
 
 Choose **Market · Try on work clothes** (`fitting-room`) to compare both players’ mirrors at the same counter on a rainy morning. See [Meet me by the mirror](docs/playtests/juniper-family.md#meet-me-by-the-mirror) for the controls, budget and checks.
 
-**Playtest events** in the same menu start an island event without waiting for the host's schedule. **Start wildfire** lights a fire of the chosen size, site and heat, or a random one for each choice left on **Random**. **Start it already located** skips the search. **End wildfire** ends the current fire as a burnout, with no pay and a burn scar. Events start only after the checkpoint has started and the starter shift is complete. The host refuses them in a regular game. **Go to** moves you to a named place, such as the Fire Watch deck, Cairn Summit or a [Highwood hero view](docs/backcountry.md#hero-views); you must not be seated, flying or pushing the barrow.
+**Playtest events** in the same menu start an island event without waiting for the host's schedule. **Start wildfire** lights a fire of the chosen size, site and heat, or a random one for each choice left on **Random**. **Start it already located** skips the search. **End wildfire** ends the current fire as a burnout, with no pay and a burn scar. Events start only after the checkpoint has started and the starter shift is complete. The host refuses them in a regular game. **Go to** moves you to a named place, such as the Fire Watch deck, Cairn Summit or a [Highwood hero view](docs/backcountry.md#hero-views). To use it, leave your seat, land or set down the barrow or market basket first.
 
 To show a code agent what you see, put the reticle on it and press **M** (the **,** key on AZERTY). Add what is wrong and what you expected, then press **Enter**. The host saves a screenshot and what the reticle was on into `playtest-notes/`. See [Playtest marks](docs/iteration-tooling.md#playtest-marks).
 
 | Scenario ID | Starting condition |
 | --- | --- |
+| `farm-hands` | Start at a tilled bed with a hoe and watering can. The second player faces Clover's rail. Call the cow home and have a partner work the pump. Compare picking, tending, water and feed. |
+| `farm-delivery` | Mend the packing bench. Pack peas and milk. Park the basket, lift it, then follow the guide through the woods to the green awning. Seat two starts at that counter. |
+| `market-lunch` | At the red kitchen choose one of four dishes. The other player can watch the same ingredients leave the green counter, finish the recipe and clear the long table. |
+| `farm-week` | The ninth morning, with 150 coins and a week of care behind the crew. Player one reads the yard slate. Player two stands at the Farmers Market. Try an odd job, buy an improvement and fill a hamper. This checkpoint runs eight-minute days. Add `MISSION_ISLAND_DAY_MINUTES=60` to try it at the pace of a normal new game. |
 | `dock-fishing` | Each angler stands at the end of the fishing dock, facing open water with a rod equipped. Cast immediately to test the current fishing mechanic. |
 | `ferry-bells` | At dusk on the restored ramp. Light the Kite and swim out or have the second person beside the skiff press F to board and paddle. |
 | `ferry-charter` | Three friends and the post office have signed. Fit parts at the pallet, read the tally or order freight. |

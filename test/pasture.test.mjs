@@ -61,13 +61,13 @@ test('either shepherd can move the group. Duplicate pulls cannot undo a call, an
     const news = guest.messages.filter((m) => m.type === 'green-news')
     assert.equal(news.length, 1)
     assert.equal(news[0].post, 0)
-    assert.match(news[0].text, /dune side/)
+    assert.match(news[0].text, /rowan side/)
   }
   h.b.request('interact', b)
   h.advance(416)
   const field = h.a.state.greenLife.pasture
   assert.equal(field.side, 1)
-  assert.ok(field.sheep.every((s) => s.x > 12))
+  assert.ok(field.sheep.every((s) => s.x > m.x + 7))
   assert.notEqual(field.grass, firstTurf(0).grass)
   assert.deepEqual(field, h.b.state.greenLife.pasture)
   h.a.close()
@@ -144,7 +144,7 @@ test('neither a bell nor a crowd traps an animal in a corner. Workbench and host
   assert.ok(disturbed.sheep[2].chew > 0)
 })
 
-test('the meadow is flat, soft and dry with real posts and trough, the road crossing and a clear gap between the bells', () => {
+test('the meadow is flat, soft and dry with real posts and trough, the track crossing and a clear gap between the bells', () => {
   for (let x = m.x + 0.5; x < m.x + m.width; x += 0.5) for (let z = m.z + 0.5; z < m.z + m.depth; z += 0.5) {
     const at = { x, z }
     assert.ok(canGrow(at))
@@ -155,7 +155,7 @@ test('the meadow is flat, soft and dry with real posts and trough, the road cros
   for (const at of [...m.calls, paddock.tree, paddock.trough]) assert.ok(!canWalkAt(at, 0.2, 0))
   const approach = (at) => canWalkAt(at, 0.4, waterAt(at) - maxWadeDepth)
   for (const at of lane) assert.ok(approach(at))
-  for (let z = -5; z < 12; z += 0.25) assert.ok(approach({ x: 12.5, z }))
+  for (let z = m.z + 1; z < m.z + m.depth + 3; z += 0.25) assert.ok(approach({ x: m.x + m.width / 2, z }))
   for (let k = 0; k < 150; k++) {
     const pose = roeStance(clipPose('roe-deer', 'graze', k / 60), m.flock[0], groundHeight)
     const mouth = muzzle(pose)
@@ -181,7 +181,7 @@ test('two listeners share distinct bell pitches and a mother and lamb reply. Pau
   const p = firstPasture(0)
   const heard = []
   const listen = hearPasture({ play: (cue, at) => heard.push([cue, at]) })
-  const at = { x: 10, y: 1.6, z: 5 }
+  const at = { ...lane[0], y: 1.6 }
   const voice = (time) => listen(at, time, p, p.rang)
   voice(0)
   voice(0.1)

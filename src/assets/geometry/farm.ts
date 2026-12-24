@@ -5,16 +5,16 @@ export const farmPlotGeometry = {
   carrot: {
     rows: [-0.47, 0, 0.47],
     columns: [-0.46, 0, 0.46],
-    crown: { centreY: 0.073, size: [0.131, 0.11, 0.131], color: '#e89951' },
-    leaf: { offset: 0.038, centreY: 0.14, size: [0.048, 0.18, 0.052], color: '#6ba463', tilt: 0.42 },
+    crown: { centreY: 0.073, size: [0.172, 0.144, 0.172], color: '#e37d29' },
+    leaf: { offset: 0.038, centreY: 0.14, size: [0.079, 0.216, 0.093], color: '#51893d', tilt: 0.42 },
     segments: 5,
   },
-  cultivatedSoil: { dry: '#98704f', wet: '#6e4a38' },
+  cultivatedSoil: { dry: '#906044', wet: '#4f372c' },
 } as const
 
 export const farmOrderSignGeometry = {
   timber: '#6a5039',
   post: { centreY: 0.48, size: [0.075, 0.96, 0.075] },
   board: { centreY: 0.93, size: [1.05, 0.32, 0.1] },
-  label: { borderX: 16, borderY: 18, width: 512, height: 128, baseline: 83, inset: 23, edging: 8, pin: 4, rim: '#cfb274', wash: 0.26, font: 'bold 61px sans-serif', ink: '#fcebd0', background: '#325b50' },
+  label: { borderX: 16, borderY: 18, width: 512, height: 128, baseline: 83, inset: 23, edging: 8, pin: 4, rim: '#cfb274', font: 'bold 61px sans-serif', ink: '#fcebd0', background: '#325b50' },
 } as const

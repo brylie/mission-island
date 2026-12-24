@@ -71,6 +71,7 @@ function reason(state: Snapshot, d: Design) {
   if (state.players.some((p) => near(p, reach))) return 'Leave room for both of you'
   if (state.items.some((p) => !p.delivered && p.holder === null && near(p, loose))
     || state.play?.pieces.some((p) => near(p, ball))) return 'Pick up the things here first'
+  if (state.basket && 'parked' in state.basket && near(state.basket.parked, loose)) return 'Move the market basket first'
   const barrow = state.farmWork.barrow
   const buffer = Math.hypot(d.w, d.d) * half
   if ((barrow && near(barrow, cart)) || [state.truck, ...Object.values(state.vehicles)].some((truck) => isInsideTruck(truck, d, buffer))) return 'Move the wheels first'

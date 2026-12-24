@@ -1,6 +1,6 @@
 # Two bells meadow
 
-**Sourced · 15 December 2026.** A short walk opposite the school, where the road to Seabrook straightens out.
+**Sourced · Playable · Last tended 2026-12-20.** Take the track behind the [farm](../practices/mixed-farming.md) packing bench. The meadow is west of the vegetable beds.
 
 ## Who went first?
 

@@ -164,7 +164,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   let follow = false, freeDrive = false
   let time = 0, ambientTime = 0
   function updateScenery(state: Snapshot, factor: number, delta: number) {
-    showFarm(state.farm)
+    showFarm(state.farm, state.farmstead.beds)
     showHouseholds(state)
     residents.update(state, factor, delta, time, portrait, viewer)
     garden.update(state, factor)
@@ -292,7 +292,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     if (last?.skiff) moveTo(boat, last.skiff, waterLevel, factor)
     poseFloating(boat, time, rendering.skiffBobPhase, rendering.skiffBobHeight)
     buoys.forEach((buoy, index) => void poseFloating(buoy, time, index * rendering.buoyPhaseStep))
-    showDeliveryRoute(last)
+    showDeliveryRoute(last, viewer)
     if (last) {
       updateScenery(last, factor, delta)
       fleet.update(last, landFactor, delta, freeDrive ? undefined : last.players.find((player) => player.id === viewer))
@@ -313,6 +313,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
     labels.update(last, local, close, camera.position, (element, x, y, z) => locate(element, viewport, x, y, z))
     roadside.caption((node, at, y) => locate(node, viewport, at.x, y, at.z))
     updateCrewTags(close, viewport)
+    labels.arrangeCrew(tags, close)
     binocularView.show(last, local, (element, x, y, z) => locate(element, viewport, x, y, z))
     if (tip) locate(tip.element, viewport, tip.at.x, tip.at.y + rendering.targetLabelRise, tip.at.z)
   })

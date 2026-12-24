@@ -1,6 +1,6 @@
 # The animal kit
 
-**Type: explanation (craft), with a how-to at the end. Status: preview** (Workbench and selected Juniper habitats). **Last tended 2026-12-16.** Model purpose: **illustrate** how an animal moves and how it changes its mind, so a player can recognise the animal and read what it is doing. It does not predict real animal movement.
+**Type: explanation (craft), with a how-to at the end. Status: preview** (Workbench and selected Juniper habitats). **Last tended 2026-12-20.** Model purpose: **illustrate** how an animal moves and how it changes its mind, so a player can recognise the animal and read what it is doing. It does not predict real animal movement.
 
 The animal kit builds an animal from a model, a set of clips and a behaviour table. It was made for the Highwood animals in the [field guide](../field-guide/highwood-animals.md), and the Workbench's [animal studies](../workbench.md#model-and-animate-animals) are where you shape and check one.
 
@@ -37,6 +37,12 @@ Look at the fox from behind as it curls. The white brush is continuous with the 
 2. [Join the rings](../../src/animals/coat-surface.ts). Each leg reuses the 16 vertices round its opening. Filling that hole first leaves an extra face inside the animal. Tests catch that by counting directed edges. A closed surface here has one of each direction at every edge.
 3. [Refine once](../../src/math/subdivision.ts) with Catmull–Clark subdivision. Average each face, build a point across each shared edge, then move each old vertex using the surrounding faces, edge midpoints and its original position. Average from the untouched rows. Using an already updated neighbour gave one side of a symmetrical cage a different shape. See [Illinois CS 418, subdivision surfaces, slide 53](https://courses.grainger.illinois.edu/cs418/sp2018/slides/Subdivision.pdf#page=53) and source `illinois-subdivision`.
 4. Refine colours and joint weights in the same pass. Keep the four strongest influences and normalise them. [Bind the surface](../../src/animals/coat-mesh.ts) to the same nodes the joint overlay shows. Each instance has its own skeleton, with the neutral surface cached per authored recipe. Release the skeleton on disposal.
+
+#### A mark that stays on the coat
+
+Open [Clover](http://localhost:5173/workbench.html#farm-clover) and change **Activity** from **Looking around** to **Foraging**. Follow the edge of a flank patch. Where the skin stretches, the edge goes with it. [Bramble](http://localhost:5173/workbench.html#farm-bramble) uses a pair of tapered marks beside her eyes.
+
+The [stencil](../../src/animals/coat-surface.ts) works once on the divided cage in its original pose. Translate a vertex to the centre of an ellipsoid, rotate it in the side plane, shear sideways for a taper and divide each axis by its radius. Inside a unit sphere in those coordinates, blend the vertex colour toward the marking. A narrow smooth falloff softens the boundary. Folding the side coordinate with an absolute value gives paired markings. The bone weights and triangle order stay the same. A very thin mark can fall between vertices. Check from both sides before increasing detail.
 
 #### Bending a limb
 
@@ -79,6 +85,18 @@ Three intermediate bands at the withers, collar and nape now turn about nearby p
 A quiet browse takes 1.12 seconds to settle. The last stride finishes at its usual pace. A nearby disturbance can interrupt the slower dip from the pose reached so far. The shared [pasture rig](../two-bells-meadow.md) still uses its own fleece and face. Its grazing reach must match the turf the host actually crops.
 
 To check the [skin as well as the skeleton](../../test/animal-coat.test.mjs), follow opposite pairs of vertices through eight sections from the shoulder to the skull. Join the midpoints and compare their total length with the starting pose. A curved neck has a longer outside edge than inside edge. Test the arc through the middle and the depth of each section independently. Sweep the feet and muzzle at 60 samples per second on flat ground and on ten Westfell slopes. Also step sideways in the [Workbench](../workbench.md#model-and-animate-animals) to see if the nearer knee hides the farther one. These are measurements of this game rig.
+
+### From grazing to the feed rail
+
+Each [animal in the field](../../src/simulation/farm-range.ts) has its own speed, turning limit, feeding spots, pauses and destination in the open shelter. Distance travelled advances the stride. Both clients get the same heading and location from the host. A call changes where the animal walks. The care prompt waits for the animal to arrive. A call to the two hens waits for both. The [range test](../../test/farm-range.test.mjs) follows all four on turns and on the way back in.
+
+Place someone just beside a route to shelter. Each animal checks the line to its own gate and can turn through a familiar grazing spot to get around a visitor. A line that just clears a person can slip a millimetre either way when a position is rounded. Once the animal faces the gate, allow the same 2.5 cm margin that ends a step. Keep the full clearance when choosing a new detour. Skip stops already within the arrival margin, or a hen can keep choosing the patch she's standing on.
+
+For Clover and Bramble, [farm stance](../../src/animals/farm-stance.ts) offsets the two sides by half a stride and staggers the forelegs relative to the hind legs. Pitching the body to graze changes the height of the shoulder above the ground. Solve from that new height to keep the feet under the animal. Poppy and Dot swing their legs out of phase and raise their bodies a little on each step. This is a level-field study. Use the forest contact checks below before moving the same animals to a hillside.
+
+Watch the hens during a call. At ten motion samples a second they can cross nearly half a stride between samples. If a browser eases towards the nearest position on a repeating cycle, a lagging foot can take a shortcut backwards. Use [signed travel](../../src/animals/farm-stance.ts) between host samples to count full steps and ease the distance still to go. Keep the sign when an animal backs out of its bay.
+
+For feeding, check the animal and the shelter together. In **Feeding at the rail** stop each hen at 0.20 seconds. Where does the beak land after turning the bird to face its own side of the stall? A single pan left both birds pecking bare straw. Two small scatterings of kernels bring the food to them. Watch Poppy and Dot together in play with the troughs full. Also compare Bramble's reach on short grass with the hanging browse.
 
 ### Forest contact
 

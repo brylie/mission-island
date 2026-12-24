@@ -4,6 +4,8 @@ import { blankets, foldFloor, steppingOn } from '../sky-fold.ts'
 import { berthAlmanac } from '../lantern-moon.ts'
 import { berths, besideBerth } from '../boat-loft.ts'
 import { clothingCounter, market } from '../farm.ts'
+import { carryingBasket } from '../farmstead.ts'
+import { heldItem } from './cargo.ts'
 import type { Player, Snapshot } from '../protocol.ts'
 import { canWaitForEvening, isNight } from '../weather.ts'
 import { cottageDoor, crewHomes, distance } from '../world.ts'
@@ -53,8 +55,14 @@ function atHomeWardrobe(player: Player) {
   return gap < wardrobeReach && gap < distance(player, cottageDoor(home))
 }
 
-export function atClothingCounter(player: Player) {
+function atClothingCounter(player: Player) {
   return canBrowseClothing(player) && distance(player, clothingCounter) < clothingCounterReach
+}
+
+// A counter page may still be open when the player starts handling a load.
+export function canBuyClothing(state: Snapshot, player: Player) {
+  return atClothingCounter(player) && !heldItem(state, player) && !carryingBasket(state.basket, player.id)
+    && state.farmWork.barrow?.handler !== player.id && !state.handcart?.grips.includes(player.id)
 }
 
 function clothingInteraction(player: Player) {

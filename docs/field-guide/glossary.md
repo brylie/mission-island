@@ -19,6 +19,8 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Clitter** | A Dartmoor word for loose granite boulders strewn across a slope, usually below a tor. Many were prised off by frost in the Ice Age. See [granite uplands](places/granite-uplands.md#clitter-boulders-on-the-slopes). |
 | **Clonal stand** | A group of stems that grew from one plant's roots, so they share the same genes, as in aspen. |
 | **Cloudburst** | A sudden, extreme downpour. An unofficial criterion is rain of 100 mm an hour or more (`ams-glossary-cloudburst`). The island's cloudburst peaks at 110 mm/h. See [watersheds](processes/watersheds.md#flash-floods-and-cloudbursts). |
+| **Compost** | Material made as plant scraps and other organic matter break down. See [mixed farming](practices/mixed-farming.md#what-goes-wrong) for the time a garden heap can take. |
+| **Crop rotation** | Growing different groups of crops in a bed in turn. On Juniper a change is rewarded after one harvest. See [mixed farming](practices/mixed-farming.md#what-goes-wrong). |
 | **Cross drain** | A drain built across a road to catch water running along its surface and carry it, and ditch water, off the road. The FAO manual names three kinds: rolling (intercepting) dips, open-top culverts and cross ditches (`fao-road-drainage-watersheds`). The island has none yet. See [forest roads](practices/forest-roads.md#water). |
 | **Crossfall** | The slope across a road, from one edge to the other, as a percentage. A crown, an outslope and an inslope are all kinds of crossfall. See [forest roads](practices/forest-roads.md#water). |
 | **Crown (road)** | The raised middle of a road, which falls to both sides so rain runs off. It is measured as a crossfall, a percentage. On the island the fire road's crown rises 5 cm over each 2 m half in a curve: flat at the centre, 5% at the edge, averaging 2.5%. See [forest roads](practices/forest-roads.md#water). |
@@ -63,11 +65,13 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Lenticel** | A small breathing pore in bark, often seen as dark marks or dashes on birch and aspen. |
 | **Lichen** | A partnership of a fungus with algae or bacteria that grows as a crust, leaf or tuft on rock, bark or soil. Many lichens need clean air. |
 | **Long section** | A drawing of a road's line laid out flat, showing the height of the ground and of the road along it, so its grade and its cuts and fills can be read. The road designer's profile is one. See [forest roads](practices/forest-roads.md#skills-and-kit). |
+| **Mulch** | A layer spread over soil to hold moisture and keep weeds down. See [mixed farming](practices/mixed-farming.md#weather-sets-the-job-list). |
 | **Nitrogen fixation** | Turning nitrogen from the air into a form plants can use. Alder does it with the help of bacteria in its root nodules. |
 | **Objective lens** | The large front lens of binoculars or a telescope, which gathers the light. Its diameter in millimetres is the second number in a size such as 8×42. |
 | **Outslope** | A road surface tilted toward its downhill side, so water runs straight off the edge. See [forest roads](practices/forest-roads.md#water). |
 | **Parallax** | From a new viewpoint a nearby object appears to move against the background. Try it at [the brass sights](../craft/places-to-remember.md#technique). |
 | **Pellet** | The undigested parts of a bird's meal, such as fur and bones, brought back up as a lump (`wikipedia-pellet`). A tawny owl's pellets are grey and lie in groups under its roost. See [tawny owl](highwood-animals.md#tawny-owl). |
+| **Permaculture** | A design approach that considers how different parts of a place can meet one another's needs. See [kitchen trimmings and a garden](practices/mixed-farming.md#how-its-organised). |
 | **Phenology** | The timing of seasonal events in nature, such as flowering, fruiting, leaf fall and bird migration. |
 | **Pinnate** | A leaf made of many leaflets on either side of a central stalk, as in rowan and bracken. |
 | **Pioneer species** | A plant that colonises open or disturbed ground first, such as birch. |
@@ -100,6 +104,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Whorl** | Several branches or leaves growing from one point around a stem, as in a young Scots pine's tiers of branches. |
 | **West track strips** | In Juniper’s [West track story](../mechanics/west-track.md), the crew ties two strips of sailcloth at fixed loops. The sails come down when Jo reaches safety. The shared save keeps the two choices for practice walks. |
 | **Wind flagging** | A tree shape where branches grow mainly on the downwind side because wind damages shoots on the windward side. |
+| **Windbreak** | A hedge, fence or woven hurdle that slows the wind but lets part of it through. See [mixed farming](practices/mixed-farming.md#weather-sets-the-job-list). |
 | **Windthrow** | Trees blown over by wind, roots and all. |
 | **Windward** | The side facing into the wind. |
 | **Woolsack** | A rounded block of granite in a tor, shaped like a stuffed sack because weathering wore its corners first. A Dartmoor word (unsourced). See [granite uplands](places/granite-uplands.md#in-the-game). |

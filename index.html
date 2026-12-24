@@ -183,6 +183,17 @@
       </form>
     </dialog>
 
+    <dialog id="farm-book" aria-labelledby="farm-book-title" aria-describedby="farm-book-note">
+      <header>
+        <div><small id="farm-place"></small><h2 id="farm-book-title"></h2></div>
+        <button type="button" class="farm-close">Close <kbd>Esc</kbd></button>
+      </header>
+      <p id="farm-book-note"></p>
+      <ul id="farm-today" class="farm-today" aria-label="Today on the farm" hidden></ul>
+      <div id="farm-choices"></div>
+      <footer role="status"><strong id="farm-bank"></strong><span id="farm-tally"></span><span id="farm-result"></span></footer>
+    </dialog>
+
     <dialog id="crew-guide-dialog" class="options-dialog crew-guide-dialog" aria-labelledby="guide-title">
       <h2 id="guide-title" tabindex="-1">Crew guide</h2>
       <div id="guide-note">
@@ -214,6 +225,30 @@
             <p id="guide-pay"></p>
           </details>
         </section>
+        <section id="guide-farm">
+          <h3>Farm to table · Seabrook</h3>
+          <p id="farm-special"></p>
+          <button type="button" id="follow-farm" aria-pressed="false">Pin lunch directions</button>
+          <button type="button" id="follow-jobs" aria-pressed="false">Pin job directions</button>
+          <details>
+            <summary>Today on the farm</summary>
+            <p>Jobs and prices change at dawn. The yard slate beside the packing bench has the same list and the farm improvements.</p>
+            <ul id="guide-farm-today" class="farm-today"></ul>
+          </details>
+          <details>
+            <summary>Our recipe book · <span id="recipe-count"></span></summary>
+            <p>Serve a dish at the long table to keep a tasting note from a neighbour. Neighbours teach new dishes as the farm grows.</p>
+            <ul id="farm-recipes"></ul>
+          </details>
+          <details>
+            <summary>Farm jobs and supplies</summary>
+            <p id="farm-supplies"></p>
+            <p>From Seabrook, take the Highwood fire road through Pinewoods. Turn right at the pumpkin sign and follow the gravel lane around Juniper Hollow. Press E at the packing bench to mend it. Choose a paint colour together. Sweep the leaves by the compost bin.</p>
+            <p>Till with the hoe (2, then G). Press B on tilled soil for seeds or compost. Water with the can (3, then G) or wait for rain. Change crops for a quicker harvest.</p>
+            <p>Call the animals to the rails east of the beds and use the blue pump across the lane. Pick up the chilled bottles at the bench. Eggs, peas and squash go there too.</p>
+            <p>Carry the basket to the green striped stall behind the market. E sets it down so a friend can take over. Sell there or cook next door. Take vegetable peelings back to the compost bin.</p>
+          </details>
+        </section>
         <section id="west-guide">
           <h3>West track · Above Alder Creek</h3>
           <p id="west-line"></p>
@@ -235,7 +270,6 @@
         <section>
           <h3>Between shifts</h3>
           <p>Harbor Depot road runs past the freight yard to the ferry. Orders and neighbours can sign the charter. Read the tally by the barrier. Once the ramp opens, look for three shapes on the last plank.</p>
-          <p>Take a seed to Island Farm off the beach trail south of Seabrook. Equip the hoe to till a plot, then press E to plant.</p>
           <p>Look for the orange rack on Windstone Ridge, the rocky headland north of Seabrook on the minimap. It lends a free glider. A successful checkout opens the Mirror Pool survey for both players.</p>
           <p id="guide-lead">Follow the depot trail past the depot crate stack to the small wooden fishing dock. Mara works there after dawn and heads home at dusk.</p>
           <button id="toggle-fisher-lead" type="button" aria-controls="guide-lead" aria-expanded="true">Put away Mara’s lead</button>

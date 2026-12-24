@@ -26,7 +26,10 @@ export const remarkScripts: Readonly<Record<string, Script>> = {
   'island-busy': { label: 'An active board order', when: ({ state }) => state.jobs.active !== null },
   'island-ridge': { label: 'Aviation qualified', when: ({ state }) => state.aviation.qualified },
   'island-survey': { label: 'Three or more aerial surveys', when: ({ state }) => (state.aviation.aerial?.length ?? 0) >= notableAerialSurveyCount },
-  'island-carrots': { label: 'Ripe carrots on the farm', when: ({ state }) => state.farm.includes('ripe') },
+  'island-carrots': {
+    label: 'Ripe carrots on the farm',
+    when: ({ state }) => state.farm.some((stage, i) => stage === 'ripe' && (state.farmstead?.beds[i].crop ?? 'carrot') === 'carrot'),
+  },
   'island-stew': { label: 'Another resident after Mara’s supper', when: (c) => others(c, 'mara') && kept(c, 'mara', 'mara-supper') },
   'island-display': { label: 'Another resident after Ines’s display', when: (c) => others(c, 'ines') && kept(c, 'ines', 'ines-display') },
   'island-load': { label: 'Another resident after Bram’s staging', when: (c) => others(c, 'bram') && kept(c, 'bram', 'bram-staging') },

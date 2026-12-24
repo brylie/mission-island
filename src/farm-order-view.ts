@@ -1,5 +1,6 @@
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { barrowFeet, createBarrow } from './assets/barrow'
+import { createBasket } from './assets/farm-basket'
 import { createFarmOrderSign } from './assets/farm'
 import { barrowWheelGround } from './barrow-contact'
 import { routeContactHeight } from './route-contact'
@@ -20,6 +21,7 @@ const packedCarrotDrop = 0.15
 const packedCarrotStagger = 0.035
 
 export function createFarmOrderView(meshes: MeshFactory, crew: readonly TransformNode[]) {
+  const showBasket = createBasket(meshes, crew)
   const stand = createFarmOrderSign(meshes, { ...offset(barrowPickup, barrowSignOffset, 0), heading: barrowSignHeading }, 'BARROW STAND')
   createFarmOrderSign(meshes, { ...produceCounter, z: produceCounter.z - produceSignOffset, heading: produceSignHeading }, 'PRODUCE ORDERS')
   const { root, tilt, wheel, carrots } = createBarrow(meshes)
@@ -27,6 +29,7 @@ export function createFarmOrderView(meshes: MeshFactory, crew: readonly Transfor
   let previousHandler: number | null = null
 
   return (state: Snapshot | undefined, factor: number) => {
+    showBasket(state?.basket)
     const work = state?.farmWork
     const barrow = work?.barrow
     stand.setEnabled(Boolean(barrow))
@@ -37,7 +40,7 @@ export function createFarmOrderView(meshes: MeshFactory, crew: readonly Transfor
     const { x, z } = root.position
     const initialized = root.isEnabled()
     const { wheelRadius, wheelZ, lift } = barrowRig
-    const handler = state?.players.find((player) => player.id === barrow.handler)
+    const handler = state.players.find((player) => player.id === barrow.handler)
     const avatar = handler && crew[handler.id]
     // The cart follows the avatar's turn around its handles. Interpolating their world positions
     // separately would shorten the gap between them during a sharp turn.

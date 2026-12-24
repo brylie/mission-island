@@ -288,6 +288,11 @@ export const capturePresets = {
     hour: 15,
     weather: 'clear',
   },
+  'specimen-cow': { label: 'Clover', kind: 'specimen', subject: 'farm-clover', target: { x: 0, y: 0.81, z: 0.22 }, radius: 3.16, beta: 1.36, fov: 0.87, options: { mood: 'quiet' }, seeds: 1 },
+  'specimen-goat': { label: 'Bramble', kind: 'specimen', subject: 'farm-bramble', target: { x: 0, y: 0.59, z: 0.18 }, radius: 2.19, beta: 1.36, fov: 0.88, options: { mood: 'quiet' }, seeds: 1 },
+  'specimen-hen': { label: 'Poppy', kind: 'specimen', subject: 'farm-poppy', target: { x: 0, y: 0.26, z: 0 }, radius: 0.86, beta: 1.35, fov: 0.89, options: { mood: 'quiet' }, seeds: 1 },
+  'specimen-dot': { label: 'Dot', kind: 'specimen', subject: 'farm-dot', target: { x: 0, y: 0.26, z: 0 }, radius: 0.86, beta: 1.35, fov: 0.89, options: { mood: 'quiet' }, seeds: 1 },
+  'specimen-farm': { label: 'Harvest beds', kind: 'specimen', subject: 'farm', target: { x: -44, y: 0.39, z: 120.2 }, radius: 7.83, beta: 0.88, fov: 1.04, options: { plot: 'ripe', crop: 'mixed', dressing: 'compost' }, seeds: 1 },
   'specimen-tussock': {
     label: 'Grass tussock specimen',
     kind: 'specimen',

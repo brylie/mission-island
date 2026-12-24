@@ -8,6 +8,10 @@ import { roads, walkways, footpaths } from '../src/routes.ts'
 import { starterRoads } from '../src/worlds/starter/layout/roads.ts'
 import { roadSurface } from '../src/assets/geometry/route-profiles.ts'
 
+import { farmPlots, plotSize } from '../src/farm.ts'
+import { farmSizes } from '../src/assets/geometry/farmstead.ts'
+import { meadow } from '../src/assets/geometry/pasture.ts'
+import { farmyard, stockField } from '../src/worlds/starter/layout/sites.ts'
 import { watchSites } from '../src/worlds/starter/layout/places.ts'
 import { grounds } from '../src/assets/geometry/recreation.ts'
 import { gathering } from '../src/assets/geometry/green-life.ts'
@@ -26,6 +30,26 @@ const northInset = 55
 const scaleInset = 18
 const captionInset = 26
 const points = (line) => line.map(({ x, z }) => x.toFixed(precision) + ',' + (-z).toFixed(precision)).join(' ')
+// Field extents start at the south-west corner. Models use their centre.
+function parcel(west, south, width, depth, colour) {
+  return `<rect x="${west}" y="${-south - depth}" width="${width}" height="${depth}" fill="${colour}"/>`
+}
+function footprint({ x, z }, { w, d }, colour) {
+  return parcel(x - w * half, z - d * half, w, d, colour)
+}
+const { west, south, north, east } = stockField
+const bed = { w: plotSize, d: plotSize }
+const farmAndMarket = [
+  parcel(meadow.x, meadow.z, meadow.width, meadow.depth, '#9abc75'),
+  parcel(west, south, east - west, north - south, '#9abc75'),
+  ...farmPlots.map((plot) => footprint(plot, bed, '#955937')),
+  ...farmyard.pens.map((pen) => footprint(pen, farmSizes.pen, '#357f7e')),
+  footprint(farmyard.bench, farmSizes.bench, '#a26545'),
+  footprint(farmyard.stall, farmSizes.stall, '#357f66'),
+  footprint(farmyard.kitchen, farmSizes.kitchen, '#b14d39'),
+  footprint(farmyard.table, farmSizes.table, '#a26545'),
+].join('')
+
 function panel(left, top, width, height, west, north, scale, bar, title, labels) {
   const x = (east) => (east - west) * scale
   const y = (up) => (north - up) * scale
@@ -39,6 +63,7 @@ function panel(left, top, width, height, west, north, scale, bar, title, labels)
       ${[...walkways, ...footpaths].map(({ points, width }) => strokes(points, '#859a7d', Math.max(pathInk / scale, width) + casing / scale)).join('')}
       ${[...walkways, ...footpaths].map(({ points, width }) => strokes(points, '#fff8e6', Math.max(pathInk / scale, width))).join('')}
       ${Object.values(grounds).map(({ x, z, w, d, paint }) => `<rect x="${x - w * half}" y="${-z - d * half}" width="${w}" height="${d}" fill="${paint}" stroke="#fff9ec" stroke-width=".2"/>`).join('')}
+      ${farmAndMarket}
       ${buildings.map(({ x, z, w, d, roof }) => `<rect x="${x - w * half}" y="${-z - d * half}" width="${w}" height="${d}" fill="${roof}"/>`).join('')}
       ${greenTrees.map(([x, z]) => `<circle cx="${x}" cy="${-z}" r="1.2" fill="#728c54"/>`).join('')}
       ${[...loftFootprints, gathering.stall, gathering.bench, gathering.bell].map(({ x, z, w, d }) => `<rect x="${x - w * half}" y="${-z - d * half}" width="${w}" height="${d}" fill="#b46935"/>`).join('')}

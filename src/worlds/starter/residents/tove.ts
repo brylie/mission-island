@@ -50,7 +50,7 @@ export const tove: ResidentDefinition = {
       if (latest === chorus) return ['“Your frog page is the most borrowed book in Seabrook.”', '“Go back in rain. Does the valley sound different?”']
       if (latest === finsFavor) return ['“The children drew a forest under the sea. They put your little silver fish between the fronds.”', '“You both get fins! In your mask, hold Shift to dive or Space to rise. Let go to hover.”']
       if (latest === maskFavor) return ['“So that silver patch was a whole school! I’ve put your sketch in the library.”', '“Borrow our snorkel mask. Swim out from Driftwood’s middle umbrella and press V. Can you see the kelp from the surface?”']
-      return ['“I’m Tove. We lend books here. Some pages are still blank.”', '“Take the path opposite the hall past the farm to the beach. The middle umbrella is my favourite lookout.”']
+      return ['“I’m Tove. We lend books here. Some pages are still blank.”', '“Take the path beside the market down to the beach. The middle umbrella is my favourite lookout.”']
     },
   },
   favors: [

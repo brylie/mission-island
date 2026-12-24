@@ -29,6 +29,7 @@ import { createOrders } from './orders.ts'
 import { burningHotspots } from '../src/wildfire.ts'
 import { toggleSeat, updateRiders } from './riders.ts'
 import type { IslandSave } from './save.ts'
+import { carryingBasket } from '../src/farmstead.ts'
 import { farmingQualified } from '../src/farm-orders.ts'
 import { rowTogether } from './skiff.ts'
 import { crewInputTimeoutMs } from './host-time.ts'
@@ -123,6 +124,7 @@ function sendCrewmate(state: Snapshot, crew: ReturnType<typeof createCrewRoster>
   const place = playtestPlaces.find(({ id }) => id === placeId)
   if (!player?.connected || !place) return { ok: false, text: 'Join the crew first.' }
   if (player.seat || state.aviation.flight?.pilotId === player.id) return { ok: false, text: 'Leave your seat or land first.' }
+  if (carryingBasket(state.basket, player.id)) return { ok: false, text: 'Set down the market basket first.' }
   if (state.farmWork.barrow?.handler === player.id) return { ok: false, text: 'Set down the barrow first.' }
   const member = crew.members().find((each) => each.player === player)
   if (!member) return { ok: false, text: 'Join the crew first.' }
@@ -184,7 +186,7 @@ function livePianoNote(member: CrewMember, message: Extract<CrewCommand, { type:
 function prepareAction(state: Snapshot, member: CrewMember, message: CrewCommand) {
   if (message.type !== 'input' && message.type !== 'interact' && message.type !== 'appearance' && message.type !== 'crew-name')
     member.player.sitting = undefined
-  return state.farmWork.barrow?.handler === member.player.id
+  return state.farmWork.barrow?.handler === member.player.id || carryingBasket(state.basket, member.player.id)
 }
 
 function actionBlocked(state: Snapshot, member: CrewMember, message: CrewCommand, aviation: ReturnType<typeof createAviation>) {
@@ -231,7 +233,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
   const journal = createJournal(state, checkpoint, metrics?.gameplay)
   const equipment = createEquipment(state, physics, tickSeconds, random, journal.landed, checkpoint, metrics?.gameplay, fleet.gear)
-  const { interactions, gate, residents, farm, wildfire, marks, green, west, odd, loft, mail, music, windfish, lanterns, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, checkpoint, metrics: metrics?.gameplay })
+  const { interactions, gate, residents, farm, wildfire, marks, green, west, odd, loft, mail, music, windfish, lanterns, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, random, checkpoint, metrics: metrics?.gameplay })
   const aviation = createAviation(state, crew.notifyAll, checkpoint, metrics?.gameplay)
 
   function tick(): Readonly<Snapshot> {
@@ -244,7 +246,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
     if (skippedFrom !== undefined) crew.notifyAll({ type: 'rested' })
     crew.expireCrew(now)
     tend(state, checkpoint)
-    for (const routine of [gate, residents]) routine.tick()
+    for (const routine of [gate, residents, farm.day]) routine.tick()
     for (const place of [physics.placeGateLeaf, physics.placeFerry, physics.placeGarden]) place(state)
     const members = crew.members()
     const active = (member: CrewMember) => member.player.connected && member.lastInput >= now - crewInputTimeoutMs

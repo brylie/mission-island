@@ -28,11 +28,17 @@ Start a timed checkpoint inside the authored window. The [West track checkpoints
 
 For a guided walk, [check the walker’s route](../../test/guided-walk.test.mjs) and keep the leader moving through each corner. Then [walk the player’s directions](../../test/west-pins.test.mjs). Recompute the pin after every step and check the same ground clearance as a player. Try both directions for every strip combination. A pin that switches early can send a player through a trunk even when the walker has a clear path.
 
+When a place moves, look for directions in resident activities, vehicle tours and family trials. A link can work perfectly and still take someone to an outdated route. Test a partner who joins part way through a job. Follow the [pin](../../test/farm-route.test.mjs) from both ends, including the last step. Check which action **E** would actually send there. [At the tool chest](../../test/game-farm-guide.test.mjs), one side offered a note while the other offered the tools.
+
+On the island map, put both players at the same place. Check the names and controls at a narrow width and in a short window. A leader line can cross a letter even when the name boxes do not overlap. Look at the actual pixels and the computed stacking order in the browser. If a change seems to have no effect, reload the stylesheet from a fresh host before moving the labels.
+
 ## Improve the harness when it slows the work
 
 When a missing control or readout forces repeated setup, hides an important cause, or keeps another person from repeating a run, record the tool friction alongside the finding. Name the manual workaround and what it prevented you from measuring or sharing. Propose the smallest reusable control, readout, or export, and describe a second task that would use it. If the limitation recurs, check existing developer tooling issues before suggesting a new one. Keep the tooling proposal distinct from the game behavior it helped investigate so another agent can take it up in parallel.
 
 For example, replaying Pinewoods sunrise with volumetric sunlight on and off takes a manually driven island clock. A saved hour sweep with fixed camera and paired capture would let someone reopen the same comparison, then reuse it at the market wall. The acceptance check is that two captures follow the same hour sequence and preserve the camera and all lighting settings except the chosen layer. [Shadow bands #130](https://github.com/brylie/mission-island/issues/130)
+
+The farm's odd jobs have the same gap. The `farm-week` checkpoint draws its jobs from the crew's seed and starts at the slate, so a reviewer cannot ask for a rainy day's ruts or stand beside them. The reviews on 2026-12-24 needed a scratch copy of the scenario with the day, jobs and position written in. The smallest fix is a checkpoint option that names a job and a spot. An artist could reuse it to compare a prop before and after work in the same light. The [odd jobs study](../workbench.md) shows the models today, without the lane, grass or weather around them.
 
 ### Press Escape more than once
 
