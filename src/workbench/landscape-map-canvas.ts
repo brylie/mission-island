@@ -16,7 +16,7 @@ export function createLandscapeMapCanvas(canvas: HTMLCanvasElement, overlay: HTM
   return {
     ready: Boolean(ink && base),
     hasOverlay: Boolean(ink),
-    paintView(view: MapView) {
+    paintView(view: MapView, decorate?: (ctx: CanvasRenderingContext2D, view: MapView) => void) {
       if (!base) return false
       if (!atlas) {
         atlas = document.createElement('canvas')
@@ -26,6 +26,7 @@ export function createLandscapeMapCanvas(canvas: HTMLCanvasElement, overlay: HTM
         if (art) paintLandscapeMap(art)
       }
       base.drawImage(atlas, atlas.width * view.u, atlas.height * view.v, atlas.width / view.zoom, atlas.height / view.zoom, 0, 0, canvas.width, canvas.height)
+      decorate?.(base, view)
       return true
     },
     track(view: MapView, viewChanged: boolean, focus: Point | undefined, cursor: Point, cursorVisible: boolean) {
