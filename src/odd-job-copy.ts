@@ -1,7 +1,8 @@
-import { craftIds, craftJobs, craftLevel, craftLevels, craftNames, oddJob, oddCentre, oddJobPay, oddProgress, oddSite, oddTasks, searchArea, signBearing, type OddJobId, type OddJobState, type OddTask } from './odd-jobs'
+import { craftIds, craftJobs, craftLevel, craftLevels, craftNames, oddJob, feedIdle, oddJobPay, oddProgress, oddSite, oddTasks, oddWhere, searchArea, signBearing, type OddJobId, type OddJobState, type OddTask } from './odd-jobs'
 import { carriedFor } from './interactions/odd-jobs'
 import { wayTo } from './odd-job-map'
 import type { OddJobNotice, Player, Snapshot } from './protocol'
+import { distance } from './world'
 import { starterResident } from './worlds/starter/residents'
 
 const noticeMs = 5200
@@ -16,28 +17,54 @@ const siteName = (task: Pick<OddTask, 'id' | 'site'>) => {
 const coinsText = (coins: number) => `${coins} ${coins === 1 ? 'coin' : 'coins'}`
 const nameOf = (resident: string) => starterResident(resident)?.identity.name ?? resident
 
-function nextStep(task: OddTask, player: Pick<Player, 'id' | 'x' | 'z'>) {
+type Viewer = Pick<Player, 'id' | 'x' | 'z'>
+
+function searchStep(task: OddTask, player: Viewer) {
+  const { home, walker } = oddSite(task)
+  const { lead, met } = task.figure!
+  if (lead === player.id) return `Walk ${walker} to the ${home!.name}. They follow your steps.`
+  if (lead !== null) return `Your partner is leading ${walker} to the ${home!.name}. Walk with them.`
+  if (met) return `${walker} is waiting. Go back and lead the way.`
+  return oddProgress(task).finished
+    ? `The last prints head ${signBearing(task, task.spots.findLastIndex(({ by }) => by === 'done'))}. Follow them and listen for a call.`
+    : `Start inside the ring on the map, ${wayTo(player, searchArea(task))}. Look for boot prints.`
+}
+
+function strayStep(task: OddTask, player: Viewer) {
+  const { home, walker, spots } = oddSite(task)
+  const { lead } = task.figure!
+  if (lead === player.id) return `Walk to the ${home!.name}. Do not run.`
+  if (lead !== null) return `Your partner is leading ${walker} home. Walk beside them and do not run.`
+  if (carriedFor(task, player)) return `Find ${walker}, ${wayTo(player, task.figure!)}, and rattle the bucket.`
+  return oddProgress(task).carried && !feedIdle(task, player.id)
+    ? `Your partner has the feed. ${walker} is ${wayTo(player, task.figure!)}. Walk, do not run.`
+    : `Take the feed bucket by the meadow gate, ${wayTo(player, spots[0])}.`
+}
+
+function nearestSpot(task: OddTask, player: Viewer) {
+  const { spots } = oddSite(task)
+  const waiting = task.spots.flatMap(({ at, by }) => by === null ? [spots[at]] : [])
+  const nearest = waiting.toSorted((a, b) => distance(a, player) - distance(b, player)).at(0)
+  return nearest ? ` The nearest is ${wayTo(player, nearest)}.` : ''
+}
+
+function nextStep(task: OddTask, player: Viewer) {
   const job = oddJob(task.id)
-  const { name, home, walker, at } = oddSite(task)
+  const { name, home, at } = oddSite(task)
   const { finished, carried, total } = oddProgress(task)
   const mine = carriedFor(task, player)
   switch (job.kind) {
     case 'fire':
       return mine ? 'Throw the sand at the base of the fire with E.' : `Go to ${name}, ${wayTo(player, at!)}. Fill a bucket at the stand with E, or bring an extinguisher.`
     case 'search':
-      if (task.figure?.lead === player.id) return `Walk ${walker} to the ${home!.name}. They follow your steps.`
-      if (task.figure?.met) return `${walker} is waiting. Go back and lead the way.`
-      return finished
-        ? `The last prints head ${signBearing(task, task.spots.findLastIndex(({ by }) => by === 'done'))}. Follow them and listen for a call.`
-        : `Start inside the ring on the map, ${wayTo(player, searchArea(task))}. Look for boot prints.`
+      return searchStep(task, player)
     case 'stray':
-      if (task.figure?.lead === player.id) return `Walk to the ${home!.name}. Do not run.`
-      return mine ? `Find ${walker}, ${wayTo(player, task.figure!)}, and rattle the bucket.` : 'Take the feed bucket by the meadow gate.'
+      return strayStep(task, player)
     case 'round':
-      return `${job.verb} with E. The spots are dots on your map.`
+      return `${job.verb} with E.${nearestSpot(task, player)}`
     case 'gather':
       if (finished + carried === total) return mine ? `Take ${total === 1 ? 'it' : 'them'} to the ${home!.name}.` : 'Your partner has the last of it.'
-      return `Look around ${total === 1 ? 'the marked spot' : name}. ${job.verb} with E.`
+      return total === 1 ? `${job.verb} with E, ${wayTo(player, oddSite(task).spots[task.spots[0].at])}.` : `Look around ${name}. ${job.verb} with E.${nearestSpot(task, player)}`
   }
 }
 
@@ -69,7 +96,7 @@ export function oddJobCard(state: Snapshot, id: number) {
     tone: job.kind === 'fire' ? 'danger' as const : undefined,
     label: job.posted === 'callout' ? 'CALLOUT' : 'ODD JOB',
     title: `${job.title} · ${siteName(task)}`,
-    detail: `${task.figure?.met && story ? story : job.ask} Pays ${coinsText(oddJobPay(state.oddJobs!.done, job))}.${job.posted === 'callout' ? ' Help if you like. If you are busy, a neighbor will see to it.' : ''}`,
+    detail: `${task.figure?.met && story ? story : job.ask} Pays ${coinsText(oddJobPay(state.oddJobs!.done, job))}.${job.posted === 'callout' && !task.answered ? ' Help if you like. If you are busy, a neighbor will see to it.' : ''}`,
     progress: job.kind === 'fire' ? job.noun : job.title,
     ...progressOf(task),
     instruction: nextStep(task, player),
@@ -81,8 +108,7 @@ export function calloutReminder(state: Snapshot, id: number) {
   const callout = state.oddJobs?.callout
   const player = state.players.find((each) => each.id === id)
   if (!callout || !player) return ''
-  const { at } = oddSite(callout)
-  return ` Also: ${oddJob(callout.id).title}, ${wayTo(player, callout.figure && !at ? callout.figure : at ?? oddCentre(callout))}.`
+  return ` Also: ${oddJob(callout.id).title}, ${wayTo(player, oddWhere(callout))}.`
 }
 
 function craftSummary(done: OddJobState['done']) {

@@ -1,4 +1,4 @@
-import { oddJob, oddProgress, oddSite, oddTasks, readOddSubject, signBearing, type OddJobId, type OddTask } from '../src/odd-jobs.ts'
+import { feedIdle, oddJob, oddProgress, oddSite, oddTasks, readOddSubject, signBearing, type OddJobId, type OddTask } from '../src/odd-jobs.ts'
 import { atJobBoard } from '../src/jobs.ts'
 import type { OddJobAction } from '../src/interactions/odd-jobs.ts'
 import type { Player, Snapshot } from '../src/protocol.ts'
@@ -70,9 +70,12 @@ export function createOddJobs(state: Snapshot, notify: CrewBroadcast, checkpoint
     }
   }
 
+  // Work that was set aside can still be in somebody's pockets.
+  const everyTask = () => [...oddTasks(state), ...odd.offers.flatMap(({ task }) => task ?? [])]
+
   // Sleeping hands let go of everything. A sand or feed bucket also stays behind when its carrier drives off.
   function putDown({ id, sleeping, seat }: Player) {
-    for (const task of oddTasks(state)) {
+    for (const task of everyTask()) {
       const { kind } = oddJob(task.id)
       if (sleeping || (seat && (kind === 'fire' || kind === 'stray'))) letGoOf(task, id)
     }
@@ -91,7 +94,7 @@ export function createOddJobs(state: Snapshot, notify: CrewBroadcast, checkpoint
       task.buckets!.push(player.id)
       return
     }
-    if (spot.by === 'done') return
+    if (spot.by !== null && !feedIdle(task, player.id)) return
     spot.by = kind === 'gather' || kind === 'stray' ? player.id : 'done'
     if (kind === 'search') notify({ type: 'odd-job', event: 'sign', id: task.id, site: task.site, direction: signBearing(task, index) })
     const { finished, total } = oddProgress(task)
@@ -108,6 +111,7 @@ export function createOddJobs(state: Snapshot, notify: CrewBroadcast, checkpoint
   const interactions: InteractionHandlers<OddJobAction> = {
     'odd-spot': handler((task, player, index) => workSpot(task, index, player)),
     'odd-hand-in': handler((task, player) => {
+      touch(task)
       for (const spot of task.spots) if (spot.by === player.id) spot.by = 'done'
       const { finished, total } = oddProgress(task)
       if (finished === total) finish(task)
@@ -147,7 +151,7 @@ export function createOddJobs(state: Snapshot, notify: CrewBroadcast, checkpoint
     const task = odd.active
     const { id, site } = task
     odd.active = null
-    letGo(task)
+    figures.forget(task)
     odd.offers = [...odd.offers.filter((offer) => offer.id !== id), { id, site, task }]
     notify({ type: 'odd-job', event: 'aside', id, playerId: member.player.id })
     checkpoint?.()
@@ -160,7 +164,7 @@ export function createOddJobs(state: Snapshot, notify: CrewBroadcast, checkpoint
 
   // Someone who leaves puts down what they carried, and whoever they led waits.
   function release(player: number) {
-    for (const task of oddTasks(state)) letGoOf(task, player)
+    for (const task of everyTask()) letGoOf(task, player)
   }
 
   // A playtest starts any odd job or callout on demand, past its weather, level and day.

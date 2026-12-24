@@ -91,6 +91,6 @@ export function restoreOddJobs(save?: { world: Pick<IslandSave['world'], 'oddJob
   if (!fits(odd.callout, true)) odd.callout = null
   odd.offers = odd.offers.filter(({ id, site }) => isOddJobId(id) && site < oddJob(id).sites.length)
   for (const offer of odd.offers) if (!fits(offer.task, false)) delete offer.task
-  for (const task of [odd.active, odd.callout]) if (task) letGo(task)
+  for (const task of [odd.active, odd.callout, ...odd.offers.map((offer) => offer.task)]) if (task) letGo(task)
   return odd
 }

@@ -20,6 +20,8 @@ const grazeMps = 0.45
 const grazeSeconds = 6
 const grazeRangeM = 3.5
 const grazePauseShare = 0.45
+// A guide who stands still this long lets go, so a partner can take over.
+const idleLeadSeconds = 60
 const bodyRadiusM = 0.45
 // A walking crewmate moves at 8 m/s and a sprinting one at about 12.
 const boltMps = 10
@@ -37,7 +39,7 @@ const homesickStopM = 14
 const fullTurn = Math.PI + Math.PI
 const turnShare = 0.2
 
-interface Trail { crumbs: Point[], anchor: Point, last?: Point, paces: Map<number, { at: Point, fast: number }>, flee?: { from: Point, left: number }, step: number, clock: number, heard: boolean }
+interface Trail { crumbs: Point[], anchor: Point, last?: Point, paces: Map<number, { at: Point, fast: number }>, flee?: { from: Point, left: number }, step: number, still: number, clock: number, heard: boolean }
 
 interface Events {
   home: (task: OddTask) => void
@@ -66,7 +68,7 @@ export function createOddFigures(state: Snapshot, events: Events) {
 
   function trailOf(task: OddTask) {
     const { x, z } = task.figure!
-    const trail: Trail = trails.get(task.run) ?? { crumbs: [], anchor: { x, z }, paces: new Map(), step: -1, clock: 0, heard: false }
+    const trail: Trail = trails.get(task.run) ?? { crumbs: [], anchor: { x, z }, paces: new Map(), step: -1, still: 0, clock: 0, heard: false }
     trails.set(task.run, trail)
     return trail
   }
@@ -87,6 +89,7 @@ export function createOddFigures(state: Snapshot, events: Events) {
     trail.crumbs = []
     trail.anchor = { x: task.figure!.x, z: task.figure!.z }
     trail.last = undefined
+    trail.still = 0
     trail.paces.clear()
   }
 
@@ -160,7 +163,8 @@ export function createOddFigures(state: Snapshot, events: Events) {
     const last = trail.last ?? leader
     const moved = distance(last, leader)
     trail.last = { x: leader.x, z: leader.z }
-    if (!leader.connected || leader.sleeping || leader.seat || leader.swimming || moved > brokenTrailM) {
+    trail.still = moved > 0 ? 0 : trail.still + seconds
+    if (trail.still > idleLeadSeconds || !leader.connected || leader.sleeping || leader.seat || leader.swimming || moved > brokenTrailM) {
       lose(task, trail)
       events.waits(task)
       return

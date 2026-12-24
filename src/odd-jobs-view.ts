@@ -10,7 +10,7 @@ import { createLookoutFire } from './fire-effect'
 import type { MeshFactory } from './island-meshes'
 import { objectiveMarkerLook } from './assets/geometry/starter-cues'
 import { createObjectiveMarker } from './objective-marker'
-import { oddCentre, oddJob, oddSite, oddTasks, searchArea, type OddTask } from './odd-jobs'
+import { oddJob, oddSite, oddTasks, oddWhere, type OddTask } from './odd-jobs'
 import type { Snapshot } from './protocol'
 import { bearingDegrees } from './spotting'
 import { groundHeight } from './terrain'
@@ -155,9 +155,7 @@ function tagsFor(task: OddTask, viewer: number, waiting: readonly Point[]): Tag[
 
 // From above, one label says what the work is and roughly where.
 function overviewTag(task: OddTask): Tag {
-  const { kind, title } = oddJob(task.id)
-  const at = kind === 'search' && !task.figure!.met ? searchArea(task) : task.figure ?? oddSite(task).at ?? oddCentre(task)
-  return { text: title, at, height: look.overviewTagHeight }
+  return { text: oddJob(task.id).title, at: oddWhere(task), height: look.overviewTagHeight }
 }
 
 function tagPool(markers: HTMLElement) {

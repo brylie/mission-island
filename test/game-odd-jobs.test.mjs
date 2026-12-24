@@ -96,8 +96,8 @@ test('work set aside keeps its progress, and both players hear about it', (t) =>
   host.advance()
   const task = state.oddJobs.active
   host.workAll(1, task)
-  host.stand(1, oddSite(task).home)
   task.spots[0].by = 'done'
+  host.stand(0, boardSpot)
   crew[0].request('set-aside')
   host.advance()
   assert.equal(state.oddJobs.active, null)
@@ -105,7 +105,7 @@ test('work set aside keeps its progress, and both players hear about it', (t) =>
   assert.equal(saved.task.spots[0].by, 'done')
   crew[0].request('take-odd-job', { id: 'shore-tidy' })
   host.advance()
-  assert.deepEqual(state.oddJobs.active.spots.map(({ by }) => by), ['done', null, null, null, null])
+  assert.deepEqual(state.oddJobs.active.spots.map(({ by }) => by), ['done', 1, 1, 1, 1], 'the partner still has the rest')
   for (const id of [0, 1]) assert.deepEqual(host.notices(id).map(({ event }) => event).filter((event) => event !== 'posted'), ['taken', 'aside', 'taken'])
 })
 

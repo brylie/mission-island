@@ -193,7 +193,7 @@ export function oddProgress(task: OddTask) {
 }
 
 // The middle of a job's spots.
-export function oddCentre(task: Pick<OddTask, 'id' | 'site'>) {
+function oddCentre(task: Pick<OddTask, 'id' | 'site'>) {
   const { spots } = oddSite(task)
   const mean = (axis: 'x' | 'z') => spots.reduce((sum, spot) => sum + spot[axis], 0) / spots.length
   return { x: mean('x'), z: mean('z') }
@@ -217,4 +217,16 @@ export function searchArea(task: OddTask) {
   const at = oddSite(task).at!
   const turn = seededRandom(task.run)() * (Math.PI + Math.PI)
   return { x: at.x + Math.sin(turn) * radius * searchOffsetShare, z: at.z + Math.cos(turn) * radius * searchOffsetShare, radius }
+}
+
+// Where to send someone for this work. A search only ever names its ring until the walker is met.
+export function oddWhere(task: OddTask): Point {
+  if (oddJob(task.id).kind === 'search' && !task.figure!.met) return searchArea(task)
+  return task.figure ?? oddSite(task).at ?? oddCentre(task)
+}
+
+// A crewmate may take over the feed once whoever has it has got nowhere for this long.
+const feedIdleSeconds = 60
+export function feedIdle(task: OddTask, player: number) {
+  return oddJob(task.id).kind === 'stray' && task.spots[0].by !== player && task.figure!.lead === null && task.waited > feedIdleSeconds
 }

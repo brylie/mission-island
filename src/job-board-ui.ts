@@ -39,7 +39,7 @@ export function createJobBoard(dialog: HTMLDialogElement, send: (message: Client
       const label = `${isActive ? 'Agreed pay' : 'Take order'} · ${amount}`
       if (button.textContent === label) return
       button.textContent = label
-      button.setAttribute('aria-label', isActive ? `Agreed pay for ${job.title}, ${amount}` : `Take ${job.title}, ${amount}`)
+      button.setAttribute('aria-label', `${label}: ${job.title}`)
     }
     showPay()
     button.addEventListener('click', () => {

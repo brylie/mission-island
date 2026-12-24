@@ -7,7 +7,8 @@ import { drawSpots, roll } from './odd-job-draw.ts'
 import { createOddFigures, strayStart } from './odd-job-figures.ts'
 
 const firstHeat = 0.55
-const breatherDays = 2
+// Dry weather can pull a wildfire forward by a day, so this leaves at least two.
+const breatherDays = 3
 
 export const islandDay = (state: Pick<Snapshot, 'islandTime'>) => Math.floor(state.islandTime / daySeconds)
 
@@ -15,7 +16,7 @@ export const islandDay = (state: Pick<Snapshot, 'islandTime'>) => Math.floor(sta
 export function createOddLedger(state: Snapshot, notify: CrewBroadcast, checkpoint?: () => void) {
   const odd = state.oddJobs!
 
-  // One emergency at a time also means a breather. A wildfire that came due meanwhile waits another day or two.
+  // One emergency at a time also means a breather. A wildfire that came due meanwhile waits at least two days.
   function rest({ events, islandTime }: Snapshot) {
     if (events.nextFireAt !== null) events.nextFireAt = Math.max(events.nextFireAt, islandTime + breatherDays * daySeconds)
   }

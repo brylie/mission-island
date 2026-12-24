@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { oddJob, oddSite } from '../src/odd-jobs.ts'
+import { oddJob, oddSite, oddWhere, searchArea } from '../src/odd-jobs.ts'
 import { createGame } from '../server/game.ts'
 import { daySeconds } from '../src/weather.ts'
 import { distance } from '../src/world.ts'
@@ -202,10 +202,36 @@ test('a partner can fetch the feed when its carrier falls asleep, drives off or 
   host.act(0, 'odd-spot', task)
   host.stand(1, spots[0])
   host.act(1, 'odd-spot', task)
+  assert.equal(task.spots[0].by, 0, 'nobody snatches it')
+  task.waited = 61
+  host.act(1, 'odd-spot', task)
   assert.equal(task.spots[0].by, 1)
   state.players[1].sleeping = true
   host.advance()
   assert.equal(task.spots[0].by, null)
+})
+
+test('a guide who stands still for a minute frees the walker for a partner', (t) => {
+  const host = oddCrew(t, { size: 2, arrange: search })
+  const task = host.state.oddJobs.callout
+  host.stand(0, { x: task.figure.x + 1.5, z: task.figure.z })
+  host.act(0, 'odd-lead', task)
+  host.stand(1, { x: task.figure.x - 1.5, z: task.figure.z })
+  host.act(1, 'odd-lead', task)
+  assert.equal(task.figure.lead, 0)
+  host.advance(second * 62)
+  assert.equal(task.figure.lead, null)
+  host.act(1, 'odd-lead', task)
+  assert.equal(task.figure.lead, 1)
+})
+
+test('directions to a search lead to its ring, never to the walker', () => {
+  const task = { ...blank, id: 'lost-walker', run: 1, site: 0, spots: [{ at: 0, by: null }, { at: 1, by: null }], figure: { ...oddJob('lost-walker').sites[0].at, heading: 0, lead: null, met: false } }
+  const { radius, ...centre } = searchArea(task)
+  assert.deepEqual({ x: oddWhere(task).x, z: oddWhere(task).z }, centre)
+  assert.ok(distance(oddWhere(task), task.figure) > radius / 3)
+  task.figure.met = true
+  assert.equal(oddWhere(task), task.figure)
 })
 
 test('rain puts the yard fire down', (t) => {

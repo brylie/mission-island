@@ -65,6 +65,8 @@ export function createOddJobRows(dialog: HTMLDialogElement, send: (message: Clie
         // Rebuilding the cards drops the keyboard focus. Put it back on the same job.
         if (refocus === button.dataset.job && !button.disabled) button.focus()
       }
+      // A partner's choice may have closed that button.
+      if (refocus && !list.contains(document.activeElement)) dialog.querySelector<HTMLElement>('#board-title')!.focus()
       refocus = undefined
     },
     title: (state: Snapshot) => state.oddJobs?.active && oddJob(state.oddJobs.active.id).title,

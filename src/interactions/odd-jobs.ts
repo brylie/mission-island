@@ -1,4 +1,4 @@
-import { fireReachM, oddJob, oddReachM, oddSite, oddSubject, oddTasks, type OddTask } from '../odd-jobs.ts'
+import { feedIdle, fireReachM, oddJob, oddReachM, oddSite, oddSubject, oddTasks, type OddTask } from '../odd-jobs.ts'
 import type { Player, Snapshot } from '../protocol.ts'
 import { distance } from '../world.ts'
 import { aimedAt, type InteractionOption, type InteractionPolicies } from './definition.ts'
@@ -22,8 +22,7 @@ function spotOptions(task: OddTask, player: Player): Option[] {
   // One bucket at a time, and a filled one is thrown before the next is filled.
   if (task.buckets?.includes(player.id)) return []
   return task.spots.flatMap(({ at, by }, index) => {
-    // A partner may fetch the feed too when whoever has it is busy elsewhere.
-    const free = by === null || (job.kind === 'stray' && by !== player.id && task.figure!.lead === null)
+    const free = by === null || feedIdle(task, player.id)
     if (!free || distance(player, spots[at]) > oddReachM) return []
     return [{ action: 'odd-spot' as const, subject: oddSubject(task, index), name: job.title, key: 'E', label: job.verb, at: aimedAt(spots[at], job.thing ? lowM : chestM), radius }]
   })

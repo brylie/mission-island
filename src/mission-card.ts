@@ -92,12 +92,12 @@ function deliveryCard(state: Snapshot) {
   }
 }
 
-export function missionCard(state: Snapshot, id: number, carryPost = true) {
-  const card = currentCard(state, id, carryPost)
-  return { ...card, instruction: card.instruction + (card.label === 'CALLOUT' ? '' : calloutReminder(state, id)) }
+// Whatever the card shows, a callout under way gets one line on it.
+export function withCallout<Card extends Pick<MissionCard, 'label' | 'instruction'>>(state: Snapshot, id: number, card: Card): Card {
+  return card.label === 'CALLOUT' ? card : { ...card, instruction: card.instruction + calloutReminder(state, id) }
 }
 
-function currentCard(state: Snapshot, id: number, carryPost: boolean): MissionCard {
+export function missionCard(state: Snapshot, id: number, carryPost = true): MissionCard {
   const local = state.players.find((entry) => entry.id === id)
   if (local?.seat && local.vehicle) return learnerCard(state, local, local.vehicle)
   const job = activeJob(state)

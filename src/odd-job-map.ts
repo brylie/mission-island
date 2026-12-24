@@ -1,5 +1,5 @@
 import { oddWorkLook } from './assets/geometry/odd-jobs'
-import { oddCentre, oddJob, oddSite, oddTasks, searchArea, type OddTask } from './odd-jobs'
+import { oddJob, oddSite, oddTasks, oddWhere, searchArea, type OddTask } from './odd-jobs'
 import type { Snapshot } from './protocol'
 import { bearingDegrees, compassName } from './spotting'
 import { distance, type Point } from './world'
@@ -36,14 +36,20 @@ interface MapFrame { key: string, name: string, centre: Point, width: number, he
 const { frame: closeUp } = look
 const frames = new Map<number, MapFrame>()
 
+function ringEdges(task: OddTask) {
+  const { x, z, radius } = searchArea({ ...task, spots: task.spots.map(({ at }) => ({ at, by: null })) })
+  return [{ x: x - radius, z: z - radius }, { x: x + radius, z: z + radius }]
+}
+
 // The ground a job covers. It is fixed for the whole job, so the land under it is painted only once.
 function frameOf(task: OddTask): MapFrame {
   const known = frames.get(task.run)
   if (known) return known
   const { spots, home, at, name } = oddSite(task)
-  const points = [...spots, home, at, task.figure].filter((point) => point !== undefined)
+  // A search is framed by its first, widest ring. The walker's own spot must not shape the map.
+  const points = oddJob(task.id).kind === 'search' ? [...spots, home, ...ringEdges(task)] : [...spots, home, at, task.figure]
   const span = (axis: 'x' | 'z') => {
-    const values = points.map((point) => point[axis])
+    const values = points.flatMap((point) => point ? [point[axis]] : [])
     const low = Math.min(...values) - closeUp.marginM, high = Math.max(...values) + closeUp.marginM
     return { middle: (low + high) * half, size: Math.max(closeUp.leastM, high - low) }
   }
@@ -73,9 +79,8 @@ export function oddJobFrame(state: Snapshot, viewer: number, wholeScale: number,
 export function oddJobMapLabel(state: Snapshot, viewer: number) {
   const player = state.players.find(({ id }) => id === viewer)
   return oddTasks(state).map((task) => {
-    const { title, kind } = oddJob(task.id)
-    const at = kind === 'search' && !task.figure!.met ? searchArea(task) : task.figure ?? oddSite(task).at ?? oddCentre(task)
-    return player ? `${title}, ${wayTo(player, at)}` : title
+    const { title } = oddJob(task.id)
+    return player ? `${title}, ${wayTo(player, oddWhere(task))}` : title
   }).join('. ')
 }
 

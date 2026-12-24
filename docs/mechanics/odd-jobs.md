@@ -48,7 +48,7 @@ Each has one or more sites, and a job never uses the same site twice in a row wh
 
 ## Doing the work
 
-**On the board.** Take a job at the harbor board with empty hands. The crew has one board slot: a [harbor order](crew-orders.md) or an odd job, never both. An odd job can be set aside at the board for free. It stays pinned up until dawn and keeps what is already done, and both players are told. **Why:** either player can press the button, so it must not throw away a partner's work. A job the crew has taken lasts until it is finished, through sleep and restarts.
+**On the board.** Take a job at the harbor board with empty hands. The crew has one board slot: a [harbor order](crew-orders.md) or an odd job, never both. An odd job can be set aside at the board for free. It stays pinned up until dawn and keeps what is already done or in a pocket, and both players are told. **Why:** either player can press the button, so it must not throw away a partner's work. A job the crew has taken lasts until it is finished, through sleep and restarts.
 
 **Gathering.** Each thing lies at a gold ring and a gold map dot. Press **E** to pick it up. Small things go in a pocket, so a tool stays in hand. Take them to the teal ring and press **E**. Two players can split the beach. The job pays when the last piece is in.
 
@@ -84,7 +84,8 @@ The host decides, so both screens always show the same day.
 | Event | What happens |
 | --- | --- |
 | A player leaves or reloads | What they carried goes back to its spot. Someone they were leading waits. |
-| A carrier falls asleep, or drives off with sand or feed | The thing goes back to its spot. A partner can also fetch a feed bucket that nobody is using. |
+| A carrier falls asleep, or drives off with sand or feed | The thing goes back to its spot. A partner can also take over a feed bucket after a minute without progress. |
+| A guide stands still for a minute | The walker or ewe waits, and either player can lead. |
 | The host restarts | The board, the active job, the callout, craft levels and trust are all restored. |
 | An older save | It gets a seed and its first board on the next tick. |
 | A later version drops or changes a job | The save still loads. Only the job that no longer fits is let go. |
