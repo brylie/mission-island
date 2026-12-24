@@ -89,12 +89,13 @@ export function createOddJobs(state: Snapshot, notify: CrewBroadcast, checkpoint
   function workSpot(task: OddTask, index: number, player: Player) {
     const spot = task.spots[index]
     const { kind } = oddJob(task.id)
+    // Look at how long the feed has been idle before this press resets the clock.
+    if (spot.by !== null && !feedIdle(task, player.id)) return
     touch(task)
     if (kind === 'fire') {
       task.buckets!.push(player.id)
       return
     }
-    if (spot.by !== null && !feedIdle(task, player.id)) return
     spot.by = kind === 'gather' || kind === 'stray' ? player.id : 'done'
     if (kind === 'search') notify({ type: 'odd-job', event: 'sign', id: task.id, site: task.site, direction: signBearing(task, index) })
     const { finished, total } = oddProgress(task)
