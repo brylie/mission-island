@@ -120,7 +120,8 @@ export function prepareJuniperSave(original?: IslandSave) {
   for (const point of [...loose, ...crew]) pads.push({ point, radius: looseRadius })
 
   function clear(point: Point, radius: number, together: (Point & { y?: number })[], floor = groundHeight(point)) {
-    if (!needsRoom(point, radius, original)) return
+    // A crate higher in a stack can lean into a new wall while the lowest one is clear of it.
+    if (!needsRoom(point, radius, original) && !together.some((body) => body !== point && needsRoom(body, looseRadius, original))) return
     const group = new Set<Point>(together)
     const fits = (at: Point, room: number) => !needsRoom(at, room) && canOccupyGround(at, room, 0)
       && pads.every((pad) => group.has(pad.point) || distance(pad.point, at) >= pad.radius + room)
@@ -129,7 +130,6 @@ export function prepareJuniperSave(original?: IslandSave) {
         const heading = Math.PI + i * (Math.PI + Math.PI) / directions
         const at = offset({ ...point, heading }, 0, gap)
         const dx = at.x - point.x, dz = at.z - point.z
-        // A crate higher in a stack can lean out past the one that finds the spot.
         if (!fits(at, radius) || !together.every((body) => body === point || fits({ x: body.x + dx, z: body.z + dz }, looseRadius))) continue
         const dy = groundHeight(at) - floor
         for (const body of together) {

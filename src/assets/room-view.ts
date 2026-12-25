@@ -75,8 +75,8 @@ export function roomView(m: MeshFactory, room: typeof walkInRooms[number], name:
   // Materials take the first four lights in a mesh's list. This one stays on
   // for its own room, so a torch lit earlier cannot leave the room dark.
   light.includedOnlyMeshes = [...lining.getChildMeshes(), ...furniture.getChildMeshes()]
-  // Somebody on the street outside keeps the light of their own torch.
-  const shareLight = crewLamp(light, (at) => roomAt(at) === room)
+  // Somebody on the street, or gliding over the roof, keeps the light of their own torch.
+  const shareLight = crewLamp(light, (at) => at.y < room.plan.storey && roomAt(at) === room)
   return {
     furniture,
     light,

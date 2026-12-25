@@ -7,6 +7,7 @@ import { roofShare } from './audio/countryside-player'
 import { movingBrush } from './simulation/brush-shelter'
 import { attentionTo, shoesAt } from './crew-floor'
 import { cushionFor, type Cushion } from './sitting'
+import { lampGuests } from './assets/room-lamp'
 import { raisedCup, teaCups } from './assets/tea-cups'
 import { poseRoadCrew, roadSeat, type RoadModel } from './assets/crew-riders'
 import { poseListener } from './assets/crew-poses'
@@ -279,6 +280,6 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     return { face: head.nose, arms, hands: gear.map((hand) => hand.grip) }
   }
 
-  // Counted last, when everybody has a cup. The lamp of a room lights only these.
-  return { contacts, farmTools, figures: crew.map(({ root }) => ({ root, meshes: root.getChildMeshes() })), skiffGear, waterline, update }
+  // Listed last, when everybody has a cup.
+  return { contacts, farmTools, figures: lampGuests(meshes.scene, crew), skiffGear, waterline, update }
 }

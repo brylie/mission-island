@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { setTimeout } from 'node:timers'
 import { PointLight } from '@babylonjs/core/Lights/pointLight.js'
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
@@ -11,7 +12,7 @@ import { cupBand, cupHandle, cupWall, teaLevel, turned } from '../src/assets/cup
 import { underSupperLamp } from '../src/lamp-roofs.ts'
 import { millShelter } from '../src/mill-hall.ts'
 import { loftDeck } from '../src/boat-loft.ts'
-import { crewLamp } from '../src/assets/room-lamp.ts'
+import { crewLamp, lampGuests } from '../src/assets/room-lamp.ts'
 import { joinery, starterHouseModel } from '../src/assets/geometry/starter-house.ts'
 import { teaRoomKits, teaService } from '../src/assets/geometry/tea-room.ts'
 import { openings, sashHeight, streetLight } from '../src/assets/window-seats.ts'
@@ -25,15 +26,15 @@ import { player, setup } from './support/game-harness.mjs'
 const room = roomFor('tea')
 const local = (x, z) => room.place({ x, z })
 
-test('an older stack of crates moves clear of the school together', (t) => {
+for (const [name, south] of [['', 47.9], [', even when only the upper crate meets the wall', 46.9]]) test(`an older stack of crates moves clear of the school together${name}`, (t) => {
   const h = setup(t, { players: [player(0)] })
   h.advance()
   const old = h.game.snapshotForSave()
   delete old.broadStreet
   const crates = old.world.items.filter(({ kind }) => kind === 'crate').slice(0, 2)
-  const floor = groundHeight({ x: 19.5, z: 47.9 })
+  const floor = groundHeight({ x: 19.5, z: south })
   for (const [i, crate] of crates.entries()) {
-    Object.assign(crate, { x: 19.5, z: 47.9 + i * 0.35, y: floor + 0.445 + i * 0.89, holder: null, delivered: false, stowed: undefined, onBed: false, rotation: null, heading: 0 })
+    Object.assign(crate, { x: 19.5, z: south + i * 0.35, y: floor + 0.445 + i * 0.89, holder: null, delivered: false, stowed: undefined, onBed: false, rotation: null, heading: 0 })
   }
   const school = buildings.find(({ frontage }) => frontage === 'school')
   const moved = prepareJuniperSave(old).world.items.filter(({ id, kind }) => kind === 'crate' && crates.some((crate) => crate.id === id))
@@ -131,7 +132,35 @@ test('after dark a room lights whoever walks in, although a street lamp got ther
 })
 
 test('the supper lamp leaves people outside the mill and the loft to their own lights', () => {
-  assert.ok(underSupperLamp(millShelter) && underSupperLamp(loftDeck))
+  const mill = { ...millShelter, y: groundHeight(millShelter) }, deck = { ...loftDeck, y: groundHeight(loftDeck) }
+  assert.ok(underSupperLamp(mill) && underSupperLamp(deck))
+  for (const floor of [mill, deck]) assert.ok(!underSupperLamp({ ...floor, y: floor.y + 6 }), 'a pilot above the roof')
   // At the cottages near the loft, and on the long walk up to the mill.
-  for (const at of [{ x: -55, z: -4 }, { x: loftDeck.x, z: loftDeck.z - loftDeck.d }, { x: millShelter.x + 150, z: millShelter.z }]) assert.ok(!underSupperLamp(at))
+  for (const at of [{ x: -55, z: -4 }, { x: loftDeck.x, z: loftDeck.z - loftDeck.d }, { x: millShelter.x + 150, z: millShelter.z }]) assert.ok(!underSupperLamp({ ...at, y: groundHeight(at) }))
+})
+
+test('clothes put on later join their owner under the lamp, and the cup stays with them', async () => {
+  const scene = new Scene(new NullEngine())
+  const lamp = new PointLight('room', Vector3.Zero(), scene)
+  lamp.includedOnlyMeshes = [new Mesh('table', scene)]
+  const root = new TransformNode('crewmate', scene)
+  const dress = (name) => {
+    const mesh = new Mesh(name, scene)
+    mesh.parent = root
+    return mesh
+  }
+  const cup = dress('cup'), shirt = dress('shirt')
+  const guests = lampGuests(scene, [{ root }]), share = crewLamp(lamp, () => true)
+  cup.parent = null
+  share(true, guests)
+  shirt.dispose()
+  const oilskin = dress('oilskin')
+  // Babylon announces a new mesh a moment later.
+  await new Promise((resolve) => {
+    setTimeout(resolve, 20)
+  })
+  share(true, guests)
+  assert.deepEqual(lamp.includedOnlyMeshes.map(({ name }) => name), ['table', 'cup', 'oilskin'])
+  assert.ok(oilskin.lightSources.includes(lamp))
+  scene.getEngine().dispose()
 })
