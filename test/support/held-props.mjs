@@ -28,8 +28,9 @@ export function checkTrayHold({ all, fingers, thumb }, who) {
   const { w, d, lip, board } = teaService.tray
   const end = (w + board) / 2, under = -board / 2
   const index = fingers.at(-1).filter(({ x, z }) => Math.abs(x) < end - 0.02 && Math.abs(z) < d / 2)
+  assert.ok(index.length, `the index finger is not under the board, ${who}`)
   const gap = under - Math.max(...index.map(({ y }) => y))
-  assert.ok(index.length && Math.abs(gap) < 0.008, `the index finger is ${gap} m below the board, ${who}`)
+  assert.ok(Math.abs(gap) < 0.008, `the index finger is ${gap} m below the board, ${who}`)
   for (const finger of fingers) assert.ok(finger.every(({ x, y }) => Math.abs(x) > end || y < 0), `no finger comes through the board, ${who}`)
   const rest = Math.min(...thumb.map(({ x, y, z }) => Math.hypot(
     Math.max(0, Math.abs(x) - end, end - board - Math.abs(x)),
@@ -50,6 +51,7 @@ export function checkCupHold({ all, fingers, thumb }, who) {
   const { rim, height, foot, top } = teaService.cup
   const off = ({ x, y, z }) => Math.hypot(x, z) - (foot + (top - foot) * (y - rim) / height)
   const beside = ({ y }) => y > rim && y < rim + height
+  for (const digit of [thumb, ...fingers.slice(2)]) assert.ok(digit.some(beside), `a digit is not level with the cup, ${who}`)
   const nearest = (points) => points.filter(beside).reduce((best, point) => off(point) < off(best) ? point : best)
   const contact = [nearest(thumb), ...fingers.slice(2).map(nearest)]
   for (const point of contact) assert.ok(off(point) < 0.012, `a digit is ${off(point)} m off the cup, ${who}`)

@@ -1,6 +1,6 @@
 # Crew character art direction
 
-**Playable · Last tended 2026-12-25.** Compare the two [starting portraits](../../src/crew-appearance.ts) in [Crew portraits](../workbench.md#compare-crew-portraits). Amber starts with an oval face, round sea-blue eyes, natural brows, round nose, soft mouth and swept chestnut curls. Blue starts with a round face, almond-shaped moss eyes, arched brows, small nose, bow mouth and copper ponytail. These defaults follow the returning player through a change of seat or uniform. Explicit [wardrobe choices](../player-guide.md#make-a-face) take precedence.
+**Playable · Last tended 2026-12-26.** Compare the two [starting portraits](../../src/crew-appearance.ts) in [Crew portraits](../workbench.md#compare-crew-portraits). Amber starts with an oval face, round sea-blue eyes, natural brows, round nose, soft mouth and swept chestnut curls. Blue starts with a round face, almond-shaped moss eyes, arched brows, small nose, bow mouth and copper ponytail. These defaults follow the returning player through a change of seat or uniform. Explicit [wardrobe choices](../player-guide.md#make-a-face) take precedence.
 
 ## Reading a face
 
@@ -91,8 +91,9 @@ Reaching a point is only half of a hold. The arm solver puts one mark on the han
 
 - **Turn before you curl.** With the thumb up, a crew thumb sits in front of the palm and would pass through a board. Turning the tray hand about 56° moves the thumb outside the end rail and brings the fingers underneath.
 - **The prop keeps its size and the hand does not.** A tall person’s hand is about 39% larger than a short person’s. The cup hold marks the palm and adds the cup’s own radius, so the palm stays at the wall of the cup for everyone.
-- **Fit to the skin.** The [hold tests](../../test/tea-hold.test.mjs) pose the real hand surface and measure it against the tray and the cup for nine body shapes. They check that the fingers and thumb touch, and that the hand sinks in by no more than about a centimetre. The tray has raised rails, and they count too. An early version checked only the flat board, so a thumb pushed through the rail and still passed. Lowering the rail and thinning the board to 16 mm each made one hold work for every hand. The numbers came from a throwaway search that scored the same distances, then from looking at the result. The first search ignored where the hand came from and held the cup from above like a claw, so always look as well as measure. Look from above the rail and from below as well, because the front view hides a thumb that passes through.
+- **Fit to the skin.** The [hold tests](../../test/tea-hold.test.mjs) pose the real hand surface and measure it against the tray and the cup for nine body shapes. They check that the thumb and index finger meet the tray, that the thumb and first two fingers meet the cup, and that the hand sinks in by no more than about a centimetre. The tray has raised rails, and they count too. An early version checked only the flat board, so a thumb pushed through the rail and still passed. Lowering the rail and thinning the board to 16 mm each made one hold work for every hand. The numbers came from a throwaway search that scored the same distances, then from looking at the result. The first search ignored where the hand came from and held the cup from above like a claw, so always look as well as measure. Look from above the rail and from below as well, because the front view hides a thumb that passes through.
 - **Test the figure that the game draws.** The first tests applied the grip themselves, so they still passed when the game stopped using it. The [placed figure test](../../test/placed-figure.test.mjs) now measures the drawn hands against the drawn tray and cup.
+- **One point for the prop and both hands.** `trayPoint` in [crew reach](../../src/assets/crew-reach.ts) places the drawn tray and aims both hands, so moving the tray moves the hold with it.
 - **Prop or posture.** A load also sets how the body stands. A crate bends the knees and braces the back. A tray does neither, and it stops the twist and sway of an ordinary walk, so the tea looks level.
 
 | Option for the tray | Why it was or wasn’t used |
@@ -100,7 +101,7 @@ Reaching a point is only half of a hold. The arm solver puts one mark on the han
 | Keep the crate hold and remove the crouch | The palms would still face the tray without holding it. |
 | Keep the 0.76 m tray with a new hand shape | That width was chosen for the crate grip. It pushes the hands out past the shoulders. |
 | Carry a cup without a tray | The tray shows from across the room that a guest has been to the counter. |
-| A narrower tray, held under the ends at elbow height | **Used.** |
+| A narrower tray, held under the ends just below elbow height | **Used.** |
 
 ## Archive of the early fittings
 

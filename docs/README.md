@@ -1,6 +1,6 @@
 # Mission Island design handbook
 
-**Reference · Handbook index · Last tended 2026-12-25**
+**Reference · Handbook index · Last tended 2026-12-26**
 
 Mission Island is a third-person co-op game about two people making a home on a working island. One good session might end with three crates delivered. Another might end with a carrot harvest and the discovery of a path the crew has driven past a dozen times.
 
@@ -18,7 +18,7 @@ Mission Island is a third-person co-op game about two people making a home on a 
 | What are we making, and what should a session feel like? | [Product and game design](game-design.md) and [creative direction and inspirations](design/creative-direction.md) |
 | How can I see somebody at a table or on a path without playing? | [Place a figure in the landscape](workbench.md#place-a-figure-in-the-landscape) |
 | How do I compare faces, expressions and viewing distances? | [Crew portraits in the Workbench](workbench.md#compare-crew-portraits) and the [live study](../workbench.html#portraits) |
-| How are crew members built, and why do their arms need a mount? | [Crew character art](design/crew-character-art.md) |
+| How are crew members built, why do their arms need a mount, and how does a hand fit a prop? | [Crew character art](design/crew-character-art.md) |
 | How can I trace a story or change what a resident asks for? | [Storylines in the Workbench and terminal](storylines.md) |
 | How do jobs teach practical skills and lead to later careers? | [Learning through island work](design/learning-and-careers.md) and the [Co-op Gameplay Designer skill](../.agents/skills/mission-island-coop-gameplay/SKILL.md) |
 | How do jobs, favors and incidents share the crew’s attention? | [Island activity scheduler](design/island-activity-scheduler.md) |

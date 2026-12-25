@@ -1,6 +1,6 @@
 # Design decisions and open questions
 
-**Type: reference · Established decisions with open questions · Last tended 2026-12-25.** Older tables use the three-column format. Alternatives are recorded alongside the reason.
+**Type: reference · Established decisions with open questions · Last tended 2026-12-26.** Older tables use the three-column format. Alternatives are recorded alongside the reason.
 
 Record a choice here when another designer could reasonably make the opposite choice while working on a different system. Include the reason, the consequence a player can notice, and the evidence that would make the team revisit it. GitHub issues hold the implementation work.
 
