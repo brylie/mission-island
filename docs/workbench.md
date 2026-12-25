@@ -90,7 +90,7 @@ Some views need a person in them: a seat, a cup, a lamp at night. Open [A guest 
 1. Choose **Crew 1** or **Crew 2**, then press **Look at the figure**. A new figure starts in Tide Tea, which may be far from your view.
 2. Choose a **height**, short, regular or tall, and a **pose**: standing, walking or seated. **Seated** picks the nearest chair.
 3. Choose a **place**. A named chair in Tide Tea or Seabrook School sets the position, facing and seated pose for you. **Map position** uses the X, Z and facing settings. Facing is in degrees clockwise from north, so 90 looks east.
-4. In the tea room, choose a **tea** and how much is **left in the cup**. A seated figure has the cup on the table. A standing or walking one carries it on the tray. For a seated figure, **Cup** set to **At the lips** holds it in the middle of a sip. The steam stops when the cup is empty. Elsewhere the figure has no cup, because in the game a cup never leaves the room.
+4. In the tea room, choose a **tea** and how much is **left in the cup**. A seated figure has the cup on the table. A standing or walking one carries it on the tray. For a seated figure, **Cup position** set to **At the lips** holds it in the middle of a sip. The steam stops when the cup is empty. Elsewhere the figure has no cup, because in the game a cup never leaves the room.
 
 **Look at the figure** moves the camera in front of it. Beside a wall it goes further round, so it stays in the room. **Stand the figure at the focus** brings it to the point you are looking at, even after you have panned. A setting that would change nothing is greyed out. Change **Island hour** to compare day with lamplight. At dusk a face can be in shadow from the front, so orbit to the lit side. The line at the top of the view names the figure, its place and its cup.
 
@@ -103,7 +103,7 @@ A walking figure steps on the spot. The island clock decides the step, so a paus
 | Part | Meaning | Example |
 | --- | --- | --- |
 | `crew` | Which crew figure, 1 or 2. Always needed. | `crew=1` |
-| `height` | `low`, `medium` (the default) or `tall`. | `height=tall` |
+| `height` | `low` (Short), `medium` (Regular, the default) or `tall`. | `height=tall` |
 | `seat` | A chair: `tea-1` to `tea-8`, or `school-1` to `school-11`. | `seat=tea-1` |
 | `at` | X, Z and an optional facing from 0 to 359 degrees, when there is no `seat`. | `at=49.5,24.4,90` |
 | `pose` | `standing` (the default) or `walking`, with `at`. With a `seat` you can leave it out, because the figure always sits. | `pose=walking` |

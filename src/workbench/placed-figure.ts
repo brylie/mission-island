@@ -74,7 +74,7 @@ export const figureControls = [
   { type: 'range', key: 'figureTurn', label: 'Figure facing (° clockwise from north)', value: 0, ...figurePlacement.turn, enabled: onFoot },
   { ...control('figureTea', 'Tea (in Tide Tea)', 'none', { none: 'No cup', ...teas }), enabled: (values) => placed(values) && mayHaveTea(values) },
   { ...control('figureCup', 'Tea left in the cup', `${sips} left`, cups), enabled: (values) => placed(values) && hasTea(values) },
-  { ...control('figureCupAt', 'Cup (on a chair)', 'down', cupPlaces), enabled: (values) => placed(values) && mayDrink(values) },
+  { ...control('figureCupAt', 'Cup position (seated)', 'down', cupPlaces), enabled: (values) => placed(values) && mayDrink(values) },
 ] satisfies NonNullable<Entry['controls']>
 
 export const nobodyPlaced: Values = Object.fromEntries(figureControls.map(({ key, value }) => [key, value]))
@@ -200,7 +200,7 @@ export function placedFigure(values: Values, clock: number): PlacedFigure | unde
   }
 }
 
-// The address keeps a figure in up to four parts, such as `crew=1&seat=tea-1&tea=mint,2` or
+// The address keeps a figure in up to five parts, such as `crew=1&seat=tea-1&tea=mint,2` or
 // `crew=2&at=49.5,24.8,90&pose=walking`. They sit beside the camera of a shared view.
 const addressKeys = ['crew', 'height', 'seat', 'at', 'pose', 'tea'] as const
 
@@ -244,7 +244,7 @@ function readTea(text: string | null): Values | string {
   const cup = `${left} left`
   return !extra.length && Object.hasOwn(teas, blend) && Object.hasOwn(cups, cup) && Object.hasOwn(cupPlaces, cupAt)
     ? { figureTea: blend, figureCup: cup, figureCupAt: cupAt }
-    : `tea needs one of ${Object.keys(teas).join(', ')}, 0 to ${sips} sips left, and up for a cup at the lips`
+    : `tea needs one of ${Object.keys(teas).join(', ')}, 0 to ${sips} sips left, and up for a cup at the lips, for example tea=mint,2,up`
 }
 
 // Undefined when the address names nobody. A mistake says what is wrong, so a script never

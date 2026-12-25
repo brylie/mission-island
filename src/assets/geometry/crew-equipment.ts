@@ -3,8 +3,8 @@ export const crewToolGrip = { offsetX: 0.081, y: -0.572, z: 0.0125 } as const
 
 // A hold with its own hand shape. The point is where the hand meets the prop. Then come the curl of
 // the fingers, the opening of the thumb, and the turn and bend of the wrist in radians.
-// Tray: the palm turns up, the fingers lie under the board and the thumb comes over the rim.
-export const trayGrip = { offsetX: 0.061, y: -0.63, z: 0.115, curl: 0.1, spread: 0, turn: 0.7, bend: 0.65 } as const
+// Tray: the palm turns up, the fingers lie under the board and the thumb lies along the end rail.
+export const trayGrip = { offsetX: 0.063, y: -0.6, z: 0.117, curl: 0.055, spread: 0, turn: 0.976, bend: 0.797 } as const
 // Cup: the point is on the palm, and the cup's own radius is added to reach its middle.
 // The swivel lifts the elbow away from the ribs.
 export const cupGrip = { offsetX: 0.12, y: -0.573, z: 0.1, curl: 0.55, spread: 0.65, turn: 1.5, bend: 0.32, swivel: 1.55 } as const

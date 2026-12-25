@@ -15,6 +15,7 @@ import { landscapeSetupLink, readLandscapeAddress } from '../src/workbench/lands
 import { clearFigureAddress, figureActions, figureAddress, figureControls, namedSeats, nobodyPlaced, placedFigure, readFigureAddress, relatedFigureOptions } from '../src/workbench/placed-figure.ts'
 import { landscapeShotLink } from '../src/workbench/landscape-shot.ts'
 import { restoreOptions } from '../src/workbench/subject.ts'
+import { checkCupHold, checkTrayHold, skinBeside } from './support/held-props.mjs'
 
 const seated = { ...nobodyPlaced, figure: '1', figurePlace: 'tea-1', figurePose: 'seated', figureX: 47.65, figureZ: 21.1, figureTurn: 90, figureTea: 'heather', figureCup: '2 left' }
 const walking = { ...nobodyPlaced, figure: '2', figurePose: 'walking', figureX: 49.5, figureZ: 24.8, figureTurn: 90 }
@@ -163,6 +164,20 @@ test('the game’s own crew presentation sits, stands and walks the figure', asy
   for (const figureHeight of ['low', 'medium', 'tall']) {
     const [free, laden] = ['none', 'heather'].map((figureTea) => stance({ ...upright, figureHeight, figureTea }))
     assert.ok(laden.every((angle, i) => Math.abs(angle - free[i]) < 0.02), `one cup does not make a ${figureHeight} guest crouch: ${laden} beside ${free}`)
+  }
+
+  // The hands that the game draws hold the tray and the cup that the game draws.
+  const prop = (name) => service.getChildTransformNodes().find((node) => node.name === name)
+  const hands = (name) => one.root.getChildMeshes().filter((mesh) => mesh.name === 'Fingers and thumb')
+    .map((mesh) => skinBeside(Array.from(mesh.getVerticesData('position')), mesh, prop(name)))
+  for (const figureHeight of ['low', 'medium', 'tall']) {
+    // The tray takes a new height one frame after the body does.
+    for (let i = 0; i < 2; i++) draw({ ...upright, figureHeight }, 0, true)
+    const pair = hands('Tea tray')
+    assert.equal(pair.length, 2)
+    for (const hand of pair) checkTrayHold(hand, `drawn ${figureHeight} guest`)
+    for (let i = 0; i < 2; i++) draw({ ...seated, figureHeight, figureCupAt: 'up' }, 5, true)
+    checkCupHold(hands('Tea cup')[1], `drawn ${figureHeight} guest`)
   }
 
   // A walk holds its place, and one moment always shows the same step.
