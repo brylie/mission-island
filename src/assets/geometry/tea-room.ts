@@ -76,7 +76,7 @@ export const teaService = {
   cup: { table: 0.747, place: 0.24, side: 0.13, top: 0.045, foot: 0.028, height: 0.07, saucer: 0.078, rim: 0.012, handle: 0.045, reach: 0.03, bore: 0.009, sides: 18, glaze: '#f7ecd2', band: '#236b75', drop: 0.009, edge: 0.009 },
   // The tray sits in the same two hands as a small crate.
   tray: { ahead: 0.45, up: 1.08, w: 0.76, d: 0.3, lip: 0.035, board: 0.02, wood: '#8a5630' },
-  // From the table to just below the lips, in the sitter's own space.
+  // From the table to just below the lips of a medium-height sitter, in their own space.
   sip: { x: 0.06, y: 1.47, z: 0.33, tilt: -0.5 },
   steam: { rise: 0.17, width: 0.075, start: 0.4, wisps: 4, sway: 0.012, pace: 0.6, opacity: 0.4, soft: 2.2 },
 } as const

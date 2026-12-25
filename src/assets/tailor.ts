@@ -162,9 +162,9 @@ export function createTailor(m: MeshFactory, body: TransformNode, kit: Rig) {
     ripple = drape(shell, cut, a.build === 'lean')
     tailorCuts(m, root, cut, base, trim)
     if (cut === 'apron') return
-    fullSleeves(root, base, cut, shellDye)
+    fullSleeves(base, cut, shellDye)
   }
-  function fullSleeves(root: TransformNode, base: string, cut: Cut, cloth: ReturnType<typeof createIslandMaterial>) {
+  function fullSleeves(base: string, cut: Cut, cloth: ReturnType<typeof createIslandMaterial>) {
     // Full coats replace the short sleeve and roll. A rigid extension
     // under the roll would shear when a hand comes up to the face.
     for (const mesh of kit.cloth) if (mesh.name === 'Set-in shirt sleeve')mesh.setEnabled(false)
@@ -174,6 +174,9 @@ export function createTailor(m: MeshFactory, body: TransformNode, kit: Rig) {
     for (const [i, arm] of kit.arms.entries()) {
       const side = i ? 1 : -1
       const rows = t.sleeve.map(([y, x, z, w, d]) => [y, side * x, z, w, d] as const)
+      // Hang each sleeve from its shoulder mount, clear of the torso fitting.
+      const root = join(m, arm.parent as TransformNode)
+      roots.push(root)
       const sleeve = createSwimArm(m, root, arm, side, base, rows, crewArmClothing.sleeve, kit.hands[i])
       sleeve.mesh.material = cloth
       clothMap(sleeve.mesh, cut)

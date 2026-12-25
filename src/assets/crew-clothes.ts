@@ -1,13 +1,13 @@
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer'
 import { fingerPose, waxedBoot, bootLacing } from './crew-craft'
 import { craft } from './geometry/crew-craft'
-import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { MeshFactory } from '../island-meshes'
 import { closedRings, garment, sweptDetail } from './crew-shapes'
 import { swimShoulder } from './geometry/crew-swim-arm'
 import { wristNormals } from './crew-wrist'
+import { fitCuff, fitMount, mountArm } from './crew-shoulder'
 import { createSwimArm } from './crew-swim-arm'
 import { createSwimsuit } from './crew-swimsuit'
 import { crewHips, thighJoin } from './geometry/crew-hips'
@@ -68,8 +68,8 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
   const form = (parent: TransformNode, name: string, rows: Contour, softness: number = clothSoftness) =>
     garment(meshes, parent, name, blank, rows, softness)
   const { pivot: hipPivot, trouserLeg, trouserHem, deckShorts, shortCuff, boot, bootOutsole, shodAnkle, swimCalf } = crewLegClothing
-  const fingers: ReturnType<typeof fingerPose>[] = []
-  const { pivot: armPivot, sleeve, cuff } = crewArmClothing
+  const fingers: ReturnType<typeof fingerPose>[] = [], rolls: Mesh[] = []
+  const { sleeve, cuff } = crewArmClothing
 
   for (const side of [-1, 1]) {
     const leg = new TransformNode('Hip', meshes.scene)
@@ -91,21 +91,17 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
     swimCalves.push(form(leg, 'Calf above shoe', mirrorContour(swimCalf, side)))
     swimBareFeet.push(bareLeg(meshes, leg, side, true, blank))
 
-    const arm = new TransformNode('Shoulder', meshes.scene)
-    arm.parent = root
-    arm.position.set(side * armPivot.x, armPivot.y, armPivot.z)
+    const { mount, arm, hand } = mountArm(root, side)
     arms.push(arm)
-    const elbow = crewArmClothing.elbow
-    const hand = new TransformNode('Elbow', meshes.scene)
-    hand.parent = arm
-    hand.setPivotPoint(new Vector3(side * elbow.x, elbow.y, elbow.z))
     hands.push(hand)
-    const jacket = createSwimArm(meshes, root, arm, side, blank, mirrorContour(sleeve.slice(0, 1), side), sleeve.slice(1))
+    const jacket = createSwimArm(meshes, mount, arm, side, blank, mirrorContour(sleeve.slice(0, 1), side), sleeve.slice(1))
     swimArms.push(jacket)
     cloth.push(jacket.mesh)
-    trim.push(form(arm, 'Rolled cuff', mirrorContour(cuff, side)))
+    const roll = form(arm, 'Rolled cuff', mirrorContour(cuff, side))
+    trim.push(roll)
+    rolls.push(roll)
     const forearm = mirrorContour(crewArmClothing.forearm, side)
-    const exposed = createSwimArm(meshes, root, arm, side, blank, forearm, 'rolled', hand)
+    const exposed = createSwimArm(meshes, mount, arm, side, blank, forearm, 'rolled', hand)
     swimArms.push(exposed)
     shirtedSkin.push(exposed.mesh)
     // Stop just inside the cuff. A second elbow under a knit sleeve
@@ -116,7 +112,7 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
     wristNormals(side)(palm.getVerticesData(VertexBuffer.PositionKind)!, normals)
     palm.setVerticesData(VertexBuffer.NormalKind, normals)
     longSkin.push(palm)
-    const swimArm = createSwimArm(meshes, root, arm, side, blank, forearm, undefined, hand)
+    const swimArm = createSwimArm(meshes, mount, arm, side, blank, forearm, undefined, hand)
     swimArms.push(swimArm)
     bareLimbs.push(swimArm.mesh)
     const digits = fingerPose(meshes, hand, side, blank)
@@ -152,5 +148,12 @@ export function createCrewClothes(meshes: MeshFactory, root: TransformNode, pelv
   const { chestSeam } = crewSwimsuit
   const swimSeam = sweptDetail(meshes, root, 'Swimsuit chest seam', blank, chestSeam.path, chestSeam.normal)
   meshes.shadows.removeShadowCaster(swimSeam, false)
-  return { throat, shoulders, hands, fingers, hips, shorts, shortCuffs, arms, legs, skin, cloth, trim, torso, inset, trousers, shoes, ankles, bareFeet, bareLimbs, swimsuit, swimSeam, shirtedSkin, longSkin, swimArms, swimCalves, swimBareFeet }
+  // The arms keep their own proportions, so refit them whenever the torso changes size.
+  function fitBuild() {
+    for (const [i, arm] of arms.entries()) {
+      fitMount(arm)
+      fitCuff(rolls[i], arm, i ? 1 : -1)
+    }
+  }
+  return { fitBuild, throat, shoulders, hands, fingers, hips, shorts, shortCuffs, arms, legs, skin, cloth, trim, torso, inset, trousers, shoes, ankles, bareFeet, bareLimbs, swimsuit, swimSeam, shirtedSkin, longSkin, swimArms, swimCalves, swimBareFeet }
 }

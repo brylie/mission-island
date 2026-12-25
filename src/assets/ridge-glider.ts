@@ -1,3 +1,5 @@
+import { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import { holdPoint } from './crew-reach'
 import { settle } from './crew-poses'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
@@ -17,8 +19,6 @@ const landingRingVerticesPerSegment = 2
 const bandColorPeriod = 2
 
 const pilotHeadPitch = 0.17
-const pilotArmPitch = -1.42
-const pilotArmRoll = 0.17
 const pilotHipPitch = 0.2
 const pilotKneePitch = 0.42
 
@@ -109,9 +109,14 @@ export function createRidgeCourse(meshes: MeshFactory) {
 export function poseHangGliderPilot(pilot: ReturnType<typeof createCrew>, blend: number) {
   settle(pilot)
   pilot.look(pilotHeadPitch, 0, 0, blend)
+  const { controlBar: [, barY, barZ], handSpread } = ridgeGliderTrim
+  const wing = pilot.root.computeWorldMatrix(true)
   for (const [i, arm] of pilot.arms.entries()) {
-    arm.rotation.x += (pilotArmPitch - arm.rotation.x) * blend
-    arm.rotation.z += ((i ? pilotArmRoll : -pilotArmRoll) - arm.rotation.z) * blend
+    const sign = i ? 1 : -1
+    const hold = holdPoint(arm, Vector3.TransformCoordinates(new Vector3(handSpread * sign, barY, barZ), wing), sign)
+    arm.rotation.x += (hold.arm - arm.rotation.x) * blend
+    arm.rotation.z += (hold.side * sign - arm.rotation.z) * blend
+    pilot.hands[i].rotation.x = -hold.elbow
     const leg = pilot.legs[i]
     leg.rotation.x += (pilotHipPitch - leg.rotation.x) * blend
     pilot.knees[i](pilotKneePitch, blend)

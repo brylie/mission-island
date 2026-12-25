@@ -20,7 +20,7 @@ export const loanToolboxModel = {
 
 // The emitter uses the forward tip of this nozzle in tool-local coordinates.
 const nozzle = { height: 0.98, center: 0.19, length: 0.35, width: 0.15, thickness: 0.12 } as const
-export const extinguisherMount = { x: -0.49, y: 0.24, z: 0.59 } as const
+export const extinguisherMount = { x: -0.49, y: 0.24, z: 0.65 } as const
 export const extinguisherModel = {
   handle: { x: 0.146, y: 0.986, z: -0.252, width: 0.034, height: 0.166, bracket: 0.18 },
   tank: { y: 0.48, diameter: 0.56, height: 0.83, color: '#d4513d' },

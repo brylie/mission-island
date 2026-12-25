@@ -67,7 +67,10 @@ export function personalise(m: MeshFactory, rig: Rig, id: string) {
   const fit = portraits[id]
   if (!fit) return
   const head = rig.head.pivot
-  rig.root.scaling.set(fit.build, fit.height, fit.build)
+  // Scale the whole figure evenly and put the rest of the build into the torso.
+  // An uneven root would stretch every arm and leg that turns below it.
+  rig.root.scaling.setAll(fit.height)
+  rig.setBreadth(fit.build / fit.height)
   head.scaling.x *= fit.cheek
   head.scaling.y *= fit.chin
   rig.beat.seed = fit.habit
@@ -83,4 +86,5 @@ export function personalise(m: MeshFactory, rig: Rig, id: string) {
     const color = id === 'mara' ? oilskin : id === 'wren' ? indigo : straw
     assembly(m, 'Folded scarf', (root) => scarf(m, root, color)).parent = rig.body
   }
+  rig.fitPose()
 }

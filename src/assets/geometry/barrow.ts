@@ -36,7 +36,7 @@ export const barrowFeet = { halfWidth: 0.326, z: -0.355 } as const
 
 export const barrowFrame = {
   rail: { center: [0.31, 0.617, 0.029], size: [0.057, 0.059, 1.04], pitch: 0.43, splay: 0.29, color: '#8b6947' },
-  grip: { center: { x: 0.46, y: 0.9, z: -0.48 }, size: [0.07, 0.074, 0.18], color: '#5d4934' },
+  grip: { center: { x: 0.46, y: 0.9, z: -0.48 }, size: [0.07, 0.074, 0.18], handHold: 0.05, color: '#5d4934' },
   axleStrut: { center: [0.205, 0.39, 0.44], size: [0.039, 0.32, 0.049], splay: 0.51, color: '#485954' },
   leg: { x: 0.28, y: 0.249, size: [0.05, 0.494, 0.052], splay: 0.19, color: '#50605a' },
   legBrace: { center: [0.25, 0.246, -0.239], size: [0.039, 0.54, 0.042], pitch: -0.46, color: '#50605a' },

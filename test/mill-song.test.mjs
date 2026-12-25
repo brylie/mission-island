@@ -2,8 +2,6 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { Scene } from '@babylonjs/core/scene.js'
-import { crewArmClothing, crewHipHeight } from '../src/assets/geometry/crew-clothing.ts'
-import { crewToolGrip } from '../src/assets/geometry/crew-equipment.ts'
 import { pick } from '../src/assets/mill-reach.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -18,6 +16,7 @@ import { jumpSpeed } from '../src/world.ts'
 import { hanging } from '../src/assets/geometry/mill-hanging.ts'
 import { canOccupyGround, stepPlayerOnTerrain } from '../src/simulation/movement.ts'
 import { prepareJuniperSave } from '../server/juniper-save.ts'
+import { crewTorso, palmOf } from './support/crew-arm.mjs'
 import { setup, player, tokens } from './support/game-harness.mjs'
 
 const music = countryside.string
@@ -91,28 +90,18 @@ test('Sol keeps both hands over the board, including after sustained wrist turns
   const root = new TransformNode('Player', scene)
   root.position.set(hall.x + table.x, hall.y + mill.heights.threshold, hall.z + p.stand)
   root.rotation.y = Math.PI
-  const chest = new TransformNode('Spine', scene)
-  chest.parent = root
-  chest.setPivotPoint(new Vector3(0, crewHipHeight, 0))
-  const { pivot, elbow } = crewArmClothing
-  const { offsetX, y, z } = crewToolGrip
+  const crew = crewTorso(scene, root)
   const target = new Vector3()
   let worst = 0, jump = 0
   for (const index of [0, 1]) {
     const sign = index ? 1 : -1
-    const arm = new TransformNode('Arm', scene)
-    arm.parent = chest
-    arm.position.set(pivot.x * sign, pivot.y, pivot.z)
-    const wrist = new TransformNode('Hand', scene)
-    wrist.parent = arm
-    wrist.setPivotPoint(new Vector3(elbow.x * sign, elbow.y, elbow.z))
-    const artist = { arms: [arm, arm], hands: [wrist, wrist], fingers: [{ curl() {} }, { curl() {} }] }
+    const artist = { arms: crew.arms, hands: crew.hands, fingers: [{ curl() {} }, { curl() {} }] }
     let prior
     for (let time = 0; time < music.gap * music.melodies.length + 1; time += 1 / 60) {
       const sway = p.sway * Math.sin(time * p.phase)
-      chest.rotation.set(p.lean + sway, 0, sway)
+      crew.body.rotation.set(p.lean + sway, 0, sway)
       pick(artist, supperScore(time, 19.42), index, target, 1)
-      const hand = Vector3.TransformCoordinates(new Vector3(sign * offsetX, y, z), wrist.computeWorldMatrix(true))
+      const hand = palmOf(crew, sign)
       worst = Math.max(worst, Vector3.Distance(hand, target))
       if (prior) jump = Math.max(jump, Vector3.Distance(hand, prior))
       prior = hand

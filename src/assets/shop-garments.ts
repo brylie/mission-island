@@ -38,7 +38,7 @@ function createShopGarment(meshes: MeshFactory, rig: GarmentRig, id: StockId, dy
     buildTopBody(meshes, id, anchor, dye)
     if (shopTops[id].sleeveless) return [anchor]
     return [anchor, ...rig.arms.map((arm, i) => {
-      const sleeve = garmentRoot(id, rig.root)
+      const sleeve = garmentRoot(id, arm.parent as TransformNode)
       rig.sleeves.push(buildSleeve(meshes, id, sleeve, arm, rig.hands[i], i ? 1 : -1, dye))
       return sleeve
     })]
