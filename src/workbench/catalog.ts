@@ -35,6 +35,7 @@ import { greenStudies } from './green-studies'
 import { furnishingStudies } from './furnishing-studies'
 import { listeningStudy } from './listening-study'
 import { landscapeStudy } from './landscape-study'
+import { withFigure } from './placed-figure'
 import { roadDesignerStudy } from './road-designer-study'
 import { materialStudies } from './material-studies'
 import { mechanicStudies } from './mechanic-studies'
@@ -83,7 +84,7 @@ export const entries: Entry[] = [
   residentRoutinesStudy,
   ...furnishingStudies,
   ...greenStudies,
-  landscapeStudy,
+  withFigure(landscapeStudy),
   listeningStudy,
   recreationStudy,
   roadDesignerStudy,

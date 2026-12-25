@@ -53,6 +53,8 @@ interface CrewFrame {
   viewer: number
   truckStep: Point
   speaker?: Point
+  // The Workbench holds one step of a walk in place. In play the ground covered decides.
+  stride?: { cycle: number, swing: number }
 }
 
 function loadPose(state: Snapshot, player: Player, pushing: boolean, held?: ReturnType<typeof carryPose>) {
@@ -82,6 +84,8 @@ function blinkPlayer(character: CrewRig, player: Player, time: number, rain: num
   const outside = road && player.vehicle !== 'tractor' ? 0 : 1 - roofShare(player)
   character.blink(time, rain * outside, player.under === undefined && !player.sleeping ? outside : 0)
 }
+
+const heldStep = (held: CrewFrame['stride'], cycle: number) => held && { cycles: held.cycle - cycle, stride: held.swing }
 
 function walkingOnLand(player: Player, pushing: boolean) {
   return player.grounded && !player.truckSurface && !player.onBed && !pushing
@@ -154,7 +158,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     // Riding the truck bed moves the crew without walking.
     const step = wasVisible ? groundTravel({ x, z }, node.position, carrierShift(player, truckStep)) : 0
     const held = state.items.find((item) => item.holder === id)
-    const gait = strides[id](step, delta, pushing)
+    const gait = heldStep(frame.stride, cycles[id]) ?? strides[id](step, delta, pushing)
     const footfalls = countFootfalls(cycles[id], cycles[id] += gait.cycles)
     const pace = step / Math.max(delta, rendering.minimumSpeedSampleSeconds)
     const plant = footfalls && !pushing ? { ...footPlant(cycles[id], gait.stride, strideCycleMetres(gait.stride)), heading: node.rotation.y } : undefined

@@ -1,6 +1,6 @@
 # Asset Workbench
 
-**Developer guide · Working tool · Last tended 2026-12-24**
+**Developer guide · Working tool · Last tended 2026-12-25**
 
 Choose **Storylines** in the header to [follow a resident’s work, try a visit and edit dialogue](storylines.md). The [story graph](../workbench.html?view=storylines) opens in its own view. You can also query it from the terminal.
 
@@ -82,6 +82,43 @@ Set **Middle burns again on day four** and compare dawns two and three. The cent
 Open **Construction → Site furnishings → Seabrook village bench**. Select **On island** and move the bench using east and north offsets in metres. Its inspector, camera controls and geometry check stay available. **Save to landscape draft** applies the edit to Starter Island in this browser’s Workbench. **Inspect this location** returns to the landscape camera at the bench. To undo a published draft placement, reset the subject’s settings and save again. **Export placement JSON** produces coordinates, heading, size and finish suitable for review against the matching entry in `src/worlds/starter/sites.ts`. Collision geometry and the multiplayer map are authored separately.
 
 Changing a setting keeps your orbit and zoom while the subject stays about the same size, as with a new seed. When a setting makes the subject much larger or smaller than the view was framed for, such as another species or a wider comparison, the camera frames the new subject from the same angle. Several small steps in one direction count together. Select **Crew for scale** to stand the game's crew member beside the subject, and read the subject's width × depth × height in metres in the footer beside its triangle count. Landscape and on-island views leave both out. Use **Saved variations** to build a named, browser-local collection for a subject. Each variation restores its controls, viewport and clock. Use **Copy setup link** to share a specific model, context, parameter set, camera, lighting and paused time. Use a LAN address when sharing between computers. Landscape studies and biome recipes retain their specialized formats. The map’s **Save layout** and **Export JSON** manage additional placed objects. Scene drafts and setups run separately from multiplayer saves.
+
+## Place a figure in the landscape
+
+Some views need a person in them: a seat, a cup, a lamp at night. Open [A guest at Tide Tea](../workbench.html?view=tea-room-seated#landscape) for the pose and the room, or [A cup at Tide Tea, up close](../workbench.html?view=tea-room-cup#landscape) to judge how full the cup is. You can also open the [Landscape Workbench](../workbench.html#landscape) and scroll the settings to **Place a figure**. You can check the view without starting a game or finding a second player.
+
+1. Choose **Crew 1** or **Crew 2**, then press **Look at the figure**. A new figure starts in Tide Tea, which may be far from your view.
+2. Choose a **pose**: standing, walking or seated. **Seated** picks the nearest chair.
+3. Choose a **place**. A named chair in Tide Tea or Seabrook School sets the position, facing and seated pose for you. **Map position** uses the X, Z and facing settings. Facing is in degrees clockwise from north, so 90 looks east.
+4. In the tea room, choose a **tea** and how much is **left in the cup**. A seated figure has the cup on the table. A standing or walking one carries it on the tray. The steam stops when the cup is empty. Elsewhere the figure has no cup, because in the game a cup never leaves the room.
+
+**Look at the figure** moves the camera in front of it. **Stand the figure at the focus** brings it to the point you are looking at, even after you have panned. A setting that would change nothing is greyed out. Change **Island hour** to compare day with lamplight. At dusk a face can be in shadow from the front, so orbit to the lit side. The line at the top of the view names the figure, its place and its cup.
+
+A walking figure steps on the spot. The timeline decides the step, so a paused time always shows the same one. Someone who changes from sitting to standing appears just behind the chair. Choosing a **Scenic view** clears the figure unless that view has its own. Nothing stops you placing a figure in a wall or in deep water, and it does not swim. The cup stays down: a sip or a toast needs the game. Props on their own and a second figure are not supported yet.
+
+### The address of a placed figure
+
+**Copy playtest link** and saved shots include the figure. A script can write the same parts by hand after a named view or a full shared view:
+
+| Part | Meaning | Example |
+| --- | --- | --- |
+| `crew` | Which crew figure, 1 or 2. Always needed. | `crew=1` |
+| `seat` | A chair: `tea-1` to `tea-8`, or `school-1` to `school-11`. | `seat=tea-1` |
+| `at` | X, Z and an optional facing from 0 to 359 degrees, when there is no `seat`. | `at=49.5,24.4,90` |
+| `pose` | `standing` (the default) or `walking`, with `at`. With a `seat` you can leave it out, because the figure always sits. | `pose=walking` |
+| `tea` | `heather`, `rosehip` or `mint`, and an optional number of sips left, 0 to 3. A new cup has 3. Only inside Tide Tea. | `tea=mint,1` |
+
+For example, `workbench.html?view=tea-room-seated&crew=2&seat=tea-1&tea=mint,0#landscape` shows Crew 2 with an empty mint cup. If a part is wrong, nobody is placed and a message over the view says why.
+
+The names after `view=` are the Workbench's own list in [`landscape-views.ts`](../src/workbench/landscape-views.ts). A capture preset opens this way only if it is also in that list. Seat names follow the order of the chairs in each room's plan, so add a new chair at the end or old links will seat people elsewhere.
+
+The parts also work without `view`. The Workbench removes them once it has opened a named view or a saved shot. Code that retires a link must call `clearFigureAddress`, or a reload brings the old figure back.
+
+For pictures, run `npm run capture -- --preset tea-room-seated,tea-room-cup --mode color --hour 22`. A capture preset can place a figure with the same parts, under `placed`. If you write your own script, wait until `#subject-observations` has text and then until the canvas has no `data-land-waiting` attribute. The second check alone passes too early, because the attribute is not there until the page has started. Then check that `<body>` has no `data-figure-error`, which holds the message for a figure that could not be placed. `npm run capture` stops on it, so a mistyped part stops the run.
+
+### Why it matches the game
+
+The [figure preview](../src/workbench/figure-preview.ts) describes one crewmate the way the host would, then hands that to the game's own [crew presentation](../src/crew-presentation.ts). The pose, cup, steam, contact shade and room lamp are the production code, so there is no Workbench copy to fall behind. The one addition to the game code is a held step, because in play a stride comes from the ground covered and a figure on the spot covers none. On 25 December 2026 we compared this view with a seated player in the running game, using the same camera at 12:00, 18:30 and 22:00. Pose, cup, lamplight and shade agreed. Small idle movements differ, because they follow the clock.
 
 ## Property survey
 

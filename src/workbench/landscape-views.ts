@@ -11,6 +11,8 @@ import { shellglassCycle } from '../shellglass-tide'
 import { driftwoodShallows } from '../simulation/driftwood-school'
 import { falls, groundHeight, waterLevel } from '../terrain'
 import type { Point } from '../world'
+import { readFigureAddress } from './placed-figure'
+import type { Values } from './subject'
 import { liftSites } from '../worlds/starter/lift'
 
 interface LandscapeView {
@@ -21,6 +23,8 @@ interface LandscapeView {
   radius: number
   hour: number
   time: number
+  // Settings for a figure that belongs to the view.
+  figure?: Values
 }
 
 const half = 0.5
@@ -42,10 +46,10 @@ function walkShot(id: Walk): LandscapeView {
   return { ...orbit, label: 'Walk · ' + name, focus: { x, z, height: rise + height } }
 }
 
-function roadShot(id: 'headwaters-verge' | 'westfell-stars' | 'alder-verge' | 'westfell-slot', time = 0): LandscapeView {
-  const { label, eye, look, fov, hour } = juniperViews[id]
+function roadShot(id: 'headwaters-verge' | 'westfell-stars' | 'alder-verge' | 'westfell-slot' | 'tea-room-seated' | 'tea-room-cup', time = 0): LandscapeView {
+  const { label, eye, look, fov, hour, ...rest } = juniperViews[id]
   const { target, alpha, beta, radius } = orbitFromEye(eye, look, fov)
-  return { label, focus: { x: look.x, z: look.z, height: target[1] }, alpha, beta, radius, hour, time }
+  return { label, focus: { x: look.x, z: look.z, height: target[1] }, alpha, beta, radius, hour, time, ...('placed' in rest && { figure: readFigureAddress(new URLSearchParams(rest.placed))?.values }) }
 }
 
 export const landscapeViews: Readonly<Record<string, LandscapeView>> = {
@@ -53,6 +57,8 @@ export const landscapeViews: Readonly<Record<string, LandscapeView>> = {
   'headwaters-verge': roadShot('headwaters-verge'),
   'westfell-slot': roadShot('westfell-slot'),
   'alder-verge': roadShot('alder-verge'),
+  'tea-room-seated': roadShot('tea-room-seated'),
+  'tea-room-cup': roadShot('tea-room-cup'),
   'pinewoods-sunrise': landscapeShotPresets['pinewoods-sunrise'],
   'harbor-gulls': landscapeShotPresets['harbor-gulls'],
   'ferry-approach': landscapeShotPresets['ferry-approach'],

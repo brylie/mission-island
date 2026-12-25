@@ -1,4 +1,5 @@
 import { studioCamera } from '../assets/recipes/workbench-stage.ts'
+import { clearFigureAddress } from './placed-figure.ts'
 import type { Values } from './subject'
 import type { CameraState } from './stage'
 
@@ -81,6 +82,7 @@ export function landscapeShotLink(location: string, shot: LandscapeShot) {
   const url = new URL(location)
   // A shot is client-side state. Keep it in the fragment so it stays out of requests.
   url.searchParams.delete('view')
+  clearFigureAddress(url)
   url.hash = 'landscape?' + new URLSearchParams({ shot: JSON.stringify(shot) }).toString()
   return url.href
 }

@@ -26,6 +26,8 @@ interface LandscapeView {
   time: number
   grid: boolean
   wireframe: boolean
+  // Address parts for a figure in the scene. The Workbench writes and reads them.
+  placed?: Readonly<Record<string, string>>
 }
 
 interface SaltwindView {
@@ -57,7 +59,7 @@ function encode(base: string, path: string, groups: Record<string, string | numb
 
 export function landscapeLink(base: string, v: LandscapeView) {
   const c = v.camera
-  return encode(base, 'workbench.html#landscape', { focus: v.focus, target: c.target, orbit: [c.alpha, c.beta, c.radius, c.fov], sky: [v.hour, v.rain, v.time], display: [+v.grid, +v.wireframe], ...(v.islandNight !== undefined && { moon: [v.islandNight] }), ...(v.marketRainAge !== undefined && { runoff: [v.marketRainAge] }), ...(v.surveyAge !== undefined && { survey: [v.surveyAge] }) })
+  return encode(base, 'workbench.html#landscape', { focus: v.focus, target: c.target, orbit: [c.alpha, c.beta, c.radius, c.fov], sky: [v.hour, v.rain, v.time], display: [+v.grid, +v.wireframe], ...(v.islandNight !== undefined && { moon: [v.islandNight] }), ...(v.marketRainAge !== undefined && { runoff: [v.marketRainAge] }), ...(v.surveyAge !== undefined && { survey: [v.surveyAge] }), ...v.placed })
 }
 
 export function saltwindLink(base: string, v: SaltwindView) {

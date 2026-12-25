@@ -1,11 +1,13 @@
 import { habitatCodex } from '../biome-recipe'
-import { applyRelatedOptions, createInspectorSelect, type Control, type Entry, type Values } from './subject'
+import type { Point } from '../world'
+import { applyRelatedOptions, createInspectorSelect, showAvailability, type Control, type Entry, type Values } from './subject'
 
 interface InspectorState {
   asset: Entry
   values: Values
   onIsland: boolean
   supportsSunShafts: boolean
+  focus?: Point
 }
 
 interface InspectorControls {
@@ -13,9 +15,19 @@ interface InspectorControls {
   change: (control: Control, value: Values[string], save?: boolean) => void
   remember: () => void
   restart: () => void
+  aim: (view: { alpha: number, beta: number, radius: number }) => void
 }
 
-export function createAssetInspector(inspector: HTMLElement, panel: HTMLElement, { current, change, remember, restart }: InspectorControls) {
+function addHeading(inspector: HTMLElement, text: string) {
+  const title = document.createElement('h3')
+  title.className = 'codex-group'
+  title.textContent = text
+  inspector.append(title)
+}
+
+export function createAssetInspector(inspector: HTMLElement, panel: HTMLElement, { current, change, remember, restart, aim }: InspectorControls) {
+  let drawn: NonNullable<Entry['actions']> = []
+
   function render() {
     const { asset, values, onIsland, supportsSunShafts } = current()
     refreshActions()
@@ -27,11 +39,9 @@ export function createAssetInspector(inspector: HTMLElement, panel: HTMLElement,
       const heading = organism?.group ?? 'Conditions'
       if (asset.id === 'biome' && heading !== group) {
         group = heading
-        const title = document.createElement('h3')
-        title.className = 'codex-group'
-        title.textContent = group
-        inspector.append(title)
+        addHeading(inspector, group)
       }
+      if (control.heading) addHeading(inspector, control.heading)
       const row = document.createElement('label')
       const name = document.createElement('span')
       name.textContent = control.label
@@ -117,19 +127,31 @@ export function createAssetInspector(inspector: HTMLElement, panel: HTMLElement,
         inspector.append(note)
       }
     }
+    showAvailability(inspector, asset, values)
   }
 
   function refreshActions() {
     const { asset, values } = current()
+    const actions = asset.actions ?? []
+    // Leaving a number field reports its change while the mouse is still down on a button.
+    // A new button in its place would lose that click, so the same buttons stay.
+    const shown = [...panel.querySelectorAll('button')]
+    if (shown.length === actions.length && actions.every((action, i) => action === drawn[i])) {
+      for (const [i, action] of actions.entries()) shown[i].disabled = !action.enabled(values)
+      return
+    }
+    drawn = [...actions]
     panel.replaceChildren()
-    for (const [index, action] of (asset.actions ?? []).entries()) {
+    for (const [index, action] of actions.entries()) {
       const button = document.createElement('button')
       button.type = 'button'
       button.textContent = action.label
       button.disabled = !action.enabled(values)
       button.addEventListener('click', () => {
-        action.run(current().values)
+        const { values, focus = { x: 0, z: 0 } } = current()
+        action.run(values, focus)
         if (action.restart) restart()
+        if (action.frame) aim(action.frame(values))
         render()
         remember()
         const next = panel.querySelectorAll('button')[index]
@@ -144,6 +166,7 @@ export function createAssetInspector(inspector: HTMLElement, panel: HTMLElement,
     const { asset, values } = current()
     if (asset.relatedOptions) applyRelatedOptions(inspector, asset, values, key)
     if (asset.actions) refreshActions()
+    showAvailability(inspector, asset, values)
   }
 
   return { render, optionChanged }

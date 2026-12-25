@@ -1,5 +1,6 @@
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { previewYard } from './yard-preview'
+import { previewFigure } from './figure-preview'
 import { previewReturn } from './return-preview'
 import { previewUnderfoot } from './underfoot-preview'
 import { previewDesk } from './post-preview'
@@ -87,6 +88,7 @@ export const landscapeStudy: Entry = {
     const scar = _values.revisit ? previewReturn(meshes) : () => undefined
     const walk = _values.underfoot ? previewUnderfoot(meshes) : undefined
     const world = createIslandWorld(meshes, { features: draftFeatures() })
+    const figure = previewFigure(meshes, world.contact)
     // Highwood's streams as a steady storm at the rain slider's share of a cloudburst.
     const showStreams = createStreamView(meshes.scene)
     let habitat = createJuniperHabitat()
@@ -140,14 +142,15 @@ export const landscapeStudy: Entry = {
       const letter = settings.penny ? post(time, settings, rain) : undefined
       const song = settings.musicBox ? organ(time, settings) : undefined
       const { welcome, packet } = previewCrossing(time, settings, world.ferry.update)
+      const placed = figure(settings, { time, clock, delta, seek, weather, camera })
       const landing = packet?.state ?? welcome?.state
       const { garden, label: arrangement, life: layout, home, painted } = previewYard(settings)
       function groups() {
         if (field) return { driftwood: field.driftwood, woodland: field.forest }
         return { driftwood: shelf ? shelf.group : school(time, camera), woodland: wood?.frame }
       }
-      const tide = world.updateEnvironment(frame, light, true, runoff, { layout, song: song?.sample, letter, welcome: landing, ...groups(), book: desk?.book, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, seek, survey, windStudy: frame.windStudy, windfish: frame.windfish, schoolSail: frame.schoolSail, camp: frame.camp, mill, pier: frame.pier, flightTime: clock, pasture, garden, home, painted, farmTime }, match?.game, letter, landing, song?.sample) })
-      const sampleNote = field ? 'Survey replay · ' + time.toFixed(1) + ' s since arrival' : firstLabel(arrangement, packet, recovery, under)
+      const tide = world.updateEnvironment(frame, light, true, runoff, { figures: placed?.figures, layout, song: song?.sample, letter, welcome: landing, ...groups(), book: desk?.book, play: match?.game, observeAnimals: (visible) => hear(delta, weather, { ...visible, seek, survey, windStudy: frame.windStudy, windfish: frame.windfish, schoolSail: frame.schoolSail, camp: frame.camp, mill, pier: frame.pier, flightTime: clock, pasture, garden, home, painted, farmTime }, match?.game, letter, landing, song?.sample) })
+      const sampleNote = field ? 'Survey replay · ' + time.toFixed(1) + ' s since arrival' : firstLabel(placed?.label || arrangement, packet, recovery, under)
       // Each focussed study can own the framing and the readout.
       describe()
       function followBird() {
