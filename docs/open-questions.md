@@ -99,3 +99,5 @@ One list of everything we know we don't know: research to do, sources to find, a
 - Can the generated coast reach a real rocky coast's fractal dimension? [The current bake](design/island-generation.md#the-current-bake) measures 1.09 against a 1.2–1.3 target, because a dome plus noise reads near 1 at fine scales.
 - How are real fire crews organised? It would be the second *practice* entry after [spotting and ranging](field-guide/practices/spotting-and-ranging.md), and would start the knowledge base's social side.
 - Should the knowledge base have a misconceptions debrief for teachers after a play session, as research on the game *Eco* suggests?
+- Which food science source explains why milk foam lasts, and which primary source dates masala chai? [Two teas made with milk](field-guide/practices/milk-teas.md#sources) rests mostly on magazines for both.
+- Can the milk foam page (`pdg-milk-foam`) be archived? Save Page Now timed out on 2026-12-25.

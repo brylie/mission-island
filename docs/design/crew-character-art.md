@@ -16,7 +16,7 @@ The renderer checks a box around the [moving features](../../src/assets/face-fea
 
 Look for a small pinch between the brows in **Focused**, a crease below the eye during a wink and short strokes beside the nose in **Scrunch**. These [tapered folds](../../src/assets/face-contours.ts) shrink away as the face relaxes. The freckles and beauty mark in **Face details** stay in place through a change of expression.
 
-In the game, [sun glare](../../src/assets/crew-daylight.ts) uses head direction, sun direction, brightness and exposure to ease the lids into a squint. Rain or a sun below the horizon clears it. Visible brims and tinted glasses can soften the response. A monocle gives partial shade. This is a visual approximation. It does not trace shadows from individual leaves or buildings to each eye, measure real lens protection or change what a player can do.
+In the game, [sun glare](../../src/assets/crew-daylight.ts) uses head direction, sun direction, brightness and exposure to ease the lids into a squint. Rain or a sun below the horizon clears it. Visible brims and tinted glasses can soften the response. A monocle gives partial shade. Workbench views with an island sky do the same. The plain studio has no sun to squint at. This is a visual approximation. It does not trace shadows from individual leaves or buildings to each eye, measure real lens protection or change what a player can do.
 
 ## The current silhouette
 

@@ -16,6 +16,7 @@ Mission Island is a third-person co-op game about two people making a home on a 
 | What could we stumble upon together? | [Juniper walks for two](juniper-walks.md), [shared memories](mechanics/field-journal.md#walks) and [building a place worth coming back to](craft/places-to-remember.md) |
 | Which buildings can we walk into, and how is a room built? | [Tide Tea](mechanics/tide-tea.md), [the school and its bell](mechanics/school-bell.md) and the [property area schedule](design/juniper-island.md#property-area-schedule) |
 | What are we making, and what should a session feel like? | [Product and game design](game-design.md) and [creative direction and inspirations](design/creative-direction.md) |
+| How can I see somebody at a table or on a path without playing? | [Place a figure in the landscape](workbench.md#place-a-figure-in-the-landscape) |
 | How do I compare faces, expressions and viewing distances? | [Crew portraits in the Workbench](workbench.md#compare-crew-portraits) and the [live study](../workbench.html#portraits) |
 | How are crew members built, and why do their arms need a mount? | [Crew character art](design/crew-character-art.md) |
 | How can I trace a story or change what a resident asks for? | [Storylines in the Workbench and terminal](storylines.md) |
@@ -44,6 +45,7 @@ Mission Island is a third-person co-op game about two people making a home on a 
 | How do binoculars, laser rangefinders and compass bearings work, and how do fire lookouts report a smoke? | [Spotting and ranging](field-guide/practices/spotting-and-ranging.md) |
 | How do teams search for a lost walker, and what should a lost person do? | [Searching for a lost walker](field-guide/practices/lost-walker-search.md) |
 | Why leave seaweed on a beach, and why is old ash dangerous? | [Small jobs that keep a place working](field-guide/practices/small-jobs.md) |
+| How are matcha and chai made, and why does milk hold a foam? | [Two teas made with milk](field-guide/practices/milk-teas.md) |
 | How is a road fitted to a hill, and why do forest roads look the way they do? | [Forest roads](field-guide/practices/forest-roads.md) |
 | Where does rain go, why do streams flood, and how does the game work out Highwood's streams? | [Watersheds and storm flow](field-guide/processes/watersheds.md) and the [watersheds and streams craft page](craft/watersheds-and-streams.md) |
 | How are Highwood trees and shrubs generated, and what budgets apply? | [Highwood species](highwood-species.md) and its Workbench study |

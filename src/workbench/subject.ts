@@ -8,7 +8,7 @@ import type { Point } from '../world'
 type Value = string | number | boolean
 export type Values = Record<string, Value>
 
-export type Control = { key: string, label: string, rebuild?: boolean } & (
+export type Control = { key: string, label: string, rebuild?: boolean, heading?: string, enabled?: (values: Values) => boolean } & (
   | { type: 'select', value: string, choices: Record<string, string>, displayValue?: (values: Values) => string }
   | { type: 'range' | 'number', value: number, min: number, max: number, step: number }
   | { type: 'checkbox', value: boolean }
@@ -49,7 +49,8 @@ export interface Entry {
   topView?: boolean
   landscape?: boolean
   ground?: { color: string, height: number }
-  actions?: { label: string, restart?: boolean, enabled(values: Values): boolean, run(values: Values): void }[]
+  // `focus` is the point the camera looks at now. `frame` turns the landscape camera once the action has run.
+  actions?: { label: string, restart?: boolean, enabled(values: Values): boolean, run(values: Values, focus: Point): void, frame?(values: Values): { alpha: number, beta: number, radius: number } }[]
   controls?: Control[]
   relatedOptions?: (key: string, values: Values) => Values | undefined
   create(meshes: MeshFactory, values: Values, reportError: (error: string) => void, observe: (text: string) => void, field?: FieldSite):
@@ -84,6 +85,15 @@ export function createInspectorSelect(control: Extract<Control, { type: 'select'
   for (const [value, title] of Object.entries(control.choices)) select.add(new Option(title, value))
   select.value = control.displayValue?.(values) ?? String(values[control.key])
   return select
+}
+
+// A setting that would change nothing is greyed out.
+export function showAvailability(inspector: HTMLElement, entry: Entry, values: Values) {
+  for (const { key, enabled } of entry.controls ?? []) {
+    if (!enabled) continue
+    const input = inspector.querySelector<HTMLInputElement | HTMLSelectElement>(`[aria-labelledby="asset-setting-${key}"]`)
+    if (input) input.disabled = !enabled(values)
+  }
 }
 
 export function applyRelatedOptions(inspector: HTMLElement, entry: Entry, values: Values, changed: string) {
