@@ -81,6 +81,10 @@ The host decides, so both screens always show the same day.
 - Juniper's weather repeats every three days: two with a shower and one dry. Dry-day jobs go up only when no rain is due before dusk. Leaves and floats can go up on the other days, once it has rained.
 - Only one urgent thing happens at a time. A scheduled [wildfire](fire-watch.md) waits for a yard fire or a search to end, and the other way round. After an urgent callout, the next wildfire waits at least two days. No callout starts during the dark walk home with Jo on [West Track](west-track.md).
 
+## Seeing who has it
+
+A sand bucket, feed bucket, first aid kit or parcel hangs from its carrier's right hand on both screens, so a partner can see who has it. Smaller finds go in a pocket and are not drawn. A right hand holding one of these does not wave. The load is out of sight while its carrier rides. The [crew art page](../design/crew-character-art.md#hang-a-prop-from-the-palm) explains how it is held.
+
 ## What survives
 
 | Event | What happens |

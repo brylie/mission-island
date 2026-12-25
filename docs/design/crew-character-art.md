@@ -85,6 +85,36 @@ A longer forearm moved some hands off their props. On level ground the wheelbarr
 
 ![Before and after pairs of the crew character standing, sitting, carrying a crate, waving, talking, using an extinguisher, swimming, paddling and hauling a line. In each second picture the forearm is longer and the hand keeps its size.](../images/crew-arm-proportions.jpg)
 
+### Hang a prop from the palm
+
+A bucket hangs from the hand that holds it. Until December 2026 the crew's odd-job buckets hung in front of the chest, 47 to 67 cm above the palm, depending on height. Parcels cut into the ribs.
+
+**Cause.** The rig has a node named for each hand, but that node turns at the elbow. Its origin sits back near the shoulder, so that every row of the arm can be measured from one place. Reading the node's position gives a point beside the shoulder. The palm is a fixed offset from it, `crewToolGrip` in the [equipment data](../../src/assets/geometry/crew-equipment.ts).
+
+**How to attach something.** There are three ways, and each suits a different owner of the prop's position.
+
+| Who decides where the prop is | What to do | Examples |
+| --- | --- | --- |
+| The hand | Parent the prop to the hand node at `crewToolGrip`, or read `palmPoint()` from the [arm solver](../../src/assets/crew-reach.ts) each frame | Hoe, paddle, the blue loop of the wind fish |
+| The host | Put the mount in [shared data](../../src/assets/geometry/supply-props.ts) and solve the hand to the handle | Toolbox, ring buoy, crate, extinguisher, wheelbarrow |
+| The view, but the prop needs room | Solve the hand to a point beside the hip, then hang the prop from the palm | Sand and feed buckets, first aid kit, parcel |
+
+**Holding a load clear of the leg.** A hanging palm is about 32 cm from the middle of a medium figure, and the outside of the boot is about 15 cm. A 34 cm wide parcel would touch the leg, so its hand is held 39 cm out. `out` in the [odd-job data](../../src/assets/geometry/odd-jobs.ts) sets this for each load. The load also turns to run fore and aft. The handle then lies along the closed fist, and the narrow side faces the leg. Try it with a suitcase: turned across your body it knocks your knee.
+
+**The toolbox and ring buoy.** The host used to place the toolbox about 10 cm outside the hanging palm and the ring buoy about 25 cm outside. Both now sit closer, and the left hand reaches to the real handle. The buoy is carried by the top of its grab line, about 10 cm off the ground. The host sets an item above the player's feet and the figure is drawn 5 cm higher, so the solver takes that 5 cm off. A short, lean carrier's shoulder drops toward a wide load by up to 8 cm in mid-step. This is less than the limit we allow for the wheelbarrow.
+
+**A full hand stays full.** A hand on a handle moves there at once and does not ease toward it. While easing, the torso's twist would pull it off the handle in mid-stride. A crew member with a load in the right hand does not wave or touch their temple in thought, as was already true with a toolbox. While a carrier rides in a vehicle the load is out of sight, like other held items.
+
+| Option | Why it was or wasn't used |
+| --- | --- |
+| Move each load down by a fixed amount | The gap changes with height and with every step. |
+| Let the arm swing and hang the load from the palm | The palm would meet the handle, but the parcel and kit would pass through the leg. |
+| Hold the load beside the hip | **Used.** It clears the leg, and a steady arm reads as weight. |
+
+[Carry tests](../../test/crew-carry.test.mjs) walk every build and height through a full stride. They place the toolbox and ring buoy with the host's own code, then measure from the palm to the handle. To see it, open [Crew character](../../workbench.html#crew) and choose **Carry toolbox**, **Carry ring buoy**, **Carry sand bucket**, **Carry feed bucket**, **Carry first aid kit** or **Carry parcel**. Change **Height** as you go.
+
+![Before and after pairs of a short, a regular and a tall crew member walking with a toolbox, ring buoy, sand bucket, feed bucket, first aid kit and parcel. Before, the loads float at the chest or beside the hand. After, each hangs from a closed fist beside the leg.](../images/crew-carried-props.jpg)
+
 ## Archive of the early fittings
 
 The images and dimensions in the following studies show how the earlier body and poses developed. For current proportions use the live **Crew character** preview.
