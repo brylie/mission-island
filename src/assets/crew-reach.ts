@@ -4,7 +4,7 @@ import { crateGrip, crateMount, crateSize, extinguisherModel, extinguisherMount 
 import { crewArmClothing, crewHipHeight } from './geometry/crew-clothing.ts'
 import { salon } from './geometry/salon.ts'
 import { teaService } from './geometry/tea-room.ts'
-import { crewToolGrip, triggerGrip } from './geometry/crew-equipment.ts'
+import { crewToolGrip, cupGrip, trayGrip, triggerGrip } from './geometry/crew-equipment.ts'
 import { compactTractorBody } from './geometry/compact-tractor.ts'
 import { cabTrim } from './geometry/road-cab.ts'
 import { goldfinch, organKit } from './geometry/goldfinch.ts'
@@ -69,12 +69,34 @@ export function swivelElbow(arm: TransformNode, target: Vector3, angle: number) 
   twist.multiply(Quaternion.FromEulerVector(arm.rotation)).toEulerAnglesToRef(arm.rotation)
 }
 
-// A taller torso stretches upward from the hips, so the lips rise but do not
-// move forward.
+// A taller torso stretches upward from the hips, so the lips and elbows rise
+// but do not move forward.
+const statureOf = (torsoHeight: number) => torsoHeight / salon.stature.medium
+const risen = (y: number, torsoHeight: number) => crewHipHeight + (y - crewHipHeight) * statureOf(torsoHeight)
+
 export function sipPoint(torsoHeight: number) {
   const { sip } = teaService
-  const size = torsoHeight / salon.stature.medium
-  return new Vector3(sip.x, crewHipHeight + (sip.y - crewHipHeight) * size, sip.z)
+  return new Vector3(sip.x, risen(sip.y, torsoHeight), sip.z)
+}
+
+// The middle of the carried tray, in the carrier's own space.
+export function trayPoint(torsoHeight: number) {
+  const { up, ahead } = teaService.tray
+  return new Vector3(0, risen(up, torsoHeight), ahead)
+}
+
+// Each hand meets the lower outside edge of its end of the tray.
+export function holdTray(arm: TransformNode, root: TransformNode, sign: number, torsoHeight: number) {
+  const { w, board, back } = teaService.tray
+  const local = trayPoint(torsoHeight).addInPlaceFromFloats(sign * (w + board) / twice, -board / twice, -back)
+  return holdPoint(arm, Vector3.TransformCoordinates(local, root.computeWorldMatrix(true)), sign, trayGrip)
+}
+
+// The hand grows with the person and the cup does not, so its radius shrinks beside a larger palm.
+export function holdCup(arm: TransformNode, middle: Vector3, sign: number, torsoHeight: number) {
+  const { top, foot } = teaService.cup
+  const radius = (top + foot) / twice / statureOf(torsoHeight)
+  return holdPoint(arm, middle, sign, { ...cupGrip, offsetX: cupGrip.offsetX - radius })
 }
 
 // The can stays on the host mount. Only the handle offset shrinks for

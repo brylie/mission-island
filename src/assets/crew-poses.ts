@@ -11,13 +11,15 @@ import type { createCrew } from './crew.ts'
 import { organKit } from './geometry/goldfinch.ts'
 import { balance as b } from './geometry/crew-balance.ts'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
-import { holdBarrow, holdCrate, holdExtinguisher, holdPoint, reachKnob, releaseShoulder, swivelElbow } from './crew-reach.ts'
+import { holdBarrow, holdCrate, holdCup, holdPoint, reachKnob, releaseShoulder, swivelElbow } from './crew-reach.ts'
+import { aimHand, grasp, holdFast } from './crew-grasp.ts'
+import { cupGrip } from './geometry/crew-equipment.ts'
 import { craft } from './geometry/crew-craft.ts'
 import { crewLegClothing } from './geometry/crew-clothing.ts'
 import { stridePose, type Floor } from './crew-stride.ts'
 
 type Crew = ReturnType<typeof createCrew>
-type Load = 'crate' | 'extinguisher' | 'toolbox' | 'tool' | 'barrow' | 'line' | 'gear'
+type Load = 'crate' | 'tray' | 'extinguisher' | 'toolbox' | 'tool' | 'barrow' | 'line' | 'gear'
 
 interface Attention {
   floor?: Floor
@@ -50,7 +52,8 @@ export function settle(crew: Crew, grip = 1) {
 }
 
 function shoulders(carrying: Load | undefined, turn: number, amount: number, sway: number, wind: number, throwing: boolean, crank: boolean) {
-  if (carrying === 'barrow') return { x: 0, y: 0, z: 0, low: 0 }
+  // A tray stays level, so its carrier walks upright without a twist.
+  if (carrying === 'barrow' || carrying === 'tray') return { x: 0, y: 0, z: 0, low: 0 }
   if (throwing) return { x: b.box.pitch, y: 0, z: 0, low: 0 }
   if (carrying === 'crate') return { x: b.box.settle - wind * b.box.counter, y: 0, z: -b.box.shift * sway, low: b.box.crouch * (1 - wind) }
   if (carrying === 'line') return { x: b.trace.lean + amount * b.travel.pitch, y: -b.trace.reach, z: b.trace.roll * (1 - sway), low: b.trace.crouch }
@@ -100,7 +103,7 @@ function gripAt(carrying: Load | undefined, index: number, turning: boolean, rea
 function gazePitch(airborne: boolean, carrying: Load | undefined) {
   if (airborne) return b.look.air
   if (carrying === 'line') return b.look.rope
-  if (carrying === 'crate') return b.look.cargo
+  if (carrying === 'crate' || carrying === 'tray') return b.look.cargo
   return 0
 }
 
@@ -118,7 +121,7 @@ function plant(crew: Crew, cycle: number, stride: number, airborne: boolean, car
   const ground = !airborne && carrying !== 'barrow'
   const response = ground && amount > 0 ? 1 : blend
   pelvis.position.y += ((ground ? walk.bob + (focus.bias ?? 0) : 0) - pelvis.position.y) * response
-  pelvis.position.x += ((ground ? (carrying === 'crate' ? 0 : walk.sway) + idle * b.idle.shift : 0) - pelvis.position.x) * blend
+  pelvis.position.x += ((ground ? (carrying === 'crate' || carrying === 'tray' ? 0 : walk.sway) + idle * b.idle.shift : 0) - pelvis.position.x) * blend
   return { walk, response }
 }
 
@@ -154,20 +157,8 @@ function touchdown(crew: Crew, airborne: boolean, blend: number) {
   return airborne ? 0 : pulse.landing
 }
 
-function usesTrigger(load: Load | undefined, index: number) {
-  return load === 'extinguisher' && index === 0
-}
-
-function aimHand(crew: Crew, i: number, focus: Attention, aim: ReturnType<typeof gesture>, blend: number) {
-  const sign = i ? 1 : -1
-  const arm = crew.arms[i].rotation
-  const hand = crew.hands[i].rotation
-  const speed = (focus.crank?.direct && focus.crank.hand === i) || (focus.game && !focus.game.released) ? 1 : blend
-  arm.z += (sign * aim.side - arm.z) * speed
-  arm.x += (aim.arm - arm.x) * speed
-  arm.y -= arm.y * speed
-  hand.x += ((-aim.elbow) - hand.x) * speed
-}
+// A hand on something that moves keeps up with it. Any other hand eases there.
+const follow = ({ crank, game }: Attention, i: number, blend: number) => (crank?.direct && crank.hand === i) || (game && !game.released) ? 1 : blend
 
 export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: boolean, carrying?: Load, reach = 0, blend = 1, winding = 0, throwing = false, rightHandRaised = false, focus: Attention = none) {
   const phase = cycle * Math.PI * halfTurnsPerTurn
@@ -204,11 +195,7 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
       : carrying === 'barrow' ? { ...barrowLegPose(cycle, i, stride), ankle: 0 } : walk.feet[i]
     leg.rotation.x += (foot.hip - leg.rotation.x) * response
     crew.knees[i](foot.knee, response, foot.ankle)
-    if (usesTrigger(carrying, i)) {
-      aimHand(crew, i, focus, holdExtinguisher(crew.arms[i], crew.root, focus.extinguisherScale), 1)
-      crew.fingers[i].curl(1, 1)
-      continue
-    }
+    if (holdFast(crew, i, carrying, focus.extinguisherScale)) continue
     const easy = free ? (1 - amount) * sign : 0
     const swing = b.rest.arm + b.rest.easy * easy - sign * turn * b.travel.step + amount * b.travel.trail
     const elbow = b.rest.elbow + (b.rest.change + idle * b.rest.easy) * easy + b.travel.elbow * amount * (1 + sign * turn) * half
@@ -217,7 +204,7 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
     const task = gesture(crew, i, duck(target, stoop, i), i ? 0 : reach, focus)
     const grip = Math.max(i ? thought * b.thinking.curl : stoop, gripAt(carrying, i, focus.crank?.hand === i, reach))
     const aim = gestureArm(crew, i, motion, reflect(crew, task, i * thought), focus.game ? 0 : grip, blend)
-    aimHand(crew, i, focus, aim, blend)
+    aimHand(crew, i, aim, follow(focus, i, blend))
   }
   crew.fitPose()
 }
@@ -250,14 +237,15 @@ export function poseListener(crew: Crew, blend: number, company: number, speakin
     const rest = new Vector3(x * sign, y, z + swing * seat.soft * sign)
     const raised = i ? cup : undefined
     const target = raised ?? Vector3.TransformCoordinates(rest, pelvis.computeWorldMatrix(true))
-    const lap = holdPoint(crew.arms[i], target, sign)
+    const lap = raised ? holdCup(crew.arms[i], raised, sign, body.scaling.y) : holdPoint(crew.arms[i], target, sign)
     const from = arm.clone()
     arm.set(lap.arm, 0, sign * lap.side)
-    if (raised) swivelElbow(crew.arms[i], target, sign * seat.sipSwivel)
+    if (raised) swivelElbow(crew.arms[i], target, sign * cupGrip.swivel)
     Vector3.LerpToRef(from, arm, blend, arm)
     const gesture = speaking && !i ? seat.gesture * (1 + pause) : 0
     hand.x += (-lap.elbow - gesture - hand.x) * blend
-    crew.fingers[i].curl(raised ? 1 : seat.curl, blend)
+    if (raised) grasp(crew, i, cupGrip, blend)
+    else crew.fingers[i].curl(seat.curl, blend)
   }
   crew.fitPose()
 }

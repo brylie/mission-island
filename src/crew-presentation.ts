@@ -8,7 +8,7 @@ import { movingBrush } from './simulation/brush-shelter'
 import { attentionTo, shoesAt } from './crew-floor'
 import { cushionFor, type Cushion } from './sitting'
 import { lampGuests } from './assets/room-lamp'
-import { raisedCup, teaCups } from './assets/tea-cups'
+import { raisedCupMiddle, teaCups } from './assets/tea-cups'
 import { poseRoadCrew, roadSeat, type RoadModel } from './assets/crew-riders'
 import { poseListener } from './assets/crew-poses'
 import { balance } from './assets/geometry/crew-balance'
@@ -65,8 +65,7 @@ function loadPose(state: Snapshot, player: Player, pushing: boolean, held?: Retu
   if (pushing) return 'barrow'
   if (state.handcart?.grips.includes(player.id)) return 'line'
   if (player.equipped) return 'tool'
-  // Two hands carry the tray at the same grips as a small crate.
-  if (player.tea) return 'crate'
+  if (player.tea) return 'tray'
 }
 
 // Wave exchanges still read both players’ inputs independently of the signal pose.
@@ -110,7 +109,7 @@ function sit(state: Snapshot, player: Player, rig: CrewRig, place: Cushion, blen
   const close = partner && Math.hypot(partner.x - place.x, partner.z - place.z) < attentionGain
   moveTo(rig.root, place, place.top + balance.bench.hip - crewHipHeight, blend)
   rig.root.setEnabled(true)
-  poseListener(rig, blend, close ? Math.sign(gaze) : 0, false, raisedCup(state, player, place, rig))
+  poseListener(rig, blend, close ? Math.sign(gaze) : 0, false, raisedCupMiddle(state, player, place, rig))
 }
 
 function playing(state: Snapshot, player: Player, last: PlayGrip | undefined, game: ReturnType<typeof carriedPiece>, power: number): PlayGrip | undefined {

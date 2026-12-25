@@ -10,7 +10,7 @@ import { cushionFor } from '../sitting'
 import { walkInRooms } from '../walk-in-rooms'
 import { motionTime } from '../weather'
 import type { createCrew } from './crew'
-import { sipPoint } from './crew-reach'
+import { sipPoint, trayPoint } from './crew-reach'
 import { cupBand, cupHandle, cupWall, teaLevel, turned } from './cup-shape'
 import { teaService } from './geometry/tea-room'
 
@@ -52,8 +52,16 @@ function cupPoint(state: Snapshot, player: Player, place: Seat, { root, body }: 
   return Vector3.Lerp(rest, lips, lift(state, player))
 }
 
-export function raisedCup(state: Snapshot, player: Player, place: Seat, sitter: Sitter) {
+function raisedCup(state: Snapshot, player: Player, place: Seat, sitter: Sitter) {
   return player.tea && lift(state, player) > 0 ? cupPoint(state, player, place, sitter) : undefined
+}
+
+// The middle of a raised cup, where the hand closes round it. It leans with the cup.
+export function raisedCupMiddle(state: Snapshot, player: Player, place: Seat, sitter: Sitter) {
+  const tilt = sip.tilt * lift(state, player)
+  const middle = c.rim + c.height * half
+  const ahead = middle * Math.sin(tilt)
+  return raisedCup(state, player, place, sitter)?.addInPlaceFromFloats(ahead * Math.sin(place.heading), middle * Math.cos(tilt), ahead * Math.cos(place.heading))
 }
 
 // Milk foam and the pinch of powder on it. They sit inside the brew's own disc and shrink with it.
@@ -152,7 +160,7 @@ export function teaCups(m: MeshFactory, crew: Sitter[]) {
     }
     else {
       root.parent = crew[id].root
-      root.position.set(0, tray.up, tray.ahead)
+      root.position.copyFrom(trayPoint(crew[id].body.scaling.y))
       root.rotation.y = 0
     }
     saucer.position.y = seat ? c.rim * half : tray.board
