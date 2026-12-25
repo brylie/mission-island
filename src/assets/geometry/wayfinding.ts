@@ -10,7 +10,7 @@ export const highRoadPosts = [
 
 export const forks = [
   ...highRoadPosts,
-  { x: -6, z: 10, heading: 0.81, out: '↰  FIRE ROAD', back: 'DEPOT  ↑' },
+  { x: -6.5, z: 10.6, heading: 0.81, out: '↰  FIRE ROAD', back: 'DEPOT  ↑' },
   { x: -261, z: 232, heading: -0.83, out: 'CAIRN  ↗', back: 'HARBOR  ↑' },
   { x: -277, z: 281, heading: -0.26, out: '↰  WEST TRACK', back: 'SEABROOK  ↑' },
   { x: -419, z: 239, heading: -1.72, out: 'ALDER FORD', back: 'FIRE ROAD  ↑' },

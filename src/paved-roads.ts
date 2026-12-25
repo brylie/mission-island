@@ -59,6 +59,9 @@ export const closeLoop: Point[] = Array.from({ length: loop.segments + 1 }, (_, 
   return { x: loop.x + Math.sin(angle) * loop.radius, z: loop.z - Math.cos(angle) * loop.radius }
 })
 
+// Even spacing right round, so the paving's edge has no step where the loop closes.
+export const closeLoopStepM = distance(closeLoop[0], closeLoop[1]) * loop.segmentsPerSample
+
 function crossingEast(path: readonly Point[], x: number): Point {
   const i = path.findIndex((point) => point.x >= x)
   const a = path[i - 1], b = path[i]

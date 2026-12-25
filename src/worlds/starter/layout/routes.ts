@@ -8,7 +8,7 @@ export const harborRoadLayout = {
 // in a turning loop. Keep the loop clear of the volleyball court on the beach.
 export const closeRoadLayout = {
   x: 2,
-  loop: { x: 4, z: -26.7, radius: 5, segments: 32 },
+  loop: { x: 4, z: -26.7, radius: 4.7, segments: 192, segmentsPerSample: 6 },
 } as const
 
 // Wren's evening walk to the shared lawn. It crosses Harbor Road square to the traffic,

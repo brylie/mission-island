@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { closeLoop, closeRoad, distanceToRoute, harborRoad, juniperTrail, roads } from '../src/routes.ts'
+import { closeRoadLayout } from '../src/worlds/starter/layout/routes.ts'
 import { roadKinds } from '../src/assets/geometry/road-kinds.ts'
 import { fenceZ, gateway, wrenGarden } from '../src/gate-layout.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
@@ -118,8 +119,8 @@ test('an older save moves the crew and their things out of the new fenced garden
 
 test('the loop is paved right round, with no gap where its last point meets its first', () => {
   const seam = closeLoop[0]
-  const centre = { x: seam.x, z: seam.z + 5 }
-  for (const radius of [0, 1, 2, 4, 5, 6, 7.5]) {
+  const centre = { x: seam.x, z: seam.z + closeRoadLayout.loop.radius }
+  for (const radius of [0, 1, 2, 4, 5, 6, 7.3]) {
     for (const angle of [-0.1, -0.02, 0, 0.02, 0.1]) {
       const p = { x: centre.x + Math.sin(angle) * radius, z: centre.z - Math.cos(angle) * radius }
       assert.ok(roadFormation(p) < 0, `${radius} m out at ${angle}`)
