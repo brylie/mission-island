@@ -1,6 +1,6 @@
 # Asset Workbench
 
-**Developer guide · Working tool · Last tended 2026-12-24**
+**Developer guide · Working tool · Last tended 2026-12-25**
 
 Choose **Storylines** in the header to [follow a resident’s work, try a visit and edit dialogue](storylines.md). The [story graph](../workbench.html?view=storylines) opens in its own view. You can also query it from the terminal.
 

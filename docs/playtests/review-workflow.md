@@ -1,6 +1,6 @@
 # Review a change in play
 
-**Status:** reference. Last tended 2026-12-24.
+**Status:** reference. Last tended 2026-12-25.
 
 Use this workflow across project reviews. Pick a question a player would care about and the smallest harness that can answer it. Move from an isolated trial into the game when the claim depends on the island, the host, or another player.
 

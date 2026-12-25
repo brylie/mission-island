@@ -119,7 +119,7 @@ test('an older save moves the crew and their things out of the new fenced garden
 test('the loop is paved right round, with no gap where its last point meets its first', () => {
   const seam = closeLoop[0]
   const centre = { x: seam.x, z: seam.z + 5 }
-  for (const radius of [4, 5, 6, 7.5]) {
+  for (const radius of [0, 1, 2, 4, 5, 6, 7.5]) {
     for (const angle of [-0.1, -0.02, 0, 0.02, 0.1]) {
       const p = { x: centre.x + Math.sin(angle) * radius, z: centre.z - Math.cos(angle) * radius }
       assert.ok(roadFormation(p) < 0, `${radius} m out at ${angle}`)

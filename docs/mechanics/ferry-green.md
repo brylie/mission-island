@@ -1,6 +1,6 @@
 # Ferry Green and the garden rooms
 
-**Type · mechanic and save contract · Juniper Island · Playable · Last tended 2026-12-24**
+**Type · mechanic and save contract · Juniper Island · Playable · Last tended 2026-12-25**
 
 Kit lives in the blue loft on Cottage Row. From 08:00 Kit walks down the north crossing to the furniture workshop and starts back at 17:00. Press **E** beside the outdoor samples to step inside Kit’s workshop, even when Kit is at home. No order has to be running.
 

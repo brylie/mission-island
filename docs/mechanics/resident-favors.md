@@ -1,6 +1,6 @@
 # Residents and favors
 
-**Player guide · Playable on Juniper · Last tended 2026-12-16**
+**Player guide · Playable on Juniper · Last tended 2026-12-25**
 
 Six residents live on Juniper Island. Each one has a home, a walk to work, working hours, a conversation with varied small talk, and at least one favor. Both players see the same routines on the shared island clock. Trust is shared by the crew and kept separately for each resident.
 

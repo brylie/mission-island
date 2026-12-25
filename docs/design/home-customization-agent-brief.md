@@ -1,12 +1,12 @@
 # Make a home on Juniper
 
-**Implementation brief · Playable cottage trial · Last tended 2026-12-24**
+**Implementation brief · Playable cottage trial · Last tended 2026-12-25**
 
-Amber and Blue now have [personal patios and storage](../mechanics/ferry-green.md#your-own-patio) and share Kit’s catalogue and the crew bank. Start with the [development observations](../playtests/findings.md#2026-12-20--home-shop--a-chair-for-each-cottage) and gather the [family’s feedback](../playtests/juniper-family.md#make-a-home-on-juniper). The [shared site survey](juniper-island.md#reserve-a-shared-home-plot) and [floor-plan trial](#floor-plan-trial-on-the-shared-plot) are planned.
+Amber and Blue now have [personal patios and storage](../mechanics/ferry-green.md#your-own-patio) and share Kit’s catalogue and the crew bank. Start with the [development observations](../playtests/findings.md#2026-12-20--home-shop--a-chair-for-each-cottage) and gather the [family’s feedback](../playtests/juniper-family.md#make-a-home-on-juniper). The [shared site survey](juniper-island.md#reserve-a-shared-home-plot) is on hold. The [floor-plan trial](#floor-plan-trial-on-the-shared-plot) is still planned, on each player’s own lot.
 
 Use the first slice below as the reference when checking the current game. Review Juniper on current `origin/main` before extending it. Treat the Juniper master plan and subsequent developer decisions as the current authority. Record any new player-facing rules or ownership decisions in the handbook alongside the implementation. [Juniper master plan](juniper-island.md) · [Decisions](decisions.md) · [Architecture](../architecture.md)
 
-**Direction since 2026-12-25.** Each player gets a separate home on a [198 m² lot](juniper-island.md#homes-with-room-to-grow). The shared plot described below is on hold. Read “shared plot” in the floor-plan trial as “the player’s own lot”.
+**Direction since 2026-12-25.** Each player gets a separate home on a [198 m² lot](juniper-island.md#homes-with-room-to-grow). The shared plot described below is on hold. Wherever this brief says “shared plot” or “shared home”, read “the player’s own lot”. Each player edits their own home, and the other can visit.
 
 ## What the player should experience
 
