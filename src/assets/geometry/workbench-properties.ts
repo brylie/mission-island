@@ -1,13 +1,17 @@
 // Ground the survey keeps clear at each door and along Wren’s rear path, in metres.
 export const clearances = { landingWidth: 2, landingDepth: 1.5, walkingWidth: 1.2 } as const
 
-// Gross land comparisons in metres. Only sites without a scene anchor
-// have a reference centre. The shared home and stables are movable trials.
+// Gross land comparisons in metres. A site with no scene
+// anchor, or a building off the middle of its lot, has a reference centre. The shared home and stables are movable trials.
 // The former farm frontage is typed because the farm itself is due to move.
 export const propertySizes = [
-  { id: 'amber', name: 'Amber cottage', w: 6.5, d: 16 },
-  { id: 'blue', name: 'Blue cottage', w: 6.5, d: 16 },
-  { id: 'wren', name: 'Wren’s cottage', w: 12, d: 13 },
+  { id: 'amber', name: 'Amber cottage', w: 18, d: 11, x: -58.3, z: -2.5 },
+  { id: 'blue', name: 'Blue cottage', w: 18, d: 11, x: -38.8, z: -2.5 },
+  { id: 'wren', name: 'Wren’s cottage', w: 13, d: 12, x: -8.5, z: -12.9 },
+  { id: 'close-shore', name: 'Sandpiper Close, shore lot', w: 11, d: 11, x: -10.35, z: -26 },
+  { id: 'close-corner', name: 'Sandpiper Close, corner lot', w: 13, d: 12, x: 13, z: -1.5 },
+  { id: 'close-middle', name: 'Sandpiper Close, middle lot', w: 13, d: 10, x: 13, z: -13 },
+  { id: 'close-circle', name: 'Sandpiper Close, circle lot', w: 13, d: 12, x: 19.5, z: -26.5 },
   { id: 'bram', name: 'Bram’s home and depot office', w: 10, d: 16 },
   { id: 'mara', name: 'Mara’s cottage', w: 10, d: 12 },
   { id: 'ines', name: 'Ines’s cottage', w: 11, d: 14 },
@@ -23,7 +27,7 @@ export const propertySizes = [
   { id: 'market', name: 'Seabrook Market', w: 9, d: 14 },
   { id: 'kitchen', name: 'Farmers market and cooking court', w: 12, d: 15, x: 39, z: -7.5 },
   { id: 'workshop', name: 'Kit’s workshop and household shoppe', w: 13, d: 14 },
-  { id: 'frontage', name: 'Former farm frontage', w: 24, d: 16, x: 24, z: -12 },
+  { id: 'frontage', name: 'Former farm frontage', w: 16, d: 16, x: 28, z: -12 },
   { id: 'home', name: 'Shared crew home', w: 40, d: 36 },
   { id: 'lawn', name: 'Shared lawn and Weather Boat loft', w: 16, d: 20, x: -49, z: 13 },
   { id: 'green', name: 'Ferry Green common', w: 21, d: 20, x: 44, z: 43 },

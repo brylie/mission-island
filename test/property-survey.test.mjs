@@ -12,7 +12,7 @@ import { buildings } from '../src/world.ts'
 test('every Juniper property matches the master plan and only unsited trials need a pin', () => {
   const plan = readFileSync(new URL('../docs/design/juniper-island.md', import.meta.url), 'utf8')
   const rows = [...plan.split('### Property area schedule')[1].matchAll(/^\| ([^|]+) \| ([\d,]+) \(([\d.]+) × ([\d.]+)\)/gm)]
-  assert.equal(rows.length, 37)
+  assert.equal(rows.length, 41)
   assert.equal(new Set(propertySizes.map((p) => p.id)).size, rows.length)
   assert.deepEqual(propertySizes.map(({ name, w, d }) => [name, w * d, w, d]), rows.map(([, name, gross, w, d]) => [name, Number(gross.replaceAll(',', '')), Number(w), Number(d)]))
   assert.deepEqual(propertySizes.filter((p) => !centre(p)).map((p) => p.id), ['home', 'stables'])

@@ -6,6 +6,8 @@ Amber and Blue now have [personal patios and storage](../mechanics/ferry-green.m
 
 Use the first slice below as the reference when checking the current game. Review Juniper on current `origin/main` before extending it. Treat the Juniper master plan and subsequent developer decisions as the current authority. Record any new player-facing rules or ownership decisions in the handbook alongside the implementation. [Juniper master plan](juniper-island.md) · [Decisions](decisions.md) · [Architecture](../architecture.md)
 
+**Direction since 2026-12-25.** Each player gets a separate home on a [198 m² lot](juniper-island.md#homes-with-room-to-grow). The shared plot described below is on hold. Read “shared plot” in the floor-plan trial as “the player’s own lot”.
+
 ## What the player should experience
 
 Start with each player’s cottage and give the crew a shared home plot they can build up over time. Do a job, earn crew coins, see what is on offer at the household shoppe, then take something home and make it your own. A visit from a crewmate should make the difference visible. A chair is somewhere to sit, a lamp changes the evening, and a plant looks at home in the yard. As players progress, they can furnish rooms, change the exterior and layout, grow a garden, or add space for something they enjoy doing. Give both players room to express their taste through separate rooms or corners inside one shared home. Keep an ordinary day at home satisfying before and after the ferry opens.

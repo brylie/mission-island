@@ -1,17 +1,16 @@
 import { front, fenceZ, gateMendedStage, gateway } from '../../../gate-layout.ts'
 import type { Leg, ScheduleTrait } from '../../../residents/definition.ts'
+import { benchPath } from '../../../routes.ts'
 import { mendingBench, wrenCottage } from '../../../world.ts'
+import { wrenLawnWalk } from '../layout/routes.ts'
 import { starterHouseholdHours } from '../layout/sites.ts'
 
 // Wren's day: home in the garden, the mending bench by the ferry freight yard from 07:00 to 17:00.
 const gardenStandingDepth = 1.6
 const doorClearance = 0.35
-const laneClearance = 1.4
+const laneClearance = 3
 const benchStandingOffset = 1.3
-const crossingX = -26.4
-const crossingZ = -13.4
 const westPathOffset = 4.6
-const westPathExitOffset = 0.7
 const shiftStartHour = 7
 const shiftEndHour = 17
 const walkingPace = 30
@@ -22,29 +21,35 @@ const frontDoor = { x: gateway.x, z: front - doorClearance }
 const backDoor = { x: gateway.x, z: wrenCottage.z + wrenCottage.d * half + doorClearance }
 const lane = { x: gateway.x, z: fenceZ - laneClearance }
 const work = { x: mendingBench.x - benchStandingOffset, z: mendingBench.z }
-// Wren crosses Harbor Depot road just south of the fork, where drivers slow for the depot lane.
-const roadToFerry = [{ point: { x: crossingX, z: crossingZ } }, { point: work }]
-// The long way round: out the back door, between the Blue cottage and the fence, then down to the road.
+// West along the Bench path, then round the north end of the bench. No road to cross.
+const toBench: Leg[] = [...benchPath.points.filter(({ x }) => x < gateway.x).map((point) => ({ point })), { point: work }]
+// The long way round: out the back door, down the outside of the fence and onto the Bench path.
 const westPath = gateway.x - westPathOffset
 const backCorner = { x: westPath, z: backDoor.z }
-const backExit = { x: westPath, z: lane.z - westPathExitOffset }
+const backExit = { x: westPath, z: lane.z }
 const detour: Leg[] = [
   { point: home },
   { point: frontDoor },
   { point: backDoor, indoors: true },
   { point: backCorner },
   { point: backExit },
-  ...roadToFerry,
+  ...toBench,
 ]
-// The worn route from the back door to the road, shown as stepping stones until the gate is mended.
+// The worn route from the back door to the path, shown as stepping stones until the gate is mended.
 export const backPath = [backDoor, backCorner, backExit]
-const shortcut: Leg[] = [{ point: home }, { point: gateway }, { point: lane }, ...roadToFerry]
+const shortcut: Leg[] = [{ point: home }, { point: gateway }, { point: lane }, ...toBench]
 
-export const teaDrive = detour.slice(0, detour.findIndex((leg) => leg.point === backExit))
+// A dry evening's visit starts through the house, whatever state the gate is in.
+export const teaDrive: Leg[] = [
+  { point: home },
+  { point: frontDoor },
+  { point: backDoor, indoors: true },
+  ...wrenLawnWalk.map((point) => ({ point })),
+]
 
 export const wrenSchedule: ScheduleTrait = {
   gardenPath: teaDrive,
-  home: { ...home, heading: Math.PI, name: 'lilac-roofed cottage east of the Blue cottage' },
+  home: { ...home, heading: Math.PI, name: 'lilac-roofed cottage on Sandpiper Close' },
   work: { ...work, heading: Math.PI * half, name: 'the mending bench by the ferry yard' },
   household: { building: wrenCottage, ...starterHouseholdHours.wren },
   departs: shiftStartHour,

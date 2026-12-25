@@ -23,6 +23,7 @@ export const juniperPanels = [
     [-52, -5, 'Homes', -15, -12],
     [-44, -16, 'Depot', -43, 16],
     [-30, -31, 'Ferry', 9, 25],
+    [4, -26.7, 'Sandpiper Close', -14, 48],
     [-44, 120.2, 'Island Farm', -52, -25],
     [-58, 121.5, 'Two bells', -34, 32],
     [-22, 120, 'Grazing', 21, -3],

@@ -4,6 +4,17 @@ export const harborRoadLayout = {
   trim: 9.5,
 } as const
 
+// A short street of private homes between Harbor Road and the south shore, ending
+// in a turning loop. Keep the loop clear of the volleyball court on the beach.
+export const closeRoadLayout = {
+  x: 2,
+  loop: { x: 4, z: -26.7, radius: 5, segments: 32 },
+} as const
+
+// Wren's evening walk to the shared lawn. It crosses Harbor Road square to the traffic,
+// then keeps to the grass north of Blue's lot.
+export const wrenLawnWalk = [{ x: -13.2, z: -6.6 }, { x: -18.6, z: 3 }, { x: -29, z: 4.6 }] as const
+
 export const depotLaneStart = { x: -55, z: -11 }
 export const shellglassPoint = { x: 43.2, z: -31.4 }
 export const splitstone = { x: 53.5, z: -20.8 }
@@ -67,6 +78,14 @@ export const starterTrailLayout = {
   },
   lookout: { name: 'Lookout trail', surface: 'gravel', width: 3.2, approach: [{ x: 17, z: 12 }, { x: 20, z: 22 }], trim: 4 },
   harbor: { name: 'Harbor trail', surface: 'gravel', width: 3.1, start: { x: -46, z: -11 }, end: { x: -44, z: -30 }, trim: 3 },
+  // Wren's way to work, and the way on foot from the close to the ferry.
+  close: {
+    name: 'Bench path',
+    surface: 'desire',
+    width: 1.2,
+    trim: 2,
+    points: [{ x: 2, z: -19.7 }, { x: -14.6, z: -19.7 }, { x: -20.4, z: -13.8 }, { x: -24.7, z: -13.6 }],
+  },
   splitstone: {
     name: 'Splitstone strand',
     surface: 'desire',

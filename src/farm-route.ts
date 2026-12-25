@@ -7,7 +7,7 @@ import { marketCounterAt, standReach } from './interactions/farm-stalls.ts'
 import { samplePolyline, sampleRoad } from './road-shape.ts'
 import { depotJunction, distanceToRoute, farmLane, harborRoad, juniperTrail } from './routes.ts'
 import { routeUntil } from './wayfinding.ts'
-import { crewHomes, distance, spawns, wrenCottage, type Point } from './world.ts'
+import { crewHomes, distance, spawns, type Point } from './world.ts'
 import { starterRoads } from './worlds/starter/layout/roads.ts'
 import { marketWalk } from './worlds/starter/layout/routes.ts'
 import { farmSizes } from './assets/geometry/farmstead.ts'
@@ -48,7 +48,9 @@ const fromFront = samplePolyline([front, ...toFarm])
 // Follow the depot road and pass the parked flatbed on the cottage side.
 const between = { x: path.x, z: spawns[0].z }
 const toDepot = routeUntil(routeUntil(harborRoad, toFarm[0]).reverse(), depotJunction)
-const porchWalk = [{ x: wrenCottage.x, z: between.z }, spawns[0]]
+// Leave the depot road for the grass before Blue's front door.
+const verge = -35.8
+const porchWalk = [{ x: verge, z: between.z }, spawns[0]]
 const acrossTown = samplePolyline([...marketWalk, ...toDepot, ...porchWalk])
 const toAwning = samplePolyline([front, ...toDepot, ...porchWalk])
 

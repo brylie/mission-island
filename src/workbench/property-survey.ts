@@ -29,6 +29,8 @@ const watchShells = fireWatches.map(({ geometry, x, z, id }) => {
 })
 export interface Box extends Point { w: number, d: number }
 export const structures: Box[] = [...buildings, ...rooms.map((room) => room.floor), ...watchShells, lanternWater.hall, waitingRoom.site, loftDeck]
+// Courts and pitches are open to the sky but not free to build on.
+const playing: Box[] = Object.values(grounds)
 const landings = buildings.map(({ x, z, w, d, heading = 0 }) => {
   const side = Math.abs(Math.sin(heading)) > half
   return {
@@ -125,7 +127,7 @@ export function survey(site: Property, at: Point) {
     const x = plot.x - plot.w * half + (col + half) * dx
     const z = plot.z - plot.d * half + (row + half) * dz
     const p = { x, z }
-    if (occupied.some((b) => contains(b, p)) || neighbours.some((b) => contains(b, p)) || landings.some((b) => contains(b, p))) return false
+    if (occupied.some((b) => contains(b, p)) || neighbours.some((b) => contains(b, p)) || landings.some((b) => contains(b, p)) || playing.some((b) => contains(b, p))) return false
     if (passages.some((path) => distanceToRoute(p, path.points) <= path.width * half) || underGradedRoad(p)) return false
     if (waterDepth(p) > 0 || !gentle(p) || overlapsProp(p, sampleMetres * half)) return false
     open.push({ x, z, w: dx, d: dz })

@@ -1,6 +1,6 @@
 # Neighbor repairs: Wren's gate
 
-**Playable.** Wren lives in the lilac-roofed cottage east of the Blue cottage, at about (−35.8, −3.2). A picket fence taller than a jump closes off the front garden. The garden gate at (−35.8, −7.5) opens onto the depot lane and has a worn top hinge pin. The free end of the gate drops and drags a groove in the path, and the leaf sticks a short way open. Wren works at the **mending bench** on the grass beside Harbor Depot road, at the north edge of the ferry freight yard, at about (−23.4, −15.8), from 07:00 to 17:00. Wren crosses the road just south of the fork. Until the gate is fixed, Wren leaves by the back door and walks the long way round, between the Blue cottage and the fence.
+**Playable.** Wren lives in the lilac-roofed cottage on Sandpiper Close, across Harbor Road from the players’ cottages, at about (−8.5, −12.4). A picket fence taller than a jump closes off the front garden. The garden gate at (−8.5, −16.7) opens onto the Bench path and has a worn top hinge pin. The free end of the gate drops and drags a groove in the path, and the leaf sticks a short way open. Wren works at the **mending bench** on the grass beside Harbor Depot road, at the north edge of the ferry freight yard, at about (−23.4, −15.8), from 07:00 to 17:00. The Bench path runs from the gate to the bench without crossing a road. Until the gate is fixed, Wren leaves by the back door and walks the long way round, outside the west fence.
 
 ## The job
 

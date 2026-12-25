@@ -1,5 +1,5 @@
 import { roadKinds, type RoadKind } from './assets/geometry/road-kinds.ts'
-import { depotLane, greenRoad, harborRoad } from './paved-roads.ts'
+import { closeLoop, closeRoad, depotLane, greenRoad, harborRoad } from './paved-roads.ts'
 import { samplePolyline, sampleRoad, type RoadSample } from './road-shape.ts'
 import type { StarterRoadLayout } from './worlds/starter/layout/roads.ts'
 
@@ -39,6 +39,8 @@ export const pavedRoads = (): NetworkRoad[] => [
   { id: 'harbor-road', name: 'Harbor Depot road', kind: 'paved', samples: samplePolyline(harborRoad) },
   { id: 'depot-lane', name: 'Depot lane', kind: 'paved', samples: samplePolyline(depotLane) },
   { id: 'green-road', name: 'Ferry Green', kind: 'paved', samples: samplePolyline(greenRoad) },
+  { id: 'close-loop', name: 'Sandpiper Close loop', kind: 'paved', samples: samplePolyline(closeLoop) },
+  { id: 'close-road', name: 'Sandpiper Close', kind: 'paved', samples: samplePolyline(closeRoad) },
 ]
 
 export const halfWidthOf = (road: NetworkRoad) => roadKinds[road.kind].width * half

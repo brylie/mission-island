@@ -44,7 +44,7 @@ export const oddJobCatalog = [
       { name: 'the clinic', home: { name: 'clinic step', x: 50.4, z: 6.4 }, spots: [{ x: -42.5, z: -18 }] },
       { name: 'the school', home: { name: 'school step', x: 23.2, z: 46.3 }, spots: [{ x: -42.5, z: -18 }] },
       { name: 'the tea room', home: { name: 'tea room step', x: 50, z: 18 }, spots: [{ x: -42.5, z: -18 }] },
-      { name: 'Wren’s cottage', home: { name: 'cottage step', x: -35.8, z: -5.6 }, spots: [{ x: 41.8, z: 7.4 }] },
+      { name: 'Wren’s cottage', home: { name: 'cottage step', x: -8.5, z: -15.6 }, spots: [{ x: 41.8, z: 7.4 }] },
     ],
   },
   {

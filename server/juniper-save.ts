@@ -14,6 +14,7 @@ import { farmLots, moveFarm, onFarmPlinth } from './farm-move.ts'
 import { pastureSolids } from '../src/pasture-solids.ts'
 import { highRoadUprights, passageSolids } from '../src/passage-solids.ts'
 import { playgroundSolids } from '../src/playgrounds.ts'
+import { wrenGarden } from '../src/gate-layout.ts'
 import { greenFootprints, printStand, tallyStand } from '../src/garden-sites.ts'
 import { fireWatches } from '../src/fire-watch.ts'
 import { crateHalfSize } from '../src/simulation/cargo.ts'
@@ -76,6 +77,7 @@ const newLots = [
   ['passage', passageSolids],
   ['playgrounds', newObstacles],
   ['broadStreet', broadStreet],
+  ['sandpiperClose', [wrenGarden]],
 ] as const
 
 function needsRoom(point: Point, radius: number, layout?: IslandSave) {

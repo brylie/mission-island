@@ -22,7 +22,8 @@ export const crewHomes = [
   { name: 'Blue cottage', building: { frontage: 'blue' as const, x: -45, z: -4.65, ...crewCottageShell, wall: '#d5e9dc', roof: '#477986' }, chest: { x: -43.65, z: -7.52 }, wardrobe: { x: -46.35, z: -7.27 } },
 ]
 
-export const wrenCottage = { frontage: 'wren' as const, x: -35.8, z: -2.4, ...cottageFootprint, h: 3.3, wall: '#e9d6c3', roof: '#6c5c86' }
+// The first home on Sandpiper Close. The garden gate opens onto the Bench path.
+export const wrenCottage = { frontage: 'wren' as const, x: -8.5, z: -12.4, ...cottageFootprint, h: 3.3, wall: '#e9d6c3', roof: '#6c5c86' }
 
 export interface StarterBuilding {
   x: number

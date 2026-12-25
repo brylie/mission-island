@@ -1,4 +1,4 @@
-import { depotLaneStart, greenRoadLayout, harborRoadLayout } from './worlds/starter/layout/routes.ts'
+import { closeRoadLayout, depotLaneStart, greenRoadLayout, harborRoadLayout } from './worlds/starter/layout/routes.ts'
 import { distance, ferryTerminal, type Point } from './world.ts'
 
 // The village's paved roads: Harbor Depot road and the depot lane. They live apart from
@@ -49,3 +49,23 @@ export const depotJunction = crossingAt(harborRoad, depotLaneStart.z)
 export const depotLane: Point[] = [depotLaneStart, depotJunction]
 
 export const greenRoad = roundCorners(greenRoadLayout.points, greenRoadLayout.trim)
+
+// Sandpiper Close runs from Harbor Road to a turning loop. The loop is a road of its
+// own, so the street meets it at an ordinary junction instead of doubling back on itself.
+// The loop's last point is its first.
+const { loop } = closeRoadLayout
+export const closeLoop: Point[] = Array.from({ length: loop.segments + 1 }, (_, i) => {
+  const angle = i * (Math.PI + Math.PI) / loop.segments
+  return { x: loop.x + Math.sin(angle) * loop.radius, z: loop.z - Math.cos(angle) * loop.radius }
+})
+
+function crossingEast(path: readonly Point[], x: number): Point {
+  const i = path.findIndex((point) => point.x >= x)
+  const a = path[i - 1], b = path[i]
+  return lerp(a, b, (x - a.x) / (b.x - a.x))
+}
+const stemOffset = closeRoadLayout.x - loop.x
+export const closeRoad: Point[] = [
+  crossingEast(harborRoad, closeRoadLayout.x),
+  { x: closeRoadLayout.x, z: loop.z + Math.sqrt(loop.radius * loop.radius - stemOffset * stemOffset) },
+]

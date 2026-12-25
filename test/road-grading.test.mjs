@@ -161,6 +161,8 @@ test('the shipped roads join where they are meant to, so a moved dot or reordere
   assert.deepEqual(found, [
     'cairn-ridge-road.end -> summit-spur',
     'cairn-ridge-road.start -> pine-draw-road',
+    'close-road.end -> close-loop',
+    'close-road.start -> harbor-road',
     'depot-lane.end -> harbor-road',
     'fire-road.start -> harbor-road',
     'green-road.end -> harbor-road',
