@@ -60,7 +60,7 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
   const breadth = Vector3.One(), lastBreadth = Vector3.Zero()
   const fullness = profile.map(([y]) => armFullness(y))
   const travel = profile.map(([y]) => y >= startY ? 0 : Math.min(1, (startY - y) / (startY - endY)))
-  const level = travel.map((t) => smoothstep((t - levelStart) / (1 - levelStart)))
+  const level = travel.map((t) => startY === endY ? 1 : smoothstep((t - levelStart) / (1 - levelStart)))
   const advance = new Vector3(NaN, NaN, NaN)
   let lastX = NaN, lastYaw = NaN, lastZ = NaN, lastBend = NaN
   const wrist = cloth ? undefined : wristNormals(side)

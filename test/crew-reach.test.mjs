@@ -13,10 +13,11 @@ import { crateMount, crateGrip, crateSize, extinguisherModel, extinguisherMount 
 import { salon } from '../src/assets/geometry/salon.ts'
 import { rise } from '../src/assets/geometry/crew-clothing.ts'
 import { pickupExtinguisherScale } from '../src/assets/geometry/response-pickup.ts'
-import { triggerGrip } from '../src/assets/geometry/crew-equipment.ts'
+import { crewPaddle, triggerGrip } from '../src/assets/geometry/crew-equipment.ts'
 import { balance } from '../src/assets/geometry/crew-balance.ts'
 import { cabTrim } from '../src/assets/geometry/road-cab.ts'
 import { goldfinch as g, organKit } from '../src/assets/geometry/goldfinch.ts'
+import { poseSkiffCrew } from '../src/assets/crew-poses.ts'
 import { barrowRig } from '../src/barrow.ts'
 import { ridgeGliderTrim } from '../src/assets/geometry/ridge-course.ts'
 import { applyHold, crewTorso, palmOf, worldOf } from './support/crew-arm.mjs'
@@ -271,5 +272,43 @@ test('swinging the elbow out leaves the palm on the cup', (t) => {
       assert.ok(miss < 0.001, `the palm misses by ${miss} m, ${build} ${height}`)
       assert.ok(elbowAt().x > before + 0.03, `the elbow opens ${elbowAt().x - before} m from the ribs, ${build} ${height}`)
     }
+  }
+})
+
+test('the upper hand stays on the paddle and the blade dips and lifts at every height', (t) => {
+  const engine = new NullEngine()
+  const scene = new Scene(engine)
+  t.after(() => {
+    scene.dispose()
+    engine.dispose()
+  })
+  const torso = crewTorso(scene)
+  const joint = () => new TransformNode('Joint', scene)
+  const crew = {
+    ...torso,
+    beat: {},
+    pelvis: joint(),
+    legs: [joint(), joint()],
+    knees: [() => {}, () => {}],
+    fingers: [{ curl() {} }, { curl() {} }],
+    look() {},
+    fitPose() {},
+  }
+  const { shaft, waterContact } = crewPaddle
+  const top = shaft.centre[1] + shaft.length / 2
+  // The waterline beside the seated paddler, in the paddler's own space.
+  const water = 0.39
+  for (const height of Object.values(salon.stature)) {
+    torso.fit('medium', height)
+    const size = height / salon.stature.medium
+    const blade = []
+    for (let stroke = -1; stroke <= 1; stroke += 0.1) {
+      poseSkiffCrew(crew, stroke, -1, false, 1)
+      const lower = palmOf(torso, -1), upper = palmOf(torso, 1)
+      const shaftLine = upper.subtract(lower), reach = shaftLine.length() / size
+      assert.ok(reach < top - 0.02, `the hand is ${reach} up a shaft that ends at ${top}, height ${height}, stroke ${stroke}`)
+      blade.push(lower.y + shaftLine.y / reach * waterContact[1])
+    }
+    assert.ok(Math.min(...blade) < water && Math.max(...blade) > water, `${blade}`)
   }
 })

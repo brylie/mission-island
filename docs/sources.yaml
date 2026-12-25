@@ -4889,10 +4889,10 @@
   accessed: 2026-12-25
   opened: true
   tier: 3
-  region: United States
+  region: not stated
   note: The fractions are labels in figure 4.1, read from the page image (upper arm 0.186H, forearm 0.146H, hand 0.108H). Winter credits them to Drillis and Contini (1966), Body Segment Parameters, which is the primary source and has not been opened.
   supports:
-    - claim: "An average adult's upper arm is about 0.186 of body height, the forearm 0.146 and the hand 0.108."
+    - claim: "Winter's figure gives the upper arm as 0.186 of body height, the forearm 0.146 and the hand 0.108."
       quote: "Body segment lengths expressed as a fraction of body height"
       used-in: design/crew-character-art.md#arm-proportions
     - claim: "These proportions are an approximation for when nobody has measured the person."

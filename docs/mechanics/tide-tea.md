@@ -35,7 +35,7 @@ To add another room, give its building a plan and list it beside `teaRoomPlan`. 
 
 ## Host and saves
 
-The host decides who holds a cup, which tea is in it, whose cup is held up and when each sip starts, so both screens show the same toast. Cups are not saved. `broadStreet` in the save records that the village has its larger buildings. An older save without it moves people, vehicles and loose supplies out of the new walls once, and carries on.
+The host decides who holds a cup, which tea is in it, whose cup is held up and when each sip starts, so both screens show the same toast. The cup rises to the sitter’s own lips, whatever their height. Cups are not saved. `broadStreet` in the save records that the village has its larger buildings. An older save without it moves people, vehicles and loose supplies out of the new walls once, and carries on.
 
 ## Check it
 
