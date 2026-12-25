@@ -3,14 +3,14 @@ import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { groundWalkers } from './assets/contact-shade'
 import { createCrew, poseCrew } from './assets/crew'
 import { strayEwe } from './assets/farm-flock'
-import { oddCarry, oddWorkLook as look, strayEwe as burnet, walkerLooks } from './assets/geometry/odd-jobs'
+import { oddWorkLook as look, strayEwe as burnet, walkerLooks } from './assets/geometry/odd-jobs'
 import { oddProp, type OddProp } from './assets/odd-job-props'
 import { attentionTo, shoesAt } from './crew-floor'
 import { createLookoutFire } from './fire-effect'
 import type { MeshFactory } from './island-meshes'
 import { objectiveMarkerLook } from './assets/geometry/starter-cues'
 import { createObjectiveMarker } from './objective-marker'
-import { oddJob, oddSite, oddTasks, oddWhere, type OddTask } from './odd-jobs'
+import { oddCarried, oddJob, oddSite, oddTasks, oddWhere, type OddLoad, type OddTask } from './odd-jobs'
 import type { Snapshot } from './protocol'
 import { bearingDegrees } from './spotting'
 import { groundHeight } from './terrain'
@@ -41,9 +41,8 @@ function propPool(m: MeshFactory) {
   return {
     begin: () => used.clear(),
     show: (kind: OddProp, at: Point, heading = 0) => next(kind).place(at, heading),
-    // The free hand carries it, so a partner can see who has the bucket.
-    carry(kind: keyof typeof oddCarry, { root, hands: [, free] }: CrewRig) {
-      if (root.isEnabled()) next(kind).hang(free.getAbsolutePosition(), oddCarry[kind], root.rotation.y)
+    carry(kind: OddLoad, crew: CrewRig) {
+      if (crew.root.isEnabled()) next(kind).hang(kind, crew)
     },
     end() {
       for (const [kind, props] of pool) for (const prop of props.slice(used.get(kind) ?? 0)) prop.root.setEnabled(false)
@@ -126,13 +125,6 @@ function headingOf(task: OddTask, index: number) {
   const site = oddSite(task)
   const next = task.spots[index + 1]
   return radians(bearingDegrees(site.spots[task.spots[index].at], next ? site.spots[next.at] : site.at!))
-}
-
-function carriedBy(task: OddTask): [keyof typeof oddCarry, number[]] | undefined {
-  if (task.buckets) return ['bucket', task.buckets]
-  const { thing } = oddJob(task.id)
-  if (thing !== 'feed' && thing !== 'kit' && thing !== 'parcel') return
-  return [thing, task.spots.flatMap(({ by }) => typeof by === 'number' ? [by] : [])]
 }
 
 function homeProp(task: OddTask): OddProp | undefined {
@@ -233,8 +225,9 @@ export function createOddJobsView(m: MeshFactory, contact: ShaderMaterial, marke
         const site = oddSite(task)
         const waiting = task.spots.flatMap(({ at, by }) => by === null ? [site.spots[at]] : [])
         showThings(task, camera)
-        const load = carriedBy(task)
-        for (const id of load?.[1] ?? []) props.carry(load![0], crew[id])
+        const carried = oddCarried(task)
+        // Like other held things, a load is out of sight while its carrier rides.
+        for (const id of carried?.by ?? []) if (!state!.players.find((player) => player.id === id)?.seat) props.carry(carried!.load, crew[id])
         spots.push(...waiting)
         if (site.home && (task.spots.some(({ by }) => typeof by === 'number') || (task.figure?.lead ?? null) !== null)) homes.push(site.home)
         labels.push(...tagsFor(task, viewer, waiting))

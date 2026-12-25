@@ -22,6 +22,7 @@ import { footContacts } from './foot-contact'
 import { waterAt } from './lantern-water'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { carryPose, itemScale } from './rescue-gear'
+import { oddLoadOf } from './odd-jobs'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { inSkiff } from './actions'
 import { createFarmTools, poseCrew, poseSkiffCrew, poseSwimming, skiffCrewSeats, swimmingHeight, type createCrew } from './assets/crew'
@@ -180,7 +181,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const focus = lookingAt(frame, state, id, node, Boolean(load || game))
       grips[id] = playing(state, player, grips[id], game, winding)
       const stoop = pullBranch(state, player, node, [load, game, crank].some(Boolean))
-      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, waving(state, player), { ...ground, ...focus, crank, game: grips[id], stoop, extinguisherScale: held && itemScale(held) })
+      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, waving(state, player), { ...ground, ...focus, crank, game: grips[id], stoop, oddLoad: oddLoadOf(state, id), extinguisherScale: held && itemScale(held) })
     }
   }
 

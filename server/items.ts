@@ -1,4 +1,4 @@
-import { crateMount, extinguisherMount } from '../src/assets/geometry/supply-props.ts'
+import { crateMount, extinguisherMount, ringBuoyMount, toolboxMount } from '../src/assets/geometry/supply-props.ts'
 import { yardSolids } from '../src/yard-space.ts'
 import { solidTop } from '../src/gate-repair.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
@@ -15,17 +15,10 @@ import { carryPose, floats, isVehicleGear, stowedPose, uprightAtSide } from '../
 export const heldCrateForwardM = crateMount.z
 const heldCrateLiftM = crateMount.y
 const crateWindupLiftM = crateMount.windupLift
-const heldToolboxLateralM = -0.43
-const heldToolboxForwardM = 0.08
-const heldToolboxLiftM = 0.36
 // Small gear is held out in the right hand, at chest height.
 const heldGearLateralM = 0.32
 const heldGearForwardM = 0.42
 const heldGearLiftM = 0.95
-// A ring buoy hangs upright from the left hand, clear of the legs.
-const heldBuoyLateralM = -0.52
-const heldBuoyForwardM = 0.06
-const heldBuoyLiftM = 0.62
 
 export const itemGroundClearance = 0.04
 
@@ -98,14 +91,14 @@ export function updateHeldItems(state: Pick<Snapshot, 'items' | 'players'>) {
       const pose = carryPose(item.kind)
       const winding = pose === 'crate' && holder.charge?.kind === 'throw' ? holder.charge.power : 0
       // A toolbox or ring buoy hangs from the relaxed left hand; an extinguisher is held out front.
-      const [lateral, forward, lift] = item.kind === 'ring-buoy'
-        ? [heldBuoyLateralM, heldBuoyForwardM, heldBuoyLiftM]
+      const [lateral, forward, lift] = pose === 'ring-buoy'
+        ? [ringBuoyMount.x, ringBuoyMount.z, ringBuoyMount.y]
         : pose === 'crate'
           ? [0, heldCrateForwardM, heldCrateLiftM + winding * crateWindupLiftM]
           : pose === 'toolbox'
-            ? [heldToolboxLateralM, heldToolboxForwardM, heldToolboxLiftM]
+            ? [toolboxMount.x, toolboxMount.z, toolboxMount.y]
             : pose === 'tool' ? [heldGearLateralM, heldGearForwardM, heldGearLiftM] : [extinguisherMount.x, extinguisherMount.z, extinguisherMount.y]
-      item.rotation = item.kind === 'ring-buoy' ? uprightAtSide(holder.heading) : null
+      item.rotation = pose === 'ring-buoy' ? uprightAtSide(holder.heading) : null
       Object.assign(item, offset(holder, lateral, forward))
       item.heading = holder.heading
       item.y = holder.y + lift
