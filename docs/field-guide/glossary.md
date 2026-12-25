@@ -66,6 +66,8 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Lichen** | A partnership of a fungus with algae or bacteria that grows as a crust, leaf or tuft on rock, bark or soil. Many lichens need clean air. |
 | **Long section** | A drawing of a road's line laid out flat, showing the height of the ground and of the road along it, so its grade and its cuts and fills can be read. The road designer's profile is one. See [forest roads](practices/forest-roads.md#skills-and-kit). |
 | **Masking** | When one sound makes another harder to hear. See [how sound travels](processes/sound-and-distance.md#why-you-might-not-hear-it). |
+| **Masala chai** | Indian tea boiled with milk, water, sugar and spices (`aljazeera-chai`). Cafés outside India often call it a chai latte. See [two teas made with milk](practices/milk-teas.md#chai-latte). |
+| **Matcha** | Japanese green tea "stone-ground into a fine powder" (`jetro-matcha`), whisked into water and drunk with the leaf still in it. See [two teas made with milk](practices/milk-teas.md#matcha-latte). |
 | **Mulch** | A layer spread over soil to hold moisture and keep weeds down. See [mixed farming](practices/mixed-farming.md#weather-sets-the-job-list). |
 | **Nitrogen fixation** | Turning nitrogen from the air into a form plants can use. Alder does it with the help of bacteria in its root nodules. |
 | **Objective lens** | The large front lens of binoculars or a telescope, which gathers the light. Its diameter in millimetres is the second number in a size such as 8×42. |

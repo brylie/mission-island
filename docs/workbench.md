@@ -106,7 +106,7 @@ A walking figure steps on the spot. The timeline decides the step, so a paused t
 | `seat` | A chair: `tea-1` to `tea-8`, or `school-1` to `school-11`. | `seat=tea-1` |
 | `at` | X, Z and an optional facing from 0 to 359 degrees, when there is no `seat`. | `at=49.5,24.4,90` |
 | `pose` | `standing` (the default) or `walking`, with `at`. With a `seat` you can leave it out, because the figure always sits. | `pose=walking` |
-| `tea` | `heather`, `rosehip` or `mint`, and an optional number of sips left, 0 to 3. A new cup has 3. Only inside Tide Tea. | `tea=mint,1` |
+| `tea` | `heather`, `rosehip`, `mint`, `matcha` or `chai`, and an optional number of sips left, 0 to 3. A new cup has 3. Only inside Tide Tea. | `tea=mint,1` |
 
 For example, `workbench.html?view=tea-room-seated&crew=2&seat=tea-1&tea=mint,0#landscape` shows Crew 2 with an empty mint cup. If a part is wrong, nobody is placed and a message over the view says why.
 
