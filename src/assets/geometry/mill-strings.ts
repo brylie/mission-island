@@ -8,7 +8,7 @@ export const millStrings = {
     shirt: '#346875',
     braid: '#f4be5e',
     rig: 17,
-    stand: 3.72,
+    stand: 3.75,
     lean: 0.209,
     look: 0.333,
     phase: 1.6,

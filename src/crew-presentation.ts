@@ -104,7 +104,7 @@ function sit(state: Snapshot, player: Player, rig: CrewRig, place: Cushion, blen
   const close = partner && Math.hypot(partner.x - place.x, partner.z - place.z) < attentionGain
   moveTo(rig.root, place, place.top + balance.bench.hip - crewHipHeight, blend)
   rig.root.setEnabled(true)
-  poseListener(rig, blend, close ? Math.sign(gaze) : 0, false, raisedCup(state, player, place, rig.root))
+  poseListener(rig, blend, close ? Math.sign(gaze) : 0, false, raisedCup(state, player, place, rig))
 }
 
 function playing(state: Snapshot, player: Player, last: PlayGrip | undefined, game: ReturnType<typeof carriedPiece>, power: number): PlayGrip | undefined {

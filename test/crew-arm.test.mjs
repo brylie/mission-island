@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer.js'
 import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js'
-import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
+import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData.js'
@@ -17,6 +17,8 @@ import { crewArmClothing } from '../src/assets/geometry/crew-clothing.ts'
 import { craft } from '../src/assets/geometry/crew-craft.ts'
 import { shopTopFit } from '../src/assets/geometry/shop-top-fit.ts'
 import { tailor } from '../src/assets/geometry/tailor.ts'
+import { salon } from '../src/assets/geometry/salon.ts'
+import { crewTorso, worldOf } from './support/crew-arm.mjs'
 
 test('knit and work cuffs cover the wrist but leave the heel of the hand free', () => {
   const [wristY, x, z, width, depth] = crewArmClothing.forearm[0]
@@ -71,25 +73,19 @@ function armScene(t) {
       return mesh
     },
   }
-  const body = new TransformNode('Body', scene)
-  function limb(side) {
-    const { pivot, elbow } = crewArmClothing
-    const arm = new TransformNode('Shoulder', scene)
-    arm.parent = body
-    arm.position.set(side * pivot.x, pivot.y, pivot.z)
-    const hand = new TransformNode('Elbow', scene)
-    hand.parent = arm
-    hand.setPivotPoint(new Vector3(side * elbow.x, elbow.y, elbow.z))
-    return { arm, hand }
+  const crew = crewTorso(scene)
+  const limb = (side) => {
+    const i = side > 0 ? 1 : 0
+    return { mount: crew.mounts[i], arm: crew.arms[i], hand: crew.hands[i] }
   }
-  return { scene, meshes, body, limb }
+  return { scene, meshes, body: crew.body, crew, limb }
 }
 
 test('bending and lifting keeps both exposed wrists on the palm and each shoulder rooted', (t) => {
-  const { meshes, body, limb } = armScene(t)
-  const { pivot, forearm, sleeve } = crewArmClothing
+  const { meshes, limb } = armScene(t)
+  const { forearm, sleeve } = crewArmClothing
   for (const side of [-1, 1]) {
-    const { arm, hand } = limb(side)
+    const { mount, arm, hand } = limb(side)
     const { vertices, pose } = handSurface(side)
     pose(0, 0.75, 0, -0.7, 0.1)
     const palmNormals = []
@@ -97,11 +93,11 @@ test('bending and lifting keeps both exposed wrists on the palm and each shoulde
     const upper = shopTopFit.sleeve.findIndex(([y]) => y >= shopTopFit.shoulderBase)
     for (const [lower, cap] of [[forearm], [forearm, 'rolled'], [sleeve.slice(0, 1), sleeve.slice(1)], [shopTopFit.sleeve.slice(0, upper), shopTopFit.sleeve.slice(upper)]]) {
       const rows = lower.map(([y, x, z, w, d]) => [y, side * x, z, w, d])
-      const { fitPose, mesh } = createSwimArm(meshes, body, arm, side, '#ffffff', rows, cap, hand)
+      const { fitPose, mesh } = createSwimArm(meshes, mount, arm, side, '#ffffff', rows, cap, hand)
       let shoulder
       for (const [pitch, roll, bend] of [[0, 0, 0], [-1.46, 0.81, -1.65], [-1.6, -0.2, -2.13], [-2.7, 0.32, -0.4]]) {
         arm.rotation.set(pitch, 0, side * roll)
-        arm.position.y = pivot.y - pitch * 0.01
+        arm.position.y = pitch * -0.01
         fitPose()
         hand.rotation.x = bend
         fitPose()
@@ -113,11 +109,11 @@ test('bending and lifting keeps both exposed wrists on the palm and each shoulde
           assert.deepEqual(points.slice(-3), shoulder)
         }
         if (Array.isArray(cap)) continue
-        const world = hand.computeWorldMatrix(true)
+        const world = worldOf(hand).multiply(Matrix.Invert(worldOf(mount)))
         for (let i = 0; i < craft.palm.sides; i++) {
           const step = side > 0 ? i : craft.palm.sides * 1.5 - i
           const index = (step + craft.palm.edge) % craft.palm.sides
-          const wrist = Vector3.FromArray(points, i * 3).add(mesh.position)
+          const wrist = Vector3.FromArray(points, i * 3)
           const palm = Vector3.TransformCoordinates(Vector3.FromArray(vertices, index * 3), world)
           assert.ok(Vector3.Distance(wrist, palm) < 1e-6)
           const normal = Vector3.FromArray(normals, i * 3)
@@ -125,17 +121,17 @@ test('bending and lifting keeps both exposed wrists on the palm and each shoulde
           assert.ok(Vector3.Distance(normal, expected) < 1e-6)
         }
       }
-      arm.position.y = pivot.y
+      arm.position.y = 0
     }
   }
 })
 
 test('surface and diving strokes fit the wrist once after any hauling override', (t) => {
   const { scene, meshes, body, limb } = armScene(t)
-  const { arm, hand } = limb(-1)
+  const { mount, arm, hand } = limb(-1)
   const other = limb(1)
   const rows = crewArmClothing.forearm.map(([y, x, z, w, d]) => [y, -x, z, w, d])
-  const skin = createSwimArm(meshes, body, arm, -1, '#ffffff', rows, undefined, hand)
+  const skin = createSwimArm(meshes, mount, arm, -1, '#ffffff', rows, undefined, hand)
   const { vertices } = handSurface(-1)
   const edge = (craft.palm.sides / 2 + craft.palm.edge) % craft.palm.sides
   const palm = Vector3.FromArray(vertices, edge * 3)
@@ -163,9 +159,63 @@ test('surface and diving strokes fit the wrist once after any hauling override',
         if (hauling) assert.equal(hand.rotation.x, divingKit.grip.elbow)
         assert.deepEqual(fits.splice(0), [[mode, arm.rotation.x, arm.rotation.z, hand.rotation.x]])
         const wrist = Vector3.FromArray(skin.mesh.getVerticesData(VertexBuffer.PositionKind))
-        const point = Vector3.TransformCoordinates(wrist, skin.mesh.computeWorldMatrix(true))
-        assert.ok(Vector3.Distance(point, Vector3.TransformCoordinates(palm, hand.computeWorldMatrix(true))) < 1e-6)
+        const point = Vector3.TransformCoordinates(wrist, worldOf(skin.mesh))
+        assert.ok(Vector3.Distance(point, Vector3.TransformCoordinates(palm, worldOf(hand))) < 1e-6)
       }
     }
   }
+})
+
+test('the upper arm, forearm, palm and fingers keep their size in every bend, build and stature', (t) => {
+  const { crew } = armScene(t)
+  const { elbow, forearm } = crewArmClothing
+  const [wristY, wristX, wristZ] = forearm[0]
+  for (const side of [-1, 1]) {
+    const i = side > 0 ? 1 : 0
+    const arm = crew.arms[i], hand = crew.hands[i]
+    const { vertices, pose } = handSurface(side)
+    for (const curl of [0, 0.5, 1]) {
+      pose(curl, 0, 0, 0, 0)
+      const at = (k) => Vector3.FromArray(vertices, k * 3)
+      const lowest = [...Array(vertices.length / 3).keys()].reduce((a, b) => at(b).y < at(a).y ? b : a)
+      const across = craft.palm.sides * 4
+      const wrist = new Vector3(side * wristX, wristY, wristZ)
+      const joint = new Vector3(side * elbow.x, elbow.y, elbow.z)
+      const spans = {
+        forearm: [joint, wrist],
+        hand: [wrist, at(lowest)],
+        palmWidth: [at(across), at(across + craft.palm.sides / 2)],
+        palmDepth: [at(across + craft.palm.sides / 4), at(across + 3 * craft.palm.sides / 4)],
+      }
+      for (const build of Object.keys(salon.build)) {
+        for (const stature of Object.values(salon.stature)) {
+          crew.fit(build, stature)
+          const size = stature / salon.stature.medium
+          for (const pitch of [-2.7, -1.571, -0.4, 0.6]) {
+            for (const roll of [-0.4, 0, 0.9]) {
+              for (const bend of [0, 0.8, 1.571, 2.2]) {
+                arm.rotation.set(pitch, 0, side * roll)
+                hand.rotation.x = -bend
+                const world = worldOf(hand)
+                const place = (point) => Vector3.TransformCoordinates(point, world)
+                for (const [name, [from, to]] of Object.entries(spans)) {
+                  const change = Vector3.Distance(place(from), place(to)) - Vector3.Distance(from, to) * size
+                  assert.ok(Math.abs(change) < 1e-6, `${name} changes by ${change} m`)
+                }
+                const upper = Vector3.Distance(Vector3.TransformCoordinates(Vector3.Zero(), worldOf(arm)), place(joint))
+                assert.ok(Math.abs(upper - joint.length() * size) < 1e-6, `upper arm is ${upper} m`)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+})
+
+test('the forearm is a little shorter than the upper arm', () => {
+  const { elbow, forearm } = crewArmClothing
+  const [y, x, z] = forearm[0]
+  const ratio = Math.hypot(x - elbow.x, y - elbow.y, z - elbow.z) / Math.hypot(elbow.x, elbow.y, elbow.z)
+  assert.ok(ratio > 0.75 && ratio < 0.85, `forearm to upper arm ${ratio}`)
 })

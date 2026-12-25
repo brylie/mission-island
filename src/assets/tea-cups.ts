@@ -9,11 +9,15 @@ import type { Player, Snapshot } from '../protocol'
 import { cushionFor } from '../sitting'
 import { walkInRooms } from '../walk-in-rooms'
 import { motionTime } from '../weather'
+import type { createCrew } from './crew'
+import { sipPoint } from './crew-reach'
 import { cupBand, cupHandle, cupWall, teaLevel, turned } from './cup-shape'
 import { teaService } from './geometry/tea-room'
 
 const half = 0.5
 const { cup: c, tray, sip, steam, blends, toast } = teaService
+
+type Sitter = Pick<ReturnType<typeof createCrew>, 'root' | 'body'>
 
 interface Seat { x: number, z: number, heading: number, id: number }
 
@@ -41,15 +45,15 @@ function tablePlace(place: Seat) {
   }
 }
 
-function cupPoint(state: Snapshot, player: Player, place: Seat, root: TransformNode) {
+function cupPoint(state: Snapshot, player: Player, place: Seat, { root, body }: Sitter) {
   const rest = tablePlace(place)
   if (!rest) return
-  const lips = Vector3.TransformCoordinates(new Vector3(sip.x, sip.y, sip.z), root.computeWorldMatrix(true))
+  const lips = Vector3.TransformCoordinates(sipPoint(body.scaling.y), root.computeWorldMatrix(true))
   return Vector3.Lerp(rest, lips, lift(state, player))
 }
 
-export function raisedCup(state: Snapshot, player: Player, place: Seat, root: TransformNode) {
-  return player.tea && lift(state, player) > 0 ? cupPoint(state, player, place, root) : undefined
+export function raisedCup(state: Snapshot, player: Player, place: Seat, sitter: Sitter) {
+  return player.tea && lift(state, player) > 0 ? cupPoint(state, player, place, sitter) : undefined
 }
 
 function service(m: MeshFactory, root: TransformNode, liquids: StandardMaterial[], vapour: StandardMaterial) {
@@ -86,7 +90,7 @@ function service(m: MeshFactory, root: TransformNode, liquids: StandardMaterial[
   return { cup, brew, wisps, board, saucer }
 }
 
-export function teaCups(m: MeshFactory, crew: { root: TransformNode }[]) {
+export function teaCups(m: MeshFactory, crew: Sitter[]) {
   const liquids = blends.map(({ name, brew }) => {
     const liquid = new StandardMaterial(name, m.scene)
     liquid.diffuseColor = Color3.FromHexString(brew)
@@ -129,7 +133,7 @@ export function teaCups(m: MeshFactory, crew: { root: TransformNode }[]) {
       root.parent = null
       root.position.copyFrom(seat)
       root.rotation.y = place.heading
-      const raised = raisedCup(state, player, place, crew[id].root)
+      const raised = raisedCup(state, player, place, crew[id])
       if (raised) {
         Vector3.TransformCoordinatesToRef(raised, root.computeWorldMatrix(true).clone().invert(), cup.position)
         cup.rotation.x = sip.tilt * lift(state, player)

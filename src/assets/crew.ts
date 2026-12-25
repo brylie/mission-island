@@ -164,6 +164,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     head.cap.material = paint(dye ?? palette.color)
     head.brim.material = paint(dyeTrim ?? palette.trim)
     salonFit.fit(portrait)
+    kit.fitBuild()
     fitHat()
     fitPose()
   }
@@ -196,7 +197,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     for (const arm of kit.swimArms) arm.fitPose()
   }
   setAppearance()
-  return { root, socket, pelvis, body, beat, head, sole: () => footing, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitPose, knees: knees.map((knee) => knee.bend), look }
+  return { root, socket, pelvis, body, beat, head, sole: () => footing, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitPose, fitBuild: kit.fitBuild, knees: knees.map((knee) => knee.bend), look }
 }
 
 function crewCore(meshes: MeshFactory, id: number) {

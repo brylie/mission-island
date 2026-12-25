@@ -7,6 +7,7 @@ import type { MeshFactory } from '../island-meshes.ts'
 import { garment } from './crew-shapes.ts'
 
 import { crewArmClothing } from './geometry/crew-clothing.ts'
+import { armFullness, shoulderBreadth } from './crew-shoulder.ts'
 import { smoothstep } from '../math/smoothstep.ts'
 import { craft } from './geometry/crew-craft.ts'
 import { swimShoulder } from './geometry/crew-swim-arm.ts'
@@ -38,7 +39,6 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
   const shoulder: Profile = rings.map(([y, x, z, halfWidth, halfDepth]) => [y, side * x, z, halfWidth, halfDepth])
   const profile: Profile = [...forearm, ...shoulder]
   const mesh = garment(meshes, root, name, color, profile, swimShoulder.softness, sides, !cloth)
-  mesh.position.copyFrom(arm.position)
   const rest = mesh.getVerticesData(VertexBuffer.PositionKind)!
   const positions = Array.from(rest), normals = Array.from(mesh.getVerticesData(VertexBuffer.NormalKind)!)
   const indices = mesh.getIndices()!
@@ -49,14 +49,18 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
   const exit = Vector3.Zero(), exitTangent = Vector3.Zero()
   const [endY, endX, endZ] = profile[forearm.length]
   const [startY, startX, startZ] = profile[profile.length - 1]
-  const entry = new Vector3(startX - side * neck.sideShift, startY - neck.drop, startZ)
-  const entryTangent = new Vector3(side * neck.tangent[0], neck.tangent[1], neck.tangent[2])
+  // The chest end belongs to the torso, so it moves outward with a broader build.
+  const socket = new Vector3(startX - side * neck.sideShift, startY - neck.drop, startZ)
+  const socketTangent = new Vector3(side * neck.tangent[0], neck.tangent[1], neck.tangent[2])
+  const entry = socket.clone(), entryTangent = socketTangent.clone()
+  const breadth = Vector3.One(), lastBreadth = Vector3.Zero()
+  const fullness = profile.map(([y]) => armFullness(y))
   const travel = profile.map(([y]) => y >= startY ? 0 : Math.min(1, (startY - y) / (startY - endY)))
-  const advance = Vector3.Zero()
+  const advance = new Vector3(NaN, NaN, NaN)
   let lastX = NaN, lastYaw = NaN, lastZ = NaN, lastBend = NaN
   const wrist = cloth ? undefined : wristNormals(side)
   const joint = crewArmClothing.elbow
-  const bendBand = 0.084
+  const bendBand = 0.081
   const diameter = 2
   const bendWeight = profile.map(([y]) => smoothstep((joint.y + bendBand - y) / (diameter * bendBand)))
 
@@ -78,10 +82,11 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
     Vector3.CrossToRef(depth, tangent, across).normalize()
     Vector3.CrossToRef(tangent, across, depth)
     const [, x, z] = profile[ring]
+    const wide = 1 + (breadth.x - 1) * fullness[ring], deep = 1 + (breadth.z - 1) * fullness[ring]
     for (let i = first; i < first + sides * coordinatesPerVertex; i += coordinatesPerVertex) {
       point.copyFrom(center)
-      across.scaleAndAddToRef(rest[i] - x, point)
-      depth.scaleAndAddToRef(rest[i + depthCoordinate] - z, point)
+      across.scaleAndAddToRef((rest[i] - x) * wide, point)
+      depth.scaleAndAddToRef((rest[i + depthCoordinate] - z) * deep, point)
       point.toArray(positions, i)
     }
   }
@@ -89,8 +94,12 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
   function fitPose() {
     const { x, y: yaw, z } = arm.rotation
     const bend = hand?.rotation.x ?? 0
-    if (!mesh.isEnabled() || (arm.position.x === mesh.position.x + advance.x && arm.position.y === mesh.position.y + advance.y && arm.position.z === mesh.position.z + advance.z && x === lastX && yaw === lastYaw && z === lastZ && bend === lastBend)) return
-    arm.position.subtractToRef(mesh.position, advance)
+    if (!mesh.isEnabled() || (arm.position.equals(advance) && shoulderBreadth(arm, breadth).equals(lastBreadth) && x === lastX && yaw === lastYaw && z === lastZ && bend === lastBend)) return
+    advance.copyFrom(arm.position)
+    shoulderBreadth(arm, breadth)
+    lastBreadth.copyFrom(breadth)
+    socket.multiplyToRef(breadth, entry)
+    socketTangent.multiplyToRef(breadth, entryTangent)
     lastX = x
     lastYaw = yaw
     lastZ = z
@@ -104,15 +113,16 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
       // Bend the sections through the joint while keeping the forearm
       // centreline locked to the elbow-to-grip axis. A simple blend of
       // transformed vertices collapses the elbow when the hand comes up.
-      const [y, , z] = profile[ring]
+      const [y, x0, z] = profile[ring]
+      const wide = 1 + (breadth.x - 1) * fullness[ring], deep = 1 + (breadth.z - 1) * fullness[ring]
       const angle = bend * bendWeight[ring]
       const sin = Math.sin(angle), cos = Math.cos(angle)
       const flex = y < joint.y ? bend : 0
       const centerY = joint.y + (y - joint.y) * Math.cos(flex) - (z - joint.z) * Math.sin(flex)
       const centerZ = joint.z + (z - joint.z) * Math.cos(flex) + (y - joint.y) * Math.sin(flex)
       for (let i = ring * width; i < (ring + 1) * width; i += coordinatesPerVertex) {
-        const radius = rest[i + depthCoordinate] - z
-        Vector3.TransformCoordinatesFromFloatsToRef(rest[i], centerY - radius * sin, centerZ + radius * cos, matrix, point)
+        const radius = (rest[i + depthCoordinate] - z) * deep
+        Vector3.TransformCoordinatesFromFloatsToRef(x0 + (rest[i] - x0) * wide, centerY - radius * sin, centerZ + radius * cos, matrix, point)
         point.addInPlace(advance).toArray(positions, i)
       }
     }

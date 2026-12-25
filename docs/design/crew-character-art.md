@@ -1,6 +1,6 @@
 # Crew character art direction
 
-**Playable · Last tended 2026-12-18.** Compare the two [starting portraits](../../src/crew-appearance.ts) in [Crew portraits](../workbench.md#compare-crew-portraits). Amber starts with an oval face, round sea-blue eyes, natural brows, round nose, soft mouth and swept chestnut curls. Blue starts with a round face, almond-shaped moss eyes, arched brows, small nose, bow mouth and copper ponytail. These defaults follow the returning player through a change of seat or uniform. Explicit [wardrobe choices](../player-guide.md#make-a-face) take precedence.
+**Playable · Last tended 2026-12-25.** Compare the two [starting portraits](../../src/crew-appearance.ts) in [Crew portraits](../workbench.md#compare-crew-portraits). Amber starts with an oval face, round sea-blue eyes, natural brows, round nose, soft mouth and swept chestnut curls. Blue starts with a round face, almond-shaped moss eyes, arched brows, small nose, bow mouth and copper ponytail. These defaults follow the returning player through a change of seat or uniform. Explicit [wardrobe choices](../player-guide.md#make-a-face) take precedence.
 
 ## Reading a face
 
@@ -30,11 +30,11 @@ The [stride solver](../../src/assets/crew-stride.ts) uses the contact and rim se
 
 The [neck](../../src/assets/crew-neck.ts) blends from the collarbone to the base of the skull. The lower edge stays with the shoulders while the upper edge follows the head. A shallow ridge runs up each side of the neck toward the ear. Where the throat and jaw overlap, their surface normals and color follow the same curve in head space. Shade beneath the jaw fades down the throat. Turn to profile and switch between the everyday shirt and the Lagoon swimsuit to check the same bend above a folded collar and bare shoulders.
 
-At the market, try turning the instrument with a partner. The [arm solver](../../src/assets/crew-reach.ts) converts each world-space grip target to the scaled torso’s local coordinates. The shoulder glides forward at the end of the reach. The sleeve follows the shoulder at one end and the upper back at the other. Without this adjustment a hand could miss the knob by several centimetres. The host, the hand targets and the Workbench use [one crate mount](../../src/assets/geometry/supply-props.ts). The three host offsets stay the same at 0.89 m forward, 1.13 m high and a further 0.41 m of lift when winding up. Sweep **Carry crate** and **Throw crate** with different builds before adjusting either hand. Test the hand targets, shoulders and boots together in motion. Cloth and hair are lightweight animated surfaces and can still intersect in extreme poses.
+At the market, try turning the instrument with a partner. The [arm solver](../../src/assets/crew-reach.ts) converts each world-space grip target to the even units of the [shoulder mount](#why-an-arm-needs-its-own-mount). The shoulder glides forward at the end of the reach. The sleeve follows the shoulder at one end and the upper back at the other. Without this adjustment a hand could miss the knob by several centimetres. The host, the hand targets and the Workbench use [one crate mount](../../src/assets/geometry/supply-props.ts). The three host offsets stay the same at 0.89 m forward, 1.13 m high and a further 0.41 m of lift when winding up. Sweep **Carry crate** and **Throw crate** with different builds before adjusting either hand. Test the hand targets, shoulders and boots together in motion. Cloth and hair are lightweight animated surfaces and can still intersect in extreme poses.
 
 ## Following a joint through the crew rig
 
-Players, residents and the Workbench use [one crew hierarchy](../../src/assets/crew.ts). The root carries the character through the world. The balance node below it moves the pelvis and legs. Its spine child turns the torso, head and shoulders together. Each shoulder has an elbow pivot that carries the hand. A change of outfit swaps visible surfaces on this hierarchy.
+Players, residents and the Workbench use [one crew hierarchy](../../src/assets/crew.ts). The root carries the character through the world. The balance node below it moves the pelvis and legs. Its spine child turns the torso, head and shoulders together. Each shoulder sits on a mount that cancels the torso’s stretch, and has an elbow pivot that carries the hand. A change of outfit swaps visible surfaces on this hierarchy.
 
 Call `crew.fitPose()` after the last joint adjustment so sleeves and skin follow the final pose. For example, [swimming](../../src/assets/crew-poses.ts) sets the stroke, applies the hauling grip if needed, then calls `crew.fitPose(mode)`.
 
@@ -43,7 +43,41 @@ Call `crew.fitPose()` after the last joint adjustment so sleeves and skin follow
 - **Pelvis to boots.** The [hip fitting](../../src/assets/crew-hips.ts) brings the two leg openings into the same space as the waistband. The trousers, shorts and swimsuit share a curved inseam. The trouser openings meet the knee rig at the same section with matching normals. The swimsuit hems turn inward over the bare thighs. The [knee](../../src/assets/crew-knee.ts) spreads the bend across more rows behind the joint so the calf can fold toward the thigh when seated. The boot follows the foot.
 - **Cuff to shoe.** With long trousers and low shoes, a [skin-toned ankle](../../src/assets/crew-foot.ts) reaches inside both the hem and the shoe lining. Shorts and swimsuits use the same ankle with a full calf. High-tops and boots already reach the trouser hem. Sandal straps run from the sole across the bare foot. Check a side view at toe-off, then sit down and swap shoes without changing trousers.
 - **Settling into bed.** The [rest pose](../../src/rest-pose.ts) keeps the root and camera anchor at floor level. The pelvis settles onto the mattress as the shoulders roll back and the knees tuck to keep the heels on the bed. At camp the [blanket view](../../src/rest.ts) cuts to the inside edge so the camera clears a standing partner. Check that the face and knees stay near the centre of the frame.
-- **Contact checks.** In [Crew character](../../workbench.html#crew), scrub **Raise right hand**, **In conversation**, **Use extinguisher**, **Walk** and **Sitting**. Orbit to see the wrist in grazing light and check the back of the waistband. Repeat with a short shirt, long sleeves and the swimsuit. [Arm tests](../../test/crew-arm.test.mjs) compare both sides of each wrist in the same coordinate system. [Reach tests](../../test/crew-reach.test.mjs) check grip positions against the actual props, including both extinguisher sizes.
+- **Contact checks.** In [Crew character](../../workbench.html#crew), scrub **Raise right hand**, **In conversation**, **Use extinguisher**, **Walk** and **Sitting**. Orbit to see the wrist in grazing light and check the back of the waistband. Repeat with a short shirt, long sleeves and the swimsuit. [Arm tests](../../test/crew-arm.test.mjs) compare both sides of each wrist in the same coordinate system. They also measure the forearm, hand and palm through the bend range for every build and height. [Reach tests](../../test/crew-reach.test.mjs) check grip positions against the actual props, including both extinguisher sizes, the lifted wheelbarrow and the glider’s control bar.
+
+### Why an arm needs its own mount
+
+Bend your elbow. Your forearm stays the same length. Until December 2026 the crew’s forearms did not. A hanging forearm measured 0.150 m. At a right angle it shrank to 0.116 m, while the palm grew from 0.131 m to 0.158 m across. A raised upper arm lost about 7 cm. The arm looked stubby and the hand looked swollen in every seated, carrying and waving pose.
+
+**Cause.** The torso patterns are stretched by a different amount on each axis: 0.675 in width, 0.966 in height and 0.738 in depth. A child node inherits its parent’s stretch, and the stretch stays aligned with the parent. When a limb turned below it, length that had been scaled by 0.966 was scaled by 0.738 instead. This is called shear. It happens wherever a rotating joint sits below an uneven scale.
+
+**Fix.** Each arm hangs from a [shoulder mount](../../src/assets/crew-shoulder.ts) between the torso and the shoulder joint. The mount undoes the torso’s uneven stretch and keeps one even size for the person’s height. Everything below it turns in even units. The arm, hand, cuff and held-tool tables were converted to those units, so the hanging arm of the regular build kept its shape. The torso still decides how wide the sleeve is where it joins the shoulder. That fullness fades to nothing at the wrist, so every build shares the same hand. [Neighbours](../../src/assets/neighbours.ts) scale evenly by height and put the rest of their build into the torso for the same reason.
+
+If you add a joint, check what it hangs from. Call `crew.fitBuild()` after changing the torso’s scale.
+
+| Option | Why it was or wasn’t used |
+| --- | --- |
+| Correct the hand and forearm size in each pose | Every new pose would need its own correction, and blends between poses would still change size. |
+| Remove the torso’s stretch and rebuild every garment to size | It removes the cause completely. It also rewrites every shirt, coat, strap and scarf for no visible gain. |
+| Undo the stretch at the elbow only | The upper arm would still shorten when raised, and the elbow would drift from the sleeve. |
+| Undo the stretch once at the shoulder | **Used.** One node covers every pose, outfit and prop. |
+
+### Arm proportions
+
+| Part | Before, hanging | Before, bent 90° | Now, in every pose | Average adult |
+| --- | --- | --- | --- | --- |
+| Upper arm | 0.266 m | 0.266 m | 0.266 m | 0.186 of height |
+| Forearm | 0.150 m | 0.116 m | 0.209 m | 0.146 of height |
+| Forearm compared with upper arm | 0.56 | 0.44 | 0.79 | 0.78 |
+| Hand, wrist to fingertip | 0.205 m | 0.159 m | 0.205 m | 0.108 of height |
+
+The adult fractions come from Drillis and Contini, as drawn in Winter’s *Biomechanics and Motor Control of Human Movement* (`winter-segment-lengths` in the [sources register](../sources.yaml)). Winter calls them a good approximation when nobody has measured the person. They describe averages, and real people vary. Try it with a tape measure: is your forearm about four fifths of your upper arm?
+
+We took the forearm ratio from people because a short forearm read as a mistake. We kept the hand larger than life. An average hand is about 0.58 of the upper arm and a crew hand is about 0.77. The figure is about six heads tall and is often seen from several metres away, so a larger hand helps a wave or a grip read. The lower forearm, wrist and heel of the palm are slightly slimmer. The fingers are a tenth thinner so they no longer look stubby.
+
+A longer forearm moved some hands off their props. The wheelbarrow and glider poses now solve to the real handles. The paddler’s upper hand moved back in front of its own shoulder, which keeps the shaft clear of the face. The extinguisher is carried 6 cm further forward to leave room for the bent elbow, and Sol stands 3 cm further from the mill strings. Seated hands rest nearer the knees. A sip swings the elbow away from the ribs, and the cup rises to the sitter’s own height, so a tall guest drinks at the lips.
+
+![Before and after pairs of the crew character standing, sitting, carrying a crate, waving, talking, using an extinguisher, swimming, paddling and hauling a line. In each second picture the forearm is longer and the hand keeps its size.](../images/crew-arm-proportions.jpg)
 
 ## Archive of the early fittings
 

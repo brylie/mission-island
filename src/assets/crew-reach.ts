@@ -1,11 +1,14 @@
-import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
+import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { crateGrip, crateMount, crateSize, extinguisherModel, extinguisherMount } from './geometry/supply-props.ts'
-import { crewArmClothing } from './geometry/crew-clothing.ts'
+import { crewArmClothing, crewHipHeight } from './geometry/crew-clothing.ts'
+import { salon } from './geometry/salon.ts'
+import { teaService } from './geometry/tea-room.ts'
 import { crewToolGrip, triggerGrip } from './geometry/crew-equipment.ts'
 import { compactTractorBody } from './geometry/compact-tractor.ts'
 import { cabTrim } from './geometry/road-cab.ts'
 import { goldfinch, organKit } from './geometry/goldfinch.ts'
+import { barrowRig } from '../barrow.ts'
 
 const key = organKit.keysAtMarket
 const turns = Math.PI + Math.PI
@@ -24,17 +27,19 @@ export function knobAt(sign: number, age: number) {
 
 const reachMargin = 0.0001
 
-export function releaseShoulder(arm: TransformNode, sign: number) {
-  const { x, y, z } = crewArmClothing.pivot
-  arm.position.set(x * sign, y, z)
+// The shoulder rests at the origin of its mount.
+export function releaseShoulder(arm: TransformNode) {
+  arm.position.setAll(0)
 }
 
-// Solve in the moving body frame, first bending the elbow, then rolling
+// Solve in the frame of the shoulder mount, first bending the elbow, then rolling
 // and pitching the whole arm. Always start at the shoulder's resting pivot.
 export function holdPoint(arm: TransformNode, target: Vector3, sign: number, grip: { offsetX: number, y: number, z: number } = crewToolGrip) {
-  releaseShoulder(arm, sign)
+  releaseShoulder(arm)
   const e = crewArmClothing.elbow
-  const p = Vector3.TransformCoordinates(target, Matrix.Invert(arm.parent!.computeWorldMatrix(true))).subtractInPlace(arm.position)
+  const mount = arm.parent as TransformNode
+  mount.parent?.computeWorldMatrix(true)
+  const p = Vector3.TransformCoordinates(target, Matrix.Invert(mount.computeWorldMatrix(true))).subtractInPlace(arm.position)
   const gx = grip.offsetX * sign
   const by = grip.y - e.y, bz = grip.z - e.z
   // The shoulder can glide forward at the end of a reach. Keep the two
@@ -56,6 +61,21 @@ export function holdPoint(arm: TransformNode, target: Vector3, sign: number, gri
   return { arm: pitch, side: roll * sign, elbow }
 }
 
+// Turn a solved arm about the line from its shoulder to the grip. The hand
+// keeps its mark while the elbow opens away from the ribs.
+export function swivelElbow(arm: TransformNode, target: Vector3, angle: number) {
+  const axis = Vector3.TransformCoordinates(target, Matrix.Invert(arm.parent!.computeWorldMatrix(true))).subtractInPlace(arm.position).normalize()
+  const twist = Quaternion.RotationAxis(axis, angle)
+  twist.multiply(Quaternion.FromEulerVector(arm.rotation)).toEulerAnglesToRef(arm.rotation)
+}
+
+// The lips rise with the torso, which stretches about the hips.
+export function sipPoint(torsoHeight: number) {
+  const { sip } = teaService
+  const size = torsoHeight / salon.stature.medium
+  return new Vector3(sip.x * size, crewHipHeight + (sip.y - crewHipHeight) * size, sip.z * size)
+}
+
 // The can stays on the host mount. Only the handle offset shrinks for
 // the compact pickup model. Aim inside the curl of the fingers.
 export function holdExtinguisher(arm: TransformNode, root: TransformNode, scale = 1) {
@@ -67,6 +87,19 @@ export function holdExtinguisher(arm: TransformNode, root: TransformNode, scale 
 
 export function holdCrate(arm: TransformNode, root: TransformNode, sign: number, wind: number) {
   const local = new Vector3(crateGrip.x * sign, crateMount.y - crateGrip.down + crateMount.windupLift * wind, crateMount.z - crateSize / twice - crateGrip.pad)
+  return holdPoint(arm, Vector3.TransformCoordinates(local, root.computeWorldMatrix(true)), sign)
+}
+
+// The pushed frame leans about its axle, so its handles rise and come back toward the farmer.
+export function holdBarrow(arm: TransformNode, root: TransformNode, sign: number) {
+  const { grip, lift, pushOffset, wheelRadius, wheelZ, handHold } = barrowRig
+  const y = grip.y - wheelRadius
+  const z = grip.z - handHold - wheelZ
+  const local = new Vector3(
+    grip.x * sign,
+    wheelRadius + y * Math.cos(lift) - z * Math.sin(lift),
+    pushOffset + wheelZ + y * Math.sin(lift) + z * Math.cos(lift),
+  )
   return holdPoint(arm, Vector3.TransformCoordinates(local, root.computeWorldMatrix(true)), sign)
 }
 

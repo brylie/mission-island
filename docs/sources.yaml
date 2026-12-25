@@ -4880,3 +4880,21 @@
       quote: "an invisible gas"
       quote-match: exact (2026-12-25)
       used-in: field-guide/glossary.md
+
+- id: winter-segment-lengths
+  title: "Biomechanics and Motor Control of Human Movement, section 4.1 and figure 4.1"
+  publisher: David A. Winter, Wiley; extract hosted by the University of Illinois Grainger College of Engineering
+  url: https://courses.grainger.illinois.edu/me481/sp2021/Anthro-Winter.pdf
+  archived: https://web.archive.org/web/20240818140706/https://courses.grainger.illinois.edu/me481/sp2021/Anthro-Winter.pdf
+  accessed: 2026-12-25
+  opened: true
+  tier: 3
+  region: United States
+  note: The fractions are labels in figure 4.1, read from the page image (upper arm 0.186H, forearm 0.146H, hand 0.108H). Winter credits them to Drillis and Contini (1966), Body Segment Parameters, which is the primary source and has not been opened.
+  supports:
+    - claim: "An average adult's upper arm is about 0.186 of body height, the forearm 0.146 and the hand 0.108."
+      quote: "Body segment lengths expressed as a fraction of body height"
+      used-in: design/crew-character-art.md#arm-proportions
+    - claim: "These proportions are an approximation for when nobody has measured the person."
+      quote: "serve as a good approximation in the absence of better data"
+      used-in: design/crew-character-art.md#arm-proportions
