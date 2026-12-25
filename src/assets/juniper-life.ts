@@ -102,7 +102,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
   const stone = westStone(m)
   const fallback = firstGreen()
   trunk.place(blowdown.x, groundHeight(blowdown), blowdown.z)
-  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[], preview?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: MusicFrame) => {
+  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], figures?: import('./room-lamp').LampGuest[], preview?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: MusicFrame) => {
     const { camera, time, weather } = frame
     camp(frame, state)
     spring(frame, light, state)
@@ -110,9 +110,9 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
     bells(camera, light, welcome ?? state)
     play(camera, state?.play ?? preview)
     roost(frame, state)
-    mill(camera, weather.hour, time, state?.players, playersAtMill)
-    tea(camera, weather.hour, playersAtMill)
-    school(camera, weather.hour, playersAtMill, state)
+    mill(camera, weather.hour, time, state?.players, figures)
+    tea(camera, weather.hour, figures)
+    school(camera, weather.hour, figures, state)
     pond(camera, time, light, weather.rain, weather.rain, crossing(state, letter))
     post(state)
     const life = state?.greenLife ?? fallback

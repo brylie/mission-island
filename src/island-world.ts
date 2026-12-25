@@ -148,7 +148,7 @@ type Environment = {
   equipmentLight?: boolean
   welcome?: import('./bay-bells').BayState
   letter?: import('./assets/juniper-life').LetterPreview
-  playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[]
+  figures?: import('./assets/room-lamp').LampGuest[]
   song?: import('./goldfinch').MusicFrame
   grips?: readonly import('@babylonjs/core/Meshes/transformNode').TransformNode[]
   observeAnimals?: (animals: Pick<Snapshot, 'forest' | 'frogs'>) => void
@@ -304,7 +304,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     lights.update(frame.camera, night, crewLight || porchLight)
     paths(frame.camera, night, state?.players)
   }
-  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { equipmentLight, driftwood, woodland, book, play, letter, welcome, song, observeAnimals, grips, playersAtMill, quality = 'full', tideTime = frame.time, layout, actors }: Environment = {}) {
+  function updateEnvironment(frame: WildlifeFrame, light: number, close: boolean, runoff: MarketRunoff, { equipmentLight, driftwood, woodland, book, play, letter, welcome, song, observeAnimals, grips, figures, quality = 'full', tideTime = frame.time, layout, actors }: Environment = {}) {
     for (const layer of [northernScenery, highwoodForest]) layer.update(frame.camera, close)
     const snapshot = actors?.snapshot
     const walkers = snapshot?.players.filter((player) => player.connected && player.grounded && !player.sleeping && !player.seat)
@@ -315,7 +315,7 @@ export function createIslandWorld(meshes: MeshFactory, substitutions: WorldSubst
     canvas(frame, snapshot)
     const gardenLight = yard.update(snapshot?.greenLife ?? layout, frame.camera, frame.weather.hour, frame.time, snapshot?.islandTime, equipmentLight)
     ferry.illuminate(light, frame.camera, frame.time)
-    life(frame, light, snapshot, grips, playersAtMill, play, letter, welcome, song)
+    life(frame, light, snapshot, grips, figures, play, letter, welcome, song)
     const forest = visitors(frame, light, quality, snapshot, woodland, grips)
     const frogs = gardens(frame, light, snapshot, grips)
     observeAnimals?.({ forest, frogs })

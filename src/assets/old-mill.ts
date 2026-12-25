@@ -1,4 +1,4 @@
-import { crewLamp } from './room-lamp'
+import { crewLamp, type LampGuest } from './room-lamp'
 import { PointLight } from '@babylonjs/core/Lights/pointLight'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3, Vector4 } from '@babylonjs/core/Maths/math.vector'
@@ -10,6 +10,7 @@ import { createSurfaceMaterial } from '../materials'
 import type { Snapshot } from '../protocol'
 import { groundHeight } from '../terrain'
 import { millDoor } from '../mill-hall'
+import { underSupperLamp } from '../lamp-roofs'
 import { nightLighting } from '../weather'
 import { distance, type Point } from '../world'
 import { assembly } from './garden-room'
@@ -285,8 +286,8 @@ export function oldMill(m: MeshFactory, loft: TransformNode) {
   lampLight.range = hall.w
   const wicks = lantern(m)
   const session = supper(m, (artist) => lampLight.includedOnlyMeshes.push(...artist.root.getChildMeshes()))
-  const shareLight = crewLamp(lampLight)
-  return (camera: Point, hour: number, time: number, players?: Snapshot['players'], figures?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[]) => {
+  const shareLight = crewLamp(lampLight, underSupperLamp)
+  return (camera: Point, hour: number, time: number, players?: Snapshot['players'], figures?: LampGuest[]) => {
     const close = distance(camera, hall) < f.view
     const level = close ? nightLighting(hour) : 0
     room.setEnabled(close)

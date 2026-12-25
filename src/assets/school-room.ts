@@ -1,7 +1,6 @@
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
-import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import type { Snapshot } from '../protocol'
@@ -23,6 +22,7 @@ import {
 } from './geometry/school-room'
 import { joinery } from './geometry/starter-house'
 import { roomJoiner, roomView } from './room-view'
+import type { LampGuest } from './room-lamp'
 import { lineRoom } from './walk-in-shell'
 
 const half = 0.5
@@ -104,9 +104,10 @@ export function schoolRoomView(m: MeshFactory) {
   const school = roomFor('school')
   const { building, plan } = school
   const { pigment, build, standing } = roomJoiner(m, schoolRoomPaint, schoolRoomWood, plan.floor)
-  const view = roomView(m, school, 'Seabrook School', lamps, (root, glow) => {
+  const view = roomView(m, school, 'Seabrook School', lamps, (root) => {
     floor(m, root, building)
     lineRoom(m, root, building, plan, schoolRoomLining, pigment)
+  }, (root, glow) => {
     build(standing(root, { boards: [], turned: [] }, { x: 0, z: 0 }), schoolRoomKits.room)
     for (const desk of desks) standing(root, schoolRoomKits.desk, desk)
     for (const { x, z, turn } of plan.seats) standing(root, schoolRoomKits.chair, { x, z }, turn * rightAngle)
@@ -130,7 +131,7 @@ export function schoolRoomView(m: MeshFactory) {
   })
   const pull = bellPull(m, view.furniture, pigment)
   view.light.includedOnlyMeshes.push(...pull.meshes)
-  return (camera: Point, hour: number, figures?: AbstractMesh[], state?: Snapshot) => {
+  return (camera: Point, hour: number, figures?: LampGuest[], state?: Snapshot) => {
     if (view.update(camera, hour, figures)) pull.move(state && bellRungFor(state))
   }
 }

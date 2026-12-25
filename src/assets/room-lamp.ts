@@ -1,20 +1,18 @@
 import type { Light } from '@babylonjs/core/Lights/light'
-import type { Node } from '@babylonjs/core/node'
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { Point } from '../world'
 
-function bodyOf(mesh: AbstractMesh) {
-  let top: Node = mesh
-  while (top.parent) top = top.parent
-  return top as TransformNode
-}
+// One crewmate and everything built with them. Grouped once, because a cup leaves
+// its owner's root while it stands on a table.
+export interface LampGuest { root: TransformNode, meshes: AbstractMesh[] }
 
 const lightSlots = 4
 
 // A mesh lists its lights in the order they reached it, whatever their priority.
 // After dark the nearest street lamp gets there first, even through a wall, and
-// would leave the lamp of the room in fifth place.
+// would leave the lamp of the room in fifth place. Call this only just after the
+// lamp joined the mesh, while its shader is already due for a rebuild.
 function claimSlot(light: Light, { lightSources }: AbstractMesh) {
   const at = lightSources.indexOf(light)
   if (at < lightSlots) return
@@ -24,28 +22,18 @@ function claimSlot(light: Light, { lightSources }: AbstractMesh) {
 
 // Each material takes four lights. The sky, sun and moon hold three, so only one
 // room can light a crewmate at a time. A lamp gives its slot back when they leave.
-export function crewLamp(light: Light) {
-  let bodies: Map<TransformNode, AbstractMesh[]> | undefined
-  let known: readonly AbstractMesh[] | undefined
-  let lit: TransformNode[] = []
-  return (near: boolean, figures?: readonly AbstractMesh[], inside: (at: Point) => boolean = () => true) => {
+// `inside` has to be the floor that the lamp lights, or people outdoors lose the
+// light they really stand in.
+export function crewLamp(light: Light, inside: (at: Point) => boolean) {
+  let lit: LampGuest[] = []
+  return (near: boolean, figures?: readonly LampGuest[]) => {
     if (!figures) return
-    if (known !== figures || !bodies) {
-      known = figures
-      bodies = new Map()
-      for (const mesh of figures) {
-        const body = bodyOf(mesh)
-        const parts = bodies.get(body)
-        if (parts) parts.push(mesh)
-        else bodies.set(body, [mesh])
-      }
-    }
-    const next = near ? [...bodies.keys()].filter(({ position }) => inside(position)) : []
-    if (next.length === lit.length && next.every((body, i) => body === lit[i])) return
+    const next = near ? figures.filter(({ root }) => inside(root.position)) : []
+    if (next.length === lit.length && next.every((guest, i) => guest === lit[i])) return
+    const left = new Set(lit.flatMap(({ meshes }) => meshes))
+    const guests = next.flatMap(({ meshes }) => meshes)
     lit = next
-    const others = light.includedOnlyMeshes.filter((mesh) => !figures.includes(mesh))
-    const guests = lit.flatMap((body) => bodies!.get(body)!)
-    light.includedOnlyMeshes = [...others, ...guests]
+    light.includedOnlyMeshes = [...light.includedOnlyMeshes.filter((mesh) => !left.has(mesh)), ...guests]
     for (const mesh of guests) claimSlot(light, mesh)
   }
 }

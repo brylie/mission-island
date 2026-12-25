@@ -145,7 +145,8 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const roadside = createRoadsideViews(meshes, contact, markers, crew)
   const showStreams = createStreamView(scene)
   const placesFx = createStarterPlaces(meshes)
-  const playersAtMill = crew.flatMap(({ root }) => root.getChildMeshes())
+  // After the crew's view, which gives each of them a cup.
+  const figures = crew.map(({ root }) => ({ root, meshes: root.getChildMeshes() }))
   const grips = farmTools.map(({ hoe }) => hoe)
   const actionFx = createStarterActionEffects(scene, { boat, crew, farmTools, paddles: skiffGear.map(({ gear }) => gear), ferns })
 
@@ -263,7 +264,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       quality: review?.quality() ?? shaderTier(),
       tideTime: field ? field.tideTime : clock,
       grips,
-      playersAtMill,
+      figures,
       equipmentLight: flashlights(last, strength, frame.camera) || roadLight,
       actors: { surfacePose: waterline(last, livePlayer), snapshot: last, waterCrew: crewInWater, inspection: field?.inspection, skiffPose: { x: boat.position.x, z: boat.position.z, heading: boat.rotation.y } },
     })

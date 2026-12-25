@@ -1,3 +1,4 @@
+import { FresnelParameters } from '@babylonjs/core/Materials/fresnelParameters'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -13,7 +14,6 @@ import { teaService } from './geometry/tea-room'
 
 const half = 0.5
 const { cup: c, tray, sip, steam, blends, toast } = teaService
-const spoutSides = 8
 
 interface Seat { x: number, z: number, heading: number, id: number }
 
@@ -64,8 +64,9 @@ function service(m: MeshFactory, root: TransformNode, liquids: StandardMaterial[
   for (const { x, y, w, h } of cupHandle) m.box(x, y, 0, w, h, c.bore + c.bore, glaze, cup)
   const brew = m.cylinder(0, 0, 0, 1 + 1, 1 + 1, c.bore, c.sides, liquids[0], cup, false)
   const wisps = Array.from({ length: steam.wisps }, () => {
-    const wisp = m.cylinder(0, 0, 0, steam.width * half, steam.width, steam.rise, spoutSides, vapour, cup, false)
+    const wisp = m.sphere(0, 0, 0, steam.width, steam.width, steam.width, vapour, cup)
     m.shadows.removeShadowCaster(wisp)
+    wisp.receiveShadows = false
     return wisp
   })
   const board = new TransformNode('Tea tray', m.scene)
@@ -76,7 +77,12 @@ function service(m: MeshFactory, root: TransformNode, liquids: StandardMaterial[
     m.box(side * tray.w * half, tray.lip * half, 0, tray.board, tray.lip, tray.d, wood, board)
     m.box(0, tray.lip * half, side * tray.d * half, tray.w, tray.lip, tray.board, wood, board)
   }
-  const saucer = m.cylinder(0, c.rim * half, 0, c.saucer + c.saucer, c.saucer, c.rim, c.sides, glaze, root)
+  // The painted edge keeps a pale saucer apart from a pale table after dark.
+  const saucer = new TransformNode('Saucer', m.scene)
+  saucer.parent = root
+  m.cylinder(0, -c.edge * half * half, 0, c.saucer + c.saucer, c.saucer, c.rim - c.edge * half, c.sides, band, saucer)
+  const dish = c.saucer - c.edge
+  m.cylinder(0, 0, 0, dish + dish, c.saucer, c.rim, c.sides, glaze, saucer)
   return { cup, brew, wisps, board, saucer }
 }
 
@@ -88,7 +94,14 @@ export function teaCups(m: MeshFactory, crew: { root: TransformNode }[]) {
   })
   const vapour = new StandardMaterial('Tea steam', m.scene)
   vapour.diffuseColor = vapour.emissiveColor = Color3.White()
-  vapour.alpha = steam.opacity * half
+  vapour.specularColor = Color3.Black()
+  // Seen through the middle a puff is white, and it thins to nothing at its edge.
+  vapour.alpha = 0
+  const soft = vapour.opacityFresnelParameters = new FresnelParameters()
+  soft.leftColor = Color3.Black()
+  soft.rightColor = Color3.White()
+  soft.power = steam.soft
+  soft.bias = 0
   // Made with the crew, not at the first pour. The lamp in a room lights the meshes
   // that each crewmate has when the island is built, and a later cup would stay dark.
   const made = crew.map((mate) => {
@@ -136,8 +149,10 @@ export function teaCups(m: MeshFactory, crew: { root: TransformNode }[]) {
     for (const [i, wisp] of wisps.entries()) {
       const phase = (time * steam.pace * half + i / wisps.length) % 1
       wisp.setEnabled(tea.sips > 0)
-      wisp.position.set(Math.sin(time * steam.pace + i * Math.PI) * steam.sway, c.height + steam.rise * (half + phase), 0)
-      wisp.scaling.set(1 - phase, phase, 1 - phase)
+      // Off the tea, wider as it climbs, and gone before the top.
+      wisp.position.set(Math.sin(time + i * Math.PI) * steam.sway * phase, level.y + steam.rise * phase, 0)
+      wisp.scaling.setAll(steam.width * (steam.start + (1 - steam.start) * phase))
+      wisp.visibility = steam.opacity * Math.sin(phase * Math.PI)
     }
   }
 }

@@ -182,9 +182,10 @@ export function teaRoomView(m: MeshFactory) {
   const { building, plan } = teaRoom
   const joiner = roomJoiner(m, teaRoomPaint, teaRoomWood, plan.floor)
   const { pigment, build, standing } = joiner
-  return roomView(m, teaRoom, 'Tide Tea', lamps, (root, glow) => {
+  return roomView(m, teaRoom, 'Tide Tea', lamps, (root) => {
     floor(m, root, building)
     lineRoom(m, root, building, plan, teaRoomLining, pigment)
+  }, (root, glow) => {
     build(root, teaRoomKits.wall)
     build(root, teaRoomKits.counter)
     for (const table of tables) standing(root, teaRoomKits.table, table)

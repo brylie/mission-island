@@ -8,6 +8,9 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { Scene } from '@babylonjs/core/scene.js'
 import { prepareJuniperSave } from '../server/juniper-save.ts'
 import { cupBand, cupHandle, cupWall, teaLevel, turned } from '../src/assets/cup-shape.ts'
+import { underSupperLamp } from '../src/lamp-roofs.ts'
+import { millShelter } from '../src/mill-hall.ts'
+import { loftDeck } from '../src/boat-loft.ts'
 import { crewLamp } from '../src/assets/room-lamp.ts'
 import { joinery, starterHouseModel } from '../src/assets/geometry/starter-house.ts'
 import { teaRoomKits, teaService } from '../src/assets/geometry/tea-room.ts'
@@ -112,15 +115,23 @@ test('after dark a room lights whoever walks in, although a street lamp got ther
   const crewmate = new TransformNode('crewmate', scene)
   const shirt = new Mesh('shirt', scene)
   shirt.parent = crewmate
-  const share = crewLamp(lamp), seen = () => shirt.lightSources.slice(0, 4)
-  const inside = ({ x }) => x > 0
-  share(true, [shirt], inside)
+  // A cup on a table no longer hangs from its owner, and is still lit with them.
+  const cup = new Mesh('cup', scene)
+  const share = crewLamp(lamp, ({ x }) => x > 0), guests = [{ root: crewmate, meshes: [shirt, cup] }]
+  const seen = () => shirt.lightSources.slice(0, 4)
+  share(true, guests)
   assert.ok(seen().includes(street) && !shirt.lightSources.includes(lamp))
   crewmate.position.x = 1
-  share(true, [shirt], inside)
-  assert.ok(seen().includes(lamp) && !seen().includes(street))
+  share(true, guests)
+  assert.ok(seen().includes(lamp) && cup.lightSources.includes(lamp) && !seen().includes(street))
   crewmate.position.x = -1
-  share(true, [shirt], inside)
+  share(true, guests)
   assert.ok(seen().includes(street) && !shirt.lightSources.includes(lamp))
   scene.getEngine().dispose()
+})
+
+test('the supper lamp leaves people outside the mill and the loft to their own lights', () => {
+  assert.ok(underSupperLamp(millShelter) && underSupperLamp(loftDeck))
+  // At the cottages near the loft, and on the long walk up to the mill.
+  for (const at of [{ x: -55, z: -4 }, { x: loftDeck.x, z: loftDeck.z - loftDeck.d }, { x: millShelter.x + 150, z: millShelter.z }]) assert.ok(!underSupperLamp(at))
 })
