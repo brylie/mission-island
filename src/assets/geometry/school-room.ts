@@ -116,7 +116,7 @@ export const schoolRoomPaint = {
 } as const
 export const schoolRoomWood = ['pine', 'oak'] as const
 
-export const schoolRoomLining = { panel: 'sage', rail: 'cream', ceiling: 'cream', joist: 'pine', height: 1, thick: 0.03, gap: 0.005, cap: 0.06, lip: 0.07, beam: [0.12, 0.14], spacing: 1.9, paper: 'sky' } as const
+export const schoolRoomLining = { panel: 'sage', rail: 'cream', ceiling: 'cream', joist: 'pine', height: 1, thick: 0.03, paperThick: 0.03, cap: 0.06, lip: 0.07, beam: [0.12, 0.14], spacing: 1.9, paper: 'sky' } as const
 // Boards run away from the door. Their ends are staggered like a real floor.
 export const schoolRoomFloor = { base: '#8f6237', board: 0.24, gap: 0.012, rise: 0.006, lengths: [0.34, 0.62, 0.47, 0.72, 0.28], tones: ['#b98650', '#ad7a46', '#c2915c', '#b17f4a'] } as const
 

@@ -1,6 +1,6 @@
 # Glossary
 
-**Reference · Field guide and development terms · Last tended 2026-12-24**
+**Reference · Field guide and development terms · Last tended 2026-12-25**
 
 Terms used in the field guide, design docs and code. Each says what the word means in the real world. Where the game uses it differently or more narrowly, the entry says so.
 
@@ -91,6 +91,7 @@ Terms used in the field guide, design docs and code. Each says what the word mea
 | **Shoulder** | The strip along each edge of a road's running surface, between it and the batter or ditch. On the island the fire road has 1 m shoulders. See [forest roads](practices/forest-roads.md#in-the-game). |
 | **Snag** | A standing dead tree. |
 | **Spraint** | An otter's dropping, left on a rock or log by the water as a message to other otters. It holds fish bones and smells sweet and musky. See [otter](highwood-animals.md#otter). |
+| **Steam** | The white cloud over a hot drink is "actually a cloud of tiny drops of water" (`uky-steam-fog`). Water also leaves the drink as vapour, "an invisible gas" (`sciam-bathwater-steam`). The vapour cools in the air above and turns into drops. As the cloud mixes into drier air, "the little drops evaporate again" (`uky-steam-fog`), so it disappears. Scientists often use the word *steam* for the invisible gas instead (unsourced). See [Tide Tea](../mechanics/tide-tea.md). |
 | **Succession** | The gradual change in plants and animals at a place over time, for example open ground to birch, then pine. |
 | **Sucker** | A shoot that grows up from a tree's roots, as in aspen. |
 | **Summer visitor** | A bird that comes to breed in spring and summer and spends the winter elsewhere. The whinchat winters in Africa. *The definition is unsourced.* The animal kit has no seasons, so the island's whinchat stays all year. See [whinchat](highwood-animals.md#whinchat). |

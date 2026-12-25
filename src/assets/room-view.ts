@@ -72,7 +72,7 @@ export function roomView(m: MeshFactory, room: typeof walkInRooms[number], name:
   light.diffuse = colour.clone()
   light.specular = Color3.Black()
   light.range = l.range
-  // Materials take the first four lights that were switched on. This one stays on
+  // Materials take the first four lights in a mesh's list. This one stays on
   // for its own room, so a torch lit earlier cannot leave the room dark.
   light.includedOnlyMeshes = [...lining.getChildMeshes(), ...furniture.getChildMeshes()]
   // Somebody on the street outside keeps the light of their own torch.

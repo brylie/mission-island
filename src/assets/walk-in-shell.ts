@@ -105,7 +105,7 @@ interface Lining {
   paper: string
   height: number
   thick: number
-  gap: number
+  paperThick: number
   cap: number
   lip: number
   beam: readonly [number, number]
@@ -115,6 +115,7 @@ interface Lining {
 // Panelling, ceiling and joists follow the shell, so a wider room needs no new
 // boards. Panels stop at doorways and run on under each window. Painted boards
 // above the rail cover the outside render, which the room's lamp cannot light.
+// They stand off it far enough not to flicker through binoculars across the village.
 export function lineRoom(m: MeshFactory, root: TransformNode, building: StarterBuilding, plan: RoomPlan, l: Lining, paint: (name: string) => Material) {
   const { wall, storey } = plan
   const x = building.w * half - wall, z = building.d * half - wall
@@ -132,16 +133,16 @@ export function lineRoom(m: MeshFactory, root: TransformNode, building: StarterB
     let pier = -end, board = -end
     for (const { x: centre, w: width, sill, head } of openingsIn(plan, face)) {
       const start = centre - width * half, stop = centre + width * half
-      strip(pier, start, l.height, storey, l.gap + l.gap, l.paper)
-      strip(start, stop, head, storey, l.gap + l.gap, l.paper)
-      if (sill) strip(start, stop, l.height, sill, l.gap + l.gap, l.paper)
+      strip(pier, start, l.height, storey, l.paperThick, l.paper)
+      strip(start, stop, head, storey, l.paperThick, l.paper)
+      if (sill) strip(start, stop, l.height, sill, l.paperThick, l.paper)
       else {
         panel(board, start - s.casing.w)
         board = stop + s.casing.w
       }
       pier = stop
     }
-    strip(pier, end, l.height, storey, l.gap + l.gap, l.paper)
+    strip(pier, end, l.height, storey, l.paperThick, l.paper)
     panel(board, end)
   }
   m.box(0, storey - l.thick * half, 0, x + x, l.thick, z + z, paint(l.ceiling), root)

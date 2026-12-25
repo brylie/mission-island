@@ -4844,3 +4844,39 @@
     - claim: "Background sound shrinks the area in which an animal can hear another sound."
       quote: "As background sound increases, the area in which the perched bird can hear important sounds"
       used-in: field-guide/processes/sound-and-distance.md#why-you-might-not-hear-it
+
+- id: uky-steam-fog
+  title: "Steam and fog"
+  publisher: "University of Kentucky, Department of Physics and Astronomy"
+  url: https://www.pa.uky.edu/sciworks/courses/heat/fog.htm
+  archived:
+  accessed: 2026-12-25
+  opened: true
+  tier: 3
+  region: general physics
+  note: A course page on heat. The page has no title, so ours describes it.
+  supports:
+    - claim: "The white cloud over a hot drink is tiny drops of water."
+      quote: "actually a cloud of tiny drops of water"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/glossary.md
+    - claim: "The cloud disappears because its drops evaporate."
+      quote: "the little drops evaporate again"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/glossary.md
+
+- id: sciam-bathwater-steam
+  title: "How does bathwater give off steam?"
+  publisher: "Scientific American"
+  url: https://www.scientificamerican.com/article/how-does-bathwater-give-off-steam/
+  archived:
+  accessed: 2026-12-25
+  opened: true
+  tier: 3
+  region: general physics
+  note: A reader question about a hot bath.
+  supports:
+    - claim: "Water vapour cannot be seen."
+      quote: "an invisible gas"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/glossary.md

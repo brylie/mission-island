@@ -279,5 +279,6 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
     return { face: head.nose, arms, hands: gear.map((hand) => hand.grip) }
   }
 
-  return { contacts, farmTools, skiffGear, waterline, update }
+  // Counted last, when everybody has a cup. The lamp of a room lights only these.
+  return { contacts, farmTools, figures: crew.map(({ root }) => ({ root, meshes: root.getChildMeshes() })), skiffGear, waterline, update }
 }

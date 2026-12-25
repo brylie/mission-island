@@ -97,7 +97,7 @@ export const teaRoomPaint = {
 export const teaRoomWood = ['teal', 'deep', 'oak', 'pine'] as const
 
 // The lining of a room is drawn from the building's own width and depth.
-export const teaRoomLining = { panel: 'teal', rail: 'cream', ceiling: 'cream', joist: 'oak', height: 0.82, thick: 0.03, gap: 0.005, cap: 0.05, lip: 0.06, beam: [0.13, 0.15], spacing: 1.7, paper: 'linen' } as const
+export const teaRoomLining = { panel: 'teal', rail: 'cream', ceiling: 'cream', joist: 'oak', height: 0.82, thick: 0.03, paperThick: 0.03, cap: 0.05, lip: 0.06, beam: [0.13, 0.15], spacing: 1.7, paper: 'linen' } as const
 export const teaRoomFloor = { tile: 0.61, gap: 0.012, rise: 0.006, light: '#cdb98a', dark: '#3f7f83' } as const
 
 const wall = {
