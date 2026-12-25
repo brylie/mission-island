@@ -1,6 +1,6 @@
 # West track after dark
 
-**Mechanics reference · Playable prototype on Juniper · Last tended 2026-12-18**
+**Mechanics reference · Playable prototype on Juniper · Last tended 2026-12-26**
 
 At Pine Elbow, turn around. Can you still see the white edge of the sail you just tied? Someone else will be looking for it from here.
 

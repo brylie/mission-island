@@ -1,6 +1,6 @@
 # Odd jobs and callouts
 
-**Mechanic spec · Playable on Juniper · Last tended 2026-12-24**
+**Mechanic spec · Playable on Juniper · Last tended 2026-12-26**
 
 Odd jobs are paid work outside the story. They give every island day a few things to do, whether or not the crew is following a storyline. There are two kinds:
 
@@ -83,7 +83,7 @@ The host decides, so both screens always show the same day.
 
 ## Seeing who has it
 
-A sand bucket, feed bucket, first aid kit or parcel hangs from its carrier's right hand on both screens, so a partner can see who has it. Smaller finds go in a pocket and are not drawn. The carrier waves with the free left hand. The load is out of sight while its carrier rides or sits down. Board a vehicle with a bucket and it stays behind, while a parcel or kit travels with you. The [crew art page](../design/crew-character-art.md#hang-a-prop-from-the-palm) explains how it is held.
+A sand bucket, feed bucket, first aid kit or parcel hangs from its carrier's right hand on both screens, so a partner can see who has it. Smaller finds go in a pocket and are not drawn. The carrier waves with the free left hand. The load is out of sight while its carrier rides or sits down. Board a vehicle with a bucket and it stays behind, while a parcel or kit travels with you. You keep a parcel or kit until you deliver it, fall asleep or leave the game. If the crew sets the job aside at the board, it goes out of sight until someone takes the job again. The [crew art page](../design/crew-character-art.md#hang-a-prop-from-the-palm) explains how it is held.
 
 ## What survives
 

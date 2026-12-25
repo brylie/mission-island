@@ -7,7 +7,7 @@ import { Scene } from '@babylonjs/core/scene.js'
 import { fistPoint, hangOddLoad } from '../src/assets/crew-reach.ts'
 import { poseCrew } from '../src/assets/crew-poses.ts'
 import { soles } from '../src/assets/crew-stride.ts'
-import { crewLegClothing } from '../src/assets/geometry/crew-clothing.ts'
+import { crewLegClothing, cut } from '../src/assets/geometry/crew-clothing.ts'
 import { crewHandleGrip } from '../src/assets/geometry/crew-equipment.ts'
 import { handSurface } from '../src/assets/crew-hand.ts'
 import { carryWith } from '../src/held-item.ts'
@@ -15,6 +15,7 @@ import { moveTo } from '../src/island-render-pose.ts'
 import { oddCarry, oddPropModels } from '../src/assets/geometry/odd-jobs.ts'
 import { ringBuoyModel } from '../src/assets/geometry/rescue-gear.ts'
 import { salon } from '../src/assets/geometry/salon.ts'
+import { legInset, trouserCuts } from '../src/assets/geometry/shop-legwear.ts'
 import { loanToolboxModel } from '../src/assets/geometry/supply-props.ts'
 import { crewGroundClearance } from '../src/island-render-settings.ts'
 import { carryPose } from '../src/rescue-gear.ts'
@@ -103,15 +104,30 @@ test('the ring buoy hangs clear of the ground', () => {
   assert.ok(y - carrier.y > 0.05, `${y - carrier.y} m`)
 })
 
+// The room between a load and the widest trousers in the shop, whose hem reaches further out than any boot.
+// On the walking leg meshes a lifted foot brings the hem up to 0.42 m. Above that, the leg is at its narrower thigh width.
+function legGap(parts, out, base) {
+  const reach = (halfWidth) => crewLegClothing.pivot.x + cut.leg * (halfWidth - legInset)
+  const { ankleOverrides, cuff, wide } = trouserCuts
+  const hem = reach(ankleOverrides['night-flares'] + Math.max(...cuff.map(([, , extra]) => extra)))
+  const thigh = reach(wide.width)
+  const liftedHem = 0.42
+  return Math.min(...parts.flatMap(({ shape, at, size }) => {
+    const upright = shape === 'round'
+    const height = upright ? size[2] : size[1]
+    return Array.from({ length: 11 }, (_, i) => {
+      const half = upright ? (size[1] + (size[0] - size[1]) * i / 10) / 2 : Math.abs(at[2]) + size[2] / 2
+      return out - half - (base + at[1] + height * (i / 10 - 0.5) < liftedHem ? hem : thigh)
+    })
+  }))
+}
+
 test('odd-job loads hang by their handles from the right fist, off the ground and clear of the leg', (t) => {
   const rig = walker(t)
   const { crew, scene } = rig
-  // The boot is the widest part of the leg below the hip.
-  const legEdge = Math.max(...crewLegClothing.boot.map(([, x, , wide]) => crewLegClothing.pivot.x + x + wide / 2))
   for (const load of Object.keys(oddCarry)) {
     const parts = oddPropModels[load]
     const top = Math.max(...parts.map(({ at, size }) => at[1] + size[1] / 2))
-    const width = Math.max(...parts.map(({ shape, size }) => shape === 'round' ? Math.max(size[0], size[1]) : size[2]))
     const prop = new TransformNode(load, scene)
     for (const moment of walks(rig, undefined, { oddLoad: load })) {
       hangOddLoad(prop, load, crew.hands[1], crew.root.rotation.y)
@@ -122,7 +138,8 @@ test('odd-job loads hang by their handles from the right fist, off the ground an
       assert.ok(above <= 0.01 && above > -0.04, `the palm is ${above} m from the top of the ${load}, ${moment}`)
       assert.ok(prop.position.y - carrier.y > 0.1, `the ${load} drags, ${moment}`)
       const local = Vector3.TransformCoordinates(palm, worldOf(crew.root).clone().invert())
-      assert.ok(local.x - width / 2 > legEdge + 0.02, `the ${load} is ${local.x - width / 2} m from the middle, ${moment}`)
+      const gap = legGap(parts, local.x, prop.position.y - carrier.y)
+      assert.ok(gap > 0.005, `the ${load} is ${gap} m from the leg, ${moment}`)
       assert.ok(crew.arms[1].position.length() < 0.09, `the shoulder glides ${crew.arms[1].position.length()} m, ${load}, ${moment}`)
       assert.equal(rig.fists[1], 1, 'the fist is closed')
     }
