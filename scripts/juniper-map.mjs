@@ -4,7 +4,7 @@ import { shorelineLoops } from '../src/shoreline.ts'
 import { roadKinds } from '../src/assets/geometry/road-kinds.ts'
 import { sampleRoad } from '../src/road-shape.ts'
 import { buildings, extinguisherStations } from '../src/world.ts'
-import { roads, walkways, footpaths } from '../src/routes.ts'
+import { closeLoop, roads, walkways, footpaths } from '../src/routes.ts'
 import { starterRoads } from '../src/worlds/starter/layout/roads.ts'
 import { roadSurface } from '../src/assets/geometry/route-profiles.ts'
 
@@ -60,6 +60,7 @@ function panel(left, top, width, height, west, north, scale, bar, title, labels)
       <path fill-rule="evenodd" d="${shorelineLoops().map((loop) => 'M' + points(loop.points) + 'Z').join(' ')}"  fill="#d2dfb6" stroke="#fff3cd" stroke-width="${coastInk / scale}"/>
       ${starterRoads.map((road) => strokes(sampleRoad(road), '#ad794f', Math.max(roadInk / scale, roadKinds[road.kind].width))).join('')}
       ${roads.map((line) => strokes(line, '#596764', roadSurface.width)).join('')}
+      <polygon points="${points(closeLoop)}" fill="#596764"/>
       ${[...walkways, ...footpaths].map(({ points, width }) => strokes(points, '#859a7d', Math.max(pathInk / scale, width) + casing / scale)).join('')}
       ${[...walkways, ...footpaths].map(({ points, width }) => strokes(points, '#fff8e6', Math.max(pathInk / scale, width))).join('')}
       ${Object.values(grounds).map(({ x, z, w, d, paint }) => `<rect x="${x - w * half}" y="${-z - d * half}" width="${w}" height="${d}" fill="${paint}" stroke="#fff9ec" stroke-width=".2"/>`).join('')}

@@ -23,7 +23,7 @@ function footpath({ name, surface, width, trim }: Omit<Footpath, 'points'> & { t
   return { name, surface, width, points: roundCorners(points, trim) }
 }
 
-const { meadow, beach: shore, juniper, lookout: hill, harbor: depot, close, splitstone, driftwood } = starterTrailLayout
+const { meadow, beach: shore, juniper, lookout: hill, harbor: depot, close, gate, splitstone, driftwood } = starterTrailLayout
 export const meadowPath = footpath(meadow, [meadow.start, meadowFoot, meadow.rise, meadowHill])
 export const beachTrail = footpath(shore, [...shore.approach, beach])
 export const juniperTrail = footpath(juniper, juniper.points)
@@ -37,6 +37,7 @@ export const footpaths: Footpath[] = [
   beachTrail,
   footpath(depot, [depot.start, harbor, depot.end]),
   benchPath,
+  footpath(gate, gate.points),
   footpath(splitstone, splitstone.points),
   footpath(driftwood, driftwood.points),
   meadowPath,

@@ -4,7 +4,7 @@ import { closeLoop, closeRoad, distanceToRoute, harborRoad, juniperTrail, roads 
 import { roadKinds } from '../src/assets/geometry/road-kinds.ts'
 import { fenceZ, gateway, wrenGarden } from '../src/gate-layout.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
-import { distance, mendingBench } from '../src/world.ts'
+import { distance, mendingBench, offset } from '../src/world.ts'
 import { roadFormation } from '../src/roads.ts'
 import { groundHeight, waterDepth } from '../src/terrain.ts'
 import { wrenSchedule, teaDrive } from '../src/worlds/starter/residents/wren-route.ts'
@@ -12,7 +12,7 @@ import { contains, intersection, properties, survey } from '../src/workbench/pro
 import { yard } from '../src/assets/geometry/yard.ts'
 import { grounds } from '../src/assets/geometry/recreation.ts'
 import { prepareJuniperSave } from '../server/juniper-save.ts'
-import { player, setup } from './support/game-harness.mjs'
+import { player, setup, tokens } from './support/game-harness.mjs'
 
 const lots = properties.filter(({ site }) => site.id.startsWith('close-') || site.id === 'wren')
 const homes = ['amber', 'blue'].map((id) => properties.find((p) => p.site.id === id))
@@ -101,8 +101,17 @@ test('an older save moves the crew and their things out of the new fenced garden
   delete old.sandpiperClose
   Object.assign(old.world.truck, { x: wrenGarden.x, z: fenceZ + 1 })
   Object.assign(old.crew[0].player, { x: wrenGarden.x + 1, z: fenceZ + 1.5 })
+  Object.assign(old.world.vehicles.pickup, { x: wrenGarden.x - 1, z: wrenGarden.z })
+  const loose = old.world.items.filter((item) => item.holder === null && !item.delivered && !item.stowed && !item.onBed).slice(0, 3)
+  for (const [i, item] of loose.entries()) Object.assign(item, { x: wrenGarden.x + i - 1, z: wrenGarden.z + 1 })
+  old.world.greenLife.garden = { ...old.world.greenLife.garden, visit: { start: old.world.islandTime, seat: 3, way: 0, colour: 0 } }
   const moved = prepareJuniperSave(old)
-  for (const p of [moved.world.truck, moved.crew[0].player]) assert.ok(!contains(wrenGarden, p), JSON.stringify(p))
+  const ids = loose.map((item) => old.world.items.indexOf(item))
+  assert.equal(ids.length, 3)
+  for (const p of [moved.world.truck, moved.world.vehicles.pickup, moved.crew[0].player, ...ids.map((id) => moved.world.items[id])]) {
+    assert.ok(!contains(wrenGarden, p), JSON.stringify(p))
+  }
+  assert.equal(moved.world.greenLife.garden.visit, undefined)
   assert.equal(moved.sandpiperClose, true)
   assert.equal(prepareJuniperSave(moved), moved)
 })
@@ -116,4 +125,22 @@ test('the loop is paved right round, with no gap where its last point meets its 
       assert.ok(roadFormation(p) < 0, `${radius} m out at ${angle}`)
     }
   }
+})
+
+test('a flatbed stuck on an open lot is put back on the close', (t) => {
+  const { x, z } = lots.find((p) => p.site.id === 'close-circle')
+  const h = setup(t, {
+    players: [player(0, offset({ x, z, heading: 0 }, -2.2, -1.5))],
+    arrange(save) {
+      save.world.truck = { x, z, heading: 0 }
+    },
+  })
+  const driver = h.join(tokens[0])
+  driver.request('seat')
+  h.advance()
+  assert.equal(driver.player.seat, 'driver')
+  driver.request('recover-vehicle', { vehicle: 'flatbed' })
+  h.advance(60)
+  const { truck } = driver.state
+  assert.ok(Math.min(distanceToRoute(truck, closeLoop), distanceToRoute(truck, closeRoad)) < 1, JSON.stringify(truck))
 })

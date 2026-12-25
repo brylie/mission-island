@@ -282,7 +282,7 @@ function toolboxWhere(state: Pick<Snapshot, 'items' | 'players'>, player: Player
 export function gateRepairGuide(state: Pick<Snapshot, 'gateRepair' | 'items' | 'players' | 'islandTime'>, player: Player): FavorGuide {
   const { stage, pinHolder } = state.gateRepair
   const title = `${residentName}’s gate`
-  if (stage === 'sagging') return { title, detail: `${residentName}’s garden gate drags a groove in the path.`, next: `Talk to ${residentName} at the lilac-roofed cottage on Sandpiper Close, or at the mending bench by the ferry freight yard during the day.` }
+  if (stage === 'sagging') return { title, detail: `${residentName}’s garden gate drags a groove in the path.`, next: `Talk to ${residentName} at the lilac-roofed cottage on Sandpiper Close, across the road from your cottages, or at the mending bench by the ferry freight yard during the day.` }
   if (stage === 'mended') {
     const settled = gateMendedStage(state) === 'settled'
     return { title, detail: 'Gate repaired. The crew earned a favor with Wren.', next: settled
@@ -291,7 +291,7 @@ export function gateRepairGuide(state: Pick<Snapshot, 'gateRepair' | 'items' | '
   }
   const detail = `${residentName}’s top hinge is loose, so the gate drags a groove and sticks.`
   const tools = toolboxWhere(state, player)
-  if (stage === 'accepted') return { title, detail, next: `${tools} Inspect the hinge at ${residentName}’s gate on Sandpiper Close, across Harbor Road.` }
+  if (stage === 'accepted') return { title, detail, next: `${tools} Inspect the hinge at ${residentName}’s gate. Take the footpath east from the mending bench to the lilac-roofed cottage.` }
   if (stage === 'fitted') return { title, detail: 'The new pin is in.', next: 'Swing the gate to test it.' }
   const pin = pinHolder === null
     ? 'Pick up a hinge pin at the mending bench by the ferry freight yard.'

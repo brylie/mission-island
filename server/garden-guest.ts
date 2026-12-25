@@ -24,7 +24,7 @@ function nearLine(a: Point, b: Point, person: Point, margin: number) {
   return Math.hypot(person.x - a.x - x * along, person.z - a.z - z * along) < margin
 }
 
-// Decide once before leaving. Include the approach behind the cottages,
+// Decide once before leaving. Include the way across Harbor Road and behind Blue,
 // the entire run between turns, and the step from the path onto the pad.
 function blocked(state: Snapshot, seat: Cushion, path: Point[]) {
   const walk = [...teaDrive.map((leg) => leg.point), ...path, seat]

@@ -86,6 +86,14 @@ export const starterTrailLayout = {
     trim: 2,
     points: [{ x: 2, z: -19.7 }, { x: -14.6, z: -19.7 }, { x: -20.4, z: -13.8 }, { x: -24.7, z: -13.6 }],
   },
+  // From Wren's gate to the Bench path. Feet have worn it down over the years.
+  gate: {
+    name: 'Gate path',
+    surface: 'desire',
+    width: 0.9,
+    trim: 0.5,
+    points: [{ x: -8.5, z: -17 }, { x: -8.5, z: -19.7 }],
+  },
   splitstone: {
     name: 'Splitstone strand',
     surface: 'desire',

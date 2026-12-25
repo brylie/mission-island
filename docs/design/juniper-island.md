@@ -64,7 +64,7 @@ Two decisions shape the homes. **Each player keeps their own house**, so each ca
 
 Amber and Blue now each have an **18 × 11 m (198 m²)** lot, up from 104 m². They sit either side of the Juniper trail, stop short of the shared lawn, and measure about 140 and 135 m² of open ground in the [property survey](../workbench.md#property-survey). Both have a clear rectangle at least 9 m deep beside the present cottage. A walk-in room the size of [Tide Tea](../mechanics/tide-tea.md) would fit there with garden to spare. The cottages, doors, chests and patios have not moved yet.
 
-**Sandpiper Close** is the street for the residents. It leaves Harbor Road at x 2, runs south for about 29 m and ends in a turning loop near the south shore. The paved circle is 16 m across. The rescue pickup turns in a radius of 8 m, so it has to back up once there. The ground is flat and dry, and no lot touches another plan or the volleyball court on the beach.
+**Sandpiper Close** is the street for the residents. It leaves Harbor Road at x 2, runs south for about 29 m and ends in a turning loop near the south shore. The paved circle is 16 m across. The rescue pickup turns in a radius of 8 m, so it has to back up once there: the body of a turning vehicle needs room outside the path of its wheels. The street is straight because the ground is level. Roads here bend only for contours and switchbacks. The ground is flat and dry, and no lot touches another plan or the volleyball court on the beach.
 
 | Lot | Centre and size in metres | What suits it |
 | --- | --- | --- |
