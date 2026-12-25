@@ -127,6 +127,11 @@ function headingOf(task: OddTask, index: number) {
   return radians(bearingDegrees(site.spots[task.spots[index].at], next ? site.spots[next.at] : site.at!))
 }
 
+function handsShown({ players }: Snapshot, id: number) {
+  const carrier = players.find((player) => player.id === id)
+  return carrier && !carrier.seat && carrier.sitting === undefined
+}
+
 function homeProp(task: OddTask): OddProp | undefined {
   const { kind, thing } = oddJob(task.id)
   if (kind !== 'gather' || thing === 'parcel' || thing === 'kit') return
@@ -226,8 +231,8 @@ export function createOddJobsView(m: MeshFactory, contact: ShaderMaterial, marke
         const waiting = task.spots.flatMap(({ at, by }) => by === null ? [site.spots[at]] : [])
         showThings(task, camera)
         const carried = oddCarried(task)
-        // Like other held things, a load is out of sight while its carrier rides.
-        for (const id of carried?.by ?? []) if (!state!.players.find((player) => player.id === id)?.seat) props.carry(carried!.load, crew[id])
+        // Like other held things, a load is out of sight while its carrier rides or sits.
+        for (const id of carried?.by ?? []) if (handsShown(state!, id)) props.carry(carried!.load, crew[id])
         spots.push(...waiting)
         if (site.home && (task.spots.some(({ by }) => typeof by === 'number') || (task.figure?.lead ?? null) !== null)) homes.push(site.home)
         labels.push(...tagsFor(task, viewer, waiting))

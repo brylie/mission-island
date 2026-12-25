@@ -10,8 +10,8 @@ export const cargoCrateModel = {
 } as const
 
 // Where the host carries a toolbox or a ring buoy, from the carrier's feet. The crew's left hand reaches to the same place.
-export const toolboxMount = { x: -0.37, y: 0.38, z: 0.06 } as const
-export const ringBuoyMount = { x: -0.31, y: 0.45, z: 0.06 } as const
+export const toolboxMount = { x: -0.35, y: 0.38, z: 0.06 } as const
+export const ringBuoyMount = { x: -0.29, y: 0.45, z: 0.06 } as const
 
 // Wren's loaner has a lid tray and a handle that runs along the body.
 export const loanToolboxModel = {

@@ -89,7 +89,7 @@ function gesture(crew: Crew, i: number, target: ReturnType<typeof hold>, reach: 
 }
 
 function atEase(carrying: Load | undefined, airborne: boolean, throwing: boolean, focus: Attention) {
-  return !carrying && !airborne && !throwing && !focus.crank && !focus.game && !focus.oddLoad
+  return !carrying && !airborne && !throwing && !focus.crank && !focus.game
 }
 
 function gripAt(carrying: Load | undefined, index: number, turning: boolean, reaching: number) {
@@ -180,8 +180,8 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
   pose.low += stoop * b.stoop.low
   pose.z += stoop * b.stoop.roll
   const free = atEase(carrying, airborne, throwing, focus)
-  const motion = greeting(crew, pose, free, reach, stoop, rightHandRaised, focus.talking)
-  const thought = consider(crew, free, amount, [rightHandRaised, reach, stoop, focus.talking, focus.interest])
+  const motion = greeting(crew, pose, free, reach, stoop, rightHandRaised, focus)
+  const thought = consider(crew, free, amount, [rightHandRaised, reach, stoop, focus.talking, focus.interest, focus.oddLoad])
   const land = touchdown(crew, airborne, blend)
   pose.x += land * b.landing.lean
   pose.low += land * b.landing.settle

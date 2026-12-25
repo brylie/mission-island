@@ -7,7 +7,7 @@ import { crewGroundClearance } from '../island-render-settings.ts'
 import { crewArmClothing, crewHipHeight } from './geometry/crew-clothing.ts'
 import { salon } from './geometry/salon.ts'
 import { teaService } from './geometry/tea-room.ts'
-import { crewToolGrip, triggerGrip } from './geometry/crew-equipment.ts'
+import { crewHandleGrip, crewToolGrip, triggerGrip } from './geometry/crew-equipment.ts'
 import { compactTractorBody } from './geometry/compact-tractor.ts'
 import { cabTrim } from './geometry/road-cab.ts'
 import { goldfinch, organKit } from './geometry/goldfinch.ts'
@@ -35,10 +35,10 @@ export function releaseShoulder(arm: TransformNode) {
   arm.position.setAll(0)
 }
 
-// Where the palm closes on a handle, in the world. The hand node itself turns at
+// Where the fingers close round a handle, in the world. The hand node itself turns at
 // the elbow and its origin stays near the shoulder, so never hang a prop from it.
-export function palmPoint(hand: TransformNode, sign: number, result = new Vector3()) {
-  const { offsetX, y, z } = crewToolGrip
+export function fistPoint(hand: TransformNode, sign: number, result = new Vector3()) {
+  const { offsetX, y, z } = crewHandleGrip
   return Vector3.TransformCoordinatesFromFloatsToRef(sign * offsetX, y, z, hand.computeWorldMatrix(true), result)
 }
 
@@ -98,7 +98,7 @@ export function holdExtinguisher(arm: TransformNode, root: TransformNode, scale 
 
 // The host sets a held thing above the player's feet, and the figure is drawn slightly higher.
 function holdHung(arm: TransformNode, root: TransformNode, x: number, y: number, z: number) {
-  return holdPoint(arm, Vector3.TransformCoordinatesFromFloatsToRef(x, y - crewGroundClearance, z, root.computeWorldMatrix(true), new Vector3()), -1)
+  return holdPoint(arm, Vector3.TransformCoordinatesFromFloatsToRef(x, y - crewGroundClearance, z, root.computeWorldMatrix(true), new Vector3()), -1, crewHandleGrip)
 }
 
 export function holdToolbox(arm: TransformNode, root: TransformNode) {
@@ -113,15 +113,15 @@ export function holdRingBuoy(arm: TransformNode, root: TransformNode) {
   return holdHung(arm, root, x - line.y * ringBuoyScale, y + line.diameter / twice * ringBuoyScale, z)
 }
 
-// A bucket, kit or parcel hangs from the right palm, held out past the leg.
+// A bucket, kit or parcel hangs from the right fist, held out past the leg.
 export function holdOddLoad(arm: TransformNode, root: TransformNode, load: keyof typeof oddCarry) {
   const { y, z } = oddHold
-  return holdPoint(arm, Vector3.TransformCoordinatesFromFloatsToRef(oddCarry[load].out, y, z, root.computeWorldMatrix(true), new Vector3()), 1)
+  return holdPoint(arm, Vector3.TransformCoordinatesFromFloatsToRef(oddCarry[load].out, y, z, root.computeWorldMatrix(true), new Vector3()), 1, crewHandleGrip)
 }
 
-// Hang it upright below whatever the palm is doing, so it never leaves the hand mid-blend.
+// Hang it upright below whatever the fist is doing, so it never leaves the hand mid-blend.
 export function hangOddLoad(prop: TransformNode, load: keyof typeof oddCarry, hand: TransformNode, heading: number) {
-  palmPoint(hand, 1, prop.position)
+  fistPoint(hand, 1, prop.position)
   prop.position.y -= oddCarry[load].drop
   prop.rotation.y = heading + oddHold.turn
 }

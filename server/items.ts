@@ -90,7 +90,7 @@ export function updateHeldItems(state: Pick<Snapshot, 'items' | 'players'>) {
     if (holder) {
       const pose = carryPose(item.kind)
       const winding = pose === 'crate' && holder.charge?.kind === 'throw' ? holder.charge.power : 0
-      // A toolbox or ring buoy hangs from the relaxed left hand; an extinguisher is held out front.
+      // A toolbox or ring buoy hangs from the left hand; an extinguisher is held out front.
       const [lateral, forward, lift] = pose === 'ring-buoy'
         ? [ringBuoyMount.x, ringBuoyMount.z, ringBuoyMount.y]
         : pose === 'crate'

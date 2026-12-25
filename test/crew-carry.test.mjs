@@ -4,10 +4,14 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js'
 import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { Scene } from '@babylonjs/core/scene.js'
-import { hangOddLoad, palmPoint } from '../src/assets/crew-reach.ts'
+import { fistPoint, hangOddLoad } from '../src/assets/crew-reach.ts'
 import { poseCrew } from '../src/assets/crew-poses.ts'
 import { soles } from '../src/assets/crew-stride.ts'
 import { crewLegClothing } from '../src/assets/geometry/crew-clothing.ts'
+import { crewHandleGrip } from '../src/assets/geometry/crew-equipment.ts'
+import { handSurface } from '../src/assets/crew-hand.ts'
+import { carryWith } from '../src/held-item.ts'
+import { moveTo } from '../src/island-render-pose.ts'
 import { oddCarry, oddPropModels } from '../src/assets/geometry/odd-jobs.ts'
 import { ringBuoyModel } from '../src/assets/geometry/rescue-gear.ts'
 import { salon } from '../src/assets/geometry/salon.ts'
@@ -76,15 +80,15 @@ function drawn({ x, y, z, heading, rotation }, [px, py, pz]) {
   return new Vector3(px, py, pz).applyRotationQuaternion(turn).addInPlaceFromFloats(x, y, z)
 }
 
-test('the left palm stays on the toolbox handle and the ring buoy’s grab line where the host puts them', (t) => {
+test('the left fist stays on the toolbox handle and the ring buoy’s grab line where the host puts them', (t) => {
   const rig = walker(t)
   const { line } = ringBuoyModel
   const grips = { 'toolbox': [0, loanToolboxModel.handle.y, 0], 'ring-buoy': [line.diameter / 2, line.y, 0] }
   for (const [kind, grip] of Object.entries(grips)) {
     const handle = drawn(heldBy(carrier, kind), grip)
     for (const moment of walks(rig, carryPose(kind))) {
-      const miss = Vector3.Distance(palmOf(rig.crew, -1), handle)
-      assert.ok(miss < 0.001, `the palm misses the ${kind} by ${miss} m, ${moment}`)
+      const miss = Vector3.Distance(palmOf(rig.crew, -1, crewHandleGrip), handle)
+      assert.ok(miss < 0.001, `the fist misses the ${kind} by ${miss} m, ${moment}`)
       assert.ok(rig.crew.arms[0].position.length() < 0.09, `the shoulder glides ${rig.crew.arms[0].position.length()} m, ${kind}, ${moment}`)
       assert.equal(rig.fists[0], 1, 'the fist is closed')
     }
@@ -99,7 +103,7 @@ test('the ring buoy hangs clear of the ground', () => {
   assert.ok(y - carrier.y > 0.05, `${y - carrier.y} m`)
 })
 
-test('odd-job loads hang by their handles from the right palm, off the ground and clear of the leg', (t) => {
+test('odd-job loads hang by their handles from the right fist, off the ground and clear of the leg', (t) => {
   const rig = walker(t)
   const { crew, scene } = rig
   // The boot is the widest part of the leg below the hip.
@@ -111,7 +115,7 @@ test('odd-job loads hang by their handles from the right palm, off the ground an
     const prop = new TransformNode(load, scene)
     for (const moment of walks(rig, undefined, { oddLoad: load })) {
       hangOddLoad(prop, load, crew.hands[1], crew.root.rotation.y)
-      const palm = palmOf(crew, 1)
+      const palm = palmOf(crew, 1, crewHandleGrip)
       const miss = Math.hypot(palm.x - prop.position.x, palm.z - prop.position.z)
       assert.ok(miss < 0.001, `the palm is ${miss} m to the side of the ${load}, ${moment}`)
       const above = palm.y - prop.position.y - top
@@ -125,12 +129,58 @@ test('odd-job loads hang by their handles from the right palm, off the ground an
   }
 })
 
-test('a hand full of an odd-job load does not wave or drift to the temple', (t) => {
+test('the closed fingers go all the way round a carried handle', () => {
+  const hand = handSurface(1)
+  hand.pose(1, 0, 0, 0, 0)
+  const { offsetX, y, z } = crewHandleGrip
+  const angles = []
+  for (let i = 0; i < hand.vertices.length; i += 3) {
+    const [px, py, pz] = hand.vertices.slice(i, i + 3)
+    if (Math.abs(pz - z) < 0.05 && py < y + 0.12) angles.push(Math.atan2(py - y, px - offsetX))
+  }
+  angles.sort((a, b) => a - b)
+  const widest = Math.max(angles[0] + 2 * Math.PI - angles.at(-1), ...angles.slice(1).map((angle, i) => angle - angles[i]))
+  assert.ok(widest < Math.PI / 4, `an opening of ${widest} rad`)
+})
+
+test('the handle stays in the fist while the figure on screen catches up with a jump and a sharp turn', (t) => {
+  const { crew, scene } = walker(t)
+  const node = new TransformNode('Item', scene)
+  const { line } = ringBuoyModel
+  const grips = { 'toolbox': [0, loanToolboxModel.handle.y, 0], 'ring-buoy': [line.diameter / 2, line.y, 0] }
+  for (const [kind, grip] of Object.entries(grips)) {
+    for (let frame = 0; frame < 30; frame++) {
+      const holder = { ...carrier, x: carrier.x + frame * 0.1, y: carrier.y + Math.sin(frame / 10), heading: carrier.heading + Math.PI * Math.min(1, frame / 5) }
+      moveTo(crew.root, holder, holder.y + crewGroundClearance, 0.3)
+      poseCrew(crew, frame / 30, 0.8, true, carryPose(kind))
+      carryWith(node, heldBy(holder, kind), holder, crew.root)
+      const handle = Vector3.TransformCoordinates(new Vector3(...grip), node.computeWorldMatrix(true))
+      const miss = Vector3.Distance(palmOf(crew, -1, crewHandleGrip), handle)
+      assert.ok(miss < 0.001, `the ${kind} is ${miss} m from the fist in frame ${frame}`)
+    }
+  }
+})
+
+test('with a load in the right hand, the left hand waves and neither drifts to the temple', (t) => {
   const { crew } = walker(t)
-  for (let time = 0; time < 40; time += 0.5) {
+  for (const raised of [false, true]) for (let time = 0; time < 40; time += 0.5) {
     crew.beat.time = time
-    poseCrew(crew, 0, 0, false, undefined, 0, 1, 0, false, true, { oddLoad: 'bucket' })
-    assert.ok(palmPoint(crew.hands[1], 1).y < carrier.y + 0.8, `the hand rises at ${time} s`)
-    assert.equal(crew.beat.canWave, false)
+    poseCrew(crew, 0, 0, false, undefined, 0, 1, 0, false, raised, { oddLoad: 'bucket' })
+    assert.ok(fistPoint(crew.hands[1], 1).y < carrier.y + 0.8, `the load rises at ${time} s`)
+    const left = fistPoint(crew.hands[0], -1).y - carrier.y
+    assert.equal(left > 1.3, raised, `the left hand is ${left} m up`)
+    assert.equal(crew.beat.canWave, true, 'a wave still reaches a partner')
+  }
+})
+
+test('a toolbox and an odd-job load hang one from each hand', (t) => {
+  const rig = walker(t)
+  const handle = drawn(heldBy(carrier, 'toolbox'), [0, loanToolboxModel.handle.y, 0])
+  for (const moment of walks(rig, 'toolbox', { oddLoad: 'parcel' })) {
+    const miss = Vector3.Distance(palmOf(rig.crew, -1, crewHandleGrip), handle)
+    assert.ok(miss < 0.001, `the left fist misses the toolbox by ${miss} m, ${moment}`)
+    const right = Vector3.TransformCoordinates(palmOf(rig.crew, 1, crewHandleGrip), worldOf(rig.crew.root).clone().invert())
+    assert.ok(right.x > 0.3 && right.y < 0.8, `the parcel hand is at ${right}, ${moment}`)
+    assert.deepEqual(rig.fists, [1, 1])
   }
 })

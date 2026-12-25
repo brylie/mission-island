@@ -11,7 +11,7 @@ interface Handful {
   crank?: unknown
 }
 
-const leftHandOnly: readonly (Load | undefined)[] = [undefined, 'tool', 'toolbox', 'ring-buoy', 'extinguisher']
+const leftHandOnly: readonly (Load | undefined)[] = [undefined, 'tool', 'toolbox', 'ring-buoy', 'extinguisher', 'line']
 
 // A hand closed on a real handle. It stays there through every step and gesture.
 export function grasp(arm: TransformNode, root: TransformNode, i: number, load: Load | undefined, { extinguisherScale, oddLoad, game, crank }: Handful) {

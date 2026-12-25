@@ -183,15 +183,15 @@ export const oddPropModels = {
   ],
 } as const satisfies Record<string, readonly PropPart[]>
 
-// How far each carried thing hangs below the palm, and how far out the palm goes so the thing clears the leg.
+// How far each carried thing hangs below the fist, and how far out the fist goes so the thing clears the leg.
 // Small things go in a pocket and are not drawn.
 export const oddCarry = {
-  bucket: { drop: 0.47, out: 0.37 },
-  feed: { drop: 0.5, out: 0.4 },
-  kit: { drop: 0.37, out: 0.33 },
-  parcel: { drop: 0.35, out: 0.39 },
+  bucket: { drop: 0.47, out: 0.35 },
+  feed: { drop: 0.5, out: 0.38 },
+  kit: { drop: 0.37, out: 0.31 },
+  parcel: { drop: 0.35, out: 0.37 },
 } as const
-// The palm’s height and reach forward beside the hip. Loads turn to run fore and aft, like the handle in the fist.
+// The fist’s height and reach forward beside the hip. Loads turn to run fore and aft, like the handle in the fist.
 export const oddHold = { y: 0.71, z: 0.05, turn: -1.5708 } as const
 
 export const oddPropStage = { columns: 4, spacing: 1.7 } as const

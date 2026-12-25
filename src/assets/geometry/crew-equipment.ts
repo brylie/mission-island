@@ -1,4 +1,6 @@
 export const triggerGrip = { offsetX: 0.0392, y: -0.5614, z: 0.0111 } as const
+// The middle of the curled fingers, where a carried handle runs. Tools sit further out, against the palm.
+export const crewHandleGrip = { offsetX: 0.05, y: -0.572, z: 0.0125 } as const
 export const crewToolGrip = { offsetX: 0.081, y: -0.572, z: 0.0125 } as const
 
 export const crewSkiffSeats = [[-0.44, -0.39, 0.25], [0.44, -0.39, 0.25]] as const
