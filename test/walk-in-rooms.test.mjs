@@ -171,16 +171,33 @@ test('sitting with a cup allows one sip at a time, and standing with an empty cu
   assert.equal(a.player.tea, undefined)
 })
 
+test('every drink has its own target at the counter, and both lattes reach both screens', (t) => {
+  const { blends, aim, reach } = teaService
+  const along = blends.map(({ x }) => x).sort((a, b) => a - b)
+  assert.ok(along.every((x, i) => !i || x - along[i - 1] > aim * 2), 'two tins never share a target')
+  const h = setup(t, { players: [player(0, local(-2, 1.35)), player(1, local(-1.1, 1.35))] })
+  const a = h.join(tokens[0]), b = h.join(tokens[1])
+  h.advance()
+  const middle = teaInteractions(a.state, a.player).filter(({ action }) => action === 'pour-tea')
+  assert.equal(middle.length, blends.length, `all drinks are within ${reach} m from the middle of the counter`)
+  const [matcha, chai] = ['matcha', 'chai'].map((id) => blends.findIndex((blend) => blend.id === id))
+  act(a, 'pour-tea', matcha)
+  act(b, 'pour-tea', chai)
+  h.advance()
+  for (const { state } of [a, b]) assert.deepEqual(state.players.map(({ tea }) => tea.blend), [matcha, chai])
+})
+
 test('a cup stays in the room, and a chair holds one person', (t) => {
   const h = setup(t, { players: [player(0, local(0, 1.35)), player(1, local(-2, 1.35))] })
   const a = h.join(tokens[0])
   h.join(tokens[1])
   h.advance()
-  act(a, 'pour-tea', 2)
+  const nearest = teaService.blends.length - 1
+  act(a, 'pour-tea', nearest)
   h.advance()
   assert.ok(!a.player.tea, 'the tins are out of reach from the aisle')
   h.hold(a, 8, { x: -1, heading: -Math.PI / 2 })
-  act(a, 'pour-tea', 2)
+  act(a, 'pour-tea', nearest)
   h.advance()
   assert.ok(a.player.tea)
   h.hold(a, 8, { x: 1, heading: Math.PI / 2 })

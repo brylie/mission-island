@@ -38,15 +38,21 @@ export const teaRoomPlan = {
 
 export const teaService = {
   reach: 1.35,
-  aim: 0.27,
+  // Less than half the gap between two tins, so each has its own target.
+  aim: 0.2,
   lift: 0.17,
   // Tins stand along the customer's edge of the counter.
   tins: { z: 2.03, y: 1.02, radius: 0.085, height: 0.24, lid: 0.035, sides: 16 },
+  // A latte has milk foam on top and a pinch of its own powder or spice. Both use milk from Clover, the farm's cow.
   blends: [
-    { id: 'heather', x: -2.75, name: 'Heather honey', label: 'Pour black tea with heather honey', tin: '#7a4f78', brew: '#8f4312' },
-    { id: 'rosehip', x: -2, name: 'Rosehip', label: 'Pour rosehip tea', tin: '#b4462f', brew: '#a92f1f' },
-    { id: 'mint', x: -1.25, name: 'Garden mint', label: 'Pour garden mint tea', tin: '#3f7a5c', brew: '#8b8f2c' },
+    { id: 'heather', x: -2.88, name: 'Heather honey', label: 'Pour black tea with heather honey', tin: '#7a4f78', brew: '#8f4312' },
+    { id: 'rosehip', x: -2.46, name: 'Rosehip', label: 'Pour rosehip tea', tin: '#b4462f', brew: '#a92f1f' },
+    { id: 'mint', x: -2.04, name: 'Garden mint', label: 'Pour garden mint tea', tin: '#3f7a5c', brew: '#8b8f2c' },
+    { id: 'matcha', x: -1.62, name: 'Matcha latte', label: 'Whisk matcha with Clover’s milk', tin: '#a3c04a', brew: '#a9bf62', foam: '#e6ecc0', dust: '#7f9c35' },
+    { id: 'chai', x: -1.2, name: 'Chai latte', label: 'Pour spiced chai with Clover’s milk', tin: '#d99a3a', brew: '#bd8350', foam: '#f3dfbf', dust: '#8a4a22' },
   ],
+  // Discs on the tea, as parts of its width: how far across, how far off the middle and how thick.
+  latte: { foam: 0.84, dust: 0.34, aside: 0.22, thick: 0.002 },
   sips: 3,
   // How long a raised cup waits for a friend, how fast it goes up and how high it is held.
   toast: { waits: 7, rise: 0.45, height: 0.62 },
@@ -172,6 +178,9 @@ const counter = {
     ['cream', [-0.55, 1.252, 2.35], [0.1, 0.016, 0.13], [0, 0.9, 0]],
     ['coral', [-3.55, 1.1, 2.06], [0.24, 0.16, 0.17]],
     ['iron', [-3.55, 1.185, 2.06], [0.11, 0.012, 0.022]],
+    // The handle and spout of the milk jug.
+    ['cream', [-1.015, 1.165, 2.3], [0.05, 0.03, 0.04]],
+    ['cream', [-0.865, 1.11, 2.3], [0.05, 0.09, 0.02]],
   ],
   turned: [
     // The copper urn, its tap facing the staff side.
@@ -181,6 +190,13 @@ const counter = {
     ['brass', [-3.18, 1.56, 2.33], 0.05, 0.05, 0.06],
     ['cream', [-0.56, 1.09, 2.25], 0.07, 0.13, 0.14],
     ['cream', [-0.56, 1.17, 2.25], 0.46, 0.42, 0.025, 24],
+    // For the lattes: a bamboo whisk standing in its bowl, and a jug of milk from the farm.
+    ['sky', [-1.41, 1.055, 2.02], 0.15, 0.09, 0.07, 20],
+    ['sage', [-1.41, 1.09, 2.02], 0.13, 0.13, 0.006, 20],
+    ['honey', [-1.41, 1.12, 2.02], 0.045, 0.08, 0.06],
+    ['pine', [-1.41, 1.185, 2.02], 0.04, 0.04, 0.07],
+    ['cream', [-0.94, 1.1, 2.3], 0.14, 0.1, 0.16, 20],
+    ['sky', [-0.94, 1.12, 2.3], 0.137, 0.131, 0.025, 20],
   ],
 } as const
 
@@ -242,7 +258,7 @@ export const teaRoomBoards = [
   { at: [0.2, 1.86, 3.985], w: 0.5, h: 0.86 },
   { at: [-1.32, 1.62, -4.25], w: 0.56, h: 0.82 },
 ] as const
-export const teaRoomMenu = { pixels: [384, 560], frame: 0.05, depth: 0.03, ink: '#fff0cc', ground: '#25373a', title: 'bold 62px Georgia', font: '42px Georgia', lines: [[92, 'TIDE TEA'], [190, 'Heather honey'], [262, 'Rosehip'], [334, 'Garden mint'], [444, 'Carrot cake'], [508, 'Pour your own']], glow: 0.3 } as const
+export const teaRoomMenu = { pixels: [384, 560], frame: 0.05, depth: 0.03, ink: '#fff0cc', ground: '#25373a', title: 'bold 62px Georgia', font: '42px Georgia', lines: [[84, 'TIDE TEA'], [162, 'Heather honey'], [220, 'Rosehip'], [278, 'Garden mint'], [336, 'Matcha latte'], [394, 'Chai latte'], [468, 'Carrot cake'], [528, 'Pour your own']], glow: 0.3 } as const
 
 // The chart is the island's own shoreline, north at the top, with the old ferry line.
 export const teaRoomChart = {

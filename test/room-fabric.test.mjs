@@ -77,6 +77,10 @@ test('the cup stands on the tabletop and its tea shows at every sip', () => {
     const { y, radius } = teaLevel(left)
     assert.ok(y < rim && y - cup.bore > bowl && radius > 0 && radius < cup.top)
   }
+  // The foam and the pinch on top of a full latte stay below the rim and off the wall.
+  const { latte } = teaService
+  assert.ok(teaLevel(sips).y + latte.thick * 2 < rim)
+  assert.ok(latte.foam < 1 && latte.dust + latte.aside < latte.foam)
   // Only the floor and the foot close the middle. Nothing covers the opening.
   assert.ok(cupBand.every(([radius]) => radius > teaLevel(sips).radius))
   assert.ok(cupWall.filter(([radius]) => radius === 0).every(([, y]) => y <= bowl))
