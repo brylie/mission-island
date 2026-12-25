@@ -12,7 +12,7 @@ import { crewHandleGrip } from '../src/assets/geometry/crew-equipment.ts'
 import { handSurface } from '../src/assets/crew-hand.ts'
 import { carryWith } from '../src/held-item.ts'
 import { moveTo } from '../src/island-render-pose.ts'
-import { oddCarry, oddPropModels } from '../src/assets/geometry/odd-jobs.ts'
+import { oddCarry, oddHold, oddPropModels } from '../src/assets/geometry/odd-jobs.ts'
 import { ringBuoyModel } from '../src/assets/geometry/rescue-gear.ts'
 import { salon } from '../src/assets/geometry/salon.ts'
 import { legInset, trouserCuts } from '../src/assets/geometry/shop-legwear.ts'
@@ -139,6 +139,8 @@ test('odd-job loads hang by their handles from the right fist, off the ground an
       assert.ok(above <= 0.01 && above > -0.04, `the palm is ${above} m from the top of the ${load}, ${moment}`)
       assert.ok(prop.position.y - carrier.y > 0.1, `the ${load} drags, ${moment}`)
       const local = Vector3.TransformCoordinates(palm, worldOf(crew.root).clone().invert())
+      const reach = Vector3.Distance(local, new Vector3(oddCarry[load].out, oddHold.y, oddHold.z))
+      assert.ok(reach < 0.001, `the fist is ${reach} m from where the ${load} should be held, ${moment}`)
       const gap = legGap(parts, local.x, prop.position.y - carrier.y)
       assert.ok(gap > 0.005, `the ${load} is ${gap} m from the leg, ${moment}`)
       assert.ok(crew.arms[1].position.length() < 0.09, `the shoulder glides ${crew.arms[1].position.length()} m, ${load}, ${moment}`)
