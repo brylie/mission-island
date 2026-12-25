@@ -85,6 +85,22 @@ A longer forearm moved some hands off their props. On level ground the wheelbarr
 
 ![Before and after pairs of the crew character standing, sitting, carrying a crate, waving, talking, using an extinguisher, swimming, paddling and hauling a line. In each second picture the forearm is longer and the hand keeps its size.](../images/crew-arm-proportions.jpg)
 
+### Hands that fit a prop
+
+Reaching a point is only half of a hold. The arm solver puts one mark on the hand against one mark on the prop. The fingers can still pass through it or float beside it. The [grip table](../../src/assets/geometry/crew-equipment.ts) gives the tea tray and the teacup a hand shape as well: the curl of the fingers, the opening of the thumb, and the turn and bend of the wrist.
+
+- **Turn before you curl.** With the thumb up, a crew thumb sits in front of the palm and would pass through a board. Turning the tray hand about 40° moves the thumb outside the rim and brings the fingers underneath.
+- **The prop keeps its size and the hand does not.** A tall person’s hand is about 39% larger than a short person’s. The cup hold marks the palm and adds the cup’s own radius, so the palm stays at the wall of the cup for everyone.
+- **Fit to the skin.** The [hold tests](../../test/tea-hold.test.mjs) pose the real hand surface and measure it against the tray and the cup for nine body shapes. They check that the fingers and thumb touch, and that the hand sinks in by no more than about a centimetre. The numbers came from a search that scored the same distances, then from looking at the result. The first search ignored where the hand came from and held the cup from above like a claw, so always look as well as measure.
+- **Prop or posture.** A load also sets how the body stands. A crate bends the knees and braces the back. A tray does neither, and it stops the twist and sway of an ordinary walk, so the tea looks level.
+
+| Option for the tray | Why it was or wasn’t used |
+| --- | --- |
+| Keep the crate hold and remove the crouch | The palms would still face the tray without holding it. |
+| Keep the 0.76 m tray with a new hand shape | That width was chosen for the crate grip. It pushes the hands out past the shoulders. |
+| Carry a cup without a tray | The tray shows from across the room that a guest has been to the counter. |
+| A narrower tray, held under the ends at elbow height | **Used.** |
+
 ## Archive of the early fittings
 
 The images and dimensions in the following studies show how the earlier body and poses developed. For current proportions use the live **Crew character** preview.
