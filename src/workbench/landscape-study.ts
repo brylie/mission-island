@@ -142,7 +142,7 @@ export const landscapeStudy: Entry = {
       const letter = settings.penny ? post(time, settings, rain) : undefined
       const song = settings.musicBox ? organ(time, settings) : undefined
       const { welcome, packet } = previewCrossing(time, settings, world.ferry.update)
-      const placed = figure(settings, { time, clock, delta, seek, weather, camera })
+      const placed = figure(settings, { clock, delta, seek, weather, camera })
       const landing = packet?.state ?? welcome?.state
       const { garden, label: arrangement, life: layout, home, painted } = previewYard(settings)
       function groups() {

@@ -107,11 +107,11 @@ export const figureActions: NonNullable<Entry['actions']> = [
     const { x, z } = figureSpot(values)
     Object.assign(values, { x, z, focusHeight: figurePlacement.look.height })
   }, frame(values) {
-    const { side, beta, radius } = figurePlacement.look
+    const { sides, beta, radius } = figurePlacement.look
     const { x, z, heading } = figureSpot(values)
     const reach = radius * Math.sin(beta)
-    // Look from the other side when a wall of the room would come between.
-    const [turn] = [heading + side, heading - side].filter((angle) => roomAt({ x: x + Math.sin(angle) * reach, z: z + Math.cos(angle) * reach }) === roomAt({ x, z }))
+    // Go further round when a wall of the room would come between, and behind only as a last resort.
+    const turn = sides.flatMap((side) => [heading + side, heading - side]).find((angle) => roomAt({ x: x + Math.sin(angle) * reach, z: z + Math.cos(angle) * reach }) === roomAt({ x, z }))
     return { alpha: degreesPerPoint * radiansPerDegree - (turn ?? heading), beta, radius }
   } },
   { label: 'Stand the figure at the focus', enabled: placed, run(values, { x, z }) {
@@ -129,13 +129,13 @@ export const withFigure = (entry: Entry): Entry => ({
 
 interface PlacedFigure {
   player: Player
-  // A walk holds still in one place, so the timeline alone decides the step.
+  // A walk holds still in one place, so the island clock alone decides the step.
   stride?: { cycle: number, swing: number }
   label: string
 }
 
 // The settings as the host would describe that crewmate, for the game's own presentation to draw.
-export function placedFigure(values: Values, time: number): PlacedFigure | undefined {
+export function placedFigure(values: Values, clock: number): PlacedFigure | undefined {
   if (!placed(values)) return
   const id = Number(values.figure) - 1
   const chair = seatNamed(values.figurePlace)
@@ -175,7 +175,7 @@ export function placedFigure(values: Values, time: number): PlacedFigure | undef
       ownsAngler: false,
       appearanceBase: id,
     },
-    ...(pose === 'walking' && { stride: { cycle: time * crewWalkSpeed / strideCycleMetres(swing), swing } }),
+    ...(pose === 'walking' && { stride: { cycle: clock * crewWalkSpeed / strideCycleMetres(swing), swing } }),
     label: [
       `Crew ${id + 1}`,
       poses[pose].toLowerCase(),

@@ -9,7 +9,7 @@ import { runnerImport } from 'vite'
 import { teaService } from '../src/assets/geometry/tea-room.ts'
 import { capturePresets } from '../src/assets/recipes/capture-presets.ts'
 import { planCaptures, readCaptureOptions } from '../src/capture-plan.ts'
-import { roomAt, roomSeats } from '../src/walk-in-rooms.ts'
+import { roomAt, roomSeats, walkInRooms } from '../src/walk-in-rooms.ts'
 import { landscapeSetupLink, readLandscapeAddress } from '../src/workbench/landscape-address.ts'
 import { clearFigureAddress, figureActions, figureAddress, figureControls, namedSeats, nobodyPlaced, placedFigure, readFigureAddress, relatedFigureOptions } from '../src/workbench/placed-figure.ts'
 import { landscapeShotLink } from '../src/workbench/landscape-shot.ts'
@@ -76,6 +76,13 @@ test('every chair has its own name and a chair always means sitting', () => {
     const eye = { x: seat.x + radius * Math.sin(beta) * Math.cos(angle), z: seat.z + radius * Math.sin(beta) * Math.sin(angle) }
     assert.equal(roomAt(eye), roomAt(seat), `${name} is seen from inside its room`)
   }
+  for (const { building } of walkInRooms) for (const dx of [-0.42, 0, 0.42]) for (const dz of [-0.42, 0, 0.42]) for (let figureTurn = 0; figureTurn < 360; figureTurn += 15) {
+    const at = { x: building.x + dx * building.w, z: building.z + dz * building.d }
+    const { alpha: angle, beta, radius } = look.frame({ ...walking, figureX: at.x, figureZ: at.z, figureTurn })
+    const eye = { x: at.x + radius * Math.sin(beta) * Math.cos(angle), z: at.z + radius * Math.sin(beta) * Math.sin(angle) }
+    assert.ok(roomAt(at), 'the figure is indoors')
+    assert.equal(roomAt(eye), roomAt(at), `seen from inside at ${at.x}, ${at.z}, facing ${figureTurn}`)
+  }
   stand.run(values, { x: 63.9, z: 24.8 })
   assert.deepEqual([values.figurePlace, values.figurePose, values.figureX, values.figureZ], ['map', 'standing', 63.9, 24.8], 'stands where the camera looks')
   assert.equal(look.enabled(nobodyPlaced), false)
@@ -118,9 +125,10 @@ test('the game’s own crew presentation sits, stands and walks the figure', asy
   const scene = new Scene(engine)
   const { shadows } = createIslandLighting(scene)
   const contact = new ShaderMaterial('contact', scene, {})
-  const show = previewFigure(createMeshFactory(scene, shadows), contact)
+  const daylight = { sun: { x: 0, y: 0.3, z: 0.95 }, intensity: 2, rain: 0 }
+  const show = previewFigure(createMeshFactory(scene, shadows, daylight), contact)
   const before = scene.meshes.length
-  const draw = (values, time = 0, seek = false) => show(values, { time, clock: time, delta: 1 / 60, seek, weather: { hour: 18.5, rain: 0 }, camera: { x: 49, z: 22 } })
+  const draw = (values, time = 0, seek = false) => show(values, { clock: time, delta: 1 / 60, seek, weather: { hour: 18.5, rain: 0 }, camera: { x: 49, z: 22 } })
   assert.equal(draw(nobodyPlaced), undefined)
   assert.equal(scene.meshes.length, before, 'an empty scene costs nothing')
 
@@ -149,6 +157,30 @@ test('the game’s own crew presentation sits, stands and walks the figure', asy
   draw(walking, 0.25, true)
   assert.notEqual(pose(), step)
   assert.deepEqual([two.root.position.x, two.root.position.z], [49.5, 24.8])
+
+  // Survey replay splits the clock. Turning it off joins the parts, which must not change the step.
+  const split = { camera: { alpha: 1, beta: 1.2, radius: 3, target: [48, 1, 21] }, time: 1, options: { x: 48, z: 21, hour: 9, rain: 0, marketRainAge: 0, clockStart: 1, ...walking }, grid: false, wireframe: false }
+  const reopen = (survey) => readLandscapeAddress(new URL(landscapeSetupLink('http://localhost:5173/workbench.html', { ...split, options: { ...split.options, survey } }))).view
+  const [on, off] = [reopen(true), reopen(false)].map(({ options, time }) => {
+    for (const seek of [true, false, false]) show(walking, { clock: options.clockStart + time, delta: 1 / 60, seek, weather: { hour: 9, rain: 0 }, camera: { x: 49, z: 22 } })
+    return pose()
+  })
+  assert.equal(off, on, 'the same step with or without the survey')
+
+  // While paused, no time passes for a squint to ease in, so the face follows a turn at once.
+  const face = (figureTurn) => {
+    for (let i = 0; i < 3; i++) {
+      draw({ ...walking, figurePose: 'standing', figureX: 0, figureZ: 0, figureTurn }, 5)
+      for (const mesh of scene.meshes) mesh.computeWorldMatrix(true)
+    }
+    const features = two.root.getChildMeshes().find((mesh) => mesh.name === 'Lids, gaze, brows and lips')
+    // The lids take their shape just before they are drawn.
+    features.onBeforeRenderObservable.notifyObservers(features)
+    return features.getVerticesData('position').map((at) => Math.round(at * 1e5)).join()
+  }
+  const squinting = face(0)
+  assert.notEqual(face(180), squinting, 'the face relaxes away from the sun')
+  assert.equal(face(0), squinting, 'and squints again towards it')
   draw(nobodyPlaced)
   assert.ok(!two.root.isEnabled())
 })

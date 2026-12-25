@@ -13,7 +13,7 @@ import type { Point } from '../world'
 import { placedFigure } from './placed-figure'
 import type { Values } from './subject'
 
-interface Moment { time: number, clock: number, delta: number, seek: boolean, weather: Weather, camera: Point }
+interface Moment { clock: number, delta: number, seek: boolean, weather: Weather, camera: Point }
 
 // A snapshot with just what the crew presentation reads: the crewmate, the weather and nothing going on.
 function quietIsland(player: Snapshot['players'][number] | undefined, { clock, weather }: Moment) {
@@ -35,6 +35,7 @@ function quietIsland(player: Snapshot['players'][number] | undefined, { clock, w
 export function previewFigure(meshes: MeshFactory, contact: ShaderMaterial) {
   let stand: ReturnType<typeof cast> | undefined
   let shown = ''
+  let drawn: number | undefined
   function cast() {
     const own = createMeshFactory(meshes.scene, meshes.shadows, meshes.daylight)
     const crew = playerColors.map((_, id) => createCrew(own, id))
@@ -47,15 +48,20 @@ export function previewFigure(meshes: MeshFactory, contact: ShaderMaterial) {
     return { crew, shadeFeet, ...presentation }
   }
   return (values: Values, moment: Moment): { label: string, figures: LampGuest[] } | undefined => {
-    const { time, delta, seek } = moment
-    const placed = placedFigure(values, time)
+    // A shared link always keeps the island clock, but can lose how that is split between the
+    // start and the timeline. So the clock alone decides the step, the breath and the steam.
+    const { clock, delta, seek } = moment
+    const placed = placedFigure(values, clock)
     if (!placed && !stand) return
     stand ??= cast()
     // A new place, pose or moment is taken at once. The game would ease into it from the old one.
     const key = JSON.stringify(placed?.player)
-    if (seek || key !== shown) for (const { root } of stand.crew) root.setEnabled(false)
+    const fresh = seek || key !== shown
+    if (fresh) for (const { root } of stand.crew) root.setEnabled(false)
+    const settled = fresh || clock === drawn
     shown = key
-    stand.update(quietIsland(placed?.player, moment), { time, delta, factor: 1, landFactor: 1, viewer: -1, truckStep: { x: 0, z: 0 }, stride: placed?.stride })
+    drawn = clock
+    stand.update(quietIsland(placed?.player, moment), { time: clock, settled, delta, factor: 1, landFactor: 1, viewer: -1, truckStep: { x: 0, z: 0 }, stride: placed?.stride })
     stand.shadeFeet(moment.camera)
     return { label: placed?.label ?? '', figures: stand.figures }
   }

@@ -55,6 +55,8 @@ interface CrewFrame {
   speaker?: Point
   // The Workbench holds one step of a walk in place. In play the ground covered decides.
   stride?: { cycle: number, swing: number }
+  // A paused Workbench shows where the face comes to rest, because no time passes to ease it there.
+  settled?: boolean
 }
 
 function loadPose(state: Snapshot, player: Player, pushing: boolean, held?: ReturnType<typeof carryPose>) {
@@ -79,10 +81,10 @@ function lookingAt(frame: CrewFrame, state: Snapshot, id: number, node: Transfor
   return { gaze, interest: speaker ? 1 : Math.min(1, Math.abs(gaze) * attentionGain) }
 }
 
-function blinkPlayer(character: CrewRig, player: Player, time: number, rain: number, road: boolean) {
+function blinkPlayer(character: CrewRig, player: Player, { time, settled }: CrewFrame, rain: number, road: boolean) {
   character.beat.lids = player.sleeping ? 0 : 1
   const outside = road && player.vehicle !== 'tractor' ? 0 : 1 - roofShare(player)
-  character.blink(time, rain * outside, player.under === undefined && !player.sleeping ? outside : 0)
+  character.blink(time, rain * outside, player.under === undefined && !player.sleeping ? outside : 0, settled)
 }
 
 const heldStep = (held: CrewFrame['stride'], cycle: number) => held && { cycles: held.cycle - cycle, stride: held.swing }
@@ -251,7 +253,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const { rod, gripIndex } = showGear(character, player, road, boating, seatIndex)
       const wasVisible = node.isEnabled()
       character.setAppearance(player.appearance, { base: player.appearanceBase, swimming: player.swimming })
-      blinkPlayer(character, player, time, state.weather.rain, road)
+      blinkPlayer(character, player, frame, state.weather.rain, road)
       if (posePilot(state, player, character, factor)) continue
       if (road) {
         onRoad(state, player, character)
