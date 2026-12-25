@@ -1,6 +1,6 @@
 # Iteration tooling
 
-**Status:** reference. Last tended 2026-12-18.
+**Status:** reference. Last tended 2026-12-25.
 
 Four tools let a designer or an agent see, measure and reproduce landscape, ecology, model and simulation work without driving a browser by hand:
 
@@ -76,6 +76,8 @@ Presets are declarative data in [`src/assets/recipes/capture-presets.ts`](../src
 | `ground-cairn-crag` | Just below a two-block granite crag on Cairn's steep north-east face at walking height, a check that a crag's foot steps out into the slope rather than standing on a stem. |
 | `ground-cairn-midrange` | Cairn's bare north-east granite 25–45 m off, from 12 m up: where joint cracks fade out with distance, the band to check for seams. |
 | `ground-cairn-outcrop` | A few metres from a three-block granite outcrop on Cairn's western flank at walking height, a close check of the outcrop and clitter shapes. |
+| `tea-room-seated` | Crew 1 seated at Tide Tea at 18:30 with two sips left. The preset [places a figure](workbench.md#place-a-figure-in-the-landscape) with its `placed` parts, so nobody has to play up to that moment. Use `--hour` to compare day with lamplight. |
+| `tea-room-cup` | The same guest's cup up close with one sip left. The wider view is too far away to judge how full a cup is. |
 | `specimen-tussock` | A grass tussock specimen. Use `--grid` for a four-seed turntable. |
 
 The `highwood-*` presets are the [Highwood hero views](backcountry.md#hero-views), plus the Cairn landmark check and the Alder Creek ford from above. Playtest events' **Go to** lists them too, so a tester can stand at each eye. The `ground-cairn-*` presets check Highwood's ground textures and granite rocks on Cairn Summit; they are not hero views, so **Go to** leaves them out. The older landscape presets were the current island's nearest equivalents before Highwood existed. Move a preset's eye and look points rather than adding near-duplicates.
@@ -86,7 +88,7 @@ The `highwood-*` presets are the [Highwood hero views](backcountry.md#hero-views
 npm run capture -- --compare main,HEAD --preset ridge-to-harbor,tower-dawn-north
 ```
 
-Each side is captured if it is not already a folder. Both revisions render the presets and camera from the current checkout, so the sheet shows what the code changed for the same view. To compare a preset change, capture both versions into folders and compare the folders. Revision captures leave detached worktrees in `captures/.revisions/`; remove that folder and run `git worktree prune` to clean up. Revisions older than this tooling have no perf readout or render modes, so their sidecars record `perf: null`. The command writes `captures/compare/<before>-vs-<after>/<preset>-<mode>.png`: before, after and a heatmap in which changed pixels glow red over a dimmed copy of the after image. `compare.json` lists the share of pixels that changed by more than 24 of 255 and the mean difference for each sheet.
+Each side is captured if it is not already a folder. Both revisions render the presets and camera from the current checkout, so the sheet shows what the code changed for the same view. To compare a preset change, capture both versions into folders and compare the folders. Revision captures leave detached worktrees in `captures/.revisions/`; remove that folder and run `git worktree prune` to clean up. A revision from before the Workbench could place a figure shows an empty chair on its side of the sheet, with no error. Revisions older than this tooling have no perf readout or render modes, so their sidecars record `perf: null`. The command writes `captures/compare/<before>-vs-<after>/<preset>-<mode>.png`: before, after and a heatmap in which changed pixels glow red over a dimmed copy of the after image. `compare.json` lists the share of pixels that changed by more than 24 of 255 and the mean difference for each sheet.
 
 ## Playtest marks
 

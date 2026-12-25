@@ -67,6 +67,10 @@ function stageAtmosphere(scene: Scene, lighting: ReturnType<typeof createIslandL
   return createAtmosphere(scene, sky, sunlight, shadows, field?.saltwindSubject ? studioFieldAtmosphere.saltwindSkySize : undefined, field?.saltwindSubject ? brinewickRainRoof : undefined)
 }
 
+// Crew under an island sky squint at its sun, as they do in play.
+const subjectMeshes = (scene: Scene, shadows: ReturnType<typeof createIslandLighting>['shadows'], atmosphere?: ReturnType<typeof createAtmosphere>) =>
+  createMeshFactory(scene, shadows, atmosphere?.daylight)
+
 function stageWeather(entry: Entry, time: number, settings: Values) {
   return entry.weather?.(time, settings) ?? {
     hour: Number(settings.hour),
@@ -196,7 +200,7 @@ export function createStage(engine: Engine, canvas: HTMLCanvasElement, subjectEn
     if (field) scene.clearColor = Color4.FromHexString('#b7d3d7ff')
     const firstSubjectRoot = scene.rootNodes.length
     const firstSubjectMesh = scene.meshes.length
-    const meshes = createMeshFactory(scene, shadows)
+    const meshes = subjectMeshes(scene, shadows, atmosphere)
     const readout = document.getElementById('subject-observations')!
     const update = !field?.surface
       ? entry.create(meshes, values, reportError, (text) => {

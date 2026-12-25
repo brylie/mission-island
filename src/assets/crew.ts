@@ -168,11 +168,11 @@ export function createCrew(meshes: MeshFactory, id: number) {
     fitPose()
   }
   const { beat, look, blink: express } = expression(head, body, id)
-  function blink(time: number, rain = 0, exposure = 0) {
+  function blink(time: number, rain = 0, exposure = 0, settled = false) {
     if (meshes.daylight && beat.expression === 'auto') {
       head.pivot.getDirectionToRef(forward, facing)
       facing.normalize()
-      beat.sunGlare = sunGlare(meshes.daylight, facing, masked ? 0 : exposure * transmission, beat.sunGlare, time - beat.time)
+      beat.sunGlare = sunGlare(meshes.daylight, facing, masked ? 0 : exposure * transmission, beat.sunGlare, settled ? Infinity : time - beat.time)
     }
     express(time)
     const wet = tailor.update(time, rain, inWater) ?? rain

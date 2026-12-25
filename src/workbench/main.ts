@@ -10,15 +10,15 @@ import { editedFeature, readSiteDrafts, saveSiteDraft } from './site-drafts'
 import { bindFurnishingList } from './furnishing-list'
 import { wardrobeTools } from './optician'
 import { exportDraftJson } from './file-download'
-import { seaLens } from '../assets/recipes/workbench-landscape-views'
 import { landscapeFurnishingControls } from '../assets/recipes/workbench-place-studies'
 import { studioCamera, studioPlayback } from '../assets/recipes/workbench-stage'
 import { workspaceOf } from './library'
 import { createLibraryPanel } from './library-panel'
 import { bindBiomeRecipes } from './biome-files'
 import { biomeLink, readRecipe, recipeFromLink } from '../biome-recipe'
-import { dryMarketRainAge } from '../market-runoff'
-import { bindPlaytestCopy, landscapeLink, landscapeWindow, readLandscapeView } from '../playtest-link'
+import { bindPlaytestCopy, landscapeWindow } from '../playtest-link'
+import { landscapeSetupLink, readLandscapeAddress, scenicSettings, showFigureProblem } from './landscape-address'
+import { clearFigureAddress, nobodyPlaced } from './placed-figure'
 import type { Engine } from '@babylonjs/core/Engines/engine'
 import { Color4 } from '@babylonjs/core/Maths/math.color'
 import { readStorage, writeStorage } from '../browser-storage'
@@ -47,13 +47,14 @@ const canvas = element<HTMLCanvasElement>('stage')
 const library = createLibraryPanel()
 const reference = createReferencePane()
 const inspector = createAssetInspector(element('asset-controls'), element('subject-actions'), {
-  current: () => ({ asset, values, onIsland, supportsSunShafts: Boolean(stage?.supportsSunShafts) }),
+  current: () => ({ asset, values, onIsland, supportsSunShafts: Boolean(stage?.supportsSunShafts), focus: stage?.mapFocus() }),
   change: setOption,
   remember,
   restart() {
     seekTo(0)
     rebuild(stage?.getCamera())
   },
+  aim: (view) => stage?.setLandscapeView(view),
 })
 const playback = element('playback')
 const play = element<HTMLButtonElement>('play')
@@ -94,27 +95,17 @@ function readSavedView(): Partial<SavedView> {
   }
 }
 
-const shared = location.hash.split('?')[0] === '#landscape' ? readLandscapeView(new URLSearchParams(location.search)) : undefined
+const address = readLandscapeAddress(location)
 const saved = readSavedView()
 const sharedRecipe = location.hash.split('?')[0] === '#biome' ? recipeFromLink(new URLSearchParams(location.search)) : undefined
 if (sharedRecipe) {
   saved.options = { ...saved.options, biome: { ...sharedRecipe, walk: Boolean(sharedRecipe.foxgloves || sharedRecipe.oystercatchers) } }
   Object.assign(saved, { id: 'biome', camera: undefined, time: 0, playing: true })
 }
-if (shared) {
-  const timeline = landscapeWindow(shared.time, shared.surveyAge)
-  Object.assign(saved, { id: 'landscape', camera: shared.camera })
-  saved.options = { ...saved.options, landscape: {
-    survey: shared.surveyAge !== undefined,
-    x: shared.focus[0],
-    z: shared.focus[1],
-    hour: shared.hour,
-    islandNight: shared.islandNight ?? 1,
-    rain: shared.rain,
-    marketRainAge: shared.marketRainAge ?? dryMarketRainAge,
-    clockStart: timeline.start,
-  } }
-  Object.assign(saved, { time: timeline.time, playing: false, grid: shared.grid, wireframe: shared.wireframe, turntable: false })
+if (address?.view || address?.figure) {
+  const { options, ...view } = address.view ?? { options: saved.options?.landscape }
+  Object.assign(saved, view)
+  saved.options = { ...saved.options, landscape: { ...options, ...address.figure?.values } }
 }
 const draft = createLandscapeDraft(readStorage('localStorage', draftStorageKey))
 let entries = initialEntries
@@ -191,6 +182,7 @@ function cameraAtSameSite(previous?: FieldSite) {
 
 function setOption(control: Control, value: Values[string], save = true) {
   const oldSite = fieldSite()
+  if (Object.hasOwn(nobodyPlaced, control.key)) showFigureProblem(reportError)
   values[control.key] = value
   inspector.optionChanged(control.key)
   zFightingResult.replaceChildren()
@@ -299,6 +291,7 @@ function restoreStudy(shot: LandscapeShot, framingOnly = false) {
     : shot.options
   Object.assign(values, restoreOptions(asset.controls, options))
   if (!framingOnly) {
+    showFigureProblem(reportError)
     grid.checked = shot.grid
     wireframe.checked = shot.wireframe
   }
@@ -374,26 +367,18 @@ function openLinkedStudy() {
   studies.showStatus(shot ? `Opened ${shot.name} from a shot link.` : 'This shot link could not be opened.')
   // Apply explicit links once. Reloads during editing restore the working view.
   url.searchParams.delete('view')
+  clearFigureAddress(url)
   url.hash = 'landscape'
   history.replaceState(history.state, '', reference.share(url.href))
   return true
 }
 
-function openLandscapeView(id: string) {
+function openLandscapeView(id: string, figure = landscapeViews[id]?.figure) {
   if (!asset.landscape || !Object.hasOwn(landscapeViews, id)) return
   const view = landscapeViews[id]
+  showFigureProblem(reportError)
   const timeline = landscapeWindow(view.time)
-  Object.assign(values, {
-    survey: false,
-    x: view.focus.x,
-    z: view.focus.z,
-    focusHeight: view.focus.height,
-    hour: view.hour,
-    rain: 0,
-    marketRainAge: dryMarketRainAge,
-    clockStart: timeline.start,
-    ...seaLens,
-  })
+  Object.assign(values, scenicSettings(view, timeline.start, figure))
   stage?.setLandscapeView(view)
   grid.checked = wireframe.checked = turntable.checked = false
   playing = false
@@ -516,6 +501,7 @@ element('reset').addEventListener('click', () => {
   const clockStart = values.clockStart
   values = restoreOptions(asset.controls)
   resetLoom(undefined)
+  showFigureProblem(reportError)
   if (asset.landscape && typeof clockStart === 'number') values.clockStart = clockStart
   optionsByAsset[asset.id] = values
   rebuild(asset.landscape ? undefined : cameraAtSameSite(oldSite), true)
@@ -546,7 +532,7 @@ function currentSetupLink() {
     wireframe: wireframe.checked,
     ...(scaleFigure.checked && { scaleFigure: true }),
   }, lightSelect.value as LightingPreset)
-  return landscapeLink(location.href, { focus: [Number(values.x), Number(values.z)], camera: { ...camera, fov: camera.fov ?? studioCamera.fov }, hour: Number(values.hour), islandNight: Number(values.islandNight ?? 1), rain: Number(values.rain), marketRainAge: Number(values.marketRainAge), surveyAge: values.survey ? time : undefined, time: Number(values.clockStart ?? 0) + time, grid: grid.checked, wireframe: wireframe.checked })
+  return landscapeSetupLink(location.href, { camera, time, options: values, grid: grid.checked, wireframe: wireframe.checked })
 }
 const shareSetup = () => {
   const link = currentSetupLink()
@@ -569,11 +555,14 @@ if (!openSubjectSetup()) loadAsset(saved.id === asset.id && Boolean(saved.field)
 openFurnishingLocation()
 const initialUrl = new URL(location.href)
 const initialView = initialUrl.searchParams.get('view')
-if (!openLinkedStudy() && asset.landscape && initialView && Object.hasOwn(landscapeViews, initialView)) {
-  openLandscapeView(initialView)
+const openedShot = openLinkedStudy()
+if (!openedShot && asset.landscape && initialView && Object.hasOwn(landscapeViews, initialView)) {
+  openLandscapeView(initialView, address?.figure?.values)
   initialUrl.searchParams.delete('view')
+  clearFigureAddress(initialUrl)
   history.replaceState(history.state, '', initialUrl)
 }
+if (!openedShot) showFigureProblem(reportError, address?.figure?.problem)
 // Read the address again: a shot or view link above has already been cleared from it.
 landscapeMap.openLinkedProperty(new URL(location.href))
 engine?.runRenderLoop(() => {
