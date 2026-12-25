@@ -186,8 +186,8 @@ export const oddPropModels = {
 // How far each carried thing hangs below the fist, and how far out the fist goes so the thing clears the leg.
 // Small things go in a pocket and are not drawn.
 export const oddCarry = {
-  bucket: { drop: 0.47, out: 0.36 },
-  feed: { drop: 0.5, out: 0.39 },
+  bucket: { drop: 0.47, out: 0.37 },
+  feed: { drop: 0.5, out: 0.4 },
   kit: { drop: 0.37, out: 0.33 },
   parcel: { drop: 0.35, out: 0.4 },
 } as const

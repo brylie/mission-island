@@ -105,12 +105,13 @@ test('the ring buoy hangs clear of the ground', () => {
 })
 
 // The room between a load and the widest trousers in the shop, whose hem reaches further out than any boot.
-// On the walking leg meshes a lifted foot brings the hem up to 0.42 m. Above that, the leg is at its narrower thigh width.
+// On the walking leg meshes a lifted foot brings the hem up to 0.42 m. Above that, the short culottes are the widest.
 function legGap(parts, out, base) {
   const reach = (halfWidth) => crewLegClothing.pivot.x + cut.leg * (halfWidth - legInset)
   const { ankleOverrides, cuff, wide } = trouserCuts
-  const hem = reach(ankleOverrides['night-flares'] + Math.max(...cuff.map(([, , extra]) => extra)))
-  const thigh = reach(wide.width)
+  const trim = Math.max(...cuff.map(([, , extra]) => extra))
+  const hem = reach(ankleOverrides['night-flares'] + trim)
+  const thigh = reach(Math.max(wide.width, ankleOverrides['oat-culottes'] + trim))
   const liftedHem = 0.42
   return Math.min(...parts.flatMap(({ shape, at, size }) => {
     const upright = shape === 'round'
