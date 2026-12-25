@@ -13,7 +13,7 @@ import { cupBand, cupHandle, cupWall, teaLevel, turned } from './cup-shape'
 import { teaService } from './geometry/tea-room'
 
 const half = 0.5
-const { cup: c, tray, sip, steam, blends, toast } = teaService
+const { cup: c, tray, sip, steam, blends, latte, toast } = teaService
 
 interface Seat { x: number, z: number, heading: number, id: number }
 
@@ -52,6 +52,13 @@ export function raisedCup(state: Snapshot, player: Player, place: Seat, root: Tr
   return player.tea && lift(state, player) > 0 ? cupPoint(state, player, place, root) : undefined
 }
 
+// Milk foam and the pinch of powder on it. They sit inside the brew's own disc and shrink with it.
+function topping(m: MeshFactory, brew: TransformNode, name: string, width: number, layer: number, paint: StandardMaterial) {
+  const disc = m.cylinder(layer * latte.aside, c.bore * half + (layer + half) * latte.thick, 0, width + width, width + width, latte.thick, c.sides, paint, brew, false)
+  disc.name = name
+  return disc
+}
+
 function service(m: MeshFactory, root: TransformNode, liquids: StandardMaterial[], vapour: StandardMaterial) {
   const cup = new TransformNode('Tea cup', m.scene)
   cup.parent = root
@@ -63,6 +70,8 @@ function service(m: MeshFactory, root: TransformNode, liquids: StandardMaterial[
   }
   for (const { x, y, w, h } of cupHandle) m.box(x, y, 0, w, h, c.bore + c.bore, glaze, cup)
   const brew = m.cylinder(0, 0, 0, 1 + 1, 1 + 1, c.bore, c.sides, liquids[0], cup, false)
+  const foam = topping(m, brew, 'Milk foam', latte.foam, 0, liquids[0])
+  const dust = topping(m, brew, 'Latte dusting', latte.dust, 1, liquids[0])
   const wisps = Array.from({ length: steam.wisps }, () => {
     const wisp = m.sphere(0, 0, 0, steam.width, steam.width, steam.width, vapour, cup)
     m.shadows.removeShadowCaster(wisp)
@@ -83,15 +92,17 @@ function service(m: MeshFactory, root: TransformNode, liquids: StandardMaterial[
   m.cylinder(0, -c.edge * half * half, 0, c.saucer + c.saucer, c.saucer, c.rim - c.edge * half, c.sides, band, saucer)
   const dish = c.saucer - c.edge
   m.cylinder(0, 0, 0, dish + dish, c.saucer, c.rim, c.sides, glaze, saucer)
-  return { cup, brew, wisps, board, saucer }
+  return { cup, brew, foam, dust, wisps, board, saucer }
 }
 
 export function teaCups(m: MeshFactory, crew: { root: TransformNode }[]) {
-  const liquids = blends.map(({ name, brew }) => {
-    const liquid = new StandardMaterial(name, m.scene)
-    liquid.diffuseColor = Color3.FromHexString(brew)
-    return liquid
-  })
+  const liquid = (name: string, colour: string) => {
+    const material = new StandardMaterial(name, m.scene)
+    material.diffuseColor = Color3.FromHexString(colour)
+    return material
+  }
+  const liquids = blends.map(({ name, brew }) => liquid(name, brew))
+  const toppings = blends.map((blend) => 'foam' in blend ? { foam: liquid(blend.name + ' foam', blend.foam), dust: liquid(blend.name + ' dusting', blend.dust) } : undefined)
   const vapour = new StandardMaterial('Tea steam', m.scene)
   vapour.diffuseColor = vapour.emissiveColor = Color3.White()
   vapour.specularColor = Color3.Black()
@@ -118,7 +129,7 @@ export function teaCups(m: MeshFactory, crew: { root: TransformNode }[]) {
       made[id].root.setEnabled(false)
       return
     }
-    const { root, cup, brew, wisps, board, saucer } = made[id]
+    const { root, cup, brew, foam, dust, wisps, board, saucer } = made[id]
     root.setEnabled(true)
     const place = cushionFor(state, player.sitting)
     const seat = place && tablePlace(place)
@@ -146,6 +157,12 @@ export function teaCups(m: MeshFactory, crew: { root: TransformNode }[]) {
     brew.position.y = level.y - c.bore * half
     brew.scaling.x = brew.scaling.z = level.radius
     brew.material = liquids[tea.blend]
+    const topped = toppings[tea.blend]
+    for (const disc of [foam, dust]) disc.setEnabled(Boolean(topped))
+    if (topped) {
+      foam.material = topped.foam
+      dust.material = topped.dust
+    }
     for (const [i, wisp] of wisps.entries()) {
       const phase = (time * steam.pace * half + i / wisps.length) % 1
       wisp.setEnabled(tea.sips > 0)
