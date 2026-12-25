@@ -8,7 +8,7 @@ import type { Player, Snapshot } from '../protocol'
 import { cushionFor } from '../sitting'
 import { walkInRooms } from '../walk-in-rooms'
 import { motionTime } from '../weather'
-import { cupBand, cupWall, teaLevel, turned } from './cup-shape'
+import { cupBand, cupHandle, cupWall, teaLevel, turned } from './cup-shape'
 import { teaService } from './geometry/tea-room'
 
 const half = 0.5
@@ -61,8 +61,7 @@ function service(m: MeshFactory, root: TransformNode, liquids: StandardMaterial[
     const { positions, indices } = turned(profile, c.sides)
     m.shadows.addShadowCaster(m.surface(name, positions, indices, paint, cup))
   }
-  m.box(c.top + c.handle * half, c.height * half + c.rim, 0, c.handle, c.bore, c.bore + c.bore, glaze, cup)
-  m.box(c.top + c.handle, c.height * half + c.rim, 0, c.bore, c.handle, c.bore + c.bore, glaze, cup)
+  for (const { x, y, w, h } of cupHandle) m.box(x, y, 0, w, h, c.bore + c.bore, glaze, cup)
   const brew = m.cylinder(0, 0, 0, 1 + 1, 1 + 1, c.bore, c.sides, liquids[0], cup, false)
   const wisps = Array.from({ length: steam.wisps }, () => {
     const wisp = m.cylinder(0, 0, 0, steam.width * half, steam.width, steam.rise, spoutSides, vapour, cup, false)
@@ -90,17 +89,21 @@ export function teaCups(m: MeshFactory, crew: { root: TransformNode }[]) {
   const vapour = new StandardMaterial('Tea steam', m.scene)
   vapour.diffuseColor = vapour.emissiveColor = Color3.White()
   vapour.alpha = steam.opacity * half
-  const made: (ReturnType<typeof service> & { root: TransformNode } | undefined)[] = crew.map(() => undefined)
+  // Made with the crew, not at the first pour. The lamp in a room lights the meshes
+  // that each crewmate has when the island is built, and a later cup would stay dark.
+  const made = crew.map((mate) => {
+    const root = new TransformNode('Tea service', m.scene)
+    const parts = service(m, root, liquids, vapour)
+    root.parent = mate.root
+    root.setEnabled(false)
+    return { root, ...parts }
+  })
 
   return (id: number, state: Snapshot, player: Player | undefined, time: number) => {
     const tea = player?.connected ? player.tea : undefined
     if (!tea || !player) {
-      made[id]?.root.setEnabled(false)
+      made[id].root.setEnabled(false)
       return
-    }
-    if (!made[id]) {
-      const root = new TransformNode('Tea service', m.scene)
-      made[id] = { root, ...service(m, root, liquids, vapour) }
     }
     const { root, cup, brew, wisps, board, saucer } = made[id]
     root.setEnabled(true)

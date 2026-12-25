@@ -67,7 +67,7 @@ export const teaService = {
     note: '“Five hooks for the five who worked the old ferry. Nobody else drinks from these. On reunion night all five come down.”',
   },
   // `table` is the top of the tabletop, measured from the floor of the room.
-  cup: { table: 0.747, place: 0.24, side: 0.13, top: 0.045, foot: 0.028, height: 0.07, saucer: 0.078, rim: 0.012, handle: 0.045, bore: 0.009, sides: 18, glaze: '#f7ecd2', band: '#236b75', drop: 0.013 },
+  cup: { table: 0.747, place: 0.24, side: 0.13, top: 0.045, foot: 0.028, height: 0.07, saucer: 0.078, rim: 0.012, handle: 0.045, reach: 0.03, bore: 0.009, sides: 18, glaze: '#f7ecd2', band: '#236b75', drop: 0.013 },
   // The tray sits in the same two hands as a small crate.
   tray: { ahead: 0.45, up: 1.08, w: 0.82, d: 0.3, lip: 0.035, board: 0.02, wood: '#8a5630' },
   // From the table to just below the lips, in the sitter's own space.

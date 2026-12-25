@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { PointLight } from '@babylonjs/core/Lights/pointLight.js'
+import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js'
+import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
+import { Mesh } from '@babylonjs/core/Meshes/mesh.js'
+import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
+import { Scene } from '@babylonjs/core/scene.js'
 import { prepareJuniperSave } from '../server/juniper-save.ts'
-import { cupBand, cupWall, teaLevel, turned } from '../src/assets/cup-shape.ts'
+import { cupBand, cupHandle, cupWall, teaLevel, turned } from '../src/assets/cup-shape.ts'
+import { crewLamp } from '../src/assets/room-lamp.ts'
 import { joinery, starterHouseModel } from '../src/assets/geometry/starter-house.ts'
 import { teaRoomKits, teaService } from '../src/assets/geometry/tea-room.ts'
 import { openings, sashHeight, streetLight } from '../src/assets/window-seats.ts'
@@ -69,6 +76,13 @@ test('the cup stands on the tabletop and its tea shows at every sip', () => {
   // Only the floor and the foot close the middle. Nothing covers the opening.
   assert.ok(cupBand.every(([radius]) => radius > teaLevel(sips).radius))
   assert.ok(cupWall.filter(([radius]) => radius === 0).every(([, y]) => y <= bowl))
+  // Both arms of the handle start inside the wall and end at the grip.
+  const [upper, lower, grip] = cupHandle
+  for (const arm of [upper, lower]) {
+    const start = arm.x - arm.w / 2, outside = cup.foot + (cup.top - cup.foot) * (arm.y - cup.rim) / cup.height
+    assert.ok(start < outside && start > outside - cup.rim / 2)
+    assert.ok(Math.abs(arm.x + arm.w / 2 - grip.x) < 1e-9 && Math.abs(arm.y - grip.y) < grip.h / 2)
+  }
   const { positions, indices } = turned(cupWall, cup.sides)
   assert.ok(Math.max(...indices) < positions.length / 3 && positions.every(Number.isFinite))
 })
@@ -87,4 +101,26 @@ test('evening light leaves the upstairs windows, and dormers stand out of deeper
     const shallow = clear({ ...home, d: starterHouseModel.roof.pitchDepth })
     assert.ok(clear(home) >= shallow - 0.12, `${home.frontage} ${clear(home).toFixed(2)} against ${shallow.toFixed(2)}`)
   }
+})
+
+test('after dark a room lights whoever walks in, although a street lamp got there first', () => {
+  const scene = new Scene(new NullEngine())
+  const add = (name) => new PointLight(name, Vector3.Zero(), scene)
+  for (const name of ['sun', 'sky', 'moon']) add(name)
+  const street = add('street'), lamp = add('room')
+  lamp.includedOnlyMeshes = [new Mesh('table', scene)]
+  const crewmate = new TransformNode('crewmate', scene)
+  const shirt = new Mesh('shirt', scene)
+  shirt.parent = crewmate
+  const share = crewLamp(lamp), seen = () => shirt.lightSources.slice(0, 4)
+  const inside = ({ x }) => x > 0
+  share(true, [shirt], inside)
+  assert.ok(seen().includes(street) && !shirt.lightSources.includes(lamp))
+  crewmate.position.x = 1
+  share(true, [shirt], inside)
+  assert.ok(seen().includes(lamp) && !seen().includes(street))
+  crewmate.position.x = -1
+  share(true, [shirt], inside)
+  assert.ok(seen().includes(street) && !shirt.lightSources.includes(lamp))
+  scene.getEngine().dispose()
 })

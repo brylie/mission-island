@@ -19,6 +19,19 @@ export const cupWall: readonly Ring[] = [[0, c.rim], [c.foot, c.rim], [c.top, li
 const low = c.height - wall, high = c.height + wall
 export const cupBand: readonly Ring[] = [[outside(low), low], [c.top + wall * half, low], [c.top + wall * half, high], [outside(high), high]]
 
+// A loop big enough for a finger. Both arms start inside the wall, which leans in towards the foot.
+const grip = c.top + c.reach
+const middle = c.rim + c.height * half
+const arm = (y: number) => {
+  const start = outside(y) - wall * half
+  return { x: (start + grip) * half, y, w: grip - start, h: c.bore }
+}
+export const cupHandle = [
+  arm(middle + (c.handle - c.bore) * half),
+  arm(middle - (c.handle - c.bore) * half),
+  { x: grip, y: middle, w: c.bore, h: c.handle },
+]
+
 // The top of the tea and how wide it is there. A full cup stops just below the rim.
 export function teaLevel(left: number) {
   const y = lip - c.bore * half - (sips - left) * c.drop

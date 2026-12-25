@@ -1,13 +1,25 @@
 import type { Light } from '@babylonjs/core/Lights/light'
 import type { Node } from '@babylonjs/core/node'
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh'
-import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { Point } from '../world'
 
 function bodyOf(mesh: AbstractMesh) {
   let top: Node = mesh
   while (top.parent) top = top.parent
   return top as TransformNode
+}
+
+const lightSlots = 4
+
+// A mesh lists its lights in the order they reached it, whatever their priority.
+// After dark the nearest street lamp gets there first, even through a wall, and
+// would leave the lamp of the room in fifth place.
+function claimSlot(light: Light, { lightSources }: AbstractMesh) {
+  const at = lightSources.indexOf(light)
+  if (at < lightSlots) return
+  lightSources.splice(at, 1)
+  lightSources.splice(lightSlots - 1, 0, light)
 }
 
 // Each material takes four lights. The sky, sun and moon hold three, so only one
@@ -32,6 +44,8 @@ export function crewLamp(light: Light) {
     if (next.length === lit.length && next.every((body, i) => body === lit[i])) return
     lit = next
     const others = light.includedOnlyMeshes.filter((mesh) => !figures.includes(mesh))
-    light.includedOnlyMeshes = [...others, ...lit.flatMap((body) => bodies!.get(body)!)]
+    const guests = lit.flatMap((body) => bodies!.get(body)!)
+    light.includedOnlyMeshes = [...others, ...guests]
+    for (const mesh of guests) claimSlot(light, mesh)
   }
 }
