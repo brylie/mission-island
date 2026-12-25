@@ -1,6 +1,7 @@
 export const starterBuildingReview = {
   angle: -0.98,
   clock: [10, 0, 24, 0.05],
+  bell: [0, 0, 7, 0.025],
   names: ['Bram’s depot', 'Mara’s house', 'Hall and post', 'Ines’s house', 'Tea room', 'Market', 'Clinic', 'School', 'Amber crew home', 'Blue crew home', 'Wren’s cottage', 'Gardener', 'Weaver', 'Boatwright', 'Baker', 'Keeper'],
 } as const
 

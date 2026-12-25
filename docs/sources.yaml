@@ -4732,3 +4732,151 @@
       quote: "hanging limbs or poorly attached limbs can fall and strike cleanup crews"
       quote-match: exact (2026-12-24)
       used-in: field-guide/practices/small-jobs.md#what-the-job-is
+
+- id: wikipedia-speed-of-sound
+  title: "Speed of sound"
+  publisher: "Wikipedia"
+  url: https://en.wikipedia.org/wiki/Speed_of_sound
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 4
+  region: General
+  supports:
+    - claim: "Sound travels about 343 metres each second in air at 20 °C."
+      quote: "the speed of sound in air is about 343 m/s"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/processes/sound-and-distance.md#how-fast-it-goes
+    - claim: "Sound travels at different speeds in warm and cold air."
+      quote: "It depends strongly on temperature"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/processes/sound-and-distance.md#how-fast-it-goes
+
+- id: nws-lightning-science-thunder
+  title: "Understanding Lightning: Thunder"
+  publisher: "US National Weather Service"
+  url: https://www.weather.gov/safety/lightning-science-thunder
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 1
+  region: United States
+  supports:
+    - claim: "Counting seconds between lightning and thunder gives a distance."
+      quote: "it takes the sound of thunder about 5 seconds to travel a mile"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/processes/sound-and-distance.md#measure-a-distance-by-counting
+    - claim: "Count only from a safe place."
+      quote: "be in a safe place while counting"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/processes/sound-and-distance.md#measure-a-distance-by-counting
+    - claim: "Thunder you can hear means the storm is close enough to strike."
+      quote: "if you can hear thunder, chances are that you're within striking distance of the storm"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/processes/sound-and-distance.md#measure-a-distance-by-counting
+
+- id: wikipedia-thunder
+  title: "Thunder"
+  publisher: "Wikipedia"
+  url: https://en.wikipedia.org/wiki/Thunder
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 4
+  region: General
+  supports:
+    - claim: "Thunder takes about three seconds to travel a kilometre."
+      quote: "approximately three seconds per kilometre"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/processes/sound-and-distance.md#measure-a-distance-by-counting
+
+- id: wikipedia-strike-tone
+  title: "Strike tone"
+  publisher: "Wikipedia"
+  url: https://en.wikipedia.org/wiki/Strike_tone
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 4
+  region: General
+  note: The quote checker reports not-found because links split the words on the page. The sentence was read in the page text on 2026-12-24.
+  supports:
+    - claim: "Bell makers name the main partials of a bell."
+      quote: "The partials are given names in order hum, prime, tierce, quint and the nominal."
+      quote-match: not-found (2026-12-24)
+      used-in: field-guide/processes/sound-and-distance.md#why-a-bell-sounds-like-a-bell
+    - claim: "The high partials of a bell fade quickly."
+      quote: "many inharmonic partials that die out quickly"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/processes/sound-and-distance.md#why-a-bell-sounds-like-a-bell
+    - claim: "The low hum lasts longest."
+      quote: "the slowly decaying hum tone"
+      quote-match: exact (2026-12-24)
+      used-in: field-guide/processes/sound-and-distance.md#why-a-bell-sounds-like-a-bell
+
+- id: wildlife-trusts-red-squirrel
+  title: "Red squirrel"
+  publisher: "The Wildlife Trusts"
+  url: https://www.wildlifetrusts.org/wildlife-explorer/mammals/red-squirrel
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 1
+  region: United Kingdom
+  note: The quote checker could not fetch the page on 2026-12-24. An agent opened it and copied the quote the same day.
+  supports:
+    - claim: "A red squirrel strips a pine cone down to its core."
+      quote: "pine cones that have been nibbled, leaving what looks like an apple core behind"
+      quote-match: unfetchable (2026-12-24)
+      used-in: field-guide/highwood-animals.md#red-squirrel
+
+- id: nps-noise-wildlife
+  title: "Effects of Noise on Wildlife"
+  publisher: "US National Park Service"
+  url: https://www.nps.gov/subjects/sound/effects_wildlife.htm
+  archived:
+  accessed: 2026-12-24
+  opened: true
+  tier: 1
+  region: United States
+  note: The quote is a figure caption about birds. It is not about people or bells.
+  supports:
+    - claim: "Background sound shrinks the area in which an animal can hear another sound."
+      quote: "As background sound increases, the area in which the perched bird can hear important sounds"
+      used-in: field-guide/processes/sound-and-distance.md#why-you-might-not-hear-it
+
+- id: uky-steam-fog
+  title: "Steam and fog"
+  publisher: "University of Kentucky, Department of Physics and Astronomy"
+  url: https://www.pa.uky.edu/sciworks/courses/heat/fog.htm
+  archived:
+  accessed: 2026-12-25
+  opened: true
+  tier: 3
+  region: general physics
+  note: A course page on heat. The page has no title, so ours describes it.
+  supports:
+    - claim: "The white cloud over a hot drink is tiny drops of water."
+      quote: "actually a cloud of tiny drops of water"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/glossary.md
+    - claim: "The cloud disappears because its drops evaporate."
+      quote: "the little drops evaporate again"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/glossary.md
+
+- id: sciam-bathwater-steam
+  title: "How does bathwater give off steam?"
+  publisher: "Scientific American"
+  url: https://www.scientificamerican.com/article/how-does-bathwater-give-off-steam/
+  archived:
+  accessed: 2026-12-25
+  opened: true
+  tier: 3
+  region: general physics
+  note: A reader question about a hot bath.
+  supports:
+    - claim: "Water vapour cannot be seen."
+      quote: "an invisible gas"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/glossary.md

@@ -3,7 +3,7 @@ import { inPool, overRace, onLanding } from '../src/lantern-water.ts'
 import { runnerFootprint, walkFootprints } from '../src/curiosity-sites.ts'
 import { foldSolids } from '../src/sky-fold.ts'
 import { loftFootprints } from '../src/boat-loft.ts'
-import { approachBirch, gardens, junctionRowan, shoreTrees } from '../src/assets/geometry/seabrook-gardens.ts'
+import { approachBirch, gardens, greenTrees, junctionRowan, shoreTrees } from '../src/assets/geometry/seabrook-gardens.ts'
 import { walkFootings } from '../src/assets/geometry/sailmakers-walk.ts'
 import { waitingRoom } from '../src/assets/geometry/packet-office.ts'
 import { bench, countingDesk } from '../src/mill-hall.ts'
@@ -20,7 +20,7 @@ import { crateHalfSize } from '../src/simulation/cargo.ts'
 import { canOccupyGround } from '../src/simulation/movement.ts'
 import { groundHeight, walkingHeight } from '../src/terrain.ts'
 import { distance, offset, type Point } from '../src/world.ts'
-import { earlierLookouts, greenHomes, retiredWatch as oldWatch } from '../src/worlds/starter/layout/places.ts'
+import { earlierLookouts, greenHomes, publicBuildings, retiredWatch as oldWatch } from '../src/worlds/starter/layout/places.ts'
 import { stackedOn } from './crate-seat.ts'
 import { isSavedBearing } from './events-save.ts'
 import { layouts } from './juniper-layout.ts'
@@ -56,6 +56,9 @@ const previousLots = earlierLookouts.map(({ x, z }) => ({
 }))
 
 const waterfront = [...walkFootings, ...shoreTrees.map(([x, z]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth }))]
+// Seabrook's larger buildings and the trees that moved out of their way. A room
+// you can walk into counts whole, so nothing wakes up parked inside a counter.
+const broadStreet = [...publicBuildings, ...greenHomes, ...greenTrees.map(([x, z]) => ({ x, z, w: gardens.trunkWidth, d: gardens.trunkWidth }))]
 const newLots = [
   ['headwaters', [...towerLots, ...highRoadUprights]],
   ['windRail', [runnerFootprint]],
@@ -72,6 +75,7 @@ const newLots = [
   ['farmCourt', farmLots],
   ['passage', passageSolids],
   ['playgrounds', newObstacles],
+  ['broadStreet', broadStreet],
 ] as const
 
 function needsRoom(point: Point, radius: number, layout?: IslandSave) {
@@ -116,15 +120,18 @@ export function prepareJuniperSave(original?: IslandSave) {
   for (const point of [...loose, ...crew]) pads.push({ point, radius: looseRadius })
 
   function clear(point: Point, radius: number, together: (Point & { y?: number })[], floor = groundHeight(point)) {
-    if (!needsRoom(point, radius, original)) return
+    // A crate higher in a stack can lean into a new wall while the lowest one is clear of it.
+    if (!needsRoom(point, radius, original) && !together.some((body) => body !== point && needsRoom(body, looseRadius, original))) return
     const group = new Set<Point>(together)
+    const fits = (at: Point, room: number) => !needsRoom(at, room) && canOccupyGround(at, room, 0)
+      && pads.every((pad) => group.has(pad.point) || distance(pad.point, at) >= pad.radius + room)
     for (let gap = marchStep; gap <= maxSearch; gap += marchStep) {
       for (let i = 0; i < directions; i++) {
         const heading = Math.PI + i * (Math.PI + Math.PI) / directions
         const at = offset({ ...point, heading }, 0, gap)
-        if (needsRoom(at, radius) || !canOccupyGround(at, radius, 0)
-          || pads.some((pad) => !group.has(pad.point) && distance(pad.point, at) < pad.radius + radius)) continue
-        const dx = at.x - point.x, dz = at.z - point.z, dy = groundHeight(at) - floor
+        const dx = at.x - point.x, dz = at.z - point.z
+        if (!fits(at, radius) || !together.every((body) => body === point || fits({ x: body.x + dx, z: body.z + dz }, looseRadius))) continue
+        const dy = groundHeight(at) - floor
         for (const body of together) {
           body.x += dx
           body.z += dz

@@ -3,7 +3,7 @@ import { pianoKeys } from './assets/audio/ferry-tune.ts'
 import { headwaters } from './assets/geometry/headwaters.ts'
 import { brushChoice } from './simulation/brush-shelter.ts'
 import { yard, patio } from './assets/geometry/yard.ts'
-import { withinReach } from './sitting.ts'
+import { seatName, withinReach } from './sitting.ts'
 import { atGarden, type Garden, type Patio } from './yard.ts'
 import { workshopOffers } from './workshop.ts'
 import { mossBank } from './assets/geometry/moss-bank.ts'
@@ -155,7 +155,7 @@ function workshopOptions(state: Snapshot, player: Player, life: GreenLife, optio
 }
 
 export function greenInteractions(state: Snapshot, player: Player): InteractionOption<GreenAction>[] {
-  if (player.sitting !== undefined) return [{ action: 'stand-up', name: 'Cushion', label: 'Stand up', key: 'E' }]
+  if (player.sitting !== undefined) return [{ action: 'stand-up', name: seatName(player.sitting), label: 'Stand up', key: 'E' }]
   if (!handsFree(state, player)) return []
   const { bell, bench, blowdown, archive } = gathering
   const life = state.greenLife
@@ -199,7 +199,7 @@ export function greenInteractions(state: Snapshot, player: Player): InteractionO
   // press opens storage even when an inward-facing chair is within reach.
   const onMark = onPatioMark(player, player.id)
   if (onMark) gardenOptions(player, life, options)
-  for (const seat of withinReach(state, player)) option('sit-down', 'Cushion', 'Sit here', { x: seat.x, z: seat.z, y: seat.top }, seat.id)
+  for (const seat of withinReach(state, player)) option('sit-down', seatName(seat.id), 'Sit here', { x: seat.x, z: seat.z, y: seat.top }, seat.id)
   if (!onMark) gardenOptions(player, life, options)
   return options
 }

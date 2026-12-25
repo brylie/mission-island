@@ -5,14 +5,34 @@ import { casements } from './casements'
 import { marketWall } from './market-wicket'
 import { postWall } from './stationers'
 import { roofCut } from '../roof-cut'
-import { coastalPaint, roofSeams } from './coastal-architecture'
+import { coastalPaint, entranceDye, roofSeams } from './coastal-architecture'
+import { walkInShell } from './walk-in-shell'
+import { roomPlan } from '../walk-in-rooms'
 import { finishHouse } from './joinery'
+import type { Material } from '@babylonjs/core/Materials/material'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import type { MeshFactory } from '../island-meshes'
 import type { buildings } from '../world'
 import { starterHouseModel } from './geometry/starter-house'
 
 const half = 0.5
+
+// Shops with a counter or an open room build their own front wall. Every other
+// house is one closed block with a painted door.
+function streetFront(m: MeshFactory, root: TransformNode, building: typeof buildings[number], plaster: Material, lightable?: TransformNode) {
+  const { w, h, d, frontage } = building
+  const front = -d * half
+  const plan = roomPlan(building)
+  const school = frontage === 'school'
+  const desk = frontage === 'hall' ? postWall(m, root, plaster, w, h, front) : undefined
+  const wicket = frontage === 'market' && lightable ? marketWall(m, root, plaster, w, h, front, lightable) : undefined
+  const clinic = frontage === 'clinic' && lightable ? clinicWall(m, root, plaster, w, h, front, lightable) : undefined
+  const drawing = school || clinic ? replySlate(m, root, front, school) : undefined
+  const closed = !desk && !wicket && !clinic && !plan
+  if (plan && lightable) walkInShell(m, root, plaster, building, plan, lightable, entranceDye(frontage))
+  if (closed) m.box(0, h * half, 0, w, h, d, plaster, root)
+  return { desk, wicket, clinic, drawing, closed }
+}
 
 export function createHouse(meshes: MeshFactory, building: typeof buildings[number], household?: { rearEntrance?: boolean }) {
   const { scene, box, surface, shadows, paintSurface } = meshes
@@ -30,7 +50,7 @@ export function createHouse(meshes: MeshFactory, building: typeof buildings[numb
 
   function buildRoof() {
     const { slope, fascia, gable, ridge } = roof
-    const { rise, eave, bias } = roofCut(building.frontage)
+    const { rise, eave, bias } = roofCut(building)
     const paint = coastalPaint(meshes, 'slate', building.roof)
     const left = -w * half - roof.sideOverhang
     const right = w * half + roof.sideOverhang
@@ -60,24 +80,21 @@ export function createHouse(meshes: MeshFactory, building: typeof buildings[numb
     box(0, top + ridge.rise, bias, width + ridge.widthAllowance, ridge.height, ridge.depth, building.roof, root)
   }
 
-  box(0, foundation.centerY, 0, w + foundation.edgeAllowance, foundation.height, d + foundation.edgeAllowance, paintSurface('stone', '#998777'), root)
+  const plan = roomPlan(building)
+  if (!plan) box(0, foundation.centerY, 0, w + foundation.edgeAllowance, foundation.height, d + foundation.edgeAllowance, paintSurface('stone', '#998777'), root)
   const plaster = coastalPaint(meshes, 'plaster', wall)
-  const desk = building.frontage === 'hall' ? postWall(meshes, root, plaster, w, h, frontWall) : undefined
-  const wicket = building.frontage === 'market' && lightable ? marketWall(meshes, root, plaster, w, h, frontWall, lightable) : undefined
-  const clinic = building.frontage === 'clinic' && lightable ? clinicWall(meshes, root, plaster, w, h, frontWall, lightable) : undefined
-  const school = building.frontage === 'school'
-  const drawing = school || clinic ? replySlate(meshes, root, frontWall, school) : undefined
-  if (!desk && !wicket && !clinic) box(0, h * half, 0, w, h, d, plaster, root)
+  const { desk, wicket, clinic, drawing, closed } = streetFront(meshes, root, building, plaster, lightable)
   buildRoof()
-  if (!desk && !wicket && !clinic) paintDoor(meshes, root, building)
+  if (closed) paintDoor(meshes, root, building)
   if (household?.rearEntrance) box(0, door.centerY, -frontWall + door.outset, ...door.size, door.color, root)
   const setRooms = casements(meshes, root, building, Boolean(household), lightable)
-  if (w > chimney.houseMinimumWidth) box(w * chimney.xRatio, h + chimney.rise, chimney.z, ...chimney.size, chimney.color, root)
-  const clock = finishHouse(meshes, root, building)
+  if (w > chimney.houseMinimumWidth) box(w * chimney.xRatio, h + chimney.rise + roofCut(building).lift, chimney.z, ...chimney.size, chimney.color, root)
+  const { clock, bell } = finishHouse(meshes, root, building)
   let lit = false
   return {
     root,
     clock,
+    bell,
     drawing,
     isLit: () => lit,
     desk: (pulled: boolean, age?: number) => desk?.(pulled, lit, age),

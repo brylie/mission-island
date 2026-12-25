@@ -19,6 +19,7 @@ export const houseStudy: Entry = {
     control('variant', 'Building', '0', Object.fromEntries(starterBuildingReview.names.entries()), true),
     control('drawing', 'Last reply', 'none', { none: 'Ordinary day', weather: 'School · rain book', garden: 'School · seeds', tea: 'Clinic · late shift' }),
     range('hour', 'Clock hour', ...starterBuildingReview.clock),
+    range('bell', 'School bell · seconds since the pull', ...starterBuildingReview.bell),
     { type: 'checkbox', key: 'lit', label: 'Light the windows', value: false },
     { type: 'checkbox', key: 'repaint', label: 'Try a new finish', value: false, rebuild: true },
     { type: 'color', key: 'plaster', label: 'Plaster', value: '#f5da99', rebuild: true },
@@ -34,6 +35,7 @@ export const houseStudy: Entry = {
       const picture = current.drawing
       model.drawing?.(picture === 'weather' || picture === 'garden' || picture === 'tea' ? picture : undefined)
       model.clock?.(Number(current.hour))
+      model.bell?.(Number(current.bell))
       model.showWindows(Boolean(current.lit))
     }
   },

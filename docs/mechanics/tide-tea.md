@@ -1,0 +1,46 @@
+# Tide Tea
+
+**Type · mechanic and room contract · Juniper Island · Playable · Last tended 2026-12-25**
+
+The teal shop on High Street is the first building in Seabrook you can walk into. Its door stands open all day and night. There is no loading screen, because the room is part of the same island. Someone in the street can look through the glass and see who is at the table.
+
+## A cup together
+
+1. Walk in and cross to the counter. Three tins stand on it: heather honey, rosehip and garden mint. The menu is chalked beside the door and behind the counter.
+2. Aim at a tin and press **E** to pour. The tea is free. You carry it on a tray.
+3. Walk up to any chair and press **E** to sit. The cup goes on the table.
+4. Press **E** to take a sip. If your partner is at the same table with tea left, the prompt becomes **Raise a cup together**. Your cup goes up and waits about seven seconds. When your partner presses **E** to join, both cups lift at the same moment. If nobody joins, you take the sip alone. Press **E** again if you would rather not wait. A quick double tap counts as one press, so it can't end the toast by accident.
+5. After three sips the cup is empty. Move to stand up, and it goes back to the counter.
+
+A little white [steam](../field-guide/glossary.md) rises from the tea and thins out as it climbs, as real steam does. In the game the tea never cools, so the steam looks the same in any weather until the cup is empty.
+
+Nobody serves you. Tove lives upstairs and works at the hall, so a shopkeeper would need a home, a routine and something to say before they stood here. The counter serves itself, and two people can pour at once. A cup stays in the room. Walking out, picking up a tool or lifting a crate puts it back with a short message, so nobody has to tidy up.
+
+Look above the dresser for five cups on five hooks. They belong to the five who worked the old ferry in the [village post story](ferry-green.md).
+
+## How the room is built
+
+[One plan](../../src/assets/geometry/tea-room.ts) lists the wall thickness, openings, furniture and chairs in metres from the middle of the floor. [Walk-in rooms](../../src/walk-in-rooms.ts) turns it into the walls that you see, the walls that stop you, the walls that stop a crate and the walls that stop the camera. They share one list because two lists drift apart, and then a player bumps into air.
+
+| Part | Size | Why |
+| --- | --- | --- |
+| Shell | 8.4 × 8.4 m, about 65 m² of floor | Room for four tables, a counter with a staff side, and a camera behind the player |
+| Door | 1.7 m wide | Two people can pass |
+| Ceiling | 3.4 m | The camera stays above a standing head. Jumps stop at the joists |
+| Paths | At least 1.2 m past the furniture | A person can pass behind someone who is sitting |
+
+The room’s furniture and lamps are drawn only when the camera is within 26 m. The shell, the clear glass and a plain lining of floor, walls and ceiling always draw, and the room’s lamp lights that lining at any distance. Without it, the outside paint filled the door and windows from further away. The open school then looked bricked up to the player who listens for its bell with binoculars, and the tea shop went dark at the far end of the evening street.
+
+To add another room, give its building a plan and list it beside `teaRoomPlan`. The shared [shell](../../src/assets/walk-in-shell.ts) builds the walls, the open door and the clear windows. Panelling, floor and ceiling follow the size of the building. Seats, collision, cargo, rain shelter, footsteps and the camera follow the plan. The window glass stops the camera, but you can still aim through it. Give each room its own block of seat numbers, so opening one never renumbers another. Windows can go in any wall, but the door must be in the front, and the building must face north or south. Write every position in the plan from the middle of the floor. The furniture, lamp, chairs and prompts then turn with the building. If something moves when a player uses it, put it where they can see it as they walk up. The school’s bell rope was moved twice for this reason. [Seabrook School](school-bell.md) is the second room built this way. The hall and the clinic come next. They need new front walls first, because their counters fill the whole building today.
+
+## Host and saves
+
+The host decides who holds a cup, which tea is in it, whose cup is held up and when each sip starts, so both screens show the same toast. Cups are not saved. `broadStreet` in the save records that the village has its larger buildings. An older save without it moves people, vehicles and loose supplies out of the new walls once, and carries on.
+
+## Check it
+
+`node --experimental-strip-types --test test/walk-in-rooms.test.mjs` covers the lots, the door, the counter, the chairs and the older save. `test/room-fabric.test.mjs`, run the same way, covers the cup, the lamp after dark, thrown crates at the doorway and the roof windows. In the Workbench, open the landscape at focus 51.5, 23.6. For pictures, run `npm run capture -- --preset tea-room-door,tea-room-inside,tea-room-evening,seabrook-plan`.
+
+The live checkpoint **Seabrook · A cup together at Tide Tea** starts both players at the open door.
+
+With two players, try one inside and one in the street. Can each see what the other is doing? Does the camera ever hide your own hands at the counter?

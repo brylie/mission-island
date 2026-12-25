@@ -1,3 +1,4 @@
+import type { Cup } from './interactions/tea.ts'
 import type { Walk } from './curiosity-sites.ts'
 import type { Sheets } from './windfish'
 import type { LiveTrial, ScenarioSummary } from './live-checkpoints.ts'
@@ -68,6 +69,8 @@ export interface Player extends Pose {
   connected: boolean
   sleeping: boolean
   sitting?: number
+  // A cup from the tea room counter. It never leaves the room.
+  tea?: Cup
   swimming: boolean
   // A mask at the surface has depth zero. Absent without the lens.
   under?: number
@@ -131,6 +134,8 @@ export interface Snapshot {
   greenLife?: import('./green-life').GreenLife
   music?: Record<number, { at: number, melody: number }>
   bellAt?: number
+  // Motion time of the last pull on the school bell rope.
+  schoolBell?: number
   playtest?: LiveTrial
   pier?: import('./simulation/pier-gulls').PierVisit[]
   forest?: import('./simulation/forest-life').ForestFrame

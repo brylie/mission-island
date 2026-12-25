@@ -16,13 +16,13 @@ const requestedFishCount = 2
 
 const { porch, squareCorner, stall } = starterResidentSites.ines
 
-// Ines keeps the Seabrook Market stall, setting out produce at its west end, and lives in the coral house across the square.
+// Ines keeps the Seabrook Market stall, setting out produce at its west end, and lives in the coral house next door.
 export const ines: ResidentDefinition = {
   id: 'ines',
   identity: { name: 'Ines', role: 'Shopkeeper' },
   appearance: { look: { face: 'round', eyes: 'soft', brows: 'full', nose: 'broad', mouth: 'bow', iris: 'dark', uniform: 'default', skin: 'medium', shirt: 'amber', shoes: 'dark', hair: 'coils', hairColor: 'black', hat: 'none', trousers: 'slate' } },
   schedule: {
-    home: { ...porch, heading: Math.PI, name: 'coral house across Seabrook square' },
+    home: { ...porch, heading: 0, name: 'coral house beside the market' },
     work: { ...stall, heading: quarterTurnRadians, name: 'Seabrook Market' },
     household: { building: inesHome, ...starterHouseholdHours.ines },
     departs: marketOpensHour,

@@ -1,4 +1,5 @@
-import { sashWidth } from './window-seats'
+import { roomPlan } from '../walk-in-rooms'
+import { sashHeight, sashWidth } from './window-seats'
 import { windowFlowers } from './seabrook-gardens'
 import { windowGarden as plant, paintShop } from './geometry/rooms'
 import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial'
@@ -46,7 +47,7 @@ export function entranceDye(front: Front) {
 
 export function roofSeams(m: MeshFactory, root: TransformNode, b: StarterBuilding, edge: number, width: number) {
   const { seams, eaves } = style
-  const { rise, bias } = roofCut(b.frontage)
+  const { rise, bias } = roofCut(b)
   const run = edge - bias
   const side = Math.sign(run), length = Math.hypot(run, rise)
   const angle = side * Math.atan2(rise, Math.abs(run))
@@ -75,7 +76,7 @@ export function roofSeams(m: MeshFactory, root: TransformNode, b: StarterBuildin
 
 function chimneyStack(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
   const { chimney: c } = style
-  const { rise, bias } = roofCut(home.frontage)
+  const { rise, bias } = roofCut(home)
   const x = home.w * c.offset * (home.frontage === 'baker' ? 1 : -1)
   const z = bias + c.toward
   const top = home.h + rise + c.crown
@@ -135,10 +136,9 @@ function veranda(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
 
 function flowerBox(m: MeshFactory, root: TransformNode, home: StarterBuilding, side: number, kind: keyof typeof plant.heads) {
   const { windowBox: f } = style
-  const { windows } = starterHouseModel
   const { centre, scale } = sashWidth(home.w)
   const width = f.w * scale
-  const x = side * centre, y = home.h * windows.heightRatio - f.y, z = -home.d * half - f.setback
+  const x = side * centre, y = sashHeight(home) - f.y, z = -home.d * half - f.setback
   const dye = entranceDye(home.frontage)
   const { bracket: b, rim } = plant
   const top = y + f.h * half
@@ -161,9 +161,10 @@ export function details(m: MeshFactory, root: TransformNode, home: StarterBuildi
   const { shade, drain, steps } = style
   const { w, h, d, frontage } = home
   const front = -d * half
-  m.box(0, 0, 0, w + shade.lip + shade.depth, shade.y, d + shade.lip + shade.depth, shade.under, root)
+  const open = roomPlan(home)
+  if (!open) m.box(0, 0, 0, w + shade.lip + shade.depth, shade.y, d + shade.lip + shade.depth, shade.under, root)
   if (hasVeranda(frontage)) veranda(m, root, home)
-  else {
+  else if (!open) {
     m.box(0, steps.rise * half, front - steps.offset, steps.width, steps.rise, steps.depth, shade.plinth, root)
     m.box(0, steps.rise, front - steps.offset, steps.width, steps.edge, steps.depth, steps.oak, root)
   }
@@ -181,7 +182,7 @@ export function details(m: MeshFactory, root: TransformNode, home: StarterBuildi
 export function lantern(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
   const { tower: t } = style
   const x = home.w * style.chimney.offset
-  const y = home.h + roofCut(home.frontage).rise + t.loft
+  const y = home.h + roofCut(home).rise + t.loft
   m.box(x, y - t.height * half, 0, t.width, t.height, t.width, joinery.ivory, root)
   m.box(x, y, 0, t.width + t.post, t.window, t.width + t.post, t.shade, root)
   for (const sx of across) for (const sz of across) m.box(x + sx * t.width * half, y, sz * t.width * half, t.post, t.height, t.post, joinery.ivory, root)
@@ -191,7 +192,7 @@ export function lantern(m: MeshFactory, root: TransformNode, home: StarterBuildi
 
 export function netLoft(m: MeshFactory, root: TransformNode, b: StarterBuilding) {
   const { loft: l } = style
-  const y = b.h + roofCut(b.frontage).rise * half
+  const y = b.h + roofCut(b).authored * half
   const face = -b.d * half
   const z = face + l.depth * half
   const x = b.frontage === 'blue' ? b.w * joinery.repair.x : 0

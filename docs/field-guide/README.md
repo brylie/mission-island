@@ -1,6 +1,6 @@
 # Mission Island field guide
 
-**Reference · Field guide index · Last tended 2026-12-20**
+**Reference · Field guide index · Last tended 2026-12-24**
 
 For a walk through the game landscape with its maps, scientific names and places to watch for change, open the [Juniper field and stewardship plan](../design/juniper-stewardship.md).
 
@@ -27,6 +27,7 @@ Different readers use it in different ways:
 | [A line of split shells](places/shell-strand.md) | Find an oystercatcher by its bill, its whistle, or the shoreline left behind |
 | [Dock gulls](places/dock-gulls.md) | Compare a folded wing with a flying bird and spot differences between two neighbours |
 | [Night sky](processes/night-sky.md) | Moon phases, the hour of a sighting and reflections at Lantern Water |
+| [How sound travels](processes/sound-and-distance.md) | Process: why you see a bell swing before you hear it, and how to measure a distance by counting |
 | [Wildfire](processes/wildfire.md) | Process: how fire starts, spreads and is fought, why some land is burned on purpose, and how ground recovers |
 | [Watersheds and storm flow](processes/watersheds.md) | Process: where rain goes, why a bigger catchment makes a bigger stream, how streams rise in a storm, flash floods, and why moving water over a road is dangerous |
 | [Bracken slopes](places/bracken-slopes.md) | Place: how one fern takes over a hillside, and what that means for people and wildlife |

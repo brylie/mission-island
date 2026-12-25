@@ -50,13 +50,14 @@ test('expansion is the largest unbroken rectangle and cannot bridge a path', () 
 test('tea room keeps its current shell distinct from open land, neighbour claims and the public entry', () => {
   const tea = properties.find((p) => p.site.id === 'tea')
   const result = survey(tea.site, tea)
-  assert.equal(result.footprint, 16)
+  const shell = buildings.find(({ frontage }) => frontage === 'tea')
+  assert.ok(Math.abs(result.footprint - shell.w * shell.d) < 1e-9)
   assert.ok(result.usable > 0 && result.usable < tea.w * tea.d - result.footprint)
   assert.ok(result.patch.w * result.patch.d <= result.usable)
   for (const p of result.open) {
     assert.ok(!structures.some((s) => contains(s, p)))
     assert.ok(!result.neighbours.some((n) => contains(n, p)))
-    assert.ok(Math.abs(p.x - tea.x) > 1 || p.z < tea.z - 3.5 || p.z > tea.z - 2)
+    assert.ok(Math.abs(p.x - tea.x) > 1 || p.z < tea.z - shell.d / 2 - 1.5 || p.z > tea.z - shell.d / 2)
   }
 })
 

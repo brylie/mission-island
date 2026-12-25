@@ -5,6 +5,8 @@ import { headwatersBend } from './headwaters'
 import { vergePosts } from './wayfinding'
 import { playFields } from './recreation'
 import { duskFlight } from './twilight'
+import { schoolRoomView } from './school-room'
+import { teaRoomView } from './tea-room'
 import { oldMill } from './old-mill'
 import { millPond } from './lantern-water'
 import { calendarRate } from '../weather'
@@ -88,6 +90,8 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
   const theatre = boatLoft(m)
   theatre.root.position.set(loft.x, groundHeight(loft), loft.z)
   const mill = oldMill(m, theatre.root)
+  const tea = teaRoomView(m)
+  const school = schoolRoomView(m)
   const resting = createRig(0), plain = newLantern()
   const post = villagePost(m)
   const homes = cottages(m)
@@ -98,7 +102,7 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
   const stone = westStone(m)
   const fallback = firstGreen()
   trunk.place(blowdown.x, groundHeight(blowdown), blowdown.z)
-  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], playersAtMill?: import('@babylonjs/core/Meshes/abstractMesh').AbstractMesh[], preview?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: MusicFrame) => {
+  return (frame: WildlifeFrame, light: number, state?: Snapshot, grips?: readonly TransformNode[], figures?: import('./room-lamp').LampGuest[], preview?: Snapshot['play'], letter?: LetterPreview, welcome?: import('../bay-bells').BayState, song?: MusicFrame) => {
     const { camera, time, weather } = frame
     camp(frame, state)
     spring(frame, light, state)
@@ -106,7 +110,9 @@ export function createJuniperLife(m: MeshFactory, contact: import('@babylonjs/co
     bells(camera, light, welcome ?? state)
     play(camera, state?.play ?? preview)
     roost(frame, state)
-    mill(camera, weather.hour, time, state?.players, playersAtMill)
+    mill(camera, weather.hour, time, state?.players, figures)
+    tea(camera, weather.hour, figures)
+    school(camera, weather.hour, figures, state)
     pond(camera, time, light, weather.rain, weather.rain, crossing(state, letter))
     post(state)
     const life = state?.greenLife ?? fallback

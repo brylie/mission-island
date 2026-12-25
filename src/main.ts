@@ -37,9 +37,11 @@ import { bindLanInvite } from './lan-invite'
 import { bindPlaytestCopy } from './playtest-link'
 import { createIslandConnection } from './island-connection'
 import { starterNoticeFeedback, islandNotice } from './starter-notice-feedback'
+import { bellCaption } from './school-bell'
 import { clockTime, isNight } from './weather'
 import { createClothingCounter, createWardrobe } from './wardrobe-ui'
 import { showCrewRoster } from './crew-roster-ui'
+import { landWaiting } from './ground-guard'
 import { bindBinoculars } from './binoculars-ui'
 import { bindPreviewNotice } from './mark-shortcut'
 import { createPlaytestMarks } from './playtest-mark-ui'
@@ -211,7 +213,7 @@ function updatePersonalDisplay(state: Snapshot, player: Player, earlier: Player 
 
 function update(state: Snapshot) {
   const earlier = snapshot?.players.find((player) => player.id === id)
-  actionFeedback = signalFeedback(state, snapshot, id) ?? islandNotice(state, snapshot) ?? actionFeedback
+  actionFeedback = signalFeedback(state, snapshot, id) ?? bellCaption(state, snapshot, id) ?? islandNotice(state, snapshot) ?? actionFeedback
   if (snapshot?.aviation.flight?.pilotId === id && state.aviation.flight?.pilotId !== id) keys.clear()
   snapshot = state
   checkpointControls.update(state.playtest)
@@ -253,6 +255,14 @@ function update(state: Snapshot) {
   showAction(sight ? ['E', 'Step back from the sight'] : binding, checkpointControls.waitingPrompt(state.playtest), actionFeedback, hud.driving)
 }
 
+// The loading screen stays until the land is drawn, or players would first see the sea in its place.
+function openIsland() {
+  if (!renderer || !document.body.hasAttribute('data-booting') || canvas.hasAttribute(landWaiting)) return
+  document.body.removeAttribute('data-booting')
+  bootStatus.hidden = true
+  writeStorage('sessionStorage', reloadKey, null)
+}
+
 function receive(incoming: ServerMessage) {
   renderer?.hearNotice(incoming)
   receiveWorkshop(incoming)
@@ -273,11 +283,7 @@ function receive(incoming: ServerMessage) {
       break
     case 'state':
       update(incoming)
-      if (renderer && document.body.hasAttribute('data-booting')) {
-        document.body.removeAttribute('data-booting')
-        bootStatus.hidden = true
-        writeStorage('sessionStorage', reloadKey, null)
-      }
+      openIsland()
       break
     case 'full':
       message = 'Both crew slots are occupied. Waiting for a slot…'

@@ -11,12 +11,12 @@ Use the [surveyed shells](../../src/worlds/starter/layout/places.ts) as the base
 | Frontage and present footprint in metres | Access to protect | Future room behind the threshold |
 | --- | --- | --- |
 | Amber and Blue, each 4.5 × 3.9 | Door centres at (−52, −6.6) and (−45, −6.6). Keep the centre strip clear between each chest and mirror. Reserve paired exits at centre X ±0.48 and Z −7.15. | Try a 7 × 6 linked room per home for scale, two independent occupants, mirror and lighting on the side wall, two bays for free furniture, one clear route through the middle to the yard. Reuse the garden’s move, turn, store and occupancy rules. |
-| Market 6 × 5 and clinic 5 × 5 | Market faces north (+Z), centre X 39, edge Z 5.1. Preserve the counter and approach from the green. Keep the clinic side entrance off the service hatch. | Try an 8 × 6 showroom with space to browse and use a dress mirror. Reserve a separate quiet consulting room for the clinic. |
-| Hall and post 6 × 5, school and tea each 4 × 4 | South-facing doors. Keep the atlas opening, schoolyard and terrace free. | Reading tables, classroom, sitting room, each with a separate arrival bay. |
-| Bram 8 × 5, Mara and Ines 6 × 5, Wren 4.5 × 3.9 and all loop homes | Follow each lot’s actual heading and stoop. Keep the shared walk continuous. | Link a room by stable household ID. Reserve room for two visitors at a table. |
+| Market 6 × 5 and clinic 10 × 8.2 | Market faces north (+Z), centre X 39, edge Z 5.1. Preserve the counter and approach from the green. Keep the clinic side entrance off the service hatch. | Try an 8 × 6 showroom with space to browse and use a dress mirror. Reserve a separate quiet consulting room for the clinic. |
+| Hall and post 12 × 9, school 10 × 8.4 | South-facing doors. Keep the atlas opening and the court free. | Reading tables and a sorting desk for the hall, with a separate arrival bay. The [school](../mechanics/school-bell.md) and the tea room are open now. |
+| Bram 8 × 5, Mara 6 × 5, Ines 8.4 × 7.6, Wren 4.5 × 3.9 and all loop homes | Follow each lot’s actual heading and stoop. Keep the shared walk continuous. | Link a room by stable household ID. Reserve room for two visitors at a table. |
 | Farm and outbuildings, mill, loft, old cabins and shelters, harbour, terminal, highland and future buildings | Keep the current floor for walk-in spaces. Use the existing landing or a side door outside cargo, vehicle, ladder and wildlife routes for additions. | Retain working sheds, loft and open shelters in the landscape. Extend enclosed rooms behind an explicit doorway where headroom, camera or slope prevents walking in. |
 
-Future doorway contract for every lot, including small remote buildings: use local forward (−Z at heading zero) from the surveyed door, rotate with the building, offset outward by the 0.55 m approach and reserve a 2 × 1.5 m common landing, including two distinct standing points. Check the actual side door where present. Keep the first 2 × 2 m inside free and a continuous 1.2 m path past furniture. Validate grade, camera, collision and both exits before enabling any link. An occupied door needs a second clear standing point, never a forced move of the other player. Keep one shared outdoor clock, allow partners to enter separately and restore at a clear exterior landing if a room is unavailable. These are design reserves. No new interior transition, exterior resize or save coordinate change is active.
+Future doorway contract for every lot, including small remote buildings: use local forward (−Z at heading zero) from the surveyed door, rotate with the building, offset outward by the 0.55 m approach and reserve a 2 × 1.5 m common landing, including two distinct standing points. Check the actual side door where present. Keep the first 2 × 2 m inside free and a continuous 1.2 m path past furniture. Validate grade, camera, collision and both exits before enabling any link. An occupied door needs a second clear standing point, never a forced move of the other player. Keep one shared outdoor clock, allow partners to enter separately and restore at a clear exterior landing if a room is unavailable. These are design reserves for rooms that need a link. In Seabrook the outside is as big as the inside, so [Tide Tea](../mechanics/tide-tea.md) has no transition at all, and the next public rooms should follow it.
 
 Tandem soaring, additional transport stories, general mission authoring, shared editing and wider interface work follow the [roadmap](../roadmap.md).
 
@@ -56,7 +56,7 @@ A shop should feel like a place where people spend time. Start with a visit thro
 
 **Fit test.** Mock up the furniture, occupied chairs, door swings, counter queue, keeper and delivery approach at game scale. Preserve the doorway and path clearances above. Walk the busiest route with two clients in both directions. Check reticle targets from either side, the camera near walls, the view while seated, standing up, and an independent route out. Repeat solo. A player should be able to point out a second place to sit and actually get there while the first is occupied.
 
-The tea room’s current 4 × 4 m exterior and upstairs flat do not establish usable café space. Measure the public ground floor separately. If a furnished trial feels cramped, compare a wider site and a connected interior before moving the frontage. Keep tables, walking space and meaningful interactions in the trial. Use the same test for future shops.
+The tea room is the first shop built for this visit. Its public ground floor is about 65 m² inside an 8.4 × 8.4 m shell, with four tables, a self-service counter and the home upstairs kept private. [Tide Tea](../mechanics/tide-tea.md) lists the dimensions and paths. Automated tests with two players cover pouring, sitting at one table and leaving. The busiest route still needs a walk with two people at the keyboard, and the cake board and tea samples are not things you can try yet. Use the same test for future shops.
 
 ### Reserve a shared home plot
 
@@ -150,30 +150,32 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 
 | Plot centre and shell | Use and route | What to keep clear |
 | --- | --- | --- |
-| 20.25,36 · 8.86 × 10.4 | Community basketball. Take the short cut north from school, or walk west from the crossing to the spectator bench. | Low end and east rails keep most loose balls away from the street. Open baseline for arrivals. |
+| 20.25,36 · 8.86 × 10.4 | Community basketball. Take the short cut north from High Street, or walk west from the crossing to the spectator bench. | Low end and east rails keep most loose balls away from the street. Open baseline for arrivals. |
 | 52.62,52.35 · 7.2 × 2 | Bocce between the workshop and north leg of the loop. | Keep seats, planting and delivery points outside both ends of the lane. |
-| 25,18 · 4 × 4 | Schoolhouse. Share the hall library for nature lessons and rotating field notes. | Fire Supplies at 21,22 and pickup at 20,14.5 |
-| 35,22 · 6 × 5 | Village hall, library and post. Tove walks from the tea room upstairs flat via x 50, z 15.76 to x 35 then north to the hatch, clear of the lamp at (34,17.45). Leave an address for after-hours parcels. | Door at x 35, station at 32.5,18, bench shifted to 41,17.65 to open the cut |
-| 43,22 · 6 × 5 | Ines’s coral house. Follow her across to market. | Her porch and square corner |
-| 50,21.4 · 4 × 4 | Tea room with a home upstairs. A morning delivery gives the east end a reason to exist. | East walk and vehicle turnaround |
+| 21.5,51.8 · 10 × 8.4 | Schoolhouse, a [classroom you can walk into](../mechanics/school-bell.md), facing its own court. The old corner by High Street was boxed in by the pavement and the short cut. | Court baseline to the south, and the gate path from the west crossing |
+| 35,23.9 · 12 × 9 | Village hall, library and post. The door, atlas, hatch and fire stand kept their places. The building grew sideways and back. Tove walks from the tea room to x 35, then north to the hatch. | Door at x 35, station at 32.5,18, bench at 41,17.65, lamp at 34,17.45 |
+| 26.4,1.3 · 8.4 × 7.6 | Ines’s coral house, facing north beside the market where she works. | Her porch, the beach walk to the east and the market’s west side |
+| 51.5,23.6 · 8.4 × 8.4 | Tide Tea, the first [shop you can walk into](../mechanics/tide-tea.md), with Tove’s home upstairs. | Open door at x 51.5, east walk at x 57 and the garden walk at x 43.6 |
 | 39,2.6 · 6 × 5 | Covered market, produce, clothing, general goods and directions to the green. | Counter faces north, preserve runoff and barrow access |
-| 48,2.6 · 5 × 5 | Clinic, cupboard and a quiet evening drop for supplies. | Approach from south pavement, keep through access |
+| 52,1 · 10 × 8.2 | Clinic, cupboard and a quiet evening drop for supplies. Moved 4 m east to leave the market room to grow. | Approach from south pavement, ramp on the west wall, Sailmakers’ walk |
 | 36.83,−1.19 to 40.41,−1.19 | Green produce stall and red market kitchen behind the covered market. | Keep the west turn open for deliveries and the long table at 36.38,−5.47 accessible from either end. |
 | 24,−12 | Former farm frontage, held open for larger premises and a wider village centre. | Keep the beach walk, Seabrook market approaches and final glide to Shellglass clear. |
 | −44,120.2 | Six beds in the clearing beyond Juniper Hollow. Pump at −39.25,119.1 and open dairy east of the lane. | Tractor at −25.9,108 and fire stand at −31.4,104.49 |
-| 37,68 · 47,68.5 · 57,68 | Gardener, weaver and Kit’s loft on Cottage Row. | North walk, porch steps and the crossing at x 48 |
-| 74,38 · 74,52 | Baker and keeper overlooking the east walk. | Face west with separate stone paths |
+| 34.5,69.3 · 47,69.8 · 59.5,69.3 | Gardener, weaver and Kit’s loft on Cottage Row, each 8 × 7.6 with 4.5 m between them. | North walk, porch steps and the crossing at x 48 |
+| 75.6,38 · 75.6,52 | Baker and keeper overlooking the east walk, each 8.2 × 8.2. Fronts stay on the same line. | Face west with separate stone paths |
 | 43.8,50.3 | Bell, damaged bench, oral history. Repeat its brass ferry emblem on stone and at home. | Approach from the south or west. Leave space behind the bench |
 | 53.8,49.35 | Kit’s workshop and furniture samples. | Keep the load square at 57,49.35 and the walk from the north clear |
 | −54.28,10.05 | Shared boat loft. A low stone wall behind the mobile and side berths under a gable. | Approach from the garden side. Preserve the walking route at x −49. |
 | −52,−2.7 · −45,−2.7 | Back walls of the open garden rooms. | Keep both side approaches and the path between homes open |
 | −52,1.68 · −45,1.68 | [Personal patios](../mechanics/ferry-green.md#your-own-patio), playable trial · 2026-12-20. | Each 4.8 × 2.4 m. Keep the middle 1.2 m, street fittings, side walk and separate shared lawn clear. |
 
-The schoolhouse has only a metre of verge west of the north walk. Check the grassy approach past the pickup. Other north fronts sit 4.4–4.5 m from the asphalt edge, south fronts 3.9 m. Use recessed doors and overhanging signs. Frame doors with tended plants, leaving the full walks usable. [Services and hours to trial](seabrook-village-services.md) · [Planned week](starter-island-play-plan.md). The table reserves space. Only the [player guide](../player-guide.md) describes live interactions.
+Every village door has a clear landing two people wide, and a [test](../../test/walk-in-rooms.test.mjs) checks it along with the gaps between buildings. North fronts sit 4.4–4.5 m from the asphalt edge, south fronts 3.9 m. Use recessed doors and overhanging signs. Frame doors with tended plants, leaving the full walks usable. [Services and hours to trial](seabrook-village-services.md) · [Planned week](starter-island-play-plan.md). The table reserves space. Only the [player guide](../player-guide.md) describes live interactions.
 
 On the water side, keep two quite different approaches to the beach. The paved one starts near the clock. [Sailmakers’ walk](../walking-home.md#sailmakers-walk) starts beside the organ and leads to Shellglass. Its single-file entrance opens onto a meadow wide enough for a crew to spread out. The [town plan](juniper-map.svg) and Workbench share the walk’s bends.
 
 ### Property area schedule
+
+**Floor first.** The first schedule was drawn before anyone could go inside, and its smallest buildings gave a player less floor than a garden shed. Seabrook’s village buildings now cover between two and five times their first footprint. The size comes from the camera as much as from the furniture. The follow camera sits about 5 m behind a walker outdoors and closes in near a wall, so a room under about 8 m deep keeps bumping into its own player. Allow at least **8 × 8 m** for a new public room, **1.2 m** for each path past furniture, and about **4 m** between a counter and the wall that faces it. The market keeps its first shell until the farm move settles its service side. The harbour cottages keep theirs because story props stand against their walls.
 
 These are **planning targets in square metres**. The ground dimensions are reference rectangles for comparing space, and the final boundaries may follow a lane or slope. The frontage table records addresses. The area schedule records what each property needs to fit. Gross area includes the buildings, amenities, access and expansion ground. For **player plots** keep one flexible total. For **authored places** the building, interior and growth figures are working layout studies. Revisit them when a playtest changes what a place needs. Building measures initial ground coverage. Usable inside can include upper floors or linked rooms where documented. Growth tests whether a future change fits on contiguous ground within the gross area. A crew can use that space differently as plans evolve. The [Workbench property survey](../workbench.md#property-survey) compares the plan with mapped footprints. Its open ground estimate is separate from indoor floor area. Existing measured shell dimensions remain in the layout. [Authored buildings and doors](../../src/worlds/starter/layout/places.ts) · [Living world survey](../living-world-qa.md)
 
@@ -188,16 +190,16 @@ Walk the proposed plot boundary and mark protected public paths, habitat, slopes
 | Wren’s cottage | 156 (12 × 13) | 32 | 24 | 24 | Garden, gate swing, side and rear routes, room for a neighbour who visits. |
 | Bram’s home and depot office | 160 (10 × 16) | 50 | 60 over two floors | 20 | Office and home have separate uses. Preserve the rear door and freight approach. |
 | Mara’s cottage | 120 (10 × 12) | 35 | 27 | 18 | Porch parcel drop, net or gear stand, clear fishing-dock walk. |
-| Ines’s cottage | 108 (7.5 × 14.4) | 36 | 28 | 16 | A usable porch, sheltered garden and direct walk to the market. |
-| Gardener’s home | 160 (10 × 16) | 35 | 27 | 24 | Seed bench, greenhouse or productive garden and clear approach to the north walk. |
-| Weaver’s home | 140 (10 × 14) | 40 | 32 | 20 | Loom room with daylight and space for two visitors, with room for a rear bay. |
-| Kit’s Cottage Row loft | 140 (10 × 14) | 40 | 32 | 20 | Private home and a place to sort supplies. The public workshop has its own lot on the Green. |
-| Baker’s home | 132 (11 × 12) | 36 | 28 | 20 | Shared walk and a separate dry delivery threshold. |
-| Keeper’s home | 132 (11 × 12) | 36 | 28 | 20 | West-facing path, sheltered garden and an independent extension area. |
-| Village hall, library and post | 136 (8 × 17) | 50 | 38 | 24 | Protect the atlas, after-hours hatch and pavement. Put tables and sorting space behind the public door. |
-| Schoolhouse and school garden | 192 (12 × 16) | 48 | 36 | 28 | Class learning space and school garden. The community court has its own reserve. |
-| Tea room and upstairs home | 104 (6.5 × 16) | 36 | 42 over two floors | 14 | Try multiple occupied tables, counter and displays. Measure public floor separately from the upstairs home. See the [shop walkthrough](#walk-the-shop-before-settling-its-size). |
-| Clinic | 112 (8 × 14) | 45 | 34 | 18 | Step-free public entry, waiting, private consulting and supplies drop. |
+| Ines’s cottage | 154 (11 × 14) | 64 | 58 | 20 | A usable porch, sheltered garden and direct walk to the market. |
+| Gardener’s home | 198 (11 × 18) | 61 | 55 | 24 | Seed bench, greenhouse or productive garden and clear approach to the north walk. |
+| Weaver’s home | 198 (11 × 18) | 61 | 55 | 24 | Loom room with daylight and space for two visitors, with room for a rear bay. |
+| Kit’s Cottage Row loft | 198 (11 × 18) | 61 | 55 | 24 | Private home and a place to sort supplies. The public workshop has its own lot on the Green. |
+| Baker’s home | 196 (14 × 14) | 67 | 61 | 24 | Shared walk and a separate dry delivery threshold. |
+| Keeper’s home | 196 (14 × 14) | 67 | 61 | 24 | West-facing path, sheltered garden and an independent extension area. |
+| Village hall, library and post | 255 (15 × 17) | 108 | 100 | 24 | Protect the atlas, after-hours hatch and pavement. Put tables and sorting space behind the public door. |
+| Schoolhouse and school garden | 324 (18 × 18) | 84 | 78 | 40 | Class learning space and school garden. The community court has its own reserve. |
+| Tea room and upstairs home | 198 (11 × 18) | 71 | 65 downstairs | 14 | Four tables, a counter and displays, with the home upstairs. See the [shop walkthrough](#walk-the-shop-before-settling-its-size). |
+| Clinic | 240 (15 × 16) | 82 | 76 | 24 | Step-free public entry, waiting, private consulting and supplies drop. |
 | Seabrook Market | 126 (9 × 14) | 60 | 46 | 24 | Produce and general goods, a browseable clothing area, stock access and the barrow hand-in. |
 | Farmers market and cooking court | 180 (12 × 15) | 48 | 34 covered | 32 | Produce stalls, a kitchen bench and shared table. Keep the market walk and cart turn clear. |
 | Kit’s workshop and household shoppe | 182 (13 × 14) | 72 | 54 | 30 | Two-person showroom, catalogue, workbench, stock access and the marked load square. |
@@ -262,7 +264,7 @@ The pumpkin on each post repeats the squash in the beds. The green and red strip
 
 ### A shared yard
 
-The [recreation grounds](../mechanics/afternoon-yard.md) follow ordinary trips. Seabrook's community centre is a cluster of destinations. The school, Tove's library and post hatch and the Green share an outdoor half court. The hall is a street counter with a working clock. The interior players can enter and meet in is the old mill, with its bench, worktable and evening strings. Try the horseshoes beside the west window (−479.5, 256.8). On a beach walk look for a sand terrace west of the umbrellas (18.55, −37.15).
+The [recreation grounds](../mechanics/afternoon-yard.md) follow ordinary trips. Seabrook's community centre is a cluster of destinations. The school, Tove's library and post hatch and the Green share an outdoor half court. The hall is a street counter with a working clock. Players can go inside the school and Tide Tea, and meet in the old mill, with its bench, worktable and evening strings. Try the horseshoes beside the west window (−479.5, 256.8). On a beach walk look for a sand terrace west of the umbrellas (18.55, −37.15).
 
 The first court clipped the loop and the first lane crossed a tree planting. The [route test](../../test/recreation-routes.test.mjs) samples 81 × 81 positions per site, including an extra 10 cm round each edge. The school court is over 3.6 m clear of the road and verge. The Green's raised bocce edging stays over 25 cm clear at the tightest side. Drive the outer curve in the flatbed, pickup and tractor. Check the two paths on foot and run under the volleyball net. Court furniture keeps its own footprint.
 

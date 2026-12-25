@@ -26,7 +26,8 @@ export type Lane = {
 }
 
 // lateness: how long after its start time a cue may still begin if its buffer was not ready.
-type PlayOptions = { bus?: Bus, position?: Point3, lane?: Lane, at?: number, gain?: number, lateness?: number }
+// join: a late cue starts part way through, where it would be by now, instead of from the top.
+type PlayOptions = { bus?: Bus, position?: Point3, lane?: Lane, at?: number, gain?: number, lateness?: number, join?: boolean }
 
 type Voice = { source: AudioBufferSourceNode, gain: GainNode, bus: Bus }
 
@@ -88,7 +89,10 @@ function createVoicePool() {
     voice.gain.disconnect()
   }
   return {
-    start(context: BaseAudioContext, output: AudioNode, bus: Bus, buffer: AudioBuffer, level: number, { position, lane, at }: Pick<PlayOptions, 'position' | 'lane' | 'at'>) {
+    start(context: BaseAudioContext, output: AudioNode, bus: Bus, buffer: AudioBuffer, level: number, { position, lane, at, join }: Pick<PlayOptions, 'position' | 'lane' | 'at' | 'join'>) {
+      const begin = Math.max(context.currentTime, at ?? context.currentTime)
+      const missed = join && at !== undefined ? begin - at : 0
+      if (missed >= buffer.duration) return false
       const playing = voices.filter((voice) => voice.bus === bus)
       if (playing.length >= voiceBudget[bus]) {
         release(playing[0], context.currentTime)
@@ -113,7 +117,7 @@ function createVoicePool() {
       const voice = { source, gain, bus }
       voices.push(voice)
       source.addEventListener('ended', () => forget(voice))
-      source.start(Math.max(context.currentTime, at ?? context.currentTime))
+      source.start(begin, missed)
       return true
     },
     stopAll(at: number) {
@@ -222,7 +226,8 @@ export function createAudioEngine(makeContext: () => AudioContext = () => new Au
     if (ready) return start(ready, rendered, options)
     const owner = context
     const current = generation
-    const latest = Math.max(owner.currentTime, options.at ?? 0) + (options.lateness ?? lateSeconds)
+    // A joining cue checks its own length once the buffer is here.
+    const latest = options.join ? Infinity : Math.max(owner.currentTime, options.at ?? 0) + (options.lateness ?? lateSeconds)
     void cache.load(owner, rendered).then((buffer) => {
       if (state() === 'running' && context === owner && generation === current && owner.currentTime <= latest) start(buffer, rendered, options)
     })

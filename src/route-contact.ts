@@ -8,6 +8,7 @@ import { roadSurfaceModel, sidewalkLift, trailLift } from './assets/geometry/rou
 import { ribbonGeometry } from './math/ribbon.ts'
 import { beachTrail, walkways } from './routes.ts'
 import { groundHeight, walkingHeight } from './terrain.ts'
+import { roomFloor } from './walk-in-rooms.ts'
 import type { Point } from './world.ts'
 
 const forecourt = civic.school.forecourt
@@ -48,7 +49,7 @@ const paving = [
 
 export function routeContactHeight(point: Point) {
   const { x, z } = point
-  let height = Math.max(walkingHeight(point), quayHeight(point))
+  let height = Math.max(walkingHeight(point), quayHeight(point), roomFloor(point))
   if (roadCarriageways(point).formation <= 0) height = Math.max(height, groundHeight(point) + roadSurfaceModel.lift)
   const civic = Math.max(civicStep(point), clinicRamp(point))
   if (civic > 0) height = Math.max(height, civic)

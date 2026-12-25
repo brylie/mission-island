@@ -41,8 +41,8 @@ export const oddJobCatalog = [
     count: 1,
     weight: 1,
     sites: [
-      { name: 'the clinic', home: { name: 'clinic step', x: 48, z: 6.4 }, spots: [{ x: -42.5, z: -18 }] },
-      { name: 'the school', home: { name: 'school step', x: 27.6, z: 16.1 }, spots: [{ x: -42.5, z: -18 }] },
+      { name: 'the clinic', home: { name: 'clinic step', x: 50.4, z: 6.4 }, spots: [{ x: -42.5, z: -18 }] },
+      { name: 'the school', home: { name: 'school step', x: 23.2, z: 46.3 }, spots: [{ x: -42.5, z: -18 }] },
       { name: 'the tea room', home: { name: 'tea room step', x: 50, z: 18 }, spots: [{ x: -42.5, z: -18 }] },
       { name: 'Wren’s cottage', home: { name: 'cottage step', x: -35.8, z: -5.6 }, spots: [{ x: 41.8, z: 7.4 }] },
     ],
@@ -264,7 +264,7 @@ export const oddJobCatalog = [
     sites: [
       { name: 'Pinewoods', walker: 'Ada', story: 'Ada stopped to draw the bark and lost sight of the path.', at: { x: -40.7, z: 30.7 }, home: { name: 'Pinewoods fire point', x: -26.4, z: 11.4 }, spots: [{ x: -27.4, z: 15.4 }, { x: -19.2, z: 31.9 }] },
       { name: 'Juniper Hollow', walker: 'Sol', story: 'Sol followed a woodpecker’s drumming and forgot to look back.', at: { x: -67, z: 58 }, home: { name: 'Juniper trail foot', x: -48.6, z: 6 }, spots: [{ x: -51.4, z: 25 }, { x: -59, z: 43 }] },
-      { name: 'the ridge woods', walker: 'Imre', story: 'Imre took a short cut to the green. It was not short.', at: { x: 12, z: 56 }, home: { name: 'Seabrook Green', x: 36.2, z: 44.3 }, spots: [{ x: 27.9, z: 45.9 }, { x: 21, z: 54 }] },
+      { name: 'the ridge woods', walker: 'Imre', story: 'Imre took a short cut to the green. It was not short.', at: { x: 12, z: 56 }, home: { name: 'Seabrook Green', x: 36.2, z: 44.3 }, spots: [{ x: 27.9, z: 45.9 }, { x: 14.8, z: 48 }] },
     ],
   },
   {

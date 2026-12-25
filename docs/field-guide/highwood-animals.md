@@ -1,6 +1,6 @@
 # Highwood animals
 
-**Reference · Updated 15 December 2026.** The roster includes playable animals, standalone Workbench studies and proposals.
+**Reference · Updated 24 December 2026.** The roster includes playable animals, standalone Workbench studies and proposals.
 
 The Highwood is modelled on the native pinewoods of the Scottish Highlands ([habitats](highwood-habitats.md)). This page lists the animals that would live in a forest like that on an island, and describes the ones the game has built. The [animal kit](../craft/animal-kit.md) provides the joints. The [animal studies](../workbench.md#model-and-animate-animals) show the original fifteen. Watch the two tree birds in a living wood. The [field register](../design/juniper-stewardship.md#field-register) pairs common and scientific names with places to look.
 
@@ -86,7 +86,7 @@ The roster also answers the [fauna library issue](https://github.com/brylie/miss
 - **Recognise it.** A small russet squirrel with a bushy tail almost as long as its body, and ear tufts that grow large in winter. *Unsourced: the 20 cm body length and the pale belly.*
 - **Where it lives.** It spends most of its time in the trees. *Unsourced: conifer woodland and feeding on cone seeds.*
 - **How it changes.** It does not hibernate. In autumn it buries seeds and nuts to eat in winter. Its nest is a *drey*, a ball of twigs high in a tree.
-- **Life around it.** *Unsourced:* stripped cone cores under a pine show where one has been eating.
+- **Life around it.** Look for "pine cones that have been nibbled, leaving what looks like an apple core behind" (`wildlife-trusts-red-squirrel`). A whole cone and a chewed one lie on the finds table in [Seabrook School](../mechanics/school-bell.md#sit-read-and-look).
 - **In the game.** It sits up to nibble a cone with its tail curled up its back, scurries, buries a cone, and stands tall to look around. A walker within 14 m makes it stand alert with its tail flicking; within 6 m it dashes away.
 - **Divergence.** The model stays on the ground: it cannot climb, so it runs *from* a walker rather than *up a trunk*, which is what a real squirrel does *(unsourced)*. It curls up to rest on the ground instead of in a drey.
 - **Notice this.** Watch the tail when the squirrel is alert. Is it still?

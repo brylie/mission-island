@@ -1,3 +1,6 @@
+import { roomPlan } from '../walk-in-rooms'
+import { sashHeight } from './window-seats'
+import { shopfront } from './geometry/walk-in-shell'
 import { roofCut } from '../roof-cut'
 import { schoolBell, schoolFlags, civicName, sunrisePorch } from './school-house'
 import { setHallTime } from '../hall-clock'
@@ -16,8 +19,10 @@ const rightAngle = Math.PI * half
 
 function fascia(m: MeshFactory, root: TransformNode, name: string, width: number, front: number, rise: number) {
   const { sign, canopy } = j
-  const w = width * sign.widthRatio
-  const y = Math.min(sign.y, rise - sign.height * half)
+  const shop = name === j.placards.tea
+  // A long front keeps a sign of ordinary length, so its letters are not stretched.
+  const w = shop ? width * sign.widthRatio : Math.min(width * sign.widthRatio, sign.widest)
+  const y = shop ? shopfront.sign : Math.min(sign.y, rise - sign.height * half)
   const z = front - sign.lip
   const texture = new DynamicTexture(name, { width: sign.pixels[0], height: sign.pixels[1] }, m.scene, true)
   texture.drawText(name, null, sign.baseline, sign.font, j.ivory, j.marine, true)
@@ -29,13 +34,13 @@ function fascia(m: MeshFactory, root: TransformNode, name: string, width: number
   m.box(0, y, front - sign.depth * half, w + sign.depth, sign.height + sign.depth, sign.depth, j.bronze, root)
   const edge = w * half, top = y + sign.height * half, bottom = y - sign.height * half
   m.surface(name, [-edge, bottom, z, edge, bottom, z, edge, top, z, -edge, top, z], [...j.signIndices], enamel, root, [0, 0, 1, 0, 1, 1, 0, 1])
-  if (name !== j.placards.tea) return
+  if (!shop) return
   const stripe = w / canopy.pieces
   for (let i = 0; i < canopy.pieces; i++) {
     const x = (i + half) * stripe - edge
     const dye = i % sides.length ? j.ivory : j.marine
-    m.box(x, canopy.y, front - canopy.z, stripe, canopy.height, canopy.depth, dye, root).rotation.x = canopy.pitch
-    m.box(x, canopy.y - canopy.drop, front - canopy.depth, stripe, canopy.hem, canopy.height, dye, root)
+    m.box(x, shopfront.canopy, front - canopy.z, stripe, canopy.height, canopy.depth, dye, root).rotation.x = canopy.pitch
+    m.box(x, shopfront.canopy - canopy.drop, front - canopy.depth, stripe, canopy.hem, canopy.height, dye, root)
   }
 }
 
@@ -70,10 +75,12 @@ function clockTower(m: MeshFactory, root: TransformNode, front: number, h: numbe
 
 function roofWindow(m: MeshFactory, root: TransformNode, home: StarterBuilding, x: number) {
   const { dormer: d } = j
-  const y = home.h + d.y
+  // A deeper house has a higher roof, so its dormers rise with the slope.
+  const base = home.h + roofCut(home).lift
+  const y = base + d.y
   m.box(x, y, -d.z, d.width, d.h, d.d, home.wall, root)
   for (const side of sides) {
-    m.box(x + side * d.offset, home.h + d.top, -d.z, d.roofWidth, d.thickness, d.d + d.overhang, home.roof, root).rotation.z = -side * d.pitch
+    m.box(x + side * d.offset, base + d.top, -d.z, d.roofWidth, d.thickness, d.d + d.overhang, home.roof, root).rotation.z = -side * d.pitch
   }
   m.box(x, y, -d.face, d.window + d.overhang, d.window + d.overhang, d.bar, j.ivory, root)
   m.box(x, y, -d.face - d.bar, d.window, d.window, d.bar, j.dark, root)
@@ -81,26 +88,57 @@ function roofWindow(m: MeshFactory, root: TransformNode, home: StarterBuilding, 
 }
 
 function ordinaryPorch(frontage: StarterBuilding['frontage']) {
-  return frontage !== 'clinic' && frontage !== 'school' && frontage !== 'market' && !hasVeranda(frontage)
+  return frontage !== 'tea' && frontage !== 'clinic' && frontage !== 'school' && frontage !== 'market' && !hasVeranda(frontage)
+}
+
+function chimneyCap(m: MeshFactory, root: TransformNode, home: StarterBuilding, stone: Parameters<MeshFactory['box']>[6]) {
+  const { chimney } = starterHouseModel
+  const { caps } = j
+  const x = home.w * chimney.xRatio, y = home.h + caps.y + roofCut(home).lift
+  m.box(x, y, chimney.z, caps.width, caps.thickness, caps.width, stone, root)
+  m.cylinder(x, y + caps.pot * half, chimney.z, caps.pot, caps.pot, caps.pot, j.dial.sides, j.soot, root)
+}
+
+function weatherboards(m: MeshFactory, root: TransformNode, { w, h, d, wall, frontage }: StarterBuilding, from: number) {
+  const { boards, repair } = j
+  for (let y = from + boards.course; y < h; y += boards.course) m.box(0, y, 0, w + boards.relief, boards.lap, d + boards.relief, m.paint(wall), root)
+  if (frontage === 'amber' || frontage === 'boatwright') m.box(w * repair.x, repair.y, d * half, repair.width, repair.h, repair.depth, boards.weather, root)
+}
+
+// Each public front says what it is. The school also gives back its bell.
+function nameFront(m: MeshFactory, root: TransformNode, home: StarterBuilding, front: number) {
+  const { w, h, frontage } = home
+  if (frontage === 'school') {
+    sunrisePorch(m, root, front)
+    civicName(m, root, front, true)
+    schoolFlags(m, root, front)
+    return schoolBell(m, root, h + roofCut(home).rise)
+  }
+  if (frontage === 'clinic') civicName(m, root, front, false)
+  else if (frontage && Object.hasOwn(j.placards, frontage)) fascia(m, root, j.placards[frontage as keyof typeof j.placards], w, front, h)
 }
 
 export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBuilding) {
-  const { w, h, d, frontage, roof, wall } = home
-  const { stair, jamb, hood, lintel, plinth, corner, reveal, shutter, boards, caps, repair } = j
+  const { w, h, d, frontage, roof } = home
+  const { stair, jamb, hood, lintel, plinth, corner, reveal, shutter, caps } = j
   const { chimney, windows } = starterHouseModel
   const front = -d * half
   const simpleHood = ordinaryPorch(frontage)
-  const sign = frontage && Object.hasOwn(j.placards, frontage) ? j.placards[frontage as keyof typeof j.placards] : undefined
   const paint = m.paint(roof)
   const casing = m.paint(j.ivory)
   const stone = m.paintSurface('stone', '#827e70')
-  m.box(0, plinth.rise * half, 0, w + plinth.proud, plinth.rise, d + plinth.proud, stone, root)
-  m.box(0, plinth.rise, 0, w + plinth.cap, plinth.cap, d + plinth.cap, j.dark, root)
-  m.box(0, stair.y, front - stair.z, ...stair.size, stone, root)
+  const room = roomPlan(home)
+  const closed = frontage !== 'clinic' && !room
+  const painted = !room || room.upstairs
+  if (!room) {
+    m.box(0, plinth.rise * half, 0, w + plinth.proud, plinth.rise, d + plinth.proud, stone, root)
+    m.box(0, plinth.rise, 0, w + plinth.cap, plinth.cap, d + plinth.cap, j.dark, root)
+    m.box(0, stair.y, front - stair.z, ...stair.size, stone, root)
+  }
   for (const side of sides) {
-    const x = side * w * windows.sideFraction, y = h * windows.heightRatio
-    if (frontage !== 'clinic') m.box(side * jamb.dx, jamb.y, front - jamb.z, ...jamb.size, casing, root)
-    if (w >= chimney.houseMinimumWidth && frontage !== 'clinic') {
+    const x = side * w * windows.sideFraction, y = sashHeight(home)
+    if (closed) m.box(side * jamb.dx, jamb.y, front - jamb.z, ...jamb.size, casing, root)
+    if (w >= chimney.houseMinimumWidth && frontage !== 'clinic' && painted) {
       const sx = x + side * shutter.shift
       m.box(sx, y, front - shutter.d, shutter.w, shutter.h, shutter.d, paint, root)
       for (const end of sides) m.box(sx, y + end * shutter.strap, front - shutter.d - reveal.cross, shutter.w, reveal.cross, reveal.cross, j.dark, root)
@@ -111,29 +149,14 @@ export function finishHouse(m: MeshFactory, root: TransformNode, home: StarterBu
     // Gable vents and rear casements give the walk behind the green its own rhythm.
     m.box(side * w * half, h + caps.pot, 0, corner.depth, plinth.rise, plinth.rise, paint, root)
   }
-  if (frontage !== 'clinic') m.box(0, lintel.y, front - lintel.z, ...lintel.size, casing, root)
+  if (closed) m.box(0, lintel.y, front - lintel.z, ...lintel.size, casing, root)
   if (simpleHood) m.box(0, hood.y, front - hood.z, ...hood.size, paint, root).rotation.x = hood.pitch
-  if (w > chimney.houseMinimumWidth) {
-    m.box(w * chimney.xRatio, h + caps.y, chimney.z, caps.width, caps.thickness, caps.width, stone, root)
-    m.cylinder(w * chimney.xRatio, h + caps.y + caps.pot * half, chimney.z, caps.pot, caps.pot, caps.pot, j.dial.sides, j.soot, root)
-  }
-  if (frontage === 'school') {
-    sunrisePorch(m, root, front)
-    civicName(m, root, front, true)
-    schoolFlags(m, root, front)
-    schoolBell(m, root, h + roofCut(frontage).rise)
-  }
-  else if (frontage === 'clinic') civicName(m, root, front, false)
-  else if (sign) fascia(m, root, sign, w, front, h)
+  if (w > chimney.houseMinimumWidth) chimneyCap(m, root, home, stone)
+  const bell = nameFront(m, root, home, front)
   details(m, root, home)
   silhouette(m, root, home)
-  if (frontage !== 'hall' && frontage !== 'market' && frontage !== 'clinic') {
-    for (let y = plinth.rise + boards.course; y < h; y += boards.course) {
-      m.box(0, y, 0, w + boards.relief, boards.lap, d + boards.relief, m.paint(wall), root)
-    }
-    if (frontage === 'amber' || frontage === 'boatwright') m.box(w * repair.x, repair.y, -front, repair.width, repair.h, repair.depth, boards.weather, root)
-  }
-  return frontage === 'hall' ? clockTower(m, root, front, h) : undefined
+  if (frontage !== 'hall' && frontage !== 'market' && frontage !== 'clinic') weatherboards(m, root, home, room?.storey ?? plinth.rise)
+  return { bell, clock: frontage === 'hall' ? clockTower(m, root, front, h) : undefined }
 }
 
 function silhouette(m: MeshFactory, root: TransformNode, home: StarterBuilding) {

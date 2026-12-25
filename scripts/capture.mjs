@@ -48,6 +48,8 @@ async function captureShot(browser, shot, folder) {
   await page.goto(shot.url)
   // Revisions older than the dev view have no perf readout: wait out a settle delay and record perf as null.
   const readout = await page.waitForSelector('.perf-readout[data-fps]', { timeout: captureSettle.firstFrameTimeoutMs }).catch(() => undefined)
+  // The view stays covered while the ground shader compiles. Without this wait, a shot can show the sea instead of land.
+  await page.waitForFunction('!document.querySelector("canvas[data-land-waiting]")', undefined, { timeout: captureSettle.firstFrameTimeoutMs })
   await page.waitForTimeout(captureSettle.settleMs)
   const viewError = await page.locator('body').getAttribute('data-dev-view-error')
   if (viewError || errors.length) throw new Error(`${shot.name}: ${viewError ?? errors[0]}`)

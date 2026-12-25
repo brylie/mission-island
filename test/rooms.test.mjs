@@ -28,6 +28,11 @@ test('casements clear the entry on narrow walls and fit below the eaves on the r
   assert.equal(panelCount * householdPaper.panels, householdPaper.columns ** 2)
   assert.equal(openings(netShedHouse, false).filter((s) => s.nx).length, 0)
   for (const home of [...homes, netShedHouse]) {
+    // The schoolroom has real windows in its shell and no painted ones.
+    if (home.frontage === 'school') {
+      assert.equal(openings(home, true).length, 0)
+      continue
+    }
     const seats = openings(home, true)
     assert.equal(new Set(seats.filter((s) => s.nz < 0).map((s) => s.motif)).size, 2)
     for (const seat of seats) {
@@ -164,10 +169,15 @@ test('absent civic steps leave a dropped whistle on the shore or seabed below ze
   }
 })
 
-test('the two opposing steps support boots and loose equipment above the paving', () => {
+test('the clinic step supports boots and loose equipment, and the school door is level with its flags', () => {
   const { steps } = coastalDetails
   const { stair } = joinery
-  for (const [frontage, direction] of [['school', -1], ['clinic', 1]]) {
+  const school = publicBuildings.find((b) => b.frontage === 'school')
+  const edge = school.z - school.d / 2
+  for (let z = edge - civic.school.forecourt.depth + 0.05; z < edge + 1; z += 0.1) {
+    assert.equal(routeContactHeight({ x: school.x, z }), civic.school.forecourt.y)
+  }
+  for (const [frontage, direction] of [['clinic', 1]]) {
     const lot = publicBuildings.find((b) => b.frontage === frontage)
     for (const [reach, top] of [[steps.offset, steps.rise + steps.edge / 2], [0.46, stair.y + stair.size[1] / 2]]) {
       const p = { x: lot.x, z: lot.z + direction * (lot.d / 2 + reach) }

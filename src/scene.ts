@@ -135,7 +135,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const rates = bindClientRates(engine, shaderTier)
   const markView = createMarkView(scene, rates.read, dev)
   const showFarmOrder = createFarmOrderView(meshes, crew.map((character) => character.root))
-  const { contacts, farmTools, skiffGear, waterline, update: updateCrew } = createCrewPresentation(meshes, crew, boat, (model) => model === 'flatbed' ? truck : learnerFleet.node(model), (...args) => aviation.pose(...args), (...args) => audio.footsteps(...args))
+  const { contacts, farmTools, figures, skiffGear, waterline, update: updateCrew } = createCrewPresentation(meshes, crew, boat, (model) => model === 'flatbed' ? truck : learnerFleet.node(model), (...args) => aviation.pose(...args), (...args) => audio.footsteps(...args))
   const items = createItemNodes(meshes)
 
   const sprays = new Map(itemStarts.flatMap(({ kind }, id) => kind === 'extinguisher' ? [[id, createExtinguisherSpray(scene, rendering.spraySeed + id)] as const] : []))
@@ -145,7 +145,6 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
   const roadside = createRoadsideViews(meshes, contact, markers, crew)
   const showStreams = createStreamView(scene)
   const placesFx = createStarterPlaces(meshes)
-  const playersAtMill = crew.flatMap(({ root }) => root.getChildMeshes())
   const grips = farmTools.map(({ hoe }) => hoe)
   const actionFx = createStarterActionEffects(scene, { boat, crew, farmTools, paddles: skiffGear.map(({ gear }) => gear), ferns })
 
@@ -263,7 +262,7 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
       quality: review?.quality() ?? shaderTier(),
       tideTime: field ? field.tideTime : clock,
       grips,
-      playersAtMill,
+      figures,
       equipmentLight: flashlights(last, strength, frame.camera) || roadLight,
       actors: { surfacePose: waterline(last, livePlayer), snapshot: last, waterCrew: crewInWater, inspection: field?.inspection, skiffPose: { x: boat.position.x, z: boat.position.z, heading: boat.rotation.y } },
     })

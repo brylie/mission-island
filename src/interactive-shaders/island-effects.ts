@@ -1,3 +1,4 @@
+import { roomAt } from '../walk-in-rooms'
 import { swimTrail } from './swim-trail'
 import { insideYard } from '../recreation'
 import { contactDuration, treadsPerWalker } from '../foot-contact'
@@ -108,10 +109,11 @@ function naturalResponses(frame: EffectFrame, { runoff, snapshot }: WorldSignals
 const pavedShoulder = 3.4
 const halfWidth = 0.5
 const softBank = 1.8
+const indoors = (player: Player) => Boolean(roomAt(player) || millFloor(player)) || foldFloor(player) !== undefined
 function stampCandidate(player: Player) {
   const beach = starterShaderSites.sand.footprints
   if (!player.connected || !player.grounded || player.sleeping || player.seat || player.truckSurface || player.swimming
-    || millFloor(player) || foldFloor(player) !== undefined || onCircle(player) || onDock(player) || onBeachTowel(player) || waterDepth(player) >= beach.maxDepth || distanceToRoads(player) < pavedShoulder
+    || indoors(player) || onCircle(player) || onDock(player) || onBeachTowel(player) || waterDepth(player) >= beach.maxDepth || distanceToRoads(player) < pavedShoulder
     || walkways.some((walk) => distanceToRoute(player, walk.points) < walk.width * halfWidth)) return false
   const road = roadSurfaceAt(player)
   if (road === 'asphalt' || insideYard(player, 'hoops') || insideYard(player, 'bowls')) return false

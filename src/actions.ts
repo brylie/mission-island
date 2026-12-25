@@ -6,6 +6,7 @@ import { aviationInteraction } from './aviation.ts'
 import { printAtShelter } from './west-arrival.ts'
 import { finsReady } from './diving.ts'
 import { fishOption } from './windfish.ts'
+import { teaHint } from './interactions/tea.ts'
 import { musicCaption, songStarted } from './goldfinch.ts'
 import { hasMask } from './journal/sightings.ts'
 import type { Item, Player, Snapshot } from './protocol'
@@ -78,6 +79,7 @@ function boardingOption(state: Snapshot, player: Player) {
 
 // Hints for keys other than E, shown when nothing is in reach for E.
 function fallbackHint(state: Snapshot, player: Player): [string, string] {
+  if (player.tea) return ['', teaHint(player)]
   if (player.grounded && !player.onBed && distance(player, market) < marketTradeReach) {
     return state.crewCoins >= seedPrice ? ['B', `Buy a carrot seed for ${seedPrice} coin`] : ['', 'Sell fish or carrots to buy seeds']
   }

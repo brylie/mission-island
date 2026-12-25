@@ -61,6 +61,8 @@ export function casements(m: MeshFactory, root: TransformNode, house: StarterBui
     plane(s.backing, motif)
     plane(s.linen, motif + valance.widths.length)
   }
+  // A schoolroom has real windows and no painted ones.
+  if (!positions.length) return () => {}
   const pane = m.surface('Breakfast rooms', positions, indices, interior(m.scene, false), lightable ?? root, uv)
   return (lit: boolean) => {
     pane.material = interior(m.scene, lit)

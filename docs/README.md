@@ -14,6 +14,7 @@ Mission Island is a third-person co-op game about two people making a home on a 
 | How much room does a plot really have? | [Property survey in the Workbench](workbench.md#property-survey) and the [property area schedule](design/juniper-island.md#property-area-schedule) |
 | How can we mark a path and guide a walker together? | [West track after dark](mechanics/west-track.md) and [family review prompts](playtests/juniper-family.md#can-you-see-my-sail) |
 | What could we stumble upon together? | [Juniper walks for two](juniper-walks.md), [shared memories](mechanics/field-journal.md#walks) and [building a place worth coming back to](craft/places-to-remember.md) |
+| Which buildings can we walk into, and how is a room built? | [Tide Tea](mechanics/tide-tea.md), [the school and its bell](mechanics/school-bell.md) and the [property area schedule](design/juniper-island.md#property-area-schedule) |
 | What are we making, and what should a session feel like? | [Product and game design](game-design.md) and [creative direction and inspirations](design/creative-direction.md) |
 | How do I compare faces, expressions and viewing distances? | [Crew portraits in the Workbench](workbench.md#compare-crew-portraits) and the [live study](../workbench.html#portraits) |
 | How can I trace a story or change what a resident asks for? | [Storylines in the Workbench and terminal](storylines.md) |

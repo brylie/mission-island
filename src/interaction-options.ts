@@ -1,6 +1,9 @@
+import { roomAt } from './walk-in-rooms.ts'
 import { winchOption } from './rescue-winch.ts'
 import { oddJobActions, oddJobInteractions } from './interactions/odd-jobs.ts'
 import { westActions, westInteractions } from './interactions/west.ts'
+import { lessonInteractions, schoolActions, schoolInteractions } from './interactions/school.ts'
+import { teaActions, teaInteractions } from './interactions/tea.ts'
 import { walkActions, walkInteractions, walkQuestions } from './interactions/walks.ts'
 import { fishActions, fishOption } from './windfish.ts'
 import { musicActions, songOptions } from './goldfinch.ts'
@@ -37,6 +40,8 @@ const actionPolicies = mergeDisjoint(
   sportsActions,
   rigActions,
   greenActions,
+  teaActions,
+  schoolActions,
   westActions,
   oddJobActions,
   postalActions,
@@ -108,7 +113,7 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     const option = winchOption(state, player) ?? fishOption(state, player)
     return option ? [option] : []
   }
-  if (player.sitting !== undefined) return greenInteractions(state, player)
+  if (player.sitting !== undefined) return [...teaInteractions(state, player), ...greenInteractions(state, player), ...lessonInteractions(player)]
   if (player.swimming) return swimOptions(state, player)
   const held = heldItem(state, player)
   const farm = farmOptions(state, player, Boolean(held))
@@ -153,7 +158,10 @@ export function interactions(state: Snapshot, player: Player): Interaction[] {
     ...gate.secondary,
     ...residents.talk,
     ...(joining ? [] : rig),
+    ...teaInteractions(state, player),
+    ...schoolInteractions(state, player),
     ...greenInteractions(state, player),
+    ...lessonInteractions(player),
     ...westInteractions(state, player),
     ...(held ? [] : mailOptions(state, player)),
     ...postInteractions(state, player),
@@ -204,6 +212,8 @@ export function defaultInteraction(state: Snapshot, player: Player) {
 
 // A journal subject the player is standing beside. It can be recorded without an aim when no other key has a use here.
 export function besideSubject(state: Snapshot, player: Player) {
+  // A gull on the ridge is close to someone indoors, but nobody can see it through the roof.
+  if (roomAt(player)) return
   return journalInteractions(state, player).find((option) => option.at && onFootOption(player, option) && distance(player, option.at) <= besideRange)
 }
 

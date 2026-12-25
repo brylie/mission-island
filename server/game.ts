@@ -233,7 +233,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
   const orders = createOrders(state, physics, crew.notifyAll, freight.creditCrate, checkpoint, metrics?.gameplay)
   const journal = createJournal(state, checkpoint, metrics?.gameplay)
   const equipment = createEquipment(state, physics, tickSeconds, random, journal.landed, checkpoint, metrics?.gameplay, fleet.gear)
-  const { interactions, gate, residents, farm, wildfire, marks, green, west, odd, loft, mail, music, windfish, lanterns, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, random, checkpoint, metrics: metrics?.gameplay })
+  const { interactions, gate, residents, farm, wildfire, marks, green, tea, west, odd, loft, mail, music, windfish, lanterns, bells, play } = createGameInteractions({ state, growth }, physics, { notifyCrew: observeCrewNotices(state, crew.notifyAll, metrics), orders, freight, journal, clock, random, checkpoint, metrics: metrics?.gameplay })
   const aviation = createAviation(state, crew.notifyAll, checkpoint, metrics?.gameplay)
 
   function tick(): Readonly<Snapshot> {
@@ -267,7 +267,7 @@ export function createGame({ dayMinutes, clock = Date.now, random = Math.random,
       walkCrew(state, member, before, connected, now, tickSeconds, { completeFire: orders.completeFire, wildfire: (player, seconds) => wildfire.spray(player, seconds) || odd.spray(player, seconds) }, journal.explore)
       farm.tick(player)
     }
-    for (const story of [green, west, loft, mail, music, windfish, lanterns]) story.tick(tickSeconds)
+    for (const story of [green, tea, west, loft, mail, music, windfish, lanterns]) story.tick(tickSeconds)
     odd.tick(tickSeconds, skippedFrom !== undefined)
     bells.tick()
     play.tick(tickSeconds, members, now)

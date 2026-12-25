@@ -44,7 +44,7 @@ Pull up within 4 m of the ring's centre and brake to a full stop with **Space**.
 
 ## Two Left Boots
 
-**On the default route, talk to Ines first.** Find her at Seabrook Market or outside the coral house across the square. Either crewmate can hear why her sister Nell is late with the organ. That conversation opens the search for both players. On the **By exploring** route you can find Nell directly. An earlier save still opens the search if Nell already answered, you found her, a driver earned the pickup credit or the crew freed the cart.
+**On the default route, talk to Ines first.** Find her at Seabrook Market or outside the coral house next to it. Either crewmate can hear why her sister Nell is late with the organ. That conversation opens the search for both players. On the **By exploring** route you can find Nell directly. An earlier save still opens the search if Nell already answered, you found her, a driver earned the pickup credit or the crew freed the cart.
 
 **Something else…** keeps the fish and farm conversations available during the search. Follow the music from the conversation or the crew guide. Each player can put the reminder away independently. This choice hides the practice ring, lesson directions and tour introduction on that screen. The host still counts a practice stop if the driver happens to make one.
 
