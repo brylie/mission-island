@@ -22,6 +22,8 @@ export const crewPaddle = {
   shaft: { centre: [0, 0.03, 0], diameter: 0.052, length: 1.8, sides: 8, color: '#8f6746' },
   blade: { centre: [0, -0.96, 0], size: [0.25, 0.4, 0.068], color: '#c29862' },
   waterContact: [0, -1.09, 0],
+  // Droplets follow the blade up to this height above the water.
+  dripHeight: 0.4,
 } as const
 
 export const crewFishingRod = {

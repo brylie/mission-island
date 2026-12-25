@@ -69,11 +69,12 @@ export function swivelElbow(arm: TransformNode, target: Vector3, angle: number) 
   twist.multiply(Quaternion.FromEulerVector(arm.rotation)).toEulerAnglesToRef(arm.rotation)
 }
 
-// The lips rise with the torso, which stretches about the hips.
+// A taller torso stretches upward from the hips, so the lips rise but do not
+// move forward.
 export function sipPoint(torsoHeight: number) {
   const { sip } = teaService
   const size = torsoHeight / salon.stature.medium
-  return new Vector3(sip.x * size, crewHipHeight + (sip.y - crewHipHeight) * size, sip.z * size)
+  return new Vector3(sip.x, crewHipHeight + (sip.y - crewHipHeight) * size, sip.z)
 }
 
 // The can stays on the host mount. Only the handle offset shrinks for

@@ -294,7 +294,7 @@ test('the upper hand stays on the paddle and the blade dips and lifts at every h
     look() {},
     fitPose() {},
   }
-  const { shaft, waterContact } = crewPaddle
+  const { shaft, waterContact, dripHeight } = crewPaddle
   const top = shaft.centre[1] + shaft.length / 2
   // The waterline beside the seated paddler, in the paddler's own space.
   const water = 0.39
@@ -310,5 +310,6 @@ test('the upper hand stays on the paddle and the blade dips and lifts at every h
       blade.push(lower.y + shaftLine.y / reach * waterContact[1])
     }
     assert.ok(Math.min(...blade) < water && Math.max(...blade) > water, `${blade}`)
+    assert.ok(Math.max(...blade) < water + dripHeight, `droplets leave the blade at ${Math.max(...blade) - water} m`)
   }
 })
