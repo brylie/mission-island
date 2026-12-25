@@ -188,8 +188,8 @@ export const oddPropModels = {
 export const oddCarry = {
   bucket: { drop: 0.47, out: 0.35 },
   feed: { drop: 0.5, out: 0.38 },
-  kit: { drop: 0.37, out: 0.31 },
-  parcel: { drop: 0.35, out: 0.37 },
+  kit: { drop: 0.37, out: 0.32 },
+  parcel: { drop: 0.35, out: 0.38 },
 } as const
 // The fist’s height and reach forward beside the hip. Loads turn to run fore and aft, like the handle in the fist.
 export const oddHold = { y: 0.71, z: 0.05, turn: -1.5708 } as const
