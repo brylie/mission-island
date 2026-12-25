@@ -15,6 +15,7 @@ import { divingKit } from '../src/assets/geometry/crew-dive.ts'
 import { createSwimArm } from '../src/assets/crew-swim-arm.ts'
 import { crewArmClothing } from '../src/assets/geometry/crew-clothing.ts'
 import { craft } from '../src/assets/geometry/crew-craft.ts'
+import { swimShoulder } from '../src/assets/geometry/crew-swim-arm.ts'
 import { shopTopFit } from '../src/assets/geometry/shop-top-fit.ts'
 import { tailor } from '../src/assets/geometry/tailor.ts'
 import { salon } from '../src/assets/geometry/salon.ts'
@@ -82,7 +83,7 @@ function armScene(t) {
 }
 
 test('bending and lifting keeps both exposed wrists on the palm and each shoulder rooted', (t) => {
-  const { meshes, limb } = armScene(t)
+  const { meshes, limb, crew } = armScene(t)
   const { forearm, sleeve } = crewArmClothing
   for (const side of [-1, 1]) {
     const { mount, arm, hand } = limb(side)
@@ -95,30 +96,34 @@ test('bending and lifting keeps both exposed wrists on the palm and each shoulde
       const rows = lower.map(([y, x, z, w, d]) => [y, side * x, z, w, d])
       const { fitPose, mesh } = createSwimArm(meshes, mount, arm, side, '#ffffff', rows, cap, hand)
       let shoulder
-      for (const [pitch, roll, bend] of [[0, 0, 0], [-1.46, 0.81, -1.65], [-1.6, -0.2, -2.13], [-2.7, 0.32, -0.4]]) {
-        arm.rotation.set(pitch, 0, side * roll)
-        arm.position.y = pitch * -0.01
-        fitPose()
-        hand.rotation.x = bend
-        fitPose()
-        const points = mesh.getVerticesData(VertexBuffer.PositionKind)
-        const normals = mesh.getVerticesData(VertexBuffer.NormalKind)
-        assert.ok(points.every(Number.isFinite) && normals.every(Number.isFinite))
-        if (cap !== 'rolled') {
-          shoulder ??= points.slice(-3)
-          assert.deepEqual(points.slice(-3), shoulder)
-        }
-        if (Array.isArray(cap)) continue
-        const world = worldOf(hand).multiply(Matrix.Invert(worldOf(mount)))
-        for (let i = 0; i < craft.palm.sides; i++) {
-          const step = side > 0 ? i : craft.palm.sides * 1.5 - i
-          const index = (step + craft.palm.edge) % craft.palm.sides
-          const wrist = Vector3.FromArray(points, i * 3)
-          const palm = Vector3.TransformCoordinates(Vector3.FromArray(vertices, index * 3), world)
-          assert.ok(Vector3.Distance(wrist, palm) < 1e-6)
-          const normal = Vector3.FromArray(normals, i * 3)
-          const expected = Vector3.TransformNormal(Vector3.FromArray(palmNormals, index * 3), world)
-          assert.ok(Vector3.Distance(normal, expected) < 1e-6)
+      for (const [build, stature] of [['medium', 'medium'], ['lean', 'low'], ['broad', 'tall']]) {
+        crew.fit(build, salon.stature[stature])
+        shoulder = undefined
+        for (const [pitch, roll, bend] of [[0, 0, 0], [-1.46, 0.81, -1.65], [-1.6, -0.2, -2.13], [-2.7, 0.32, -0.4]]) {
+          arm.rotation.set(pitch, 0, side * roll)
+          arm.position.y = pitch * -0.01
+          fitPose()
+          hand.rotation.x = bend
+          fitPose()
+          const points = mesh.getVerticesData(VertexBuffer.PositionKind)
+          const normals = mesh.getVerticesData(VertexBuffer.NormalKind)
+          assert.ok(points.every(Number.isFinite) && normals.every(Number.isFinite))
+          if (cap !== 'rolled') {
+            shoulder ??= points.slice(-3)
+            assert.deepEqual(points.slice(-3), shoulder)
+          }
+          if (Array.isArray(cap)) continue
+          const world = worldOf(hand).multiply(Matrix.Invert(worldOf(mount)))
+          for (let i = 0; i < craft.palm.sides; i++) {
+            const step = side > 0 ? i : craft.palm.sides * 1.5 - i
+            const index = (step + craft.palm.edge) % craft.palm.sides
+            const wrist = Vector3.FromArray(points, i * 3)
+            const palm = Vector3.TransformCoordinates(Vector3.FromArray(vertices, index * 3), world)
+            assert.ok(Vector3.Distance(wrist, palm) < 1e-6)
+            const normal = Vector3.FromArray(normals, i * 3)
+            const expected = Vector3.TransformNormal(Vector3.FromArray(palmNormals, index * 3), world)
+            assert.ok(Vector3.Distance(normal, expected) < 1e-6)
+          }
         }
       }
       arm.position.y = 0
@@ -218,4 +223,29 @@ test('the forearm is a little shorter than the upper arm', () => {
   const [y, x, z] = forearm[0]
   const ratio = Math.hypot(x - elbow.x, y - elbow.y, z - elbow.z) / Math.hypot(elbow.x, elbow.y, elbow.z)
   assert.ok(ratio > 0.75 && ratio < 0.85, `forearm to upper arm ${ratio}`)
+})
+
+test('the sleeve cap stands as tall as the shoulder in every build', (t) => {
+  const { meshes, limb, crew } = armScene(t)
+  const { mount, arm, hand } = limb(1)
+  const split = shopTopFit.sleeve.findIndex(([y]) => y >= shopTopFit.shoulderBase)
+  const { sleeve, forearm } = crewArmClothing
+  const caps = [
+    [sleeve.slice(0, 1), sleeve.slice(1), 0.08],
+    [forearm, undefined, 0.07],
+    [shopTopFit.sleeve.slice(0, split), shopTopFit.sleeve.slice(split), 0.05],
+  ]
+  for (const [lower, upper, height] of caps) {
+    const { mesh, fitPose } = createSwimArm(meshes, mount, arm, 1, '#ffffff', lower, upper, hand)
+    for (const build of Object.keys(salon.build)) {
+      crew.fit(build)
+      fitPose()
+      const points = mesh.getVerticesData(VertexBuffer.PositionKind)
+      const sides = swimShoulder.sides, last = points.length / 3 - sides
+      const world = worldOf(mount)
+      const levels = Array.from({ length: sides }, (_, i) => Vector3.TransformCoordinates(Vector3.FromArray(points, (last + i) * 3), world).y)
+      const half = (Math.max(...levels) - Math.min(...levels)) / 2
+      assert.ok(Math.abs(half - height) < 0.004, `${build} cap is ${half} m, not ${height}`)
+    }
+  }
 })

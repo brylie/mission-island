@@ -17,6 +17,10 @@ type Profile = Parameters<typeof garment>[4]
 const coordinatesPerVertex = 3
 const depthCoordinate = 2
 
+// A sleeve ring lies level at the cuff and stands on edge at the chest. Its
+// width then runs up the body, which does not grow with the build.
+const levelStart = 0.35
+
 // Cubic Hermite basis and its derivative for the shoulder centerline.
 const endpointCubicWeight = 2
 const endpointSquareWeight = 3
@@ -56,6 +60,7 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
   const breadth = Vector3.One(), lastBreadth = Vector3.Zero()
   const fullness = profile.map(([y]) => armFullness(y))
   const travel = profile.map(([y]) => y >= startY ? 0 : Math.min(1, (startY - y) / (startY - endY)))
+  const level = travel.map((t) => smoothstep((t - levelStart) / (1 - levelStart)))
   const advance = new Vector3(NaN, NaN, NaN)
   let lastX = NaN, lastYaw = NaN, lastZ = NaN, lastBend = NaN
   const wrist = cloth ? undefined : wristNormals(side)
@@ -82,7 +87,7 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
     Vector3.CrossToRef(depth, tangent, across).normalize()
     Vector3.CrossToRef(tangent, across, depth)
     const [, x, z] = profile[ring]
-    const wide = 1 + (breadth.x - 1) * fullness[ring], deep = 1 + (breadth.z - 1) * fullness[ring]
+    const wide = 1 + (breadth.x - 1) * fullness[ring] * level[ring], deep = 1 + (breadth.z - 1) * fullness[ring]
     for (let i = first; i < first + sides * coordinatesPerVertex; i += coordinatesPerVertex) {
       point.copyFrom(center)
       across.scaleAndAddToRef((rest[i] - x) * wide, point)
@@ -114,7 +119,7 @@ export function createSwimArm(meshes: MeshFactory, root: TransformNode, arm: Tra
       // centreline locked to the elbow-to-grip axis. A simple blend of
       // transformed vertices collapses the elbow when the hand comes up.
       const [y, x0, z] = profile[ring]
-      const wide = 1 + (breadth.x - 1) * fullness[ring], deep = 1 + (breadth.z - 1) * fullness[ring]
+      const wide = 1 + (breadth.x - 1) * fullness[ring] * level[ring], deep = 1 + (breadth.z - 1) * fullness[ring]
       const angle = bend * bendWeight[ring]
       const sin = Math.sin(angle), cos = Math.cos(angle)
       const flex = y < joint.y ? bend : 0

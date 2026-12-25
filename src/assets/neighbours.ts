@@ -70,10 +70,7 @@ export function personalise(m: MeshFactory, rig: Rig, id: string) {
   // Scale the whole figure evenly and put the rest of the build into the torso.
   // An uneven root would stretch every arm and leg that turns below it.
   rig.root.scaling.setAll(fit.height)
-  const breadth = fit.build / fit.height
-  rig.body.scaling.x *= breadth
-  rig.body.scaling.z *= breadth
-  rig.fitBuild()
+  rig.setBreadth(fit.build / fit.height)
   head.scaling.x *= fit.cheek
   head.scaling.y *= fit.chin
   rig.beat.seed = fit.habit

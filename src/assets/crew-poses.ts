@@ -352,9 +352,9 @@ const innerPaddleArmRoll = 0.58
 const outerFishingArmPitch = -1.39
 const innerFishingArmPitch = -1.07
 const outerPaddleArmPitch = -0.58
-const innerPaddleArmPitch = -1.88
+const innerPaddleArmPitch = -1.8
 const outerPaddleStrokeScale = 0.60
-const innerPaddleStrokeScale = 0.35
+const innerPaddleStrokeScale = -0.06
 
 export function poseSkiffCrew(crew: Crew, stroke: number, side: number, fishing: boolean, blend: number) {
   settle(crew)

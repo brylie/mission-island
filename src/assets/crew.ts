@@ -146,6 +146,17 @@ export function createCrew(meshes: MeshFactory, id: number) {
       mesh.setEnabled(sleeveless)
     }
   }
+  // A neighbour's own breadth stays through a change of clothes.
+  let breadth = 1
+  function widen(amount: number) {
+    body.scaling.x *= amount
+    body.scaling.z *= amount
+    kit.fitBuild()
+  }
+  function setBreadth(amount: number) {
+    widen(amount / breadth)
+    breadth = amount
+  }
   function setAppearance(appearance = defaultAppearance, { dye: fabric, base = id, swimming = false }: { dye?: CrewDye, base?: number, swimming?: boolean } = {}) {
     const { color: dye, trim: dyeTrim, key: dyeKey } = readDye(fabric)
     wrap.wear(swimming ? undefined : appearance.wrap, isEveryday(appearance.uniform) && appearance.shirt === 'oilskin')
@@ -164,7 +175,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     head.cap.material = paint(dye ?? palette.color)
     head.brim.material = paint(dyeTrim ?? palette.trim)
     salonFit.fit(portrait)
-    kit.fitBuild()
+    widen(breadth)
     fitHat()
     fitPose()
   }
@@ -197,7 +208,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     for (const arm of kit.swimArms) arm.fitPose()
   }
   setAppearance()
-  return { root, socket, pelvis, body, beat, head, sole: () => footing, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitPose, fitBuild: kit.fitBuild, knees: knees.map((knee) => knee.bend), look }
+  return { root, socket, pelvis, body, beat, head, sole: () => footing, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitPose, setBreadth, knees: knees.map((knee) => knee.bend), look }
 }
 
 function crewCore(meshes: MeshFactory, id: number) {

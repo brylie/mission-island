@@ -41,6 +41,7 @@ export const signals = {
   pool: { radius: 2.45, cells: 12, pitch: 0.5, lift: 0.026, tint: '#ffab53', strength: 0.32 },
   lamp: {
     grip: [0.0304, -0.5671, 0.0081],
+    scale: 0.74,
     level: 1.397,
     arch: 0.111,
     wire: 0.018,

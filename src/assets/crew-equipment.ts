@@ -23,7 +23,8 @@ export function createFarmTools({ scene, box, cylinder, sphere }: MeshFactory, c
   cylinder(...shaft.centre, shaft.diameter, shaft.diameter, shaft.length, shaft.sides, shaft.color, hoe)
   box(...blade.centre, ...blade.size, blade.color, hoe)
 
-  const { body, spout, rose } = crewWateringCan
+  const { body, spout, rose, scale } = crewWateringCan
+  can.scaling.setAll(scale)
   sphere(...body.centre, ...body.size, body.color, can)
   box(...spout.centre, ...spout.size, spout.color, can).rotation.x = spout.tilt
   sphere(...rose.centre, ...rose.size, rose.color, can)
