@@ -2,7 +2,7 @@
 
 **Type: explanation (practice). Real world: draft, partly sourced, not yet checked by a person. On the island: playable**, see [Tide Tea](../../mechanics/tide-tea.md). Last tended 2026-12-25. Model purpose: **illustrate** that two drinks on one menu can come from different places and be made in different ways. The headings follow the two drinks, not our usual practice headings, because the page compares them.
 
-A matcha latte is green and a chai latte is brown. Both are tea with milk. The difference is what happens to the leaf before it meets the milk.
+A [matcha](../glossary.md) latte is green and a chai latte is brown. Both are tea with milk. The difference is what happens to the leaf before it meets the milk.
 
 Source ids in brackets point to the [sources register](../../sources.yaml).
 
@@ -14,7 +14,7 @@ Powder clumps in water. So it is sifted, then whisked with hot water until it fr
 
 ## Chai latte
 
-Chai is an Indian word for tea, so “chai tea” says the same thing twice. The spiced drink is *masala chai*. It is "tea boiled in a mixture of milk, water, sugar", with spices such as cardamom, cinnamon, clove, ginger or black pepper (`aljazeera-chai`). Families have their own recipes. *Chai latte* is a common café name outside India. In the United States it is "often made from a syrup or concentrate" (`wikipedia-masala-chai`).
+Chai is an Indian word for tea, so “chai tea” says the same thing twice. The spiced drink is [*masala chai*](../glossary.md). It is "tea boiled in a mixture of milk, water, sugar", with spices such as cardamom, cinnamon, clove, ginger or black pepper (`aljazeera-chai`). Families have their own recipes. *Chai latte* is a common café name outside India. In the United States it is "often made from a syrup or concentrate" (`wikipedia-masala-chai`).
 
 How old is it? A writer on the science of Indian cooking calls tea "a relatively new flavor for the vast majority of Indians" (`taste-masala-chai`). In that account, the British set up tea estates in India and later advertised tea to Indians, who made it their own with milk and spice. **Contested:** some websites say the drink is thousands of years old. One reason may be *kadha*, a herbal drink that people in India had long known. Chef Sadaf Hussain says Indians "innovated tea into something similar" (`aljazeera-chai`). *That this explains the claim is our guess.*
 
