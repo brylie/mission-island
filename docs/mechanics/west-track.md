@@ -1,6 +1,6 @@
 # West track after dark
 
-**Mechanics reference · Playable prototype on Juniper · Last tended 2026-12-18**
+**Mechanics reference · Playable prototype on Juniper · Last tended 2026-12-26**
 
 At Pine Elbow, turn around. Can you still see the white edge of the sail you just tied? Someone else will be looking for it from here.
 
@@ -29,7 +29,7 @@ Stand on foot with free hands. Either player can answer for the crew.
 With a partner, try this at either turn.
 
 1. After greeting Jo, stop together by the lantern. One person presses **E** for **Wait with Jo** so Jo stays put while the other scouts ahead. To change your mind, press **E** again for **Walk on**.
-2. The scout goes to the next tied strip, presses **E** with free hands for **Wave Jo over to this sail** and stays there. The wave ends the wait. While standing still, the scout turns down the trail toward Jo. The camera stays where you aimed it. You can also wave without arranging a wait if your friend is already beside Jo.
+2. The scout goes to the next tied strip, presses **E** with free hands for **Wave Jo over to this sail** and stays there. The wave ends the wait. A scout carrying a parcel or first aid kit for an [odd job](odd-jobs.md) waves with the left hand. While standing still, the scout turns down the trail toward Jo. The camera stays where you aimed it. You can also wave without arranging a wait if your friend is already beside Jo.
 3. During a wave Jo keeps a steady walking pace. The companion walks beside Jo, staying within 12 m. If they fall behind, Jo pauses and the wave stays active while they catch up. The wave ends when Jo reaches the bend or the scout leaves the strip. Either way, the companion can step ahead to lead again. Try swapping roles at Rock Turn.
 
 Once you accept Jo’s call, new wildfires wait until you reach the shelter or hand over to patrol. Daylight practice also lets you signal, but fires can still start during practice.

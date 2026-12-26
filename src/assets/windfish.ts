@@ -61,8 +61,9 @@ function floatworks(m: MeshFactory, root: TransformNode) {
   }
 }
 
-function puller(to: Vector3, grip: Grip, cleat: TransformNode, hands?: readonly TransformNode[]) {
-  const end = grip.from === 'boat' ? cleat : hands?.[grip.by]
+// The game passes each player's hoe, which hangs at the palm, not the hand node whose origin is near the shoulder.
+function puller(to: Vector3, grip: Grip, cleat: TransformNode, palms?: readonly TransformNode[]) {
+  const end = grip.from === 'boat' ? cleat : palms?.[grip.by]
   if (!end) return
   end.computeWorldMatrix(true)
   to.copyFrom(end.getAbsolutePosition())
@@ -80,9 +81,9 @@ function tow(m: MeshFactory, root: TransformNode, side: Bridle, cleat: Transform
   const back = rope(m, root, color, cuff.cord)
   const end = rope(m, root, v.milk, cuff.cord)
   const middle = new Vector3()
-  return (time: number, done: boolean, grip?: Grip | null, state?: Snapshot, hands?: readonly TransformNode[]) => {
+  return (time: number, done: boolean, grip?: Grip | null, state?: Snapshot, palms?: readonly TransformNode[]) => {
     const sway = Math.sin(time * bob.rate + x)
-    if (grip && state) puller(hand, grip, cleat, hands)
+    if (grip && state) puller(hand, grip, cleat, palms)
     else hand.set(x, y + sway * bob.depth, z)
     if (done) hand.scaleInPlace(cuff.turn).addInPlaceFromFloats(0, y * (1 - cuff.turn), 0)
     loop.position.copyFrom(hand)

@@ -1,6 +1,6 @@
 # Asset Workbench
 
-**Developer guide · Working tool · Last tended 2026-12-25**
+**Developer guide · Working tool · Last tended 2026-12-26**
 
 Choose **Storylines** in the header to [follow a resident’s work, try a visit and edit dialogue](storylines.md). The [story graph](../workbench.html?view=storylines) opens in its own view. You can also query it from the terminal.
 
@@ -508,6 +508,8 @@ In the game, stop on a slope and check both heels and toes against the incline. 
 **3D** returns to the full figure in both **Studio** and **On island**. The camera turns toward the side to reveal the hands behind a crate. At widths of 700 px or less, the **Crew character** readout moves above the stage to leave room for a jump.
 
 For the whole figure, use **[Crew character](../workbench.html#crew) → Animation → In conversation**. Leave **Expression** on **Automatic** for the animated response. Switch to **Idle** and watch the eyes lead a small turn of the head. A named expression isolates that pose, even in a different activity. **Sun squint** previews the shape in any light. Studio lighting alone does not reproduce the [outdoor response](design/crew-character-art.md#reading-a-face). The studies leave your [playable character](player-guide.md#make-a-face) unchanged.
+
+To check a load, choose one of the **Carry** animations in [Crew character](../workbench.html#crew). They use the game’s own mounts and hand solver. Compare **Short**, **Regular** and **Tall**, and look from the front for a gap between the load and the leg.
 
 Try **Copy setup link** on a portrait or a standing crew pose, then open it in a narrower window. The camera keeps your angle, pan and zoom relative to the space available. Reopening a saved variation or reloading the page uses the same adjustment. Older links keep their original camera distance.
 

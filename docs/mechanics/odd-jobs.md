@@ -1,6 +1,6 @@
 # Odd jobs and callouts
 
-**Mechanic spec · Playable on Juniper · Last tended 2026-12-24**
+**Mechanic spec · Playable on Juniper · Last tended 2026-12-26**
 
 Odd jobs are paid work outside the story. They give every island day a few things to do, whether or not the crew is following a storyline. There are two kinds:
 
@@ -80,6 +80,10 @@ The host decides, so both screens always show the same day.
 - Yesterday's jobs are less likely today, so the board does not repeat itself each morning.
 - Juniper's weather repeats every three days: two with a shower and one dry. Dry-day jobs go up only when no rain is due before dusk. Leaves and floats can go up on the other days, once it has rained.
 - Only one urgent thing happens at a time. A scheduled [wildfire](fire-watch.md) waits for a yard fire or a search to end, and the other way round. After an urgent callout, the next wildfire waits at least two days. No callout starts during the dark walk home with Jo on [West Track](west-track.md).
+
+## Seeing who has it
+
+A sand bucket, feed bucket, first aid kit or parcel hangs from its carrier's right hand on both screens, so a partner can see who has it. Smaller finds go in a pocket and are not drawn. The carrier waves with the free left hand. The load is out of sight while its carrier rides or sits down. Board a vehicle with a bucket and it stays behind, while a parcel or kit travels with you. You keep a parcel or kit until you deliver it, fall asleep or leave the game. If the crew sets the job aside at the board, it goes out of sight until someone takes the job again. The [crew art page](../design/crew-character-art.md#hang-a-prop-from-the-palm) explains how it is held.
 
 ## What survives
 

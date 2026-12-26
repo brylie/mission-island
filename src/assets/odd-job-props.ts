@@ -1,5 +1,7 @@
 import type { MeshFactory } from '../island-meshes'
-import type { Vector3 } from '@babylonjs/core/Maths/math.vector'
+import type { createCrew } from './crew'
+import type { OddLoad } from '../odd-jobs'
+import { hangOddLoad } from './crew-reach'
 import { groundHeight } from '../terrain'
 import type { Point } from '../world'
 import { assembly } from './garden-room'
@@ -28,10 +30,9 @@ export function oddProp(m: MeshFactory, kind: OddProp) {
       root.rotation.y = heading
       root.setEnabled(true)
     },
-    // Hang it upright from a hand.
-    hang(hand: Vector3, drop: number, heading: number) {
-      root.position.set(hand.x, hand.y - drop, hand.z)
-      root.rotation.y = heading
+    // Hang it upright from the free hand, so a partner can see who has the bucket.
+    hang(load: OddLoad, { root: carrier, hands: [, free] }: Pick<ReturnType<typeof createCrew>, 'root' | 'hands'>) {
+      hangOddLoad(root, load, free, carrier.rotation.y)
       root.setEnabled(true)
     },
   }

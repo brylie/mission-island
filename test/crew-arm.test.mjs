@@ -241,7 +241,7 @@ test('the sleeve cap stands as tall as the shoulder in every build', (t) => {
       crew.fit(build)
       fitPose()
       const points = mesh.getVerticesData(VertexBuffer.PositionKind)
-      const sides = swimShoulder.sides, last = points.length / 3 - sides
+      const sides = upper ? swimShoulder.sides : craft.palm.sides, last = points.length / 3 - sides
       const world = worldOf(mount)
       const levels = Array.from({ length: sides }, (_, i) => Vector3.TransformCoordinates(Vector3.FromArray(points, (last + i) * 3), world).y)
       const half = (Math.max(...levels) - Math.min(...levels)) / 2

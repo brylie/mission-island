@@ -26,6 +26,7 @@ import { createRoadsideViews } from './roadside-views'
 import { createStreamView } from './stream-view'
 import { landMotionBlend, moveTo, waterActors } from './island-render-pose'
 import { musicCaption } from './goldfinch'
+import { carriedOnFoot, carryWith } from './held-item'
 import { createCrewPresentation } from './crew-presentation'
 import { createIslandCamera } from './island-camera'
 import { useSceneFog } from './scene-fog'
@@ -187,8 +188,9 @@ export function createRenderer(canvas: HTMLCanvasElement, markers: HTMLElement, 
         spray?.(time, node, false)
         continue
       }
-      const carried = item.onBed || item.stowed || (holder && !holder.swimming)
-      moveEquipment(node, item, carried ? landFactor : factor)
+      const figure = carriedOnFoot(holder) && crew[holder.id].root
+      if (figure && figure.isEnabled()) carryWith(node, item, holder, figure)
+      else moveEquipment(node, item, item.onBed || item.stowed || (holder && !holder.swimming) ? landFactor : factor)
       spray?.(time, node, item.spraying === true)
     }
   }
