@@ -10,6 +10,7 @@ import { leavesSource, mistSource, paddleMotion, rainSource, shoreSource, tireDu
 import { createHarborBoat } from '../assets/waterfront'
 import { extinguisherSource } from '../extinguisher-spray'
 import type { MeshFactory } from '../island-meshes'
+import { crewGroundClearance } from '../island-render-settings'
 import type { ParticleOrigin, ParticleSource } from '../particle-motion'
 import { flowerBeds, flowerOffsets } from '../second-island/long-acre'
 import { flatbedGroundDrive } from '../vehicles/flatbed'
@@ -165,7 +166,7 @@ export function nozzleFixture(meshes: MeshFactory, z: number, id = 0) {
   const operator = crewAt(meshes, -extinguisherMount.x, z - extinguisherMount.z, id)
   poseCrew(operator, 0, 0, false, 'extinguisher', 1)
   const tool = createSupply(meshes, 'extinguisher')
-  tool.position.set(0, extinguisherMount.y, z)
+  tool.position.set(0, extinguisherMount.y - crewGroundClearance, z)
   return tool
 }
 

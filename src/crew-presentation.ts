@@ -21,7 +21,7 @@ import { windingPart } from './goldfinch'
 import { footContacts } from './foot-contact'
 import { waterAt } from './lantern-water'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
-import { carryPose, itemScale } from './rescue-gear'
+import { carryPose, isHandGear, itemScale } from './rescue-gear'
 import { oddLoadOf } from './odd-jobs'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { inSkiff } from './actions'
@@ -61,7 +61,7 @@ interface CrewFrame {
 }
 
 function loadPose(state: Snapshot, player: Player, pushing: boolean, held?: ReturnType<typeof carryPose>) {
-  if (held) return held === 'tool' ? 'gear' : held
+  if (held) return held
   if (carryingBasket(state.basket, player.id)) return 'crate'
   if (pushing) return 'barrow'
   if (state.handcart?.grips.includes(player.id)) return 'line'
@@ -181,7 +181,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
       const focus = lookingAt(frame, state, id, node, Boolean(load || game))
       grips[id] = playing(state, player, grips[id], game, winding)
       const stoop = pullBranch(state, player, node, [load, game, crank].some(Boolean))
-      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, waving(state, player), { ...ground, ...focus, crank, game: grips[id], stoop, oddLoad: oddLoadOf(state, id), extinguisherScale: held && itemScale(held) })
+      poseCrew(character, cycles[id], gait.stride, !player.grounded, load, reaching, response, winding, player.throwing, waving(state, player), { ...ground, ...focus, crank, game: grips[id], stoop, oddLoad: oddLoadOf(state, id), gear: held && isHandGear(held.kind) ? held.kind : undefined, extinguisherScale: held && itemScale(held) })
     }
   }
 
@@ -237,7 +237,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
   function update(state: Snapshot, frame: CrewFrame) {
     const { time, factor } = frame
     for (const [id, character] of crew.entries()) {
-      character.beat.canWave = false
+      Object.assign(character.beat, { canWave: false, hanging: undefined })
       const node = character.root
       const player = state.players.find((entry) => entry.id === id)
       showCup(id, state, player, time)

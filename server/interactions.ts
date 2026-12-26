@@ -61,7 +61,7 @@ export function createInteractions(
       }
       else {
         const point = safe ? player : itemStarts[item.id].start
-        Object.assign(item, { x: point.x, z: point.z, spraying: false })
+        Object.assign(item, { x: point.x, z: point.z, rotation: null, spraying: false })
         item.y = safe ? restingHeight(item) : restingY(item.id)
       }
     }

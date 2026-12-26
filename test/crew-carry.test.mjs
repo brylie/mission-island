@@ -8,15 +8,16 @@ import { fistPoint, hangOddLoad } from '../src/assets/crew-reach.ts'
 import { poseCrew } from '../src/assets/crew-poses.ts'
 import { soles } from '../src/assets/crew-stride.ts'
 import { crewLegClothing, cut } from '../src/assets/geometry/crew-clothing.ts'
-import { crewHandleGrip } from '../src/assets/geometry/crew-equipment.ts'
+import { crewHandleGrip, triggerGrip } from '../src/assets/geometry/crew-equipment.ts'
 import { handSurface } from '../src/assets/crew-hand.ts'
 import { carryWith } from '../src/held-item.ts'
 import { moveTo } from '../src/island-render-pose.ts'
 import { oddCarry, oddHold, oddPropModels } from '../src/assets/geometry/odd-jobs.ts'
-import { ringBuoyModel } from '../src/assets/geometry/rescue-gear.ts'
+import { firstAidKitModel, flashlightModel, gearHold, radioModel, rescueGearScale, ringBuoyModel, throwBagModel, whistleModel } from '../src/assets/geometry/rescue-gear.ts'
+import { pickupExtinguisherScale } from '../src/assets/geometry/response-pickup.ts'
 import { salon } from '../src/assets/geometry/salon.ts'
 import { legInset, trouserCuts } from '../src/assets/geometry/shop-legwear.ts'
-import { loanToolboxModel } from '../src/assets/geometry/supply-props.ts'
+import { crateGrip, crateSize, extinguisherModel, loanToolboxModel } from '../src/assets/geometry/supply-props.ts'
 import { crewGroundClearance } from '../src/island-render-settings.ts'
 import { carryPose } from '../src/rescue-gear.ts'
 import { updateHeldItems } from '../server/items.ts'
@@ -191,6 +192,115 @@ test('with a load in the right hand, the left hand waves and neither drifts to t
     assert.equal(left > 1.3, raised, `the left hand is ${left} m up`)
     assert.equal(crew.beat.canWave, true, 'a wave still reaches a partner')
   }
+})
+
+// The part of each piece that the hand holds, as a box on the unscaled model.
+const barrel = ({ y, z, diameter, length }) => ({ at: [0, y, z], size: [diameter, diameter, length], round: true })
+const heldParts = {
+  'radio': { at: [0, radioModel.body.y, 0], size: radioModel.body.size },
+  'whistle': { at: [0, whistleModel.barrel.y, 0], size: whistleModel.barrel.size },
+  'flashlight': barrel(flashlightModel.grip),
+  'first-aid': { at: [0, firstAidKitModel.handle.y, firstAidKitModel.handle.z], size: firstAidKitModel.handle.size },
+  'throw-bag': { at: [0, throwBagModel.loop.y, 0], size: throwBagModel.loop.size },
+}
+
+test('the right hand touches each piece of small gear where the host puts it, at every height', (t) => {
+  const rig = walker(t)
+  const { crew } = rig
+  const hand = handSurface(1)
+  for (const [kind, { at, size, round }] of Object.entries(heldParts)) {
+    const item = heldBy(carrier, kind)
+    const { rotation: r } = item
+    const back = (r ? new Quaternion(r.x, r.y, r.z, r.w) : Quaternion.RotationYawPitchRoll(item.heading, 0, 0)).invert()
+    hand.pose(gearHold[kind].curl, 0, 0, 0, 0)
+    for (const moment of walks(rig, carryPose(kind), { gear: kind })) {
+      assert.equal(rig.fists[1], gearHold[kind].curl, 'the hand closes as far as the piece allows')
+      assert.ok(crew.arms[1].position.length() < 0.09, `the shoulder glides ${crew.arms[1].position.length()} m, ${kind}, ${moment}`)
+      const world = worldOf(crew.hands[1])
+      let nearest = Infinity, buried = 0, count = 0
+      for (let i = 0; i < hand.vertices.length; i += 3) {
+        const point = Vector3.TransformCoordinates(new Vector3(...hand.vertices.slice(i, i + 3)), world)
+          .subtractInPlace(new Vector3(item.x, item.y, item.z)).applyRotationQuaternionInPlace(back).scaleInPlace(1 / rescueGearScale).asArray()
+        const outside = point.map((along, axis) => Math.abs(along - at[axis]) - size[axis] / 2)
+        if (round) outside.splice(0, 2, Math.hypot(point[0] - at[0], point[1] - at[1]) - size[0] / 2)
+        nearest = Math.min(nearest, Math.hypot(...outside.map((gap) => Math.max(0, gap))) * rescueGearScale)
+        count++
+        if (Math.max(...outside) < 0) buried++
+      }
+      assert.ok(buried / count < 0.45, `${buried} of ${count} points of the hand are inside the ${kind}, ${moment}`)
+      assert.ok(nearest < 0.01, `the hand is ${nearest} m from the ${kind}, ${moment}`)
+    }
+  }
+})
+
+test('gear at the side clears the widest trousers and the ground', () => {
+  const { ankleOverrides, cuff } = trouserCuts
+  const hem = crewLegClothing.pivot.x + cut.leg * (ankleOverrides['night-flares'] + Math.max(...cuff.map(([, , extra]) => extra)) - legInset)
+  const { case: kit, handle, lid } = firstAidKitModel
+  const { bag, loop } = throwBagModel
+  const { head, grip } = flashlightModel
+  // How far each reaches from the grip, toward the leg and down.
+  const reach = {
+    'first-aid': { inward: handle.y, down: kit.size[2] / 2 - handle.z },
+    'throw-bag': { inward: bag.diameter / 2, down: loop.y },
+    'flashlight': { inward: gearHold.flashlight.grip[0] + head.diameter / 2, down: grip.diameter },
+  }
+  assert.ok(lid.y > handle.y, 'the lid with its cross faces away from the leg')
+  for (const [kind, { inward, down }] of Object.entries(reach)) {
+    const [out, up] = gearHold[kind].fist
+    assert.ok(out - inward * rescueGearScale > hem + 0.005, `the ${kind} is ${out - inward * rescueGearScale - hem} m from the hem`)
+    assert.ok(up - down * rescueGearScale > 0.1, `the ${kind} is ${up - down * rescueGearScale} m off the ground`)
+  }
+})
+
+test('both palms stay on a crate the host carries, at rest and wound up to throw', (t) => {
+  const rig = walker(t)
+  const { crew } = rig
+  for (const power of [0, 0.4, 1]) {
+    const crate = heldBy({ ...carrier, charge: { kind: 'throw', power } }, 'crate')
+    for (const stature of Object.values(salon.stature)) {
+      crew.fit('medium', stature)
+      poseCrew(crew, 0.3, 0.8, false, 'crate', 0, 1, power)
+      for (const sign of [-1, 1]) {
+        const mark = drawn(crate, [sign * crateGrip.x, -crateGrip.down, -crateSize / 2 - crateGrip.pad])
+        const miss = Vector3.Distance(palmOf(crew, sign), mark)
+        assert.ok(miss < 0.001, `a palm is ${miss} m from the crate, height ${stature}, power ${power}`)
+      }
+    }
+  }
+})
+
+test('the hand meets the extinguisher handle where the host puts it', (t) => {
+  const rig = walker(t)
+  const { x, y, z } = extinguisherModel.handle
+  for (const scale of [1, pickupExtinguisherScale]) {
+    const handle = drawn(heldBy(carrier, 'extinguisher'), [x * scale, y * scale, z * scale])
+    for (const moment of walks(rig, 'extinguisher', { extinguisherScale: scale }, 0)) {
+      const miss = Vector3.Distance(palmOf(rig.crew, -1, triggerGrip), handle)
+      assert.ok(miss < 0.001, `the hand misses the handle by ${miss} m at scale ${scale}, ${moment}`)
+    }
+  }
+})
+
+test('an odd-job load is drawn only while the right hand is free to hold it', (t) => {
+  const { crew } = walker(t)
+  const shown = (carrying, focus) => {
+    poseCrew(crew, 0, 0, false, carrying, 0, 1, 0, false, false, focus)
+    return crew.beat.hanging
+  }
+  const free = [undefined, 'tool', 'toolbox', 'ring-buoy', 'extinguisher', 'line']
+  for (const carrying of free) assert.equal(shown(carrying, { oddLoad: 'bucket' }), 'bucket', `with ${carrying}`)
+  for (const carrying of ['crate', 'barrow']) assert.equal(shown(carrying, { oddLoad: 'bucket' }), undefined, `with ${carrying}`)
+  assert.equal(shown('gear', { oddLoad: 'bucket', gear: 'radio' }), undefined, 'the radio is in that hand')
+  assert.equal(shown(undefined, {}), undefined, 'there is nothing to hang')
+})
+
+test('the parcel’s cord loop leaves room for fingers above the lid', () => {
+  const [box] = oddPropModels.parcel
+  const lid = box.at[1] + box.size[1] / 2
+  const bar = oddPropModels.parcel.find(({ at }) => Math.abs(at[1] - oddCarry.parcel.drop) < 0.001)
+  assert.ok(bar, 'the fist closes on the loop')
+  assert.ok(bar.at[1] - bar.size[1] / 2 - lid > 0.05, 'fingers fit under it')
 })
 
 test('a toolbox and an odd-job load hang one from each hand', (t) => {

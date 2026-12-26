@@ -11,7 +11,7 @@ const fullTurn = Math.PI + Math.PI
 type Builder = (meshes: MeshFactory, node: TransformNode) => void
 
 function firstAidKit({ box }: MeshFactory, node: TransformNode) {
-  const { case: body, band, lid, cross, frontCross, handle, latch } = firstAidKitModel
+  const { case: body, band, lid, cross, frontCross, handle, handleSupports, latch } = firstAidKitModel
   box(0, body.y, 0, ...body.size, body.color, node)
   box(0, band.y, 0, ...band.size, band.color, node)
   box(0, lid.y, 0, ...lid.size, lid.color, node)
@@ -20,6 +20,7 @@ function firstAidKit({ box }: MeshFactory, node: TransformNode) {
   box(0, frontCross.y, frontCross.z, ...frontCross.bar, cross.color, node)
   box(0, frontCross.y, frontCross.z, ...frontCross.upright, cross.color, node)
   box(0, handle.y, handle.z, ...handle.size, handle.color, node)
+  for (const x of handleSupports.x) box(x, handleSupports.y, handleSupports.z, ...handleSupports.size, handle.color, node)
   for (const side of [-1, 1]) box(side * latch.x, latch.y, latch.z, ...latch.size, latch.color, node)
 }
 
@@ -31,10 +32,12 @@ function flashlight({ cylinder }: MeshFactory, node: TransformNode) {
 }
 
 function throwBag({ cylinder, box }: MeshFactory, node: TransformNode) {
-  const { bag, coil, hub, tail, toggle, segments } = throwBagModel
+  const { bag, coil, hub, tail, toggle, loop, segments } = throwBagModel
   for (const part of [bag, coil, hub]) cylinder(0, part.y, 0, part.diameter, part.diameter, part.height, segments, part.color, node)
   box(tail.x, tail.y, 0, ...tail.size, tail.color, node)
   box(toggle.x, toggle.y, 0, ...toggle.size, toggle.color, node)
+  box(0, loop.y, 0, ...loop.size, loop.color, node)
+  for (const z of loop.sides.z) box(0, loop.sides.y, z, ...loop.sides.size, loop.color, node)
 }
 
 function ringBuoy(meshes: MeshFactory, node: TransformNode) {

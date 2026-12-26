@@ -10,7 +10,9 @@ export const firstAidKitModel = {
   // Each cross's upright is a hair thicker than its bar so their faces never coincide.
   cross: { bar: [0.16, 0.012, 0.05], upright: [0.05, 0.016, 0.16], y: 0.24, color: '#f5efe2' },
   frontCross: { bar: [0.11, 0.035, 0.01], upright: [0.035, 0.11, 0.014], y: 0.11, z: 0.125 },
-  handle: { y: 0.255, z: -0.09, size: [0.14, 0.025, 0.03], color: '#344944' },
+  // On the back edge, so the kit hangs on its side like a small suitcase and shows the cross on its lid.
+  handle: { y: 0.11, z: -0.168, size: [0.17, 0.028, 0.02], color: '#344944' },
+  handleSupports: { x: [-0.075, 0.075], y: 0.11, z: -0.142, size: [0.02, 0.028, 0.045] },
   latch: { x: 0.12, y: 0.17, z: 0.122, size: [0.04, 0.035, 0.01], color: '#a6b2a4' },
 } as const
 
@@ -32,6 +34,8 @@ export const throwBagModel = {
   hub: { y: 0.24, diameter: 0.08, height: 0.02, color: '#eaa63a' },
   tail: { x: 0.11, y: 0.23, size: [0.12, 0.018, 0.018], color: '#f1dfb3' },
   toggle: { x: 0.17, y: 0.23, size: [0.03, 0.03, 0.03], color: '#344944' },
+  // A webbing loop to carry it by, across the open top.
+  loop: { y: 0.315, size: [0.03, 0.014, 0.15], sides: { y: 0.26, z: [-0.075, 0.075], size: [0.03, 0.12, 0.014] }, color: '#d65847' },
   segments: 12,
 } as const
 
@@ -64,3 +68,19 @@ export const whistleModel = {
 // the ring buoy is already large and stays life-size.
 export const rescueGearScale = 1.4
 export const ringBuoyScale = 1
+
+// How the right hand holds each small piece. `fist` is where the hand is, in metres from the carrier's feet: right,
+// up and forward. `grip` is the point on the unscaled model that rests in it. `yaw` and `pitch` turn the model from the
+// way the carrier faces, in radians. `curl` closes the fingers as far as the thickness of the piece allows.
+const chest = [0.31, 1.03, 0.36] as const
+const quarterTurn = 1.5708
+const halfTurn = 3.1416
+export const gearHold = {
+  // The screen faces the carrier. Its side lies on the palm.
+  'radio': { fist: chest, grip: [-0.0385, 0.07, 0.007], yaw: halfTurn, pitch: 0, curl: 0.45 },
+  // It sits on top of the closed fist with the mouthpiece toward the carrier.
+  'whistle': { fist: chest, grip: [0, -0.031, 0], yaw: 0, pitch: 0, curl: 1 },
+  'flashlight': { fist: [0.32, 0.77, 0.1], grip: [0.026, 0.042, -0.06], yaw: 0, pitch: 0, curl: 0.5 },
+  'first-aid': { fist: [0.39, 0.76, 0.05], grip: [0, 0.11, -0.168], yaw: quarterTurn, pitch: quarterTurn, curl: 1 },
+  'throw-bag': { fist: [0.4, 0.76, 0.05], grip: [0, 0.315, 0], yaw: 0, pitch: 0, curl: 1 },
+} as const

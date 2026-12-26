@@ -37,6 +37,10 @@ export const oddPropModels = {
     { shape: 'box', at: [0, 0.17, 0], size: [0.46, 0.34, 0.34], color: paper },
     { shape: 'box', at: [0, 0.17, 0], size: [0.05, 0.35, 0.35], color: rope },
     { shape: 'box', at: [0, 0.17, 0], size: [0.47, 0.35, 0.05], color: rope },
+    // The cords knot into a loop to carry it by.
+    { shape: 'box', at: [-0.065, 0.385, 0], size: [0.022, 0.1, 0.022], color: rope, turn: [0, 0, -0.3] },
+    { shape: 'box', at: [0.065, 0.385, 0], size: [0.022, 0.1, 0.022], color: rope, turn: [0, 0, 0.3] },
+    { shape: 'box', at: [0, 0.43, 0], size: [0.12, 0.022, 0.022], color: rope },
     { shape: 'box', at: [0.13, 0.344, -0.09], size: [0.13, 0.006, 0.09], color: cream },
     { shape: 'box', at: [-0.13, 0.2, -0.173], size: [0.03, 0.14, 0.006], color: red },
     { shape: 'box', at: [-0.13, 0.26, -0.174], size: [0.07, 0.07, 0.006], color: red, turn: [0, 0, 0.785] },
@@ -189,7 +193,7 @@ export const oddCarry = {
   bucket: { drop: 0.47, out: 0.37 },
   feed: { drop: 0.5, out: 0.4 },
   kit: { drop: 0.37, out: 0.33 },
-  parcel: { drop: 0.35, out: 0.4 },
+  parcel: { drop: 0.43, out: 0.4 },
 } as const
 // The fist’s height and reach forward beside the hip. Loads turn to run fore and aft, like the handle in the fist.
 export const oddHold = { y: 0.71, z: 0.05, turn: -1.5708 } as const

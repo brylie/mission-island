@@ -10,15 +10,11 @@ import { routeContactHeight } from '../src/route-contact.ts'
 import { groundHeight } from '../src/terrain.ts'
 import { crateHalfSize } from '../src/simulation/cargo.ts'
 import { itemStarts, localPoint, offset } from '../src/world.ts'
-import { carryPose, floats, isVehicleGear, stowedPose, uprightAtSide } from '../src/rescue-gear.ts'
+import { carryPose, floats, gearMount, isHandGear, isVehicleGear, stowedPose, uprightAtSide } from '../src/rescue-gear.ts'
 
 export const heldCrateForwardM = crateMount.z
 const heldCrateLiftM = crateMount.y
 const crateWindupLiftM = crateMount.windupLift
-// Small gear is held out in the right hand, at chest height.
-const heldGearLateralM = 0.32
-const heldGearForwardM = 0.42
-const heldGearLiftM = 0.95
 
 export const itemGroundClearance = 0.04
 
@@ -57,7 +53,9 @@ const searchSpokes = 12
 
 // A tool carried in front can be over a solid even when its owner is clear.
 // Old saves or an elevated carrier may need a nearby patch of open grass.
+// The turn a tool takes in the hand belongs to the hold, so it lies flat once it is down.
 export function settleTool(state: Pick<Snapshot, 'greenLife'>, item: Item, carrier?: Point) {
+  item.rotation = null
   const solids = yardSolids(state)
   if (solidTop(solids, item, gearWidth) === -Infinity) return
   const clear = (p: Point) => solidTop(solids, p, gearWidth) === -Infinity && canOccupyGround(p, gearWidth, 0)
@@ -87,7 +85,11 @@ export function updateHeldItems(state: Pick<Snapshot, 'items' | 'players'>) {
   for (const item of state.items) {
     if (item.holder === null) continue
     const holder = state.players.find((player) => player.id === item.holder)
-    if (holder) {
+    if (holder && isHandGear(item.kind)) {
+      const { x, y, z, heading, rotation } = gearMount(item.kind, holder.heading)
+      Object.assign(item, offset(holder, x, z), { y: holder.y + y, heading, rotation })
+    }
+    else if (holder) {
       const pose = carryPose(item.kind)
       const winding = pose === 'crate' && holder.charge?.kind === 'throw' ? holder.charge.power : 0
       // A toolbox or ring buoy hangs from the left hand; an extinguisher is held out front.
@@ -97,7 +99,7 @@ export function updateHeldItems(state: Pick<Snapshot, 'items' | 'players'>) {
           ? [0, heldCrateForwardM, heldCrateLiftM + winding * crateWindupLiftM]
           : pose === 'toolbox'
             ? [toolboxMount.x, toolboxMount.z, toolboxMount.y]
-            : pose === 'tool' ? [heldGearLateralM, heldGearForwardM, heldGearLiftM] : [extinguisherMount.x, extinguisherMount.z, extinguisherMount.y]
+            : [extinguisherMount.x, extinguisherMount.z, extinguisherMount.y]
       item.rotation = pose === 'ring-buoy' ? uprightAtSide(holder.heading) : null
       Object.assign(item, offset(holder, lateral, forward))
       item.heading = holder.heading

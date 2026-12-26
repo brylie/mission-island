@@ -11,11 +11,12 @@ import type { createCrew } from './crew.ts'
 import { organKit } from './geometry/goldfinch.ts'
 import { balance as b } from './geometry/crew-balance.ts'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
-import { grasp, type Load } from './crew-grasp.ts'
+import { grasp, hangingLoad, type Load } from './crew-grasp.ts'
 import { holdBarrow, holdCrate, holdPoint, reachKnob, releaseShoulder, swivelElbow } from './crew-reach.ts'
 import { craft } from './geometry/crew-craft.ts'
 import { crewLegClothing } from './geometry/crew-clothing.ts'
 import type { OddLoad } from '../odd-jobs.ts'
+import type { HandGear } from '../rescue-gear.ts'
 import { stridePose, type Floor } from './crew-stride.ts'
 
 type Crew = ReturnType<typeof createCrew>
@@ -31,6 +32,8 @@ interface Attention {
   stoop?: number
   // Something from an odd job, carried in the right hand.
   oddLoad?: OddLoad
+  // Small gear held in the right hand.
+  gear?: HandGear
   crank?: { hand: number, age: number, direct: boolean }
 }
 const halfTurnsPerTurn = 2
@@ -175,6 +178,7 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
   const pose = shoulders(carrying, turn, amount, shift, winding, throwing, !!focus.crank)
   const { body, pelvis } = crew
   expressionFor(crew, carrying, focus, winding, blend)
+  crew.beat.hanging = hangingLoad(carrying, focus)
   const stoop = focus.stoop ?? 0
   pose.x += stoop * b.stoop.lean
   pose.low += stoop * b.stoop.low
@@ -205,7 +209,7 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
     const held = grasp(crew.arms[i], crew.root, i, carrying, focus)
     if (held) {
       aimHand(crew, i, focus, held, 1)
-      crew.fingers[i].curl(1, 1)
+      crew.fingers[i].curl(held.curl, 1)
       continue
     }
     const easy = free ? (1 - amount) * sign : 0
