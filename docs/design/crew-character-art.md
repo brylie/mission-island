@@ -91,13 +91,14 @@ A bucket hangs from the hand that holds it. Until December 2026 the crew's odd-j
 
 **Cause.** The rig has a node named for each hand, but that node turns at the elbow. Its origin sits back near the shoulder, so that every row of the arm can be measured from one place. Reading the node's position gives a point beside the shoulder. The palm is a fixed offset from it, `crewToolGrip` in the [equipment data](../../src/assets/geometry/crew-equipment.ts).
 
-**How to attach something.** There are three ways, and each suits a different owner of the prop's position.
+**How to attach something.** There are four ways, and each suits a different owner of the prop's position.
 
 | Who decides where the prop is | What to do | Examples |
 | --- | --- | --- |
 | The hand | Parent the prop to the hand node at `crewToolGrip`, or at `crewHandleGrip` for a carried handle. `fistPoint()` in the [arm solver](../../src/assets/crew-reach.ts) reads the second one each frame | Hoe, paddle, the blue loop of the wind fish |
 | The host | Put the mount in [shared data](../../src/assets/geometry/supply-props.ts) and solve the hand to the handle. The wheelbarrow's mount is in [`barrow.ts`](../../src/barrow.ts) | Toolbox, ring buoy, small rescue gear, crate, extinguisher, wheelbarrow |
 | The view, but the prop needs room | Solve the hand to a point beside the hip, then hang the prop from the fist | Sand and feed buckets, first aid kit, parcel |
+| The body, with both hands on the prop | Give the prop one point in the figure's own space, then solve both hands to it. The hands need their own shape, see [Hands that fit a prop](#hands-that-fit-a-prop) | Tea tray |
 
 **Holding a load clear of the leg.** A hanging palm is about 32 cm from the middle of a medium figure, and the outside of the boot is about 19 cm. A parcel is 35 cm across its narrow side, so half of it reaches 17 cm back toward the leg. From a hanging palm it would cut into the leg, so its hand is held 40 cm out. `out` in the [odd-job data](../../src/assets/geometry/odd-jobs.ts) sets this for each load. The load also turns to run fore and aft. The handle then lies along the closed fist, and the narrow side faces the leg. The gap is about a centimetre beside the widest legwear, and 2 to 4 cm beside regular trousers. **Midnight Flares** are widest at the hem, about 22 cm out. **Oat Linen Culottes** are widest higher up, where the rim of a pail hangs. Check a new load against both. Build and height do not change the width of the legs. Try it with a suitcase: turned across your body it knocks your knee.
 
@@ -123,7 +124,7 @@ The turn belongs to the hold, not to the piece. A kit carried on its edge must l
 
 Look at your own hand while you hold a phone, a pen and a shopping bag. How far do your fingers close each time?
 
-**Five centimetres, everywhere or nowhere.** The host measures from the ground, and the figure is drawn 5 cm higher so its soles do not sink in. The toolbox solver allowed for that, but the crate and extinguisher solvers did not, so the hands sat 5 cm above their marks. The Workbench hung its crate from the figure and hid the mistake. Both solvers and the Workbench now allow for it, and so do the market basket and the tea tray, which use the crate's grips. So do the Workbench's extinguisher studies. Test a hold against the place the host gives, not against a copy fixed to the figure.
+**Five centimetres, everywhere or nowhere.** The host measures from the ground, and the figure is drawn 5 cm higher so its soles do not sink in. The toolbox solver allowed for that, but the crate and extinguisher solvers did not, so the hands sat 5 cm above their marks. The Workbench hung its crate from the figure and hid the mistake. Both solvers and the Workbench now allow for it, and so does the market basket, which uses the crate's grips. The tea tray needs no allowance, because the tray and both hands are placed from [one point on the figure](#hands-that-fit-a-prop). So do the Workbench's extinguisher studies. Test a hold against the place the host gives, not against a copy fixed to the figure.
 
 **One gap is left.** A full-size extinguisher stands so close to the shoulder that the arm cannot always reach its handle while the torso twists. In a walk the hand misses by up to 7 cm at worst. Standing still it meets the handle, and the smaller pickup extinguisher is met at every step. Moving the tank further out is an [open question](../open-questions.md).
 
@@ -149,6 +150,24 @@ Look at your own hand while you hold a phone, a pen and a shopping bag. How far 
 [Carry tests](../../test/crew-carry.test.mjs) walk every build and height through a full stride. They place each held item with the host's own code, then measure from the hand to the item. For small gear they use the drawn skin of the fingers. They also follow a toolbox through a jump and a sharp turn. To see it, open [Crew character](../../workbench.html#crew) and choose **Carry toolbox**, **Carry ring buoy**, **Carry sand bucket**, **Carry feed bucket**, **Carry odd-job first aid kit**, **Carry parcel** or one of the rescue pieces from **Carry radio** to **Carry throw bag**. Change **Height** as you go. Turn on **Wave with a free hand** to see the greeting with a load. It shows with odd-job loads only, because in the game a crew member holding a toolbox, crate or rescue gear does not wave.
 
 ![Before and after pairs of a short, a regular and a tall crew member walking with a toolbox, ring buoy, sand bucket, feed bucket, first aid kit and parcel. Before, the loads float at the chest or beside the hand. After, each hangs from a closed fist beside the leg.](../images/crew-carried-props.jpg)
+
+### Hands that fit a prop
+
+Reaching a point is only half of a hold. The arm solver puts one mark on the hand against one mark on the prop. The fingers can still pass through it or float beside it. The [grip table](../../src/assets/geometry/crew-equipment.ts) gives the tea tray and the teacup a hand shape as well: the curl of the fingers, the opening of the thumb, and the turn and bend of the wrist.
+
+- **Turn before you curl.** With the thumb up, a crew thumb sits in front of the palm and would pass through a board. Turning the tray hand about 56° moves the thumb outside the end rail and brings the fingers underneath.
+- **The prop keeps its size and the hand does not.** A tall person’s hand is about 39% larger than a short person’s. The cup hold marks the palm and adds the cup’s own radius, so the palm stays at the wall of the cup for everyone.
+- **Fit to the skin.** The [hold tests](../../test/tea-hold.test.mjs) pose the real hand surface and measure it against the tray and the cup for nine body shapes. They check that the thumb and index finger meet the tray, that the thumb and first two fingers meet the cup, and that the hand sinks less than 6 mm into the board, 4 mm into a rail and 12 mm into the cup. Depth counts from the nearest face, so in a 16 mm board it never passes 8 mm. The first limit was 10 mm and could not fail. Put a palm inside the board on purpose and check that the test notices. The tray has raised rails, and they count too. An early version checked only the flat board, so a thumb pushed through the rail and still passed. Lowering the rail and thinning the board to 16 mm each made one hold work for every hand. The numbers came from a throwaway search that scored the same distances, then from looking at the result. The first search ignored where the hand came from and held the cup from above like a claw, so always look as well as measure. Look from above the rail and from below as well, because the front view hides a thumb that passes through.
+- **Test the figure that the game draws.** The first tests applied the grip themselves, so they still passed when the game stopped using it. The [placed figure test](../../test/placed-figure.test.mjs) now measures the drawn hands against the drawn tray and cup.
+- **One point for the prop and both hands.** `trayPoint` in [crew reach](../../src/assets/crew-reach.ts) places the drawn tray and aims both hands, so moving the tray moves the hold with it.
+- **Prop or posture.** A load also sets how the body stands. A crate bends the knees and braces the back. A tray does neither, and it stops the twist and sway of an ordinary walk, so the tea looks level.
+
+| Option for the tray | Why it was or wasn’t used |
+| --- | --- |
+| Keep the crate hold and remove the crouch | The palms would still face the tray without holding it. |
+| Keep the 0.76 m tray with a new hand shape | That width was chosen for the crate grip. It pushes the hands out past the shoulders. |
+| Carry a cup without a tray | The tray shows from across the room that a guest has been to the counter. |
+| A narrower tray, held under the ends just below elbow height | **Used.** |
 
 ## Archive of the early fittings
 

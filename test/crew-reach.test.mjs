@@ -9,7 +9,7 @@ import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { Scene } from '@babylonjs/core/scene.js'
 import { crewGroundClearance } from '../src/island-render-settings.ts'
-import { holdBarrow, holdCrate, holdExtinguisher, holdPoint, knobAt, sipPoint, steeringGrip, swivelElbow } from '../src/assets/crew-reach.ts'
+import { holdBarrow, holdCrate, holdExtinguisher, holdPoint, knobAt, steeringGrip } from '../src/assets/crew-reach.ts'
 import { crateMount, crateGrip, crateSize, extinguisherModel, extinguisherMount } from '../src/assets/geometry/supply-props.ts'
 import { salon } from '../src/assets/geometry/salon.ts'
 import { rise } from '../src/assets/geometry/crew-clothing.ts'
@@ -21,7 +21,7 @@ import { goldfinch as g, organKit } from '../src/assets/geometry/goldfinch.ts'
 import { poseSkiffCrew } from '../src/assets/crew-poses.ts'
 import { barrowRig } from '../src/barrow.ts'
 import { ridgeGliderTrim } from '../src/assets/geometry/ridge-course.ts'
-import { applyHold, crewTorso, palmOf, worldOf } from './support/crew-arm.mjs'
+import { applyHold, crewTorso, palmOf } from './support/crew-arm.mjs'
 
 test('both hands follow the market knobs over the entire winding arc', (t) => {
   const engine = new NullEngine()
@@ -247,31 +247,6 @@ test('the farmer closes both hands on the lifted barrow and the pilot on the con
         assert.ok(Vector3.Distance(palmOf(crew, sign), bar) < 0.001)
         assert.ok(arm.position.length() < 1e-6, 'the bar is within reach')
       }
-    }
-  }
-})
-
-test('swinging the elbow out leaves the palm on the cup', (t) => {
-  const engine = new NullEngine(), scene = new Scene(engine)
-  t.after(() => {
-    scene.dispose()
-    engine.dispose()
-  })
-  const root = new TransformNode('Guest', scene)
-  const crew = crewTorso(scene, root)
-  const [, arm] = crew.arms
-  const elbowAt = () => Vector3.TransformCoordinates(crew.hands[1].getPivotPoint(), worldOf(crew.hands[1]))
-  for (const build of Object.keys(salon.build)) {
-    for (const height of Object.values(salon.stature)) {
-      crew.fit(build, height)
-      crew.body.rotation.x = balance.bench.lean
-      const cup = sipPoint(height)
-      applyHold(crew, 1, holdPoint(arm, cup, 1))
-      const before = elbowAt().x
-      swivelElbow(arm, cup, balance.bench.sipSwivel)
-      const miss = Vector3.Distance(palmOf(crew, 1), cup)
-      assert.ok(miss < 0.001, `the palm misses by ${miss} m, ${build} ${height}`)
-      assert.ok(elbowAt().x > before + 0.03, `the elbow opens ${elbowAt().x - before} m from the ribs, ${build} ${height}`)
     }
   }
 })

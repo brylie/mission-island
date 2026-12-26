@@ -9,18 +9,20 @@ import { runnerImport } from 'vite'
 import { teaService } from '../src/assets/geometry/tea-room.ts'
 import { capturePresets } from '../src/assets/recipes/capture-presets.ts'
 import { planCaptures, readCaptureOptions } from '../src/capture-plan.ts'
+import { sipSeconds } from '../src/interactions/tea.ts'
 import { roomAt, roomSeats, walkInRooms } from '../src/walk-in-rooms.ts'
 import { landscapeSetupLink, readLandscapeAddress } from '../src/workbench/landscape-address.ts'
 import { clearFigureAddress, figureActions, figureAddress, figureControls, namedSeats, nobodyPlaced, placedFigure, readFigureAddress, relatedFigureOptions } from '../src/workbench/placed-figure.ts'
 import { landscapeShotLink } from '../src/workbench/landscape-shot.ts'
 import { restoreOptions } from '../src/workbench/subject.ts'
+import { checkCupHold, checkTrayHold, skinBeside } from './support/held-props.mjs'
 
 const seated = { ...nobodyPlaced, figure: '1', figurePlace: 'tea-1', figurePose: 'seated', figureX: 47.65, figureZ: 21.1, figureTurn: 90, figureTea: 'heather', figureCup: '2 left' }
 const walking = { ...nobodyPlaced, figure: '2', figurePose: 'walking', figureX: 49.5, figureZ: 24.8, figureTurn: 90 }
 const read = (query) => readFigureAddress(new URLSearchParams(query))
 
 test('a placed figure survives a copied link and the inspector', () => {
-  for (const values of [seated, walking]) {
+  for (const values of [seated, walking, { ...seated, figureHeight: 'low', figureCupAt: 'up' }]) {
     const frame = { camera: { alpha: 1, beta: 1.2, radius: 3, target: [48, 1, 21] }, time: 2, options: { x: 48, z: 21, hour: 18.5, rain: 0, marketRainAge: 0, clockStart: 0, ...values }, grid: false, wireframe: false }
     const url = new URL(landscapeSetupLink('http://localhost:5173/workbench.html', frame))
     const { view, figure } = readLandscapeAddress(url)
@@ -41,7 +43,7 @@ test('a placed figure survives a copied link and the inspector', () => {
 })
 
 test('an address that cannot be placed says why and places nobody', () => {
-  for (const query of ['seat=tea-1', 'crew=3&seat=tea-1', 'crew=1', 'crew=1&seat=tea-99', 'crew=1&seat=tea-1&at=1,2', 'crew=1&seat=tea-1&pose=walking', 'crew=1&at=1,2&pose=seated', 'crew=1&at=1,2&pose=toString', 'crew=1&at=1', 'crew=1&at=1,,3', 'crew=1&at=1,2,3,4', 'crew=1&at=1,2,400', 'crew=1&at=99999,0', 'crew=1&seat=tea-1&tea=cocoa', 'crew=1&seat=tea-1&tea=mint,9', 'crew=1&seat=tea-1&tea=mint,', 'crew=1&seat=school-1&tea=mint', 'crew=1&at=0,0&tea=mint']) {
+  for (const query of ['seat=tea-1', 'crew=3&seat=tea-1', 'crew=1', 'crew=1&seat=tea-99', 'crew=1&seat=tea-1&at=1,2', 'crew=1&seat=tea-1&pose=walking', 'crew=1&at=1,2&pose=seated', 'crew=1&at=1,2&pose=toString', 'crew=1&at=1', 'crew=1&at=1,,3', 'crew=1&at=1,2,3,4', 'crew=1&at=1,2,400', 'crew=1&at=99999,0', 'crew=1&seat=tea-1&tea=cocoa', 'crew=1&seat=tea-1&tea=mint,9', 'crew=1&seat=tea-1&tea=mint,', 'crew=1&seat=school-1&tea=mint', 'crew=1&at=0,0&tea=mint', 'crew=1&seat=tea-1&height=giant', 'crew=1&seat=tea-1&tea=mint,2,sideways', 'crew=1&at=49.5,24.8&tea=mint,2,up']) {
     const { values, problem } = read(query)
     assert.ok(problem, query)
     assert.deepEqual(values, nobodyPlaced, query)
@@ -91,6 +93,10 @@ test('every chair has its own name and a chair always means sitting', () => {
 test('the cup follows each sip and stays in the tea room', () => {
   for (let left = teaService.sips; left >= 0; left--) assert.deepEqual(placedFigure({ ...seated, figureCup: `${left} left` }, 0).player.tea, { blend: 0, sips: left })
   assert.equal(placedFigure({ ...seated, figureTea: 'none' }, 0).player.tea, undefined)
+  const { tea } = placedFigure({ ...seated, figureCupAt: 'up' }, 5).player
+  assert.ok(tea.sippedAt < 5 && tea.sippedAt + sipSeconds > 5, 'a raised cup is in the middle of a sip')
+  assert.equal(placedFigure({ ...walking, figureTea: 'mint', figureCupAt: 'up' }, 5).player.tea.sippedAt, undefined, 'only somebody on a chair drinks')
+  assert.equal(placedFigure({ ...seated, figureHeight: 'tall' }, 0).player.appearance.stature, 'tall')
   assert.equal(placedFigure({ ...seated, figurePlace: 'school-1' }, 0).player.tea, undefined)
   assert.equal(placedFigure({ ...walking, figureTea: 'mint', figureX: 0, figureZ: 0 }, 0).player.tea, undefined)
   assert.ok(placedFigure({ ...walking, figureTea: 'mint' }, 0).player.tea, 'on a tray at the counter')
@@ -148,6 +154,31 @@ test('the game’s own crew presentation sits, stands and walks the figure', asy
 
   draw({ ...seated, figurePlace: 'map', figurePose: 'standing', figureX: 49.5, figureZ: 24.8 })
   assert.ok(service.isEnabled() && service.position.y > 0.028 + 0.5, 'a standing guest carries the cup on the tray')
+  const upright = { ...seated, figurePlace: 'map', figurePose: 'standing', figureX: 49.5, figureZ: 24.8 }
+  const stance = (values) => {
+    draw(values)
+    const [balance, spine, ...hips] = ['Balance', 'Spine', 'Hip'].flatMap((name) => one.root.getChildTransformNodes(false, (node) => node.name === name))
+    assert.equal(hips.length, 2)
+    return [balance.position.y, spine.rotation.x, ...hips.map(({ rotation }) => rotation.x)]
+  }
+  for (const figureHeight of ['low', 'medium', 'tall']) {
+    const [free, laden] = ['none', 'heather'].map((figureTea) => stance({ ...upright, figureHeight, figureTea }))
+    assert.ok(laden.every((angle, i) => Math.abs(angle - free[i]) < 0.02), `one cup does not make a ${figureHeight} guest crouch: ${laden} beside ${free}`)
+  }
+
+  // The hands that the game draws hold the tray and the cup that the game draws.
+  const prop = (name) => service.getChildTransformNodes().find((node) => node.name === name)
+  const hands = (name) => one.root.getChildMeshes().filter((mesh) => mesh.name === 'Fingers and thumb')
+    .map((mesh) => skinBeside(Array.from(mesh.getVerticesData('position')), mesh, prop(name)))
+  for (const figureHeight of ['low', 'medium', 'tall']) {
+    // The tray takes a new height one frame after the body does.
+    for (let i = 0; i < 2; i++) draw({ ...upright, figureHeight }, 0, true)
+    const pair = hands('Tea tray')
+    assert.equal(pair.length, 2)
+    for (const hand of pair) checkTrayHold(hand, `drawn ${figureHeight} guest`)
+    for (let i = 0; i < 2; i++) draw({ ...seated, figureHeight, figureCupAt: 'up' }, 5, true)
+    checkCupHold(hands('Tea cup')[1], `drawn ${figureHeight} guest`)
+  }
 
   // A walk holds its place, and one moment always shows the same step.
   const pose = () => two.root.getChildTransformNodes().map(({ rotation }) => rotation.asArray().map((angle) => angle.toFixed(4)).join()).join('|')

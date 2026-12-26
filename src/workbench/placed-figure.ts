@@ -1,6 +1,8 @@
 import { teaService } from '../assets/geometry/tea-room.ts'
 import { figurePlacement } from '../assets/recipes/workbench-figure.ts'
 import { landscapeControls } from '../assets/recipes/workbench-landscape-views.ts'
+import { appearanceParts, defaultAppearance, type CrewAppearance } from '../crew-appearance.ts'
+import { sipSeconds } from '../interactions/tea.ts'
 import { crewSwing, strideCycleMetres } from '../island-render-pose.ts'
 import type { Player } from '../protocol.ts'
 import { routeContactHeight } from '../route-contact.ts'
@@ -44,6 +46,11 @@ const cupLeft = (left: number) => left === sips ? 'Full' : left === 0 ? 'Empty' 
 const cups = Object.fromEntries(Array.from({ length: sips + 1 }, (_, drunk) => [`${sips - drunk} left`, cupLeft(sips - drunk)]))
 const teas = Object.fromEntries(teaService.blends.map(({ id, name }) => [id, name]))
 
+const heights = appearanceParts.stature.choices
+const regular = 'medium'
+const cupPlaces = { down: 'On the table', up: 'At the lips' } as const
+const half = 0.5
+
 const placed = (values: Values) => Object.hasOwn(crewNames, String(values.figure))
 const onFoot = (values: Values) => placed(values) && !seatNamed(values.figurePlace)
 
@@ -54,16 +61,20 @@ function figureSpot(values: Values): Point & { heading: number } {
 
 // As in the game, a cup never leaves the tea room.
 const mayHaveTea = (values: Values) => roomAt(figureSpot(values)) === teaRoom
+const hasTea = (values: Values) => mayHaveTea(values) && values.figureTea !== 'none'
+const mayDrink = (values: Values) => hasTea(values) && Boolean(seatNamed(values.figurePlace))
 
 export const figureControls = [
   { ...control('figure', 'Figure', 'none', { none: 'Nobody', ...crewNames }), heading: 'Place a figure' },
+  { ...control('figureHeight', 'Height', regular, heights), enabled: placed },
   { ...control('figurePose', 'Pose', 'standing', poses), enabled: placed },
   { ...control('figurePlace', 'Place', onTheMap, { [onTheMap]: 'Map position', ...Object.fromEntries(namedSeats.map(({ name, choice }) => [name, choice])) }), enabled: placed },
   { type: 'number', key: 'figureX', label: 'Figure X (m)', value: start.x, ...landscapeControls.coordinateLimits, enabled: onFoot },
   { type: 'number', key: 'figureZ', label: 'Figure Z (m)', value: start.z, ...landscapeControls.coordinateLimits, enabled: onFoot },
   { type: 'range', key: 'figureTurn', label: 'Figure facing (° clockwise from north)', value: 0, ...figurePlacement.turn, enabled: onFoot },
   { ...control('figureTea', 'Tea (in Tide Tea)', 'none', { none: 'No cup', ...teas }), enabled: (values) => placed(values) && mayHaveTea(values) },
-  { ...control('figureCup', 'Tea left in the cup', `${sips} left`, cups), enabled: (values) => placed(values) && mayHaveTea(values) && values.figureTea !== 'none' },
+  { ...control('figureCup', 'Tea left in the cup', `${sips} left`, cups), enabled: (values) => placed(values) && hasTea(values) },
+  { ...control('figureCupAt', 'Cup position (seated)', 'down', cupPlaces), enabled: (values) => placed(values) && mayDrink(values) },
 ] satisfies NonNullable<Entry['controls']>
 
 export const nobodyPlaced: Values = Object.fromEntries(figureControls.map(({ key, value }) => [key, value]))
@@ -143,7 +154,9 @@ export function placedFigure(values: Values, clock: number): PlacedFigure | unde
   const pose: FigurePose = chair ? 'seated' : values.figurePose === 'walking' ? 'walking' : 'standing'
   const blend = mayHaveTea(values) ? teaService.blends.findIndex((tea) => tea.id === values.figureTea) : -1
   const left = Number.parseInt(String(values.figureCup))
-  const tea = blend < 0 ? undefined : { blend, sips: left }
+  const raised = mayDrink(values) && values.figureCupAt === 'up'
+  // Halfway through a sip the cup rests at the lips.
+  const tea = blend < 0 ? undefined : { blend, sips: left, ...(raised && { sippedAt: clock - sipSeconds * half }) }
   const swing = crewSwing(crewWalkSpeed)
   return {
     player: {
@@ -173,21 +186,23 @@ export function placedFigure(values: Values, clock: number): PlacedFigure | unde
       throwing: false,
       rowing: false,
       ownsAngler: false,
+      ...(values.figureHeight !== regular && { appearance: { ...defaultAppearance, stature: values.figureHeight as CrewAppearance['stature'] } }),
       appearanceBase: id,
     },
     ...(pose === 'walking' && { stride: { cycle: clock * crewWalkSpeed / strideCycleMetres(swing), swing } }),
     label: [
       `Crew ${id + 1}`,
+      ...values.figureHeight === regular ? [] : [heights[values.figureHeight as keyof typeof heights].toLowerCase()],
       poses[pose].toLowerCase(),
       chair?.label ?? `X ${x.toFixed(1)}, Z ${z.toFixed(1)}, facing ${facingName(Number(values.figureTurn))}`,
-      ...tea ? [`${teaService.blends[blend].name}, ${cupLeft(left).toLowerCase()}`] : values.figureTea !== 'none' ? ['no cup outside Tide Tea'] : [],
+      ...tea ? [`${teaService.blends[blend].name}, ${cupLeft(left).toLowerCase()}${raised ? ', at the lips' : ''}`] : values.figureTea !== 'none' ? ['no cup outside Tide Tea'] : [],
     ].join(' · '),
   }
 }
 
-// The address keeps a figure in up to four parts, such as `crew=1&seat=tea-1&tea=mint,2` or
+// The address keeps a figure in up to five parts, such as `crew=1&seat=tea-1&tea=mint,2` or
 // `crew=2&at=49.5,24.8,90&pose=walking`. They sit beside the camera of a shared view.
-const addressKeys = ['crew', 'seat', 'at', 'pose', 'tea'] as const
+const addressKeys = ['crew', 'height', 'seat', 'at', 'pose', 'tea'] as const
 
 export function figureAddress(values: Values): Record<string, string> {
   if (!placed(values)) return {}
@@ -197,7 +212,8 @@ export function figureAddress(values: Values): Record<string, string> {
     ...chair
       ? { seat: chair.name }
       : { at: [values.figureX, values.figureZ, values.figureTurn].join(','), pose: values.figurePose === 'walking' ? 'walking' : 'standing' },
-    ...(values.figureTea !== 'none' && mayHaveTea(values) && { tea: [values.figureTea, Number.parseInt(String(values.figureCup))].join(',') }),
+    ...(values.figureHeight !== regular && { height: String(values.figureHeight) }),
+    ...(hasTea(values) && { tea: [values.figureTea, Number.parseInt(String(values.figureCup)), ...mayDrink(values) && values.figureCupAt === 'up' ? ['up'] : []].join(',') }),
   }
 }
 
@@ -224,11 +240,11 @@ function readSpot(params: URLSearchParams): Values | string {
 
 function readTea(text: string | null): Values | string {
   if (text === null) return {}
-  const [blend, left = String(sips), ...extra] = text.split(',')
+  const [blend, left = String(sips), cupAt = 'down', ...extra] = text.split(',')
   const cup = `${left} left`
-  return !extra.length && Object.hasOwn(teas, blend) && Object.hasOwn(cups, cup)
-    ? { figureTea: blend, figureCup: cup }
-    : `tea needs one of ${Object.keys(teas).join(', ')} and 0 to ${sips} sips left`
+  return !extra.length && Object.hasOwn(teas, blend) && Object.hasOwn(cups, cup) && Object.hasOwn(cupPlaces, cupAt)
+    ? { figureTea: blend, figureCup: cup, figureCupAt: cupAt }
+    : `tea needs one of ${Object.keys(teas).join(', ')}, 0 to ${sips} sips left, and up for a cup at the lips, for example tea=mint,2,up`
 }
 
 // Undefined when the address names nobody. A mistake says what is wrong, so a script never
@@ -236,11 +252,15 @@ function readTea(text: string | null): Values | string {
 export function readFigureAddress(params: URLSearchParams): { values: Values, problem?: string } | undefined {
   if (!addressKeys.some((key) => params.has(key))) return
   const crew = params.get('crew')
+  const height = params.get('height') ?? regular
   const spot = readSpot(params), tea = readTea(params.get('tea'))
-  const problem = crew === null || !Object.hasOwn(crewNames, crew) ? `crew must be one of ${Object.keys(crewNames).join(', ')}` : [spot, tea].find((part) => typeof part === 'string')
+  const problem = crew === null || !Object.hasOwn(crewNames, crew)
+    ? `crew must be one of ${Object.keys(crewNames).join(', ')}`
+    : !Object.hasOwn(heights, height) ? `height must be one of ${Object.keys(heights).join(', ')}` : [spot, tea].find((part) => typeof part === 'string')
   if (problem) return { values: nobodyPlaced, problem }
-  const values = { ...nobodyPlaced, figure: crew!, ...spot as Values, ...tea as Values }
+  const values: Values = { ...nobodyPlaced, figure: crew!, figureHeight: height, ...spot as Values, ...tea as Values }
   if (params.has('tea') && !mayHaveTea(values)) return { values: nobodyPlaced, problem: 'a cup stays inside Tide Tea' }
+  if (values.figureCupAt === 'up' && !mayDrink(values)) return { values: nobodyPlaced, problem: 'a cup is raised only from a chair' }
   return { values }
 }
 
