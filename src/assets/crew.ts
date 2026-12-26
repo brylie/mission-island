@@ -146,6 +146,17 @@ export function createCrew(meshes: MeshFactory, id: number) {
       mesh.setEnabled(sleeveless)
     }
   }
+  // A neighbour's own breadth stays through a change of clothes.
+  let breadth = 1
+  function widen(amount: number) {
+    body.scaling.x *= amount
+    body.scaling.z *= amount
+    kit.fitBuild()
+  }
+  function setBreadth(amount: number) {
+    widen(amount / breadth)
+    breadth = amount
+  }
   function setAppearance(appearance = defaultAppearance, { dye: fabric, base = id, swimming = false }: { dye?: CrewDye, base?: number, swimming?: boolean } = {}) {
     const { color: dye, trim: dyeTrim, key: dyeKey } = readDye(fabric)
     wrap.wear(swimming ? undefined : appearance.wrap, isEveryday(appearance.uniform) && appearance.shirt === 'oilskin')
@@ -164,15 +175,16 @@ export function createCrew(meshes: MeshFactory, id: number) {
     head.cap.material = paint(dye ?? palette.color)
     head.brim.material = paint(dyeTrim ?? palette.trim)
     salonFit.fit(portrait)
+    widen(breadth)
     fitHat()
     fitPose()
   }
   const { beat, look, blink: express } = expression(head, body, id)
-  function blink(time: number, rain = 0, exposure = 0) {
+  function blink(time: number, rain = 0, exposure = 0, settled = false) {
     if (meshes.daylight && beat.expression === 'auto') {
       head.pivot.getDirectionToRef(forward, facing)
       facing.normalize()
-      beat.sunGlare = sunGlare(meshes.daylight, facing, masked ? 0 : exposure * transmission, beat.sunGlare, time - beat.time)
+      beat.sunGlare = sunGlare(meshes.daylight, facing, masked ? 0 : exposure * transmission, beat.sunGlare, settled ? Infinity : time - beat.time)
     }
     express(time)
     const wet = tailor.update(time, rain, inWater) ?? rain
@@ -196,7 +208,7 @@ export function createCrew(meshes: MeshFactory, id: number) {
     for (const arm of kit.swimArms) arm.fitPose()
   }
   setAppearance()
-  return { root, socket, pelvis, body, beat, head, sole: () => footing, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitPose, knees: knees.map((knee) => knee.bend), look }
+  return { root, socket, pelvis, body, beat, head, sole: () => footing, hands: kit.hands, fingers: kit.fingers, arms: kit.arms, legs: kit.legs, setAppearance, blink, setCap, fitPose, setBreadth, knees: knees.map((knee) => knee.bend), look }
 }
 
 function crewCore(meshes: MeshFactory, id: number) {

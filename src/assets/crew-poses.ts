@@ -11,13 +11,14 @@ import type { createCrew } from './crew.ts'
 import { organKit } from './geometry/goldfinch.ts'
 import { balance as b } from './geometry/crew-balance.ts'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
-import { holdCrate, holdExtinguisher, holdPoint, reachKnob, releaseShoulder } from './crew-reach.ts'
+import { grasp, type Load } from './crew-grasp.ts'
+import { holdBarrow, holdCrate, holdPoint, reachKnob, releaseShoulder, swivelElbow } from './crew-reach.ts'
 import { craft } from './geometry/crew-craft.ts'
 import { crewLegClothing } from './geometry/crew-clothing.ts'
+import type { OddLoad } from '../odd-jobs.ts'
 import { stridePose, type Floor } from './crew-stride.ts'
 
 type Crew = ReturnType<typeof createCrew>
-type Load = 'crate' | 'extinguisher' | 'toolbox' | 'tool' | 'barrow' | 'line' | 'gear'
 
 interface Attention {
   floor?: Floor
@@ -28,6 +29,8 @@ interface Attention {
   interest?: number
   game?: PlayGrip
   stoop?: number
+  // Something from an odd job, carried in the right hand.
+  oddLoad?: OddLoad
   crank?: { hand: number, age: number, direct: boolean }
 }
 const halfTurnsPerTurn = 2
@@ -40,7 +43,8 @@ export function settle(crew: Crew, grip = 1) {
   crew.body.rotation.setAll(0)
   crew.pelvis.position.setAll(0)
   for (const [i, leg] of crew.legs.entries()) {
-    releaseShoulder(crew.arms[i], i ? 1 : -1)
+    releaseShoulder(crew.arms[i])
+    crew.arms[i].rotation.y = 0
     leg.rotation.y = leg.rotation.z = 0
     leg.position.x = (i ? 1 : -1) * crewLegClothing.pivot.x
     crew.hands[i].rotation.x = 0
@@ -60,10 +64,9 @@ function shoulders(carrying: Load | undefined, turn: number, amount: number, swa
 
 function hold(crew: Crew, carry: Load | undefined, i: number, arm: number, side: number, elbow: number, wind: number, throwing: boolean) {
   if (throwing) return { arm: b.box.follow, side: b.box.side, elbow: 0 }
-  if (carry === 'barrow') return { arm: b.barrow, side: 0, elbow: 0 }
+  if (carry === 'barrow') return holdBarrow(crew.arms[i], crew.root, i ? 1 : -1)
   if (carry === 'crate') return holdCrate(crew.arms[i], crew.root, i ? 1 : -1, wind)
   if (carry === 'line') return i ? { arm: arm + b.trace.other, side, elbow } : b.trace
-  if (carry === 'toolbox' && !i) return { arm: 0, side: 0, elbow: 0 }
   if (carry === 'gear' && i) return b.palm
   if (carry === 'tool' && !i) return { ...b.tool, side: b.tool.inward }
   return { arm, side, elbow }
@@ -153,10 +156,6 @@ function touchdown(crew: Crew, airborne: boolean, blend: number) {
   return airborne ? 0 : pulse.landing
 }
 
-function usesTrigger(load: Load | undefined, index: number) {
-  return load === 'extinguisher' && index === 0
-}
-
 function aimHand(crew: Crew, i: number, focus: Attention, aim: ReturnType<typeof gesture>, blend: number) {
   const sign = i ? 1 : -1
   const arm = crew.arms[i].rotation
@@ -164,6 +163,7 @@ function aimHand(crew: Crew, i: number, focus: Attention, aim: ReturnType<typeof
   const speed = (focus.crank?.direct && focus.crank.hand === i) || (focus.game && !focus.game.released) ? 1 : blend
   arm.z += (sign * aim.side - arm.z) * speed
   arm.x += (aim.arm - arm.x) * speed
+  arm.y -= arm.y * speed
   hand.x += ((-aim.elbow) - hand.x) * speed
 }
 
@@ -180,8 +180,8 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
   pose.low += stoop * b.stoop.low
   pose.z += stoop * b.stoop.roll
   const free = atEase(carrying, airborne, throwing, focus)
-  const motion = greeting(crew, pose, free, reach, stoop, rightHandRaised, focus.talking)
-  const thought = consider(crew, free, amount, [rightHandRaised, reach, stoop, focus.talking, focus.interest])
+  const motion = greeting(crew, pose, free, reach, stoop, rightHandRaised, focus)
+  const thought = consider(crew, free, amount, [rightHandRaised, reach, stoop, focus.talking, focus.interest, focus.oddLoad])
   const land = touchdown(crew, airborne, blend)
   pose.x += land * b.landing.lean
   pose.low += land * b.landing.settle
@@ -194,7 +194,7 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
   const { walk, response } = plant(crew, cycle, stride, airborne, carrying, focus, pose.low, amount, idle, blend)
   for (const [i, leg] of crew.legs.entries()) {
     const sign = i ? 1 : -1
-    releaseShoulder(crew.arms[i], sign)
+    releaseShoulder(crew.arms[i])
     leg.rotation.y = leg.rotation.z = 0
     leg.position.x = sign * crewLegClothing.pivot.x - pelvis.position.x
     const foot = airborne
@@ -202,8 +202,9 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
       : carrying === 'barrow' ? { ...barrowLegPose(cycle, i, stride), ankle: 0 } : walk.feet[i]
     leg.rotation.x += (foot.hip - leg.rotation.x) * response
     crew.knees[i](foot.knee, response, foot.ankle)
-    if (usesTrigger(carrying, i)) {
-      aimHand(crew, i, focus, holdExtinguisher(crew.arms[i], crew.root, focus.extinguisherScale), 1)
+    const held = grasp(crew.arms[i], crew.root, i, carrying, focus)
+    if (held) {
+      aimHand(crew, i, focus, held, 1)
       crew.fingers[i].curl(1, 1)
       continue
     }
@@ -247,9 +248,12 @@ export function poseListener(crew: Crew, blend: number, company: number, speakin
     const [x, y, z] = seat.rest
     const rest = new Vector3(x * sign, y, z + swing * seat.soft * sign)
     const raised = i ? cup : undefined
-    const lap = holdPoint(crew.arms[i], raised ?? Vector3.TransformCoordinates(rest, pelvis.computeWorldMatrix(true)), sign)
-    arm.z += (sign * lap.side - arm.z) * blend
-    arm.x += (lap.arm - arm.x) * blend
+    const target = raised ?? Vector3.TransformCoordinates(rest, pelvis.computeWorldMatrix(true))
+    const lap = holdPoint(crew.arms[i], target, sign)
+    const from = arm.clone()
+    arm.set(lap.arm, 0, sign * lap.side)
+    if (raised) swivelElbow(crew.arms[i], target, sign * seat.sipSwivel)
+    Vector3.LerpToRef(from, arm, blend, arm)
     const gesture = speaking && !i ? seat.gesture * (1 + pause) : 0
     hand.x += (-lap.elbow - gesture - hand.x) * blend
     crew.fingers[i].curl(raised ? 1 : seat.curl, blend)
@@ -343,13 +347,13 @@ const paddlingLookYawStroke = 0.07
 const seatedKneeBend = 1.05
 const seatedHipPitch = -1.27
 const outerPaddleArmRoll = 0.38
-const innerPaddleArmRoll = 0.96
+const innerPaddleArmRoll = 0.58
 const outerFishingArmPitch = -1.39
 const innerFishingArmPitch = -1.07
-const outerPaddleArmPitch = -0.58
-const innerPaddleArmPitch = -1.88
+const outerPaddleArmPitch = -0.7
+const innerPaddleArmPitch = -1.6
 const outerPaddleStrokeScale = 0.60
-const innerPaddleStrokeScale = 0.35
+const innerPaddleStrokeScale = 0.2
 
 export function poseSkiffCrew(crew: Crew, stroke: number, side: number, fishing: boolean, blend: number) {
   settle(crew)

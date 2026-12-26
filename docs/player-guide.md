@@ -123,7 +123,7 @@ Wren lives in the lilac-roofed cottage on Sandpiper Close. Cross Harbor Road fro
 
 **Be the village post.** Try **E** by the brass letter pocket to the right of Tove's door. Read the next address on the card or in the crew guide. A partner can be waiting at the next house. Either of you can file the reply back at the hall. If you've already picked up a letter, take all the time you like. Fresh rounds come with the morning.
 
-**Have a cup of tea.** The teal shop beside the hall is open, so walk in. Press **E** at one of the three tins on the counter to pour, then sit down at any table and press **E** to sip. Sit at the same table as a friend and raise your cup. When they press **E** to join, you both drink. It's free. See [Tide Tea](mechanics/tide-tea.md).
+**Have a cup of tea.** The teal shop beside the hall is open, so walk in. Press **E** at one of the five tins on the counter to pour a tea, a matcha latte or a chai latte, then sit down at any table and press **E** to sip. Sit at the same table as a friend and raise your cup. When they press **E** to join, you both drink. It's free. See [Tide Tea](mechanics/tide-tea.md).
 
 **Ring the school bell.** Walk into the red schoolhouse by the court. The rope hangs beside the blackboard. Press **E** to ring it. A friend across the village sees the bell swing first and hears it a moment later. How far away are they? See [the school and its bell](mechanics/school-bell.md).
 

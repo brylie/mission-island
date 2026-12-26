@@ -4880,3 +4880,141 @@
       quote: "an invisible gas"
       quote-match: exact (2026-12-25)
       used-in: field-guide/glossary.md
+
+- id: winter-segment-lengths
+  title: "Biomechanics and Motor Control of Human Movement, section 4.1 and figure 4.1"
+  publisher: David A. Winter, Wiley; extract hosted by the University of Illinois Grainger College of Engineering
+  url: https://courses.grainger.illinois.edu/me481/sp2021/Anthro-Winter.pdf
+  archived: https://web.archive.org/web/20240818140706/https://courses.grainger.illinois.edu/me481/sp2021/Anthro-Winter.pdf
+  accessed: 2026-12-25
+  opened: true
+  tier: 3
+  region: not stated
+  note: The fractions are labels in figure 4.1, read from the page image (upper arm 0.186H, forearm 0.146H, hand 0.108H). Winter credits them to Drillis and Contini (1966), Body Segment Parameters, which is the primary source and has not been opened.
+  supports:
+    - claim: "Winter's figure gives the upper arm as 0.186 of body height, the forearm 0.146 and the hand 0.108."
+      quote: "Body segment lengths expressed as a fraction of body height"
+      used-in: design/crew-character-art.md#arm-proportions
+    - claim: "These proportions are an approximation for when nobody has measured the person."
+      quote: "serve as a good approximation in the absence of better data"
+      used-in: design/crew-character-art.md#arm-proportions
+
+- id: jetro-matcha
+  title: "Matcha Q&A"
+  publisher: "Japan External Trade Organization (JETRO)"
+  url: https://japan-food.jetro.go.jp/greentea/uk/matcha-q-and-a.html
+  archived: https://web.archive.org/web/20261222185307/https://japan-food.jetro.go.jp/greentea/uk/matcha-q-and-a.html
+  accessed: 2026-12-25
+  opened: true
+  tier: 2
+  region: Japan
+  note: A trade body's page that promotes Japanese green tea. Its health claims are not used.
+  supports:
+    - claim: "Matcha is green tea ground to a powder between stones."
+      quote: "stone-ground into a fine powder"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#matcha-latte
+    - claim: "Matcha is traditionally whisked with a bamboo whisk called a chasen."
+      quote: "Traditionally, people use a ‘chasen’ bamboo whisk"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#matcha-latte
+    - claim: "Powdered tea began in China."
+      quote: "originated in China"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#matcha-latte
+    - claim: "Tea plants for matcha are shaded for about 20 to 30 days."
+      quote: "shade the tea plants from sunlight for about 20-30 days"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#matcha-latte
+    - claim: "Matcha is sifted first."
+      quote: "sifting the powder to remove lumps"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#matcha-latte
+
+- id: aljazeera-chai
+  title: "Chai is tea, tea is chai: India’s favourite hot drink"
+  publisher: "Al Jazeera, by Nupur Roopa"
+  url: https://www.aljazeera.com/features/2023/3/13/chai-is-tea-tea-is-chai-indias-love-affair-with-the-drink-2
+  archived: https://web.archive.org/web/20261225143322/https://www.aljazeera.com/features/2023/3/13/chai-is-tea-tea-is-chai-indias-love-affair-with-the-drink-2
+  accessed: 2026-12-25
+  opened: true
+  tier: 3
+  region: India
+  note: A personal feature with interviews. Its health claims are not used.
+  supports:
+    - claim: "Masala chai is tea boiled with milk, water, sugar and spices."
+      quote: "tea boiled in a mixture of milk, water, sugar"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#chai-latte
+    - claim: "The spices vary."
+      quote: "cardamom, cinnamon, clove, ginger or black pepper"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#chai-latte
+    - claim: "Families have their own recipes."
+      quote: "Every family has a special chai recipe"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#chai-latte
+    - claim: "Indians made tea into something like kadha, a herbal drink they already knew."
+      quote: "we innovated tea into something similar"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#chai-latte
+
+- id: taste-masala-chai
+  title: "How Mild British Tea Became Masala Chai, the Spiced Soul of India"
+  publisher: "TASTE, by Sonal Ved"
+  url: https://tastecooking.com/how-mild-british-tea-became-masala-chai-the-spiced-soul-of-india/
+  archived: https://web.archive.org/web/20261225143331/https://tastecooking.com/how-mild-british-tea-became-masala-chai-the-spiced-soul-of-india/
+  accessed: 2026-12-25
+  opened: true
+  tier: 3
+  region: India
+  note: The quote is from Krish Ashok, author of Masala Lab. Other websites call the drink thousands of years old.
+  supports:
+    - claim: "Tea is a fairly recent taste for most people in India."
+      quote: "a relatively new flavor for the vast majority of Indians"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#chai-latte
+    - claim: "The British set up tea estates in India."
+      quote: "The colonizers set up tea estates across the country"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#chai-latte
+    - claim: "They then promoted tea to Indians."
+      quote: "forced to create a market in India"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#chai-latte
+
+- id: wikipedia-masala-chai
+  title: "Masala chai"
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Masala_chai
+  archived: https://web.archive.org/web/20261225143327/https://en.wikipedia.org/wiki/Masala_chai
+  accessed: 2026-12-25
+  opened: true
+  tier: 4
+  region: general
+  note: The article asks for more citations.
+  supports:
+    - claim: "Café chai in the United States is often made from a syrup or concentrate."
+      quote: "often made from a syrup or concentrate"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#chai-latte
+
+- id: pdg-milk-foam
+  title: "Why Does Milk Foam and How Does It Affect Your Coffee?"
+  publisher: "Perfect Daily Grind"
+  url: https://perfectdailygrind.com/2018/12/why-does-milk-foam-how-does-it-affect-your-coffee/
+  archived:
+  accessed: 2026-12-25
+  opened: true
+  tier: 3
+  region: general
+  note: A coffee trade magazine. A food science source would be stronger.
+  supports:
+    - claim: "Milk proteins coat air bubbles and keep a foam together."
+      quote: "The proteins create spheres around the air"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#why-milk-holds-a-foam
+    - claim: "Overheated milk loses its foam."
+      quote: "you will reach a point where the foam will fail"
+      quote-match: exact (2026-12-25)
+      used-in: field-guide/practices/milk-teas.md#why-milk-holds-a-foam

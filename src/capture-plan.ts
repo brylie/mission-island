@@ -88,7 +88,7 @@ interface CaptureShot {
   preset: CapturePresetId
   mode: RenderMode
   url: string
-  meta: { label: string, camera: CameraOrbit, hour?: number, islandNight?: number, weather?: WeatherName, rain?: number, seed: number, angle?: number, overlays: string[] }
+  meta: { label: string, camera: CameraOrbit, hour?: number, islandNight?: number, weather?: WeatherName, rain?: number, seed: number, angle?: number, placed?: Readonly<Record<string, string>>, overlays: string[] }
 }
 
 function devQuery(mode: RenderMode, overlays: string[]) {
@@ -101,11 +101,11 @@ function landscapeShots(base: string, id: CapturePresetId, preset: Extract<Prese
   const weather = options.weather ?? preset.weather
   const seed = options.seed ?? 0
   const overlays = options.overlays.length ? options.overlays : [...('overlays' in preset ? preset.overlays : [])]
-  const link = new URL(landscapeLink(base, { focus: [preset.look.x, preset.look.z], camera, hour, ...('islandNight' in preset && { islandNight: preset.islandNight }), rain: captureWeather[weather], time: seed, grid: false, wireframe: false }))
+  const link = new URL(landscapeLink(base, { focus: [preset.look.x, preset.look.z], camera, hour, ...('islandNight' in preset && { islandNight: preset.islandNight }), ...('placed' in preset && { placed: preset.placed }), rain: captureWeather[weather], time: seed, grid: false, wireframe: false }))
   return options.modes.map((mode) => {
     const url = new URL(link)
     for (const [key, value] of new URLSearchParams(devQuery(mode, overlays))) url.searchParams.set(key, value)
-    return { name: `${id}-${mode}`, preset: id, mode, url: url.href, meta: { label: preset.label, camera, hour, ...('islandNight' in preset && { islandNight: preset.islandNight }), weather, rain: captureWeather[weather], seed, overlays } }
+    return { name: `${id}-${mode}`, preset: id, mode, url: url.href, meta: { label: preset.label, camera, hour, ...('islandNight' in preset && { islandNight: preset.islandNight }), ...('placed' in preset && { placed: preset.placed }), weather, rain: captureWeather[weather], seed, overlays } }
   })
 }
 

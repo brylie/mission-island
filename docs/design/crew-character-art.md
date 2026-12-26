@@ -1,6 +1,6 @@
 # Crew character art direction
 
-**Playable · Last tended 2026-12-18.** Compare the two [starting portraits](../../src/crew-appearance.ts) in [Crew portraits](../workbench.md#compare-crew-portraits). Amber starts with an oval face, round sea-blue eyes, natural brows, round nose, soft mouth and swept chestnut curls. Blue starts with a round face, almond-shaped moss eyes, arched brows, small nose, bow mouth and copper ponytail. These defaults follow the returning player through a change of seat or uniform. Explicit [wardrobe choices](../player-guide.md#make-a-face) take precedence.
+**Playable · Last tended 2026-12-26.** Compare the two [starting portraits](../../src/crew-appearance.ts) in [Crew portraits](../workbench.md#compare-crew-portraits). Amber starts with an oval face, round sea-blue eyes, natural brows, round nose, soft mouth and swept chestnut curls. Blue starts with a round face, almond-shaped moss eyes, arched brows, small nose, bow mouth and copper ponytail. These defaults follow the returning player through a change of seat or uniform. Explicit [wardrobe choices](../player-guide.md#make-a-face) take precedence.
 
 ## Reading a face
 
@@ -16,7 +16,7 @@ The renderer checks a box around the [moving features](../../src/assets/face-fea
 
 Look for a small pinch between the brows in **Focused**, a crease below the eye during a wink and short strokes beside the nose in **Scrunch**. These [tapered folds](../../src/assets/face-contours.ts) shrink away as the face relaxes. The freckles and beauty mark in **Face details** stay in place through a change of expression.
 
-In the game, [sun glare](../../src/assets/crew-daylight.ts) uses head direction, sun direction, brightness and exposure to ease the lids into a squint. Rain or a sun below the horizon clears it. Visible brims and tinted glasses can soften the response. A monocle gives partial shade. This is a visual approximation. It does not trace shadows from individual leaves or buildings to each eye, measure real lens protection or change what a player can do.
+In the game, [sun glare](../../src/assets/crew-daylight.ts) uses head direction, sun direction, brightness and exposure to ease the lids into a squint. Rain or a sun below the horizon clears it. Visible brims and tinted glasses can soften the response. A monocle gives partial shade. Workbench views with an island sky do the same. The plain studio has no sun to squint at. This is a visual approximation. It does not trace shadows from individual leaves or buildings to each eye, measure real lens protection or change what a player can do.
 
 ## The current silhouette
 
@@ -30,11 +30,11 @@ The [stride solver](../../src/assets/crew-stride.ts) uses the contact and rim se
 
 The [neck](../../src/assets/crew-neck.ts) blends from the collarbone to the base of the skull. The lower edge stays with the shoulders while the upper edge follows the head. A shallow ridge runs up each side of the neck toward the ear. Where the throat and jaw overlap, their surface normals and color follow the same curve in head space. Shade beneath the jaw fades down the throat. Turn to profile and switch between the everyday shirt and the Lagoon swimsuit to check the same bend above a folded collar and bare shoulders.
 
-At the market, try turning the instrument with a partner. The [arm solver](../../src/assets/crew-reach.ts) converts each world-space grip target to the scaled torso’s local coordinates. The shoulder glides forward at the end of the reach. The sleeve follows the shoulder at one end and the upper back at the other. Without this adjustment a hand could miss the knob by several centimetres. The host, the hand targets and the Workbench use [one crate mount](../../src/assets/geometry/supply-props.ts). The three host offsets stay the same at 0.89 m forward, 1.13 m high and a further 0.41 m of lift when winding up. Sweep **Carry crate** and **Throw crate** with different builds before adjusting either hand. Test the hand targets, shoulders and boots together in motion. Cloth and hair are lightweight animated surfaces and can still intersect in extreme poses.
+At the market, try turning the instrument with a partner. The [arm solver](../../src/assets/crew-reach.ts) converts each world-space grip target to the even units of the [shoulder mount](#why-an-arm-needs-its-own-mount). The shoulder glides forward at the end of the reach. The sleeve follows the shoulder at one end and the upper back at the other. Without this adjustment a hand could miss the knob by several centimetres. The host, the hand targets and the Workbench use [one crate mount](../../src/assets/geometry/supply-props.ts). The three host offsets stay the same at 0.89 m forward, 1.13 m high and a further 0.41 m of lift when winding up. Sweep **Carry crate** and **Throw crate** with different builds before adjusting either hand. Test the hand targets, shoulders and boots together in motion. Cloth and hair are lightweight animated surfaces and can still intersect in extreme poses.
 
 ## Following a joint through the crew rig
 
-Players, residents and the Workbench use [one crew hierarchy](../../src/assets/crew.ts). The root carries the character through the world. The balance node below it moves the pelvis and legs. Its spine child turns the torso, head and shoulders together. Each shoulder has an elbow pivot that carries the hand. A change of outfit swaps visible surfaces on this hierarchy.
+Players, residents and the Workbench use [one crew hierarchy](../../src/assets/crew.ts). The root carries the character through the world. The balance node below it moves the pelvis and legs. Its spine child turns the torso, head and shoulders together. Each shoulder sits on a mount that cancels the torso’s stretch, and has an elbow pivot that carries the hand. A change of outfit swaps visible surfaces on this hierarchy.
 
 Call `crew.fitPose()` after the last joint adjustment so sleeves and skin follow the final pose. For example, [swimming](../../src/assets/crew-poses.ts) sets the stroke, applies the hauling grip if needed, then calls `crew.fitPose(mode)`.
 
@@ -43,7 +43,81 @@ Call `crew.fitPose()` after the last joint adjustment so sleeves and skin follow
 - **Pelvis to boots.** The [hip fitting](../../src/assets/crew-hips.ts) brings the two leg openings into the same space as the waistband. The trousers, shorts and swimsuit share a curved inseam. The trouser openings meet the knee rig at the same section with matching normals. The swimsuit hems turn inward over the bare thighs. The [knee](../../src/assets/crew-knee.ts) spreads the bend across more rows behind the joint so the calf can fold toward the thigh when seated. The boot follows the foot.
 - **Cuff to shoe.** With long trousers and low shoes, a [skin-toned ankle](../../src/assets/crew-foot.ts) reaches inside both the hem and the shoe lining. Shorts and swimsuits use the same ankle with a full calf. High-tops and boots already reach the trouser hem. Sandal straps run from the sole across the bare foot. Check a side view at toe-off, then sit down and swap shoes without changing trousers.
 - **Settling into bed.** The [rest pose](../../src/rest-pose.ts) keeps the root and camera anchor at floor level. The pelvis settles onto the mattress as the shoulders roll back and the knees tuck to keep the heels on the bed. At camp the [blanket view](../../src/rest.ts) cuts to the inside edge so the camera clears a standing partner. Check that the face and knees stay near the centre of the frame.
-- **Contact checks.** In [Crew character](../../workbench.html#crew), scrub **Raise right hand**, **In conversation**, **Use extinguisher**, **Walk** and **Sitting**. Orbit to see the wrist in grazing light and check the back of the waistband. Repeat with a short shirt, long sleeves and the swimsuit. [Arm tests](../../test/crew-arm.test.mjs) compare both sides of each wrist in the same coordinate system. [Reach tests](../../test/crew-reach.test.mjs) check grip positions against the actual props, including both extinguisher sizes.
+- **Contact checks.** In [Crew character](../../workbench.html#crew), scrub **Raise right hand**, **In conversation**, **Use extinguisher**, **Walk** and **Sitting**. Orbit to see the wrist in grazing light and check the back of the waistband. Repeat with a short shirt, long sleeves and the swimsuit. [Arm tests](../../test/crew-arm.test.mjs) compare both sides of each wrist in the same coordinate system. They also measure the forearm, hand and palm through the bend range for every build and height. [Reach tests](../../test/crew-reach.test.mjs) check grip positions against the actual props, including both extinguisher sizes, the lifted wheelbarrow and the glider’s control bar.
+
+### Why an arm needs its own mount
+
+Bend your elbow. Your forearm stays the same length. Until December 2026 the crew’s forearms did not. A hanging forearm measured 0.150 m. At a right angle it shrank to 0.116 m, while the palm grew nearly a third wider. A raised upper arm lost about 7 cm. The arm looked stubby and the hand looked swollen in every seated, carrying and waving pose.
+
+**Cause.** The torso patterns are stretched by a different amount on each axis: 0.675 in width, 0.966 in height and 0.738 in depth. A child node inherits its parent’s stretch, and the stretch stays aligned with the parent. When a limb turned below it, length that had been scaled by 0.966 was scaled by 0.738 instead. This is called shear. It happens wherever a rotating joint sits below an uneven scale.
+
+**Fix.** Each arm hangs from a [shoulder mount](../../src/assets/crew-shoulder.ts) between the torso and the shoulder joint. The mount undoes the torso’s uneven stretch and keeps one even size for the person’s height. Everything below it turns in even units. The arm, hand and cuff tables were converted to those units, and so were the points where a hand grips a tool. The torso still decides how wide the sleeve is where it joins the shoulder. That fullness fades to nothing at the wrist, so every build shares the same hand. [Neighbours](../../src/assets/neighbours.ts) scale evenly by height and put the rest of their build into the torso for the same reason.
+
+**The shoulder cap.** A sleeve ring lies level at the cuff and stands on edge where it meets the chest. Its width runs across the body at one end and up the body at the other, so one conversion factor cannot suit both. The first version used the sideways factor for every ring. The cap came out 30% too short and the yoke hung over it like an epaulette. Each ring now has its own factor, from 1 at the cuff to 1.43 at the chest. The factors are already included in the [sleeve rows](../../src/assets/geometry/crew-clothing.ts), which are in metres at medium height. A separate step in the [arm fitting](../../src/assets/crew-swim-arm.ts) applies lean and broad builds. [A test](../../test/crew-arm.test.mjs) measures the cap in every build.
+
+**Held tools.** A tool hangs from the hand, so the old stretch bent and shrank it too. A hoe measured 0.92 to 1.07 m depending on the pose. It is now 1.29 m in every pose. The watering can and Jo’s lantern are scaled down to stay close to the size people knew. Anything parented to the hand, such as the hoe, watering can, paddle, fishing rod or lantern, also follows the holder’s height, by about a sixth either way. Crates and extinguishers are placed by the host. They keep one size and the hands reach to them. An arm change affects only the picture: the host works out watering, digging, spraying and fishing from the player’s position, the plot and the bobber.
+
+If you add a joint, check what it hangs from. To give a neighbour a build of their own, call `crew.setBreadth()`. It refits the arms and stays in place when the clothes change. Then call `crew.fitPose()` so the sleeves follow.
+
+| Option | Why it was or wasn’t used |
+| --- | --- |
+| Correct the hand and forearm size in each pose | Every new pose would need its own correction, and blends between poses would still change size. |
+| Remove the torso’s stretch and rebuild every garment to size | It removes the cause completely. It also rewrites every shirt, coat, strap and scarf for no visible gain. |
+| Undo the stretch at the elbow only | The upper arm would still shorten when raised, and the elbow would drift from the sleeve. |
+| Undo the stretch once at the shoulder | **Used.** One node covers every pose, outfit and prop. |
+
+### Arm proportions
+
+| Part, at medium height | Before, hanging | Before, bent 90° | Now, in every pose | Winter’s figure |
+| --- | --- | --- | --- | --- |
+| Upper arm | 0.266 m | 0.266 m | 0.266 m | 0.186 of height |
+| Forearm | 0.150 m | 0.116 m | 0.209 m | 0.146 of height |
+| Forearm compared with upper arm | 0.56 | 0.44 | 0.79 | 0.78 |
+| Hand, wrist to fingertip | 0.205 m | 0.159 m | 0.205 m | 0.108 of height |
+
+The fractions in the last column come from Drillis and Contini, as drawn in Winter’s *Biomechanics and Motor Control of Human Movement* (`winter-segment-lengths` in the [sources register](../sources.yaml)). Winter calls them a good approximation when nobody has measured the person. The pages we opened don’t say who was measured, and real people vary. Try it with a tape measure: is your forearm about four fifths of your upper arm?
+
+A medium figure stands about 1.73 m. Its upper arm, forearm and hand are 0.154, 0.121 and 0.118 of that height. The forearm now matches people when compared with the upper arm, but the whole arm is about a tenth shorter than Winter’s figure gives for that height. **Where the island differs:** don’t measure real proportions from a crew member. We matched one ratio and kept the rest of the stylised silhouette.
+
+We took the forearm ratio from people because a short forearm read as a mistake. We kept the hand large for the arm. In Winter’s figure a hand is about 0.58 of the upper arm, and a crew hand is about 0.77. The figure is about six heads tall and is often seen from several metres away, so a larger hand helps a wave or a grip read. The lower forearm, wrist and heel of the palm are slightly slimmer. The fingers are a tenth thinner so they no longer look stubby.
+
+A longer forearm moved some hands off their props. On level ground the wheelbarrow pose now solves to the real handles, and so does the glider pose. The paddler’s upper hand sits in front of its own shoulder and rises only a little, with a shorter shaft above it, so a partner can see the paddler’s face. The gap between the two hands changes through a stroke, so the shaft has to reach past the widest gap at every height. The blade lifts clear of the water on the return stroke. Droplets follow it up to `dripHeight` in the [paddle data](../../src/assets/geometry/crew-equipment.ts), so check that height when you change the stroke. The extinguisher is carried 6 cm further forward to leave room for the bent elbow. The host, the hands and the Workbench share [one extinguisher mount](../../src/assets/geometry/supply-props.ts), now 0.65 m forward, so moving it moves the item on both screens. [Spray reach](../mechanics/fire-watch.md) is measured from the player and does not change. Sol stands 3 cm further from the mill strings. Seated hands rest nearer the knees. A sip swings the elbow away from the ribs, and the cup rises to the sitter’s own height, so a tall guest drinks at the lips.
+
+![Before and after pairs of the crew character standing, sitting, carrying a crate, waving, talking, using an extinguisher, swimming, paddling and hauling a line. In each second picture the forearm is longer and the hand keeps its size.](../images/crew-arm-proportions.jpg)
+
+### Hang a prop from the palm
+
+A bucket hangs from the hand that holds it. Until December 2026 the crew's odd-job buckets hung in front of the chest, 47 to 67 cm above the palm, depending on height. Parcels cut into the ribs.
+
+**Cause.** The rig has a node named for each hand, but that node turns at the elbow. Its origin sits back near the shoulder, so that every row of the arm can be measured from one place. Reading the node's position gives a point beside the shoulder. The palm is a fixed offset from it, `crewToolGrip` in the [equipment data](../../src/assets/geometry/crew-equipment.ts).
+
+**How to attach something.** There are three ways, and each suits a different owner of the prop's position.
+
+| Who decides where the prop is | What to do | Examples |
+| --- | --- | --- |
+| The hand | Parent the prop to the hand node at `crewToolGrip`, or at `crewHandleGrip` for a carried handle. `fistPoint()` in the [arm solver](../../src/assets/crew-reach.ts) reads the second one each frame | Hoe, paddle, the blue loop of the wind fish |
+| The host | Put the mount in [shared data](../../src/assets/geometry/supply-props.ts) and solve the hand to the handle. The wheelbarrow's mount is in [`barrow.ts`](../../src/barrow.ts) | Toolbox, ring buoy, crate, extinguisher, wheelbarrow |
+| The view, but the prop needs room | Solve the hand to a point beside the hip, then hang the prop from the fist | Sand and feed buckets, first aid kit, parcel |
+
+**Holding a load clear of the leg.** A hanging palm is about 32 cm from the middle of a medium figure, and the outside of the boot is about 19 cm. A parcel is 35 cm across its narrow side, so half of it reaches 17 cm back toward the leg. From a hanging palm it would cut into the leg, so its hand is held 40 cm out. `out` in the [odd-job data](../../src/assets/geometry/odd-jobs.ts) sets this for each load. The load also turns to run fore and aft. The handle then lies along the closed fist, and the narrow side faces the leg. The gap is about a centimetre beside the widest legwear, and 2 to 4 cm beside regular trousers. **Midnight Flares** are widest at the hem, about 22 cm out. **Oat Linen Culottes** are widest higher up, where the rim of a pail hangs. Check a new load against both. Build and height do not change the width of the legs. Try it with a suitcase: turned across your body it knocks your knee.
+
+**The toolbox and ring buoy.** The host used to place the toolbox about 10 cm outside the hanging palm and the ring buoy about 25 cm outside. Both now sit closer, and the left hand reaches to the real handle. The buoy is carried by the top of its grab line, about 10 cm off the ground. The host sets an item above the player's feet and the figure is drawn 5 cm higher, so the solver takes that 5 cm off. A short, lean carrier's shoulder drops toward a wide load by up to 6 cm in a stride or a jump, and an odd-job load draws it down by up to 8 cm. This is less than the limit we allow for the wheelbarrow.
+
+**The handle runs through the curled fingers.** `crewToolGrip` is where a tool shaft lies against the palm. A handle that you carry sits in the hook of the fingers, 3 cm nearer the body. That point is `crewHandleGrip`. With the tool grip, the numbers matched but the fist closed beside the handle. Look at your own hand around a bucket handle: the weight rests on the fingers. Check a grip from behind and from outside, where a gap shows first. A [carry test](../../test/crew-carry.test.mjs) also measures the drawn fingers all the way round the handle, so it does not depend on the number being tested.
+
+**Keep the item with the figure on screen.** Each screen draws a player a little behind the host's position and eases toward it. The toolbox used to ease separately, so it left the fist by 5 to 12 cm in a jump and by over 30 cm in a sharp turn. [Held items](../../src/held-item.ts) now sit beside the drawn figure whenever the carrier is on foot. The host still decides where the item is for everything else, such as setting it down. Moving a mount also moves where the item lands. The pickup distance stays the same.
+
+**A full hand stays full.** A hand on a handle moves there at once and does not ease toward it. While easing, the torso's twist would pull it off the handle in mid-stride. With an odd-job load in the right hand, a crew member waves with the free left hand, leaning and twisting the other way so it is plainly the same greeting, and does not touch their temple in thought. The wave matters: on the [west track](../mechanics/west-track.md) it shows a partner that the scout is calling Jo over. The arm with the load stays still while the free arm swings, and that difference reads as weight. While a carrier rides in a vehicle or sits down, the load is out of sight.
+
+| Option | Why it was or wasn't used |
+| --- | --- |
+| Move each load down by a fixed amount | The gap changes with height and with every step. |
+| Let the arm swing and hang the load from the palm | The palm would meet the handle, but the parcel and kit would pass through the leg. |
+| Hold the load beside the hip | **Used.** It clears the leg, and a steady arm reads as weight. |
+
+[Carry tests](../../test/crew-carry.test.mjs) walk every build and height through a full stride. They place the toolbox and ring buoy with the host's own code, then measure from the fist to the handle. They also follow a toolbox through a jump and a sharp turn. To see it, open [Crew character](../../workbench.html#crew) and choose **Carry toolbox**, **Carry ring buoy**, **Carry sand bucket**, **Carry feed bucket**, **Carry first aid kit** or **Carry parcel**. Change **Height** as you go.
+
+![Before and after pairs of a short, a regular and a tall crew member walking with a toolbox, ring buoy, sand bucket, feed bucket, first aid kit and parcel. Before, the loads float at the chest or beside the hand. After, each hangs from a closed fist beside the leg.](../images/crew-carried-props.jpg)
 
 ## Archive of the early fittings
 

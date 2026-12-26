@@ -113,11 +113,11 @@ export function firstAidPatient(state: Pick<Snapshot, 'players'>, helper: Player
     .sort((a, b) => distance(a, helper) - distance(b, helper))[0]
 }
 
-// How crew hold an item: the ring buoy hangs at the side like the toolbox, and
+// How crew hold an item: the ring buoy hangs at the side by its grab line, and
 // the smaller gear is held out in one hand like a tool.
-export function carryPose(kind: ItemKind): 'crate' | 'extinguisher' | 'toolbox' | 'tool' {
+export function carryPose(kind: ItemKind): 'crate' | 'extinguisher' | 'toolbox' | 'ring-buoy' | 'tool' {
   if (!isRescueGear(kind)) return kind
-  return kind === 'ring-buoy' ? 'toolbox' : 'tool'
+  return kind === 'ring-buoy' ? kind : 'tool'
 }
 
 export function throwDistance(power: number) {

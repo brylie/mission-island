@@ -133,6 +133,7 @@ export function fieldKit(m: MeshFactory, body: TransformNode, hand: TransformNod
   handle.parent = hand
   handle.position.set(...l.grip)
   handle.rotation.x = l.level
+  handle.scaling.setAll(l.scale)
   const metal = assembly(m, 'Brass lantern', (part) => {
     m.box(0, 0, 0, l.wire, l.wire, l.arch + l.arch, s.dark, part)
     for (const sign of [-1, 1]) {

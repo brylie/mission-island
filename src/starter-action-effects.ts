@@ -6,6 +6,7 @@ import type { Scene } from '@babylonjs/core/scene'
 import { inSkiff } from './actions'
 import type { createCrew, createFarmTools, createSkiffGear } from './assets/crew'
 import { paddleBladeOffset, wateringRoseOffset } from './assets/crew'
+import { crewPaddle } from './assets/geometry/crew-equipment'
 import { starterBurstLooks as bursts, starterTrailLooks as trails } from './assets/recipes/starter-world-effects'
 import { farmPlots, plotSurfaceOffset } from './farm'
 import { wakeStrength } from './interactive-shaders/skiff-wake'
@@ -47,7 +48,6 @@ const paddleWaterEntry = -0.32
 const paddleFallbackX = 1.45
 const paddleFallbackZ = -0.15
 const paddleFallbackSweep = 0.81
-const paddleBladeWaterReach = 0.27
 const canMinSpeed = 0.4
 const canMaxSpeed = 1.35
 const canSpeedDistance = 1.17
@@ -138,7 +138,7 @@ function row(effects: Effects, rigs: Rigs, player: Player, time: number) {
     side * paddleFallbackX,
     paddleFallbackZ + stroke * paddleFallbackSweep,
   )
-  const point = blade.y < waterLevel + paddleBladeWaterReach ? { x: blade.x, z: blade.z } : fallback
+  const point = blade.y < waterLevel + crewPaddle.dripHeight ? { x: blade.x, z: blade.z } : fallback
   const look = trails.paddle
   effects.emit('paddle-droplets', String(player.id), { ...point, y: surface + look.rise, yaw: rigs.boat.rotation.y + (side < 0 ? Math.PI * look.portYawRatio : 0), floor: surface }, look.tuning)
 }

@@ -24,6 +24,7 @@ test('palm, web, fingers and thumb share one surface open only at the forearm', 
 test('grasp, point and wave mirror without shifting the wrist or accumulating drift', () => {
   const right = handSurface(1), left = handSurface(-1)
   const rest = right.vertices.slice()
+  const fold = -0.63
   const wrist = rest.slice(0, 3 * craft.palm.sides)
   for (const pose of [[1, 0, 0, 0, 0], [0.35, 0.3, 1, 0.25, -0.15], [0, 0.8, 0, -0.7, 0.12], [0, 0, 0, 0, 0]]) {
     right.pose(...pose)
@@ -34,8 +35,8 @@ test('grasp, point and wave mirror without shifting the wrist or accumulating dr
       assert.equal(left.vertices[i], i % 3 === 0 ? -v : v)
     }
     const lowest = Math.min(...right.vertices.filter((_, i) => i % 3 === 1))
-    if (pose[0] === 1) assert.ok(lowest > -0.61, 'fingers wrapped')
-    if (pose[2] === 1) assert.ok(lowest < -0.61, 'index extended')
+    if (pose[0] === 1) assert.ok(lowest > fold, 'fingers wrapped')
+    if (pose[2] === 1) assert.ok(lowest < fold, 'index extended')
   }
   assert.deepEqual(right.vertices, rest)
 })
