@@ -39,7 +39,8 @@ export function checkTrayHold({ all, fingers, thumb }, who) {
   )))
   assert.ok(rest < 0.006, `the thumb is ${rest} m off the rail, ${who}`)
   const depth = Math.max(...all.map(({ x, y, z }) => Math.min(end - Math.abs(x), board / 2 - Math.abs(y), d / 2 - Math.abs(z))))
-  assert.ok(depth < 0.01, `the hand sinks ${depth} m into the board, ${who}`)
+  // Depth counts from the nearest face, so it cannot pass half the board. Keep this limit below that.
+  assert.ok(depth < 0.006, `the hand sinks ${depth} m into the board, ${who}`)
   const rails = Math.max(...all.map(({ x, y, z }) => Math.min(y, lip - y, Math.max(
     Math.min(end - Math.abs(x), Math.abs(x) - (end - board), d / 2 - Math.abs(z)),
     Math.min((d + board) / 2 - Math.abs(z), Math.abs(z) - (d - board) / 2, w / 2 - Math.abs(x)),

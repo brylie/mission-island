@@ -46,7 +46,10 @@ test('both hands hold the ends of the tea tray, fingers below and thumb along th
       const miss = Vector3.Distance(mark, new Vector3(sign * end, under, -back))
       assert.ok(miss < 0.001, `the hand misses the rim by ${miss} m, ${who}`)
       assert.ok(crew.arms[i].position.length() < 1e-6, `the shoulder stays in its socket, ${who}`)
-      checkTrayHold(skins[i](crew.hands[i], tray), who)
+      const held = skins[i](crew.hands[i], tray)
+      checkTrayHold(held, who)
+      const palmInside = { ...held, all: [...held.all, new Vector3(sign * 0.24, -0.001, -back)] }
+      assert.throws(() => checkTrayHold(palmInside, who), /into the board/, `a palm inside the board is noticed, ${who}`)
     }
   }
 })
