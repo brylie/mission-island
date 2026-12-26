@@ -156,6 +156,43 @@ test('gear carried into danger goes back into the pickup bed on respawn', (t) =>
   assert.ok(distance(flashlight, crew.state.vehicles.pickup) < 3)
 })
 
+test('gear carried on its edge lies flat once it is out of the hand', (t) => {
+  for (const kind of ['first-aid', 'ring-buoy']) {
+    const id = gearId(kind)
+    const lay = (leave) => {
+      const { join, advance } = setup(t, { players: [player(0, lookout)], arrange: holding(kind) })
+      const crew = join(tokens[0])
+      advance()
+      assert.notEqual(crew.state.items[id].rotation, null, `${kind} is turned in the hand`)
+      crew.request(...leave)
+      advance()
+      return crew.state.items[id]
+    }
+    for (const leave of [['interact', { choice: { action: 'put-down' } }], ['respawn']]) {
+      const item = lay(leave)
+      assert.equal(item.holder, null)
+      assert.equal(item.rotation, null, `${kind} after ${leave[0]}`)
+    }
+  }
+})
+
+test('gear left by a crewmate who never came back lies flat, and so does a tilted piece in an old save', (t) => {
+  for (const kind of ['first-aid', 'ring-buoy']) {
+    const id = gearId(kind)
+    const { join, advance, elapse, game } = setup(t, { players: [player(0, lookout)], arrange: holding(kind) })
+    const crew = join(tokens[0])
+    advance()
+    const tilted = { ...crew.state.items[id].rotation }
+    crew.close()
+    elapse(13_000)
+    const left = game.snapshotForSave().world.items[id]
+    assert.equal(left.holder, null)
+    assert.equal(left.rotation, null)
+    const { game: restored } = setup(t, { arrange: (save) => Object.assign(save.world.items[id], { ...lookout, y: left.y, holder: null, stowed: undefined, rotation: tilted }) })
+    assert.equal(restored.snapshotForSave().world.items[id].rotation, null)
+  }
+})
+
 test('tools set on a shelf at Lantern Water stay above the stone and within reach, even on restore', async (t) => {
   const { ledgeTop } = await import('../src/ledge-top.ts')
   const { itemGroundClearance } = await import('../server/items.ts')

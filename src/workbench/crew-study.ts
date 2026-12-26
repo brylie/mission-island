@@ -73,7 +73,7 @@ export const crewStudy: Entry = {
     { type: 'checkbox', key: 'cap', label: 'Show cap', value: true },
     { type: 'checkbox', key: 'dyed', label: 'Use custom shirt and cap dye', value: false },
     { type: 'color', key: 'dye', label: 'Fabric dye', value: '#488a73' },
-    { type: 'checkbox', key: 'wave', label: 'Wave', value: false },
+    { type: 'checkbox', key: 'wave', label: 'Wave with a free hand', value: false },
     range('damp', 'Rain on clothes', 0, 0, 1, rainStep),
     range('glance', 'Look to one side (rad)', ...crewStudyStage.glance),
     range('stride', 'Stride length', ...crewStudyStage.stride),

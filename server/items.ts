@@ -53,7 +53,9 @@ const searchSpokes = 12
 
 // A tool carried in front can be over a solid even when its owner is clear.
 // Old saves or an elevated carrier may need a nearby patch of open grass.
+// The turn a tool takes in the hand belongs to the hold, so it lies flat once it is down.
 export function settleTool(state: Pick<Snapshot, 'greenLife'>, item: Item, carrier?: Point) {
+  item.rotation = null
   const solids = yardSolids(state)
   if (solidTop(solids, item, gearWidth) === -Infinity) return
   const clear = (p: Point) => solidTop(solids, p, gearWidth) === -Infinity && canOccupyGround(p, gearWidth, 0)

@@ -237,7 +237,7 @@ export function createCrewPresentation(meshes: MeshFactory, crew: CrewRig[], boa
   function update(state: Snapshot, frame: CrewFrame) {
     const { time, factor } = frame
     for (const [id, character] of crew.entries()) {
-      character.beat.canWave = character.beat.hanging = false
+      Object.assign(character.beat, { canWave: false, hanging: undefined })
       const node = character.root
       const player = state.players.find((entry) => entry.id === id)
       showCup(id, state, player, time)

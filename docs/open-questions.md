@@ -1,6 +1,6 @@
 # Open questions
 
-**Status: index. Last tended 2026-12-24.**
+**Status: index. Last tended 2026-12-26.**
 
 One list of everything we know we don't know: research to do, sources to find, and things learned but not built. Each line links to the page or issue that owns it. Close a line by doing the work and removing it.
 
@@ -15,7 +15,7 @@ One list of everything we know we don't know: research to do, sources to find, a
 
 - **Walks.** The six references for the [pool](field-guide/places/tide-window.md), [flowers](field-guide/places/moon-garden.md) and [sights and sound](craft/places-to-remember.md) are sourced and await human review. The automated matcher could reach three passages. Check the nine marked `unfetchable` against the originals and find an archive link for `wt-rocky-reef-refuge` in the [register](sources.yaml).
 
-- **Small jobs.** Extinguisher checks, watering seedlings, dirt on lamp glass, blocked drains, trail marking and first aid kit dates. The game already says something about each. See [small jobs](field-guide/practices/small-jobs.md#sources).
+- **Small jobs.** Extinguisher checks, watering seedlings, dirt on lamp glass, blocked drains, trail marking, first aid kit dates and the white cross on green as the usual first aid sign. The game already says something about each. See [small jobs](field-guide/practices/small-jobs.md#sources).
 - **Lost walker search.** Tracking, how volunteer teams are organised, and the safety box, which a person must check. See [searching for a lost walker](field-guide/practices/lost-walker-search.md#sources).
 - **Wildfire.** A fire-behaviour source for fuel, weather, topography and fighting tactics. UK spring fire timing and human ignition. Scots pine bark and fire, and recovery after burning. The New York State fire tower study behind the cross-bearing claim. See [wildfire](field-guide/processes/wildfire.md#sources).
 - **Thunder safety box.** A person must check the box in [how sound travels](field-guide/processes/sound-and-distance.md#measure-a-distance-by-counting) against the current National Weather Service page. A UK source is still needed.
@@ -86,6 +86,9 @@ One list of everything we know we don't know: research to do, sources to find, a
 - **Farm weeks.** Bots measured the [pace](design/starter-economy.md#a-second-and-third-week). No person has played a full week. Do children read the slate, or follow the flags? Does an extra portion read as a thank you from the animal? Is 530 coins of improvements too fast?
 - **Quiet jobs.** Gravel, paint and stepping stones make no sound, and weeds share the broom's sound. Can a partner tell pulling weeds from sweeping by ear? Would a brush or gravel recipe of its own help?
 - **The full-size extinguisher.** In a walk the left hand can miss its handle by up to 7 cm, because the tank stands so close that the arm cannot fold enough ([crew character art](design/crew-character-art.md#hang-a-prop-from-the-palm)). Should the tank move out, or its handle?
+- **The wheelbarrow's handles.** `holdBarrow()` in `src/assets/crew-reach.ts` does not subtract the 5 cm between the feet and the drawn figure, as the other holds now do. Do the hands sit above the handles in the game?
+- **The Saltwind ambulance's emblem.** It has a red cross on cream on its sides. The red cross is [a protected emblem](field-guide/practices/small-jobs.md#skills-and-kit). Should it change to a white cross on green, like the first aid kit?
+- **Sand with full hands.** With a bucket and a crate, the job card says to throw the sand with **E**, but **E** sets the crate down first. Should the card say so?
 - **A full bank.** On 60-minute days a bot buys the last improvement in the second week and then saves hundreds of coins a day. What should a crew work towards next?
 - **Do the tawny owl and the pearl-bordered fritillary belong on a small island?** The sources say the owl avoids crossing water and is missing from many Scottish islands, and that the fritillary is absent from the western and northern isles. Decide whether the island is large, wooded and close enough to a mainland to hold them, or record them as a choice made for watching. The same question stands for the red fox and the common lizard. See [Highwood animals](field-guide/highwood-animals.md#the-roster).
 - Are the game's notices announced by screen readers? `#notice` and the ridge flight result (`[data-flight-result]`) in `index.html` are `role="status"` regions shown from `hidden` with their text already set, a pattern often not announced. The playtest mark toast keeps its region rendered instead. See the [Playtest and Accessibility skill](../.agents/skills/mission-island-playtest-accessibility/SKILL.md).

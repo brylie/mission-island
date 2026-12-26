@@ -11,7 +11,7 @@ import type { createCrew } from './crew.ts'
 import { organKit } from './geometry/goldfinch.ts'
 import { balance as b } from './geometry/crew-balance.ts'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
-import { grasp, hangsOddLoad, type Load } from './crew-grasp.ts'
+import { grasp, hangingLoad, type Load } from './crew-grasp.ts'
 import { holdBarrow, holdCrate, holdPoint, reachKnob, releaseShoulder, swivelElbow } from './crew-reach.ts'
 import { craft } from './geometry/crew-craft.ts'
 import { crewLegClothing } from './geometry/crew-clothing.ts'
@@ -178,7 +178,7 @@ export function poseCrew(crew: Crew, cycle: number, stride: number, airborne: bo
   const pose = shoulders(carrying, turn, amount, shift, winding, throwing, !!focus.crank)
   const { body, pelvis } = crew
   expressionFor(crew, carrying, focus, winding, blend)
-  crew.beat.hanging = hangsOddLoad(carrying, focus)
+  crew.beat.hanging = hangingLoad(carrying, focus)
   const stoop = focus.stoop ?? 0
   pose.x += stoop * b.stoop.lean
   pose.low += stoop * b.stoop.low

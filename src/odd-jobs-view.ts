@@ -227,7 +227,8 @@ export function createOddJobsView(m: MeshFactory, contact: ShaderMaterial, marke
         showThings(task, camera)
         const carried = oddCarried(task)
         // A load is out of sight while its carrier rides, sits or swims, or needs that hand for something else.
-        for (const id of carried?.by ?? []) if (crew[id].beat.hanging) props.carry(carried!.load, crew[id])
+        // One fist holds one load, so somebody on two jobs shows only the load the arm is posed for.
+        for (const id of carried?.by ?? []) if (crew[id].beat.hanging === carried!.load) props.carry(carried!.load, crew[id])
         spots.push(...waiting)
         if (site.home && (task.spots.some(({ by }) => typeof by === 'number') || (task.figure?.lead ?? null) !== null)) homes.push(site.home)
         labels.push(...tagsFor(task, viewer, waiting))

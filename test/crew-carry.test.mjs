@@ -289,10 +289,10 @@ test('an odd-job load is drawn only while the right hand is free to hold it', (t
     return crew.beat.hanging
   }
   const free = [undefined, 'tool', 'toolbox', 'ring-buoy', 'extinguisher', 'line']
-  for (const carrying of free) assert.equal(shown(carrying, { oddLoad: 'bucket' }), true, `with ${carrying}`)
-  for (const carrying of ['crate', 'barrow']) assert.equal(shown(carrying, { oddLoad: 'bucket' }), false, `with ${carrying}`)
-  assert.equal(shown('gear', { oddLoad: 'bucket', gear: 'radio' }), false, 'the radio is in that hand')
-  assert.equal(shown(undefined, {}), false, 'there is nothing to hang')
+  for (const carrying of free) assert.equal(shown(carrying, { oddLoad: 'bucket' }), 'bucket', `with ${carrying}`)
+  for (const carrying of ['crate', 'barrow']) assert.equal(shown(carrying, { oddLoad: 'bucket' }), undefined, `with ${carrying}`)
+  assert.equal(shown('gear', { oddLoad: 'bucket', gear: 'radio' }), undefined, 'the radio is in that hand')
+  assert.equal(shown(undefined, {}), undefined, 'there is nothing to hang')
 })
 
 test('the parcel’s cord loop leaves room for fingers above the lid', () => {

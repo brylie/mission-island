@@ -1,6 +1,6 @@
 # Small jobs that keep a place working
 
-**Type: explanation (practice). Real world: draft, partly sourced, not yet checked by a person. On the island: playable**, see [odd jobs and callouts](../../mechanics/odd-jobs.md). Last tended 2026-12-24. Model purpose: **illustrate** why everyday care matters.
+**Type: explanation (practice). Real world: draft, partly sourced, not yet checked by a person. On the island: playable**, see [odd jobs and callouts](../../mechanics/odd-jobs.md). Last tended 2026-12-26. Model purpose: **illustrate** why everyday care matters.
 
 A village runs on small work that nobody notices until it stops. Somebody clears the drain, checks the extinguisher and picks the net off the beach. Each job below has one idea behind it. The game shows that idea with the pay.
 
@@ -36,6 +36,8 @@ After a storm, "hanging limbs or poorly attached limbs can fall and strike clean
 
 A sack, a dry bucket, gloves and time. The skill is knowing what to leave alone.
 
+The red cross is a protected emblem under the Geneva Conventions, not a first aid sign (`brc-emblem`). The island's kits carry a white cross on green instead. That this is the usual sign for first aid is still unsourced here.
+
 ## What goes wrong
 
 - Doing too much: raking a beach bare, or tidying a wood until nothing can live in it.
@@ -61,4 +63,4 @@ Look at the tide line on a real beach. Lift a little seaweed, watch what jumps, 
 
 ## Sources
 
-`jncc-strandline-talitrids`, `irish-times-sandhoppers`, `noaa-ghost-fishing`, `woodland-trust-deadwood`, `oxfordshire-hot-ash`, `usfa-discard-ashes`, `sheep101-handling`, `aces-storm-trees`. Still to find: extinguisher checks, watering seedlings, dirt on lamp glass, blocked drains, trail marking and first aid kit dates. The game says something about each of these.
+`jncc-strandline-talitrids`, `irish-times-sandhoppers`, `noaa-ghost-fishing`, `woodland-trust-deadwood`, `oxfordshire-hot-ash`, `usfa-discard-ashes`, `sheep101-handling`, `aces-storm-trees`, `brc-emblem`. Still to find: extinguisher checks, watering seedlings, dirt on lamp glass, blocked drains, trail marking, first aid kit dates and the white cross on green as the usual first aid sign. The game says something about each of these.

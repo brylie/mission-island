@@ -15,15 +15,16 @@ interface Handful {
 
 const leftHandOnly: readonly (Load | undefined)[] = [undefined, 'tool', 'toolbox', 'ring-buoy', 'extinguisher', 'line']
 
-// An odd-job load hangs from the right hand only while nothing else needs that hand.
-export function hangsOddLoad(load: Load | undefined, { oddLoad, game, crank }: Handful) {
-  return Boolean(oddLoad && !game && !crank && leftHandOnly.includes(load))
+// The odd-job load in the right hand. It hangs there only while nothing else needs that hand.
+export function hangingLoad(load: Load | undefined, { oddLoad, game, crank }: Handful) {
+  return !game && !crank && leftHandOnly.includes(load) ? oddLoad : undefined
 }
 
 function holdRight(arm: TransformNode, root: TransformNode, load: Load | undefined, held: Handful) {
-  const { oddLoad, gear } = held
+  const { gear } = held
   if (load === 'gear' && gear) return { ...holdGear(arm, root, gear), curl: gearHold[gear].curl }
-  if (oddLoad && hangsOddLoad(load, held)) return { ...holdOddLoad(arm, root, oddLoad), curl: 1 }
+  const oddLoad = hangingLoad(load, held)
+  if (oddLoad) return { ...holdOddLoad(arm, root, oddLoad), curl: 1 }
 }
 
 function holdLeft(arm: TransformNode, root: TransformNode, load: Load | undefined, { extinguisherScale }: Handful) {

@@ -1,4 +1,5 @@
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
+import type { OddLoad } from '../odd-jobs.ts'
 import type { createCrewHead } from './crew-head'
 import { smoothstep } from '../math/smoothstep.ts'
 import { rise } from './geometry/crew-clothing.ts'
@@ -38,8 +39,8 @@ type Beat = {
   talking: boolean
   shySince?: number
   canWave: boolean
-  // The right fist has an odd-job load. The view draws the load only then.
-  hanging: boolean
+  // The odd-job load in the right fist. The view draws that load and no other.
+  hanging: OddLoad | undefined
   expression: FaceExpression
 }
 const half = 0.5
@@ -171,7 +172,7 @@ export function expression(head: Head, body: TransformNode, id: number) {
     sunGlare: 0,
     talking: false,
     canWave: false,
-    hanging: false,
+    hanging: undefined,
     expression: 'auto',
   }
   let lookDown = 0, lookSide = 0, headRoll = 0, breathPitch = 0, idleYaw = 0, voice = 0
