@@ -23,6 +23,10 @@ export const mendingPinHeight = mendingBench.geometry.pin.y
 const west = wrenCottage.x - gardenHalfWidth
 const east = wrenCottage.x + gardenHalfWidth
 const sideFenceEnd = front + sideFenceOverlap
+// The fenced garden and the house behind it, as one block. An older save moves
+// anyone inside it out, since a sagging gate would shut them in.
+const back = wrenCottage.z + wrenCottage.d * half
+export const wrenGarden = { x: wrenCottage.x, z: (fenceZ + back) * half, w: east - west, d: back - fenceZ }
 export const fenceRuns = [
   { from: { x: west, z: sideFenceEnd }, to: { x: west, z: fenceZ } },
   { from: { x: east, z: sideFenceEnd }, to: { x: east, z: fenceZ } },

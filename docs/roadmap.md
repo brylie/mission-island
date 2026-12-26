@@ -1,6 +1,6 @@
 # Mission Island roadmap
 
-**Reference · Playable features and plans · Last tended 2026-12-24**
+**Reference · Playable features and plans · Last tended 2026-12-25**
 
 This is the running record of ideas from the playtests. The [game design](game-design.md) and linked mechanic specifications describe the current rules.
 
@@ -32,7 +32,7 @@ Look for an invitation, a mystery, something to try, a memory and a reason to re
 | [West track after dark](mechanics/west-track.md) | Mark two forest bends and lead Jo to shelter alone or signal from a sail with a partner. Try changing the wait in [Storylines](storylines.md#west-track-after-dark). |
 | Ferry terminal | Harbor Depot road runs straight past a side freight yard onto the ferry ramp. After the first shift, four signatures from orders, friends or community work open a three-stage repair. Donate crew coins, fit local parts or haul timber from Seabrook to brace the landing, lay the deck and open the ramp. The flatbed can then drive onto it. [Ferry terminal](mechanics/ferry-terminal.md) |
 | Early jobs | The starter shift leads into repeat jobs at the harbor board. Haul seed crates to Island Farm or gear to Driftwood Beach, and fill fish and carrot orders at Seabrook Market. Each order adds one of four marks on the ferry charter. Neighbours, the post office, Windstone gliders and Button can also help. |
-| Neighbor favor | Wren's garden gate east of the Blue cottage drags in a groove. Borrow the toolbox from Wren's mending bench by the ferry freight yard, inspect the hinge, fetch a pin from the same bench, fit it and swing the gate. The crew is paid once and Wren takes the shortcut through the gate from the next morning. [Neighbor repairs](mechanics/neighbor-repairs.md) |
+| Neighbor favor | Wren's garden gate on Sandpiper Close drags in a groove. Borrow the toolbox from Wren's mending bench by the ferry freight yard, inspect the hinge, fetch a pin from the same bench, fit it and swing the gate. The crew is paid once and Wren takes the shortcut through the gate from the next morning. [Neighbor repairs](mechanics/neighbor-repairs.md) |
 | Ridge gliding | Borrow the free hang-glider at the Windstone Ridge rack, fly the approach and land in the meadow circle to earn the crew's aviation qualification. Either player can then fly the Mirror Pool survey, then soar the island on ridge lift and daytime thermals to record an aerial survey of every place found on foot. A partner can mark the meadow from its sign. [Ridge gliding](mechanics/ridge-gliding.md) |
 | Residents | Mara, Wren, Ines and Bram keep homes, walks and working hours on the shared clock. Each has a conversation and favors: carrots for Mara, the gate and more for Wren, fish for Ines and a staged crate for Bram. Trust is shared per resident and rises once per kept favor, except that putting right a broken promise earns none. Wren's swollen gate can break a promise, and the crew can make amends and rebuild. Conversations add small talk that fits the hour, the weather and the island's news. [Residents and favors](mechanics/resident-favors.md) |
 | Crew | Use **Set name** in the crew panel or **Options → Name**. Names appear overhead. Characters blink and have selectable uniforms and skin tones. |

@@ -1,6 +1,6 @@
 # Juniper Island • from your doorstep to Highwood
 
-**Type: design explanation · Status: master plan · Last tended 2026-12-24**
+**Type: design explanation · Status: master plan · Last tended 2026-12-25**
 
 What happens if I step into the shoal? Can you see where the fish went? A short walk from a familiar street should give one player a question and the other a way to answer it. A useful answer changes something back home. Keep discoveries shared, cottage choices personal and the ferry optional.
 
@@ -28,7 +28,7 @@ Extend the frontage and move ledger with a stable building ID, public or invited
 
 ### What fits at Amber and Blue today
 
-The [furnishing trial](../mechanics/ferry-green.md#your-own-patio) keeps the front doors and the walk between the cottages. Count these surfaces once in **each** cottage’s 104 m² target lot. The shared walk and shared lawn belong outside both counts.
+The [furnishing trial](../mechanics/ferry-green.md#your-own-patio) keeps the front doors and the walk between the cottages. Count these surfaces once in **each** cottage’s 198 m² lot. The shared walk and shared lawn belong outside both counts.
 
 | Surface per cottage | Size in metres | Area in m² |
 | --- | ---: | ---: |
@@ -37,7 +37,7 @@ The [furnishing trial](../mechanics/ferry-green.md#your-own-patio) keeps the fro
 | [Open patio](../../src/assets/geometry/yard.ts), including the path | 4.8 × 2.4 | 11.52 |
 | Total ground in these three surfaces | | **42.63** |
 
-The shell and garden room together occupy **31.11 m²**. The patio adds no enclosed floor. The [area schedule](#property-area-schedule) sets no fixed share for building or growth on a player plot. The [property survey](../workbench.md#property-survey) counts the shell and garden room as structures, but not the patio, so its open ground includes the patio. The lot boundaries still need to be settled. The future 7 × 6 m room needs a verified fit or a linked interior.
+The shell and garden room together occupy **31.11 m²**. The patio adds no enclosed floor. The [area schedule](#property-area-schedule) sets no fixed share for building or growth on a player plot. The [property survey](../workbench.md#property-survey) counts the shell and garden room as structures, but not the patio, so its open ground includes the patio. The future room has ground beside the cottage. Test its door, camera and roof there before moving the chest and wardrobe.
 
 The [patios](../../src/garden-sites.ts) leave 2.2 m between their edges and end 1.24 m before the lawn. With a chair, tub and lamp on both patios, the middle walk and the 1.2 m lane through each patio stay open. Both players can walk to the paired entrance points and back. When the [movement code](../../src/simulation/movement.ts) searches for a fresh recovery location, its wider 0.4 m probe rejects the left point. The wardrobe is 0.27 m away. Both points passed that check at Z −7.95, 0.8 m toward the street. Recheck both approaches before connecting an interior.
 
@@ -58,7 +58,29 @@ A shop should feel like a place where people spend time. Start with a visit thro
 
 The tea room is the first shop built for this visit. Its public ground floor is about 65 m² inside an 8.4 × 8.4 m shell, with four tables, a self-service counter and the home upstairs kept private. [Tide Tea](../mechanics/tide-tea.md) lists the dimensions and paths. Automated tests with two players cover pouring, sitting at one table and leaving. The busiest route still needs a walk with two people at the keyboard, and the cake board and tea samples are not things you can try yet. Use the same test for future shops.
 
+### Homes with room to grow
+
+Two decisions shape the homes. **Each player keeps their own house**, so each can choose how it looks inside and out. **Every resident gets a home of their own**, with rooms, furniture, a garden and planting that show who lives there. Downtown Seabrook stays mostly shops and public buildings.
+
+Amber and Blue now each have an **18 × 11 m (198 m²)** lot, up from 104 m². They sit either side of the Juniper trail, stop short of the shared lawn, and measure about 140 and 135 m² of open ground in the [property survey](../workbench.md#property-survey). Both have a clear rectangle at least 9 m deep beside the present cottage. A walk-in room the size of [Tide Tea](../mechanics/tide-tea.md) would fit there with garden to spare. The southern 2 m of both lots still overlaps the plan for the freight yard. The open-ground figures leave that strip out. Settle the boundary before building there. The cottages, doors, chests and patios have not moved yet.
+
+**Sandpiper Close** is the street for the residents. It leaves Harbor Road at x 2, runs south for about 30 m and ends in a turning loop near the south shore. The paved circle is about 15.4 m across. The rescue pickup turns in a radius of 8 m, so it has to back up once there: the body of a turning vehicle needs room outside the path of its wheels. The street is straight because the ground is level. Roads here [bend only for contours and switchbacks](decisions.md). The ground is flat and dry, and no lot touches another plan or the volleyball court on the beach.
+
+| Lot | Centre and size in metres | What suits it |
+| --- | --- | --- |
+| Wren, playable now | −8.5,−12.9 · 13 × 12 | The gate opens south onto the Bench path, a short walk from the mending bench. |
+| Shore lot | −10.35,−26 · 11 × 11 | Smallest lot, closest to the ferry and the water. |
+| Corner lot | 13,−1.5 · 13 × 12 | First house from Harbor Road. The person who lives here sees everyone come and go. |
+| Middle lot | 13,−13 · 13 × 10 | Sheltered on all sides. Shore stones split the ground, so the largest clear rectangle is 8.5 × 4.5 m. Move some before placing a 60 m² house. |
+| Circle lot | 19.5,−26.5 · 13 × 12 | Faces the loop, with volleyball and the sea beyond the garden. Keep the back clear of the beach walk. |
+
+The gardener, weaver, baker and keeper houses on the Ferry Green loop have no named resident yet. With the four open lots here, that makes room for eight more people without another street. That is room, not a target. Plan for about 5 to 10 residents besides the players, a group small enough to get to know. Six live here now: Tove, Kit, Mara, Wren, Ines and Bram. Choose who they are first, then draw the house. The homes should differ in what is in the garden, by the door and in the window, not only in paint.
+
+The ground south of the loop stays open to everyone, so the shore is not walled off by private gardens.
+
 ### Reserve a shared home plot
+
+**On hold · 2026-12-25.** Work now goes to a separate home for each player. This reserve stays on record in case a crew asks for a joint project later.
 
 Scout a single **40 × 36 m (1,440 m²)** plot near Seabrook. The total is a planning target. Players decide how much land goes to rooms, a workshop, open space, a garden or a patio, including none for any optional use. Keep the whole usable plot available to redesign over time. Do not partition it into prescribed uses or require a particular improvement to progress. Preserve safe access, public routes, neighbours and sensitive habitat. Keep Amber and Blue usable until the crew chooses to move.
 
@@ -154,12 +176,13 @@ Pittenweem in Fife has a market above a working harbour, connected by Water Wynd
 | 52.62,52.35 · 7.2 × 2 | Bocce between the workshop and north leg of the loop. | Keep seats, planting and delivery points outside both ends of the lane. |
 | 21.5,51.8 · 10 × 8.4 | Schoolhouse, a [classroom you can walk into](../mechanics/school-bell.md), facing its own court. The old corner by High Street was boxed in by the pavement and the short cut. | Court baseline to the south, and the gate path from the west crossing |
 | 35,23.9 · 12 × 9 | Village hall, library and post. The door, atlas, hatch and fire stand kept their places. The building grew sideways and back. Tove walks from the tea room to x 35, then north to the hatch. | Door at x 35, station at 32.5,18, bench at 41,17.65, lamp at 34,17.45 |
+| −8.5,−12.4 · 4.5 × 3.9 | Wren’s cottage, first on [Sandpiper Close](#homes-with-room-to-grow). | Gate to the south, back door to the north, and the Bench path to the ferry yard |
 | 26.4,1.3 · 8.4 × 7.6 | Ines’s coral house, facing north beside the market where she works. | Her porch, the beach walk to the east and the market’s west side |
 | 51.5,23.6 · 8.4 × 8.4 | Tide Tea, the first [shop you can walk into](../mechanics/tide-tea.md), with Tove’s home upstairs. | Open door at x 51.5, east walk at x 57 and the garden walk at x 43.6 |
 | 39,2.6 · 6 × 5 | Covered market, produce, clothing, general goods and directions to the green. | Counter faces north, preserve runoff and barrow access |
 | 52,1 · 10 × 8.2 | Clinic, cupboard and a quiet evening drop for supplies. Moved 4 m east to leave the market room to grow. | Approach from south pavement, ramp on the west wall, Sailmakers’ walk |
 | 36.83,−1.19 to 40.41,−1.19 | Green produce stall and red market kitchen behind the covered market. | Keep the west turn open for deliveries and the long table at 36.38,−5.47 accessible from either end. |
-| 24,−12 | Former farm frontage, held open for larger premises and a wider village centre. | Keep the beach walk, Seabrook market approaches and final glide to Shellglass clear. |
+| 28,−12 | Former farm frontage, held open for larger premises and a wider village centre. | Keep the beach walk, Seabrook market approaches and final glide to Shellglass clear. |
 | −44,120.2 | Six beds in the clearing beyond Juniper Hollow. Pump at −39.25,119.1 and open dairy east of the lane. | Tractor at −25.9,108 and fire stand at −31.4,104.49 |
 | 34.5,69.3 · 47,69.8 · 59.5,69.3 | Gardener, weaver and Kit’s loft on Cottage Row, each 8 × 7.6 with 4.5 m between them. | North walk, porch steps and the crossing at x 48 |
 | 75.6,38 · 75.6,52 | Baker and keeper overlooking the east walk, each 8.2 × 8.2. Fronts stay on the same line. | Face west with separate stone paths |
@@ -185,9 +208,13 @@ Walk the proposed plot boundary and mark protected public paths, habitat, slopes
 
 | Property | Gross plot m² | Building m² | Usable inside m² | Growth m² | Space to fit |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Amber cottage | 104 (6.5 × 16) | Flexible | Flexible | Flexible | Preserve the entry, chest, mirror and rear access. Keep the shared walk clear. |
-| Blue cottage | 104 (6.5 × 16) | Flexible | Flexible | Flexible | Preserve the cottage entrance and walk to the shared yard. |
-| Wren’s cottage | 156 (12 × 13) | 32 | 24 | 24 | Garden, gate swing, side and rear routes, room for a neighbour who visits. |
+| Amber cottage | 198 (18 × 11) | Flexible | Flexible | Flexible | Preserve the entry, chest, mirror and rear access. Keep the shared walk clear. |
+| Blue cottage | 198 (18 × 11) | Flexible | Flexible | Flexible | Preserve the cottage entrance and walk to the shared yard. |
+| Wren’s cottage | 156 (13 × 12) | 32 | 24 | 24 | Garden, gate swing, side and rear routes, room for a neighbour who visits. |
+| Sandpiper Close, shore lot | 121 (11 × 11) | 40 | 34 | 20 | A small home facing the ferry and the water. |
+| Sandpiper Close, corner lot | 156 (13 × 12) | 60 | 54 | 24 | Front garden on the corner with Harbor Road. |
+| Sandpiper Close, middle lot | 130 (13 × 10) | 60 | 54 | 24 | Sheltered garden, clear of the frontage behind it. |
+| Sandpiper Close, circle lot | 156 (13 × 12) | 60 | 54 | 24 | Faces the turning loop, with the beach walk kept clear behind. |
 | Bram’s home and depot office | 160 (10 × 16) | 50 | 60 over two floors | 20 | Office and home have separate uses. Preserve the rear door and freight approach. |
 | Mara’s cottage | 120 (10 × 12) | 35 | 27 | 18 | Porch parcel drop, net or gear stand, clear fishing-dock walk. |
 | Ines’s cottage | 154 (11 × 14) | 64 | 58 | 20 | A usable porch, sheltered garden and direct walk to the market. |
@@ -203,7 +230,7 @@ Walk the proposed plot boundary and mark protected public paths, habitat, slopes
 | Seabrook Market | 126 (9 × 14) | 60 | 46 | 24 | Produce and general goods, a browseable clothing area, stock access and the barrow hand-in. |
 | Farmers market and cooking court | 180 (12 × 15) | 48 | 34 covered | 32 | Produce stalls, a kitchen bench and shared table. Keep the market walk and cart turn clear. |
 | Kit’s workshop and household shoppe | 182 (13 × 14) | 72 | 54 | 30 | Two-person showroom, catalogue, workbench, stock access and the marked load square. |
-| Former farm frontage | 384 (24 × 16) | 100 | 75 | 90 | Town expansion reserve. Verify the walk to Driftwood and market circulation before allocating parcels from it. |
+| Former farm frontage | 256 (16 × 16) | 100 | 75 | 90 | Town expansion reserve, 8 m narrower since Sandpiper Close took the west end. Verify the walk to Driftwood and market circulation before allocating parcels from it. |
 | Shared crew home | 1,440 (40 × 36) | Flexible | Flexible | Flexible | Compare freely chosen layouts on one continuous plot. Leave both players a way in and out. |
 
 #### Working, shared and outlying properties
@@ -238,13 +265,13 @@ Expanding the old farm would have put a dairy beside a swimming beach and used g
 
 From this angle, a larger shop could open onto High Street while a person on the beach walk could still see the sea. Check any proposed footprint from the street, the path and the last part of the Shellglass glide. The [Workbench](../workbench.md) view is `seabrook-frontage`.
 
-The [first frontage check](../playtests/findings.md#the-ground-left-for-seabrook) fits a possible **10 × 10 m** building and **90 m²** of connected growth west of Beach Trail. There is room in the study to stay outside the Beach Trail bend thermal, with less than 30 cm to spare. Leave the eastern part of the former farm open to the path. Check a roof and the walk from the school before deciding what belongs here. The frontage remains available.
+The [first frontage check](../playtests/findings.md#the-ground-left-for-seabrook) fitted a 10 × 10 m building and 90 m² of growth west of Beach Trail. That ground is now the corner lot on [Sandpiper Close](#homes-with-room-to-grow), so the result no longer applies. The remaining 16 × 16 m frontage measures about 167 m² open, with a clear 9 × 14.5 m rectangle. Repeat the building, growth, walking and glide checks there before deciding what belongs on it. Leave the way to the beach open.
 
 **Working site.** The current farm occupies roughly **53 × 30 m (1,590 m²)** from **x −66 to −13, z 104 to 134**. The beds sit at **(−44, 120.2)**. The stock field east of the dairy is about **347 m²** (18 × 19 m). The sheep meadow to the west is about **150 m²** (15 × 10 m). The **4.1 m** gravel lane branches from Highwood fire road around **(−86, 66)**. Keep the freight drop near **(−43, 108)** and tractor bay near **(−26, 108)** accessible. The working area includes the six beds and the space between stations.
 
 **Checking the edges at `19f5e5a` with the farm changes.** The 53 × 30 m figure rounds the [working layout](../../src/worlds/starter/layout/sites.ts). The tree at the sheep meadow reaches x −65.77 at its trunk. The east fence reaches x −12.6, about 40 cm east of the rounded rectangle. South of the lane the extinguisher post starts at z 104.02. The northernmost fire point in Long Acre hedge is at z 133.5. Windbreak trees extend to z 137.75 and follow the public approach west of the farm. The [open dairy](../../src/assets/geometry/farm-shelter.ts) has a roughly 3.4 × 10.2 m roof. Its three bays do not provide an indoor workroom.
 
-**Proposed reserve.** Survey **x −70 to −10, z 100 to 140**, or **60 × 40 m (2,400 m²)** gross. Allow 240 m² for covered buildings, 350 m² for crops and margins, 520 m² for stock and turnout, 480 m² for the workyard and circulation, and 420 m² of contiguous expansion ground. The remaining 390 m² accommodates hedges, drainage, and adjustments to fit the terrain. Preserve passing space for someone carrying a basket, a parked barrow and a loaded vehicle turning at the workyard. Survey the shared home elsewhere. Protect Juniper Hollow’s wildlife routes, the Long Acre hedgerow, Mirror Pool, the fire road and the flight approaches. Keep the former farm frontage near **(24, −12)** available for town uses.
+**Proposed reserve.** Survey **x −70 to −10, z 100 to 140**, or **60 × 40 m (2,400 m²)** gross. Allow 240 m² for covered buildings, 350 m² for crops and margins, 520 m² for stock and turnout, 480 m² for the workyard and circulation, and 420 m² of contiguous expansion ground. The remaining 390 m² accommodates hedges, drainage, and adjustments to fit the terrain. Preserve passing space for someone carrying a basket, a parked barrow and a loaded vehicle turning at the workyard. Survey the shared home elsewhere. Protect Juniper Hollow’s wildlife routes, the Long Acre hedgerow, Mirror Pool, the fire road and the flight approaches. Keep the former farm frontage near **(28, −12)** available for town uses.
 
 **Expansion check still open.** Keep the targets of 240 m² for buildings, 170 m² of usable interior and 420 m² of connected growth. The straight strip north of the working area is only 360 m² before allowing for the slope and windbreak. The [ground survey](../playtests/findings.md#island-farm-growth-study) found a possible connection round the east side of the pasture. At 2.25 m wide it links about 509 m². Widening the passage to 2.5 m splits the ground into pieces. The largest covers about 260 m². Using that width would leave a shortfall of about **160 m²**.
 

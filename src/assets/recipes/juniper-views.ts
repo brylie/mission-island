@@ -1,4 +1,8 @@
 export const juniperViews = {
+  'close-arrival': { label: 'Turning into Sandpiper Close', kind: 'landscape', eye: { x: 3.4, z: 9.5, height: 2.6 }, look: { x: 0.5, z: -14, height: 0.6 }, fov: 1.05, hour: 10, weather: 'clear' },
+  'close-gate': { label: 'Wren’s gate on the Bench path', kind: 'landscape', eye: { x: -12.8, z: -22.6, height: 2.1 }, look: { x: -8.3, z: -14.2, height: 1.3 }, fov: 1.02, hour: 10, weather: 'clear' },
+  'close-above': { label: 'Sandpiper Close and its open lots', kind: 'landscape', eye: { x: 28, z: -50, height: 26 }, look: { x: 0, z: -14, height: 0 }, fov: 1.02, hour: 10, weather: 'clear' },
+  'player-lots': { label: 'Room beside Amber and Blue', kind: 'landscape', eye: { x: -34, z: -25, height: 17 }, look: { x: -48.5, z: -2, height: 0 }, fov: 1.1, hour: 10, weather: 'clear' },
   'farm-outbound': { label: 'Leaving High Street for Island Farm', kind: 'landscape', eye: { x: 19.22, z: 11.9, height: 1.77 }, look: { x: 12.57, z: 15.62, height: 1.42 }, fov: 1.02, hour: 10.1, weather: 'clear' },
   'farm-homeward': { label: 'Back to the lane from the dairy', kind: 'landscape', eye: { x: -36.1, z: 118.38, height: 1.81 }, look: { x: -39.35, z: 111.05, height: 1.38 }, fov: 1.02, hour: 10.1, weather: 'clear' },
   'farm-return-turn': { label: 'Taking Highwood back towards the village', kind: 'landscape', eye: { x: -85.95, z: 77.63, height: 1.78 }, look: { x: -84.43, z: 69.23, height: 1.22 }, fov: 1.06, hour: 10.1, weather: 'clear' },

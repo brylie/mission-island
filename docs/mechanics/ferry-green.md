@@ -1,6 +1,6 @@
 # Ferry Green and the garden rooms
 
-**Type · mechanic and save contract · Juniper Island · Playable · Last tended 2026-12-24**
+**Type · mechanic and save contract · Juniper Island · Playable · Last tended 2026-12-25**
 
 Kit lives in the blue loft on Cottage Row. From 08:00 Kit walks down the north crossing to the furniture workshop and starts back at 17:00. Press **E** beside the outdoor samples to step inside Kit’s workshop, even when Kit is at home. No order has to be running.
 
@@ -85,7 +85,7 @@ From the garden shelf, put out the **Barrel garden**. Finish placing it and choo
 
 These Sailflowers are made up. In Juniper’s game the new one borrows a colour from one side, a petal shape from the other and its favourite light from either. Two copper flowers always give copper. A sun and a dusk flower can give either. Put the barrel away and the little book goes with it. You can try another idea without spending coins or losing a design.
 
-**A small invitation.** Leave a seat near the flowers and enough room for somebody to walk up to it. Try the loft bunks to pass the afternoon together. On a dry evening Wren sometimes comes through the back of the lilac cottage after work. You can sit beside her. She remembers the first open flower in the middle while she’s sitting there. On the way home she can tell you what she made. Look carefully at the seat when she’s gone, or ask her about it next time you’re in town. There’s no need to wait for her.
+**A small invitation.** Leave a seat near the flowers and enough room for somebody to walk up to it. Try the loft bunks to pass the afternoon together. On a dry evening Wren sometimes leaves by the back door of the lilac cottage after work, crosses Harbor Road and comes round behind Blue. You can sit beside her. She remembers the first open flower in the middle while she’s sitting there. On the way home she can tell you what she made. Look carefully at the seat when she’s gone, or ask her about it next time you’re in town. There’s no need to wait for her.
 
 ## Three traces of an earlier crew
 

@@ -38,6 +38,8 @@ export interface GradedRoad {
   // How far past each end the road's strip carries on square to reach the road it joins (its
   // host's centreline), or 0 at a free end.
   joins: { start: number, end: number }
+  // A turning loop comes back to its own first point, so it has no free ends to cut square.
+  closed: boolean
 }
 
 // One road's say at a point.
@@ -166,16 +168,21 @@ function gradeNetwork(network: RoadNetwork, natural: GroundFunction): GradedRoad
     const banks = kind.graded ? roadBanks(road.kind, profile, halfFormation, kind.crown, natural) : []
     const reach = (sample: RoadSample | undefined, host: GradedRoad | undefined) => (sample && host ? nearest(host.profile, sample).distance : 0)
     const joins = { start: reach(profile[0], hosts[0]?.host), end: reach(profile[profile.length - 1], hosts[1]?.host) }
-    graded.push({ id: road.id, name: road.name, kind: road.kind, layout: road.layout, profile, banks, halfWidth, halfFormation, graded: kind.graded, joins })
+    const start = profile[0], finish = profile.at(-1)
+    const closed = Boolean(start && finish && profile.length > minKeptSamples && Math.hypot(start.x - finish.x, start.z - finish.z) < closedGapM)
+    graded.push({ id: road.id, name: road.name, kind: road.kind, layout: road.layout, profile, banks, halfWidth, halfFormation, graded: kind.graded, joins, closed })
   })
   return graded
 }
+
+// How close a road's last point must come to its first to make a loop.
+const closedGapM = 0.01
 
 // A paved road's free ends stop square: a box whose distance counts from the end row on both
 // sides of it, so the field has no kink there for a mesh to trace badly. Returns how far across the
 // road a point must be taken to be, and which samples are square ends.
 function squareEnd(graded: GradedRoad, s: RoadProfileSample, point: Point) {
-  const ends = graded.graded ? [] : [graded.joins.start === 0 ? 0 : -1, graded.joins.end === 0 ? graded.profile.length - 1 : -1].filter((end) => end >= 0)
+  const ends = graded.graded || graded.closed ? [] : [graded.joins.start === 0 ? 0 : -1, graded.joins.end === 0 ? graded.profile.length - 1 : -1].filter((end) => end >= 0)
   let across = 0
   for (const end of ends) {
     const e = graded.profile[end], outward = end === 0 ? -1 : 1

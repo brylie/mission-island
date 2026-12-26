@@ -1,5 +1,6 @@
 import { practiceStop, practiceStopRadiusM, practiceStopSpeedMps, type LearnerVehicleId } from '../src/learner-vehicles.ts'
-import { depotLane, greenRoad, harborRoad, lerp } from '../src/paved-roads.ts'
+import { lerp } from '../src/paved-roads.ts'
+import { roads } from '../src/routes.ts'
 import type { Snapshot } from '../src/protocol.ts'
 import { onFord } from '../src/road-grading.ts'
 import { inFloodedChannel } from '../src/stream-flow.ts'
@@ -29,9 +30,9 @@ const retrySeconds = 2
 // Sample long paved segments as well as the closely spaced Highwood profiles.
 // Face along the road in whichever direction needs the smaller turn.
 function* nearbyPoses(origin: Pose) {
-  const roads = [harborRoad, depotLane, greenRoad, ...gradedRoads().map(({ profile }) => profile)]
+  const lines = [...roads, ...gradedRoads().map(({ profile }) => profile)]
   const candidates: Pose[] = []
-  for (const road of roads) {
+  for (const road of lines) {
     for (let i = 1; i < road.length; i++) {
       const a = road[i - 1], b = road[i]
       const length = distance(a, b)

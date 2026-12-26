@@ -1,6 +1,6 @@
 # Playing on Juniper Island
 
-**Player guide · Playable on Juniper · Last tended 2026-12-24**
+**Player guide · Playable on Juniper · Last tended 2026-12-25**
 
 Join the same host using the [LAN instructions](../README.md#play-on-your-local-network). On your first visit, enter a game name or choose **Skip for now** to play as Crew 1 or Crew 2. The host saves your name and shows it above your character. Change it later in the crew panel or **Options → Crew appearance**.
 
@@ -113,7 +113,7 @@ Before ordering crates, check your pockets at the yard pallet. You can fit a pie
 
 ## Helping Wren
 
-Wren lives in the lilac-roofed cottage just east of the Blue cottage. The garden gate drags a groove in the path and sticks a short way open. Try it and you can't squeeze through. Talk to Wren at the cottage, or at the mending bench beside Harbor Depot road, at the edge of the ferry freight yard, during the day. Wren lends you the red toolbox on that bench. Inspect the hinge with **E**, pick up a hinge pin from the tray on the bench, and fit it at the gate with the toolbox close by. Then swing the gate to test it. One of you can do all of it, or split the work: one inspects and holds the toolbox while the other fetches the pin. The crew bank gets five coins once, and Wren remembers who helped. If your crewmate leaves with the toolbox, ask Wren to put it back on the bench. Come back the next morning to see Wren use the gate. See [neighbor repairs](mechanics/neighbor-repairs.md) for the details.
+Wren lives in the lilac-roofed cottage on Sandpiper Close. Cross Harbor Road from your cottages and take the first street toward the sea, or follow the footpath east from the mending bench. The garden gate drags a groove in the path and sticks a short way open. Try it and you can't squeeze through. Talk to Wren at the cottage, or at the mending bench beside Harbor Depot road, at the edge of the ferry freight yard, during the day. Wren lends you the red toolbox on that bench. Inspect the hinge with **E**, pick up a hinge pin from the tray on the bench, and fit it at the gate with the toolbox close by. Then swing the gate to test it. One of you can do all of it, or split the work: one inspects and holds the toolbox while the other fetches the pin. The crew bank gets five coins once, and Wren remembers who helped. If your crewmate leaves with the toolbox, ask Wren to put it back on the bench. Come back the next morning to see Wren use the gate. See [neighbor repairs](mechanics/neighbor-repairs.md) for the details.
 
 ## Getting to know the neighbors
 
@@ -133,7 +133,7 @@ Wren lives in the lilac-roofed cottage just east of the Blue cottage. The garden
 
 Missed a purchase while driving? Stop and open **Crew guide → Recent receipts from Kit’s**. Look for the [last two receipts since you connected](mechanics/ferry-green.md#inside-kits-workshop). Free finish switches count too.
 
-**Arrange something together.** Pieces labelled **Shared lawn** go on the [shared garden shelf](mechanics/ferry-green.md#a-place-for-two). Try **E** by the open paint box behind Blue. You can set out a bench and a tea table from the first morning, even with no coins. Set a barrel beside a seat. Choose **Grow flowers** to try [two colours together](mechanics/ferry-green.md#a-visitor-for-the-evening). Leave a little path from the lilac cottage. Talk to Kit after finishing the first shift and look for the old bell. There is still a story to follow after the ferry opens. See [Ferry Green](mechanics/ferry-green.md) for all the clues.
+**Arrange something together.** Pieces labelled **Shared lawn** go on the [shared garden shelf](mechanics/ferry-green.md#a-place-for-two). Try **E** by the open paint box behind Blue. You can set out a bench and a tea table from the first morning, even with no coins. Set a barrel beside a seat. Choose **Grow flowers** to try [two colours together](mechanics/ferry-green.md#a-visitor-for-the-evening). Leave a way in from the road side of the lawn. Talk to Kit after finishing the first shift and look for the old bell. There is still a story to follow after the ferry opens. See [Ferry Green](mechanics/ferry-green.md) for all the clues.
 
 Mara fishes from the small dock, Ines keeps the Seabrook Market stall, and Bram keeps the freight tally beside the Harbor Depot job board. Each walks to work in the morning and home in the evening on the shared clock. Aim at a resident and press **E** to talk. Look for **Agree to help** or an offer like **Offer to bring carrots**. If Mara or Kit is telling you about the blue boat, choose **Something else…** for ordinary favors. For a shared mystery, ask about [Penny](mechanics/ferry-green.md#penny-post). The navigator can keep the turns on screen with **Crew guide → Follow Penny Post**. Mara would like two carrots, Ines two fish, and Bram a crate set down in the yellow bay beside the depot. Either of you can agree, and either can finish it. The crew bank gets five coins once, the resident trusts the crew a little more, and their greeting changes. Talk again another day and they'll have something new to say about the weather, the island or the neighbors.
 

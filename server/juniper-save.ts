@@ -14,6 +14,7 @@ import { farmLots, moveFarm, onFarmPlinth } from './farm-move.ts'
 import { pastureSolids } from '../src/pasture-solids.ts'
 import { highRoadUprights, passageSolids } from '../src/passage-solids.ts'
 import { playgroundSolids } from '../src/playgrounds.ts'
+import { wrenGarden } from '../src/gate-layout.ts'
 import { greenFootprints, printStand, tallyStand } from '../src/garden-sites.ts'
 import { fireWatches } from '../src/fire-watch.ts'
 import { crateHalfSize } from '../src/simulation/cargo.ts'
@@ -76,6 +77,7 @@ const newLots = [
   ['passage', passageSolids],
   ['playgrounds', newObstacles],
   ['broadStreet', broadStreet],
+  ['sandpiperClose', [wrenGarden]],
 ] as const
 
 function needsRoom(point: Point, radius: number, layout?: IslandSave) {
@@ -100,12 +102,19 @@ function updateLookouts(save: IslandSave) {
   else delete fire.bearings
 }
 
+// A visit stores when Wren set out, not where Wren is, so the longer walk would put
+// Wren somewhere else. Drop it, and Wren can call another evening.
+function endOldVisit(save: IslandSave) {
+  if (!save.sandpiperClose) delete save.world.greenLife?.garden?.visit
+}
+
 // Only the first restore of an earlier layout can move a parked vehicle. Translate
 // seats and the complete bed stack with it. Avoid both the new walls and parked neighbours.
 export function prepareJuniperSave(original?: IslandSave) {
   if (!original || layouts.every((key) => original[key])) return original
   const save = structuredClone(original)
   updateLookouts(save)
+  endOldVisit(save)
   moveFarm(save)
   for (const key of layouts) save[key] = true
   const { truck, vehicles, items } = save.world

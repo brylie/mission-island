@@ -1,6 +1,6 @@
 # Starter Island playtest findings
 
-**Playtest log · Active on Juniper Island · Last tended 2026-12-24**
+**Playtest log · Active on Juniper Island · Last tended 2026-12-25**
 
 Keep observations from actual sessions here. The [first-payday guide](starter-island-first-payout.md) sets up the opening, the [second-shift brief](../design/second-shift.md) tests what brings players back, and the [economy sheet](../design/starter-economy.md) holds timings and bank arithmetic.
 
@@ -87,7 +87,7 @@ Check each rectangle, including its edges, every 12.5 cm with [the host's walkin
 
 #### The ground left for Seabrook
 
-Use `seabrook-frontage` to look at the [town reserve](../design/juniper-island.md#the-forest-road-to-island-farm) at `19f5e5a` with the farm changes. Test the 384 m² allocation at x 5 to 29, z −12 to 4. The rectangle stays about 83 cm west of the [beach walk](../../src/worlds/starter/layout/routes.ts). Some of the ground includes rocks and trees. A first layout leaves them in place.
+Use `seabrook-frontage` to look at the [town reserve](../design/juniper-island.md#the-forest-road-to-island-farm) at `19f5e5a` with the farm changes. Test the 384 m² allocation at x 5 to 29, z −12 to 4. The rectangle stays about 83 cm west of the [beach walk](../../src/worlds/starter/layout/routes.ts). Some of the ground includes rocks and trees. A first layout leaves them in place. On 2026-12-25 most of this building’s ground became the corner lot on [Sandpiper Close](../design/juniper-island.md#homes-with-room-to-grow).
 
 - Try a 100 m² building at x 9.5 to 19.5, z −6.5 to 3.5. Its north face looks towards High Street. The 75 m² usable inside is still a design target.
 - Keep 67.5 m² to the west at x 5 to 9.5, z −11.5 to 3.5 and 22.5 m² behind at x 9.5 to 14, z −11.5 to −6.5. They join to make **90 m²**. The shallowest gap to the road formation is 1.22 m along the growth area.

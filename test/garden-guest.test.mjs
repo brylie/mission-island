@@ -53,7 +53,7 @@ test('both clocks bring the same visitor by the back door and leave the right em
     const garden = teaGarden()
     const state = { greenLife: { garden }, dayMinutes, players: [], gateRepair: { stage: 'sagging', pinHolder: null } }
     let previous, heard = 0
-    for (let i = 0; i < 1100; i++) {
+    for (let i = 0; i < 1550; i++) {
       state.islandTime = 229 + i * 0.1 * calendarRate(dayMinutes)
       state.weather = weatherAt(state.islandTime)
       teaTime(state)
@@ -78,9 +78,12 @@ test('an evening caller resumes at the same place after a save, then remembers t
   const h = setup(t, {
     players: [player(0, yard.invitation)],
     arrange(save) {
+      // Wren has set out and is already across Harbor Road.
+      const garden = teaGarden()
+      assert.ok(teaTime({ greenLife: { garden }, dayMinutes: 60, players: [], islandTime: 229, gateRepair: {}, weather: weatherAt(229) }))
       save.dayMinutes = 60
-      save.islandTime = 229
-      save.world.greenLife = { ...firstGreen(), garden: teaGarden() }
+      save.islandTime = 229 + 22 * calendarRate(60)
+      save.world.greenLife = { ...firstGreen(), garden }
     },
   })
   const a = h.join(tokens[0])
@@ -105,7 +108,7 @@ test('one soft seat sound at arrival and a memory of the original flower after t
   assert.ok(teaTime(state))
   const { place } = teaRoute(state, teaDrive)
   const start = state.islandTime
-  for (let tick = 0; tick <= 300; tick++) {
+  for (let tick = 0; tick <= 520; tick++) {
     state.islandTime = start + tick / 10 * calendarRate(state.dayMinutes)
     teaTime(state)
     hear(place, globalThis.structuredClone(state))
@@ -116,7 +119,7 @@ test('one soft seat sound at arrival and a memory of the original flower after t
   assert.equal(sounds[0].cue.job.traits.kind, 'settle')
   assert.match(gardenTalk(state)[0].line, /An indigo dusk star/)
   garden.flowers.show = 0
-  state.islandTime = start + 60 * calendarRate(state.dayMinutes)
+  state.islandTime = start + 82 * calendarRate(state.dayMinutes)
   assert.ok(teaRoute(state, teaDrive) && !teaRoute(state, teaDrive).pause)
   assert.match(gardenTalk(state)[1].line, /stitched an indigo dusk star/)
 })
@@ -144,7 +147,7 @@ test('the bench still sighs if both players put away the barrel while Wren is wa
   assert.ok(teaTime(state))
   const { place } = teaRoute(state, teaDrive)
   garden.pieces = garden.pieces.filter((piece) => piece.id !== 'petals')
-  for (let tick = 0; tick <= 350; tick++) {
+  for (let tick = 0; tick <= 600; tick++) {
     state.islandTime = 229 + tick / 10 * calendarRate(state.dayMinutes)
     teaTime(state)
     hear(place, globalThis.structuredClone(state))
