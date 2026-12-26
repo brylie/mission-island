@@ -9,7 +9,7 @@ export const balance = {
   landing: { settle: 0.065, swing: 0.11, lean: 0.075, stretch: 0.13, rise: 0.14, absorb: 0.58 },
   idle: { twist: 0.061, beat: 0.84, roll: 0.026, shift: 0.011, glance: 0.012, phase: 1.94 },
   travel: { pitch: 0.056, step: 0.79, elbow: 0.72, side: 0.062, trail: 0.032, speed: 1.64 },
-  bench: { bend: 1.445, thigh: -1.395, hip: 0.134, lean: 0.063, rest: [0.125, 0.888, 0.277], curl: 0.134, gesture: 0.31, glance: 0.17, listen: 0.569, soft: 0.092, swing: 0.108, pace: 2.12, angle: -0.142, gather: 0.016 },
+  bench: { bend: 1.445, thigh: -1.395, hip: 0.134, lean: 0.063, rest: [0.148, 0.885, 0.365], sipSwivel: 0.95, curl: 0.134, gesture: 0.31, glance: 0.17, listen: 0.569, soft: 0.092, swing: 0.108, pace: 2.12, angle: -0.142, gather: 0.016 },
   rest: { elbow: 0.431, arm: 0.183, side: -0.176, easy: 0.106, change: 0.181, angle: 0.022 },
   air: { bend: 0.66, hip: 0.39, arm: -0.72, elbow: 0.27, side: 0.46 },
   box: { crouch: 0.078, settle: -0.093, pitch: 0.168, counter: -0.095, follow: -1.96, side: 0.138, shift: 0.007 },
@@ -21,6 +21,5 @@ export const balance = {
   water: { rotation: 0.108, curl: 0.51, bend: 0.61, turn: 0.34, shift: 0.16, rest: 0.43, skim: 0.28, stroke: 0.11, hand: 0.29, glance: 0.51, calm: 0.31, trail: 0.24 },
   crank: { elbow: 0.64, arm: -0.71, side: -0.16, spin: 0.36, lean: 0.343 },
   stoop: { low: 0.222, arm: -1.32, lean: 0.78, elbow: 0.224, side: -0.221, to: 1.51, aside: 0.215, roll: -0.09, face: 0.139 },
-  barrow: -1.15,
   look: { walk: 0.62, spot: 0.65, air: -0.06, rope: -0.14, cargo: 0.07 },
 } as const

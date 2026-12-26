@@ -15,6 +15,7 @@ export const barrowRig = {
   wheelZ,
   wheelHalfWidth,
   grip: { ...barrowFrame.grip.center },
+  handHold: barrowFrame.grip.handHold,
   lift,
 }
 

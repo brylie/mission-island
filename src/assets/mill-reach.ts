@@ -1,7 +1,7 @@
-import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
+import type { Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import { pickingHand, type supperScore } from '../mill-song.ts'
 import type { createCrew } from './crew'
-import { holdPoint } from './crew-reach.ts'
+import { holdPoint, swivelElbow } from './crew-reach.ts'
 import { millStrings } from './geometry/mill-strings.ts'
 import { lanternWater } from './geometry/lantern-site.ts'
 
@@ -24,9 +24,7 @@ export function pick(artist: Pick<Player, 'arms' | 'hands' | 'fingers'>, score: 
   arm.rotation.z += (sign * pose.side - arm.rotation.z) * weight
   // Swivel around the line to the grip. The fingers keep their mark as
   // the elbow opens to the outside of the box and the wrist turns over.
-  const axis = Vector3.TransformCoordinates(target, Matrix.Invert(arm.parent!.computeWorldMatrix(true))).subtractInPlace(arm.position).normalize()
-  const twist = Quaternion.RotationAxis(axis, sign * p.swivel * weight)
-  twist.multiply(Quaternion.FromEulerVector(arm.rotation)).toEulerAnglesToRef(arm.rotation)
+  swivelElbow(arm, target, sign * p.swivel * weight)
   const hand = artist.hands[index].rotation
   hand.x += (-pose.elbow - hand.x) * weight
   artist.fingers[index].curl(p.curl + p.turn * pull, weight)

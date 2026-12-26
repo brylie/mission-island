@@ -1,5 +1,5 @@
-export const triggerGrip = { offsetX: 0.058, y: -0.519, z: 0.015 } as const
-export const crewToolGrip = { offsetX: 0.12, y: -0.53, z: 0.017 } as const
+export const triggerGrip = { offsetX: 0.0392, y: -0.5614, z: 0.0111 } as const
+export const crewToolGrip = { offsetX: 0.081, y: -0.572, z: 0.0125 } as const
 
 export const crewSkiffSeats = [[-0.44, -0.39, 0.25], [0.44, -0.39, 0.25]] as const
 
@@ -11,6 +11,7 @@ export const crewHoe = {
 } as const
 
 export const crewWateringCan = {
+  scale: 0.76,
   body: { centre: [0, -0.16, 0.15], size: [0.33, 0.42, 0.32], color: '#608f87' },
   spout: { centre: [0, -0.16, 0.35], size: [0.073, 0.09, 0.25], tilt: -0.35, color: '#6a9990' },
   rose: { centre: [0, -0.13, 0.48], size: [0.117, 0.11, 0.09], color: '#d0ae72' },
@@ -18,9 +19,11 @@ export const crewWateringCan = {
 } as const
 
 export const crewPaddle = {
-  shaft: { centre: [0, 0.12, 0], diameter: 0.052, length: 1.98, sides: 8, color: '#8f6746' },
+  shaft: { centre: [0, 0.03, 0], diameter: 0.052, length: 1.8, sides: 8, color: '#8f6746' },
   blade: { centre: [0, -0.96, 0], size: [0.25, 0.4, 0.068], color: '#c29862' },
   waterContact: [0, -1.09, 0],
+  // Droplets follow the blade up to this height above the water.
+  dripHeight: 0.4,
 } as const
 
 export const crewFishingRod = {

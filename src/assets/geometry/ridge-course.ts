@@ -42,6 +42,7 @@ export const ridgeGliderTrim = {
   strut: { center: [0.24, 1.52, 0.39], size: [0.035, 0.7, 0.035], splay: 0.31 },
   shoulderStrap: { center: [0.16, 1.2, -0.21], size: [0.074, 0.43, 0.067] },
   controlBar: [0, 1.19, 0.39, 0.68, 0.045, 0.045],
+  handSpread: 0.27,
   harnessSeat: [0, 0.95, -0.14, 0.43, 0.12, 0.26],
 } as const
 
