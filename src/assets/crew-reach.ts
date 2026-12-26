@@ -1,7 +1,7 @@
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { crateGrip, crateMount, crateSize, extinguisherModel, extinguisherMount, loanToolboxModel, ringBuoyMount, toolboxMount } from './geometry/supply-props.ts'
-import { ringBuoyModel, ringBuoyScale } from './geometry/rescue-gear.ts'
+import { gearHold, ringBuoyModel, ringBuoyScale } from './geometry/rescue-gear.ts'
 import { oddCarry, oddHold } from './geometry/odd-jobs.ts'
 import { crewGroundClearance } from '../island-render-settings.ts'
 import { crewArmClothing, crewHipHeight } from './geometry/crew-clothing.ts'
@@ -114,13 +114,13 @@ export function holdCup(arm: TransformNode, middle: Vector3, sign: number, torso
 export function holdExtinguisher(arm: TransformNode, root: TransformNode, scale = 1) {
   const { x, y, z } = extinguisherMount
   const h = extinguisherModel.handle
-  const local = new Vector3(x + h.x * scale, y + h.y * scale, z + h.z * scale)
+  const local = new Vector3(x + h.x * scale, y - crewGroundClearance + h.y * scale, z + h.z * scale)
   return holdPoint(arm, Vector3.TransformCoordinates(local, root.computeWorldMatrix(true)), -1, triggerGrip)
 }
 
 // The host sets a held thing above the player's feet, and the figure is drawn slightly higher.
-function holdHung(arm: TransformNode, root: TransformNode, x: number, y: number, z: number) {
-  return holdPoint(arm, Vector3.TransformCoordinatesFromFloatsToRef(x, y - crewGroundClearance, z, root.computeWorldMatrix(true), new Vector3()), -1, crewHandleGrip)
+function holdHung(arm: TransformNode, root: TransformNode, x: number, y: number, z: number, sign = -1) {
+  return holdPoint(arm, Vector3.TransformCoordinatesFromFloatsToRef(x, y - crewGroundClearance, z, root.computeWorldMatrix(true), new Vector3()), sign, crewHandleGrip)
 }
 
 export function holdToolbox(arm: TransformNode, root: TransformNode) {
@@ -133,6 +133,12 @@ export function holdRingBuoy(arm: TransformNode, root: TransformNode) {
   const { x, y, z } = ringBuoyMount
   const { line } = ringBuoyModel
   return holdHung(arm, root, x - line.y * ringBuoyScale, y + line.diameter / twice * ringBuoyScale, z)
+}
+
+// Small gear goes to the hand, so the hand goes to the same point at every height.
+export function holdGear(arm: TransformNode, root: TransformNode, kind: keyof typeof gearHold) {
+  const [x, y, z] = gearHold[kind].fist
+  return holdHung(arm, root, x, y, z, 1)
 }
 
 // A bucket, kit or parcel hangs from the right fist, held out past the leg.
@@ -149,7 +155,7 @@ export function hangOddLoad(prop: TransformNode, load: keyof typeof oddCarry, ha
 }
 
 export function holdCrate(arm: TransformNode, root: TransformNode, sign: number, wind: number) {
-  const local = new Vector3(crateGrip.x * sign, crateMount.y - crateGrip.down + crateMount.windupLift * wind, crateMount.z - crateSize / twice - crateGrip.pad)
+  const local = new Vector3(crateGrip.x * sign, crateMount.y - crewGroundClearance - crateGrip.down + crateMount.windupLift * wind, crateMount.z - crateSize / twice - crateGrip.pad)
   return holdPoint(arm, Vector3.TransformCoordinates(local, root.computeWorldMatrix(true)), sign)
 }
 

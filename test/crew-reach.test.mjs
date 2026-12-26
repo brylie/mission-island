@@ -8,6 +8,7 @@ import { NullEngine } from '@babylonjs/core/Engines/nullEngine.js'
 import { Matrix, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode.js'
 import { Scene } from '@babylonjs/core/scene.js'
+import { crewGroundClearance } from '../src/island-render-settings.ts'
 import { holdBarrow, holdCrate, holdExtinguisher, holdPoint, knobAt, steeringGrip } from '../src/assets/crew-reach.ts'
 import { crateMount, crateGrip, crateSize, extinguisherModel, extinguisherMount } from '../src/assets/geometry/supply-props.ts'
 import { salon } from '../src/assets/geometry/salon.ts'
@@ -110,7 +111,7 @@ test('the two palms follow the back edge of the shared crate across personal fit
           const local = Vector3.TransformCoordinates(at, Matrix.Invert(root.computeWorldMatrix(true)))
           assert.ok(Math.abs(local.x - sign * crateGrip.x) < 0.001)
           assert.ok(Math.abs(local.z + crateGrip.pad - (crateMount.z - crateSize / 2)) < 0.001)
-          assert.ok(Math.abs(local.y + crateGrip.down - (crateMount.y + wind * crateMount.windupLift)) < 0.001)
+          assert.ok(Math.abs(local.y + crewGroundClearance + crateGrip.down - (crateMount.y + wind * crateMount.windupLift)) < 0.001)
         }
       }
     }
@@ -194,7 +195,7 @@ test('the left fist stays on the station and pickup extinguishers through change
   const { handle } = extinguisherModel
   const { x, y, z } = extinguisherMount
   for (const scale of [1, pickupExtinguisherScale]) {
-    const target = new Vector3(x + scale * handle.x, y + scale * handle.y, z + scale * handle.z)
+    const target = new Vector3(x + scale * handle.x, y - crewGroundClearance + scale * handle.y, z + scale * handle.z)
     const handleCenter = Vector3.TransformCoordinates(target, root.computeWorldMatrix(true))
     for (const build of Object.keys(salon.build)) {
       for (const height of Object.values(salon.stature)) {

@@ -5018,3 +5018,18 @@
       quote: "you will reach a point where the foam will fail"
       quote-match: exact (2026-12-25)
       used-in: field-guide/practices/milk-teas.md#why-milk-holds-a-foam
+
+- id: brc-emblem
+  title: "The emblem"
+  publisher: "British Red Cross"
+  url: https://www.redcross.org.uk/emblem
+  archived:
+  accessed: 2026-12-26
+  opened: true
+  tier: 1
+  region: UK
+  supports:
+    - claim: "The red cross is a protected emblem, not a sign for first aid."
+      quote: "The Red Cross emblem is not a first aid or medical sign."
+      quote-match: exact (2026-12-26)
+      used-in: field-guide/practices/small-jobs.md#skills-and-kit

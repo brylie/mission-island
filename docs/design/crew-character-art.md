@@ -96,7 +96,7 @@ A bucket hangs from the hand that holds it. Until December 2026 the crew's odd-j
 | Who decides where the prop is | What to do | Examples |
 | --- | --- | --- |
 | The hand | Parent the prop to the hand node at `crewToolGrip`, or at `crewHandleGrip` for a carried handle. `fistPoint()` in the [arm solver](../../src/assets/crew-reach.ts) reads the second one each frame | Hoe, paddle, the blue loop of the wind fish |
-| The host | Put the mount in [shared data](../../src/assets/geometry/supply-props.ts) and solve the hand to the handle. The wheelbarrow's mount is in [`barrow.ts`](../../src/barrow.ts) | Toolbox, ring buoy, crate, extinguisher, wheelbarrow |
+| The host | Put the mount in [shared data](../../src/assets/geometry/supply-props.ts) and solve the hand to the handle. The wheelbarrow's mount is in [`barrow.ts`](../../src/barrow.ts) | Toolbox, ring buoy, small rescue gear, crate, extinguisher, wheelbarrow |
 | The view, but the prop needs room | Solve the hand to a point beside the hip, then hang the prop from the fist | Sand and feed buckets, first aid kit, parcel |
 | The body, with both hands on the prop | Give the prop one point in the figure's own space, then solve both hands to it. The hands need their own shape, see [Hands that fit a prop](#hands-that-fit-a-prop) | Tea tray |
 
@@ -110,13 +110,44 @@ A bucket hangs from the hand that holds it. Until December 2026 the crew's odd-j
 
 **A full hand stays full.** A hand on a handle moves there at once and does not ease toward it. While easing, the torso's twist would pull it off the handle in mid-stride. With an odd-job load in the right hand, a crew member waves with the free left hand, leaning and twisting the other way so it is plainly the same greeting, and does not touch their temple in thought. The wave matters: on the [west track](../mechanics/west-track.md) it shows a partner that the scout is calling Jo over. The arm with the load stays still while the free arm swings, and that difference reads as weight. While a carrier rides in a vehicle or sits down, the load is out of sight.
 
+**Small rescue gear.** The radio, whistle, flashlight, first aid kit and throw bag used to share one spot in front of the chest, whatever their size. The arm took a fixed pose, so the palm was about 10 cm from the piece and the gap changed with height. The kit and the throw bag floated beside the wrist. Each piece now has its own hold in the [gear data](../../src/assets/geometry/rescue-gear.ts): where the fist goes, which point on the model rests in it, how the model is turned and how far the fingers close. `gearMount()` in [`rescue-gear.ts`](../../src/rescue-gear.ts) turns that into the host's position, and the arm is solved to the same fist.
+
+| Piece | How it is held | Why |
+| --- | --- | --- |
+| Radio | Upright at the chest, screen toward the carrier, fingers half closed round the case | You read a radio and speak into it. A closed fist would pass through the case. |
+| Whistle | On top of the closed fist at the chest, mouthpiece toward the carrier | It is smaller than the fist, so inside the hand nobody could see it. |
+| Flashlight | Low at the side, along the closed hand | The fist's opening points forward when the arm hangs, so the beam does too. The beam is a cone about 32° wide. Held level, its lower edge meets flat ground at the lens height ÷ tan(half the angle), so lowering the lens from 1.0 m to 0.76 m brings that from 3.5 m to 2.7 m ahead of the lens. With the forearm raised, the barrel would have to cross the fingers. |
+| First aid kit | On its edge by a handle, like a small suitcase, cross facing out | A case this wide hangs clear of the leg, and a partner beside you sees the cross. The handle moved from the lid to the back edge. The cross is white on green because the red cross is [a protected emblem](../field-guide/practices/small-jobs.md#skills-and-kit). |
+| Throw bag | By a webbing loop over the open top | The bag had nothing to grip. |
+
+The turn belongs to the hold, not to the piece. A kit carried on its edge must lie flat again on the ground, cross up, where a partner looking down can find it. The first version kept the turn, and a set-down kit sank 13 cm into the grass. The host now clears it wherever a piece leaves the hand: put down, left by a crewmate who respawns or stays away, or loaded from an older save. The ring buoy had the same fault.
+
+Look at your own hand while you hold a phone, a pen and a shopping bag. How far do your fingers close each time?
+
+**Five centimetres, everywhere or nowhere.** The host measures from the ground, and the figure is drawn 5 cm higher so its soles do not sink in. The toolbox solver allowed for that, but the crate and extinguisher solvers did not, so the hands sat 5 cm above their marks. The Workbench hung its crate from the figure and hid the mistake. Both solvers and the Workbench now allow for it, and so does the market basket, which uses the crate's grips. The tea tray needs no allowance, because the tray and both hands are placed from [one point on the figure](#hands-that-fit-a-prop). So do the Workbench's extinguisher studies. Test a hold against the place the host gives, not against a copy fixed to the figure.
+
+**One gap is left.** A full-size extinguisher stands so close to the shoulder that the arm cannot always reach its handle while the torso twists. In a walk the hand misses by up to 7 cm at worst. Standing still it meets the handle, and the smaller pickup extinguisher is met at every step. Moving the tank further out is an [open question](../open-questions.md).
+
+**A parcel needs something to grip.** The cords crossed flat on the lid and the fist rested on the box. They now rise into a loop, with 6 cm of room for fingers.
+
+**When the hand is needed for something else.** You can pick up a crate while you carry a sand bucket for an odd job. The bucket used to hang from the right fist and cut through the crate. The load is now drawn only while the right hand holds it, so it is out of sight while you carry a crate, a basket, tea or small gear, push a wheelbarrow, play a game, turn a crank or swim. It comes back when the hand is free. Somebody with loads from two jobs shows only the one the arm is posed for. The carrier still has the load, and the job's text and map marks do not change. `hangingLoad()` in the [grasp module](../../src/assets/crew-grasp.ts) decides for both the arm and the prop.
+
+| Option for a crate and a load together | Why it was or wasn't used |
+| --- | --- |
+| Hide the load while the hand is busy | **Used.** It already works this way while riding and sitting, and the job does not change. A partner cannot see the load for that time. |
+| Set the load down when a crate is picked up | It would undo a player's work because of how a picture looks. |
+| Refuse the crate | A player with a parcel for the far side of the island could not help a partner with a delivery. |
+| Move the load to the back or the elbow | A pail of sand does not hang from a back, and each load would need its own strap. |
+
+![Before and after rows of a short, a regular and a tall crew member with a radio, whistle, flashlight, first aid kit, throw bag, parcel, and a crate while carrying a bucket. Before, the gear floats beside the hand and the bucket cuts into the crate. After, the hand holds each piece and only the crate shows.](../images/crew-small-gear.jpg)
+
 | Option | Why it was or wasn't used |
 | --- | --- |
 | Move each load down by a fixed amount | The gap changes with height and with every step. |
 | Let the arm swing and hang the load from the palm | The palm would meet the handle, but the parcel and kit would pass through the leg. |
 | Hold the load beside the hip | **Used.** It clears the leg, and a steady arm reads as weight. |
 
-[Carry tests](../../test/crew-carry.test.mjs) walk every build and height through a full stride. They place the toolbox and ring buoy with the host's own code, then measure from the fist to the handle. They also follow a toolbox through a jump and a sharp turn. To see it, open [Crew character](../../workbench.html#crew) and choose **Carry toolbox**, **Carry ring buoy**, **Carry sand bucket**, **Carry feed bucket**, **Carry first aid kit** or **Carry parcel**. Change **Height** as you go.
+[Carry tests](../../test/crew-carry.test.mjs) walk every build and height through a full stride. They place each held item with the host's own code, then measure from the hand to the item. For small gear they use the drawn skin of the fingers. They also follow a toolbox through a jump and a sharp turn. To see it, open [Crew character](../../workbench.html#crew) and choose **Carry toolbox**, **Carry ring buoy**, **Carry sand bucket**, **Carry feed bucket**, **Carry odd-job first aid kit**, **Carry parcel** or one of the rescue pieces from **Carry radio** to **Carry throw bag**. Change **Height** as you go. Turn on **Wave with a free hand** to see the greeting with a load. It shows with odd-job loads only, because in the game a crew member holding a toolbox, crate or rescue gear does not wave.
 
 ![Before and after pairs of a short, a regular and a tall crew member walking with a toolbox, ring buoy, sand bucket, feed bucket, first aid kit and parcel. Before, the loads float at the chest or beside the hand. After, each hangs from a closed fist beside the leg.](../images/crew-carried-props.jpg)
 
