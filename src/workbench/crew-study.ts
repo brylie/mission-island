@@ -10,6 +10,7 @@ import { goldfinch, organKit } from '../assets/geometry/goldfinch'
 import { crewSwing, strideCycleMetres } from '../island-render-pose'
 import { createCrew, createSkiffGear, poseCrew, poseSkiffCrew, poseSwimming, skiffCrewSeats } from '../assets/crew'
 import { crewStudyStage } from '../assets/recipes/workbench-crew-study'
+import { crewGroundClearance } from '../island-render-settings'
 import { createSupply } from '../assets/props'
 import { createHarborBoat } from '../assets/waterfront'
 import { chargePower } from '../charged-actions'
@@ -72,6 +73,7 @@ export const crewStudy: Entry = {
     { type: 'checkbox', key: 'cap', label: 'Show cap', value: true },
     { type: 'checkbox', key: 'dyed', label: 'Use custom shirt and cap dye', value: false },
     { type: 'color', key: 'dye', label: 'Fabric dye', value: '#488a73' },
+    { type: 'checkbox', key: 'wave', label: 'Wave', value: false },
     range('damp', 'Rain on clothes', 0, 0, 1, rainStep),
     range('glance', 'Look to one side (rad)', ...crewStudyStage.glance),
     range('stride', 'Stride length', ...crewStudyStage.stride),
@@ -98,10 +100,10 @@ export const crewStudy: Entry = {
     const knot = new Vector3(), grip = new Vector3()
     const crate = createSupply(meshes, 'crate')
     crate.parent = crew.root
-    crate.position.set(crateMount.x, crateMount.y, crateMount.z)
+    crate.position.set(crateMount.x, crateMount.y - crewGroundClearance, crateMount.z)
     const tool = createSupply(meshes, 'extinguisher')
     tool.parent = crew.root
-    tool.position.set(extinguisherMount.x, extinguisherMount.y, extinguisherMount.z)
+    tool.position.set(extinguisherMount.x, extinguisherMount.y - crewGroundClearance, extinguisherMount.z)
     const load = handLoad(meshes, crew, initial.state)
     return ({ time }, values) => {
       const hauling = values.state === 'line'
@@ -129,7 +131,7 @@ export const crewStudy: Entry = {
       if (values.state === 'sitting') poseListener(crew, 1, 1)
       else if (paddling) poseSkiffCrew(crew, Math.sin(time * paddle.beatsPerLoop * Math.PI / duration), -1, false, 1)
       else if (wet) swimming(crew, time, String(values.state))
-      else poseCrew(crew, time * pace / strideCycleMetres(stride), stride, elevation > jump.airborneHeight, carrying ? 'crate' : spraying ? 'extinguisher' : hauling ? 'line' : load?.pose, reach, 1, power, throwing, values.state === 'raise', { talking: values.state === 'chat', interest: Number(values.state === 'chat'), gaze: Number(values.glance), oddLoad: load?.oddLoad })
+      else poseCrew(crew, time * pace / strideCycleMetres(stride), stride, elevation > jump.airborneHeight, carrying ? 'crate' : spraying ? 'extinguisher' : hauling ? 'line' : load?.pose, reach, 1, power, throwing, values.state === 'raise' || Boolean(values.wave), { talking: values.state === 'chat', interest: Number(values.state === 'chat'), gaze: Number(values.glance), oddLoad: load?.oddLoad, gear: load?.gear })
       alignPaddle?.()
       if (hauling) {
         Vector3.TransformCoordinatesToRef(anchor, crew.root.computeWorldMatrix(true), knot)
@@ -138,7 +140,7 @@ export const crewStudy: Entry = {
       }
       else draw(knot)
       crate.setEnabled(carrying)
-      crate.position.y = crateMount.y + power * crateMount.windupLift
+      crate.position.y = crateMount.y - crewGroundClearance + power * crateMount.windupLift
       tool.setEnabled(spraying)
       load?.follow()
     }

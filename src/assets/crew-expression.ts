@@ -38,6 +38,8 @@ type Beat = {
   talking: boolean
   shySince?: number
   canWave: boolean
+  // The right fist has an odd-job load. The view draws the load only then.
+  hanging: boolean
   expression: FaceExpression
 }
 const half = 0.5
@@ -169,6 +171,7 @@ export function expression(head: Head, body: TransformNode, id: number) {
     sunGlare: 0,
     talking: false,
     canWave: false,
+    hanging: false,
     expression: 'auto',
   }
   let lookDown = 0, lookSide = 0, headRoll = 0, breathPitch = 0, idleYaw = 0, voice = 0

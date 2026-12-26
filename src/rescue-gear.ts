@@ -1,4 +1,5 @@
 import { learnerVehicleGear, pickupExtinguisherScale } from './assets/geometry/response-pickup.ts'
+import { gearHold, rescueGearScale } from './assets/geometry/rescue-gear.ts'
 import { practiceStopSpeedMps } from './learner-vehicles.ts'
 import type { Item, Player, Snapshot } from './protocol.ts'
 import { truckPoint } from './truck-pose.ts'
@@ -89,6 +90,28 @@ export function uprightAtSide(heading: number) {
   return multiply(aboutY(heading), aboutZ(quarterTurn))
 }
 
+export type HandGear = keyof typeof gearHold
+
+export function isHandGear(kind: ItemKind): kind is HandGear {
+  return kind in gearHold
+}
+
+// Where a small piece of gear sits beside its carrier, from the feet, so that its grip lies in the right hand.
+export function gearMount(kind: HandGear, heading = 0) {
+  const { fist, grip, yaw, pitch } = gearHold[kind]
+  const turn = multiply(aboutY(yaw), aboutX(pitch))
+  const [x, y, z] = grip.map((along) => along * rescueGearScale)
+  const back = { x: -turn.x, y: -turn.y, z: -turn.z, w: turn.w }
+  const reach = multiply(multiply(turn, { x, y, z, w: 0 }), back)
+  return {
+    x: fist[0] - reach.x,
+    y: fist[1] - reach.y,
+    z: fist[2] - reach.z,
+    heading: heading + yaw,
+    rotation: pitch ? multiply(aboutY(heading), turn) : null,
+  }
+}
+
 // Gear can be taken or stowed while its vehicle is stopped and the player is at its bed.
 function atGearBed(state: Pick<Snapshot, 'vehicles'>, vehicle: keyof typeof learnerVehicleGear, player: Point) {
   const pose = state.vehicles[vehicle]
@@ -114,10 +137,10 @@ export function firstAidPatient(state: Pick<Snapshot, 'players'>, helper: Player
 }
 
 // How crew hold an item: the ring buoy hangs at the side by its grab line, and
-// the smaller gear is held out in one hand like a tool.
-export function carryPose(kind: ItemKind): 'crate' | 'extinguisher' | 'toolbox' | 'ring-buoy' | 'tool' {
+// the smaller gear is in the right hand.
+export function carryPose(kind: ItemKind): 'crate' | 'extinguisher' | 'toolbox' | 'ring-buoy' | 'gear' {
   if (!isRescueGear(kind)) return kind
-  return kind === 'ring-buoy' ? kind : 'tool'
+  return isHandGear(kind) ? 'gear' : 'ring-buoy'
 }
 
 export function throwDistance(power: number) {

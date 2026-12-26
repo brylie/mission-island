@@ -1,6 +1,7 @@
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
 import { ingredients, type FarmBasket, type Stock } from '../farmstead'
 import type { MeshFactory } from '../island-meshes'
+import { crewGroundClearance } from '../island-render-settings'
 import { walkingHeight } from '../terrain'
 import { painted, produce } from './farm-produce'
 import { supplyLook } from './geometry/farm-supplies'
@@ -64,7 +65,7 @@ export function createBasket(m: MeshFactory, crew: readonly TransformNode[]) {
     else {
       // The same curled hands that carry a crate meet the near basket rim.
       root.parent = crew[basket.carrier]
-      root.position.set(0, crateMount.y - crateGrip.down - b.heightFromGrip, crateMount.z - crateSize * half - crateGrip.pad + b.frontFromGrip)
+      root.position.set(0, crateMount.y - crewGroundClearance - crateGrip.down - b.heightFromGrip, crateMount.z - crateSize * half - crateGrip.pad + b.frontFromGrip)
     }
     peelings.setEnabled('peelings' in basket)
     goods.forEach((piece, i) => void piece.setEnabled('goods' in basket && basket.goods[ingredients[i]] > 0))
