@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { oddJob, oddSite, oddWhere, searchArea } from '../src/odd-jobs.ts'
+import { oddJob, oddLoadOf, oddSite, oddWhere, searchArea } from '../src/odd-jobs.ts'
 import { createGame } from '../server/game.ts'
 import { daySeconds } from '../src/weather.ts'
 import { distance } from '../src/world.ts'
@@ -48,6 +48,19 @@ test('one crewmate can put a yard fire out with sand, one bucket at a time', (t)
   }
   assert.ok(throws >= 2 && throws <= 4, `${throws} throws`)
   assert.equal(state.crewCoins, bank + oddJob('bin-fire').coins)
+})
+
+test('every screen can tell who carries a bucket, and what kind', (t) => {
+  for (const [arrange, load] of [[fire, 'bucket'], [stray, 'feed']]) {
+    const host = oddCrew(t, { size: 2, arrange })
+    const { state } = host
+    const task = state.oddJobs.callout
+    assert.equal(oddLoadOf(state, 0), undefined)
+    host.stand(0, oddSite(task).spots[0])
+    host.act(0, 'odd-spot', task)
+    assert.equal(oddLoadOf(state, 0), load)
+    assert.equal(oddLoadOf(state, 1), undefined, 'the partner’s hands are free')
+  }
 })
 
 test('a burning bin keeps the crew at arm’s length', (t) => {

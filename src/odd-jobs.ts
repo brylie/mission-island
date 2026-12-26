@@ -3,6 +3,7 @@ import { standingOf } from './residents/trust.ts'
 import { seededRandom } from './seeded-random.ts'
 import { bearingDegrees, compassName } from './spotting.ts'
 import type { Point, Pose } from './world.ts'
+import type { oddCarry } from './assets/geometry/odd-jobs.ts'
 import { oddJobRules } from './worlds/starter/layout/odd-job-rules.ts'
 import { oddJobCatalog } from './worlds/starter/layout/odd-jobs.ts'
 
@@ -158,6 +159,20 @@ export function craftJobs(done: OddJobState['done'], craft: Craft) {
 export function craftLevel(done: OddJobState['done'], craft: Craft) {
   const jobs = craftJobs(done, craft)
   return craftLevels.findLastIndex((level) => jobs >= level.jobs)
+}
+
+export type OddLoad = keyof typeof oddCarry
+
+// What a task has in people's hands, and whose. Small things go in a pocket.
+export function oddCarried(task: OddTask): { load: OddLoad, by: number[] } | undefined {
+  if (task.buckets) return { load: 'bucket', by: task.buckets }
+  const { thing } = oddJob(task.id)
+  if (thing !== 'feed' && thing !== 'kit' && thing !== 'parcel') return
+  return { load: thing, by: task.spots.flatMap(({ by }) => typeof by === 'number' ? [by] : []) }
+}
+
+export function oddLoadOf(state: Pick<Snapshot, 'oddJobs'>, player: number) {
+  return oddTasks(state).map(oddCarried).find((carried) => carried?.by.includes(player))?.load
 }
 
 export function oddJobPay(done: OddJobState['done'], job: OddJob) {

@@ -1,10 +1,13 @@
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector.js'
 import type { TransformNode } from '@babylonjs/core/Meshes/transformNode'
-import { crateGrip, crateMount, crateSize, extinguisherModel, extinguisherMount } from './geometry/supply-props.ts'
+import { crateGrip, crateMount, crateSize, extinguisherModel, extinguisherMount, loanToolboxModel, ringBuoyMount, toolboxMount } from './geometry/supply-props.ts'
+import { ringBuoyModel, ringBuoyScale } from './geometry/rescue-gear.ts'
+import { oddCarry, oddHold } from './geometry/odd-jobs.ts'
+import { crewGroundClearance } from '../island-render-settings.ts'
 import { crewArmClothing, crewHipHeight } from './geometry/crew-clothing.ts'
 import { salon } from './geometry/salon.ts'
 import { teaService } from './geometry/tea-room.ts'
-import { crewToolGrip, cupGrip, trayGrip, triggerGrip } from './geometry/crew-equipment.ts'
+import { crewHandleGrip, crewToolGrip, cupGrip, trayGrip, triggerGrip } from './geometry/crew-equipment.ts'
 import { compactTractorBody } from './geometry/compact-tractor.ts'
 import { cabTrim } from './geometry/road-cab.ts'
 import { goldfinch, organKit } from './geometry/goldfinch.ts'
@@ -30,6 +33,13 @@ const reachMargin = 0.0001
 // The shoulder rests at the origin of its mount.
 export function releaseShoulder(arm: TransformNode) {
   arm.position.setAll(0)
+}
+
+// Where the fingers close round a handle, in the world. The hand node itself turns at
+// the elbow and its origin stays near the shoulder, so never hang a prop from it.
+export function fistPoint(hand: TransformNode, sign: number, result = new Vector3()) {
+  const { offsetX, y, z } = crewHandleGrip
+  return Vector3.TransformCoordinatesFromFloatsToRef(sign * offsetX, y, z, hand.computeWorldMatrix(true), result)
 }
 
 // Solve in the frame of the shoulder mount, first bending the elbow, then rolling
@@ -106,6 +116,36 @@ export function holdExtinguisher(arm: TransformNode, root: TransformNode, scale 
   const h = extinguisherModel.handle
   const local = new Vector3(x + h.x * scale, y + h.y * scale, z + h.z * scale)
   return holdPoint(arm, Vector3.TransformCoordinates(local, root.computeWorldMatrix(true)), -1, triggerGrip)
+}
+
+// The host sets a held thing above the player's feet, and the figure is drawn slightly higher.
+function holdHung(arm: TransformNode, root: TransformNode, x: number, y: number, z: number) {
+  return holdPoint(arm, Vector3.TransformCoordinatesFromFloatsToRef(x, y - crewGroundClearance, z, root.computeWorldMatrix(true), new Vector3()), -1, crewHandleGrip)
+}
+
+export function holdToolbox(arm: TransformNode, root: TransformNode) {
+  const { x, y, z } = toolboxMount
+  return holdHung(arm, root, x, y + loanToolboxModel.handle.y, z)
+}
+
+// The ring stands on edge, so its thickness runs across the body. The fist closes on the top of the grab line.
+export function holdRingBuoy(arm: TransformNode, root: TransformNode) {
+  const { x, y, z } = ringBuoyMount
+  const { line } = ringBuoyModel
+  return holdHung(arm, root, x - line.y * ringBuoyScale, y + line.diameter / twice * ringBuoyScale, z)
+}
+
+// A bucket, kit or parcel hangs from the right fist, held out past the leg.
+export function holdOddLoad(arm: TransformNode, root: TransformNode, load: keyof typeof oddCarry) {
+  const { y, z } = oddHold
+  return holdPoint(arm, Vector3.TransformCoordinatesFromFloatsToRef(oddCarry[load].out, y, z, root.computeWorldMatrix(true), new Vector3()), 1, crewHandleGrip)
+}
+
+// Hang it upright below whatever the fist is doing, so it never leaves the hand mid-blend.
+export function hangOddLoad(prop: TransformNode, load: keyof typeof oddCarry, hand: TransformNode, heading: number) {
+  fistPoint(hand, 1, prop.position)
+  prop.position.y -= oddCarry[load].drop
+  prop.rotation.y = heading + oddHold.turn
 }
 
 export function holdCrate(arm: TransformNode, root: TransformNode, sign: number, wind: number) {

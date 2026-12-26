@@ -18,6 +18,7 @@ import { appearancePartKeys, appearanceParts, isEveryday, readAppearance, skinTo
 import { walkingHeight, waterLevel } from '../terrain'
 import { crewCarrySpeed, crewSprintMultiplier, crewWalkSpeed, jumpGravity, jumpSpeed, skiffStart } from '../world'
 import { control, range, type Entry } from './subject'
+import { handLoad, handLoads } from './crew-loads'
 import { crewClothingSlots, relatedCrewOptions, shownCrewChoice } from './crew-outfit'
 
 const { duration, skiff, seabrook, extinguisher, jump, paddle } = crewStudyStage
@@ -58,7 +59,7 @@ export const crewStudy: Entry = {
   description: 'Preview a full work uniform or select individual items to switch to everyday clothes.',
   relatedOptions: relatedCrewOptions,
   controls: [
-    control('state', 'Animation', 'walk', { idle: 'Idle', thinking: 'Considering', sitting: 'Sitting', chat: 'In conversation', walk: 'Walk', line: 'Haul Goldfinch', sprint: 'Sprint', jump: 'Jump', paddle: 'Paddle skiff', swim: 'Swim', snorkel: 'Mask', fins: 'Dive with fins', pull: 'Pull the blue loop', tread: 'Tread water', reach: 'Left reach', raise: 'Raise right hand', carry: 'Carry crate', throw: 'Throw crate', spray: 'Use extinguisher' }, true),
+    control('state', 'Animation', 'walk', { idle: 'Idle', thinking: 'Considering', sitting: 'Sitting', chat: 'In conversation', walk: 'Walk', line: 'Haul Goldfinch', sprint: 'Sprint', jump: 'Jump', paddle: 'Paddle skiff', swim: 'Swim', snorkel: 'Mask', fins: 'Dive with fins', pull: 'Pull the blue loop', tread: 'Tread water', reach: 'Left reach', raise: 'Raise right hand', carry: 'Carry crate', ...handLoads, throw: 'Throw crate', spray: 'Use extinguisher' }, true),
     control('expression', 'Expression', 'auto', expressionNames),
     control('uniform', 'Outfit preset', 'amber', Object.fromEntries(Object.entries(uniforms).map(([id, uniform]) => [id, uniform.name])), true),
     control('skin', 'Skin tone', 'light', Object.fromEntries(Object.entries(skinTones).map(([id, tone]) => [id, tone.name]))),
@@ -101,10 +102,9 @@ export const crewStudy: Entry = {
     const tool = createSupply(meshes, 'extinguisher')
     tool.parent = crew.root
     tool.position.set(extinguisherMount.x, extinguisherMount.y, extinguisherMount.z)
+    const load = handLoad(meshes, crew, initial.state)
     return ({ time }, values) => {
-      const sprinting = values.state === 'sprint'
       const hauling = values.state === 'line'
-      const walking = values.state === 'walk' || values.state === 'carry'
       const jumping = values.state === 'jump'
       const windup = values.state === 'throw' && time < crewStudyStage.throw.release
       const throwing = values.state === 'throw' && time >= crewStudyStage.throw.release && time < crewStudyStage.throw.followThrough
@@ -115,8 +115,7 @@ export const crewStudy: Entry = {
       const elevation = jumping ? Math.max(0, jumpSpeed * jumpTime - jumpGravity / halves * jumpTime * jumpTime) : 0
       const paddling = values.state === 'paddle'
       if (!paddling) crew.root.position.y = elevation
-      // Travel speeds and swing from the game, so the preview steps as the crew do.
-      const pace = sprinting ? crewWalkSpeed * crewSprintMultiplier : values.state === 'carry' ? crewCarrySpeed : walking ? crewWalkSpeed : hauling ? goldfinch.walking : 0
+      const pace = travelSpeed(values.state, Boolean(load))
       const stride = Number(values.stride) * crewSwing(pace)
       const appearance = readAppearance(values)
       const wet = ['snorkel', 'fins', 'swim', 'tread', 'pull'].includes(String(values.state))
@@ -130,7 +129,7 @@ export const crewStudy: Entry = {
       if (values.state === 'sitting') poseListener(crew, 1, 1)
       else if (paddling) poseSkiffCrew(crew, Math.sin(time * paddle.beatsPerLoop * Math.PI / duration), -1, false, 1)
       else if (wet) swimming(crew, time, String(values.state))
-      else poseCrew(crew, time * pace / strideCycleMetres(stride), stride, elevation > jump.airborneHeight, carrying ? 'crate' : spraying ? 'extinguisher' : hauling ? 'line' : undefined, reach, 1, power, throwing, values.state === 'raise', { talking: values.state === 'chat', interest: Number(values.state === 'chat'), gaze: Number(values.glance) })
+      else poseCrew(crew, time * pace / strideCycleMetres(stride), stride, elevation > jump.airborneHeight, carrying ? 'crate' : spraying ? 'extinguisher' : hauling ? 'line' : load?.pose, reach, 1, power, throwing, values.state === 'raise', { talking: values.state === 'chat', interest: Number(values.state === 'chat'), gaze: Number(values.glance), oddLoad: load?.oddLoad })
       alignPaddle?.()
       if (hauling) {
         Vector3.TransformCoordinatesToRef(anchor, crew.root.computeWorldMatrix(true), knot)
@@ -141,8 +140,17 @@ export const crewStudy: Entry = {
       crate.setEnabled(carrying)
       crate.position.y = crateMount.y + power * crateMount.windupLift
       tool.setEnabled(spraying)
+      load?.follow()
     }
   },
+}
+
+// Travel speeds from the game, so the preview steps as the crew do.
+function travelSpeed(state: unknown, loaded: boolean) {
+  if (state === 'sprint') return crewWalkSpeed * crewSprintMultiplier
+  if (state === 'carry') return crewCarrySpeed
+  if (state === 'line') return goldfinch.walking
+  return state === 'walk' || loaded ? crewWalkSpeed : 0
 }
 
 function swimming(crew: ReturnType<typeof createCrew>, time: number, state: string) {
